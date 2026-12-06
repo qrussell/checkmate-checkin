@@ -65,7 +65,9 @@ Each program gets a workspace (see the [design overview](DESIGN.md#workspaces)).
 
 1. Go to **CheckMate → Workspaces** and add one, choosing the type closest to the program (Kids check-in, Event registration, Volunteer management...). Sites upgraded from an earlier preview already have workspaces made from their events: review their names and colors.
 2. In the workspace's **People** tab, add the people who run it and give each a role: Workspace admin, Coordinator, Staff or Volunteer.
-3. Give anyone who should run CheckMate across the whole site the **CheckMate Manager** role under **Users → Edit user**.
+3. Give anyone who should oversee CheckMate across the whole site the **CheckMate Manager** role under **Users → Edit user**. It carries no WordPress admin rights, so a ministry director or office manager can run CheckMate without being able to change the website. Do **not** make people WordPress Administrators just so they can run CheckMate. If someone also needs to edit the website, give them the WordPress role for that (Editor, for example) and their CheckMate access separately; see [Two separate layers](DESIGN.md#two-separate-layers).
+
+From phase 2, workspaces are private to their members: the person who creates a workspace owns it, and a WordPress Administrator sees what is inside only if they are a member of it. If you create workspaces for others while setting up, transfer each one to the person who will run it.
 4. Under **Settings → General**, decide whether visitors may create their own accounts (**Anyone can register**). If so, set **New User Default Role** to **CheckMate Member**. See [Member access](MEMBER-ACCESS.md) for the trade-offs.
 
 Households live in **CheckMate → People**, shared by every workspace. Administrators and CheckMate Managers can add families there ahead of time, and export contact details as CSV.

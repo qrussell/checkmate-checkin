@@ -12,7 +12,7 @@ flowchart LR
     R["Registration<br/>waitlist, confirmations"]:::done
     C["Check-in and out<br/>secure pickup"]:::done
     P1["Phase 1<br/>workspaces, roles,<br/>organizations, drafts"]:::done
-    P2["Phase 2<br/>sign-in and Google"]:::now
+    P2["Phase 2<br/>sign-in, Google,<br/>ownership and privacy"]:::now
     P3["Phase 3<br/>phone app and<br/>station mode"]:::next
     P4["Phase 4<br/>kids and volunteer depth"]:::next
     P5["Phase 5<br/>dashboard and reports"]:::next
@@ -48,7 +48,17 @@ Merge request !5.
 - Optional organizations (off by default): CheckMate → Organizations, each with its own admins; existing workspaces go into the main organization
 - Optional self-serve workspaces (off by default): members start drafts, up to 2 each by default, approved by an Administrator, CheckMate Manager or organization admin
 
-## Phase 2: Sign-in (in progress)
+## Phase 2: Sign-in, ownership and privacy (in progress)
+
+Ownership and privacy (decided 2026-12-06):
+
+- WordPress roles and CheckMate access kept apart: no CheckMate role grants WordPress admin rights; CheckMate adds and removes its own roles without changing a person's WordPress role
+- Workspace owners: the creator owns the workspace, is always one of its Workspace admins, and ownership moves only by transfer
+- Membership-based access for everyone, including WordPress Administrators and CheckMate Managers
+- Oversight in wp-admin limited to name, type, organization, owner, status and dates, with approve, suspend, restore, archive and transfer
+- Emergency access: reason required, read-only and time-limited, owner emailed at once, everything logged
+
+Sign-in:
 
 - CheckMate's own sign-in and sign-up screens, email verification
 - Built-in "Continue with Google", with Nextend Social Login as an alternative
@@ -104,6 +114,9 @@ Ranked roughly by value. Order can change with feedback.
 | Hosted, subscription-based portal where each customer is an organization | Organizations that do not run WordPress |
 
 ## Open questions
+
+- The People directory (CheckMate → People) lets site admins see every household today. Under membership-based privacy, should it show only households linked to workspaces they belong to, or only names and contact details without staff notes?
+- Should emergency access also need a second overseer to approve it, or is the reason, the log and the owner's email enough?
 
 - Sign-up default: open, approval required, or invite-only?
 - Is offline check-in needed in phase 4, or can it wait?

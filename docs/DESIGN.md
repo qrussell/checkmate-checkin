@@ -23,7 +23,9 @@ This document explains the structure. [Who sees what](AUDIENCES.md) shows each a
 
 - **A workspace is a program, not a single event.** It owns its activities, rooms, questions, links, staff and settings. A workspace type only sets defaults; any module can be switched on or off later.
 - **One account, two ways in.** Everyone with an account is a normal WordPress user who signs in with a password or with Google, and can link the two. Guests still check in with no account.
-- **Permissions in layers.** A few site roles decide who runs CheckMate as a whole. Inside each workspace, every person has a workspace role, and roles are bundles of permissions that the workspace admin can edit. One person can hold different roles in different workspaces.
+- **WordPress rights and CheckMate rights are separate.** Being an admin in CheckMate never makes someone an admin of the WordPress site. A WordPress Administrator can run CheckMate's settings, but that does not let them into anyone's workspace.
+- **Workspaces belong to their owners.** Whoever creates a workspace owns it. Inside it, every person has a workspace role, a bundle of permissions the workspace admin can edit. One person can hold different roles in different workspaces.
+- **Private by membership.** A workspace's people, registrations, check-ins and notes are visible only to its members, as their roles allow, and that includes site administrators. Oversight sees a workspace's name, owner and status, and looking inside takes a logged, owner-notified emergency step.
 - **The server decides.** Every request checks the person's permissions on the server. The app hides what a person cannot use, but hiding is never the protection.
 - **One app page.** A single installable page shows each person only the screens their permissions allow. Heavy setup stays in wp-admin.
 - **Children are protected by default.** Kids' check-out needs a pickup code, a signed-in parent or authorized adult, or staff. A household code alone never releases a child.
@@ -64,7 +66,7 @@ flowchart TD
 Organizations are **off by default**: a small site is just a set of workspaces. A site administrator turns them on with **Organizations** under CheckMate → Settings.
 
 - Turning them on puts every existing workspace into the **main organization**, named by **Main organization name** in the same settings. Nothing else changes for the people in those workspaces.
-- Administrators and CheckMate Managers then add organizations under **CheckMate → Organizations** and choose each one's **organization admins**, who create and run only that organization's workspaces. A site admin can move a workspace from one organization to another.
+- Administrators and CheckMate Managers then add organizations under **CheckMate → Organizations** and choose each one's **organization admins**, who create and oversee only that organization's workspaces. A site admin can move a workspace from one organization to another.
 - Data is **strictly scoped**: an organization admin never sees another organization's workspaces, people's workspace records, reports or audit log. The shared People directory is the only thing that spans organizations, and an organization only sees the people who belong to its workspaces.
 - Uses: separate admin teams for different ministries in one church, and later a hosted, subscription-based portal where each customer is an organization.
 
@@ -108,7 +110,7 @@ Each workspace has:
 - **Rules:** who may check in or out, whether guests are allowed, age limits, capacity, waitlist, registration window, reminder timing.
 - **Branding:** a color and an icon on its tile and in the app header, and the text of its messages.
 - **Links:** its own secret link and QR code, plus one per activity.
-- **Status:** draft, active (live) or archived (see below).
+- **Status:** draft, active (live) or archived (see below), and suspended from phase 2.
 
 ## Draft workspaces and approval
 
@@ -134,35 +136,78 @@ stateDiagram-v2
     Draft --> [*]: creator or admin deletes it
     Draft --> Archived: admin archives it
     Active --> Archived: admin archives it
+    Active --> Suspended: overseer suspends it (phase 2)
+    Suspended --> Active: overseer restores it
     Archived --> Active: restored, if it was approved
     Archived --> Draft: restored, if never approved
 ```
 
 ## Roles and permissions
 
-Permissions have three layers. The first two are WordPress-wide; the third is per workspace, and is where most of the day-to-day access is decided.
+> **Status:** the model in this section was decided on 2026-12-06 and is built in phase 2. In phase 1, Administrators, CheckMate Managers and organization admins can still open every workspace they oversee.
+
+### Two separate layers
+
+Access has two layers that never grant each other's rights.
 
 ```mermaid
-flowchart TD
-    A["Site roles (WordPress roles)<br/>Administrator, CheckMate Manager, CheckMate Member"]
-    B["Organization admins (when organizations are on)<br/>manage every workspace in their organization"]
-    C["Workspace roles, one per person per workspace<br/>Workspace admin, Coordinator, Staff, Volunteer, Member, custom"]
-    D["Permissions<br/>edit_workspace, run_station, check_out, see_medical, ..."]
-    G["Guests: no account<br/>public links, household and confirmation codes only"]
-
-    A --> B --> C --> D
-    G -. "no role, only what a public link allows" .-> D
+flowchart LR
+    subgraph WP["Layer 1: WordPress roles<br/>what someone can do to the website"]
+        WA["Administrator<br/>plugins, themes, users, settings"]
+        WE["Editor, Author, Contributor<br/>posts and pages"]
+        WS["Subscriber or no WordPress role<br/>own profile only"]
+    end
+    subgraph CM["Layer 2: CheckMate access<br/>what someone can do in CheckMate"]
+        CS["Site oversight<br/>CheckMate Manager role, or WordPress Administrator"]
+        CO["Organization admin<br/>chosen per organization"]
+        CW["Workspace roles, by membership<br/>owner, Workspace admin, Coordinator,<br/>Staff, Volunteer, Member, custom"]
+        CG["Guests: no account<br/>public links and codes only"]
+    end
+    WA -- "also gets site oversight" --> CS
+    CS -. "never grants" .-x WA
+    CO -. "never grants" .-x WA
+    CW -. "never grants" .-x WA
+    CS -. "oversight does not include<br/>membership" .-x CW
 ```
 
-### Site roles
+- **CheckMate roles never grant WordPress rights.** The CheckMate Manager and CheckMate Member roles carry only CheckMate capabilities and WordPress' basic `read`. Organization admins and workspace roles are CheckMate records, not WordPress roles. None of them can install plugins, edit pages, change themes or manage WordPress users.
+- **WordPress Administrators can act as CheckMate site admins.** They get CheckMate settings and site oversight. That still does not make them members of any workspace.
+- **Limited WordPress access is a separate choice.** Someone who should edit the website's pages and also run a workspace gets a WordPress role for the first (Editor, for example) and CheckMate access for the second. WordPress lets a user hold several roles; CheckMate adds and removes its own roles from its own screens without changing the person's WordPress role (phase 2).
 
-| Site role | Can do |
-|---|---|
-| Administrator | Everything: CheckMate settings, sign-in setup, turning organizations and self-serve on, every workspace |
-| CheckMate Manager | Create organizations and choose their admins, create and approve workspaces and templates, manage the People directory, everything in every workspace |
-| Organization admin (when organizations are on) | Not a WordPress role: chosen per organization. Creates, approves and runs that organization's workspaces only |
-| CheckMate Member | Has an account: own profile and household, joins workspaces they are invited to or that are open, starts draft workspaces when self-serve is on |
-| Guest (no account) | Uses public links, household codes and confirmation codes |
+| Person | WordPress role | CheckMate access |
+|---|---|---|
+| Website owner or IT | Administrator | Site oversight and settings; members of workspaces only where added |
+| Ministry director who runs CheckMate but must not change the website | CheckMate Manager only | Site oversight: organizations, approvals, suspensions, transfers |
+| Communications staff who edit the website and run kids' check-in | Editor plus CheckMate Member | Workspace admin of Kids check-in |
+| Parent who started a potluck sign-up sheet | CheckMate Member | Owner and Workspace admin of that workspace |
+| Nursery volunteer | CheckMate Member | Staff in Kids check-in |
+| Visitor | none | Guest |
+
+### Ownership, oversight and privacy
+
+- **Every workspace has one owner:** whoever created it, so the owner does not need to be a WordPress admin. The owner is always a Workspace admin of it and cannot be removed; ownership changes only by transfer.
+- **The app is membership-based for everyone.** A person sees a workspace in the app only if they have a role in it. A WordPress Administrator who is not a member of someone's workspace does not see it in their dashboard.
+- **Oversight sees the outside, not the inside.** In wp-admin, site overseers (WordPress Administrators and CheckMate Managers), and organization admins for their own organization, see each workspace's name, type, organization, owner, status and dates. They can approve a draft, suspend or restore a workspace, archive it, and transfer its ownership, for example when the owner leaves. They cannot browse its people, registrations, check-ins, notes, reports or log.
+- **Suspending** stops a workspace's links and app screens for everyone but keeps its data, until an overseer restores it.
+- **Emergency access** is the only way for an overseer to look inside a workspace they are not a member of, for example in a child-safety incident. They must give a reason; the access is read-only and time-limited; the owner is emailed at once with who, when and why; and the access and everything viewed are written to the workspace's log.
+
+```mermaid
+sequenceDiagram
+    actor A as Site overseer
+    participant CM as CheckMate (wp-admin)
+    participant L as Workspace log
+    actor O as Workspace owner
+    A->>CM: Emergency access to a workspace
+    CM->>A: Reason required
+    A->>CM: Gives the reason
+    CM->>L: Records who, when and why
+    CM->>O: Emails the owner at once
+    CM-->>A: Read-only access for a limited time
+    A->>CM: Views records
+    CM->>L: Records what was viewed
+```
+
+**The limit:** whoever controls the web server or database, which includes a WordPress Administrator who can install plugins, can read the data directly, so CheckMate cannot hide it from them completely. It keeps personal data out of their normal screens and makes looking inside a deliberate, visible act. The same applies to a future hosted portal, where the host runs the server.
 
 ### Workspace roles (defaults)
 
@@ -204,18 +249,18 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-    R["Request: for example, check out a child at an activity"] --> SA{"Site administrator<br/>or CheckMate Manager?"}
-    SA -- yes --> OK["Allowed"]
-    SA -- no --> OA{"Organizations on, and an admin<br/>of this workspace's organization?"}
-    OA -- yes --> OK
-    OA -- no --> WR{"Has a role in this workspace<br/>with the permission?"}
-    WR -- yes --> OK
+    R["Request about a workspace,<br/>for example check out a child"] --> WR{"Member of this workspace<br/>with a role that has the permission?"}
+    WR -- yes --> OK["Allowed"]
     WR -- no --> PUB{"Does a public rule allow it?<br/>guest check-in, pickup code"}
     PUB -- yes --> OK
-    PUB -- no --> NO["Refused, and the app hides the action"]
+    PUB -- no --> OV{"An oversight action, such as approve, suspend,<br/>transfer or view name and status, by someone<br/>who oversees this workspace?"}
+    OV -- yes --> META["Allowed, outside only"]
+    OV -- no --> EA{"Open emergency access<br/>for this person?"}
+    EA -- yes --> RO["Read-only, logged,<br/>owner already notified"]
+    EA -- no --> NO["Refused, and the app hides the action"]
 ```
 
-In code, `chkm_can( $permission, $workspace_id )` answers the workspace part, and `chkm_can_in_event()` does the same for an activity's workspace.
+In code, `chkm_can( $permission, $workspace_id )` answers the workspace part, and `chkm_can_in_event()` does the same for an activity's workspace. In phase 1 it also lets anyone who oversees a workspace do everything in it; phase 2 narrows that to the oversight actions above.
 
 ## People and households
 
@@ -328,7 +373,7 @@ erDiagram
         string modules
         bool self_serve
         string secret_key
-        int created_by
+        int created_by "the owner"
         int approved_by
     }
     ORGANIZATION_PEOPLE {
