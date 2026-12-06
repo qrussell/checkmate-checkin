@@ -33,6 +33,15 @@ function absint( $n ) {
 function wp_strip_all_tags( $s ) {
 	return trim( strip_tags( (string) $s ) );
 }
+function __( $text, $domain = null ) {
+	return $text;
+}
+function is_email( $email ) {
+	return false !== filter_var( $email, FILTER_VALIDATE_EMAIL ) ? $email : false;
+}
+function wp_json_encode( $data ) {
+	return json_encode( $data );
+}
 function add_action() {}
 function add_filter() {}
 
@@ -60,4 +69,6 @@ require_once dirname( __DIR__ ) . '/includes/helpers.php';
 require_once dirname( __DIR__ ) . '/includes/roles.php';
 require_once dirname( __DIR__ ) . '/includes/db.php';
 require_once dirname( __DIR__ ) . '/includes/events.php';
+require_once dirname( __DIR__ ) . '/includes/registration.php';
+require_once dirname( __DIR__ ) . '/includes/notify.php';
 require_once dirname( __DIR__ ) . '/includes/secret-url.php';

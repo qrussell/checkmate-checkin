@@ -1,0 +1,167 @@
+/* CheckMate sign-up form, on its own page and in the [checkmate_register] shortcode. Mobile first. */
+.chkm-register-page .chkm-card {
+	text-align: left;
+}
+
+.chkm-register-page .chkm-card h1,
+.chkm-register-page .chkm-org,
+.chkm-register-page .chkm-meta {
+	text-align: center;
+}
+
+.chkm-form,
+.chkm-status {
+	--chkm-line: rgba(127, 127, 127, 0.35);
+	--chkm-accent-fallback: #2f6fde;
+	margin-top: 16px;
+}
+
+.chkm-form label > span,
+.chkm-choice > span {
+	display: block;
+	margin: 10px 0 4px;
+	font-weight: 600;
+	font-size: 0.95rem;
+}
+
+.chkm-form input[type="text"],
+.chkm-form input[type="email"],
+.chkm-form input[type="tel"],
+.chkm-form input[type="number"],
+.chkm-form select,
+.chkm-form textarea {
+	width: 100%;
+	box-sizing: border-box;
+	padding: 12px;
+	font-size: 16px; /* 16px stops iOS zooming into the field. */
+	border: 1px solid var(--chkm-line);
+	border-radius: 10px;
+	background: transparent;
+	color: inherit;
+}
+
+.chkm-fieldset {
+	margin: 0 0 18px;
+	padding: 0;
+	border: 0;
+}
+
+.chkm-fieldset legend {
+	padding: 0;
+	margin-bottom: 4px;
+	font-size: 1.1rem;
+	font-weight: 700;
+}
+
+.chkm-person {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 10px;
+}
+
+.chkm-check {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 44px;
+	font-size: 1rem;
+}
+
+.chkm-check input {
+	width: 22px;
+	height: 22px;
+	flex: none;
+}
+
+.chkm-members {
+	margin: 6px 0;
+}
+
+.chkm-sub {
+	margin: 10px 0 0;
+	font-weight: 600;
+}
+
+.chkm-button {
+	display: block;
+	width: 100%;
+	padding: 14px;
+	border: 0;
+	border-radius: 12px;
+	background: var(--chkm-accent, var(--chkm-accent-fallback));
+	color: #fff;
+	font-size: 1.05rem;
+	font-weight: 700;
+	text-align: center;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.chkm-link-button {
+	margin: 8px 0;
+	padding: 8px 0;
+	border: 0;
+	background: none;
+	color: var(--chkm-accent, var(--chkm-accent-fallback));
+	font: inherit;
+	cursor: pointer;
+}
+
+.chkm-error {
+	display: block;
+	margin-top: 4px;
+	color: #d63638;
+	font-size: 0.9rem;
+}
+
+.chkm-alert {
+	padding: 10px 12px;
+	border-radius: 10px;
+	background: rgba(214, 54, 56, 0.12);
+	color: inherit;
+}
+
+.chkm-note {
+	font-size: 0.95rem;
+	opacity: 0.85;
+}
+
+.chkm-hp {
+	position: absolute;
+	left: -9999px;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+}
+
+.chkm-status {
+	text-align: center;
+}
+
+.chkm-code-label {
+	margin: 16px 0 0;
+	font-size: 0.9rem;
+	opacity: 0.8;
+}
+
+.chkm-code {
+	margin: 4px 0 12px;
+	font-size: 2rem;
+	font-weight: 800;
+	letter-spacing: 0.15em;
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.chkm-people {
+	list-style: none;
+	padding: 0;
+	margin: 0 0 12px;
+}
+
+.chkm-extra {
+	text-align: left;
+}
+
+.chkm-embed {
+	max-width: 520px;
+}

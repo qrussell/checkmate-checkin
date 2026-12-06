@@ -18,6 +18,12 @@
  *                    and guests. Names, signature and phone are copied in, so
  *                    it still reads correctly after a member or household is
  *                    edited or removed.
+ * registrations      One sign-up for an event: who to contact, answers to the
+ *                    event's form, status (confirmed, waitlisted, cancelled), a
+ *                    confirmation code and a secret token for the manage link.
+ * registration_people
+ *                    The people a registration signs up, which is what counts
+ *                    against capacity. Linked to a member when one was chosen.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -25,7 +31,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** Bump when the schema below changes; chkm_maybe_upgrade() then runs dbDelta. */
-define( 'CHKM_DB_VERSION', '1' );
+define( 'CHKM_DB_VERSION', '2' );
 
 /** Option that holds the id of the organization new events belong to by default. */
 define( 'CHKM_DEFAULT_ORG_OPTION', 'chkm_default_organization_id' );
@@ -43,7 +49,7 @@ function chkm_table( $name ) {
 
 /** Table short names, in creation order. */
 function chkm_table_names() {
-	return [ 'organizations', 'households', 'members', 'authorized_adults', 'events', 'attendance' ];
+	return [ 'organizations', 'households', 'members', 'authorized_adults', 'events', 'attendance', 'registrations', 'registration_people' ];
 }
 
 /**
@@ -123,11 +129,19 @@ function chkm_schema( $prefix, $collate ) {
   allow_guests tinyint(1) NOT NULL DEFAULT 1,
   secure_checkout tinyint(1) NOT NULL DEFAULT 0,
   secret_key char(32) NOT NULL,
+  registration_enabled tinyint(1) NOT NULL DEFAULT 0,
+  registration_key char(32) DEFAULT NULL,
+  registration_opens_at datetime DEFAULT NULL,
+  registration_closes_at datetime DEFAULT NULL,
+  waitlist_enabled tinyint(1) NOT NULL DEFAULT 1,
+  form_fields longtext NULL,
+  confirmation_message text NULL,
   created_by bigint(20) unsigned DEFAULT NULL,
   created_at datetime NOT NULL,
   updated_at datetime NOT NULL,
   PRIMARY KEY  (id),
   UNIQUE KEY secret_key (secret_key),
+  UNIQUE KEY registration_key (registration_key),
   KEY organization_id (organization_id),
   KEY starts_at (starts_at)
 ) {$collate};",
@@ -151,6 +165,41 @@ function chkm_schema( $prefix, $collate ) {
   KEY member_id (member_id),
   KEY household_id (household_id),
   KEY checkin_id (checkin_id)
+) {$collate};",
+		"CREATE TABLE {$t}registrations (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  event_id bigint(20) unsigned NOT NULL,
+  user_id bigint(20) unsigned DEFAULT NULL,
+  household_id bigint(20) unsigned DEFAULT NULL,
+  contact_name varchar(191) NOT NULL,
+  email varchar(191) NOT NULL DEFAULT '',
+  phone varchar(32) NOT NULL DEFAULT '',
+  contact_method varchar(10) NOT NULL DEFAULT 'email',
+  status varchar(12) NOT NULL DEFAULT 'confirmed',
+  confirmation_code varchar(12) NOT NULL,
+  manage_token char(32) NOT NULL,
+  answers longtext NULL,
+  created_at datetime NOT NULL,
+  updated_at datetime NOT NULL,
+  PRIMARY KEY  (id),
+  UNIQUE KEY manage_token (manage_token),
+  KEY event_status (event_id,status),
+  KEY user_id (user_id),
+  KEY household_id (household_id)
+) {$collate};",
+		"CREATE TABLE {$t}registration_people (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  registration_id bigint(20) unsigned NOT NULL,
+  event_id bigint(20) unsigned NOT NULL,
+  member_id bigint(20) unsigned DEFAULT NULL,
+  first_name varchar(100) NOT NULL,
+  last_name varchar(100) NOT NULL DEFAULT '',
+  member_type varchar(10) NOT NULL DEFAULT 'adult',
+  created_at datetime NOT NULL,
+  PRIMARY KEY  (id),
+  KEY registration_id (registration_id),
+  KEY event_id (event_id),
+  KEY member_id (member_id)
 ) {$collate};",
 	];
 }

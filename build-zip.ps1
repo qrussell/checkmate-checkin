@@ -21,6 +21,7 @@ Copy-Item -Path ".\LICENSE" -Destination $PluginFolder
 Copy-Item -Path ".\admin" -Destination $PluginFolder -Recurse
 Copy-Item -Path ".\assets" -Destination $PluginFolder -Recurse
 Copy-Item -Path ".\includes" -Destination $PluginFolder -Recurse
+Copy-Item -Path ".\public" -Destination $PluginFolder -Recurse
 Copy-Item -Path ".\templates" -Destination $PluginFolder -Recurse
 Copy-Item -Path ".\plugin-update-checker" -Destination $PluginFolder -Recurse
 Copy-Item -Path ".\languages" -Destination $PluginFolder -Recurse -ErrorAction SilentlyContinue
