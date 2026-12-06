@@ -1,0 +1,1268 @@
+<?php
+/**
+ * Workspaces: one per program (Sunday school check-in, VBS registration, a
+ * volunteer team). People and households are shared by the whole site;
+ * activities (events), their attendance and registrations belong to one
+ * workspace.
+ *
+ * A workspace type is only a starting template: it switches modules on and
+ * fills in defaults, and the admin can change any of it afterwards or save a
+ * workspace's setup as a new template.
+ *
+ * Permissions come in two layers:
+ *
+ * - Site roles (WordPress roles, see roles.php). Administrators and CheckMate
+ *   Managers (chkm_manage_workspaces) can do everything in every workspace.
+ * - Workspace roles. Each person gets one role per workspace; a role is a named
+ *   bundle of the permissions in chkm_workspace_permissions(), editable per
+ *   workspace. chkm_can() answers "may this person do X in this workspace?",
+ *   and every handler asks it on every request.
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/** Option that holds templates saved from customized workspaces. */
+define( 'CHKM_TEMPLATES_OPTION', 'chkm_workspace_templates' );
+
+/** The role every workspace has that holds every permission and cannot be edited. */
+define( 'CHKM_WORKSPACE_ADMIN_ROLE', 'admin' );
+
+// ---------------------------------------------------------------------------
+// Definitions
+// ---------------------------------------------------------------------------
+
+/**
+ * Workspace permissions, in the order the role grid shows them.
+ *
+ * @return array<string, string> Permission key => label.
+ */
+function chkm_workspace_permissions() {
+	return [
+		'edit_workspace'       => 'Edit workspace settings, roles and templates',
+		'assign_roles'         => 'Assign workspace roles to people',
+		'manage_activities'    => 'Create and edit activities',
+		'manage_registrations' => 'Manage registrations and waitlist',
+		'schedule_volunteers'  => 'Schedule volunteers',
+		'run_station'          => "Run a check-in station, see who's here",
+		'check_out'            => 'Check people out, override a pickup warning',
+		'see_medical'          => 'See medical, allergy and custody notes',
+		'see_contacts'         => 'See contact details (phone, email)',
+		'message_people'       => 'Message people (email, text)',
+		'view_reports'         => 'View reports, export CSV',
+		'own_shifts'           => 'See own shifts, accept, decline, swap',
+		'own_household'        => 'Register and check in own household',
+	];
+}
+
+/**
+ * Permissions that open the CheckMate screens in wp-admin.
+ *
+ * @return string[]
+ */
+function chkm_admin_area_permissions() {
+	return [ 'edit_workspace', 'assign_roles', 'manage_activities', 'manage_registrations', 'view_reports' ];
+}
+
+/**
+ * Roles every new workspace starts with (the doc's default grid).
+ *
+ * @return array<string, array{label: string, permissions: string[]}>
+ */
+function chkm_default_workspace_roles() {
+	$all = array_keys( chkm_workspace_permissions() );
+	return [
+		CHKM_WORKSPACE_ADMIN_ROLE => [
+			'label'       => 'Workspace admin',
+			'permissions' => $all,
+		],
+		'coordinator'             => [
+			'label'       => 'Coordinator',
+			'permissions' => array_values( array_diff( $all, [ 'edit_workspace', 'assign_roles' ] ) ),
+		],
+		'staff'                   => [
+			'label'       => 'Staff',
+			'permissions' => [ 'run_station', 'check_out', 'see_medical', 'own_shifts', 'own_household' ],
+		],
+		'volunteer'               => [
+			'label'       => 'Volunteer',
+			'permissions' => [ 'own_shifts', 'own_household' ],
+		],
+		'member'                  => [
+			'label'       => 'Member',
+			'permissions' => [ 'own_household' ],
+		],
+	];
+}
+
+/**
+ * Modules a workspace can switch on. "available" is false for modules a later
+ * phase builds: they can be switched on already, but do nothing yet.
+ *
+ * @return array<string, array{label: string, description: string, available: bool}>
+ */
+function chkm_workspace_modules() {
+	return [
+		'registration'  => [
+			'label'       => 'Registration',
+			'description' => 'People sign up ahead of time, with questions, capacity and a waitlist.',
+			'available'   => true,
+		],
+		'checkin'       => [
+			'label'       => 'Check-in',
+			'description' => 'People check in and out from a phone with the QR code.',
+			'available'   => true,
+		],
+		'secure_pickup' => [
+			'label'       => 'Secure pickup',
+			'description' => 'Children get a pickup code at check-in that is needed to check them out.',
+			'available'   => true,
+		],
+		'rooms'         => [
+			'label'       => 'Rooms and ratios',
+			'description' => 'Rooms or groups with age or grade rules, capacity and ratios.',
+			'available'   => false,
+		],
+		'volunteers'    => [
+			'label'       => 'Volunteer shifts',
+			'description' => 'Shifts, positions needed, accept or decline, reminders and swaps.',
+			'available'   => false,
+		],
+		'labels'        => [
+			'label'       => 'Labels',
+			'description' => 'Name tags and pickup labels.',
+			'available'   => false,
+		],
+		'messaging'     => [
+			'label'       => 'Messaging',
+			'description' => 'Email and text people in the workspace.',
+			'available'   => false,
+		],
+	];
+}
+
+/**
+ * Who can use a workspace's links.
+ *
+ * @return array<string, string>
+ */
+function chkm_workspace_audiences() {
+	return [
+		'public'  => 'Anyone with the link',
+		'members' => 'Signed-in site members',
+		'invited' => 'Invited people only',
+	];
+}
+
+/**
+ * Workspace types: starting templates. "preset" is the check-in preset new
+ * activities in the workspace start with (see chkm_event_presets()).
+ *
+ * @return array<string, array{label: string, example: string, modules: string[], audience: string, preset: string, color: string, icon: string}>
+ */
+function chkm_workspace_types() {
+	return [
+		'kids'       => [
+			'label'    => 'Kids check-in',
+			'example'  => 'Sunday school, nursery, youth night',
+			'modules'  => [ 'checkin', 'secure_pickup', 'rooms', 'labels' ],
+			'audience' => 'public',
+			'preset'   => 'kids',
+			'color'    => '#2e7d32',
+			'icon'     => 'smiley',
+		],
+		'event'      => [
+			'label'    => 'Event registration',
+			'example'  => 'VBS, retreat, banquet, class',
+			'modules'  => [ 'registration', 'checkin' ],
+			'audience' => 'public',
+			'preset'   => 'general',
+			'color'    => '#1565c0',
+			'icon'     => 'tickets-alt',
+		],
+		'volunteer'  => [
+			'label'    => 'Volunteer management',
+			'example'  => 'Greeters, kitchen, kids team',
+			'modules'  => [ 'checkin', 'volunteers' ],
+			'audience' => 'members',
+			'preset'   => 'general',
+			'color'    => '#6a1b9a',
+			'icon'     => 'groups',
+		],
+		'signup'     => [
+			'label'    => 'Sign-up sheet',
+			'example'  => 'Potluck dishes, carpool, meal train',
+			'modules'  => [ 'registration' ],
+			'audience' => 'public',
+			'preset'   => 'general',
+			'color'    => '#ef6c00',
+			'icon'     => 'clipboard',
+		],
+		'roster'     => [
+			'label'    => 'Membership roster',
+			'example'  => 'Daycare, school class, club',
+			'modules'  => [ 'checkin', 'secure_pickup', 'rooms' ],
+			'audience' => 'invited',
+			'preset'   => 'kids',
+			'color'    => '#00838f',
+			'icon'     => 'id-alt',
+		],
+		'attendance' => [
+			'label'    => 'General attendance',
+			'example'  => 'Small groups, classes, meetings',
+			'modules'  => [ 'checkin' ],
+			'audience' => 'public',
+			'preset'   => 'general',
+			'color'    => '#546e7a',
+			'icon'     => 'yes-alt',
+		],
+	];
+}
+
+/**
+ * Dashicons a workspace can use on its tile.
+ *
+ * @return string[]
+ */
+function chkm_workspace_icons() {
+	return [ 'smiley', 'tickets-alt', 'groups', 'clipboard', 'id-alt', 'yes-alt', 'heart', 'calendar-alt', 'welcome-learn-more', 'star-filled', 'megaphone', 'food', 'admin-home', 'universal-access', 'book' ];
+}
+
+/** Values allowed in workspaces.status. */
+function chkm_workspace_statuses() {
+	return [ 'active', 'archived' ];
+}
+
+// ---------------------------------------------------------------------------
+// Pure helpers
+// ---------------------------------------------------------------------------
+
+/**
+ * A color as #rrggbb, or the fallback.
+ *
+ * @param mixed  $color    Typed color.
+ * @param string $fallback Used when $color is not a hex color.
+ * @return string
+ */
+function chkm_sanitize_color( $color, $fallback = '#546e7a' ) {
+	$color = strtolower( trim( (string) $color ) );
+	if ( preg_match( '/^#([0-9a-f]{3})$/', $color, $m ) ) {
+		$color = '#' . $m[1][0] . $m[1][0] . $m[1][1] . $m[1][1] . $m[1][2] . $m[1][2];
+	}
+	return preg_match( '/^#[0-9a-f]{6}$/', $color ) ? $color : $fallback;
+}
+
+/**
+ * Keep only known permission keys, in the grid's order.
+ *
+ * @param mixed $permissions Submitted keys.
+ * @return string[]
+ */
+function chkm_sanitize_permissions( $permissions ) {
+	$given = is_array( $permissions ) ? array_map( 'strval', $permissions ) : [];
+	return array_values( array_intersect( array_keys( chkm_workspace_permissions() ), $given ) );
+}
+
+/**
+ * Keep only known module keys, in the module list's order.
+ *
+ * @param mixed $modules Submitted keys.
+ * @return string[]
+ */
+function chkm_sanitize_modules( $modules ) {
+	$given = is_array( $modules ) ? array_map( 'strval', $modules ) : [];
+	return array_values( array_intersect( array_keys( chkm_workspace_modules() ), $given ) );
+}
+
+/**
+ * Clean a workspace form into column values.
+ *
+ * @param array $data name, ws_type, color, icon, audience, modules[], status.
+ * @return array|false Column values, or false without a name.
+ */
+function chkm_sanitize_workspace( array $data ) {
+	$name = trim( (string) preg_replace( '/\s+/', ' ', wp_strip_all_tags( (string) ( $data['name'] ?? '' ) ) ) );
+	if ( '' === $name ) {
+		return false;
+	}
+	$types = chkm_workspace_types();
+	$type  = array_key_exists( $data['ws_type'] ?? '', $types ) ? $data['ws_type'] : 'attendance';
+	$icon  = in_array( $data['icon'] ?? '', chkm_workspace_icons(), true ) ? $data['icon'] : $types[ $type ]['icon'];
+	return [
+		'name'     => mb_substr( $name, 0, 191 ),
+		'ws_type'  => $type,
+		'color'    => chkm_sanitize_color( $data['color'] ?? '', $types[ $type ]['color'] ),
+		'icon'     => $icon,
+		'audience' => array_key_exists( $data['audience'] ?? '', chkm_workspace_audiences() ) ? $data['audience'] : $types[ $type ]['audience'],
+		'modules'  => wp_json_encode( chkm_sanitize_modules( $data['modules'] ?? $types[ $type ]['modules'] ) ),
+		'status'   => in_array( $data['status'] ?? '', chkm_workspace_statuses(), true ) ? $data['status'] : 'active',
+	];
+}
+
+/**
+ * A workspace's modules.
+ *
+ * @param object $workspace Workspace row.
+ * @return string[]
+ */
+function chkm_workspace_module_list( $workspace ) {
+	$modules = json_decode( (string) ( $workspace->modules ?? '' ), true );
+	return chkm_sanitize_modules( is_array( $modules ) ? $modules : [] );
+}
+
+/**
+ * Whether a workspace has a module switched on.
+ *
+ * @param object|null $workspace Workspace row.
+ * @param string      $module    Module key.
+ * @return bool
+ */
+function chkm_workspace_has_module( $workspace, $module ) {
+	return $workspace && in_array( $module, chkm_workspace_module_list( $workspace ), true );
+}
+
+/**
+ * The activity rules a workspace's modules force: a module that is off turns
+ * the matching rule off on every activity.
+ *
+ * @param string[] $modules The workspace's modules.
+ * @return array<string, int> Column => 0 for each rule that must be off.
+ */
+function chkm_rules_forced_off( array $modules ) {
+	$off = [];
+	if ( ! in_array( 'registration', $modules, true ) ) {
+		$off['registration_enabled'] = 0;
+	}
+	if ( ! in_array( 'checkin', $modules, true ) ) {
+		$off['checkin_enabled'] = 0;
+	}
+	if ( ! in_array( 'secure_pickup', $modules, true ) ) {
+		$off['secure_checkout'] = 0;
+	}
+	return $off;
+}
+
+/**
+ * Whether a person may use a workspace's public pages (check-in, sign-up).
+ *
+ * @param string $audience     The workspace's audience.
+ * @param bool   $signed_in    The person is signed in.
+ * @param bool   $is_included  The person holds a workspace role that lets them
+ *                             register and check in their household (or manages
+ *                             every workspace).
+ * @return string ok, sign_in (they must sign in first) or denied.
+ */
+function chkm_audience_decision( $audience, $signed_in, $is_included ) {
+	if ( 'members' === $audience ) {
+		return $signed_in ? 'ok' : 'sign_in';
+	}
+	if ( 'invited' === $audience ) {
+		if ( ! $signed_in ) {
+			return 'sign_in';
+		}
+		return $is_included ? 'ok' : 'denied';
+	}
+	return 'ok';
+}
+
+/**
+ * A role key for a new custom role, unique among the workspace's roles.
+ *
+ * @param string   $label Role name.
+ * @param string[] $taken Keys already used.
+ * @return string
+ */
+function chkm_new_role_key( $label, array $taken ) {
+	$base = strtolower( (string) preg_replace( '/[^A-Za-z0-9]+/', '_', (string) $label ) );
+	$base = trim( substr( $base, 0, 30 ), '_' );
+	if ( '' === $base ) {
+		$base = 'role';
+	}
+	$key = $base;
+	for ( $n = 2; in_array( $key, $taken, true ); $n++ ) {
+		$key = $base . '_' . $n;
+	}
+	return $key;
+}
+
+/**
+ * Clean a saved template.
+ *
+ * @param mixed $template label, ws_type, modules, audience, roles.
+ * @return array|null
+ */
+function chkm_sanitize_template( $template ) {
+	if ( ! is_array( $template ) ) {
+		return null;
+	}
+	$label = trim( wp_strip_all_tags( (string) ( $template['label'] ?? '' ) ) );
+	$types = chkm_workspace_types();
+	if ( '' === $label || ! isset( $types[ $template['ws_type'] ?? '' ] ) ) {
+		return null;
+	}
+	$roles = [];
+	foreach ( (array) ( $template['roles'] ?? [] ) as $key => $role ) {
+		$key = strtolower( (string) preg_replace( '/[^A-Za-z0-9_]/', '', (string) $key ) );
+		if ( '' === $key || ! is_array( $role ) ) {
+			continue;
+		}
+		$role_label    = trim( wp_strip_all_tags( (string) ( $role['label'] ?? '' ) ) );
+		$roles[ $key ] = [
+			'label'       => '' !== $role_label ? mb_substr( $role_label, 0, 100 ) : $key,
+			'permissions' => CHKM_WORKSPACE_ADMIN_ROLE === $key ? array_keys( chkm_workspace_permissions() ) : chkm_sanitize_permissions( $role['permissions'] ?? [] ),
+		];
+	}
+	if ( ! isset( $roles[ CHKM_WORKSPACE_ADMIN_ROLE ] ) ) {
+		$defaults = chkm_default_workspace_roles();
+		$roles    = [ CHKM_WORKSPACE_ADMIN_ROLE => $defaults[ CHKM_WORKSPACE_ADMIN_ROLE ] ] + $roles;
+	}
+	return [
+		'label'    => mb_substr( $label, 0, 100 ),
+		'ws_type'  => $template['ws_type'],
+		'modules'  => chkm_sanitize_modules( $template['modules'] ?? [] ),
+		'audience' => array_key_exists( $template['audience'] ?? '', chkm_workspace_audiences() ) ? $template['audience'] : 'public',
+		'roles'    => $roles,
+	];
+}
+
+/**
+ * Which workspace each migrated event goes to, and the modules that workspace
+ * needs so nothing an event already uses is switched off.
+ *
+ * @param object[] $events Events with id, preset, registration_enabled, secure_checkout.
+ * @return array<string, array{ws_type: string, name: string, event_ids: int[], modules: string[]}>
+ *         Keyed by preset (kids, general); a preset with no events is left out.
+ */
+function chkm_workspace_migration_plan( array $events ) {
+	$types = chkm_workspace_types();
+	$plan  = [];
+	foreach ( $events as $event ) {
+		$preset = 'kids' === $event->preset ? 'kids' : 'general';
+		if ( ! isset( $plan[ $preset ] ) ) {
+			$type            = 'kids' === $preset ? 'kids' : 'event';
+			$plan[ $preset ] = [
+				'ws_type'   => $type,
+				'name'      => 'kids' === $preset ? 'Kids check-in' : 'Events',
+				'event_ids' => [],
+				'modules'   => $types[ $type ]['modules'],
+			];
+		}
+		$plan[ $preset ]['event_ids'][] = (int) $event->id;
+		if ( ! empty( $event->registration_enabled ) ) {
+			$plan[ $preset ]['modules'][] = 'registration';
+		}
+		if ( ! empty( $event->secure_checkout ) ) {
+			$plan[ $preset ]['modules'][] = 'secure_pickup';
+		}
+		$plan[ $preset ]['modules'][] = 'checkin';
+	}
+	foreach ( $plan as $preset => $item ) {
+		$plan[ $preset ]['modules'] = chkm_sanitize_modules( array_unique( $item['modules'] ) );
+	}
+	return $plan;
+}
+
+// ---------------------------------------------------------------------------
+// Workspaces
+// ---------------------------------------------------------------------------
+
+/**
+ * Create a workspace with its own secret key and starting roles.
+ *
+ * @param array      $data  Output of chkm_sanitize_workspace().
+ * @param array|null $roles Roles to start with (key => label, permissions);
+ *                          the default roles when null.
+ * @return int|false New workspace id, or false on failure.
+ */
+function chkm_create_workspace( array $data, $roles = null ) {
+	global $wpdb;
+	if ( empty( $data['name'] ) ) {
+		return false;
+	}
+	$now = current_time( 'mysql', true );
+	$id  = 0;
+	for ( $try = 0; $try < 5 && ! $id; $try++ ) {
+		$row = array_merge(
+			[ 'organization_id' => chkm_default_organization_id() ],
+			$data,
+			[
+				'secret_key' => chkm_generate_secret_key(),
+				'created_by' => get_current_user_id() ? get_current_user_id() : null,
+				'created_at' => $now,
+				'updated_at' => $now,
+			]
+		);
+		if ( $wpdb->insert( chkm_table( 'workspaces' ), $row ) ) {
+			$id = (int) $wpdb->insert_id;
+		}
+	}
+	if ( ! $id ) {
+		return false;
+	}
+	chkm_log( 'workspace_created', $id, 'workspace', $id, [ 'name' => $data['name'] ] );
+	$sort = 0;
+	foreach ( ( null === $roles ? chkm_default_workspace_roles() : $roles ) as $key => $role ) {
+		chkm_save_workspace_role( $id, $key, $role['label'], $role['permissions'], $sort++ );
+	}
+	return $id;
+}
+
+/**
+ * Update a workspace. Modules switched off turn the matching rule off on all
+ * of its activities.
+ *
+ * @param int   $id   Workspace id.
+ * @param array $data Output of chkm_sanitize_workspace().
+ * @return bool
+ */
+function chkm_update_workspace( $id, array $data ) {
+	global $wpdb;
+	$before = chkm_get_workspace( $id );
+	unset( $data['secret_key'], $data['created_by'], $data['created_at'], $data['organization_id'] );
+	$data['updated_at'] = current_time( 'mysql', true );
+	$ok                 = false !== $wpdb->update( chkm_table( 'workspaces' ), $data, [ 'id' => absint( $id ) ] );
+	if ( $ok && isset( $data['modules'] ) ) {
+		$modules = chkm_sanitize_modules( json_decode( (string) $data['modules'], true ) );
+		$off     = chkm_rules_forced_off( $modules );
+		if ( $off ) {
+			$wpdb->update( chkm_table( 'events' ), $off, [ 'workspace_id' => absint( $id ) ] );
+		}
+		if ( $before && in_array( 'checkin', $modules, true ) && ! chkm_workspace_has_module( $before, 'checkin' ) ) {
+			// Check-in was switched back on: every activity takes check-ins again.
+			$wpdb->update( chkm_table( 'events' ), [ 'checkin_enabled' => 1 ], [ 'workspace_id' => absint( $id ) ] );
+		}
+	}
+	if ( $ok && $before ) {
+		$changes = [];
+		foreach ( $data as $key => $value ) {
+			if ( 'updated_at' !== $key && isset( $before->$key ) && (string) $before->$key !== (string) $value ) {
+				$changes[ $key ] = [ (string) $before->$key, (string) $value ];
+			}
+		}
+		if ( $changes ) {
+			chkm_log( 'workspace_updated', $id, 'workspace', $id, $changes );
+		}
+	}
+	return $ok;
+}
+
+/**
+ * One workspace.
+ *
+ * @param int $id Workspace id.
+ * @return object|null
+ */
+function chkm_get_workspace( $id ) {
+	global $wpdb;
+	$id = absint( $id );
+	if ( ! $id ) {
+		return null;
+	}
+	$table = chkm_table( 'workspaces' );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table().
+	return $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE id = %d", $id ) );
+}
+
+/**
+ * Workspaces by name.
+ *
+ * @param array $args status (active, archived or '' for both), ids (limit to these).
+ * @return object[]
+ */
+function chkm_get_workspaces( array $args = [] ) {
+	global $wpdb;
+	$table  = chkm_table( 'workspaces' );
+	$status = $args['status'] ?? '';
+	$where  = in_array( $status, chkm_workspace_statuses(), true ) ? $wpdb->prepare( 'WHERE status = %s', $status ) : 'WHERE 1=1';
+	if ( isset( $args['ids'] ) ) {
+		$ids = array_filter( array_map( 'absint', (array) $args['ids'] ) );
+		if ( ! $ids ) {
+			return [];
+		}
+		$where .= ' AND id IN (' . implode( ',', $ids ) . ')';
+	}
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table(); $where built from prepare() and integers.
+	return (array) $wpdb->get_results( "SELECT * FROM {$table} {$where} ORDER BY status ASC, name ASC" );
+}
+
+/**
+ * The workspace an activity belongs to.
+ *
+ * @param object $event Event row.
+ * @return object|null
+ */
+function chkm_event_workspace( $event ) {
+	return ( $event && ! empty( $event->workspace_id ) ) ? chkm_get_workspace( $event->workspace_id ) : null;
+}
+
+/**
+ * Number of activities in a workspace.
+ *
+ * @param int $id Workspace id.
+ * @return int
+ */
+function chkm_count_workspace_events( $id ) {
+	global $wpdb;
+	$table = chkm_table( 'events' );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table().
+	return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$table} WHERE workspace_id = %d", absint( $id ) ) );
+}
+
+/**
+ * Delete a workspace that has no activities, with its roles and people.
+ * A workspace with activities is archived instead.
+ *
+ * @param int $id Workspace id.
+ * @return bool False if it has activities or could not be deleted.
+ */
+function chkm_delete_workspace( $id ) {
+	global $wpdb;
+	$id = absint( $id );
+	if ( ! $id || chkm_count_workspace_events( $id ) > 0 ) {
+		return false;
+	}
+	$ws = chkm_get_workspace( $id );
+	$wpdb->delete( chkm_table( 'workspace_people' ), [ 'workspace_id' => $id ] );
+	$wpdb->delete( chkm_table( 'workspace_roles' ), [ 'workspace_id' => $id ] );
+	$ok = (bool) $wpdb->delete( chkm_table( 'workspaces' ), [ 'id' => $id ] );
+	if ( $ok ) {
+		chkm_reset_permission_cache();
+		chkm_log( 'workspace_deleted', null, 'workspace', $id, [ 'name' => $ws ? $ws->name : '' ] );
+	}
+	return $ok;
+}
+
+/**
+ * Give a workspace a new secret key. Its old link stops working.
+ *
+ * @param int $id Workspace id.
+ * @return string|false The new key, or false on failure.
+ */
+function chkm_regenerate_workspace_key( $id ) {
+	global $wpdb;
+	$key = chkm_generate_secret_key();
+	$ok  = $wpdb->update(
+		chkm_table( 'workspaces' ),
+		[
+			'secret_key' => $key,
+			'updated_at' => current_time( 'mysql', true ),
+		],
+		[ 'id' => absint( $id ) ]
+	);
+	if ( $ok ) {
+		chkm_log( 'workspace_key_regenerated', $id, 'workspace', $id );
+	}
+	return $ok ? $key : false;
+}
+
+// ---------------------------------------------------------------------------
+// Workspace roles
+// ---------------------------------------------------------------------------
+
+/**
+ * A workspace's roles in grid order, with permissions decoded.
+ *
+ * @param int $workspace_id Workspace id.
+ * @return array<string, object> Role key => row (label, permissions array, is_custom).
+ */
+function chkm_get_workspace_roles( $workspace_id ) {
+	global $wpdb;
+	$table = chkm_table( 'workspace_roles' );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table().
+	$rows     = (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} WHERE workspace_id = %d ORDER BY sort_order ASC, id ASC", absint( $workspace_id ) ) );
+	$defaults = chkm_default_workspace_roles();
+	$roles    = [];
+	foreach ( $rows as $row ) {
+		$perms            = json_decode( (string) $row->permissions, true );
+		$row->permissions = CHKM_WORKSPACE_ADMIN_ROLE === $row->role_key ? array_keys( chkm_workspace_permissions() ) : chkm_sanitize_permissions( is_array( $perms ) ? $perms : [] );
+		$row->is_custom   = ! isset( $defaults[ $row->role_key ] );
+		$roles[ $row->role_key ] = $row;
+	}
+	return $roles;
+}
+
+/**
+ * Create or update a role. The workspace admin role always keeps every permission.
+ *
+ * @param int      $workspace_id Workspace id.
+ * @param string   $key          Role key.
+ * @param string   $label        Role name.
+ * @param string[] $permissions  Permission keys.
+ * @param int|null $sort         Position in the grid; kept when null.
+ * @return bool
+ */
+function chkm_save_workspace_role( $workspace_id, $key, $label, array $permissions, $sort = null ) {
+	global $wpdb;
+	$key   = strtolower( (string) preg_replace( '/[^A-Za-z0-9_]/', '', (string) $key ) );
+	$label = mb_substr( trim( wp_strip_all_tags( (string) $label ) ), 0, 100 );
+	if ( '' === $key || '' === $label ) {
+		return false;
+	}
+	$perms = CHKM_WORKSPACE_ADMIN_ROLE === $key ? array_keys( chkm_workspace_permissions() ) : chkm_sanitize_permissions( $permissions );
+	$table = chkm_table( 'workspace_roles' );
+	$now   = current_time( 'mysql', true );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table().
+	$existing = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE workspace_id = %d AND role_key = %s", absint( $workspace_id ), $key ) );
+	if ( $existing ) {
+		$row = [
+			'label'       => $label,
+			'permissions' => wp_json_encode( $perms ),
+			'updated_at'  => $now,
+		];
+		if ( null !== $sort ) {
+			$row['sort_order'] = (int) $sort;
+		}
+		$ok  = false !== $wpdb->update( $table, $row, [ 'id' => (int) $existing->id ] );
+		$old = json_decode( (string) $existing->permissions, true );
+		if ( $ok && ( $label !== $existing->label || chkm_sanitize_permissions( is_array( $old ) ? $old : [] ) !== $perms ) ) {
+			chkm_log(
+				'role_updated',
+				$workspace_id,
+				'role',
+				(int) $existing->id,
+				[
+					'role'    => $key,
+					'label'   => $label,
+					'added'   => array_values( array_diff( $perms, is_array( $old ) ? $old : [] ) ),
+					'removed' => array_values( array_diff( is_array( $old ) ? $old : [], $perms ) ),
+				]
+			);
+		}
+	} else {
+		$ok = (bool) $wpdb->insert(
+			$table,
+			[
+				'workspace_id' => absint( $workspace_id ),
+				'role_key'     => $key,
+				'label'        => $label,
+				'permissions'  => wp_json_encode( $perms ),
+				'sort_order'   => null !== $sort ? (int) $sort : 100,
+				'created_at'   => $now,
+				'updated_at'   => $now,
+			]
+		);
+		if ( $ok ) {
+			chkm_log(
+				'role_created',
+				$workspace_id,
+				'role',
+				(int) $wpdb->insert_id,
+				[
+					'role'        => $key,
+					'label'       => $label,
+					'permissions' => $perms,
+				]
+			);
+		}
+	}
+	chkm_reset_permission_cache();
+	return $ok;
+}
+
+/**
+ * Delete a custom role nobody holds.
+ *
+ * @param int    $workspace_id Workspace id.
+ * @param string $key          Role key.
+ * @return bool False for a default role or one people still hold.
+ */
+function chkm_delete_workspace_role( $workspace_id, $key ) {
+	global $wpdb;
+	if ( isset( chkm_default_workspace_roles()[ $key ] ) ) {
+		return false;
+	}
+	$people = chkm_table( 'workspace_people' );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table().
+	$held = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$people} WHERE workspace_id = %d AND role_key = %s", absint( $workspace_id ), $key ) );
+	if ( $held > 0 ) {
+		return false;
+	}
+	$ok = (bool) $wpdb->delete(
+		chkm_table( 'workspace_roles' ),
+		[
+			'workspace_id' => absint( $workspace_id ),
+			'role_key'     => $key,
+		]
+	);
+	if ( $ok ) {
+		chkm_log( 'role_deleted', $workspace_id, 'role', 0, [ 'role' => $key ] );
+		chkm_reset_permission_cache();
+	}
+	return $ok;
+}
+
+// ---------------------------------------------------------------------------
+// People in workspaces
+// ---------------------------------------------------------------------------
+
+/**
+ * People who hold a role in a workspace, by name.
+ *
+ * @param int $workspace_id Workspace id.
+ * @return object[] Rows with user_id, role_key, display_name, user_email, user_login.
+ */
+function chkm_get_workspace_people( $workspace_id ) {
+	global $wpdb;
+	$table = chkm_table( 'workspace_people' );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names from chkm_table() and $wpdb.
+	$sql = $wpdb->prepare( "SELECT p.*, u.display_name, u.user_email, u.user_login FROM {$table} p JOIN {$wpdb->users} u ON u.ID = p.user_id WHERE p.workspace_id = %d ORDER BY u.display_name ASC", absint( $workspace_id ) );
+	return (array) $wpdb->get_results( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- prepared above.
+}
+
+/**
+ * Give a person a role in a workspace, or change it.
+ *
+ * @param int    $workspace_id Workspace id.
+ * @param int    $user_id      WordPress user id.
+ * @param string $role_key     One of the workspace's roles.
+ * @return bool
+ */
+function chkm_set_workspace_role( $workspace_id, $user_id, $role_key ) {
+	global $wpdb;
+	$workspace_id = absint( $workspace_id );
+	$user_id      = absint( $user_id );
+	$roles        = chkm_get_workspace_roles( $workspace_id );
+	if ( ! $workspace_id || ! $user_id || ! isset( $roles[ $role_key ] ) ) {
+		return false;
+	}
+	$table = chkm_table( 'workspace_people' );
+	$now   = current_time( 'mysql', true );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table().
+	$existing = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE workspace_id = %d AND user_id = %d", $workspace_id, $user_id ) );
+	if ( $existing ) {
+		if ( $existing->role_key === $role_key ) {
+			return true;
+		}
+		$ok = false !== $wpdb->update(
+			$table,
+			[
+				'role_key'   => $role_key,
+				'updated_at' => $now,
+			],
+			[ 'id' => (int) $existing->id ]
+		);
+	} else {
+		$ok = (bool) $wpdb->insert(
+			$table,
+			[
+				'workspace_id' => $workspace_id,
+				'user_id'      => $user_id,
+				'role_key'     => $role_key,
+				'added_by'     => get_current_user_id() ? get_current_user_id() : null,
+				'created_at'   => $now,
+				'updated_at'   => $now,
+			]
+		);
+	}
+	if ( $ok ) {
+		chkm_log(
+			'role_granted',
+			$workspace_id,
+			'user',
+			$user_id,
+			[
+				'role' => $role_key,
+				'from' => $existing ? $existing->role_key : '',
+			]
+		);
+		chkm_reset_permission_cache();
+	}
+	return $ok;
+}
+
+/**
+ * Take a person out of a workspace.
+ *
+ * @param int $workspace_id Workspace id.
+ * @param int $user_id      WordPress user id.
+ * @return bool
+ */
+function chkm_remove_workspace_person( $workspace_id, $user_id ) {
+	global $wpdb;
+	$ok = (bool) $wpdb->delete(
+		chkm_table( 'workspace_people' ),
+		[
+			'workspace_id' => absint( $workspace_id ),
+			'user_id'      => absint( $user_id ),
+		]
+	);
+	if ( $ok ) {
+		chkm_log( 'role_removed', $workspace_id, 'user', $user_id );
+		chkm_reset_permission_cache();
+	}
+	return $ok;
+}
+
+// ---------------------------------------------------------------------------
+// Permission checks
+// ---------------------------------------------------------------------------
+
+/** Forget cached permissions, after roles or people change. */
+function chkm_reset_permission_cache() {
+	$GLOBALS['chkm_permission_cache'] = [];
+}
+
+/**
+ * Every workspace permission a user holds, by workspace.
+ *
+ * @param int $user_id WordPress user id.
+ * @return array<int, string[]> Workspace id => permission keys.
+ */
+function chkm_user_workspace_permissions( $user_id ) {
+	global $wpdb;
+	$user_id = absint( $user_id );
+	if ( ! $user_id ) {
+		return [];
+	}
+	if ( isset( $GLOBALS['chkm_permission_cache'][ $user_id ] ) ) {
+		return $GLOBALS['chkm_permission_cache'][ $user_id ];
+	}
+	$people = chkm_table( 'workspace_people' );
+	$roles  = chkm_table( 'workspace_roles' );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names from chkm_table().
+	$sql  = $wpdb->prepare( "SELECT p.workspace_id, p.role_key, r.permissions FROM {$people} p JOIN {$roles} r ON r.workspace_id = p.workspace_id AND r.role_key = p.role_key WHERE p.user_id = %d", $user_id );
+	$rows = (array) $wpdb->get_results( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- prepared above.
+	$out  = [];
+	foreach ( $rows as $row ) {
+		$perms = json_decode( (string) $row->permissions, true );
+		$out[ (int) $row->workspace_id ] = CHKM_WORKSPACE_ADMIN_ROLE === $row->role_key ? array_keys( chkm_workspace_permissions() ) : chkm_sanitize_permissions( is_array( $perms ) ? $perms : [] );
+	}
+	$GLOBALS['chkm_permission_cache'][ $user_id ] = $out;
+	return $out;
+}
+
+/**
+ * Whether a user manages every workspace (Administrators and CheckMate Managers).
+ *
+ * @param int $user_id WordPress user id; 0 for the current user.
+ * @return bool
+ */
+function chkm_manages_all_workspaces( $user_id = 0 ) {
+	$user_id = $user_id ? absint( $user_id ) : get_current_user_id();
+	return $user_id && user_can( $user_id, CHKM_CAP_MANAGE_WORKSPACES );
+}
+
+/**
+ * Whether a user may do something in a workspace. Every handler calls this on
+ * every request; screens only hide what a person cannot use.
+ *
+ * @param string $permission   Key from chkm_workspace_permissions().
+ * @param int    $workspace_id Workspace id.
+ * @param int    $user_id      WordPress user id; 0 for the current user.
+ * @return bool
+ */
+function chkm_can( $permission, $workspace_id, $user_id = 0 ) {
+	$user_id      = $user_id ? absint( $user_id ) : get_current_user_id();
+	$workspace_id = absint( $workspace_id );
+	if ( ! $user_id || ! $workspace_id || ! isset( chkm_workspace_permissions()[ $permission ] ) ) {
+		return false;
+	}
+	if ( chkm_manages_all_workspaces( $user_id ) ) {
+		return true;
+	}
+	$all = chkm_user_workspace_permissions( $user_id );
+	return isset( $all[ $workspace_id ] ) && in_array( $permission, $all[ $workspace_id ], true );
+}
+
+/**
+ * Whether a user may do something in an activity's workspace.
+ *
+ * @param string $permission Key from chkm_workspace_permissions().
+ * @param object $event      Event row.
+ * @param int    $user_id    WordPress user id; 0 for the current user.
+ * @return bool
+ */
+function chkm_can_in_event( $permission, $event, $user_id = 0 ) {
+	return $event && chkm_can( $permission, (int) $event->workspace_id, $user_id );
+}
+
+/**
+ * Workspaces where a user holds any of some permissions.
+ *
+ * @param string|string[] $permissions One or more keys from chkm_workspace_permissions().
+ * @param int             $user_id     WordPress user id; 0 for the current user.
+ * @return int[] Workspace ids; every workspace for those who manage them all.
+ */
+function chkm_workspace_ids_where( $permissions, $user_id = 0 ) {
+	global $wpdb;
+	$user_id = $user_id ? absint( $user_id ) : get_current_user_id();
+	if ( ! $user_id ) {
+		return [];
+	}
+	if ( chkm_manages_all_workspaces( $user_id ) ) {
+		$table = chkm_table( 'workspaces' );
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table().
+		return array_map( 'intval', (array) $wpdb->get_col( "SELECT id FROM {$table}" ) );
+	}
+	$ids = [];
+	foreach ( chkm_user_workspace_permissions( $user_id ) as $workspace_id => $perms ) {
+		if ( array_intersect( (array) $permissions, $perms ) ) {
+			$ids[] = (int) $workspace_id;
+		}
+	}
+	return $ids;
+}
+
+/**
+ * Whether the current person may use an activity's check-in and sign-up pages,
+ * by its workspace's audience.
+ *
+ * @param object $event Event row.
+ * @return string ok, sign_in or denied.
+ */
+function chkm_event_access( $event ) {
+	$ws = chkm_event_workspace( $event );
+	if ( ! $ws ) {
+		return 'ok';
+	}
+	if ( 'archived' === $ws->status ) {
+		return 'denied';
+	}
+	$signed_in = is_user_logged_in();
+	return chkm_audience_decision( (string) $ws->audience, $signed_in, $signed_in && chkm_can( 'own_household', (int) $ws->id ) );
+}
+
+/**
+ * Whether an activity belongs on the site-wide "choose your event" list: it
+ * takes check-ins, and the person can use it or could after signing in as a
+ * site member. Invite-only workspaces stay off the list for everyone else.
+ *
+ * @param object $event Event row.
+ * @return bool
+ */
+function chkm_event_listed( $event ) {
+	if ( ! chkm_checkin_is_open( $event ) ) {
+		return false;
+	}
+	$access = chkm_event_access( $event );
+	if ( 'sign_in' === $access ) {
+		$ws = chkm_event_workspace( $event );
+		return $ws && 'members' === $ws->audience;
+	}
+	return 'ok' === $access;
+}
+
+add_filter( 'user_has_cap', 'chkm_dynamic_caps', 10, 4 );
+/**
+ * Two capabilities that depend on workspace roles rather than WordPress roles,
+ * so wp-admin menus can use them:
+ *
+ * - chkm_admin_area: holds a permission that needs the CheckMate screens in
+ *   some workspace (chkm_admin_area_permissions()), or manages every workspace.
+ * - chkm_any_<permission>: holds that permission in some workspace.
+ *
+ * @param array    $allcaps Capabilities the user has.
+ * @param string[] $caps    Capabilities being checked.
+ * @param array    $args    Arguments of the check.
+ * @param WP_User  $user    The user.
+ * @return array
+ */
+function chkm_dynamic_caps( $allcaps, $caps, $args, $user ) {
+	foreach ( (array) $caps as $cap ) {
+		if ( 'chkm_admin_area' !== $cap && 0 !== strpos( (string) $cap, 'chkm_any_' ) ) {
+			continue;
+		}
+		if ( ! empty( $allcaps[ CHKM_CAP_MANAGE_WORKSPACES ] ) ) {
+			$allcaps[ $cap ] = true;
+			continue;
+		}
+		$wanted = 'chkm_admin_area' === $cap ? chkm_admin_area_permissions() : [ substr( (string) $cap, strlen( 'chkm_any_' ) ) ];
+		foreach ( chkm_user_workspace_permissions( $user->ID ) as $perms ) {
+			if ( array_intersect( $wanted, $perms ) ) {
+				$allcaps[ $cap ] = true;
+				break;
+			}
+		}
+	}
+	return $allcaps;
+}
+
+// ---------------------------------------------------------------------------
+// Templates
+// ---------------------------------------------------------------------------
+
+/**
+ * Templates saved from workspaces.
+ *
+ * @return array<string, array> Template id => template.
+ */
+function chkm_get_workspace_templates() {
+	$saved = get_option( CHKM_TEMPLATES_OPTION, [] );
+	$out   = [];
+	foreach ( is_array( $saved ) ? $saved : [] as $id => $template ) {
+		$clean = chkm_sanitize_template( $template );
+		if ( $clean ) {
+			$out[ (string) $id ] = $clean;
+		}
+	}
+	return $out;
+}
+
+/**
+ * Save a workspace's type, modules, audience and roles as a template.
+ *
+ * @param object $workspace Workspace row.
+ * @param string $label     Template name.
+ * @return string|false Template id.
+ */
+function chkm_save_workspace_template( $workspace, $label ) {
+	$roles = [];
+	foreach ( chkm_get_workspace_roles( $workspace->id ) as $key => $role ) {
+		$roles[ $key ] = [
+			'label'       => $role->label,
+			'permissions' => $role->permissions,
+		];
+	}
+	$template = chkm_sanitize_template(
+		[
+			'label'    => $label,
+			'ws_type'  => $workspace->ws_type,
+			'modules'  => chkm_workspace_module_list( $workspace ),
+			'audience' => $workspace->audience,
+			'roles'    => $roles,
+		]
+	);
+	if ( ! $template ) {
+		return false;
+	}
+	$all = get_option( CHKM_TEMPLATES_OPTION, [] );
+	$all = is_array( $all ) ? $all : [];
+	$id  = 't' . substr( md5( $template['label'] . microtime() ), 0, 10 );
+	$all[ $id ] = $template;
+	update_option( CHKM_TEMPLATES_OPTION, $all, false );
+	chkm_log(
+		'template_saved',
+		$workspace->id,
+		'template',
+		0,
+		[
+			'id'    => $id,
+			'label' => $template['label'],
+		]
+	);
+	return $id;
+}
+
+/**
+ * Delete a saved template. Workspaces made from it are not changed.
+ *
+ * @param string $id Template id.
+ * @return bool
+ */
+function chkm_delete_workspace_template( $id ) {
+	$all = get_option( CHKM_TEMPLATES_OPTION, [] );
+	if ( ! is_array( $all ) || ! isset( $all[ $id ] ) ) {
+		return false;
+	}
+	unset( $all[ $id ] );
+	update_option( CHKM_TEMPLATES_OPTION, $all, false );
+	chkm_log( 'template_deleted', null, 'template', 0, [ 'id' => $id ] );
+	return true;
+}
+
+// ---------------------------------------------------------------------------
+// Audit log
+// ---------------------------------------------------------------------------
+
+/**
+ * Record who changed what. Used for workspaces, roles and role grants.
+ *
+ * @param string   $action       What happened, e.g. role_granted.
+ * @param int|null $workspace_id Workspace, or null for site-wide changes.
+ * @param string   $object_type  What was changed: workspace, role, user, template.
+ * @param int      $object_id    Its id (0 when it has none).
+ * @param array    $details      Anything worth keeping.
+ * @return void
+ */
+function chkm_log( $action, $workspace_id, $object_type, $object_id, array $details = [] ) {
+	global $wpdb;
+	$wpdb->insert(
+		chkm_table( 'audit_log' ),
+		[
+			'workspace_id' => $workspace_id ? absint( $workspace_id ) : null,
+			'user_id'      => get_current_user_id() ? get_current_user_id() : null,
+			'action'       => mb_substr( sanitize_key( $action ), 0, 40 ),
+			'object_type'  => mb_substr( sanitize_key( $object_type ), 0, 20 ),
+			'object_id'    => absint( $object_id ),
+			'details'      => $details ? wp_json_encode( $details ) : '',
+			'created_at'   => current_time( 'mysql', true ),
+		]
+	);
+}
+
+/**
+ * A workspace's log, newest first.
+ *
+ * @param int $workspace_id Workspace id.
+ * @param int $limit        Most rows to return.
+ * @return object[] Rows with the acting user's display_name.
+ */
+function chkm_get_audit_log( $workspace_id, $limit = 100 ) {
+	global $wpdb;
+	$table = chkm_table( 'audit_log' );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names from chkm_table() and $wpdb.
+	$sql = $wpdb->prepare( "SELECT l.*, u.display_name FROM {$table} l LEFT JOIN {$wpdb->users} u ON u.ID = l.user_id WHERE l.workspace_id = %d ORDER BY l.id DESC LIMIT %d", absint( $workspace_id ), max( 1, min( 500, absint( $limit ) ) ) );
+	return (array) $wpdb->get_results( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- prepared above.
+}
+
+// ---------------------------------------------------------------------------
+// Migration from events without workspaces
+// ---------------------------------------------------------------------------
+
+/**
+ * Put every event that has no workspace into a default one (kids events into
+ * "Kids check-in", the rest into "Events"), give their attendance and
+ * registrations the workspace id, and make every CheckMate Coordinator a
+ * Coordinator in each new workspace and a CheckMate Member on the site.
+ * Safe to run again: it only touches rows without a workspace.
+ *
+ * @return int[] Ids of the workspaces it created.
+ */
+function chkm_migrate_to_workspaces() {
+	global $wpdb;
+	$events_t = chkm_table( 'events' );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table().
+	$events  = (array) $wpdb->get_results( "SELECT id, preset, registration_enabled, secure_checkout FROM {$events_t} WHERE workspace_id = 0" );
+	$created = [];
+	$types   = chkm_workspace_types();
+	foreach ( chkm_workspace_migration_plan( $events ) as $item ) {
+		$data = chkm_sanitize_workspace(
+			[
+				'name'     => $item['name'],
+				'ws_type'  => $item['ws_type'],
+				'audience' => $types[ $item['ws_type'] ]['audience'],
+				'modules'  => $item['modules'],
+			]
+		);
+		$id   = chkm_create_workspace( $data );
+		if ( ! $id ) {
+			continue;
+		}
+		$created[] = $id;
+		$ids       = implode( ',', array_map( 'intval', $item['event_ids'] ) );
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table(); ids are integers.
+		$wpdb->query( $wpdb->prepare( "UPDATE {$events_t} SET workspace_id = %d WHERE id IN ({$ids}) AND workspace_id = 0", $id ) );
+	}
+	foreach ( [ 'attendance', 'registrations' ] as $name ) {
+		$table = chkm_table( $name );
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names from chkm_table().
+		$wpdb->query( "UPDATE {$table} t JOIN {$events_t} e ON e.id = t.event_id SET t.workspace_id = e.workspace_id WHERE t.workspace_id = 0" );
+	}
+
+	$coordinators = get_users(
+		[
+			'role'   => 'chkm_coordinator',
+			'fields' => 'ID',
+		]
+	);
+	foreach ( $coordinators as $user_id ) {
+		foreach ( $created as $workspace_id ) {
+			chkm_set_workspace_role( $workspace_id, (int) $user_id, 'coordinator' );
+		}
+		$user = new WP_User( (int) $user_id );
+		$user->remove_role( 'chkm_coordinator' );
+		$user->add_role( 'chkm_member' );
+	}
+	return $created;
+}

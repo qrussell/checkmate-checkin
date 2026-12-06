@@ -41,7 +41,7 @@ define( 'CHKM_CHECKIN_SESSION_SECONDS', 15 * MINUTE_IN_SECONDS );
  * @return bool
  */
 function chkm_checkin_is_open( $event ) {
-	return 'open' === $event->status;
+	return 'open' === $event->status && ( ! isset( $event->checkin_enabled ) || ! empty( $event->checkin_enabled ) );
 }
 
 /**
@@ -272,6 +272,7 @@ function chkm_check_in( $event, array $people, array $ctx ) {
 				$id    = chkm_record_attendance(
 					[
 						'event_id'               => $event->id,
+						'workspace_id'           => $event->workspace_id ?? 0,
 						'action'                 => 'check_in',
 						'method'                 => $ctx['method'],
 						'member_id'              => ! empty( $person['member_id'] ) ? $person['member_id'] : null,
@@ -320,6 +321,7 @@ function chkm_check_out( $event, array $checkins, array $ctx ) {
 				$ok = chkm_record_attendance(
 					[
 						'event_id'               => $event->id,
+						'workspace_id'           => $event->workspace_id ?? 0,
 						'action'                 => 'check_out',
 						'method'                 => $ctx['method'],
 						'member_id'              => $checkin->member_id,

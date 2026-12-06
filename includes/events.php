@@ -1,6 +1,7 @@
 <?php
 /**
- * Events: what people check in to. Each event has its own secret key, so its
+ * Events (shown as "activities"): what people sign up for and check in to.
+ * Each belongs to a workspace. Each event has its own secret key, so its
  * QR code opens that event's check-in page and nothing else, and regenerating
  * one event's key leaves every other event's printed codes working.
  *
@@ -49,9 +50,9 @@ function chkm_event_statuses() {
  * Clean an event form or array into column values. Applies the preset's rules
  * for any rule the input leaves out.
  *
- * @param array         $data Raw values: organization_id, title, preset, status,
+ * @param array         $data Raw values: workspace_id, organization_id, title, preset, status,
  *                            starts_at/ends_at (local "Y-m-d\TH:i"), location,
- *                            capacity, allow_guests, secure_checkout,
+ *                            capacity, allow_guests, checkin_enabled, secure_checkout,
  *                            registration_enabled, registration_opens_at,
  *                            registration_closes_at (local), waitlist_enabled,
  *                            form_fields (typed text, see chkm_parse_form_fields()),
@@ -79,6 +80,7 @@ function chkm_sanitize_event( array $data, \DateTimeZone $tz ) {
 		$reg_closes = '';
 	}
 	return [
+		'workspace_id'           => absint( $data['workspace_id'] ?? 0 ),
 		'organization_id'        => absint( $data['organization_id'] ?? 0 ),
 		'title'                  => mb_substr( $title, 0, 191 ),
 		'preset'                 => $preset,
@@ -88,6 +90,7 @@ function chkm_sanitize_event( array $data, \DateTimeZone $tz ) {
 		'location'               => mb_substr( trim( wp_strip_all_tags( (string) ( $data['location'] ?? '' ) ) ), 0, 191 ),
 		'capacity'               => $cap > 0 ? $cap : null,
 		'allow_guests'           => array_key_exists( 'allow_guests', $data ) ? (int) ! empty( $data['allow_guests'] ) : (int) $presets[ $preset ]['allow_guests'],
+		'checkin_enabled'        => array_key_exists( 'checkin_enabled', $data ) ? (int) ! empty( $data['checkin_enabled'] ) : 1,
 		'secure_checkout'        => array_key_exists( 'secure_checkout', $data ) ? (int) ! empty( $data['secure_checkout'] ) : (int) $presets[ $preset ]['secure_checkout'],
 		'registration_enabled'   => (int) ! empty( $data['registration_enabled'] ),
 		'registration_opens_at'  => '' !== $reg_opens ? $reg_opens : null,
@@ -220,7 +223,8 @@ function chkm_regenerate_registration_key( $id ) {
 /**
  * Events, soonest first, then undated events by newest.
  *
- * @param array $args status (one of chkm_event_statuses() or ''), limit.
+ * @param array $args status (one of chkm_event_statuses() or ''), limit,
+ *                    workspace_ids (only events in these workspaces).
  * @return object[]
  */
 function chkm_get_events( array $args = [] ) {
@@ -228,13 +232,16 @@ function chkm_get_events( array $args = [] ) {
 	$table  = chkm_table( 'events' );
 	$limit  = max( 1, min( 500, absint( $args['limit'] ?? 200 ) ) );
 	$status = $args['status'] ?? '';
-	if ( in_array( $status, chkm_event_statuses(), true ) ) {
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table().
-		$sql = $wpdb->prepare( "SELECT * FROM {$table} WHERE status = %s ORDER BY starts_at IS NULL, starts_at DESC, id DESC LIMIT %d", $status, $limit );
-	} else {
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table().
-		$sql = $wpdb->prepare( "SELECT * FROM {$table} ORDER BY starts_at IS NULL, starts_at DESC, id DESC LIMIT %d", $limit );
+	$where  = in_array( $status, chkm_event_statuses(), true ) ? $wpdb->prepare( 'WHERE status = %s', $status ) : 'WHERE 1=1';
+	if ( isset( $args['workspace_ids'] ) ) {
+		$ids = array_filter( array_map( 'absint', (array) $args['workspace_ids'] ) );
+		if ( ! $ids ) {
+			return [];
+		}
+		$where .= ' AND workspace_id IN (' . implode( ',', $ids ) . ')';
 	}
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table(); $where built from prepare() and integers.
+	$sql = $wpdb->prepare( "SELECT * FROM {$table} {$where} ORDER BY starts_at IS NULL, starts_at DESC, id DESC LIMIT %d", $limit );
 	return (array) $wpdb->get_results( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- prepared above.
 }
 

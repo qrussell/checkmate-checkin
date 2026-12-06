@@ -145,6 +145,13 @@ function chkm_checkin_posted_event( array $post ) {
 	if ( is_user_logged_in() ) {
 		check_admin_referer( 'chkm_checkin_' . $event->id );
 	}
+	$access = chkm_event_access( $event );
+	if ( 'denied' === $access ) {
+		wp_die( esc_html__( 'This check-in is only for people invited to it.', 'checkmate-checkin' ), 403 );
+	}
+	if ( 'sign_in' === $access ) {
+		chkm_checkin_fail( $event, __( 'Please sign in to check in.', 'checkmate-checkin' ) );
+	}
 	if ( ! chkm_checkin_is_open( $event ) ) {
 		chkm_checkin_fail( $event, __( 'Check-in for this event is not open.', 'checkmate-checkin' ) );
 	}
@@ -600,7 +607,7 @@ add_action( 'admin_post_chkm_checkin_staff', 'chkm_handle_checkin_staff' );
 function chkm_handle_checkin_staff() {
 	$post  = wp_unslash( $_POST ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified in chkm_checkin_posted_event().
 	$event = chkm_checkin_posted_event( $post );
-	if ( ! current_user_can( CHKM_CAP_MANAGE_EVENTS ) ) {
+	if ( ! chkm_can_in_event( 'check_out', $event ) ) {
 		wp_die( esc_html__( 'You are not allowed to do that.', 'checkmate-checkin' ), 403 );
 	}
 	$args    = [ 'chkm_view' => 'roster' ];
@@ -659,6 +666,16 @@ function chkm_checkin_form_fields( $event, $action ) {
  * @param object $event Event row.
  */
 function chkm_render_checkin( $event ) {
+	$access = chkm_event_access( $event );
+	if ( 'denied' === $access ) {
+		echo '<p class="chkm-note">' . esc_html__( 'This check-in is only for people invited to it. Ask the organizer to add you.', 'checkmate-checkin' ) . '</p>';
+		return;
+	}
+	if ( 'sign_in' === $access ) {
+		echo '<p class="chkm-note">' . esc_html__( 'Please sign in to check in.', 'checkmate-checkin' ) . '</p>';
+		echo '<p><a class="chkm-button" href="' . esc_url( wp_login_url( chkm_event_url( $event ) ) ) . '">' . esc_html__( 'Sign in', 'checkmate-checkin' ) . '</a></p>';
+		return;
+	}
 	if ( ! chkm_checkin_is_open( $event ) ) {
 		echo '<p class="chkm-note">' . esc_html__( 'Check-in for this event is not open.', 'checkmate-checkin' ) . '</p>';
 		return;
@@ -680,7 +697,7 @@ function chkm_render_checkin( $event ) {
 		chkm_render_checkin_result( $event, $result, 'roster' === $view );
 		return;
 	}
-	if ( 'roster' === $view && current_user_can( CHKM_CAP_VIEW_ATTENDANCE ) ) {
+	if ( 'roster' === $view && chkm_can_in_event( 'run_station', $event ) ) {
 		chkm_render_checkin_roster( $event );
 		return;
 	}
@@ -820,7 +837,7 @@ function chkm_render_checkin_home( $event, array $old ) {
 	<p class="chkm-footer-links">
 		<?php if ( $user->exists() ) : ?>
 			<a href="<?php echo esc_url( add_query_arg( 'chkm_view', 'household', chkm_event_url( $event ) ) ); ?>"><?php esc_html_e( 'My household', 'checkmate-checkin' ); ?></a>
-			<?php if ( current_user_can( CHKM_CAP_VIEW_ATTENDANCE ) ) : ?>
+			<?php if ( chkm_can_in_event( 'run_station', $event ) ) : ?>
 				<?php $counts = chkm_event_attendance_counts( $event->id ); ?>
 				· <a href="<?php echo esc_url( add_query_arg( 'chkm_view', 'roster', chkm_event_url( $event ) ) ); ?>">
 				<?php
@@ -995,7 +1012,9 @@ function chkm_render_checkin_roster( $event ) {
 	$members = chkm_get_members_by_ids( wp_list_pluck( $open, 'member_id' ) );
 	$adults  = [];
 	$homes   = [];
-	$can_out = current_user_can( CHKM_CAP_MANAGE_EVENTS );
+	$can_out = chkm_can_in_event( 'check_out', $event );
+	$contact = chkm_can_in_event( 'see_contacts', $event );
+	$medical = chkm_can_in_event( 'see_medical', $event );
 	$tz      = chkm_site_timezone();
 	foreach ( $open as $row ) {
 		$hid = (int) $row->household_id;
@@ -1045,12 +1064,12 @@ function chkm_render_checkin_roster( $event ) {
 						<?php endif; ?>
 						<?php
 						$phone = '' !== (string) $row->guest_phone ? (string) $row->guest_phone : ( $hid && $homes[ $hid ] ? (string) $homes[ $hid ]->phone : '' );
-						if ( '' !== $phone ) :
+						if ( $contact && '' !== $phone ) :
 							?>
 							<dt><?php esc_html_e( 'Phone', 'checkmate-checkin' ); ?></dt>
 							<dd><a href="tel:<?php echo esc_attr( $phone ); ?>"><?php echo esc_html( $phone ); ?></a></dd>
 						<?php endif; ?>
-						<?php if ( $member && '' !== (string) $member->notes ) : ?>
+						<?php if ( $medical && $member && '' !== (string) $member->notes ) : ?>
 							<dt><?php esc_html_e( 'Notes', 'checkmate-checkin' ); ?></dt>
 							<dd class="chkm-notes"><?php echo esc_html( $member->notes ); ?></dd>
 						<?php endif; ?>

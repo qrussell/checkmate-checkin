@@ -170,7 +170,8 @@ function chkm_maybe_render_checkin_page() {
 	$reg_key = get_query_var( 'chkm_reg_key' );
 	if ( '' !== $reg_key && null !== $reg_key ) {
 		$chkm_event = chkm_get_event_by_registration_key( $reg_key );
-		if ( ! $chkm_event || 'off' === chkm_registration_state( $chkm_event, current_time( 'mysql', true ) ) ) {
+		$chkm_ws = $chkm_event ? chkm_event_workspace( $chkm_event ) : null;
+		if ( ! $chkm_event || 'off' === chkm_registration_state( $chkm_event, current_time( 'mysql', true ) ) || ( $chkm_ws && 'archived' === $chkm_ws->status ) ) {
 			chkm_not_found();
 			return;
 		}

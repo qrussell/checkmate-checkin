@@ -46,6 +46,16 @@ function wp_json_encode( $data ) {
 function add_action() {}
 function add_filter() {}
 
+/** The signed-in user for chkm_can(): set $GLOBALS['chkm_test_user'] and $GLOBALS['chkm_test_caps'][ user id ]. */
+$GLOBALS['chkm_test_user'] = 0;
+$GLOBALS['chkm_test_caps'] = [];
+function get_current_user_id() {
+	return (int) $GLOBALS['chkm_test_user'];
+}
+function user_can( $user_id, $cap ) {
+	return in_array( $cap, $GLOBALS['chkm_test_caps'][ (int) $user_id ] ?? [], true );
+}
+
 /** Stand-in for $wpdb: get_row() returns whatever a test puts in $rows. */
 final class Chkm_Test_Wpdb {
 	public $prefix = 'wp_';
@@ -69,8 +79,10 @@ $GLOBALS['wpdb'] = new Chkm_Test_Wpdb();
 require_once dirname( __DIR__ ) . '/includes/helpers.php';
 require_once dirname( __DIR__ ) . '/includes/roles.php';
 require_once dirname( __DIR__ ) . '/includes/db.php';
+require_once dirname( __DIR__ ) . '/includes/workspaces.php';
 require_once dirname( __DIR__ ) . '/includes/events.php';
 require_once dirname( __DIR__ ) . '/includes/registration.php';
 require_once dirname( __DIR__ ) . '/includes/checkin.php';
 require_once dirname( __DIR__ ) . '/includes/notify.php';
 require_once dirname( __DIR__ ) . '/includes/secret-url.php';
+require_once dirname( __DIR__ ) . '/includes/people.php';

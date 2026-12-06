@@ -4,7 +4,7 @@
  * code (show, copy, download, print, regenerate), and uninstall behaviour.
  * Only users with chkm_manage_settings (administrators) can open it.
  *
- * Also holds the QR panel and the admin menu, which the Events screen shares.
+ * Also holds the QR panel and the admin menu, which the other screens share.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -37,35 +37,65 @@ function chkm_organization_name() {
 
 add_action( 'admin_menu', 'chkm_admin_menu' );
 /**
- * Top-level "CheckMate" menu: Events for coordinators and administrators,
- * Settings for administrators. Later steps add registrations and attendance.
+ * Top-level "CheckMate" menu. Workspaces and Activities show for anyone who
+ * manages something in a workspace (chkm_admin_area, see chkm_dynamic_caps());
+ * each screen then lists only the workspaces they hold permissions in. People
+ * is for Administrators and CheckMate Managers, Settings for Administrators.
  */
 function chkm_admin_menu() {
+	$hooks = [];
 	add_menu_page(
 		__( 'CheckMate', 'checkmate-checkin' ),
 		__( 'CheckMate', 'checkmate-checkin' ),
-		CHKM_CAP_MANAGE_EVENTS,
-		'chkm-events',
-		'chkm_render_events_page',
+		'chkm_admin_area',
+		'chkm-workspaces',
+		'chkm_render_workspaces_page',
 		'dashicons-yes-alt',
 		30
 	);
-	add_submenu_page(
-		'chkm-events',
-		__( 'Events', 'checkmate-checkin' ),
-		__( 'Events', 'checkmate-checkin' ),
-		CHKM_CAP_MANAGE_EVENTS,
+	$hooks['workspaces'] = add_submenu_page(
+		'chkm-workspaces',
+		__( 'Workspaces', 'checkmate-checkin' ),
+		__( 'Workspaces', 'checkmate-checkin' ),
+		'chkm_admin_area',
+		'chkm-workspaces',
+		'chkm_render_workspaces_page'
+	);
+	$hooks['events']     = add_submenu_page(
+		'chkm-workspaces',
+		__( 'Activities', 'checkmate-checkin' ),
+		__( 'Activities', 'checkmate-checkin' ),
+		'chkm_admin_area',
 		'chkm-events',
 		'chkm_render_events_page'
 	);
-	add_submenu_page(
-		'chkm-events',
+	$hooks['people']     = add_submenu_page(
+		'chkm-workspaces',
+		__( 'People', 'checkmate-checkin' ),
+		__( 'People', 'checkmate-checkin' ),
+		CHKM_CAP_MANAGE_PEOPLE,
+		'chkm-households',
+		'chkm_render_households_page'
+	);
+	$hooks['settings']   = add_submenu_page(
+		'chkm-workspaces',
 		__( 'CheckMate Settings', 'checkmate-checkin' ),
 		__( 'Settings', 'checkmate-checkin' ),
 		CHKM_CAP_MANAGE_SETTINGS,
 		'chkm-settings',
 		'chkm_render_settings_page'
 	);
+	$GLOBALS['chkm_admin_hooks'] = array_filter( $hooks );
+}
+
+/**
+ * The page hook of one of CheckMate's admin screens, for admin_enqueue_scripts.
+ *
+ * @param string $screen workspaces, events, people or settings.
+ * @return string Empty if the screen is not registered for this user.
+ */
+function chkm_admin_hook( $screen ) {
+	return (string) ( $GLOBALS['chkm_admin_hooks'][ $screen ] ?? '' );
 }
 
 add_action( 'admin_init', 'chkm_register_settings' );
@@ -176,7 +206,7 @@ add_action( 'admin_enqueue_scripts', 'chkm_settings_assets' );
  * @param string $hook Current admin page hook.
  */
 function chkm_settings_assets( $hook ) {
-	if ( 'checkmate_page_chkm-settings' !== $hook ) {
+	if ( chkm_admin_hook( 'settings' ) !== $hook ) {
 		return;
 	}
 	chkm_enqueue_qr_assets( chkm_checkin_url(), chkm_organization_name(), 'checkmate-qr' );
@@ -190,8 +220,9 @@ function chkm_settings_assets( $hook ) {
  * @param string $action admin-post action that regenerates the key.
  * @param array  $fields Extra hidden fields for that form (name => value).
  * @param string $nonce  Nonce action for that form.
+ * @param bool   $regen  Show the form that makes a new secret URL.
  */
-function chkm_render_qr_panel( $url, $action, array $fields, $nonce ) {
+function chkm_render_qr_panel( $url, $action, array $fields, $nonce, $regen = true ) {
 	?>
 	<div class="chkm-qr-panel">
 		<div id="chkm-qr" class="chkm-qr" aria-label="<?php esc_attr_e( 'QR code for the check-in page', 'checkmate-checkin' ); ?>"></div>
@@ -207,6 +238,7 @@ function chkm_render_qr_panel( $url, $action, array $fields, $nonce ) {
 				<button type="button" class="button" id="chkm-download-svg"><?php esc_html_e( 'Download SVG', 'checkmate-checkin' ); ?></button>
 				<button type="button" class="button" id="chkm-print"><?php esc_html_e( 'Print sign', 'checkmate-checkin' ); ?></button>
 			</p>
+			<?php if ( $regen ) : ?>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" id="chkm-regenerate-form">
 				<input type="hidden" name="action" value="<?php echo esc_attr( $action ); ?>">
 				<?php foreach ( $fields as $name => $value ) : ?>
@@ -216,6 +248,7 @@ function chkm_render_qr_panel( $url, $action, array $fields, $nonce ) {
 				<button type="submit" class="button button-link-delete"><?php esc_html_e( 'Make a new secret URL', 'checkmate-checkin' ); ?></button>
 				<span class="description"><?php esc_html_e( 'Use this if the link was shared too widely. Old QR codes stop working.', 'checkmate-checkin' ); ?></span>
 			</form>
+			<?php endif; ?>
 			<?php if ( ! get_option( 'permalink_structure' ) ) : ?>
 				<p class="description"><?php esc_html_e( 'Tip: with pretty permalinks (Settings → Permalinks → Post name) the URL becomes /checkmate/<key>/.', 'checkmate-checkin' ); ?></p>
 			<?php endif; ?>
@@ -312,7 +345,7 @@ function chkm_render_settings_page() {
 					<td>
 						<label>
 							<input type="checkbox" name="<?php echo esc_attr( CHKM_SETTINGS_OPTION ); ?>[delete_on_uninstall]" value="1" <?php checked( $settings['delete_on_uninstall'] ); ?>>
-							<?php esc_html_e( 'Delete all organizations, events, registrations, households, members and attendance', 'checkmate-checkin' ); ?>
+							<?php esc_html_e( 'Delete all organizations, workspaces, activities, registrations, households, members, attendance and the change log', 'checkmate-checkin' ); ?>
 						</label>
 						<p class="description"><?php esc_html_e( 'Off by default, so reinstalling keeps your records.', 'checkmate-checkin' ); ?></p>
 					</td>
@@ -321,15 +354,15 @@ function chkm_render_settings_page() {
 			<?php submit_button(); ?>
 		</form>
 
-		<h2><?php esc_html_e( 'Roles', 'checkmate-checkin' ); ?></h2>
-		<p class="description"><?php esc_html_e( 'Give people a role under Users → Edit user.', 'checkmate-checkin' ); ?></p>
+		<h2><?php esc_html_e( 'Site roles', 'checkmate-checkin' ); ?></h2>
+		<p class="description"><?php esc_html_e( 'Give people a site role under Users → Edit user. What they can do inside each workspace comes from their workspace role (CheckMate → Workspaces → People).', 'checkmate-checkin' ); ?></p>
 		<table class="widefat striped chkm-roles">
 			<thead><tr><th><?php esc_html_e( 'Role', 'checkmate-checkin' ); ?></th><th><?php esc_html_e( 'Can', 'checkmate-checkin' ); ?></th></tr></thead>
 			<tbody>
-				<tr><td><?php esc_html_e( 'Administrator', 'checkmate-checkin' ); ?></td><td><?php esc_html_e( 'Everything: these settings, events and their QR codes, households and attendance.', 'checkmate-checkin' ); ?></td></tr>
-				<tr><td><?php esc_html_e( 'CheckMate Coordinator', 'checkmate-checkin' ); ?></td><td><?php esc_html_e( 'Run events and their QR codes, manage households, members and authorized adults, and see attendance.', 'checkmate-checkin' ); ?></td></tr>
-				<tr><td><?php esc_html_e( 'CheckMate Member', 'checkmate-checkin' ); ?></td><td><?php esc_html_e( 'Parents and members: keep their own household and authorized adults, and check themselves or their children in and out.', 'checkmate-checkin' ); ?></td></tr>
-				<tr><td><?php esc_html_e( 'Guest', 'checkmate-checkin' ); ?></td><td><?php esc_html_e( 'No account. Registers or checks in by typing names and a phone number or email.', 'checkmate-checkin' ); ?></td></tr>
+				<tr><td><?php esc_html_e( 'Administrator', 'checkmate-checkin' ); ?></td><td><?php esc_html_e( 'Everything, including these settings and every workspace.', 'checkmate-checkin' ); ?></td></tr>
+				<tr><td><?php esc_html_e( 'CheckMate Manager', 'checkmate-checkin' ); ?></td><td><?php esc_html_e( 'Create workspaces and templates, manage households (the People directory), and do everything in every workspace, including assigning workspace roles.', 'checkmate-checkin' ); ?></td></tr>
+				<tr><td><?php esc_html_e( 'CheckMate Member', 'checkmate-checkin' ); ?></td><td><?php esc_html_e( 'Parents and members: keep their own household and authorized adults, and check themselves or their children in and out. Workspace roles add more.', 'checkmate-checkin' ); ?></td></tr>
+				<tr><td><?php esc_html_e( 'Guest', 'checkmate-checkin' ); ?></td><td><?php esc_html_e( 'No account. Registers or checks in by typing names and a phone number or email, where the workspace is open to anyone.', 'checkmate-checkin' ); ?></td></tr>
 			</tbody>
 		</table>
 	</div>

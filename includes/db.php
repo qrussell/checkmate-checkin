@@ -3,7 +3,16 @@
  * Database tables.
  *
  * organizations      Who runs events: a church, school, daycare, club. A site
- *                    starts with one (named after the site) and can hold more.
+ *                    has one, named after the site.
+ * workspaces         One program (Sunday school check-in, VBS registration, a
+ *                    volunteer team), with its own type, audience, modules,
+ *                    look, secret link, roles and people. Activities and their
+ *                    records belong to a workspace; households are shared.
+ * workspace_roles    A workspace's roles: named bundles of permissions
+ *                    (JSON list), editable per workspace.
+ * workspace_people   The role each person (WordPress user) holds in a
+ *                    workspace: one role per person per workspace.
+ * audit_log          Who changed what, when: workspaces, roles, role grants.
  * households         People who check in together. Has a household code for
  *                    check-in/out without logging in, an owner (the member
  *                    account that keeps the member list) and contact details.
@@ -12,8 +21,9 @@
  * authorized_adults  People other than the owner who may check the household's
  *                    children out: a WordPress user (user_id) and/or a named
  *                    person with a phone number.
- * events             Something people check in to, with its own secret URL and
- *                    QR code. Its preset decides how check-out works.
+ * events             An activity in a workspace: something people sign up for
+ *                    or check in to, with its own secret URL and QR code. Its
+ *                    preset decides how check-out works.
  * attendance         Every check-in and check-out, from members, code holders
  *                    and guests. Names, signature and phone are copied in, so
  *                    it still reads correctly after a member or household is
@@ -34,7 +44,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** Bump when the schema below changes; chkm_maybe_upgrade() then runs dbDelta. */
-define( 'CHKM_DB_VERSION', '3' );
+define( 'CHKM_DB_VERSION', '4' );
 
 /** Option that holds the id of the organization new events belong to by default. */
 define( 'CHKM_DEFAULT_ORG_OPTION', 'chkm_default_organization_id' );
@@ -52,7 +62,7 @@ function chkm_table( $name ) {
 
 /** Table short names, in creation order. */
 function chkm_table_names() {
-	return [ 'organizations', 'households', 'members', 'authorized_adults', 'events', 'attendance', 'registrations', 'registration_people' ];
+	return [ 'organizations', 'workspaces', 'workspace_roles', 'workspace_people', 'audit_log', 'households', 'members', 'authorized_adults', 'events', 'attendance', 'registrations', 'registration_people' ];
 }
 
 /**
@@ -75,6 +85,61 @@ function chkm_schema( $prefix, $collate ) {
   created_at datetime NOT NULL,
   updated_at datetime NOT NULL,
   PRIMARY KEY  (id)
+) {$collate};",
+		"CREATE TABLE {$t}workspaces (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  organization_id bigint(20) unsigned NOT NULL,
+  name varchar(191) NOT NULL,
+  ws_type varchar(20) NOT NULL DEFAULT 'attendance',
+  color varchar(7) NOT NULL DEFAULT '#546e7a',
+  icon varchar(40) NOT NULL DEFAULT 'yes-alt',
+  audience varchar(10) NOT NULL DEFAULT 'public',
+  modules text NULL,
+  status varchar(10) NOT NULL DEFAULT 'active',
+  secret_key char(32) NOT NULL,
+  created_by bigint(20) unsigned DEFAULT NULL,
+  created_at datetime NOT NULL,
+  updated_at datetime NOT NULL,
+  PRIMARY KEY  (id),
+  UNIQUE KEY secret_key (secret_key),
+  KEY organization_id (organization_id)
+) {$collate};",
+		"CREATE TABLE {$t}workspace_roles (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  workspace_id bigint(20) unsigned NOT NULL,
+  role_key varchar(40) NOT NULL,
+  label varchar(100) NOT NULL,
+  permissions text NULL,
+  sort_order int(10) NOT NULL DEFAULT 100,
+  created_at datetime NOT NULL,
+  updated_at datetime NOT NULL,
+  PRIMARY KEY  (id),
+  UNIQUE KEY workspace_role (workspace_id,role_key)
+) {$collate};",
+		"CREATE TABLE {$t}workspace_people (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  workspace_id bigint(20) unsigned NOT NULL,
+  user_id bigint(20) unsigned NOT NULL,
+  role_key varchar(40) NOT NULL,
+  added_by bigint(20) unsigned DEFAULT NULL,
+  created_at datetime NOT NULL,
+  updated_at datetime NOT NULL,
+  PRIMARY KEY  (id),
+  UNIQUE KEY workspace_user (workspace_id,user_id),
+  KEY user_id (user_id)
+) {$collate};",
+		"CREATE TABLE {$t}audit_log (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  workspace_id bigint(20) unsigned DEFAULT NULL,
+  user_id bigint(20) unsigned DEFAULT NULL,
+  action varchar(40) NOT NULL,
+  object_type varchar(20) NOT NULL DEFAULT '',
+  object_id bigint(20) unsigned NOT NULL DEFAULT 0,
+  details text NULL,
+  created_at datetime NOT NULL,
+  PRIMARY KEY  (id),
+  KEY workspace_id (workspace_id),
+  KEY created_at (created_at)
 ) {$collate};",
 		"CREATE TABLE {$t}households (
   id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
@@ -122,6 +187,7 @@ function chkm_schema( $prefix, $collate ) {
 		"CREATE TABLE {$t}events (
   id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   organization_id bigint(20) unsigned NOT NULL,
+  workspace_id bigint(20) unsigned NOT NULL DEFAULT 0,
   title varchar(191) NOT NULL,
   preset varchar(20) NOT NULL DEFAULT 'general',
   status varchar(10) NOT NULL DEFAULT 'open',
@@ -130,6 +196,7 @@ function chkm_schema( $prefix, $collate ) {
   location varchar(191) NOT NULL DEFAULT '',
   capacity int(10) unsigned DEFAULT NULL,
   allow_guests tinyint(1) NOT NULL DEFAULT 1,
+  checkin_enabled tinyint(1) NOT NULL DEFAULT 1,
   secure_checkout tinyint(1) NOT NULL DEFAULT 0,
   secret_key char(32) NOT NULL,
   registration_enabled tinyint(1) NOT NULL DEFAULT 0,
@@ -146,11 +213,13 @@ function chkm_schema( $prefix, $collate ) {
   UNIQUE KEY secret_key (secret_key),
   UNIQUE KEY registration_key (registration_key),
   KEY organization_id (organization_id),
+  KEY workspace_id (workspace_id),
   KEY starts_at (starts_at)
 ) {$collate};",
 		"CREATE TABLE {$t}attendance (
   id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   event_id bigint(20) unsigned NOT NULL,
+  workspace_id bigint(20) unsigned NOT NULL DEFAULT 0,
   action varchar(10) NOT NULL,
   method varchar(20) NOT NULL,
   member_id bigint(20) unsigned DEFAULT NULL,
@@ -166,6 +235,7 @@ function chkm_schema( $prefix, $collate ) {
   created_at datetime NOT NULL,
   PRIMARY KEY  (id),
   KEY event_id (event_id),
+  KEY workspace_id (workspace_id),
   KEY created_at (created_at),
   KEY member_id (member_id),
   KEY household_id (household_id),
@@ -175,6 +245,7 @@ function chkm_schema( $prefix, $collate ) {
 		"CREATE TABLE {$t}registrations (
   id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   event_id bigint(20) unsigned NOT NULL,
+  workspace_id bigint(20) unsigned NOT NULL DEFAULT 0,
   user_id bigint(20) unsigned DEFAULT NULL,
   household_id bigint(20) unsigned DEFAULT NULL,
   contact_name varchar(191) NOT NULL,
@@ -190,6 +261,7 @@ function chkm_schema( $prefix, $collate ) {
   PRIMARY KEY  (id),
   UNIQUE KEY manage_token (manage_token),
   KEY event_status (event_id,status),
+  KEY workspace_id (workspace_id),
   KEY user_id (user_id),
   KEY household_id (household_id)
 ) {$collate};",
@@ -380,7 +452,7 @@ function chkm_get_household_by_code( $code ) {
  * the caller passes the pickup code it handed out (chkm_generate_pickup_code()).
  *
  * @param array $entry event_id, action, method, member_name and optional
- *                     member_id, member_type, registration_person_id,
+ *                     workspace_id, member_id, member_type, registration_person_id,
  *                     household_id, user_id, signature, guest_phone,
  *                     pickup_code, checkin_id.
  * @return int|false New attendance id, or false on failure or invalid input.
@@ -397,6 +469,7 @@ function chkm_record_attendance( array $entry ) {
 		chkm_table( 'attendance' ),
 		[
 			'event_id'     => absint( $entry['event_id'] ),
+			'workspace_id' => absint( $entry['workspace_id'] ?? 0 ),
 			'action'       => $entry['action'],
 			'method'       => $entry['method'],
 			'member_id'    => isset( $entry['member_id'] ) ? absint( $entry['member_id'] ) : null,

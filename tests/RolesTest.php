@@ -15,11 +15,17 @@ final class RolesTest extends TestCase {
 		}
 	}
 
-	public function test_coordinators_and_members() {
+	public function test_managers_and_members() {
 		$defs = chkm_role_definitions();
-		foreach ( [ CHKM_CAP_MANAGE_EVENTS, CHKM_CAP_VIEW_ATTENDANCE, CHKM_CAP_MANAGE_HOUSEHOLDS, CHKM_CAP_CHECK_IN ] as $cap ) {
-			$this->assertContains( $cap, $defs['chkm_coordinator']['caps'] );
-		}
+		$this->assertSame( 'CheckMate Manager', $defs['chkm_manager']['label'] );
+		$this->assertEqualsCanonicalizing( [ CHKM_CAP_MANAGE_WORKSPACES, CHKM_CAP_MANAGE_PEOPLE, CHKM_CAP_CHECK_IN ], $defs['chkm_manager']['caps'] );
 		$this->assertSame( [ CHKM_CAP_CHECK_IN ], $defs['chkm_member']['caps'] );
+	}
+
+	public function test_coordinator_role_is_gone_and_its_caps_are_obsolete() {
+		$this->assertArrayNotHasKey( 'chkm_coordinator', chkm_role_definitions() );
+		$old = chkm_obsolete_roles();
+		$this->assertContains( 'chkm_coordinator', $old['roles'] );
+		$this->assertEmpty( array_intersect( $old['caps'], chkm_all_caps() ) );
 	}
 }
