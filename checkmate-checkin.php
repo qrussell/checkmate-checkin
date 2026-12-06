@@ -36,6 +36,7 @@ require_once CHKM_DIR . 'public/registration.php';
 require_once CHKM_DIR . 'public/checkin.php';
 require_once CHKM_DIR . 'admin/settings.php';
 require_once CHKM_DIR . 'admin/workspaces.php';
+require_once CHKM_DIR . 'admin/organizations.php';
 require_once CHKM_DIR . 'admin/events.php';
 require_once CHKM_DIR . 'admin/households.php';
 

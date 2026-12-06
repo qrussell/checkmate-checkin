@@ -7,6 +7,8 @@ final class WorkspacesTest extends TestCase {
 		$GLOBALS['chkm_test_user']        = 0;
 		$GLOBALS['chkm_test_caps']        = [];
 		$GLOBALS['chkm_permission_cache'] = [];
+		$GLOBALS['chkm_org_admin_cache']  = [];
+		$GLOBALS['chkm_test_options']     = [];
 	}
 
 	public function test_default_roles_follow_the_design_grid() {
@@ -231,5 +233,77 @@ final class WorkspacesTest extends TestCase {
 		$this->assertTrue( chkm_checkin_is_open( (object) [ 'status' => 'open', 'checkin_enabled' => 1 ] ) );
 		$this->assertFalse( chkm_checkin_is_open( (object) [ 'status' => 'open', 'checkin_enabled' => 0 ] ) );
 		$this->assertTrue( chkm_checkin_is_open( (object) [ 'status' => 'open' ] ) );
+	}
+	public function test_nobody_grants_more_than_they_hold() {
+		$held = [ 'run_station', 'check_out', 'assign_roles' ];
+		$this->assertTrue( chkm_role_grantable( $held, [ 'run_station' ] ) );
+		$this->assertTrue( chkm_role_grantable( $held, [] ) );
+		$this->assertFalse( chkm_role_grantable( $held, [ 'run_station', 'see_medical' ] ) );
+
+		// An editor without see_medical can neither add it nor take it away.
+		$this->assertSame( [ 'run_station', 'see_medical' ], chkm_role_edit_result( [ 'see_medical' ], [ 'run_station', 'own_household' ], $held ) );
+		$this->assertSame( [ 'see_medical' ], chkm_role_edit_result( [ 'check_out', 'see_medical' ], [], $held ) );
+	}
+
+	public function test_new_workspace_status_by_who_creates_it() {
+		$this->assertSame( 'active', chkm_new_workspace_status( true, false, 99, 1 ) );
+		$this->assertSame( 'off', chkm_new_workspace_status( false, false, 0, 2 ) );
+		$this->assertSame( 'draft', chkm_new_workspace_status( false, true, 1, 2 ) );
+		$this->assertSame( 'limit', chkm_new_workspace_status( false, true, 2, 2 ) );
+	}
+
+	public function test_drafts_keep_kids_modules_off() {
+		$this->assertSame( [ 'checkin' ], chkm_draft_modules( [ 'checkin', 'secure_pickup', 'rooms', 'labels' ] ) );
+		$this->assertSame( [ 'registration', 'checkin' ], chkm_draft_modules( [ 'registration', 'checkin' ] ) );
+		$this->assertContains( 'draft', chkm_workspace_statuses() );
+		$this->assertTrue( chkm_workspace_is_draft( (object) [ 'status' => 'draft' ] ) );
+		$this->assertFalse( chkm_workspace_is_draft( (object) [ 'status' => 'active' ] ) );
+	}
+
+	public function test_self_serve_settings_default_off_with_a_limit_of_two() {
+		$this->assertSame( [ 'enabled' => false, 'limit' => 2 ], chkm_self_serve_settings() );
+		$GLOBALS['chkm_test_options']['chkm_settings'] = [ 'self_serve' => true, 'self_serve_limit' => 50 ];
+		$this->assertSame( [ 'enabled' => true, 'limit' => 20 ], chkm_self_serve_settings() );
+		$GLOBALS['chkm_test_options'] = [];
+	}
+
+	public function test_org_admins_count_only_when_organizations_are_on() {
+		$GLOBALS['chkm_org_admin_cache'][8]  = [ 2 ];
+		$GLOBALS['chkm_permission_cache'][8] = [];
+		$this->assertFalse( chkm_organizations_enabled() );
+		$this->assertSame( [], chkm_org_admin_ids( 8 ) );
+		$this->assertFalse( chkm_oversees_workspace( (object) [ 'organization_id' => 2 ], 8 ) );
+
+		$GLOBALS['chkm_test_options']['chkm_settings'] = [ 'organizations' => true ];
+		$this->assertTrue( chkm_is_org_admin( 2, 8 ) );
+		$this->assertTrue( chkm_oversees_workspace( (object) [ 'organization_id' => 2 ], 8 ) );
+		$this->assertFalse( chkm_oversees_workspace( (object) [ 'organization_id' => 3 ], 8 ) );
+		$admin = (object) [ 'ID' => 8 ];
+		$this->assertTrue( chkm_dynamic_caps( [], [ 'chkm_org_area' ], [], $admin )['chkm_org_area'] );
+		$this->assertTrue( chkm_dynamic_caps( [], [ 'chkm_create_workspace' ], [], $admin )['chkm_create_workspace'] );
+		$this->assertTrue( chkm_dynamic_caps( [], [ 'chkm_admin_area' ], [], $admin )['chkm_admin_area'] );
+		$GLOBALS['chkm_test_options'] = [];
+	}
+
+	public function test_self_serve_lets_any_signed_in_user_create() {
+		$GLOBALS['chkm_permission_cache'][11] = [];
+		$member = (object) [ 'ID' => 11 ];
+		$this->assertArrayNotHasKey( 'chkm_create_workspace', chkm_dynamic_caps( [], [ 'chkm_create_workspace' ], [], $member ) );
+		$this->assertArrayNotHasKey( 'chkm_org_area', chkm_dynamic_caps( [], [ 'chkm_org_area' ], [], $member ) );
+		$GLOBALS['chkm_test_options']['chkm_settings'] = [ 'self_serve' => true ];
+		$this->assertTrue( chkm_dynamic_caps( [], [ 'chkm_create_workspace' ], [], $member )['chkm_create_workspace'] );
+		$this->assertArrayNotHasKey( 'chkm_org_area', chkm_dynamic_caps( [], [ 'chkm_org_area' ], [], $member ) );
+		$GLOBALS['chkm_test_options'] = [];
+	}
+
+	public function test_schema_has_organization_admins_and_draft_columns() {
+		$sql = implode( "
+", chkm_schema( 'wp_', '' ) );
+		$this->assertStringContainsString( 'CREATE TABLE wp_chkm_organization_people (', $sql );
+		$this->assertStringContainsString( 'UNIQUE KEY organization_user (organization_id,user_id)', $sql );
+		$this->assertContains( 'organization_people', chkm_table_names() );
+		$this->assertStringContainsString( 'self_serve tinyint(1) NOT NULL DEFAULT 0,', $sql );
+		$this->assertStringContainsString( 'approved_at datetime DEFAULT NULL,', $sql );
+		$this->assertStringContainsString( "plan varchar(30) NOT NULL DEFAULT '',", $sql );
 	}
 }

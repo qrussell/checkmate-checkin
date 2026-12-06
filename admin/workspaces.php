@@ -5,10 +5,18 @@
  *
  * Who sees what:
  * - The list shows the workspaces where the person holds a permission that
- *   needs wp-admin (chkm_admin_area_permissions()); Administrators and
- *   CheckMate Managers see all of them and can add, archive and delete.
+ *   needs wp-admin (chkm_admin_area_permissions()). Administrators and
+ *   CheckMate Managers see all of them; organization admins see all of their
+ *   organizations' workspaces.
+ * - Adding: those who oversee an organization add live workspaces to it.
+ *   With self-serve on, any signed-in person can start a draft: they become
+ *   its Workspace admin, kids modules stay off, and it opens only to
+ *   signed-in people until an overseer approves it.
+ * - Archive, delete and approve need chkm_oversees_workspace(); the Workspace
+ *   admin of an unapproved draft may also delete it.
  * - Settings and Roles need edit_workspace; People needs assign_roles; Log
- *   needs either.
+ *   needs either. Nobody hands out or edits a role beyond the permissions
+ *   they hold themselves (chkm_role_grantable(), chkm_role_edit_result()).
  * Every handler checks the permission again with chkm_can().
  */
 
@@ -99,6 +107,56 @@ function chkm_find_user( $typed ) {
 	return $user ? $user : null;
 }
 
+/**
+ * Whether the current user may change or remove a person's role: the role
+ * they hold now must be one the current user could hand out.
+ *
+ * @param int $workspace_id Workspace id.
+ * @param int $user_id      The person.
+ * @return bool
+ */
+function chkm_may_manage_person( $workspace_id, $user_id ) {
+	$roles = chkm_get_workspace_roles( $workspace_id );
+	foreach ( chkm_get_workspace_people( $workspace_id ) as $person ) {
+		if ( (int) $person->user_id === (int) $user_id && isset( $roles[ $person->role_key ] ) ) {
+			return chkm_role_grantable( chkm_permissions_in( $workspace_id ), chkm_role_permissions( $roles[ $person->role_key ] ) );
+		}
+	}
+	return true;
+}
+
+/**
+ * The permissions a role row stands for (Workspace admin holds all of them).
+ *
+ * @param object $role Role row.
+ * @return string[]
+ */
+function chkm_role_permissions( $role ) {
+	return CHKM_WORKSPACE_ADMIN_ROLE === $role->role_key ? array_keys( chkm_workspace_permissions() ) : (array) $role->permissions;
+}
+
+/**
+ * Organizations the current user may put a new workspace in: the ones they
+ * oversee, and with self-serve on every organization (as a draft).
+ *
+ * @return object[]
+ */
+function chkm_creatable_orgs() {
+	$all = chkm_get_organizations();
+	if ( chkm_self_serve_settings()['enabled'] ) {
+		return $all;
+	}
+	$mine = chkm_overseen_org_ids();
+	return array_values(
+		array_filter(
+			$all,
+			function ( $org ) use ( $mine ) {
+				return in_array( (int) $org->id, $mine, true );
+			}
+		)
+	);
+}
+
 add_action( 'admin_post_chkm_workspace', 'chkm_handle_workspace' );
 /** Form handler for everything on the workspaces screen, by "op". */
 function chkm_handle_workspace() {
@@ -110,7 +168,7 @@ function chkm_handle_workspace() {
 	$me   = get_current_user_id();
 
 	if ( 'create' === $op ) {
-		if ( ! current_user_can( CHKM_CAP_MANAGE_WORKSPACES ) ) {
+		if ( ! current_user_can( 'chkm_create_workspace' ) ) {
 			chkm_forbidden();
 		}
 		$source    = (string) ( $post['source'] ?? '' );
@@ -131,8 +189,31 @@ function chkm_handle_workspace() {
 			wp_safe_redirect( chkm_workspaces_admin_url( [ 'action' => 'new', 'chkm_notice' => 'no_name' ] ) );
 			exit;
 		}
+		$org_id = chkm_organizations_enabled() ? absint( $post['organization_id'] ?? 0 ) : 0;
+		if ( ! $org_id || ! chkm_get_organization( $org_id ) ) {
+			$org_id = chkm_default_organization_id();
+		}
+		$self   = chkm_self_serve_settings();
+		$status = chkm_new_workspace_status( chkm_manages_all_workspaces() || chkm_is_org_admin( $org_id ), $self['enabled'], chkm_count_self_serve_workspaces( $me ), $self['limit'] );
+		if ( 'off' === $status ) {
+			chkm_forbidden();
+		}
+		if ( 'limit' === $status ) {
+			wp_safe_redirect( chkm_workspaces_admin_url( [ 'action' => 'new', 'chkm_notice' => 'limit' ] ) );
+			exit;
+		}
+		$data['organization_id'] = $org_id;
+		if ( 'draft' === $status ) {
+			$data['status']     = 'draft';
+			$data['self_serve'] = 1;
+			$data['modules']    = wp_json_encode( chkm_draft_modules( json_decode( (string) $data['modules'], true ) ) );
+		}
 		$new = chkm_create_workspace( $data, $roles );
-		chkm_workspace_redirect( (int) $new, 'settings', $new ? 'created' : 'error' );
+		if ( $new && 'draft' === $status ) {
+			chkm_set_workspace_role( (int) $new, $me, CHKM_WORKSPACE_ADMIN_ROLE );
+			chkm_notify_draft_created( chkm_get_workspace( (int) $new ), chkm_workspaces_admin_url( [ 'action' => 'edit', 'workspace' => (int) $new ] ) );
+		}
+		chkm_workspace_redirect( (int) $new, 'settings', $new ? ( 'draft' === $status ? 'draft_created' : 'created' ) : 'error' );
 	}
 
 	if ( 'delete_template' === $op ) {
@@ -166,21 +247,37 @@ function chkm_handle_workspace() {
 			if ( ! $data ) {
 				chkm_workspace_redirect( $id, 'settings', 'no_name' );
 			}
+			if ( chkm_workspace_is_draft( $ws ) ) {
+				$data['modules'] = wp_json_encode( chkm_draft_modules( json_decode( (string) $data['modules'], true ) ) );
+			}
 			chkm_update_workspace( $id, $data );
+			$to = absint( $post['organization_id'] ?? 0 );
+			if ( $to && chkm_organizations_enabled() && chkm_oversees_workspace( $ws ) && in_array( $to, chkm_overseen_org_ids(), true ) ) {
+				chkm_move_workspace( $id, $to );
+			}
 			chkm_workspace_redirect( $id, 'settings', 'saved' );
 			break;
 
 		case 'archive':
 		case 'unarchive':
-			if ( ! current_user_can( CHKM_CAP_MANAGE_WORKSPACES ) ) {
+			if ( ! chkm_oversees_workspace( $ws ) ) {
 				chkm_forbidden();
 			}
-			chkm_update_workspace( $id, [ 'status' => 'archive' === $op ? 'archived' : 'active' ] );
+			// A self-serve workspace that was never approved goes back to being a draft.
+			$back = ! empty( $ws->self_serve ) && empty( $ws->approved_at ) ? 'draft' : 'active';
+			chkm_update_workspace( $id, [ 'status' => 'archive' === $op ? 'archived' : $back ] );
 			chkm_workspace_redirect( $id, 'settings', 'archive' === $op ? 'archived' : 'unarchived' );
 			break;
 
+		case 'approve':
+			if ( ! chkm_oversees_workspace( $ws ) ) {
+				chkm_forbidden();
+			}
+			chkm_workspace_redirect( $id, 'settings', chkm_approve_workspace( $ws ) ? 'approved' : 'error' );
+			break;
+
 		case 'delete':
-			if ( ! current_user_can( CHKM_CAP_MANAGE_WORKSPACES ) ) {
+			if ( ! chkm_oversees_workspace( $ws ) && ! ( chkm_workspace_is_draft( $ws ) && chkm_can( 'edit_workspace', $id ) ) ) {
 				chkm_forbidden();
 			}
 			if ( chkm_delete_workspace( $id ) ) {
@@ -208,7 +305,12 @@ function chkm_handle_workspace() {
 			if ( (int) $user->ID === $me && ! chkm_manages_all_workspaces() ) {
 				chkm_workspace_redirect( $id, 'people', 'not_self' );
 			}
-			chkm_workspace_redirect( $id, 'people', chkm_set_workspace_role( $id, (int) $user->ID, sanitize_key( $post['role'] ?? '' ) ) ? 'person_added' : 'error' );
+			$roles = chkm_get_workspace_roles( $id );
+			$role  = sanitize_key( $post['role'] ?? '' );
+			if ( ! isset( $roles[ $role ] ) || ! chkm_role_grantable( chkm_permissions_in( $id ), chkm_role_permissions( $roles[ $role ] ) ) || ! chkm_may_manage_person( $id, (int) $user->ID ) ) {
+				chkm_workspace_redirect( $id, 'people', 'too_high' );
+			}
+			chkm_workspace_redirect( $id, 'people', chkm_set_workspace_role( $id, (int) $user->ID, $role ) ? 'person_added' : 'error' );
 			break;
 
 		case 'set_role':
@@ -220,11 +322,19 @@ function chkm_handle_workspace() {
 			if ( $user_id === $me && ! chkm_manages_all_workspaces() ) {
 				chkm_workspace_redirect( $id, 'people', 'not_self' );
 			}
+			if ( ! chkm_may_manage_person( $id, $user_id ) ) {
+				chkm_workspace_redirect( $id, 'people', 'too_high' );
+			}
 			if ( 'remove_person' === $op ) {
 				chkm_remove_workspace_person( $id, $user_id );
 				chkm_workspace_redirect( $id, 'people', 'person_removed' );
 			}
-			chkm_workspace_redirect( $id, 'people', chkm_set_workspace_role( $id, $user_id, sanitize_key( $post['role'] ?? '' ) ) ? 'role_set' : 'error' );
+			$roles = chkm_get_workspace_roles( $id );
+			$role  = sanitize_key( $post['role'] ?? '' );
+			if ( ! isset( $roles[ $role ] ) || ! chkm_role_grantable( chkm_permissions_in( $id ), chkm_role_permissions( $roles[ $role ] ) ) ) {
+				chkm_workspace_redirect( $id, 'people', 'too_high' );
+			}
+			chkm_workspace_redirect( $id, 'people', chkm_set_workspace_role( $id, $user_id, $role ) ? 'role_set' : 'error' );
 			break;
 
 		case 'save_roles':
@@ -233,12 +343,14 @@ function chkm_handle_workspace() {
 			}
 			$perms  = isset( $post['perms'] ) && is_array( $post['perms'] ) ? $post['perms'] : [];
 			$labels = isset( $post['labels'] ) && is_array( $post['labels'] ) ? $post['labels'] : [];
+			$mine   = chkm_permissions_in( $id );
 			foreach ( chkm_get_workspace_roles( $id ) as $key => $role ) {
 				if ( CHKM_WORKSPACE_ADMIN_ROLE === $key ) {
 					continue;
 				}
 				$label = trim( (string) ( $labels[ $key ] ?? '' ) );
-				chkm_save_workspace_role( $id, $key, '' !== $label ? $label : $role->label, chkm_sanitize_permissions( $perms[ $key ] ?? [] ) );
+				$next  = chkm_role_edit_result( (array) $role->permissions, chkm_sanitize_permissions( $perms[ $key ] ?? [] ), $mine );
+				chkm_save_workspace_role( $id, $key, '' !== $label ? $label : $role->label, $next );
 			}
 			chkm_workspace_redirect( $id, 'roles', 'roles_saved' );
 			break;
@@ -254,7 +366,8 @@ function chkm_handle_workspace() {
 			}
 			$copy = $roles[ sanitize_key( $post['copy_from'] ?? '' ) ] ?? null;
 			$key  = chkm_new_role_key( $label, array_keys( $roles ) );
-			chkm_save_workspace_role( $id, $key, $label, $copy ? $copy->permissions : [], count( $roles ) );
+			$start = $copy ? array_values( array_intersect( chkm_role_permissions( $copy ), chkm_permissions_in( $id ) ) ) : [];
+			chkm_save_workspace_role( $id, $key, $label, $start, count( $roles ) );
 			chkm_workspace_redirect( $id, 'roles', 'role_added' );
 			break;
 
@@ -276,6 +389,10 @@ function chkm_handle_workspace() {
 function chkm_workspaces_notice( $notice ) {
 	$messages = [
 		'created'          => [ 'success', __( 'Workspace created with its default roles. Add people under People, and activities under Activities.', 'checkmate-checkin' ) ],
+		'draft_created'    => [ 'success', __( 'Draft workspace created, and you are its Workspace admin. Only signed-in people can open it, and kids check-in features stay off, until it is approved. The approvers were told by email.', 'checkmate-checkin' ) ],
+		'approved'         => [ 'success', __( 'Workspace approved. It is live now.', 'checkmate-checkin' ) ],
+		'limit'            => [ 'error', __( 'You have reached the most workspaces you can start yourself. Archive one, or ask a CheckMate Manager.', 'checkmate-checkin' ) ],
+		'too_high'         => [ 'error', __( 'That role holds permissions you do not have, so you cannot hand it out or change it.', 'checkmate-checkin' ) ],
 		'saved'            => [ 'success', __( 'Workspace saved.', 'checkmate-checkin' ) ],
 		'archived'         => [ 'success', __( 'Workspace archived. Its links stop working until it is made active again.', 'checkmate-checkin' ) ],
 		'unarchived'       => [ 'success', __( 'Workspace is active again.', 'checkmate-checkin' ) ],
@@ -329,7 +446,7 @@ function chkm_render_workspaces_page() {
 	$visible = chkm_workspace_ids_where( chkm_admin_area_permissions() );
 
 	echo '<div class="wrap chkm-workspaces">';
-	if ( 'new' === $action && current_user_can( CHKM_CAP_MANAGE_WORKSPACES ) ) {
+	if ( 'new' === $action && current_user_can( 'chkm_create_workspace' ) ) {
 		chkm_workspaces_notice( $notice );
 		chkm_render_workspace_new();
 	} elseif ( 'edit' === $action && $id && in_array( $id, $visible, true ) ) {
@@ -350,10 +467,11 @@ function chkm_render_workspaces_list( array $ids, $notice ) {
 	$spaces    = chkm_get_workspaces( [ 'ids' => $ids ] );
 	$manager   = current_user_can( CHKM_CAP_MANAGE_WORKSPACES );
 	$templates = $manager ? chkm_get_workspace_templates() : [];
-	$mine      = chkm_user_workspace_permissions( get_current_user_id() );
+	$orgs_on   = chkm_organizations_enabled();
+	$org_names = $orgs_on ? wp_list_pluck( chkm_get_organizations(), 'name', 'id' ) : [];
 	?>
 	<h1 class="wp-heading-inline"><?php esc_html_e( 'Workspaces', 'checkmate-checkin' ); ?></h1>
-	<?php if ( $manager ) : ?>
+	<?php if ( current_user_can( 'chkm_create_workspace' ) ) : ?>
 		<a href="<?php echo esc_url( chkm_workspaces_admin_url( [ 'action' => 'new' ] ) ); ?>" class="page-title-action"><?php esc_html_e( 'Add workspace', 'checkmate-checkin' ); ?></a>
 	<?php endif; ?>
 	<hr class="wp-header-end">
@@ -373,8 +491,11 @@ function chkm_render_workspaces_list( array $ids, $notice ) {
 				}
 				$roles = chkm_get_workspace_roles( $space->id );
 				?>
-				<a class="chkm-ws-card <?php echo 'archived' === $space->status ? 'chkm-ws-archived' : ''; ?>" href="<?php echo esc_url( chkm_workspaces_admin_url( [ 'action' => 'edit', 'workspace' => $space->id ] ) ); ?>" style="border-top-color:<?php echo esc_attr( chkm_sanitize_color( $space->color ) ); ?>">
+				<a class="chkm-ws-card <?php echo 'active' !== $space->status ? 'chkm-ws-' . esc_attr( $space->status ) : ''; ?>" href="<?php echo esc_url( chkm_workspaces_admin_url( [ 'action' => 'edit', 'workspace' => $space->id ] ) ); ?>" style="border-top-color:<?php echo esc_attr( chkm_sanitize_color( $space->color ) ); ?>">
 					<span class="chkm-ws-card-title"><?php chkm_render_workspace_badge( $space ); ?></span>
+					<?php if ( $orgs_on ) : ?>
+						<span class="chkm-ws-card-meta"><?php echo esc_html( $org_names[ $space->organization_id ] ?? '' ); ?></span>
+					<?php endif; ?>
 					<span class="chkm-ws-card-meta"><?php echo esc_html( chkm_workspace_type_label( $space->ws_type ) ); ?> · <?php echo esc_html( chkm_workspace_audiences()[ $space->audience ] ?? $space->audience ); ?></span>
 					<span class="chkm-ws-card-meta">
 						<?php
@@ -395,9 +516,14 @@ function chkm_render_workspaces_list( array $ids, $notice ) {
 							echo esc_html( sprintf( __( 'Your role: %s', 'checkmate-checkin' ), $roles[ $role_key ]->label ) );
 						} elseif ( $manager ) {
 							esc_html_e( 'You manage every workspace', 'checkmate-checkin' );
+						} elseif ( chkm_is_org_admin( (int) $space->organization_id ) ) {
+							esc_html_e( 'You run its organization', 'checkmate-checkin' );
 						}
 						if ( 'archived' === $space->status ) {
 							echo ' · ' . esc_html__( 'Archived', 'checkmate-checkin' );
+						}
+						if ( 'draft' === $space->status ) {
+							echo ' · <strong>' . esc_html__( 'Draft, waiting for approval', 'checkmate-checkin' ) . '</strong>';
 						}
 						?>
 					</span>
@@ -470,9 +596,28 @@ function chkm_render_workspace_new() {
 	$types     = chkm_workspace_types();
 	$templates = chkm_get_workspace_templates();
 	$modules   = chkm_workspace_modules();
+	$overseen  = chkm_overseen_org_ids();
+	$self      = chkm_self_serve_settings();
+	$orgs      = chkm_organizations_enabled() ? chkm_creatable_orgs() : [];
 	?>
 	<h1><?php esc_html_e( 'Add workspace', 'checkmate-checkin' ); ?></h1>
 	<p><a href="<?php echo esc_url( chkm_workspaces_admin_url() ); ?>">&larr; <?php esc_html_e( 'All workspaces', 'checkmate-checkin' ); ?></a></p>
+	<?php if ( ! chkm_manages_all_workspaces() && $self['enabled'] ) : ?>
+		<div class="notice notice-info inline"><p>
+			<?php
+			echo esc_html(
+				sprintf(
+					/* translators: %d: most self-serve workspaces per person */
+					__( 'A workspace you start yourself is a draft until it is approved: only signed-in people can open it, it is left off the public check-in page, and kids check-in features (secure pickup, rooms, labels) stay off. You can start up to %d.', 'checkmate-checkin' ),
+					$self['limit']
+				)
+			);
+			if ( $overseen ) {
+				echo ' ' . esc_html__( 'Workspaces in an organization you run go live at once.', 'checkmate-checkin' );
+			}
+			?>
+		</p></div>
+	<?php endif; ?>
 	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 		<?php chkm_workspace_form_fields( 'create' ); ?>
 		<table class="form-table" role="presentation">
@@ -480,6 +625,25 @@ function chkm_render_workspace_new() {
 				<th scope="row"><label for="chkm-ws-name"><?php esc_html_e( 'Name', 'checkmate-checkin' ); ?></label></th>
 				<td><input type="text" id="chkm-ws-name" name="name" class="regular-text" required placeholder="<?php esc_attr_e( 'Sunday school', 'checkmate-checkin' ); ?>"></td>
 			</tr>
+			<?php if ( $orgs ) : ?>
+				<tr>
+					<th scope="row"><label for="chkm-ws-org"><?php esc_html_e( 'Organization', 'checkmate-checkin' ); ?></label></th>
+					<td>
+						<select id="chkm-ws-org" name="organization_id">
+							<?php foreach ( $orgs as $org ) : ?>
+								<option value="<?php echo esc_attr( (string) $org->id ); ?>">
+									<?php
+									echo esc_html( $org->name );
+									if ( ! in_array( (int) $org->id, $overseen, true ) ) {
+										echo ' ' . esc_html__( '(draft, needs approval)', 'checkmate-checkin' );
+									}
+									?>
+								</option>
+							<?php endforeach; ?>
+						</select>
+					</td>
+				</tr>
+			<?php endif; ?>
 			<tr>
 				<th scope="row"><?php esc_html_e( 'Start from', 'checkmate-checkin' ); ?></th>
 				<td>
@@ -565,6 +729,27 @@ function chkm_render_workspace_edit( $ws, $tab, $notice ) {
 	<?php if ( 'archived' === $ws->status ) : ?>
 		<div class="notice notice-warning inline"><p><?php esc_html_e( 'This workspace is archived: its check-in and sign-up links do not work.', 'checkmate-checkin' ); ?></p></div>
 	<?php endif; ?>
+	<?php if ( chkm_workspace_is_draft( $ws ) ) : ?>
+		<div class="notice notice-warning inline chkm-draft-banner">
+			<p>
+				<strong><?php esc_html_e( 'Draft, waiting for approval.', 'checkmate-checkin' ); ?></strong>
+				<?php
+				$creator = $ws->created_by ? get_userdata( (int) $ws->created_by ) : null;
+				if ( $creator ) {
+					/* translators: %s: person */
+					echo esc_html( sprintf( __( 'Started by %s.', 'checkmate-checkin' ), $creator->display_name ) ) . ' ';
+				}
+				esc_html_e( 'Only signed-in people can open its links, it is left off the public check-in page, and kids check-in features stay off until it is approved.', 'checkmate-checkin' );
+				?>
+			</p>
+			<?php if ( chkm_oversees_workspace( $ws ) ) : ?>
+				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+					<?php chkm_workspace_form_fields( 'approve', (int) $ws->id ); ?>
+					<p><button type="submit" class="button button-primary"><?php esc_html_e( 'Approve and make live', 'checkmate-checkin' ); ?></button></p>
+				</form>
+			<?php endif; ?>
+		</div>
+	<?php endif; ?>
 	<?php chkm_workspaces_notice( $notice ); ?>
 	<?php if ( $tabs ) : ?>
 		<nav class="nav-tab-wrapper">
@@ -598,8 +783,19 @@ function chkm_render_workspace_edit( $ws, $tab, $notice ) {
  * @param object $ws Workspace row.
  */
 function chkm_render_workspace_settings_tab( $ws ) {
-	$on      = chkm_workspace_module_list( $ws );
-	$manager = current_user_can( CHKM_CAP_MANAGE_WORKSPACES );
+	$on       = chkm_workspace_module_list( $ws );
+	$manager  = current_user_can( CHKM_CAP_MANAGE_WORKSPACES );
+	$oversees = chkm_oversees_workspace( $ws );
+	$draft    = chkm_workspace_is_draft( $ws );
+	$org      = chkm_get_organization( (int) $ws->organization_id );
+	$movable  = chkm_organizations_enabled() && $oversees ? array_values(
+		array_filter(
+			chkm_get_organizations(),
+			function ( $row ) {
+				return in_array( (int) $row->id, chkm_overseen_org_ids(), true );
+			}
+		)
+	) : [];
 	?>
 	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 		<?php chkm_workspace_form_fields( 'settings', (int) $ws->id ); ?>
@@ -613,6 +809,22 @@ function chkm_render_workspace_settings_tab( $ws ) {
 				<td><?php echo esc_html( chkm_workspace_type_label( $ws->ws_type ) ); ?>
 				<p class="description"><?php esc_html_e( 'The type only set the starting modules and roles; change them here and under Roles.', 'checkmate-checkin' ); ?></p></td>
 			</tr>
+			<?php if ( chkm_organizations_enabled() ) : ?>
+				<tr>
+					<th scope="row"><label for="chkm-ws-org"><?php esc_html_e( 'Organization', 'checkmate-checkin' ); ?></label></th>
+					<td>
+						<?php if ( count( $movable ) > 1 ) : ?>
+							<select id="chkm-ws-org" name="organization_id">
+								<?php foreach ( $movable as $row ) : ?>
+									<option value="<?php echo esc_attr( (string) $row->id ); ?>" <?php selected( (int) $ws->organization_id, (int) $row->id ); ?>><?php echo esc_html( $row->name ); ?></option>
+								<?php endforeach; ?>
+							</select>
+						<?php else : ?>
+							<?php echo esc_html( $org ? $org->name : '' ); ?>
+						<?php endif; ?>
+					</td>
+				</tr>
+			<?php endif; ?>
 			<?php chkm_render_workspace_look_fields( $ws->icon, $ws->color ); ?>
 			<tr>
 				<th scope="row"><?php esc_html_e( 'Who can use its links', 'checkmate-checkin' ); ?></th>
@@ -631,9 +843,12 @@ function chkm_render_workspace_settings_tab( $ws ) {
 					<fieldset>
 						<?php foreach ( chkm_workspace_modules() as $key => $module ) : ?>
 							<label class="chkm-preset">
-								<input type="checkbox" name="modules[]" value="<?php echo esc_attr( $key ); ?>" <?php checked( in_array( $key, $on, true ) ); ?>>
+								<?php $locked = $draft && in_array( $key, chkm_kids_modules(), true ); ?>
+								<input type="checkbox" name="modules[]" value="<?php echo esc_attr( $key ); ?>" <?php checked( in_array( $key, $on, true ) ); ?> <?php disabled( $locked ); ?>>
 								<strong><?php echo esc_html( $module['label'] ); ?></strong>
-								<?php if ( ! $module['available'] ) : ?>
+								<?php if ( $locked ) : ?>
+									<em><?php esc_html_e( '(after approval)', 'checkmate-checkin' ); ?></em>
+								<?php elseif ( ! $module['available'] ) : ?>
 									<em><?php esc_html_e( '(coming in a later update)', 'checkmate-checkin' ); ?></em>
 								<?php endif; ?>
 								<span class="description"><?php echo esc_html( $module['description'] ); ?></span>
@@ -656,12 +871,16 @@ function chkm_render_workspace_settings_tab( $ws ) {
 			<button type="submit" class="button"><?php esc_html_e( 'Save as template', 'checkmate-checkin' ); ?></button>
 			<p class="description"><?php esc_html_e( 'Keeps this workspace\'s modules, audience and roles, so new workspaces can start from them.', 'checkmate-checkin' ); ?></p>
 		</form>
+	<?php endif; ?>
 
-		<h2><?php esc_html_e( 'Archive or delete', 'checkmate-checkin' ); ?></h2>
-		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-inline-form">
-			<?php chkm_workspace_form_fields( 'archived' === $ws->status ? 'unarchive' : 'archive', (int) $ws->id ); ?>
-			<button type="submit" class="button"><?php echo 'archived' === $ws->status ? esc_html__( 'Make active again', 'checkmate-checkin' ) : esc_html__( 'Archive workspace', 'checkmate-checkin' ); ?></button>
-		</form>
+	<?php if ( $oversees || ( $draft && chkm_can( 'edit_workspace', (int) $ws->id ) ) ) : ?>
+		<h2><?php echo $oversees ? esc_html__( 'Archive or delete', 'checkmate-checkin' ) : esc_html__( 'Delete this draft', 'checkmate-checkin' ); ?></h2>
+		<?php if ( $oversees ) : ?>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-inline-form">
+				<?php chkm_workspace_form_fields( 'archived' === $ws->status ? 'unarchive' : 'archive', (int) $ws->id ); ?>
+				<button type="submit" class="button"><?php echo 'archived' === $ws->status ? esc_html__( 'Make active again', 'checkmate-checkin' ) : esc_html__( 'Archive workspace', 'checkmate-checkin' ); ?></button>
+			</form>
+		<?php endif; ?>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-inline-form">
 			<?php chkm_workspace_form_fields( 'delete', (int) $ws->id ); ?>
 			<button type="submit" class="button button-link-delete" onclick="return window.confirm(this.getAttribute('data-confirm'));" data-confirm="<?php esc_attr_e( 'Delete this workspace with its roles and people list?', 'checkmate-checkin' ); ?>"><?php esc_html_e( 'Delete workspace', 'checkmate-checkin' ); ?></button>
@@ -692,7 +911,14 @@ function chkm_render_role_select( array $roles, $current, $attrs = '' ) {
  * @param object $ws Workspace row.
  */
 function chkm_render_workspace_people_tab( $ws ) {
-	$roles  = chkm_get_workspace_roles( $ws->id );
+	$all    = chkm_get_workspace_roles( $ws->id );
+	$held   = chkm_permissions_in( $ws->id );
+	$roles  = array_filter(
+		$all,
+		function ( $role ) use ( $held ) {
+			return chkm_role_grantable( $held, chkm_role_permissions( $role ) );
+		}
+	);
 	$people = chkm_get_workspace_people( $ws->id );
 	$me     = get_current_user_id();
 	$self   = chkm_manages_all_workspaces();
@@ -704,6 +930,9 @@ function chkm_render_workspace_people_tab( $ws ) {
 		<input type="text" id="chkm-person" name="user" class="regular-text" required autocomplete="off">
 		<?php chkm_render_role_select( $roles, 'member', 'aria-label="' . esc_attr__( 'Role', 'checkmate-checkin' ) . '"' ); ?>
 		<button type="submit" class="button button-primary"><?php esc_html_e( 'Add', 'checkmate-checkin' ); ?></button>
+		<?php if ( count( $roles ) < count( $all ) ) : ?>
+			<p class="description"><?php esc_html_e( 'You can hand out only roles whose permissions you hold yourself.', 'checkmate-checkin' ); ?></p>
+		<?php endif; ?>
 		<p class="description"><?php esc_html_e( 'The person needs a site account. Inviting people by email or text comes with the new sign-in screens.', 'checkmate-checkin' ); ?></p>
 	</form>
 
@@ -722,14 +951,15 @@ function chkm_render_workspace_people_tab( $ws ) {
 		<?php foreach ( $people as $person ) : ?>
 			<?php
 			$form_id = 'chkm-person-' . (int) $person->user_id;
-			$locked  = (int) $person->user_id === $me && ! $self;
+			$is_me   = (int) $person->user_id === $me && ! $self;
+			$locked  = $is_me || ! isset( $roles[ $person->role_key ] );
 			?>
 			<tr>
 				<td><strong><?php echo esc_html( $person->display_name ); ?></strong><br><span class="description"><?php echo esc_html( $person->user_login . ' · ' . $person->user_email ); ?></span></td>
 				<td>
 					<?php if ( $locked ) : ?>
-						<?php echo esc_html( isset( $roles[ $person->role_key ] ) ? $roles[ $person->role_key ]->label : $person->role_key ); ?>
-						<br><span class="description"><?php esc_html_e( 'Your own role', 'checkmate-checkin' ); ?></span>
+						<?php echo esc_html( isset( $all[ $person->role_key ] ) ? $all[ $person->role_key ]->label : $person->role_key ); ?>
+						<br><span class="description"><?php echo $is_me ? esc_html__( 'Your own role', 'checkmate-checkin' ) : esc_html__( 'Holds more than you can grant', 'checkmate-checkin' ); ?></span>
 					<?php else : ?>
 						<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" id="<?php echo esc_attr( $form_id ); ?>" class="chkm-inline-form">
 							<?php chkm_workspace_form_fields( 'set_role', (int) $ws->id ); ?>
@@ -763,6 +993,7 @@ function chkm_render_workspace_people_tab( $ws ) {
 function chkm_render_workspace_roles_tab( $ws ) {
 	$roles = chkm_get_workspace_roles( $ws->id );
 	$perms = chkm_workspace_permissions();
+	$mine  = chkm_permissions_in( $ws->id );
 	$held  = [];
 	foreach ( chkm_get_workspace_people( $ws->id ) as $person ) {
 		$held[ $person->role_key ] = ( $held[ $person->role_key ] ?? 0 ) + 1;
@@ -798,7 +1029,7 @@ function chkm_render_workspace_roles_tab( $ws ) {
 					<th scope="row"><?php echo esc_html( $label ); ?></th>
 					<?php foreach ( $roles as $key => $role ) : ?>
 						<td class="chkm-grid-cell">
-							<input type="checkbox" aria-label="<?php echo esc_attr( $role->label . ': ' . $label ); ?>" name="perms[<?php echo esc_attr( $key ); ?>][]" value="<?php echo esc_attr( $perm ); ?>" <?php checked( in_array( $perm, $role->permissions, true ) ); ?> <?php disabled( CHKM_WORKSPACE_ADMIN_ROLE === $key ); ?>>
+							<input type="checkbox" aria-label="<?php echo esc_attr( $role->label . ': ' . $label ); ?>" name="perms[<?php echo esc_attr( $key ); ?>][]" value="<?php echo esc_attr( $perm ); ?>" <?php checked( in_array( $perm, $role->permissions, true ) ); ?> <?php disabled( CHKM_WORKSPACE_ADMIN_ROLE === $key || ! in_array( $perm, $mine, true ) ); ?>>
 						</td>
 					<?php endforeach; ?>
 				</tr>
@@ -806,7 +1037,7 @@ function chkm_render_workspace_roles_tab( $ws ) {
 			</tbody>
 		</table>
 		</div>
-		<p class="description"><?php esc_html_e( 'Workspace admin always holds every permission, so a workspace can never be left without someone who can manage it.', 'checkmate-checkin' ); ?></p>
+		<p class="description"><?php esc_html_e( 'Workspace admin always holds every permission, so a workspace can never be left without someone who can manage it. You can tick or untick only permissions you hold yourself.', 'checkmate-checkin' ); ?></p>
 		<?php submit_button( __( 'Save roles', 'checkmate-checkin' ) ); ?>
 	</form>
 
@@ -906,6 +1137,13 @@ function chkm_describe_log_entry( $row, array $roles ) {
 		case 'role_deleted':
 			/* translators: %s: role key */
 			return sprintf( __( 'Deleted the role %s.', 'checkmate-checkin' ), $d['role'] ?? '' );
+		case 'workspace_approved':
+			return __( 'Approved the draft. It went live.', 'checkmate-checkin' );
+		case 'workspace_moved':
+			$from = chkm_get_organization( (int) ( $d['from'] ?? 0 ) );
+			$to   = chkm_get_organization( (int) ( $d['to'] ?? 0 ) );
+			/* translators: 1: old organization, 2: new organization */
+			return sprintf( __( 'Moved from %1$s to %2$s.', 'checkmate-checkin' ), $from ? $from->name : '?', $to ? $to->name : '?' );
 		case 'template_saved':
 			/* translators: %s: template name */
 			return sprintf( __( 'Saved as the template %s.', 'checkmate-checkin' ), $d['label'] ?? '' );

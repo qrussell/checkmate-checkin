@@ -17,13 +17,16 @@ define( 'CHKM_SETTINGS_OPTION', 'chkm_settings' );
 /**
  * Saved settings merged over the defaults.
  *
- * @return array{delete_on_uninstall: bool}
+ * @return array{delete_on_uninstall: bool, self_serve: bool, self_serve_limit: int}
  */
 function chkm_get_settings() {
 	$saved = get_option( CHKM_SETTINGS_OPTION, [] );
 	return array_merge(
 		[
 			'delete_on_uninstall' => false,
+			'self_serve'          => false,
+			'organizations'       => false,
+			'self_serve_limit'    => 2,
 		],
 		is_array( $saved ) ? $saved : []
 	);
@@ -69,6 +72,16 @@ function chkm_admin_menu() {
 		'chkm-events',
 		'chkm_render_events_page'
 	);
+	if ( chkm_organizations_enabled() ) {
+		$hooks['orgs'] = add_submenu_page(
+			'chkm-workspaces',
+			__( 'Organizations', 'checkmate-checkin' ),
+			__( 'Organizations', 'checkmate-checkin' ),
+			'chkm_org_area',
+			'chkm-organizations',
+			'chkm_render_organizations_page'
+		);
+	}
 	$hooks['people']     = add_submenu_page(
 		'chkm-workspaces',
 		__( 'People', 'checkmate-checkin' ),
@@ -158,8 +171,15 @@ function chkm_sanitize_settings( $input ) {
 			]
 		);
 	}
+	$orgs_on = ! empty( $input['organizations'] );
+	if ( $orgs_on && ! chkm_organizations_enabled() ) {
+		chkm_assign_workspaces_to_main_org();
+	}
 	return [
+		'organizations'       => $orgs_on,
 		'delete_on_uninstall' => ! empty( $input['delete_on_uninstall'] ),
+		'self_serve'          => ! empty( $input['self_serve'] ),
+		'self_serve_limit'    => max( 1, min( 20, absint( $input['self_serve_limit'] ?? 2 ) ) ),
 	];
 }
 
@@ -302,10 +322,10 @@ function chkm_render_settings_page() {
 			<?php settings_fields( 'chkm_settings_group' ); ?>
 			<table class="form-table" role="presentation">
 				<tr>
-					<th scope="row"><label for="chkm-organization-name"><?php esc_html_e( 'Organization name', 'checkmate-checkin' ); ?></label></th>
+					<th scope="row"><label for="chkm-organization-name"><?php esc_html_e( 'Main organization name', 'checkmate-checkin' ); ?></label></th>
 					<td>
 						<input type="text" id="chkm-organization-name" class="regular-text" name="<?php echo esc_attr( CHKM_SETTINGS_OPTION ); ?>[organization_name]" value="<?php echo esc_attr( $org_name ); ?>">
-						<p class="description"><?php esc_html_e( 'Shown on check-in pages and printed signs.', 'checkmate-checkin' ); ?></p>
+						<p class="description"><?php esc_html_e( 'Shown on the front door page and printed signs. Add more organizations under CheckMate → Organizations.', 'checkmate-checkin' ); ?></p>
 					</td>
 				</tr>
 				<tr>
@@ -341,6 +361,30 @@ function chkm_render_settings_page() {
 					</td>
 				</tr>
 				<tr>
+					<th scope="row"><?php esc_html_e( 'Organizations', 'checkmate-checkin' ); ?></th>
+					<td>
+						<label>
+							<input type="checkbox" name="<?php echo esc_attr( CHKM_SETTINGS_OPTION ); ?>[organizations]" value="1" <?php checked( $settings['organizations'] ); ?>>
+							<?php esc_html_e( 'This site hosts more than one organization (for example a church, its preschool and its youth ministry)', 'checkmate-checkin' ); ?>
+						</label>
+						<p class="description"><?php esc_html_e( 'Adds CheckMate → Organizations, where each organization gets its own admins who create and run its workspaces. When you switch it on, every existing workspace goes into the main organization above.', 'checkmate-checkin' ); ?></p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Self-serve workspaces', 'checkmate-checkin' ); ?></th>
+					<td>
+						<label>
+							<input type="checkbox" name="<?php echo esc_attr( CHKM_SETTINGS_OPTION ); ?>[self_serve]" value="1" <?php checked( $settings['self_serve'] ); ?>>
+							<?php esc_html_e( 'Any signed-in user can start a workspace as a draft', 'checkmate-checkin' ); ?>
+						</label>
+						<p class="description"><?php esc_html_e( 'Drafts can only be opened by signed-in people, for testing and review, and keep secure pickup, rooms and labels off. They go live when an Administrator, a CheckMate Manager or an admin of their organization approves them.', 'checkmate-checkin' ); ?></p>
+						<p>
+							<label for="chkm-self-serve-limit"><?php esc_html_e( 'Most self-serve workspaces per person', 'checkmate-checkin' ); ?></label>
+							<input type="number" min="1" max="20" id="chkm-self-serve-limit" class="small-text" name="<?php echo esc_attr( CHKM_SETTINGS_OPTION ); ?>[self_serve_limit]" value="<?php echo esc_attr( (string) $settings['self_serve_limit'] ); ?>">
+						</p>
+					</td>
+				</tr>
+				<tr>
 					<th scope="row"><?php esc_html_e( 'When the plugin is deleted', 'checkmate-checkin' ); ?></th>
 					<td>
 						<label>
@@ -360,6 +404,7 @@ function chkm_render_settings_page() {
 			<thead><tr><th><?php esc_html_e( 'Role', 'checkmate-checkin' ); ?></th><th><?php esc_html_e( 'Can', 'checkmate-checkin' ); ?></th></tr></thead>
 			<tbody>
 				<tr><td><?php esc_html_e( 'Administrator', 'checkmate-checkin' ); ?></td><td><?php esc_html_e( 'Everything, including these settings and every workspace.', 'checkmate-checkin' ); ?></td></tr>
+				<tr><td><?php esc_html_e( 'Organization admin', 'checkmate-checkin' ); ?></td><td><?php esc_html_e( 'Only when Organizations is on below. Not a WordPress role: given per organization under CheckMate → Organizations. Creates the workspaces of that organization, approves its drafts and does everything in them, including choosing workspace admins.', 'checkmate-checkin' ); ?></td></tr>
 				<tr><td><?php esc_html_e( 'CheckMate Manager', 'checkmate-checkin' ); ?></td><td><?php esc_html_e( 'Create workspaces and templates, manage households (the People directory), and do everything in every workspace, including assigning workspace roles.', 'checkmate-checkin' ); ?></td></tr>
 				<tr><td><?php esc_html_e( 'CheckMate Member', 'checkmate-checkin' ); ?></td><td><?php esc_html_e( 'Parents and members: keep their own household and authorized adults, and check themselves or their children in and out. Workspace roles add more.', 'checkmate-checkin' ); ?></td></tr>
 				<tr><td><?php esc_html_e( 'Guest', 'checkmate-checkin' ); ?></td><td><?php esc_html_e( 'No account. Registers or checks in by typing names and a phone number or email, where the workspace is open to anyone.', 'checkmate-checkin' ); ?></td></tr>

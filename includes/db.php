@@ -2,8 +2,11 @@
 /**
  * Database tables.
  *
- * organizations      Who runs events: a church, school, daycare, club. A site
- *                    has one, named after the site.
+ * organizations      Who runs workspaces: a church, its preschool, a club. A
+ *                    site has a main one, named after the site, and more when
+ *                    the organization layer is on.
+ * organization_people
+ *                    Organization admins: who runs each organization.
  * workspaces         One program (Sunday school check-in, VBS registration, a
  *                    volunteer team), with its own type, audience, modules,
  *                    look, secret link, roles and people. Activities and their
@@ -62,7 +65,7 @@ function chkm_table( $name ) {
 
 /** Table short names, in creation order. */
 function chkm_table_names() {
-	return [ 'organizations', 'workspaces', 'workspace_roles', 'workspace_people', 'audit_log', 'households', 'members', 'authorized_adults', 'events', 'attendance', 'registrations', 'registration_people' ];
+	return [ 'organizations', 'organization_people', 'workspaces', 'workspace_roles', 'workspace_people', 'audit_log', 'households', 'members', 'authorized_adults', 'events', 'attendance', 'registrations', 'registration_people' ];
 }
 
 /**
@@ -82,6 +85,9 @@ function chkm_schema( $prefix, $collate ) {
   org_type varchar(20) NOT NULL DEFAULT 'other',
   email varchar(191) NOT NULL DEFAULT '',
   phone varchar(32) NOT NULL DEFAULT '',
+  status varchar(10) NOT NULL DEFAULT 'active',
+  plan varchar(30) NOT NULL DEFAULT '',
+  settings longtext NULL,
   created_at datetime NOT NULL,
   updated_at datetime NOT NULL,
   PRIMARY KEY  (id)
@@ -96,13 +102,28 @@ function chkm_schema( $prefix, $collate ) {
   audience varchar(10) NOT NULL DEFAULT 'public',
   modules text NULL,
   status varchar(10) NOT NULL DEFAULT 'active',
+  self_serve tinyint(1) NOT NULL DEFAULT 0,
   secret_key char(32) NOT NULL,
   created_by bigint(20) unsigned DEFAULT NULL,
+  approved_by bigint(20) unsigned DEFAULT NULL,
+  approved_at datetime DEFAULT NULL,
   created_at datetime NOT NULL,
   updated_at datetime NOT NULL,
   PRIMARY KEY  (id),
   UNIQUE KEY secret_key (secret_key),
-  KEY organization_id (organization_id)
+  KEY organization_id (organization_id),
+  KEY created_by (created_by)
+) {$collate};",
+		"CREATE TABLE {$t}organization_people (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  organization_id bigint(20) unsigned NOT NULL,
+  user_id bigint(20) unsigned NOT NULL,
+  role_key varchar(20) NOT NULL DEFAULT 'admin',
+  added_by bigint(20) unsigned DEFAULT NULL,
+  created_at datetime NOT NULL,
+  PRIMARY KEY  (id),
+  UNIQUE KEY organization_user (organization_id,user_id),
+  KEY user_id (user_id)
 ) {$collate};",
 		"CREATE TABLE {$t}workspace_roles (
   id bigint(20) unsigned NOT NULL AUTO_INCREMENT,

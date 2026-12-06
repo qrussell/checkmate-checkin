@@ -247,3 +247,10 @@
 .chkm-role-grid tbody th {
 	min-width: 260px;
 }
+
+.chkm-ws-draft {
+	border-style: dashed;
+}
+.chkm-draft-banner form p {
+	margin-top: 0;
+}

@@ -9,14 +9,24 @@
  * fills in defaults, and the admin can change any of it afterwards or save a
  * workspace's setup as a new template.
  *
- * Permissions come in two layers:
+ * Permissions come in three layers:
  *
  * - Site roles (WordPress roles, see roles.php). Administrators and CheckMate
- *   Managers (chkm_manage_workspaces) can do everything in every workspace.
+ *   Managers (chkm_manage_workspaces) can do everything in every workspace,
+ *   create organizations and choose their admins.
+ * - Organization admins (organization_people). They create their
+ *   organization's workspaces, approve its drafts and hold every permission
+ *   in its workspaces.
  * - Workspace roles. Each person gets one role per workspace; a role is a named
  *   bundle of the permissions in chkm_workspace_permissions(), editable per
  *   workspace. chkm_can() answers "may this person do X in this workspace?",
- *   and every handler asks it on every request.
+ *   and every handler asks it on every request. Nobody hands out a role, or
+ *   ticks a permission in the grid, that they do not hold themselves.
+ *
+ * With self-serve on (CheckMate → Settings), any signed-in user can start a
+ * workspace. It starts as a draft: only signed-in people can open its pages,
+ * it is left off the front door list, and secure pickup, rooms and labels
+ * stay off until an Administrator, Manager or organization admin approves it.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -229,9 +239,12 @@ function chkm_workspace_icons() {
 	return [ 'smiley', 'tickets-alt', 'groups', 'clipboard', 'id-alt', 'yes-alt', 'heart', 'calendar-alt', 'welcome-learn-more', 'star-filled', 'megaphone', 'food', 'admin-home', 'universal-access', 'book' ];
 }
 
-/** Values allowed in workspaces.status. */
+/**
+ * Values allowed in workspaces.status. A draft was started by someone through
+ * self-serve and waits for approval; an archived workspace's links are off.
+ */
 function chkm_workspace_statuses() {
-	return [ 'active', 'archived' ];
+	return [ 'draft', 'active', 'archived' ];
 }
 
 // ---------------------------------------------------------------------------
@@ -567,14 +580,14 @@ function chkm_get_workspace( $id ) {
 /**
  * Workspaces by name.
  *
- * @param array $args status (active, archived or '' for both), ids (limit to these).
+ * @param array $args status (one status or a list; every status when empty), ids (limit to these).
  * @return object[]
  */
 function chkm_get_workspaces( array $args = [] ) {
 	global $wpdb;
 	$table  = chkm_table( 'workspaces' );
-	$status = $args['status'] ?? '';
-	$where  = in_array( $status, chkm_workspace_statuses(), true ) ? $wpdb->prepare( 'WHERE status = %s', $status ) : 'WHERE 1=1';
+	$status = array_values( array_intersect( (array) ( $args['status'] ?? [] ), chkm_workspace_statuses() ) );
+	$where  = $status ? "WHERE status IN ('" . implode( "','", $status ) . "')" : 'WHERE 1=1';
 	if ( isset( $args['ids'] ) ) {
 		$ids = array_filter( array_map( 'absint', (array) $args['ids'] ) );
 		if ( ! $ids ) {
@@ -901,10 +914,13 @@ function chkm_remove_workspace_person( $workspace_id, $user_id ) {
 /** Forget cached permissions, after roles or people change. */
 function chkm_reset_permission_cache() {
 	$GLOBALS['chkm_permission_cache'] = [];
+	$GLOBALS['chkm_org_admin_cache']  = [];
 }
 
 /**
- * Every workspace permission a user holds, by workspace.
+ * Every workspace permission a user holds, by workspace: from their role in
+ * each workspace, and every permission in the workspaces of organizations
+ * they administer.
  *
  * @param int $user_id WordPress user id.
  * @return array<int, string[]> Workspace id => permission keys.
@@ -918,6 +934,7 @@ function chkm_user_workspace_permissions( $user_id ) {
 	if ( isset( $GLOBALS['chkm_permission_cache'][ $user_id ] ) ) {
 		return $GLOBALS['chkm_permission_cache'][ $user_id ];
 	}
+	$all    = array_keys( chkm_workspace_permissions() );
 	$people = chkm_table( 'workspace_people' );
 	$roles  = chkm_table( 'workspace_roles' );
 	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names from chkm_table().
@@ -926,7 +943,15 @@ function chkm_user_workspace_permissions( $user_id ) {
 	$out  = [];
 	foreach ( $rows as $row ) {
 		$perms = json_decode( (string) $row->permissions, true );
-		$out[ (int) $row->workspace_id ] = CHKM_WORKSPACE_ADMIN_ROLE === $row->role_key ? array_keys( chkm_workspace_permissions() ) : chkm_sanitize_permissions( is_array( $perms ) ? $perms : [] );
+		$out[ (int) $row->workspace_id ] = CHKM_WORKSPACE_ADMIN_ROLE === $row->role_key ? $all : chkm_sanitize_permissions( is_array( $perms ) ? $perms : [] );
+	}
+	$orgs = chkm_org_admin_ids( $user_id );
+	if ( $orgs ) {
+		$table = chkm_table( 'workspaces' );
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table(); ids are integers.
+		foreach ( (array) $wpdb->get_col( "SELECT id FROM {$table} WHERE organization_id IN (" . implode( ',', $orgs ) . ')' ) as $workspace_id ) {
+			$out[ (int) $workspace_id ] = $all;
+		}
 	}
 	$GLOBALS['chkm_permission_cache'][ $user_id ] = $out;
 	return $out;
@@ -941,6 +966,18 @@ function chkm_user_workspace_permissions( $user_id ) {
 function chkm_manages_all_workspaces( $user_id = 0 ) {
 	$user_id = $user_id ? absint( $user_id ) : get_current_user_id();
 	return $user_id && user_can( $user_id, CHKM_CAP_MANAGE_WORKSPACES );
+}
+
+/**
+ * Whether a user runs a workspace from above: manages every workspace, or
+ * administers its organization. They may approve, archive and delete it.
+ *
+ * @param object|null $workspace Workspace row.
+ * @param int         $user_id   WordPress user id; 0 for the current user.
+ * @return bool
+ */
+function chkm_oversees_workspace( $workspace, $user_id = 0 ) {
+	return $workspace && ( chkm_manages_all_workspaces( $user_id ) || chkm_is_org_admin( (int) $workspace->organization_id, $user_id ) );
 }
 
 /**
@@ -963,6 +1000,58 @@ function chkm_can( $permission, $workspace_id, $user_id = 0 ) {
 	}
 	$all = chkm_user_workspace_permissions( $user_id );
 	return isset( $all[ $workspace_id ] ) && in_array( $permission, $all[ $workspace_id ], true );
+}
+
+/**
+ * The permissions a user holds in one workspace.
+ *
+ * @param int $workspace_id Workspace id.
+ * @param int $user_id      WordPress user id; 0 for the current user.
+ * @return string[]
+ */
+function chkm_permissions_in( $workspace_id, $user_id = 0 ) {
+	$user_id = $user_id ? absint( $user_id ) : get_current_user_id();
+	if ( chkm_manages_all_workspaces( $user_id ) ) {
+		return array_keys( chkm_workspace_permissions() );
+	}
+	return chkm_user_workspace_permissions( $user_id )[ absint( $workspace_id ) ] ?? [];
+}
+
+/**
+ * Whether someone holding $held may hand out a role: only if the role's
+ * permissions are all ones they hold, so nobody grants more than they have.
+ *
+ * @param string[] $held       The granter's permissions in the workspace.
+ * @param string[] $role_perms The role's permissions.
+ * @return bool
+ */
+function chkm_role_grantable( array $held, array $role_perms ) {
+	return ! array_diff( $role_perms, $held );
+}
+
+/**
+ * A role's permissions after an edit by someone who holds only some of them:
+ * they can tick or untick only what they hold; everything else stays as it was.
+ *
+ * @param string[] $old       The role's permissions before.
+ * @param string[] $submitted What was ticked.
+ * @param string[] $held      The editor's permissions in the workspace.
+ * @return string[] In grid order.
+ */
+function chkm_role_edit_result( array $old, array $submitted, array $held ) {
+	$kept = array_diff( $old, $held );
+	$set  = array_intersect( $submitted, $held );
+	return chkm_sanitize_permissions( array_merge( $kept, $set ) );
+}
+
+/**
+ * Whether an activity belongs to a draft that is not approved yet.
+ *
+ * @param object|null $workspace Workspace row.
+ * @return bool
+ */
+function chkm_workspace_is_draft( $workspace ) {
+	return $workspace && 'draft' === $workspace->status;
 }
 
 /**
@@ -1006,7 +1095,7 @@ function chkm_workspace_ids_where( $permissions, $user_id = 0 ) {
 
 /**
  * Whether the current person may use an activity's check-in and sign-up pages,
- * by its workspace's audience.
+ * by its workspace's status and audience. Drafts are for signed-in people only.
  *
  * @param object $event Event row.
  * @return string ok, sign_in or denied.
@@ -1020,19 +1109,23 @@ function chkm_event_access( $event ) {
 		return 'denied';
 	}
 	$signed_in = is_user_logged_in();
+	if ( chkm_workspace_is_draft( $ws ) && ! $signed_in ) {
+		return 'sign_in';
+	}
 	return chkm_audience_decision( (string) $ws->audience, $signed_in, $signed_in && chkm_can( 'own_household', (int) $ws->id ) );
 }
 
 /**
  * Whether an activity belongs on the site-wide "choose your event" list: it
- * takes check-ins, and the person can use it or could after signing in as a
- * site member. Invite-only workspaces stay off the list for everyone else.
+ * takes check-ins, its workspace is live (not a draft), and the person can use
+ * it or could after signing in as a site member. Invite-only workspaces stay
+ * off the list for everyone else.
  *
  * @param object $event Event row.
  * @return bool
  */
 function chkm_event_listed( $event ) {
-	if ( ! chkm_checkin_is_open( $event ) ) {
+	if ( ! chkm_checkin_is_open( $event ) || chkm_workspace_is_draft( chkm_event_workspace( $event ) ) ) {
 		return false;
 	}
 	$access = chkm_event_access( $event );
@@ -1045,11 +1138,15 @@ function chkm_event_listed( $event ) {
 
 add_filter( 'user_has_cap', 'chkm_dynamic_caps', 10, 4 );
 /**
- * Two capabilities that depend on workspace roles rather than WordPress roles,
- * so wp-admin menus can use them:
+ * Capabilities that depend on organizations and workspace roles rather than
+ * WordPress roles, so wp-admin menus can use them:
  *
  * - chkm_admin_area: holds a permission that needs the CheckMate screens in
- *   some workspace (chkm_admin_area_permissions()), or manages every workspace.
+ *   some workspace (chkm_admin_area_permissions()), can create a workspace, or
+ *   manages every workspace.
+ * - chkm_org_area: administers an organization, or manages every workspace.
+ * - chkm_create_workspace: manages every workspace, administers an
+ *   organization, or self-serve workspaces are on.
  * - chkm_any_<permission>: holds that permission in some workspace.
  *
  * @param array    $allcaps Capabilities the user has.
@@ -1060,14 +1157,29 @@ add_filter( 'user_has_cap', 'chkm_dynamic_caps', 10, 4 );
  */
 function chkm_dynamic_caps( $allcaps, $caps, $args, $user ) {
 	foreach ( (array) $caps as $cap ) {
-		if ( 'chkm_admin_area' !== $cap && 0 !== strpos( (string) $cap, 'chkm_any_' ) ) {
+		$cap = (string) $cap;
+		if ( ! in_array( $cap, [ 'chkm_admin_area', 'chkm_org_area', 'chkm_create_workspace' ], true ) && 0 !== strpos( $cap, 'chkm_any_' ) ) {
 			continue;
 		}
 		if ( ! empty( $allcaps[ CHKM_CAP_MANAGE_WORKSPACES ] ) ) {
 			$allcaps[ $cap ] = true;
 			continue;
 		}
-		$wanted = 'chkm_admin_area' === $cap ? chkm_admin_area_permissions() : [ substr( (string) $cap, strlen( 'chkm_any_' ) ) ];
+		$org_admin = (bool) chkm_org_admin_ids( $user->ID );
+		$creator   = $org_admin || ( chkm_self_serve_settings()['enabled'] && ! empty( $user->ID ) );
+		if ( 'chkm_org_area' === $cap ) {
+			if ( $org_admin ) {
+				$allcaps[ $cap ] = true;
+			}
+			continue;
+		}
+		if ( 'chkm_create_workspace' === $cap || ( 'chkm_admin_area' === $cap && $creator ) ) {
+			if ( $creator ) {
+				$allcaps[ $cap ] = true;
+			}
+			continue;
+		}
+		$wanted = 'chkm_admin_area' === $cap ? chkm_admin_area_permissions() : [ substr( $cap, strlen( 'chkm_any_' ) ) ];
 		foreach ( chkm_user_workspace_permissions( $user->ID ) as $perms ) {
 			if ( array_intersect( $wanted, $perms ) ) {
 				$allcaps[ $cap ] = true;
@@ -1076,6 +1188,366 @@ function chkm_dynamic_caps( $allcaps, $caps, $args, $user ) {
 		}
 	}
 	return $allcaps;
+}
+
+// ---------------------------------------------------------------------------
+// Organizations and their admins
+// ---------------------------------------------------------------------------
+
+/**
+ * Whether the organization layer is on (CheckMate → Settings). Off by default:
+ * the site then works as one organization, with no organization screens, and
+ * organization admins hold nothing.
+ *
+ * @return bool
+ */
+function chkm_organizations_enabled() {
+	$saved = get_option( 'chkm_settings', [] );
+	return is_array( $saved ) && ! empty( $saved['organizations'] );
+}
+
+/**
+ * Put every workspace whose organization is missing into the main
+ * organization. Run when the organization layer is switched on.
+ *
+ * @return int Workspaces moved.
+ */
+function chkm_assign_workspaces_to_main_org() {
+	global $wpdb;
+	$main = chkm_default_organization_id();
+	if ( ! $main ) {
+		return 0;
+	}
+	$ws   = chkm_table( 'workspaces' );
+	$orgs = chkm_table( 'organizations' );
+	$ev   = chkm_table( 'events' );
+	// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names from chkm_table().
+	$moved = (int) $wpdb->query( $wpdb->prepare( "UPDATE {$ws} w LEFT JOIN {$orgs} o ON o.id = w.organization_id SET w.organization_id = %d WHERE o.id IS NULL", $main ) );
+	$wpdb->query( "UPDATE {$ev} e JOIN {$ws} w ON w.id = e.workspace_id SET e.organization_id = w.organization_id" );
+	// phpcs:enable
+	chkm_reset_permission_cache();
+	return $moved;
+}
+
+/**
+ * Organizations a user administers.
+ *
+ * @param int $user_id WordPress user id; 0 for the current user.
+ * @return int[]
+ */
+function chkm_org_admin_ids( $user_id = 0 ) {
+	global $wpdb;
+	$user_id = $user_id ? absint( $user_id ) : get_current_user_id();
+	if ( ! $user_id || ! chkm_organizations_enabled() ) {
+		return [];
+	}
+	if ( isset( $GLOBALS['chkm_org_admin_cache'][ $user_id ] ) ) {
+		return $GLOBALS['chkm_org_admin_cache'][ $user_id ];
+	}
+	$table = chkm_table( 'organization_people' );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table().
+	$ids = array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT organization_id FROM {$table} WHERE user_id = %d AND role_key = 'admin'", $user_id ) ) );
+	$GLOBALS['chkm_org_admin_cache'][ $user_id ] = $ids;
+	return $ids;
+}
+
+/**
+ * Whether a user administers an organization.
+ *
+ * @param int $organization_id Organization id.
+ * @param int $user_id         WordPress user id; 0 for the current user.
+ * @return bool
+ */
+function chkm_is_org_admin( $organization_id, $user_id = 0 ) {
+	return in_array( absint( $organization_id ), chkm_org_admin_ids( $user_id ), true );
+}
+
+/**
+ * Organizations a user may put new live workspaces in, and approve drafts of.
+ *
+ * @param int $user_id WordPress user id; 0 for the current user.
+ * @return int[] Every organization for those who manage every workspace.
+ */
+function chkm_overseen_org_ids( $user_id = 0 ) {
+	if ( chkm_manages_all_workspaces( $user_id ) ) {
+		return array_map( 'intval', wp_list_pluck( chkm_get_organizations(), 'id' ) );
+	}
+	return chkm_org_admin_ids( $user_id );
+}
+
+/**
+ * An organization's admins, by name.
+ *
+ * @param int $organization_id Organization id.
+ * @return object[] Rows with user_id, display_name, user_email, user_login.
+ */
+function chkm_get_org_admins( $organization_id ) {
+	global $wpdb;
+	$table = chkm_table( 'organization_people' );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names from chkm_table() and $wpdb.
+	$sql = $wpdb->prepare( "SELECT p.*, u.display_name, u.user_email, u.user_login FROM {$table} p JOIN {$wpdb->users} u ON u.ID = p.user_id WHERE p.organization_id = %d AND p.role_key = 'admin' ORDER BY u.display_name ASC", absint( $organization_id ) );
+	return (array) $wpdb->get_results( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- prepared above.
+}
+
+/**
+ * Make someone an admin of an organization.
+ *
+ * @param int $organization_id Organization id.
+ * @param int $user_id         WordPress user id.
+ * @return bool
+ */
+function chkm_add_org_admin( $organization_id, $user_id ) {
+	global $wpdb;
+	$organization_id = absint( $organization_id );
+	$user_id         = absint( $user_id );
+	if ( ! $organization_id || ! $user_id || chkm_is_org_admin( $organization_id, $user_id ) ) {
+		return false;
+	}
+	$ok = (bool) $wpdb->insert(
+		chkm_table( 'organization_people' ),
+		[
+			'organization_id' => $organization_id,
+			'user_id'         => $user_id,
+			'role_key'        => 'admin',
+			'added_by'        => get_current_user_id() ? get_current_user_id() : null,
+			'created_at'      => current_time( 'mysql', true ),
+		]
+	);
+	if ( $ok ) {
+		chkm_log( 'org_admin_added', null, 'user', $user_id, [ 'organization' => $organization_id ] );
+		chkm_reset_permission_cache();
+	}
+	return $ok;
+}
+
+/**
+ * Stop someone administering an organization.
+ *
+ * @param int $organization_id Organization id.
+ * @param int $user_id         WordPress user id.
+ * @return bool
+ */
+function chkm_remove_org_admin( $organization_id, $user_id ) {
+	global $wpdb;
+	$ok = (bool) $wpdb->delete(
+		chkm_table( 'organization_people' ),
+		[
+			'organization_id' => absint( $organization_id ),
+			'user_id'         => absint( $user_id ),
+		]
+	);
+	if ( $ok ) {
+		chkm_log( 'org_admin_removed', null, 'user', $user_id, [ 'organization' => absint( $organization_id ) ] );
+		chkm_reset_permission_cache();
+	}
+	return $ok;
+}
+
+/**
+ * Number of workspaces in an organization.
+ *
+ * @param int $organization_id Organization id.
+ * @return int
+ */
+function chkm_count_org_workspaces( $organization_id ) {
+	global $wpdb;
+	$table = chkm_table( 'workspaces' );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table().
+	return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$table} WHERE organization_id = %d", absint( $organization_id ) ) );
+}
+
+/**
+ * Delete an organization that has no workspaces and is not the main one.
+ *
+ * @param int $organization_id Organization id.
+ * @return bool
+ */
+function chkm_delete_organization( $organization_id ) {
+	global $wpdb;
+	$organization_id = absint( $organization_id );
+	if ( ! $organization_id || chkm_default_organization_id() === $organization_id || chkm_count_org_workspaces( $organization_id ) > 0 ) {
+		return false;
+	}
+	$wpdb->delete( chkm_table( 'organization_people' ), [ 'organization_id' => $organization_id ] );
+	$ok = (bool) $wpdb->delete( chkm_table( 'organizations' ), [ 'id' => $organization_id ] );
+	if ( $ok ) {
+		chkm_log( 'org_deleted', null, 'organization', $organization_id );
+		chkm_reset_permission_cache();
+	}
+	return $ok;
+}
+
+// ---------------------------------------------------------------------------
+// Self-serve drafts
+// ---------------------------------------------------------------------------
+
+/**
+ * Whether any signed-in user may start a workspace, and how many each.
+ *
+ * @return array{enabled: bool, limit: int}
+ */
+function chkm_self_serve_settings() {
+	$saved = get_option( 'chkm_settings', [] );
+	$saved = is_array( $saved ) ? $saved : [];
+	return [
+		'enabled' => ! empty( $saved['self_serve'] ),
+		'limit'   => max( 1, min( 20, absint( $saved['self_serve_limit'] ?? 2 ) ) ),
+	];
+}
+
+/**
+ * Modules a draft keeps off until it is approved: the ones that hand out
+ * pickup codes and handle children by room.
+ *
+ * @return string[]
+ */
+function chkm_kids_modules() {
+	return [ 'secure_pickup', 'rooms', 'labels' ];
+}
+
+/**
+ * How a new workspace starts for a person in an organization.
+ *
+ * @param bool $oversees  Manages every workspace or administers the organization.
+ * @param bool $enabled   Self-serve workspaces are on.
+ * @param int  $count     Self-serve workspaces the person already started (not archived).
+ * @param int  $limit     Most self-serve workspaces per person.
+ * @return string active (live at once), draft (waits for approval), off or limit.
+ */
+function chkm_new_workspace_status( $oversees, $enabled, $count, $limit ) {
+	if ( $oversees ) {
+		return 'active';
+	}
+	if ( ! $enabled ) {
+		return 'off';
+	}
+	return (int) $count < (int) $limit ? 'draft' : 'limit';
+}
+
+/**
+ * Self-serve workspaces a person started that are still drafts or live.
+ *
+ * @param int $user_id WordPress user id.
+ * @return int
+ */
+function chkm_count_self_serve_workspaces( $user_id ) {
+	global $wpdb;
+	$table = chkm_table( 'workspaces' );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table().
+	return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$table} WHERE created_by = %d AND self_serve = 1 AND status <> 'archived'", absint( $user_id ) ) );
+}
+
+/**
+ * A draft's modules: the requested ones without the kids modules.
+ *
+ * @param string[] $modules Requested modules.
+ * @return string[]
+ */
+function chkm_draft_modules( array $modules ) {
+	return array_values( array_diff( chkm_sanitize_modules( $modules ), chkm_kids_modules() ) );
+}
+
+/**
+ * Move a workspace, with its activities, to another organization.
+ *
+ * @param int $workspace_id    Workspace id.
+ * @param int $organization_id Organization id.
+ * @return bool
+ */
+function chkm_move_workspace( $workspace_id, $organization_id ) {
+	global $wpdb;
+	$ws  = chkm_get_workspace( $workspace_id );
+	$org = chkm_get_organization( $organization_id );
+	if ( ! $ws || ! $org ) {
+		return false;
+	}
+	if ( (int) $ws->organization_id === (int) $org->id ) {
+		return true;
+	}
+	$ok = false !== $wpdb->update( chkm_table( 'workspaces' ), [ 'organization_id' => (int) $org->id ], [ 'id' => (int) $ws->id ] );
+	if ( $ok ) {
+		$wpdb->update( chkm_table( 'events' ), [ 'organization_id' => (int) $org->id ], [ 'workspace_id' => (int) $ws->id ] );
+		chkm_log(
+			'workspace_moved',
+			(int) $ws->id,
+			'workspace',
+			(int) $ws->id,
+			[
+				'from' => (int) $ws->organization_id,
+				'to'   => (int) $org->id,
+			]
+		);
+		chkm_reset_permission_cache();
+	}
+	return $ok;
+}
+
+/**
+ * Approve a draft: it goes live, and a kids type gets its kids modules back.
+ *
+ * @param object $workspace Workspace row (a draft).
+ * @return bool
+ */
+function chkm_approve_workspace( $workspace ) {
+	global $wpdb;
+	if ( ! chkm_workspace_is_draft( $workspace ) ) {
+		return false;
+	}
+	$types   = chkm_workspace_types();
+	$modules = chkm_workspace_module_list( $workspace );
+	$wanted  = $types[ $workspace->ws_type ]['modules'] ?? [];
+	$modules = chkm_sanitize_modules( array_merge( $modules, array_intersect( $wanted, chkm_kids_modules() ) ) );
+	$ok      = false !== $wpdb->update(
+		chkm_table( 'workspaces' ),
+		[
+			'status'      => 'active',
+			'modules'     => wp_json_encode( $modules ),
+			'approved_by' => get_current_user_id() ? get_current_user_id() : null,
+			'approved_at' => current_time( 'mysql', true ),
+			'updated_at'  => current_time( 'mysql', true ),
+		],
+		[ 'id' => (int) $workspace->id ]
+	);
+	if ( $ok ) {
+		chkm_log( 'workspace_approved', (int) $workspace->id, 'workspace', (int) $workspace->id );
+		$creator = ! empty( $workspace->created_by ) ? get_userdata( (int) $workspace->created_by ) : null;
+		if ( $creator && is_email( $creator->user_email ) ) {
+			wp_mail(
+				$creator->user_email,
+				/* translators: %s: workspace name */
+				sprintf( __( 'Your workspace %s is approved', 'checkmate-checkin' ), $workspace->name ),
+				/* translators: %s: workspace name */
+				sprintf( __( 'Your CheckMate workspace "%s" was approved and is now live.', 'checkmate-checkin' ), $workspace->name )
+			);
+		}
+	}
+	return $ok;
+}
+
+/**
+ * Tell the site's admin email and the organization's admins that a draft
+ * waits for approval.
+ *
+ * @param object $workspace Workspace row.
+ * @param string $url       Where to review it.
+ */
+function chkm_notify_draft_created( $workspace, $url ) {
+	$to = [ (string) get_option( 'admin_email' ) ];
+	foreach ( chkm_get_org_admins( (int) $workspace->organization_id ) as $admin ) {
+		$to[] = (string) $admin->user_email;
+	}
+	$to = array_values( array_unique( array_filter( $to, 'is_email' ) ) );
+	if ( ! $to ) {
+		return;
+	}
+	$creator = wp_get_current_user();
+	wp_mail(
+		$to,
+		/* translators: %s: workspace name */
+		sprintf( __( 'New workspace waiting for approval: %s', 'checkmate-checkin' ), $workspace->name ),
+		/* translators: 1: person, 2: workspace name, 3: link */
+		sprintf( __( "%1\$s started the CheckMate workspace \"%2\$s\". It stays a draft, open only to signed-in people, until it is approved:\n\n%3\$s", 'checkmate-checkin' ), $creator->display_name, $workspace->name, $url )
+	);
 }
 
 // ---------------------------------------------------------------------------

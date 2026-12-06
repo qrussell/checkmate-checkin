@@ -15,7 +15,9 @@ Check-in, registration and volunteer workspaces for churches, schools, daycares 
 CheckMate gives every program its own workspace, and every activity in it a check-in page that people reach by scanning a QR code at the door. Each page lives at a secret address, so it can't be found by browsing or guessing.
 
 * **Workspaces.** One per program (Sunday school, VBS, a volunteer team), started from a type or a saved template, with its own color, icon, modules and audience (anyone, signed-in members, or invited people only). Households are shared by all of them.
-* **Workspace roles.** Workspace admin, Coordinator, Staff, Volunteer, Member or your own roles, each a bundle of permissions you tick in a grid. Changes are logged.
+* **Workspace roles.** Workspace admin, Coordinator, Staff, Volunteer, Member or your own roles, each a bundle of permissions you tick in a grid. Changes are logged, and nobody can hand out a permission they do not hold.
+* **Organizations (optional).** When one site serves several groups, each organization gets its own admins, who run only its workspaces. Existing workspaces go into the main organization when you switch it on.
+* **Self-serve workspaces (optional).** Signed-in members can start a draft workspace, up to a limit. Drafts are open only to signed-in people, with kids check-in features off, until a manager or organization admin approves them.
 * **Activities with their own QR codes.** Add an activity with its time, place and capacity, then download its QR code (PNG or SVG) or print it as a sign. Make a new URL for one event at any time without touching the others.
 * **Registration.** Share an event's sign-up link or use the `[checkmate_register event="ID"]` shortcode. Members pick from their household; guests type names. Registration windows, capacity, a waitlist that moves people up automatically, and optional questions.
 * **Confirmations** by email, or by text message through Twilio, with a confirmation code and a private link to see or cancel.
@@ -25,7 +27,7 @@ CheckMate gives every program its own workspace, and every activity in it a chec
 * **Who's here** for staff, with notes for staff and who may pick up each child.
 * **My household** for members, also on any page with `[checkmate_household]`.
 * **Presets.** A general event lets anyone check in and out without codes; Kids' check-in uses pickup codes.
-* **Site roles:** Administrator, CheckMate Manager (all workspaces and the People directory), CheckMate Member (parents and members), and Guest (no account).
+* **Site roles:** Administrator, CheckMate Manager (all organizations and workspaces, and the People directory), CheckMate Member (parents and members), and Guest (no account).
 * **People directory** for Administrators and Managers, with CSV export.
 * **Households** with a household code, contact details (email or phone), members (children and adults) and authorized adults.
 * **Attendance** records every check-in and check-out for each event.
@@ -77,5 +79,6 @@ Open the event (or Settings, for the front door code) and use "Make a new secret
 * Feature: General and Kids' check-in presets; kids' events use pickup codes for secure check-out.
 * Feature: workspaces per program, from types or saved templates, with modules and an audience.
 * Feature: editable workspace roles (permission grid), people per workspace, and a change log.
+* Feature: optional organizations with their own admins, and optional self-serve draft workspaces that go live when approved.
 * Feature: CheckMate Manager and CheckMate Member site roles, and a People directory with CSV export.
 * Feature: database tables for organizations, households, members, authorized adults, events and attendance.

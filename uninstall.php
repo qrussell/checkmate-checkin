@@ -22,7 +22,7 @@ if ( empty( $chkm_opts['delete_on_uninstall'] ) ) {
 }
 
 global $wpdb;
-foreach ( [ 'organizations', 'workspaces', 'workspace_roles', 'workspace_people', 'audit_log', 'households', 'members', 'authorized_adults', 'events', 'attendance', 'registrations', 'registration_people' ] as $chkm_table ) {
+foreach ( [ 'organizations', 'organization_people', 'workspaces', 'workspace_roles', 'workspace_people', 'audit_log', 'households', 'members', 'authorized_adults', 'events', 'attendance', 'registrations', 'registration_people' ] as $chkm_table ) {
 	$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}chkm_{$chkm_table}" ); // phpcs:ignore WordPress.DB.PreparedSQL,WordPress.DB.DirectDatabaseQuery,WordPress.DB.DirectDatabaseQuery.SchemaChange
 }
 delete_option( 'chkm_settings' );

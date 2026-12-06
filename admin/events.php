@@ -451,7 +451,7 @@ function chkm_render_event_form( $event, $ws_id = 0 ) {
 	$spaces  = chkm_get_workspaces(
 		[
 			'ids'    => chkm_workspace_ids_where( 'manage_activities' ),
-			'status' => 'active',
+			'status' => [ 'active', 'draft' ],
 		]
 	);
 	if ( $is_new ) {
