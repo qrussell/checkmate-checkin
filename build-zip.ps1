@@ -29,6 +29,7 @@ Copy-Item -Path ".\languages" -Destination $PluginFolder -Recurse -ErrorAction S
 Write-Host "Manually compiling Linux-friendly ZIP headers..." -ForegroundColor Cyan
 
 # 4. THE ULTIMATE FIX: Manually build the zip and force forward slashes
+Add-Type -AssemblyName System.IO.Compression  # ZipArchiveMode (Windows PowerShell 5.1 does not load it on its own)
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $ZipArchive = [System.IO.Compression.ZipFile]::Open($ZipName, [System.IO.Compression.ZipArchiveMode]::Create)
 

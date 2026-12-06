@@ -1,0 +1,233 @@
+/* CheckMate check-in page parts and "My household" (also in the [checkmate_household] shortcode). Mobile first. */
+.chkm-checkin-event .chkm-card {
+	text-align: left;
+}
+
+.chkm-checkin-event .chkm-card > h1,
+.chkm-checkin-event .chkm-org,
+.chkm-checkin-event .chkm-meta {
+	text-align: center;
+}
+
+.chkm-section,
+.chkm-household {
+	--chkm-line: rgba(127, 127, 127, 0.35);
+	margin-top: 22px;
+}
+
+.chkm-section h2,
+.chkm-household h2 {
+	margin: 0 0 8px;
+	font-size: 1.2rem;
+}
+
+.chkm-household h3 {
+	margin: 22px 0 6px;
+	font-size: 1.05rem;
+}
+
+details.chkm-section > summary,
+.chkm-add > summary,
+.chkm-member-edit > summary {
+	cursor: pointer;
+	list-style-position: outside;
+}
+
+details.chkm-section > summary h2 {
+	display: inline;
+}
+
+.chkm-add > summary {
+	padding: 10px 0;
+	color: var(--chkm-accent, #2f6fde);
+	font-weight: 600;
+}
+
+.chkm-member-edit {
+	padding: 10px 0;
+	border-bottom: 1px solid rgba(127, 127, 127, 0.25);
+}
+
+.chkm-member-edit > summary {
+	font-weight: 600;
+}
+
+.chkm-person-choice {
+	padding: 6px 10px;
+	border: 1px solid rgba(127, 127, 127, 0.3);
+	border-radius: 12px;
+	margin-bottom: 8px;
+}
+
+.chkm-person-choice .chkm-name {
+	flex: 1;
+}
+
+.chkm-person-choice.is-here {
+	border-color: #1a7f37;
+}
+
+.chkm-tag {
+	display: inline-block;
+	padding: 1px 8px;
+	border-radius: 999px;
+	background: rgba(127, 127, 127, 0.18);
+	font-size: 0.8rem;
+	font-weight: 600;
+	vertical-align: middle;
+}
+
+.chkm-tag-here {
+	background: #1a7f37;
+	color: #fff;
+}
+
+.chkm-actions {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 10px;
+	margin-top: 14px;
+}
+
+.chkm-actions .chkm-button:only-child {
+	grid-column: 1 / -1;
+}
+
+.chkm-button-secondary {
+	background: transparent;
+	color: var(--chkm-accent, #2f6fde);
+	box-shadow: inset 0 0 0 2px var(--chkm-accent, #2f6fde);
+}
+
+.chkm-household .chkm-button,
+.chkm-roster .chkm-button {
+	margin-top: 12px;
+}
+
+.chkm-code-input {
+	text-transform: uppercase;
+	letter-spacing: 0.2em;
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	font-size: 1.3rem !important;
+	text-align: center;
+}
+
+.chkm-section .chkm-button {
+	margin-top: 12px;
+}
+
+.chkm-big-check {
+	margin: 0;
+	font-size: 3rem;
+	line-height: 1;
+	color: #1a7f37;
+}
+
+.chkm-pickup {
+	margin: 16px 0;
+	padding: 12px;
+	border: 2px dashed var(--chkm-accent, #2f6fde);
+	border-radius: 14px;
+}
+
+.chkm-pickup .chkm-code {
+	font-size: 2.6rem;
+}
+
+.chkm-footer-links {
+	margin-top: 24px;
+	text-align: center;
+	font-size: 0.95rem;
+}
+
+.chkm-footer-links a,
+.chkm-section > p > a {
+	color: var(--chkm-accent, #2f6fde);
+}
+
+.chkm-ok {
+	padding: 10px 12px;
+	border-radius: 10px;
+	background: rgba(26, 127, 55, 0.14);
+}
+
+.chkm-inline {
+	display: inline;
+	margin: 0;
+}
+
+.chkm-danger {
+	color: #d63638 !important;
+}
+
+.chkm-inline-choice {
+	display: flex;
+	gap: 18px;
+}
+
+.chkm-adults {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.chkm-adults li {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 10px;
+	padding: 8px 0;
+	border-bottom: 1px solid rgba(127, 127, 127, 0.25);
+}
+
+.chkm-adults strong {
+	display: block;
+}
+
+.chkm-roster {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.chkm-roster-item {
+	padding: 14px 0;
+	border-bottom: 1px solid rgba(127, 127, 127, 0.25);
+}
+
+.chkm-roster-head {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.chkm-roster-head .chkm-time {
+	margin-left: auto;
+	font-size: 0.9rem;
+	opacity: 0.75;
+}
+
+.chkm-roster-details {
+	display: grid;
+	grid-template-columns: max-content 1fr;
+	gap: 2px 12px;
+	margin: 8px 0 0;
+	font-size: 0.95rem;
+}
+
+.chkm-roster-details dt {
+	opacity: 0.75;
+}
+
+.chkm-roster-details dd {
+	margin: 0;
+}
+
+.chkm-notes {
+	font-weight: 600;
+	color: #b32d2e;
+}
+
+.chkm-roster-out {
+	margin-top: 8px;
+}

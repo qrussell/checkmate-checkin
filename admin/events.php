@@ -396,6 +396,21 @@ function chkm_render_event_form( $event ) {
 		<h2><?php esc_html_e( 'Check-in QR code', 'checkmate-checkin' ); ?></h2>
 		<p class="description"><?php esc_html_e( 'People scan this code to check in to this event only. Print it for the door or show it on a screen.', 'checkmate-checkin' ); ?></p>
 		<?php chkm_render_qr_panel( chkm_event_url( $event ), 'chkm_regenerate_event_key', [ 'event_id' => (string) $event->id ], 'chkm_regenerate_event_key' ); ?>
+		<?php $chkm_counts = chkm_event_attendance_counts( $event->id ); ?>
+		<p>
+			<?php
+			echo esc_html(
+				sprintf(
+					/* translators: 1: people here now, 2: check-ins, 3: check-outs */
+					__( 'Here now: %1$d. Check-ins: %2$d. Check-outs: %3$d.', 'checkmate-checkin' ),
+					$chkm_counts['here'],
+					$chkm_counts['check_in'],
+					$chkm_counts['check_out']
+				)
+			);
+			?>
+			<a href="<?php echo esc_url( add_query_arg( 'chkm_view', 'roster', chkm_event_url( $event ) ) ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( "Open Who's here (check people out from a phone or tablet)", 'checkmate-checkin' ); ?></a>
+		</p>
 	<?php endif; ?>
 
 	<h2><?php esc_html_e( 'Details', 'checkmate-checkin' ); ?></h2>

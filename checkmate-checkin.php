@@ -27,9 +27,11 @@ require_once CHKM_DIR . 'includes/roles.php';
 require_once CHKM_DIR . 'includes/db.php';
 require_once CHKM_DIR . 'includes/events.php';
 require_once CHKM_DIR . 'includes/registration.php';
+require_once CHKM_DIR . 'includes/checkin.php';
 require_once CHKM_DIR . 'includes/notify.php';
 require_once CHKM_DIR . 'includes/secret-url.php';
 require_once CHKM_DIR . 'public/registration.php';
+require_once CHKM_DIR . 'public/checkin.php';
 require_once CHKM_DIR . 'admin/settings.php';
 require_once CHKM_DIR . 'admin/events.php';
 

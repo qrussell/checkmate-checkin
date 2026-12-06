@@ -1,0 +1,660 @@
+<?php
+/**
+ * Check-in and check-out at an event, and the household records they use.
+ *
+ * Ways in, all from the page an event's QR code opens:
+ * - Signed in: the person's own household, and any household that named them
+ *   an authorized adult.
+ * - A household code: the household's members.
+ * - A registration's confirmation code: the people it signed up.
+ * - A pickup code: the children checked in with it, for check-out only.
+ * - As a guest (when the event allows guests): typed names.
+ * - Staff (coordinators): anyone checked in, from the "Who's here" list.
+ *
+ * Secure check-out: at an event with secure check-out, children checked in
+ * together get one pickup code. A child checked in with a pickup code can only
+ * be checked out with that code, by the household's owner or an authorized
+ * adult signed in to their own account, or by staff. A household code or a
+ * confirmation code alone never checks such a child out.
+ *
+ * The functions down to chkm_parse_people_rows() hold no WordPress state, so
+ * they can be unit tested.
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/** Most people checked in or out in one go. */
+define( 'CHKM_MAX_PEOPLE_PER_CHECKIN', 12 );
+
+/** Wrong codes one visitor can type in 10 minutes before being asked to wait. */
+define( 'CHKM_CODE_FAILURE_LIMIT', 20 );
+
+/** How long a code, once typed, keeps the household or registration open on that device. */
+define( 'CHKM_CHECKIN_SESSION_SECONDS', 15 * MINUTE_IN_SECONDS );
+
+/**
+ * Whether an event takes check-ins and check-outs now.
+ *
+ * @param object $event Event row.
+ * @return bool
+ */
+function chkm_checkin_is_open( $event ) {
+	return 'open' === $event->status;
+}
+
+/**
+ * What kind of code a person typed: a pickup code is shorter than household
+ * and confirmation codes, which share a length and are told apart by lookup.
+ *
+ * @param mixed $code Typed code.
+ * @return string pickup, account_code (household or confirmation), or '' if it can't be a code.
+ */
+function chkm_code_kind( $code ) {
+	if ( '' !== chkm_normalize_pickup_code( $code ) ) {
+		return 'pickup';
+	}
+	if ( '' !== chkm_normalize_household_code( $code ) ) {
+		return 'account_code';
+	}
+	return '';
+}
+
+/**
+ * Whether someone may check a person out.
+ *
+ * @param string $stored_code    Pickup code saved with the check-in ('' if none was handed out).
+ * @param string $typed_code     Pickup code the person typed ('' if none).
+ * @param bool   $is_trusted     Signed in as the household's owner or an authorized adult, or staff.
+ * @return string ok, need_code (a pickup code is required), or bad_code (the typed code is wrong).
+ */
+function chkm_checkout_decision( $stored_code, $typed_code, $is_trusted ) {
+	if ( '' === (string) $stored_code || $is_trusted ) {
+		return 'ok';
+	}
+	if ( '' === trim( (string) $typed_code ) ) {
+		return 'need_code';
+	}
+	return chkm_pickup_code_matches( $typed_code, $stored_code ) ? 'ok' : 'bad_code';
+}
+
+/**
+ * A pickup code not used by anyone still checked in at the event.
+ *
+ * @param string[] $in_use Codes of open check-ins at the event.
+ * @return string
+ */
+function chkm_unused_pickup_code( array $in_use ) {
+	$in_use = array_flip( $in_use );
+	for ( $try = 0; $try < 100; $try++ ) {
+		$code = chkm_generate_pickup_code();
+		if ( ! isset( $in_use[ $code ] ) ) {
+			return $code;
+		}
+	}
+	return $code; // 923,521 codes: only reached with a huge event; a repeat still needs the right child.
+}
+
+/**
+ * Whether a check-in batch gets a pickup code: the event has secure check-out
+ * and at least one of the people is a child.
+ *
+ * @param object $event  Event row.
+ * @param array  $people Each with member_type.
+ * @return bool
+ */
+function chkm_batch_needs_pickup_code( $event, array $people ) {
+	if ( empty( $event->secure_checkout ) ) {
+		return false;
+	}
+	foreach ( $people as $person ) {
+		if ( 'child' === ( $person['member_type'] ?? '' ) ) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/**
+ * A person's full name.
+ *
+ * @param string $first First name.
+ * @param string $last  Last name.
+ * @return string
+ */
+function chkm_person_name( $first, $last ) {
+	return trim( $first . ' ' . $last );
+}
+
+/**
+ * Names typed into a form, one row per person.
+ *
+ * @param mixed $rows Submitted rows, each first_name and last_name.
+ * @return array{0: array<int, array{first_name: string, last_name: string}>, 1: string} People, and an error ('' if none).
+ */
+function chkm_parse_people_rows( $rows ) {
+	$people = [];
+	$error  = '';
+	foreach ( is_array( $rows ) ? $rows : [] as $row ) {
+		if ( ! is_array( $row ) ) {
+			continue;
+		}
+		$first = mb_substr( trim( wp_strip_all_tags( (string) ( $row['first_name'] ?? '' ) ) ), 0, 100 );
+		$last  = mb_substr( trim( wp_strip_all_tags( (string) ( $row['last_name'] ?? '' ) ) ), 0, 100 );
+		if ( '' === $first && '' === $last ) {
+			continue;
+		}
+		if ( '' === $first ) {
+			$error = __( 'Enter a first name for each person.', 'checkmate-checkin' );
+			continue;
+		}
+		$people[] = [
+			'first_name' => $first,
+			'last_name'  => $last,
+		];
+	}
+	if ( count( $people ) > CHKM_MAX_PEOPLE_PER_CHECKIN ) {
+		/* translators: %d: number of people */
+		$error = sprintf( __( 'Check in at most %d people at a time.', 'checkmate-checkin' ), CHKM_MAX_PEOPLE_PER_CHECKIN );
+	}
+	return [ $people, $error ];
+}
+
+// ---------------------------------------------------------------------------
+// Database: attendance
+// ---------------------------------------------------------------------------
+
+/**
+ * Everyone checked in to an event and not yet checked out, oldest first.
+ *
+ * @param int $event_id Event id.
+ * @return object[] Attendance rows (action check_in).
+ */
+function chkm_get_open_checkins( $event_id ) {
+	global $wpdb;
+	$table = chkm_table( 'attendance' );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table().
+	$sql = $wpdb->prepare( "SELECT a.* FROM {$table} a LEFT JOIN {$table} o ON o.checkin_id = a.id AND o.action = 'check_out' WHERE a.event_id = %d AND a.action = 'check_in' AND o.id IS NULL ORDER BY a.created_at ASC, a.id ASC", absint( $event_id ) );
+	return (array) $wpdb->get_results( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- prepared above.
+}
+
+/**
+ * One attendance row.
+ *
+ * @param int $id Attendance id.
+ * @return object|null
+ */
+function chkm_get_attendance( $id ) {
+	global $wpdb;
+	$table = chkm_table( 'attendance' );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table().
+	return $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE id = %d", absint( $id ) ) );
+}
+
+/**
+ * Open check-ins at an event keyed by member id, for members only.
+ *
+ * @param object[] $open Output of chkm_get_open_checkins().
+ * @return array<int, object>
+ */
+function chkm_open_checkins_by_member( array $open ) {
+	$out = [];
+	foreach ( $open as $row ) {
+		if ( ! empty( $row->member_id ) ) {
+			$out[ (int) $row->member_id ] = $row;
+		}
+	}
+	return $out;
+}
+
+/**
+ * Open check-ins at an event keyed by registration person id.
+ *
+ * @param object[] $open Output of chkm_get_open_checkins().
+ * @return array<int, object>
+ */
+function chkm_open_checkins_by_registration_person( array $open ) {
+	$out = [];
+	foreach ( $open as $row ) {
+		if ( ! empty( $row->registration_person_id ) ) {
+			$out[ (int) $row->registration_person_id ] = $row;
+		}
+	}
+	return $out;
+}
+
+/**
+ * Check people in to an event. People already checked in (the same member or
+ * registration person) are skipped. At an event with secure check-out, the
+ * batch's children share one new pickup code.
+ *
+ * @param object $event  Event row.
+ * @param array  $people Each first_name, last_name, member_type and optional
+ *                       member_id, household_id, registration_person_id.
+ * @param array  $ctx    method, and optional user_id, household_id, signature, guest_phone.
+ * @return array{checked_in: string[], skipped: string[], pickup_code: string, ids: int[]}
+ */
+function chkm_check_in( $event, array $people, array $ctx ) {
+	return chkm_with_event_lock(
+		$event->id,
+		function () use ( $event, $people, $ctx ) {
+			$open      = chkm_get_open_checkins( $event->id );
+			$by_member = chkm_open_checkins_by_member( $open );
+			$by_rp     = chkm_open_checkins_by_registration_person( $open );
+			$result    = [
+				'checked_in'  => [],
+				'skipped'     => [],
+				'pickup_code' => '',
+				'ids'         => [],
+			];
+			$new = [];
+			foreach ( $people as $person ) {
+				$name = chkm_person_name( $person['first_name'], $person['last_name'] ?? '' );
+				if ( ( ! empty( $person['member_id'] ) && isset( $by_member[ (int) $person['member_id'] ] ) )
+					|| ( ! empty( $person['registration_person_id'] ) && isset( $by_rp[ (int) $person['registration_person_id'] ] ) ) ) {
+					$result['skipped'][] = $name;
+					continue;
+				}
+				$new[] = $person + [ 'name' => $name ];
+			}
+			if ( chkm_batch_needs_pickup_code( $event, $new ) ) {
+				$in_use = [];
+				foreach ( $open as $row ) {
+					if ( '' !== (string) $row->pickup_code ) {
+						$in_use[] = (string) $row->pickup_code;
+					}
+				}
+				$result['pickup_code'] = chkm_unused_pickup_code( $in_use );
+			}
+			foreach ( $new as $person ) {
+				$child = 'child' === ( $person['member_type'] ?? '' );
+				$id    = chkm_record_attendance(
+					[
+						'event_id'               => $event->id,
+						'action'                 => 'check_in',
+						'method'                 => $ctx['method'],
+						'member_id'              => ! empty( $person['member_id'] ) ? $person['member_id'] : null,
+						'registration_person_id' => ! empty( $person['registration_person_id'] ) ? $person['registration_person_id'] : null,
+						'member_name'            => $person['name'],
+						'member_type'            => $child ? 'child' : 'adult',
+						'household_id'           => ! empty( $person['household_id'] ) ? $person['household_id'] : ( $ctx['household_id'] ?? null ),
+						'user_id'                => ! empty( $ctx['user_id'] ) ? $ctx['user_id'] : null,
+						'signature'              => $ctx['signature'] ?? '',
+						'guest_phone'            => $ctx['guest_phone'] ?? '',
+						'pickup_code'            => $child ? $result['pickup_code'] : '',
+					]
+				);
+				if ( $id ) {
+					$result['ids'][]        = $id;
+					$result['checked_in'][] = $person['name'];
+				}
+			}
+			return $result;
+		}
+	);
+}
+
+/**
+ * Check people out. Each check-in must still be open at this event; the
+ * caller has already decided the person may check each one out.
+ *
+ * @param object   $event    Event row.
+ * @param object[] $checkins Open check-in rows.
+ * @param array    $ctx      method, and optional user_id, signature (who picked up).
+ * @return string[] Names checked out.
+ */
+function chkm_check_out( $event, array $checkins, array $ctx ) {
+	return chkm_with_event_lock(
+		$event->id,
+		function () use ( $event, $checkins, $ctx ) {
+			$open  = [];
+			$names = [];
+			foreach ( chkm_get_open_checkins( $event->id ) as $row ) {
+				$open[ (int) $row->id ] = true;
+			}
+			foreach ( $checkins as $checkin ) {
+				if ( ! isset( $open[ (int) $checkin->id ] ) || (int) $checkin->event_id !== (int) $event->id ) {
+					continue;
+				}
+				$ok = chkm_record_attendance(
+					[
+						'event_id'               => $event->id,
+						'action'                 => 'check_out',
+						'method'                 => $ctx['method'],
+						'member_id'              => $checkin->member_id,
+						'registration_person_id' => $checkin->registration_person_id,
+						'member_name'            => $checkin->member_name,
+						'member_type'            => $checkin->member_type,
+						'household_id'           => $checkin->household_id,
+						'user_id'                => ! empty( $ctx['user_id'] ) ? $ctx['user_id'] : null,
+						'signature'              => $ctx['signature'] ?? '',
+						'checkin_id'             => $checkin->id,
+					]
+				);
+				if ( $ok ) {
+					$names[] = $checkin->member_name;
+					unset( $open[ (int) $checkin->id ] );
+				}
+			}
+			return $names;
+		}
+	);
+}
+
+/**
+ * Numbers for an event: people here now, and check-ins and check-outs so far.
+ *
+ * @param int $event_id Event id.
+ * @return array{here: int, check_in: int, check_out: int}
+ */
+function chkm_event_attendance_counts( $event_id ) {
+	global $wpdb;
+	$table = chkm_table( 'attendance' );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table().
+	$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT action, COUNT(*) AS n FROM {$table} WHERE event_id = %d GROUP BY action", absint( $event_id ) ) );
+	$out  = [
+		'check_in'  => 0,
+		'check_out' => 0,
+	];
+	foreach ( $rows as $row ) {
+		if ( isset( $out[ $row->action ] ) ) {
+			$out[ $row->action ] = (int) $row->n;
+		}
+	}
+	$out['here'] = max( 0, $out['check_in'] - $out['check_out'] );
+	return $out;
+}
+
+// ---------------------------------------------------------------------------
+// Database: households, members and authorized adults
+// ---------------------------------------------------------------------------
+
+/**
+ * One household.
+ *
+ * @param int $id Household id.
+ * @return object|null
+ */
+function chkm_get_household( $id ) {
+	global $wpdb;
+	$table = chkm_table( 'households' );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table().
+	return $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE id = %d", absint( $id ) ) );
+}
+
+/**
+ * Update a household's name and contact details.
+ *
+ * @param int   $id   Household id.
+ * @param array $data household_name, email, phone, contact_method.
+ * @return bool
+ */
+function chkm_update_household( $id, array $data ) {
+	global $wpdb;
+	$row = [ 'updated_at' => current_time( 'mysql', true ) ];
+	if ( isset( $data['household_name'] ) ) {
+		$row['household_name'] = mb_substr( sanitize_text_field( $data['household_name'] ), 0, 191 );
+	}
+	if ( isset( $data['email'] ) ) {
+		$row['email'] = sanitize_email( $data['email'] );
+	}
+	if ( isset( $data['phone'] ) ) {
+		$row['phone'] = chkm_normalize_phone( $data['phone'] );
+	}
+	if ( isset( $data['contact_method'] ) && in_array( $data['contact_method'], chkm_contact_methods(), true ) ) {
+		$row['contact_method'] = $data['contact_method'];
+	}
+	return false !== $wpdb->update( chkm_table( 'households' ), $row, [ 'id' => absint( $id ) ] );
+}
+
+/**
+ * Give a household a new household code. The old code stops working at once.
+ *
+ * @param int $id Household id.
+ * @return string|false The new code.
+ */
+function chkm_regenerate_household_code( $id ) {
+	global $wpdb;
+	for ( $try = 0; $try < 10; $try++ ) {
+		$code = chkm_generate_household_code();
+		$ok   = $wpdb->update(
+			chkm_table( 'households' ),
+			[
+				'household_code' => $code,
+				'updated_at'     => current_time( 'mysql', true ),
+			],
+			[ 'id' => absint( $id ) ]
+		);
+		if ( $ok ) {
+			return $code;
+		}
+	}
+	return false;
+}
+
+/**
+ * One member.
+ *
+ * @param int $id Member id.
+ * @return object|null
+ */
+function chkm_get_member( $id ) {
+	global $wpdb;
+	$table = chkm_table( 'members' );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table().
+	return $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE id = %d", absint( $id ) ) );
+}
+
+/**
+ * Members with their notes, by id, for the staff list.
+ *
+ * @param int[] $ids Member ids.
+ * @return array<int, object>
+ */
+function chkm_get_members_by_ids( array $ids ) {
+	global $wpdb;
+	$ids = array_values( array_unique( array_filter( array_map( 'absint', $ids ) ) ) );
+	if ( ! $ids ) {
+		return [];
+	}
+	$table        = chkm_table( 'members' );
+	$placeholders = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- table name from chkm_table(); one %d per id.
+	$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} WHERE id IN ({$placeholders})", ...$ids ) );
+	$out  = [];
+	foreach ( $rows as $row ) {
+		$out[ (int) $row->id ] = $row;
+	}
+	return $out;
+}
+
+/**
+ * Change a member's name, type and notes.
+ *
+ * @param int   $id   Member id.
+ * @param array $data first_name, last_name, member_type, notes.
+ * @return bool
+ */
+function chkm_update_household_member( $id, array $data ) {
+	global $wpdb;
+	$row = [ 'updated_at' => current_time( 'mysql', true ) ];
+	if ( isset( $data['first_name'] ) && '' !== trim( $data['first_name'] ) ) {
+		$row['first_name'] = mb_substr( sanitize_text_field( $data['first_name'] ), 0, 100 );
+	}
+	if ( isset( $data['last_name'] ) ) {
+		$row['last_name'] = mb_substr( sanitize_text_field( $data['last_name'] ), 0, 100 );
+	}
+	if ( isset( $data['member_type'] ) && in_array( $data['member_type'], chkm_member_types(), true ) ) {
+		$row['member_type'] = $data['member_type'];
+	}
+	if ( isset( $data['notes'] ) ) {
+		$row['notes'] = mb_substr( sanitize_textarea_field( $data['notes'] ), 0, 1000 );
+	}
+	return false !== $wpdb->update( chkm_table( 'members' ), $row, [ 'id' => absint( $id ) ] );
+}
+
+/**
+ * Take a member off a household's list. Their attendance stays.
+ *
+ * @param int $id Member id.
+ * @return bool
+ */
+function chkm_remove_household_member( $id ) {
+	global $wpdb;
+	return false !== $wpdb->update(
+		chkm_table( 'members' ),
+		[
+			'active'     => 0,
+			'updated_at' => current_time( 'mysql', true ),
+		],
+		[ 'id' => absint( $id ) ]
+	);
+}
+
+/**
+ * A household's authorized adults, by name.
+ *
+ * @param int $household_id Household id.
+ * @return object[]
+ */
+function chkm_get_authorized_adults( $household_id ) {
+	global $wpdb;
+	$table = chkm_table( 'authorized_adults' );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table().
+	return (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} WHERE household_id = %d ORDER BY name ASC, id ASC", absint( $household_id ) ) );
+}
+
+/**
+ * Authorize someone to pick up a household's children.
+ *
+ * @param int   $household_id Household id.
+ * @param array $data         name, phone, relationship, optional user_id.
+ * @return int|false New id.
+ */
+function chkm_add_authorized_adult( $household_id, array $data ) {
+	global $wpdb;
+	$name = mb_substr( sanitize_text_field( $data['name'] ?? '' ), 0, 191 );
+	if ( '' === $name ) {
+		return false;
+	}
+	$ok = $wpdb->insert(
+		chkm_table( 'authorized_adults' ),
+		[
+			'household_id' => absint( $household_id ),
+			'user_id'      => ! empty( $data['user_id'] ) ? absint( $data['user_id'] ) : null,
+			'name'         => $name,
+			'phone'        => chkm_normalize_phone( $data['phone'] ?? '' ),
+			'relationship' => mb_substr( sanitize_text_field( $data['relationship'] ?? '' ), 0, 100 ),
+			'added_by'     => get_current_user_id() ? get_current_user_id() : null,
+			'created_at'   => current_time( 'mysql', true ),
+		]
+	);
+	return $ok ? (int) $wpdb->insert_id : false;
+}
+
+/**
+ * Remove an authorized adult from a household.
+ *
+ * @param int $household_id Household id (so one household can't remove another's).
+ * @param int $id           Authorized adult id.
+ * @return bool
+ */
+function chkm_remove_authorized_adult( $household_id, $id ) {
+	global $wpdb;
+	return (bool) $wpdb->delete(
+		chkm_table( 'authorized_adults' ),
+		[
+			'id'           => absint( $id ),
+			'household_id' => absint( $household_id ),
+		]
+	);
+}
+
+/**
+ * Households whose children a user may check in and out: the one they own,
+ * and those that named them (their account) an authorized adult.
+ *
+ * @param int $user_id User id.
+ * @return object[] Household rows, each with is_owner set.
+ */
+function chkm_get_households_for_user( $user_id ) {
+	global $wpdb;
+	if ( ! $user_id ) {
+		return [];
+	}
+	$households = chkm_table( 'households' );
+	$adults     = chkm_table( 'authorized_adults' );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names from chkm_table().
+	$sql  = $wpdb->prepare( "SELECT h.*, IF(h.owner_user_id = %d, 1, 0) AS is_owner FROM {$households} h WHERE h.owner_user_id = %d OR h.id IN (SELECT household_id FROM {$adults} WHERE user_id = %d) ORDER BY is_owner DESC, h.household_name ASC", absint( $user_id ), absint( $user_id ), absint( $user_id ) );
+	$rows = (array) $wpdb->get_results( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- prepared above.
+	foreach ( $rows as $row ) {
+		$row->is_owner = (bool) (int) $row->is_owner;
+	}
+	return $rows;
+}
+
+/**
+ * Whether a user is a household's owner or one of its authorized adults.
+ *
+ * @param int $user_id      User id.
+ * @param int $household_id Household id.
+ * @return bool
+ */
+function chkm_user_can_pick_up( $user_id, $household_id ) {
+	if ( ! $user_id || ! $household_id ) {
+		return false;
+	}
+	foreach ( chkm_get_households_for_user( $user_id ) as $household ) {
+		if ( (int) $household->id === (int) $household_id ) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/**
+ * The confirmed registration for an event with a confirmation code.
+ *
+ * @param int    $event_id Event id.
+ * @param string $code     Typed confirmation code.
+ * @return object|null
+ */
+function chkm_get_registration_by_code( $event_id, $code ) {
+	global $wpdb;
+	$code = chkm_normalize_code( $code, CHKM_CONFIRMATION_CODE_LENGTH );
+	if ( '' === $code ) {
+		return null;
+	}
+	$table = chkm_table( 'registrations' );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table().
+	$reg = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE event_id = %d AND confirmation_code = %s AND status = 'confirmed' ORDER BY id DESC LIMIT 1", absint( $event_id ), $code ) );
+	return ( $reg && hash_equals( (string) $reg->confirmation_code, $code ) ) ? $reg : null;
+}
+
+// ---------------------------------------------------------------------------
+// Limits
+// ---------------------------------------------------------------------------
+
+/** Transient key that counts wrong codes from this visitor. */
+function chkm_code_failure_key() {
+	$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+	return 'chkm_cf_' . md5( $ip . wp_salt( 'nonce' ) );
+}
+
+/**
+ * Whether this visitor typed too many wrong codes lately. Only wrong codes
+ * count, so a family at a busy door sharing the building's Wi-Fi isn't
+ * blocked by everyone else checking in.
+ *
+ * @return bool
+ */
+function chkm_code_failures_exceeded() {
+	return (int) get_transient( chkm_code_failure_key() ) >= CHKM_CODE_FAILURE_LIMIT;
+}
+
+/** Count one wrong code from this visitor. */
+function chkm_count_code_failure() {
+	$key = chkm_code_failure_key();
+	set_transient( $key, (int) get_transient( $key ) + 1, 10 * MINUTE_IN_SECONDS );
+}
