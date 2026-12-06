@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: How to report issues
+    url: https://github.com/qrussell/checkmate-checkin/blob/main/docs/CONTRIBUTING.md
+    about: What to include in a bug report, and how to report a security problem privately.

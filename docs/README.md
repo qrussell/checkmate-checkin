@@ -1,0 +1,17 @@
+# CheckMate documentation
+
+CheckMate is a WordPress plugin for check-in, check-out, registration and volunteer sign-up from phones. Churches, schools, daycares and any organization that hosts events can run several programs on one site, each in its own workspace.
+
+| Document | Read it to learn |
+|---|---|
+| [Installing CheckMate](INSTALL.md) | Requirements, installation and first setup, step by step |
+| [Member access](MEMBER-ACCESS.md) | Giving members their own dashboard page, accounts, sign-in and privacy |
+| [Design overview](DESIGN.md) | How CheckMate is organized: site, organizations, workspaces, activities, people, sign-in and the phone app |
+| [Who sees what](AUDIENCES.md) | What site admins, organization admins, workspace staff, members and guests can see and do, with diagrams |
+| [Roadmap](ROADMAP.md) | What is built, what is in progress and what comes next |
+| [Reporting issues and contributing](CONTRIBUTING.md) | How to report a bug, ask for a feature, report a security problem, and propose a change |
+| [Releasing](RELEASING.md) | How a version is tagged and published on GitLab and GitHub |
+
+The diagrams are written in [Mermaid](https://mermaid.js.org/), which both GitLab and GitHub draw directly in the page. To edit one, change the text inside its `mermaid` block; the [Mermaid live editor](https://mermaid.live/) previews it.
+
+These documents describe the design that was approved on 2026-12-06. Where a feature is not built yet, the text says so; the [roadmap](ROADMAP.md) has the current state.
