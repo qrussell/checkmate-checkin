@@ -12,6 +12,7 @@
 /.gitignore      export-ignore
 /.gitlab-ci.yml  export-ignore
 /.github         export-ignore
+/.gitlab         export-ignore
 /.vscode         export-ignore
 /docs            export-ignore
 /tests           export-ignore

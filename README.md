@@ -11,4 +11,4 @@ WordPress plugin for event check-in, check-out and registration from mobile devi
 * `templates/`: the page a QR code opens and the sign-up page
 * `tests/`: PHPUnit tests for the pure helpers (`composer test`)
 
-Releasing: see [docs/RELEASING.md](docs/RELEASING.md).
+Documentation: [installing](docs/INSTALL.md), [member access](docs/MEMBER-ACCESS.md), [design overview](docs/DESIGN.md), [who sees what](docs/AUDIENCES.md), [roadmap](docs/ROADMAP.md), [reporting issues and contributing](docs/CONTRIBUTING.md) and [releasing](docs/RELEASING.md). All of them are listed in [docs/README.md](docs/README.md).
