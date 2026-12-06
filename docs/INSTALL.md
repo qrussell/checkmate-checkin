@@ -22,7 +22,7 @@ Take a backup of the site first, as with any plugin.
 flowchart TD
     A["1. Download checkmate-checkin.zip"] --> B["2. Upload and activate in Plugins"]
     B --> C["3. Check permalinks"]
-    C --> D["4. CheckMate, Settings:<br/>organization name, texts"]
+    C --> D["4. CheckMate → Settings:<br/>organization name, texts"]
     D --> E["5. Set up workspaces and people"]
     E --> F["6. Add an activity and print its QR code"]
     F --> G["7. Test with a phone"]
@@ -37,7 +37,7 @@ CheckMate has not had its first public release yet. Until it does, ask the maint
 
 ### 2. Install and activate
 
-1. In wp-admin, go to **Plugins, Add New Plugin, Upload Plugin**.
+1. In wp-admin, go to **Plugins → Add New Plugin → Upload Plugin**.
 2. Choose `checkmate-checkin.zip`, then **Install Now**, then **Activate**.
 
 Without upload rights (some managed hosts), unzip the file and copy the `checkmate-checkin` folder into `wp-content/plugins/` over SFTP, then activate it on the Plugins screen.
@@ -46,13 +46,15 @@ Activation creates the CheckMate database tables, the CheckMate Manager and Chec
 
 ### 3. Check permalinks
 
-Go to **Settings, Permalinks**. If the structure is Plain, consider choosing Post name. Either way, click **Save Changes** once: it refreshes WordPress' address rules, which fixes a "Page not found" on a QR code address.
+Go to **Settings → Permalinks**. If the structure is Plain, consider choosing Post name. Either way, click **Save Changes** once: it refreshes WordPress' address rules, which fixes a "Page not found" on a QR code address.
 
 ### 4. Basic settings
 
-Go to **CheckMate, Settings**:
+Go to **CheckMate → Settings**:
 
-- **Organization name** and **kind of organization**: shown on check-in pages and printed signs.
+- **Main organization name** and **kind of organization**: shown on check-in pages and printed signs.
+- **Organizations**: leave off unless separate groups need separate admins (see [Organizations](DESIGN.md#organizations-optional)). Turning it on adds CheckMate → Organizations and puts every existing workspace into the main organization.
+- **Self-serve workspaces**: leave off unless members should be able to start their own workspaces. When on, each member may start up to the limit you set (2 by default), and each one stays a draft until an Administrator, a CheckMate Manager or an organization admin approves it (see [Draft workspaces](DESIGN.md#draft-workspaces-and-approval)).
 - **Text message confirmations**: leave Off to use email only, or choose Twilio and enter the Account SID, Auth Token and the Twilio number to send from.
 - **When the plugin is deleted**: leave unticked so records survive a reinstall.
 - **Front door QR code**: one code that lists every open activity. Print it for a permanent sign. Keep the address off public web pages, since it contains a secret key.
@@ -61,16 +63,16 @@ Go to **CheckMate, Settings**:
 
 Each program gets a workspace (see the [design overview](DESIGN.md#workspaces)).
 
-1. Go to **CheckMate, Workspaces** and add one, choosing the type closest to the program (Kids check-in, Event registration, Volunteer management...). Sites upgraded from an earlier preview already have workspaces made from their events: review their names and colors.
+1. Go to **CheckMate → Workspaces** and add one, choosing the type closest to the program (Kids check-in, Event registration, Volunteer management...). Sites upgraded from an earlier preview already have workspaces made from their events: review their names and colors.
 2. In the workspace's **People** tab, add the people who run it and give each a role: Workspace admin, Coordinator, Staff or Volunteer.
-3. Give anyone who should run CheckMate across the whole site the **CheckMate Manager** role under **Users, Edit user**.
-4. Under **Settings, General**, decide whether visitors may create their own accounts (**Anyone can register**). If so, set **New User Default Role** to **CheckMate Member**. See [Member access](MEMBER-ACCESS.md) for the trade-offs.
+3. Give anyone who should run CheckMate across the whole site the **CheckMate Manager** role under **Users → Edit user**.
+4. Under **Settings → General**, decide whether visitors may create their own accounts (**Anyone can register**). If so, set **New User Default Role** to **CheckMate Member**. See [Member access](MEMBER-ACCESS.md) for the trade-offs.
 
-Organizations are off by default. Turn them on only if separate groups need separate admins (see [Organizations](DESIGN.md#organizations-optional)).
+Households live in **CheckMate → People**, shared by every workspace. Administrators and CheckMate Managers can add families there ahead of time, and export contact details as CSV.
 
 ### 6. Add an activity and its QR code
 
-In the workspace, add an activity (an event): its time, place, capacity and status. Its screen shows the private check-in address and QR code: download it as PNG or SVG, or print a sign. Turn on registration to get a separate sign-up link, or put the form on any page with `[checkmate_register event="ID"]`.
+Go to **CheckMate → Activities** and add an activity (an event) to the workspace: its time, place, capacity and status. Its screen shows the private check-in address and QR code: download it as PNG or SVG, or print a sign. Turn on registration to get a separate sign-up link, or put the form on any page with `[checkmate_register event="ID"]`.
 
 ### 7. Test with a phone
 
@@ -85,13 +87,13 @@ Members need one bookmarkable page for their household and, later, the app. Foll
 
 ## Updates
 
-CheckMate updates itself like any plugin: when a new release is published, it appears on the **Plugins** and **Dashboard, Updates** screens, and can be updated with one click or set to auto-update. Database changes run automatically after an update. WordPress checks for updates up to every 12 hours.
+CheckMate updates itself like any plugin: when a new release is published, it appears on the **Plugins** and **Dashboard → Updates** screens, and can be updated with one click or set to auto-update. Database changes run automatically after an update. WordPress checks for updates up to every 12 hours.
 
 ## Troubleshooting
 
 | Problem | Fix |
 |---|---|
-| QR code opens "Page not found" | Settings, Permalinks, Save Changes. Check a security plugin is not blocking `/checkmate/` addresses |
+| QR code opens "Page not found" | Settings → Permalinks → Save Changes. Check a security plugin is not blocking `/checkmate/` addresses |
 | Camera or install prompts do not appear on phones | The site must use HTTPS |
 | Confirmation emails never arrive | Install an SMTP plugin and send a test email; check spam folders |
 | Texts are not sent | Check the Twilio SID, token and number, and the Twilio account balance; numbers must include the country code |
@@ -102,4 +104,4 @@ Still stuck? See [Reporting issues](CONTRIBUTING.md#reporting-a-bug).
 
 ## Uninstalling
 
-Deactivating keeps everything. Deleting the plugin removes its roles, the secret key and the text message credentials. Records (households, activities, registrations, attendance) are deleted only if **When the plugin is deleted** was ticked in CheckMate, Settings.
+Deactivating keeps everything. Deleting the plugin removes its roles, the secret key and the text message credentials. Records (households, activities, registrations, attendance) are deleted only if **When the plugin is deleted** was ticked in CheckMate → Settings.

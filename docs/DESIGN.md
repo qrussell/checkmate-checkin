@@ -61,10 +61,10 @@ flowchart TD
 
 ## Organizations (optional)
 
-Organizations are **off by default**: a small site is just a set of workspaces. A site administrator can turn them on in CheckMate settings.
+Organizations are **off by default**: a small site is just a set of workspaces. A site administrator turns them on with **Organizations** under CheckMate → Settings.
 
-- Turning them on creates a **default organization** and moves every existing workspace into it. Nothing else changes for the people in those workspaces.
-- New organizations can then be added, each with its own **organization admins**, who manage only that organization's workspaces.
+- Turning them on puts every existing workspace into the **main organization**, named by **Main organization name** in the same settings. Nothing else changes for the people in those workspaces.
+- Administrators and CheckMate Managers then add organizations under **CheckMate → Organizations** and choose each one's **organization admins**, who create and run only that organization's workspaces. A site admin can move a workspace from one organization to another.
 - Data is **strictly scoped**: an organization admin never sees another organization's workspaces, people's workspace records, reports or audit log. The shared People directory is the only thing that spans organizations, and an organization only sees the people who belong to its workspaces.
 - Uses: separate admin teams for different ministries in one church, and later a hosted, subscription-based portal where each customer is an organization.
 
@@ -76,7 +76,7 @@ flowchart LR
         S1 --> W3["Greeter team"]
     end
     subgraph On["Organizations on"]
-        S2["Site"] --> O1["Default organization"]
+        S2["Site"] --> O1["Main organization"]
         S2 --> O2["Youth ministry"]
         O1 --> W4["Kids check-in"]
         O1 --> W5["VBS registration"]
@@ -108,24 +108,35 @@ Each workspace has:
 - **Rules:** who may check in or out, whether guests are allowed, age limits, capacity, waitlist, registration window, reminder timing.
 - **Branding:** a color and an icon on its tile and in the app header, and the text of its messages.
 - **Links:** its own secret link and QR code, plus one per activity.
-- **Status:** draft, live or archived (see below).
+- **Status:** draft, active (live) or archived (see below).
 
 ## Draft workspaces and approval
 
-Any signed-in user can create a workspace, so a youth leader can set up a sign-up sheet without waiting for an administrator. A new workspace starts as a **draft**: its creator becomes its workspace admin, and only signed-in users can open its links, so it can be tested and reviewed. It goes live, open to the audience it is set to, only after an administrator approves it.
+Site admins, CheckMate Managers and organization admins create workspaces that are **active** straight away, under CheckMate → Workspaces.
+
+**Self-serve workspaces** let any signed-in member start one too, for example a youth leader setting up a potluck sign-up sheet without waiting for an administrator. Self-serve is **off by default**: turn on **Self-serve workspaces** under CheckMate → Settings and set how many each person may start (**2 by default**, 1 to 20; archived ones do not count). With it on, members get CheckMate → Workspaces in wp-admin, where they can add a workspace.
+
+A self-serve workspace starts as a **draft**:
+
+- Its creator becomes its Workspace admin and can edit it, add people and test it.
+- Only signed-in people can open its links, and it stays off the public front door page.
+- Secure pickup, rooms and labels stay off while it is a draft, so an unreviewed workspace never handles children's pickup. If its type uses them, they are switched on when it is approved.
+- Its creator, or an admin who oversees it, can delete it while it is unapproved.
+
+An Administrator, a CheckMate Manager, or an admin of the draft's organization approves it, from the workspace's own screen or from CheckMate → Organizations, where drafts waiting for approval are listed. It becomes active for the audience it is set to, the approval is logged, and the creator gets an email.
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Draft: signed-in user creates a workspace
-    Draft --> Draft: creator edits and tests,<br/>only signed-in users can open it
-    Draft --> Live: site or organization admin approves
+    [*] --> Active: site admin, CheckMate Manager<br/>or org admin creates it
+    [*] --> Draft: member creates it<br/>(self-serve on, under their limit)
+    Draft --> Draft: creator edits and tests,<br/>only signed-in people can open it
+    Draft --> Active: Administrator, CheckMate Manager<br/>or org admin approves
     Draft --> [*]: creator or admin deletes it
-    Live --> Archived: admin archives it
-    Archived --> Live: admin restores it
-    Live --> Draft: admin sends it back for changes
+    Draft --> Archived: admin archives it
+    Active --> Archived: admin archives it
+    Archived --> Active: restored, if it was approved
+    Archived --> Draft: restored, if never approved
 ```
-
-Who approves: a site administrator or CheckMate Manager, or, when organizations are on, an admin of the organization the draft belongs to. Workspaces that a site or organization admin creates can go live straight away.
 
 ## Roles and permissions
 
@@ -147,9 +158,10 @@ flowchart TD
 
 | Site role | Can do |
 |---|---|
-| Administrator | Everything: CheckMate settings, sign-in setup, organizations, every workspace |
-| CheckMate Manager | Create and approve workspaces and templates, manage the People directory, assign workspace roles anywhere |
-| CheckMate Member | Has an account: own profile and household, joins workspaces they are invited to or that are open, can create draft workspaces |
+| Administrator | Everything: CheckMate settings, sign-in setup, turning organizations and self-serve on, every workspace |
+| CheckMate Manager | Create organizations and choose their admins, create and approve workspaces and templates, manage the People directory, everything in every workspace |
+| Organization admin (when organizations are on) | Not a WordPress role: chosen per organization. Creates, approves and runs that organization's workspaces only |
+| CheckMate Member | Has an account: own profile and household, joins workspaces they are invited to or that are open, starts draft workspaces when self-serve is on |
 | Guest (no account) | Uses public links, household codes and confirmation codes |
 
 ### Workspace roles (defaults)
@@ -172,7 +184,9 @@ A workspace starts with these roles. Its admins can change which permissions eac
 | See own shifts, accept, decline, swap | ✅ | ✅ | ✅ | ✅ | |
 | Register and check in own household | ✅ | ✅ | ✅ | ✅ | ✅ |
 
-Planned options for a role: limit it to certain rooms (a nursery volunteer sees only the nursery roster), and require a background check or training date, with a warning when it lapses. Every grant or change of a role is written to the workspace's audit log.
+Nobody can hand out a role, or tick a permission, that they do not hold themselves. Every change to a workspace, its roles and who holds them is written to the workspace's **Log** tab.
+
+Planned options for a role: limit it to certain rooms (a nursery volunteer sees only the nursery roster), and require a background check or training date, with a warning when it lapses.
 
 ### One person, many roles
 
@@ -183,7 +197,7 @@ flowchart LR
     P(["Sam, a CheckMate Member"])
     P -- "Member" --> W1["Kids check-in<br/>registers and checks in own children"]
     P -- "Staff" --> W2["Greeter team<br/>runs the welcome station"]
-    P -- "Workspace admin" --> W3["Potluck sign-up (Sam's draft)<br/>edits everything"]
+    P -- "Workspace admin" --> W3["Potluck sign-up (Sam's self-serve draft)<br/>edits everything"]
 ```
 
 ### How a request is checked
@@ -285,11 +299,12 @@ Check-in and sign-up pages live at secret addresses that cannot be found by brow
 
 ## Data model
 
-Tables use the `wp_chkm_` prefix (shown without it). This is the model once phase 1 is merged; the organization tables and draft status are part of that work.
+Tables use the `wp_chkm_` prefix (shown without it).
 
 ```mermaid
 erDiagram
     ORGANIZATIONS ||--o{ WORKSPACES : "groups (when on)"
+    ORGANIZATIONS ||--o{ ORGANIZATION_PEOPLE : "has admins"
     WORKSPACES ||--o{ WORKSPACE_ROLES : defines
     WORKSPACES ||--o{ WORKSPACE_PEOPLE : has
     WORKSPACE_ROLES ||--o{ WORKSPACE_PEOPLE : "given to"
@@ -309,10 +324,17 @@ erDiagram
         string name
         string type
         string audience
-        string status "draft, live, archived"
+        string status "draft, active, archived"
         string modules
+        bool self_serve
         string secret_key
         int created_by
+        int approved_by
+    }
+    ORGANIZATION_PEOPLE {
+        int organization_id
+        int user_id
+        string role_key "admin"
     }
     WORKSPACE_PEOPLE {
         int workspace_id
@@ -322,6 +344,7 @@ erDiagram
     EVENTS {
         int id
         int workspace_id
+        int organization_id
         string preset "general or kids"
         string secret_key
         string registration_key
@@ -341,7 +364,7 @@ erDiagram
     }
 ```
 
-The audit log records who granted which role, who approved a workspace, and every check-in override. Field names in the diagram are simplified; `includes/db.php` is the source of truth.
+The audit log records changes to each workspace, who granted which role, and who approved or moved a workspace. Check-outs made without a pickup code are recorded with the attendance. Field names in the diagram are simplified; `includes/db.php` is the source of truth.
 
 ## Code map
 
@@ -349,12 +372,16 @@ The audit log records who granted which role, who approved a workspace, and ever
 |---|---|
 | `checkmate-checkin.php` | Plugin header, constants, updater, activation and upgrades |
 | `includes/roles.php` | Site roles and capabilities |
-| `includes/workspaces.php` | Workspaces, types, modules, workspace roles, permission checks, templates, audit log, migration |
+| `includes/workspaces.php` | Workspaces, types, modules, workspace roles and `chkm_can()` permission checks, organization admins, self-serve drafts and approval, templates, audit log, migration |
 | `includes/people.php` | The shared People directory |
 | `includes/db.php` | Database tables and upgrades |
 | `includes/events.php` | Activities (events) and presets |
 | `includes/registration.php`, `public/registration.php` | Registration, waitlist, confirmations, `[checkmate_register]` |
 | `includes/checkin.php`, `public/checkin.php` | Check-in, check-out, secure pickup, Who's here, `[checkmate_household]` |
 | `includes/secret-url.php`, `templates/` | Secret links and the pages they open |
-| `admin/` | wp-admin screens |
+| `admin/workspaces.php` | CheckMate → Workspaces: list, add from a type or template, drafts and approval, Settings, People, Roles and Log tabs |
+| `admin/organizations.php` | CheckMate → Organizations (only when organizations are on): organizations, their admins, drafts waiting for approval |
+| `admin/events.php` | CheckMate → Activities: add and edit activities, their QR codes |
+| `admin/households.php` | CheckMate → People: the households directory and CSV export |
+| `admin/settings.php` | CheckMate → Settings and the menu |
 | `tests/` | PHPUnit tests for the pure helpers (`composer test`) |
