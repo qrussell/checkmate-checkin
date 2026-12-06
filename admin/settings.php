@@ -1,0 +1,286 @@
+<?php
+/**
+ * CheckMate → Settings: the organization, the site-wide secret URL and its QR
+ * code (show, copy, download, print, regenerate), and uninstall behaviour.
+ * Only users with chkm_manage_settings (administrators) can open it.
+ *
+ * Also holds the QR panel and the admin menu, which the Events screen shares.
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/** Settings option name. */
+define( 'CHKM_SETTINGS_OPTION', 'chkm_settings' );
+
+/**
+ * Saved settings merged over the defaults.
+ *
+ * @return array{delete_on_uninstall: bool}
+ */
+function chkm_get_settings() {
+	$saved = get_option( CHKM_SETTINGS_OPTION, [] );
+	return array_merge(
+		[
+			'delete_on_uninstall' => false,
+		],
+		is_array( $saved ) ? $saved : []
+	);
+}
+
+/** Name of the default organization, for page headings and printed signs. */
+function chkm_organization_name() {
+	$org = chkm_get_organization( chkm_default_organization_id() );
+	return $org ? (string) $org->name : get_bloginfo( 'name' );
+}
+
+add_action( 'admin_menu', 'chkm_admin_menu' );
+/**
+ * Top-level "CheckMate" menu: Events for coordinators and administrators,
+ * Settings for administrators. Later steps add registrations and attendance.
+ */
+function chkm_admin_menu() {
+	add_menu_page(
+		__( 'CheckMate', 'checkmate-checkin' ),
+		__( 'CheckMate', 'checkmate-checkin' ),
+		CHKM_CAP_MANAGE_EVENTS,
+		'chkm-events',
+		'chkm_render_events_page',
+		'dashicons-yes-alt',
+		30
+	);
+	add_submenu_page(
+		'chkm-events',
+		__( 'Events', 'checkmate-checkin' ),
+		__( 'Events', 'checkmate-checkin' ),
+		CHKM_CAP_MANAGE_EVENTS,
+		'chkm-events',
+		'chkm_render_events_page'
+	);
+	add_submenu_page(
+		'chkm-events',
+		__( 'CheckMate Settings', 'checkmate-checkin' ),
+		__( 'Settings', 'checkmate-checkin' ),
+		CHKM_CAP_MANAGE_SETTINGS,
+		'chkm-settings',
+		'chkm_render_settings_page'
+	);
+}
+
+add_action( 'admin_init', 'chkm_register_settings' );
+/** Register the settings option with its sanitizer. */
+function chkm_register_settings() {
+	register_setting(
+		'chkm_settings_group',
+		CHKM_SETTINGS_OPTION,
+		[
+			'type'              => 'array',
+			'sanitize_callback' => 'chkm_sanitize_settings',
+			'default'           => [],
+		]
+	);
+}
+
+/**
+ * Clean submitted settings. The organization fields are saved to the default
+ * organization's row, not to the option.
+ *
+ * @param mixed $input Raw form values.
+ * @return array
+ */
+function chkm_sanitize_settings( $input ) {
+	$input = is_array( $input ) ? $input : [];
+	if ( isset( $input['organization_name'] ) || isset( $input['organization_type'] ) ) {
+		chkm_update_organization(
+			chkm_default_organization_id(),
+			[
+				'name'     => (string) ( $input['organization_name'] ?? '' ),
+				'org_type' => (string) ( $input['organization_type'] ?? '' ),
+			]
+		);
+	}
+	return [
+		'delete_on_uninstall' => ! empty( $input['delete_on_uninstall'] ),
+	];
+}
+
+// The option_page_capability filter lets chkm_manage_settings save the form,
+// which otherwise needs manage_options.
+add_filter(
+	'option_page_capability_chkm_settings_group',
+	function () {
+		return CHKM_CAP_MANAGE_SETTINGS;
+	}
+);
+
+/**
+ * Load the QR panel's script and style for one URL.
+ *
+ * @param string $url      URL the QR code holds.
+ * @param string $title    Heading on the printed sign.
+ * @param string $filename Download file name, without extension.
+ */
+function chkm_enqueue_qr_assets( $url, $title, $filename ) {
+	wp_enqueue_style( 'chkm-admin', CHKM_URL . 'assets/admin.css', [], CHKM_VERSION );
+	wp_enqueue_script( 'chkm-qrcode', CHKM_URL . 'assets/vendor/qrcode.js', [], '1.4.4', true );
+	wp_enqueue_script( 'chkm-admin', CHKM_URL . 'assets/admin.js', [ 'chkm-qrcode' ], CHKM_VERSION, true );
+	wp_localize_script(
+		'chkm-admin',
+		'CHKM_ADMIN',
+		[
+			'url'      => $url,
+			'title'    => $title,
+			'filename' => $filename,
+			'i18n'     => [
+				'copied'  => __( 'Copied', 'checkmate-checkin' ),
+				'confirm' => __( 'Make a new secret URL? The current URL and every printed QR code will stop working right away.', 'checkmate-checkin' ),
+				'scan'    => __( 'Scan to check in', 'checkmate-checkin' ),
+			],
+		]
+	);
+}
+
+add_action( 'admin_enqueue_scripts', 'chkm_settings_assets' );
+/**
+ * Scripts and styles for the settings screen.
+ *
+ * @param string $hook Current admin page hook.
+ */
+function chkm_settings_assets( $hook ) {
+	if ( 'checkmate_page_chkm-settings' !== $hook ) {
+		return;
+	}
+	chkm_enqueue_qr_assets( chkm_checkin_url(), chkm_organization_name(), 'checkmate-qr' );
+}
+
+/**
+ * The QR code panel: code, URL, copy, open, download, print, and a form that
+ * makes a new secret URL.
+ *
+ * @param string $url    URL the QR code holds.
+ * @param string $action admin-post action that regenerates the key.
+ * @param array  $fields Extra hidden fields for that form (name => value).
+ * @param string $nonce  Nonce action for that form.
+ */
+function chkm_render_qr_panel( $url, $action, array $fields, $nonce ) {
+	?>
+	<div class="chkm-qr-panel">
+		<div id="chkm-qr" class="chkm-qr" aria-label="<?php esc_attr_e( 'QR code for the check-in page', 'checkmate-checkin' ); ?>"></div>
+		<div class="chkm-qr-side">
+			<label for="chkm-url"><strong><?php esc_html_e( 'Secret check-in URL', 'checkmate-checkin' ); ?></strong></label>
+			<div class="chkm-url-row">
+				<input type="text" id="chkm-url" class="large-text code" readonly value="<?php echo esc_attr( $url ); ?>">
+				<button type="button" class="button" id="chkm-copy"><?php esc_html_e( 'Copy', 'checkmate-checkin' ); ?></button>
+			</div>
+			<p class="chkm-buttons">
+				<a class="button" href="<?php echo esc_url( $url ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Open', 'checkmate-checkin' ); ?></a>
+				<button type="button" class="button button-primary" id="chkm-download-png"><?php esc_html_e( 'Download PNG', 'checkmate-checkin' ); ?></button>
+				<button type="button" class="button" id="chkm-download-svg"><?php esc_html_e( 'Download SVG', 'checkmate-checkin' ); ?></button>
+				<button type="button" class="button" id="chkm-print"><?php esc_html_e( 'Print sign', 'checkmate-checkin' ); ?></button>
+			</p>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" id="chkm-regenerate-form">
+				<input type="hidden" name="action" value="<?php echo esc_attr( $action ); ?>">
+				<?php foreach ( $fields as $name => $value ) : ?>
+					<input type="hidden" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( $value ); ?>">
+				<?php endforeach; ?>
+				<?php wp_nonce_field( $nonce ); ?>
+				<button type="submit" class="button button-link-delete"><?php esc_html_e( 'Make a new secret URL', 'checkmate-checkin' ); ?></button>
+				<span class="description"><?php esc_html_e( 'Use this if the link was shared too widely. Old QR codes stop working.', 'checkmate-checkin' ); ?></span>
+			</form>
+			<?php if ( ! get_option( 'permalink_structure' ) ) : ?>
+				<p class="description"><?php esc_html_e( 'Tip: with pretty permalinks (Settings → Permalinks → Post name) the URL becomes /checkmate/<key>/.', 'checkmate-checkin' ); ?></p>
+			<?php endif; ?>
+		</div>
+	</div>
+	<?php
+}
+
+add_action( 'admin_post_chkm_regenerate_key', 'chkm_handle_regenerate_key' );
+/** Form handler: make a new site-wide secret key, then return to the settings page. */
+function chkm_handle_regenerate_key() {
+	if ( ! current_user_can( CHKM_CAP_MANAGE_SETTINGS ) ) {
+		wp_die( esc_html__( 'You are not allowed to do that.', 'checkmate-checkin' ), 403 );
+	}
+	check_admin_referer( 'chkm_regenerate_key' );
+	chkm_regenerate_secret_key();
+	wp_safe_redirect( add_query_arg( 'chkm_notice', 'regenerated', admin_url( 'admin.php?page=chkm-settings' ) ) );
+	exit;
+}
+
+/** The settings screen. */
+function chkm_render_settings_page() {
+	if ( ! current_user_can( CHKM_CAP_MANAGE_SETTINGS ) ) {
+		return;
+	}
+	$settings = chkm_get_settings();
+	$org      = chkm_get_organization( chkm_default_organization_id() );
+	$org_name = $org ? $org->name : chkm_organization_name();
+	$org_type = $org ? $org->org_type : 'other';
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only flag set by our own redirect.
+	$notice = isset( $_GET['chkm_notice'] ) ? sanitize_key( $_GET['chkm_notice'] ) : '';
+	?>
+	<div class="wrap chkm-settings">
+		<h1><?php esc_html_e( 'CheckMate Settings', 'checkmate-checkin' ); ?></h1>
+
+		<?php if ( 'regenerated' === $notice ) : ?>
+			<div class="notice notice-success is-dismissible"><p>
+				<?php esc_html_e( 'A new secret URL was made. Print or download the new QR code: the old one no longer works.', 'checkmate-checkin' ); ?>
+			</p></div>
+		<?php endif; ?>
+
+		<h2><?php esc_html_e( 'Front door QR code', 'checkmate-checkin' ); ?></h2>
+		<p class="description">
+			<?php esc_html_e( 'This code opens a page listing every open event, so one printed sign works for all of them. Each event also has its own QR code under CheckMate → Events. The address contains a secret key, so keep it off public web pages.', 'checkmate-checkin' ); ?>
+		</p>
+		<?php chkm_render_qr_panel( chkm_checkin_url(), 'chkm_regenerate_key', [], 'chkm_regenerate_key' ); ?>
+
+		<h2><?php esc_html_e( 'General', 'checkmate-checkin' ); ?></h2>
+		<form method="post" action="options.php">
+			<?php settings_fields( 'chkm_settings_group' ); ?>
+			<table class="form-table" role="presentation">
+				<tr>
+					<th scope="row"><label for="chkm-organization-name"><?php esc_html_e( 'Organization name', 'checkmate-checkin' ); ?></label></th>
+					<td>
+						<input type="text" id="chkm-organization-name" class="regular-text" name="<?php echo esc_attr( CHKM_SETTINGS_OPTION ); ?>[organization_name]" value="<?php echo esc_attr( $org_name ); ?>">
+						<p class="description"><?php esc_html_e( 'Shown on check-in pages and printed signs.', 'checkmate-checkin' ); ?></p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><label for="chkm-organization-type"><?php esc_html_e( 'Kind of organization', 'checkmate-checkin' ); ?></label></th>
+					<td>
+						<select id="chkm-organization-type" name="<?php echo esc_attr( CHKM_SETTINGS_OPTION ); ?>[organization_type]">
+							<?php foreach ( chkm_organization_types() as $value => $label ) : ?>
+								<option value="<?php echo esc_attr( $value ); ?>" <?php selected( $org_type, $value ); ?>><?php echo esc_html( $label ); ?></option>
+							<?php endforeach; ?>
+						</select>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'When the plugin is deleted', 'checkmate-checkin' ); ?></th>
+					<td>
+						<label>
+							<input type="checkbox" name="<?php echo esc_attr( CHKM_SETTINGS_OPTION ); ?>[delete_on_uninstall]" value="1" <?php checked( $settings['delete_on_uninstall'] ); ?>>
+							<?php esc_html_e( 'Delete all organizations, events, households, members and attendance', 'checkmate-checkin' ); ?>
+						</label>
+						<p class="description"><?php esc_html_e( 'Off by default, so reinstalling keeps your records.', 'checkmate-checkin' ); ?></p>
+					</td>
+				</tr>
+			</table>
+			<?php submit_button(); ?>
+		</form>
+
+		<h2><?php esc_html_e( 'Roles', 'checkmate-checkin' ); ?></h2>
+		<p class="description"><?php esc_html_e( 'Give people a role under Users → Edit user.', 'checkmate-checkin' ); ?></p>
+		<table class="widefat striped chkm-roles">
+			<thead><tr><th><?php esc_html_e( 'Role', 'checkmate-checkin' ); ?></th><th><?php esc_html_e( 'Can', 'checkmate-checkin' ); ?></th></tr></thead>
+			<tbody>
+				<tr><td><?php esc_html_e( 'Administrator', 'checkmate-checkin' ); ?></td><td><?php esc_html_e( 'Everything: these settings, events and their QR codes, households and attendance.', 'checkmate-checkin' ); ?></td></tr>
+				<tr><td><?php esc_html_e( 'CheckMate Coordinator', 'checkmate-checkin' ); ?></td><td><?php esc_html_e( 'Run events and their QR codes, manage households, members and authorized adults, and see attendance.', 'checkmate-checkin' ); ?></td></tr>
+				<tr><td><?php esc_html_e( 'CheckMate Member', 'checkmate-checkin' ); ?></td><td><?php esc_html_e( 'Parents and members: keep their own household and authorized adults, and check themselves or their children in and out.', 'checkmate-checkin' ); ?></td></tr>
+				<tr><td><?php esc_html_e( 'Guest', 'checkmate-checkin' ); ?></td><td><?php esc_html_e( 'No account. Checks in from an event\'s QR code page by typing names and a phone number.', 'checkmate-checkin' ); ?></td></tr>
+			</tbody>
+		</table>
+	</div>
+	<?php
+}

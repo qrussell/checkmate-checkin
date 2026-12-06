@@ -1,0 +1,355 @@
+<?php
+/**
+ * Database tables.
+ *
+ * organizations      Who runs events: a church, school, daycare, club. A site
+ *                    starts with one (named after the site) and can hold more.
+ * households         People who check in together. Has a household code for
+ *                    check-in/out without logging in, an owner (the member
+ *                    account that keeps the member list) and contact details.
+ * members            People in a household: children and adults. These fill the
+ *                    logged-in member's list on the check-in page.
+ * authorized_adults  People other than the owner who may check the household's
+ *                    children out: a WordPress user (user_id) and/or a named
+ *                    person with a phone number.
+ * events             Something people check in to, with its own secret URL and
+ *                    QR code. Its preset decides how check-out works.
+ * attendance         Every check-in and check-out, from members, code holders
+ *                    and guests. Names, signature and phone are copied in, so
+ *                    it still reads correctly after a member or household is
+ *                    edited or removed.
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/** Bump when the schema below changes; chkm_maybe_upgrade() then runs dbDelta. */
+define( 'CHKM_DB_VERSION', '1' );
+
+/** Option that holds the id of the organization new events belong to by default. */
+define( 'CHKM_DEFAULT_ORG_OPTION', 'chkm_default_organization_id' );
+
+/**
+ * Table name with the site prefix, e.g. chkm_table( 'events' ) is wp_chkm_events.
+ *
+ * @param string $name One of chkm_table_names().
+ * @return string
+ */
+function chkm_table( $name ) {
+	global $wpdb;
+	return $wpdb->prefix . 'chkm_' . $name;
+}
+
+/** Table short names, in creation order. */
+function chkm_table_names() {
+	return [ 'organizations', 'households', 'members', 'authorized_adults', 'events', 'attendance' ];
+}
+
+/**
+ * CREATE TABLE statements in dbDelta's format (two spaces after PRIMARY KEY,
+ * one column per line). Dates are stored in UTC.
+ *
+ * @param string $prefix  Table prefix, e.g. "wp_".
+ * @param string $collate Charset and collation clause.
+ * @return string[]
+ */
+function chkm_schema( $prefix, $collate ) {
+	$t = $prefix . 'chkm_';
+	return [
+		"CREATE TABLE {$t}organizations (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  name varchar(191) NOT NULL,
+  org_type varchar(20) NOT NULL DEFAULT 'other',
+  email varchar(191) NOT NULL DEFAULT '',
+  phone varchar(32) NOT NULL DEFAULT '',
+  created_at datetime NOT NULL,
+  updated_at datetime NOT NULL,
+  PRIMARY KEY  (id)
+) {$collate};",
+		"CREATE TABLE {$t}households (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  household_name varchar(191) NOT NULL DEFAULT '',
+  household_code varchar(12) NOT NULL,
+  owner_user_id bigint(20) unsigned DEFAULT NULL,
+  email varchar(191) NOT NULL DEFAULT '',
+  phone varchar(32) NOT NULL DEFAULT '',
+  contact_method varchar(10) NOT NULL DEFAULT 'email',
+  created_at datetime NOT NULL,
+  updated_at datetime NOT NULL,
+  PRIMARY KEY  (id),
+  UNIQUE KEY household_code (household_code),
+  KEY owner_user_id (owner_user_id)
+) {$collate};",
+		"CREATE TABLE {$t}members (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  household_id bigint(20) unsigned NOT NULL,
+  user_id bigint(20) unsigned DEFAULT NULL,
+  member_type varchar(10) NOT NULL DEFAULT 'child',
+  first_name varchar(100) NOT NULL,
+  last_name varchar(100) NOT NULL DEFAULT '',
+  birthdate date DEFAULT NULL,
+  notes text NULL,
+  active tinyint(1) NOT NULL DEFAULT 1,
+  created_at datetime NOT NULL,
+  updated_at datetime NOT NULL,
+  PRIMARY KEY  (id),
+  KEY household_id (household_id),
+  KEY user_id (user_id)
+) {$collate};",
+		"CREATE TABLE {$t}authorized_adults (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  household_id bigint(20) unsigned NOT NULL,
+  user_id bigint(20) unsigned DEFAULT NULL,
+  name varchar(191) NOT NULL DEFAULT '',
+  phone varchar(32) NOT NULL DEFAULT '',
+  relationship varchar(100) NOT NULL DEFAULT '',
+  added_by bigint(20) unsigned DEFAULT NULL,
+  created_at datetime NOT NULL,
+  PRIMARY KEY  (id),
+  KEY household_id (household_id),
+  KEY user_id (user_id)
+) {$collate};",
+		"CREATE TABLE {$t}events (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  organization_id bigint(20) unsigned NOT NULL,
+  title varchar(191) NOT NULL,
+  preset varchar(20) NOT NULL DEFAULT 'general',
+  status varchar(10) NOT NULL DEFAULT 'open',
+  starts_at datetime DEFAULT NULL,
+  ends_at datetime DEFAULT NULL,
+  location varchar(191) NOT NULL DEFAULT '',
+  capacity int(10) unsigned DEFAULT NULL,
+  allow_guests tinyint(1) NOT NULL DEFAULT 1,
+  secure_checkout tinyint(1) NOT NULL DEFAULT 0,
+  secret_key char(32) NOT NULL,
+  created_by bigint(20) unsigned DEFAULT NULL,
+  created_at datetime NOT NULL,
+  updated_at datetime NOT NULL,
+  PRIMARY KEY  (id),
+  UNIQUE KEY secret_key (secret_key),
+  KEY organization_id (organization_id),
+  KEY starts_at (starts_at)
+) {$collate};",
+		"CREATE TABLE {$t}attendance (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  event_id bigint(20) unsigned NOT NULL,
+  action varchar(10) NOT NULL,
+  method varchar(20) NOT NULL,
+  member_id bigint(20) unsigned DEFAULT NULL,
+  member_name varchar(201) NOT NULL,
+  household_id bigint(20) unsigned DEFAULT NULL,
+  user_id bigint(20) unsigned DEFAULT NULL,
+  signature varchar(191) NOT NULL DEFAULT '',
+  guest_phone varchar(32) NOT NULL DEFAULT '',
+  pickup_code varchar(8) NOT NULL DEFAULT '',
+  checkin_id bigint(20) unsigned DEFAULT NULL,
+  created_at datetime NOT NULL,
+  PRIMARY KEY  (id),
+  KEY event_id (event_id),
+  KEY created_at (created_at),
+  KEY member_id (member_id),
+  KEY household_id (household_id),
+  KEY checkin_id (checkin_id)
+) {$collate};",
+	];
+}
+
+/** Values allowed in attendance.action. */
+function chkm_attendance_actions() {
+	return [ 'check_in', 'check_out' ];
+}
+
+/** How an entry was made: logged-in account, household code, guest form, or by staff. */
+function chkm_attendance_methods() {
+	return [ 'account', 'household_code', 'guest', 'staff' ];
+}
+
+/** Create or update the tables. */
+function chkm_install_tables() {
+	global $wpdb;
+	require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+	dbDelta( chkm_schema( $wpdb->prefix, $wpdb->get_charset_collate() ) );
+}
+
+/**
+ * Create an organization.
+ *
+ * @param array $data name, org_type, email, phone.
+ * @return int|false New organization id, or false on failure.
+ */
+function chkm_create_organization( array $data ) {
+	global $wpdb;
+	$name = sanitize_text_field( $data['name'] ?? '' );
+	if ( '' === $name ) {
+		return false;
+	}
+	$type = array_key_exists( $data['org_type'] ?? '', chkm_organization_types() ) ? $data['org_type'] : 'other';
+	$now  = current_time( 'mysql', true );
+	$ok   = $wpdb->insert(
+		chkm_table( 'organizations' ),
+		[
+			'name'       => $name,
+			'org_type'   => $type,
+			'email'      => sanitize_email( $data['email'] ?? '' ),
+			'phone'      => chkm_normalize_phone( $data['phone'] ?? '' ),
+			'created_at' => $now,
+			'updated_at' => $now,
+		]
+	);
+	return $ok ? (int) $wpdb->insert_id : false;
+}
+
+/**
+ * Update an organization's name and type.
+ *
+ * @param int   $id   Organization id.
+ * @param array $data name and/or org_type.
+ * @return bool
+ */
+function chkm_update_organization( $id, array $data ) {
+	global $wpdb;
+	$row = [ 'updated_at' => current_time( 'mysql', true ) ];
+	if ( isset( $data['name'] ) && '' !== sanitize_text_field( $data['name'] ) ) {
+		$row['name'] = sanitize_text_field( $data['name'] );
+	}
+	if ( isset( $data['org_type'] ) && array_key_exists( $data['org_type'], chkm_organization_types() ) ) {
+		$row['org_type'] = $data['org_type'];
+	}
+	return false !== $wpdb->update( chkm_table( 'organizations' ), $row, [ 'id' => absint( $id ) ] );
+}
+
+/**
+ * One organization.
+ *
+ * @param int $id Organization id.
+ * @return object|null
+ */
+function chkm_get_organization( $id ) {
+	global $wpdb;
+	$table = chkm_table( 'organizations' );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table().
+	return $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE id = %d", absint( $id ) ) );
+}
+
+/**
+ * All organizations, by name.
+ *
+ * @return object[]
+ */
+function chkm_get_organizations() {
+	global $wpdb;
+	$table = chkm_table( 'organizations' );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table().
+	return (array) $wpdb->get_results( "SELECT * FROM {$table} ORDER BY name ASC" );
+}
+
+/**
+ * The default organization's id, created from the site name the first time.
+ *
+ * @return int 0 if it could not be created.
+ */
+function chkm_default_organization_id() {
+	$id = absint( get_option( CHKM_DEFAULT_ORG_OPTION, 0 ) );
+	if ( $id && chkm_get_organization( $id ) ) {
+		return $id;
+	}
+	$name = get_bloginfo( 'name' );
+	$id   = chkm_create_organization(
+		[
+			'name'     => '' !== $name ? $name : 'My organization',
+			'org_type' => 'other',
+		]
+	);
+	if ( ! $id ) {
+		return 0;
+	}
+	update_option( CHKM_DEFAULT_ORG_OPTION, $id, false );
+	return $id;
+}
+
+/**
+ * Create a household with a unique household code.
+ *
+ * @param array $data household_name, owner_user_id, email, phone, contact_method.
+ * @return int|false New household id, or false on failure.
+ */
+function chkm_create_household( array $data ) {
+	global $wpdb;
+	$now    = current_time( 'mysql', true );
+	$method = in_array( $data['contact_method'] ?? '', chkm_contact_methods(), true ) ? $data['contact_method'] : 'email';
+	for ( $try = 0; $try < 10; $try++ ) {
+		$ok = $wpdb->insert(
+			chkm_table( 'households' ),
+			[
+				'household_name' => sanitize_text_field( $data['household_name'] ?? '' ),
+				'household_code' => chkm_generate_household_code(),
+				'owner_user_id'  => isset( $data['owner_user_id'] ) ? absint( $data['owner_user_id'] ) : null,
+				'email'          => sanitize_email( $data['email'] ?? '' ),
+				'phone'          => chkm_normalize_phone( $data['phone'] ?? '' ),
+				'contact_method' => $method,
+				'created_at'     => $now,
+				'updated_at'     => $now,
+			]
+		);
+		if ( $ok ) {
+			return (int) $wpdb->insert_id;
+		}
+		// A duplicate code fails the unique key; try another.
+	}
+	return false;
+}
+
+/**
+ * Find a household by its code, as typed by a person.
+ *
+ * @param string $code Typed household code.
+ * @return object|null
+ */
+function chkm_get_household_by_code( $code ) {
+	global $wpdb;
+	$code = chkm_normalize_household_code( $code );
+	if ( '' === $code ) {
+		return null;
+	}
+	$table = chkm_table( 'households' );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table().
+	return $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE household_code = %s", $code ) );
+}
+
+/**
+ * Add a row to attendance. For a check-in at an event with secure check-out,
+ * the caller passes the pickup code it handed out (chkm_generate_pickup_code()).
+ *
+ * @param array $entry event_id, action, method, member_name and optional
+ *                     member_id, household_id, user_id, signature,
+ *                     guest_phone, pickup_code, checkin_id.
+ * @return int|false New attendance id, or false on failure or invalid input.
+ */
+function chkm_record_attendance( array $entry ) {
+	global $wpdb;
+	if ( empty( $entry['event_id'] )
+		|| ! in_array( $entry['action'] ?? '', chkm_attendance_actions(), true )
+		|| ! in_array( $entry['method'] ?? '', chkm_attendance_methods(), true )
+		|| '' === trim( (string) ( $entry['member_name'] ?? '' ) ) ) {
+		return false;
+	}
+	$ok = $wpdb->insert(
+		chkm_table( 'attendance' ),
+		[
+			'event_id'     => absint( $entry['event_id'] ),
+			'action'       => $entry['action'],
+			'method'       => $entry['method'],
+			'member_id'    => isset( $entry['member_id'] ) ? absint( $entry['member_id'] ) : null,
+			'member_name'  => sanitize_text_field( $entry['member_name'] ),
+			'household_id' => isset( $entry['household_id'] ) ? absint( $entry['household_id'] ) : null,
+			'user_id'      => isset( $entry['user_id'] ) ? absint( $entry['user_id'] ) : null,
+			'signature'    => sanitize_text_field( $entry['signature'] ?? '' ),
+			'guest_phone'  => chkm_normalize_phone( $entry['guest_phone'] ?? '' ),
+			'pickup_code'  => chkm_normalize_pickup_code( $entry['pickup_code'] ?? '' ),
+			'checkin_id'   => isset( $entry['checkin_id'] ) ? absint( $entry['checkin_id'] ) : null,
+			'created_at'   => current_time( 'mysql', true ),
+		]
+	);
+	return $ok ? (int) $wpdb->insert_id : false;
+}

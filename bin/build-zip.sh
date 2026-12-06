@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
-# Build the installable plugin zip: dist/childrens-ministry-checkin.zip
+# Build the installable plugin zip: dist/checkmate-checkin.zip
 #
 #   bin/build-zip.sh
 #
 # Also writes dist/release-notes.md (bin/release-notes.sh: this version's
 # section of CHANGELOG.md). GitLab and GitHub both publish that file, so their
 # release notes are identical. If RELEASE_TAG (e.g. v0.1.0) is set, the script
-# fails unless it matches the Version: header in childrens-ministry-checkin.php.
+# fails unless it matches the Version: header in checkmate-checkin.php.
 # The plugin has no JavaScript build step, so there is no npm stage.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
-SLUG="childrens-ministry-checkin"
+SLUG="checkmate-checkin"
 
 VERSION="$(sed -n 's/^[ *]*Version:[[:space:]]*\([0-9][^[:space:]]*\).*/\1/p' "$SLUG.php" | head -n1)"
 if [ -z "$VERSION" ]; then
@@ -25,10 +25,10 @@ if [ -n "${RELEASE_TAG:-}" ] && [ "${RELEASE_TAG#v}" != "$VERSION" ]; then
 fi
 
 # The other places that state the version must agree with the header.
-CONSTANT="$(sed -n "s/.*define([[:space:]]*'CMCI_VERSION',[[:space:]]*'\([^']*\)'.*/\1/p" "$SLUG.php" | head -n1)"
+CONSTANT="$(sed -n "s/.*define([[:space:]]*'CHKM_VERSION',[[:space:]]*'\([^']*\)'.*/\1/p" "$SLUG.php" | head -n1)"
 STABLE="$(sed -n 's/^Stable tag:[[:space:]]*\([^[:space:]]*\).*/\1/p' readme.txt | head -n1)"
 if [ "$CONSTANT" != "$VERSION" ] || [ "$STABLE" != "$VERSION" ]; then
-    echo "Version mismatch: header $VERSION, CMCI_VERSION '$CONSTANT', readme.txt Stable tag '$STABLE'" >&2
+    echo "Version mismatch: header $VERSION, CHKM_VERSION '$CONSTANT', readme.txt Stable tag '$STABLE'" >&2
     exit 1
 fi
 

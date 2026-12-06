@@ -10,8 +10,8 @@
   findings today, mostly fixable with phpcbf) runs as a separate, non-blocking job
   (composer lint:wpcs) until the code is brought in line with it.
 -->
-<ruleset name="Children's Ministry Check-In">
-    <description>Blocking PHP checks for the Children's Ministry Check-In plugin.</description>
+<ruleset name="CheckMate">
+    <description>Blocking PHP checks for the CheckMate plugin.</description>
 
     <file>.</file>
     <exclude-pattern>/plugin-update-checker/*</exclude-pattern>

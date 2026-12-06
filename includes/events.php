@@ -1,0 +1,263 @@
+<?php
+/**
+ * Events: what people check in to. Each event has its own secret key, so its
+ * QR code opens that event's check-in page and nothing else, and regenerating
+ * one event's key leaves every other event's printed codes working.
+ *
+ * Presets fill in an event's check-in rules when it is created; a coordinator
+ * can still change each rule afterwards.
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Event presets and the rules each one starts with.
+ *
+ * general  Services, meetings, classes, volunteer shifts: anyone checks in,
+ *          check-out is optional and needs no code.
+ * kids     Children's programs, daycare, school pickup: children are checked in
+ *          by an adult, who gets a pickup code; check-out needs that code, or a
+ *          logged-in household owner or authorized adult.
+ *
+ * @return array<string, array{label: string, description: string, allow_guests: bool, secure_checkout: bool}>
+ */
+function chkm_event_presets() {
+	return [
+		'general' => [
+			'label'           => 'General event',
+			'description'     => 'Anyone can check in. Check-out is optional and needs no code.',
+			'allow_guests'    => true,
+			'secure_checkout' => false,
+		],
+		'kids'    => [
+			'label'           => "Kids' check-in",
+			'description'     => 'Children are checked in by an adult who gets a pickup code. Check-out needs that code, or the household owner or an authorized adult signed in.',
+			'allow_guests'    => true,
+			'secure_checkout' => true,
+		],
+	];
+}
+
+/** Values allowed in events.status. Only open events accept check-ins. */
+function chkm_event_statuses() {
+	return [ 'draft', 'open', 'closed' ];
+}
+
+/**
+ * Clean an event form or array into column values. Applies the preset's rules
+ * for any rule the input leaves out.
+ *
+ * @param array         $data Raw values: organization_id, title, preset, status,
+ *                            starts_at/ends_at (local "Y-m-d\TH:i"), location,
+ *                            capacity, allow_guests, secure_checkout.
+ * @param \DateTimeZone $tz   The site's time zone, for the dates.
+ * @return array|false Column values, or false without a title.
+ */
+function chkm_sanitize_event( array $data, \DateTimeZone $tz ) {
+	$title = trim( (string) preg_replace( '/[\r\n\t ]+/', ' ', wp_strip_all_tags( (string) ( $data['title'] ?? '' ) ) ) );
+	if ( '' === $title ) {
+		return false;
+	}
+	$presets = chkm_event_presets();
+	$preset  = array_key_exists( $data['preset'] ?? '', $presets ) ? $data['preset'] : 'general';
+	$status  = in_array( $data['status'] ?? '', chkm_event_statuses(), true ) ? $data['status'] : 'open';
+	$cap     = isset( $data['capacity'] ) && '' !== trim( (string) $data['capacity'] ) ? absint( $data['capacity'] ) : 0;
+	$starts  = chkm_local_to_utc( (string) ( $data['starts_at'] ?? '' ), $tz );
+	$ends    = chkm_local_to_utc( (string) ( $data['ends_at'] ?? '' ), $tz );
+	if ( '' !== $starts && '' !== $ends && $ends < $starts ) {
+		$ends = '';
+	}
+	return [
+		'organization_id' => absint( $data['organization_id'] ?? 0 ),
+		'title'           => mb_substr( $title, 0, 191 ),
+		'preset'          => $preset,
+		'status'          => $status,
+		'starts_at'       => '' !== $starts ? $starts : null,
+		'ends_at'         => '' !== $ends ? $ends : null,
+		'location'        => mb_substr( trim( wp_strip_all_tags( (string) ( $data['location'] ?? '' ) ) ), 0, 191 ),
+		'capacity'        => $cap > 0 ? $cap : null,
+		'allow_guests'    => array_key_exists( 'allow_guests', $data ) ? (int) ! empty( $data['allow_guests'] ) : (int) $presets[ $preset ]['allow_guests'],
+		'secure_checkout' => array_key_exists( 'secure_checkout', $data ) ? (int) ! empty( $data['secure_checkout'] ) : (int) $presets[ $preset ]['secure_checkout'],
+	];
+}
+
+/**
+ * Create an event with its own secret key.
+ *
+ * @param array $data Output of chkm_sanitize_event().
+ * @return int|false New event id, or false on failure.
+ */
+function chkm_create_event( array $data ) {
+	global $wpdb;
+	if ( empty( $data['title'] ) ) {
+		return false;
+	}
+	if ( empty( $data['organization_id'] ) ) {
+		$data['organization_id'] = chkm_default_organization_id();
+	}
+	$now = current_time( 'mysql', true );
+	for ( $try = 0; $try < 5; $try++ ) {
+		$row = array_merge(
+			$data,
+			[
+				'secret_key' => chkm_generate_secret_key(),
+				'created_by' => get_current_user_id() ? get_current_user_id() : null,
+				'created_at' => $now,
+				'updated_at' => $now,
+			]
+		);
+		if ( $wpdb->insert( chkm_table( 'events' ), $row ) ) {
+			return (int) $wpdb->insert_id;
+		}
+	}
+	return false;
+}
+
+/**
+ * Update an event. The secret key is changed only by chkm_regenerate_event_key().
+ *
+ * @param int   $id   Event id.
+ * @param array $data Output of chkm_sanitize_event().
+ * @return bool
+ */
+function chkm_update_event( $id, array $data ) {
+	global $wpdb;
+	unset( $data['secret_key'], $data['created_by'], $data['created_at'] );
+	if ( empty( $data['organization_id'] ) ) {
+		$data['organization_id'] = chkm_default_organization_id();
+	}
+	$data['updated_at'] = current_time( 'mysql', true );
+	return false !== $wpdb->update( chkm_table( 'events' ), $data, [ 'id' => absint( $id ) ] );
+}
+
+/**
+ * One event.
+ *
+ * @param int $id Event id.
+ * @return object|null
+ */
+function chkm_get_event( $id ) {
+	global $wpdb;
+	$table = chkm_table( 'events' );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table().
+	return $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE id = %d", absint( $id ) ) );
+}
+
+/**
+ * The event a secret key belongs to.
+ *
+ * @param mixed $key Key from the URL.
+ * @return object|null
+ */
+function chkm_get_event_by_key( $key ) {
+	global $wpdb;
+	if ( ! chkm_is_well_formed_key( $key ) ) {
+		return null;
+	}
+	$table = chkm_table( 'events' );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table().
+	$event = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE secret_key = %s", $key ) );
+	// MySQL compares case-insensitively under most collations; keys are case-sensitive.
+	return ( $event && hash_equals( (string) $event->secret_key, $key ) ) ? $event : null;
+}
+
+/**
+ * Events, soonest first, then undated events by newest.
+ *
+ * @param array $args status (one of chkm_event_statuses() or ''), limit.
+ * @return object[]
+ */
+function chkm_get_events( array $args = [] ) {
+	global $wpdb;
+	$table  = chkm_table( 'events' );
+	$limit  = max( 1, min( 500, absint( $args['limit'] ?? 200 ) ) );
+	$status = $args['status'] ?? '';
+	if ( in_array( $status, chkm_event_statuses(), true ) ) {
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table().
+		$sql = $wpdb->prepare( "SELECT * FROM {$table} WHERE status = %s ORDER BY starts_at IS NULL, starts_at DESC, id DESC LIMIT %d", $status, $limit );
+	} else {
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table().
+		$sql = $wpdb->prepare( "SELECT * FROM {$table} ORDER BY starts_at IS NULL, starts_at DESC, id DESC LIMIT %d", $limit );
+	}
+	return (array) $wpdb->get_results( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- prepared above.
+}
+
+/**
+ * Give an event a new secret key. Its old URL and printed QR codes stop working.
+ *
+ * @param int $id Event id.
+ * @return string|false The new key, or false on failure.
+ */
+function chkm_regenerate_event_key( $id ) {
+	global $wpdb;
+	$key = chkm_generate_secret_key();
+	$ok  = $wpdb->update(
+		chkm_table( 'events' ),
+		[
+			'secret_key' => $key,
+			'updated_at' => current_time( 'mysql', true ),
+		],
+		[ 'id' => absint( $id ) ]
+	);
+	return $ok ? $key : false;
+}
+
+/**
+ * Number of attendance rows for an event.
+ *
+ * @param int $id Event id.
+ * @return int
+ */
+function chkm_count_event_attendance( $id ) {
+	global $wpdb;
+	$table = chkm_table( 'attendance' );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table().
+	return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$table} WHERE event_id = %d", absint( $id ) ) );
+}
+
+/**
+ * Delete an event that nobody has checked in to yet. An event with attendance
+ * is kept, so its records stay complete: close it instead.
+ *
+ * @param int $id Event id.
+ * @return bool False if it has attendance or could not be deleted.
+ */
+function chkm_delete_event( $id ) {
+	global $wpdb;
+	if ( chkm_count_event_attendance( $id ) > 0 ) {
+		return false;
+	}
+	return (bool) $wpdb->delete( chkm_table( 'events' ), [ 'id' => absint( $id ) ] );
+}
+
+/** The site's time zone, for event dates typed and shown in the admin. */
+function chkm_site_timezone() {
+	return wp_timezone();
+}
+
+/**
+ * An event's start and end as a short local string, e.g. "Dec 13, 2026 9:30 am – 11:00 am".
+ *
+ * @param object $event Event row.
+ * @return string Empty without a start.
+ */
+function chkm_event_when( $event ) {
+	if ( empty( $event->starts_at ) ) {
+		return '';
+	}
+	$df    = get_option( 'date_format' );
+	$tf    = get_option( 'time_format' );
+	$tz    = chkm_site_timezone();
+	$start = new DateTime( $event->starts_at, new DateTimeZone( 'UTC' ) );
+	$start->setTimezone( $tz );
+	$out = wp_date( $df . ' ' . $tf, $start->getTimestamp(), $tz );
+	if ( ! empty( $event->ends_at ) ) {
+		$end = new DateTime( $event->ends_at, new DateTimeZone( 'UTC' ) );
+		$end->setTimezone( $tz );
+		$same = $start->format( 'Y-m-d' ) === $end->format( 'Y-m-d' );
+		$out .= ' – ' . wp_date( $same ? $tf : $df . ' ' . $tf, $end->getTimestamp(), $tz );
+	}
+	return $out;
+}

@@ -1,6 +1,6 @@
 {
-    "name": "qrussell/childrens-ministry-checkin",
-    "description": "Check-in and check-out for church children's ministry.",
+    "name": "qrussell/checkmate-checkin",
+    "description": "Event check-in, check-out and registration from mobile devices, for churches, schools, daycares and any organization that hosts events.",
     "type": "wordpress-plugin",
     "license": "GPL-2.0-or-later",
     "require": {
