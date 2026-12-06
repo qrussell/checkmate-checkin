@@ -62,6 +62,14 @@ function chkm_generate_household_code() {
 	return chkm_random_string( CHKM_HOUSEHOLD_CODE_LENGTH, CHKM_CODE_ALPHABET );
 }
 
+/** Length of a registration's confirmation code. */
+define( 'CHKM_CONFIRMATION_CODE_LENGTH', 6 );
+
+/** A new registration confirmation code, e.g. "R7KQ4M". Shown to people, not a secret. */
+function chkm_generate_confirmation_code() {
+	return chkm_random_string( CHKM_CONFIRMATION_CODE_LENGTH, CHKM_CODE_ALPHABET );
+}
+
 /** A new pickup code, e.g. "7KQ4". Only needs to be unique within one check-in. */
 function chkm_generate_pickup_code() {
 	return chkm_random_string( CHKM_PICKUP_CODE_LENGTH, CHKM_CODE_ALPHABET );

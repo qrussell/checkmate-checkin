@@ -7,6 +7,10 @@
  * - The site-wide key opens a page that lists the open events, for a sign at
  *   the front door that never needs reprinting.
  *
+ * - An event's registration key, at /checkmate/register/<key>/, opens its
+ *   sign-up page. It is a separate key, so sharing the sign-up link widely
+ *   never gives away the check-in page.
+ *
  * Any other key gets the site's normal 404, so the pages can't be found by
  * guessing. Regenerating a key retires its URL and QR code at once.
  */
@@ -85,9 +89,42 @@ function chkm_event_url( $event ) {
 	return chkm_url_for_key( (string) $event->secret_key );
 }
 
+/**
+ * An event's sign-up URL, or '' when it has no registration key.
+ *
+ * @param object $event Event row.
+ * @return string
+ */
+function chkm_registration_url( $event ) {
+	if ( empty( $event->registration_key ) ) {
+		return '';
+	}
+	if ( get_option( 'permalink_structure' ) ) {
+		return home_url( user_trailingslashit( CHKM_URL_BASE . '/register/' . $event->registration_key ) );
+	}
+	return add_query_arg( 'chkm_reg_key', $event->registration_key, home_url( '/' ) );
+}
+
+/**
+ * The secret link where a person sees or cancels their registration.
+ *
+ * @param object $event Event row.
+ * @param object $reg   Registration row.
+ * @return string
+ */
+function chkm_registration_manage_url( $event, $reg ) {
+	$url = chkm_registration_url( $event );
+	return '' === $url ? '' : add_query_arg( 'chkm_manage', $reg->manage_token, $url );
+}
+
 add_action( 'init', 'chkm_register_rewrite' );
-/** Route /checkmate/<key>/ to the check-in page. The key is checked later. */
+/** Route /checkmate/<key>/ and /checkmate/register/<key>/. Keys are checked later. */
 function chkm_register_rewrite() {
+	add_rewrite_rule(
+		'^' . CHKM_URL_BASE . '/register/([A-Za-z0-9]{' . CHKM_KEY_LENGTH . '})/?$',
+		'index.php?chkm_reg_key=$matches[1]',
+		'top'
+	);
 	add_rewrite_rule(
 		'^' . CHKM_URL_BASE . '/([A-Za-z0-9]{' . CHKM_KEY_LENGTH . '})/?$',
 		'index.php?chkm_key=$matches[1]',
@@ -104,12 +141,44 @@ add_filter( 'query_vars', 'chkm_query_vars' );
  */
 function chkm_query_vars( $vars ) {
 	$vars[] = 'chkm_key';
+	$vars[] = 'chkm_reg_key';
 	return $vars;
 }
 
 add_action( 'template_redirect', 'chkm_maybe_render_checkin_page', 0 );
-/** Serve the page for a site-wide or event key, and a 404 for any other key. */
+/** Headers for every secret page: no caching, no indexing, no referrer. */
+function chkm_secret_page_headers() {
+	if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+		define( 'DONOTCACHEPAGE', true );
+	}
+	nocache_headers();
+	header( 'X-Robots-Tag: noindex, nofollow', true );
+	header( 'Referrer-Policy: no-referrer', true );
+	status_header( 200 );
+}
+
+/** The site's normal 404 page, for a key that matches nothing. */
+function chkm_not_found() {
+	global $wp_query;
+	$wp_query->set_404();
+	status_header( 404 );
+	nocache_headers();
+}
+
+/** Serve the page for a site-wide, event or registration key, and a 404 for any other key. */
 function chkm_maybe_render_checkin_page() {
+	$reg_key = get_query_var( 'chkm_reg_key' );
+	if ( '' !== $reg_key && null !== $reg_key ) {
+		$chkm_event = chkm_get_event_by_registration_key( $reg_key );
+		if ( ! $chkm_event || 'off' === chkm_registration_state( $chkm_event, current_time( 'mysql', true ) ) ) {
+			chkm_not_found();
+			return;
+		}
+		chkm_secret_page_headers();
+		include CHKM_DIR . 'templates/registration-page.php';
+		exit;
+	}
+
 	$key = get_query_var( 'chkm_key' );
 	if ( '' === $key || null === $key ) {
 		return;
@@ -118,23 +187,14 @@ function chkm_maybe_render_checkin_page() {
 	if ( ! chkm_key_matches( $key ) ) {
 		$chkm_event = chkm_get_event_by_key( $key );
 		if ( ! $chkm_event ) {
-			global $wp_query;
-			$wp_query->set_404();
-			status_header( 404 );
-			nocache_headers();
+			chkm_not_found();
 			return;
 		}
 	}
 
 	// Different for every visitor, and the URL is a secret: no caching, no
 	// search engines, and never send the URL to other sites as a referrer.
-	if ( ! defined( 'DONOTCACHEPAGE' ) ) {
-		define( 'DONOTCACHEPAGE', true );
-	}
-	nocache_headers();
-	header( 'X-Robots-Tag: noindex, nofollow', true );
-	header( 'Referrer-Policy: no-referrer', true );
-	status_header( 200 );
+	chkm_secret_page_headers();
 
 	include CHKM_DIR . 'templates/checkin-page.php';
 	exit;

@@ -73,3 +73,20 @@
 .chkm-delete-event {
 	margin-top: 24px;
 }
+
+.chkm-reg-link {
+	max-width: 960px;
+	margin: 12px 0 20px;
+	padding: 16px 20px;
+	background: #fff;
+	border: 1px solid #c3c4c7;
+	border-radius: 4px;
+}
+
+.chkm-registrations {
+	max-width: 1400px;
+}
+
+.chkm-registrations .chkm-reg-cancelled td {
+	opacity: 0.55;
+}

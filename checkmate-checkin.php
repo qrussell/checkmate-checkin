@@ -26,7 +26,10 @@ require_once CHKM_DIR . 'includes/helpers.php';
 require_once CHKM_DIR . 'includes/roles.php';
 require_once CHKM_DIR . 'includes/db.php';
 require_once CHKM_DIR . 'includes/events.php';
+require_once CHKM_DIR . 'includes/registration.php';
+require_once CHKM_DIR . 'includes/notify.php';
 require_once CHKM_DIR . 'includes/secret-url.php';
+require_once CHKM_DIR . 'public/registration.php';
 require_once CHKM_DIR . 'admin/settings.php';
 require_once CHKM_DIR . 'admin/events.php';
 
@@ -75,5 +78,16 @@ function chkm_maybe_upgrade() {
 	chkm_install_tables();
 	chkm_install_roles();
 	chkm_default_organization_id();
+	chkm_fill_missing_registration_keys();
 	update_option( 'chkm_db_version', CHKM_DB_VERSION );
+	update_option( 'chkm_flush_rewrites', 1 );
+}
+
+add_action( 'init', 'chkm_maybe_flush_rewrites', 99 );
+/** After an update adds URLs, rebuild WordPress' rewrite rules once. */
+function chkm_maybe_flush_rewrites() {
+	if ( get_option( 'chkm_flush_rewrites' ) ) {
+		delete_option( 'chkm_flush_rewrites' );
+		flush_rewrite_rules();
+	}
 }

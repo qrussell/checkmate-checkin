@@ -38,7 +38,7 @@ mkdir -p "$STAGE"
 
 # Everything WordPress needs at runtime, and nothing else (no tests/, docs/, vendor/).
 cp "$SLUG.php" uninstall.php readme.txt LICENSE "$STAGE/"
-cp -R admin assets includes templates plugin-update-checker "$STAGE/"
+cp -R admin assets includes public templates plugin-update-checker "$STAGE/"
 [ -d languages ] && cp -R languages "$STAGE/"
 
 ( cd dist/stage && zip -qr "../$SLUG.zip" "$SLUG" )

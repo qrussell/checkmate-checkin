@@ -1,9 +1,9 @@
 <?php
 /**
- * Runs when the plugin is deleted from the Plugins screen. Roles and the
- * site-wide secret key are always removed. Organizations, events, households,
- * members, authorized adults and attendance are removed only when "Delete all
- * ..." is ticked under CheckMate → Settings.
+ * Runs when the plugin is deleted from the Plugins screen. Roles, the site-wide
+ * secret key and text message credentials are always removed. Organizations,
+ * events, households, members, authorized adults, attendance and registrations
+ * are removed only when "Delete all ..." is ticked under CheckMate → Settings.
  */
 
 if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
@@ -13,6 +13,7 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 require_once __DIR__ . '/includes/roles.php';
 chkm_remove_roles();
 delete_option( 'chkm_secret_key' );
+delete_option( 'chkm_text_settings' ); // Holds the text message provider's credentials.
 
 $chkm_opts = get_option( 'chkm_settings', [] );
 if ( empty( $chkm_opts['delete_on_uninstall'] ) ) {
@@ -20,7 +21,7 @@ if ( empty( $chkm_opts['delete_on_uninstall'] ) ) {
 }
 
 global $wpdb;
-foreach ( [ 'organizations', 'households', 'members', 'authorized_adults', 'events', 'attendance' ] as $chkm_table ) {
+foreach ( [ 'organizations', 'households', 'members', 'authorized_adults', 'events', 'attendance', 'registrations', 'registration_people' ] as $chkm_table ) {
 	$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}chkm_{$chkm_table}" ); // phpcs:ignore WordPress.DB.PreparedSQL,WordPress.DB.DirectDatabaseQuery,WordPress.DB.DirectDatabaseQuery.SchemaChange
 }
 delete_option( 'chkm_settings' );

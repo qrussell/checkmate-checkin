@@ -80,6 +80,34 @@ function chkm_register_settings() {
 			'default'           => [],
 		]
 	);
+	register_setting(
+		'chkm_settings_group',
+		CHKM_TEXT_OPTION,
+		[
+			'type'              => 'array',
+			'sanitize_callback' => 'chkm_sanitize_text_settings',
+			'default'           => [],
+		]
+	);
+}
+
+/**
+ * Clean submitted text message settings. A blank auth token keeps the saved one,
+ * so the token never has to be shown again.
+ *
+ * @param mixed $input Raw form values.
+ * @return array
+ */
+function chkm_sanitize_text_settings( $input ) {
+	$input = is_array( $input ) ? $input : [];
+	$saved = chkm_get_text_settings();
+	$token = trim( (string) ( $input['twilio_token'] ?? '' ) );
+	return [
+		'provider'     => 'twilio' === ( $input['provider'] ?? '' ) ? 'twilio' : '',
+		'twilio_sid'   => preg_replace( '/[^A-Za-z0-9]/', '', (string) ( $input['twilio_sid'] ?? '' ) ),
+		'twilio_token' => '' !== $token ? preg_replace( '/[^A-Za-z0-9]/', '', $token ) : $saved['twilio_token'],
+		'twilio_from'  => chkm_normalize_phone( $input['twilio_from'] ?? '' ),
+	];
 }
 
 /**
@@ -214,6 +242,7 @@ function chkm_render_settings_page() {
 		return;
 	}
 	$settings = chkm_get_settings();
+	$text     = chkm_get_text_settings();
 	$org      = chkm_get_organization( chkm_default_organization_id() );
 	$org_name = $org ? $org->name : chkm_organization_name();
 	$org_type = $org ? $org->org_type : 'other';
@@ -257,11 +286,33 @@ function chkm_render_settings_page() {
 					</td>
 				</tr>
 				<tr>
+					<th scope="row"><label for="chkm-text-provider"><?php esc_html_e( 'Text message confirmations', 'checkmate-checkin' ); ?></label></th>
+					<td>
+						<select id="chkm-text-provider" name="<?php echo esc_attr( CHKM_TEXT_OPTION ); ?>[provider]">
+							<option value="" <?php selected( $text['provider'], '' ); ?>><?php esc_html_e( 'Off (email only)', 'checkmate-checkin' ); ?></option>
+							<option value="twilio" <?php selected( $text['provider'], 'twilio' ); ?>><?php esc_html_e( 'Twilio', 'checkmate-checkin' ); ?></option>
+						</select>
+						<p class="description"><?php esc_html_e( 'With text messages on, people can choose to get their registration confirmation by text instead of email.', 'checkmate-checkin' ); ?></p>
+						<p>
+							<label for="chkm-twilio-sid"><?php esc_html_e( 'Twilio Account SID', 'checkmate-checkin' ); ?></label><br>
+							<input type="text" id="chkm-twilio-sid" class="regular-text code" autocomplete="off" name="<?php echo esc_attr( CHKM_TEXT_OPTION ); ?>[twilio_sid]" value="<?php echo esc_attr( $text['twilio_sid'] ); ?>">
+						</p>
+						<p>
+							<label for="chkm-twilio-token"><?php esc_html_e( 'Twilio Auth Token', 'checkmate-checkin' ); ?></label><br>
+							<input type="password" id="chkm-twilio-token" class="regular-text code" autocomplete="new-password" name="<?php echo esc_attr( CHKM_TEXT_OPTION ); ?>[twilio_token]" value="" placeholder="<?php echo '' !== $text['twilio_token'] ? esc_attr__( 'Saved. Leave empty to keep it.', 'checkmate-checkin' ) : ''; ?>">
+						</p>
+						<p>
+							<label for="chkm-twilio-from"><?php esc_html_e( 'Send from (your Twilio number)', 'checkmate-checkin' ); ?></label><br>
+							<input type="tel" id="chkm-twilio-from" class="regular-text" name="<?php echo esc_attr( CHKM_TEXT_OPTION ); ?>[twilio_from]" value="<?php echo esc_attr( $text['twilio_from'] ); ?>" placeholder="+15551234567">
+						</p>
+					</td>
+				</tr>
+				<tr>
 					<th scope="row"><?php esc_html_e( 'When the plugin is deleted', 'checkmate-checkin' ); ?></th>
 					<td>
 						<label>
 							<input type="checkbox" name="<?php echo esc_attr( CHKM_SETTINGS_OPTION ); ?>[delete_on_uninstall]" value="1" <?php checked( $settings['delete_on_uninstall'] ); ?>>
-							<?php esc_html_e( 'Delete all organizations, events, households, members and attendance', 'checkmate-checkin' ); ?>
+							<?php esc_html_e( 'Delete all organizations, events, registrations, households, members and attendance', 'checkmate-checkin' ); ?>
 						</label>
 						<p class="description"><?php esc_html_e( 'Off by default, so reinstalling keeps your records.', 'checkmate-checkin' ); ?></p>
 					</td>
@@ -278,7 +329,7 @@ function chkm_render_settings_page() {
 				<tr><td><?php esc_html_e( 'Administrator', 'checkmate-checkin' ); ?></td><td><?php esc_html_e( 'Everything: these settings, events and their QR codes, households and attendance.', 'checkmate-checkin' ); ?></td></tr>
 				<tr><td><?php esc_html_e( 'CheckMate Coordinator', 'checkmate-checkin' ); ?></td><td><?php esc_html_e( 'Run events and their QR codes, manage households, members and authorized adults, and see attendance.', 'checkmate-checkin' ); ?></td></tr>
 				<tr><td><?php esc_html_e( 'CheckMate Member', 'checkmate-checkin' ); ?></td><td><?php esc_html_e( 'Parents and members: keep their own household and authorized adults, and check themselves or their children in and out.', 'checkmate-checkin' ); ?></td></tr>
-				<tr><td><?php esc_html_e( 'Guest', 'checkmate-checkin' ); ?></td><td><?php esc_html_e( 'No account. Checks in from an event\'s QR code page by typing names and a phone number.', 'checkmate-checkin' ); ?></td></tr>
+				<tr><td><?php esc_html_e( 'Guest', 'checkmate-checkin' ); ?></td><td><?php esc_html_e( 'No account. Registers or checks in by typing names and a phone number or email.', 'checkmate-checkin' ); ?></td></tr>
 			</tbody>
 		</table>
 	</div>

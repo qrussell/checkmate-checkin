@@ -51,7 +51,11 @@ function chkm_event_statuses() {
  *
  * @param array         $data Raw values: organization_id, title, preset, status,
  *                            starts_at/ends_at (local "Y-m-d\TH:i"), location,
- *                            capacity, allow_guests, secure_checkout.
+ *                            capacity, allow_guests, secure_checkout,
+ *                            registration_enabled, registration_opens_at,
+ *                            registration_closes_at (local), waitlist_enabled,
+ *                            form_fields (typed text, see chkm_parse_form_fields()),
+ *                            confirmation_message.
  * @param \DateTimeZone $tz   The site's time zone, for the dates.
  * @return array|false Column values, or false without a title.
  */
@@ -69,17 +73,28 @@ function chkm_sanitize_event( array $data, \DateTimeZone $tz ) {
 	if ( '' !== $starts && '' !== $ends && $ends < $starts ) {
 		$ends = '';
 	}
+	$reg_opens  = chkm_local_to_utc( (string) ( $data['registration_opens_at'] ?? '' ), $tz );
+	$reg_closes = chkm_local_to_utc( (string) ( $data['registration_closes_at'] ?? '' ), $tz );
+	if ( '' !== $reg_opens && '' !== $reg_closes && $reg_closes < $reg_opens ) {
+		$reg_closes = '';
+	}
 	return [
-		'organization_id' => absint( $data['organization_id'] ?? 0 ),
-		'title'           => mb_substr( $title, 0, 191 ),
-		'preset'          => $preset,
-		'status'          => $status,
-		'starts_at'       => '' !== $starts ? $starts : null,
-		'ends_at'         => '' !== $ends ? $ends : null,
-		'location'        => mb_substr( trim( wp_strip_all_tags( (string) ( $data['location'] ?? '' ) ) ), 0, 191 ),
-		'capacity'        => $cap > 0 ? $cap : null,
-		'allow_guests'    => array_key_exists( 'allow_guests', $data ) ? (int) ! empty( $data['allow_guests'] ) : (int) $presets[ $preset ]['allow_guests'],
-		'secure_checkout' => array_key_exists( 'secure_checkout', $data ) ? (int) ! empty( $data['secure_checkout'] ) : (int) $presets[ $preset ]['secure_checkout'],
+		'organization_id'        => absint( $data['organization_id'] ?? 0 ),
+		'title'                  => mb_substr( $title, 0, 191 ),
+		'preset'                 => $preset,
+		'status'                 => $status,
+		'starts_at'              => '' !== $starts ? $starts : null,
+		'ends_at'                => '' !== $ends ? $ends : null,
+		'location'               => mb_substr( trim( wp_strip_all_tags( (string) ( $data['location'] ?? '' ) ) ), 0, 191 ),
+		'capacity'               => $cap > 0 ? $cap : null,
+		'allow_guests'           => array_key_exists( 'allow_guests', $data ) ? (int) ! empty( $data['allow_guests'] ) : (int) $presets[ $preset ]['allow_guests'],
+		'secure_checkout'        => array_key_exists( 'secure_checkout', $data ) ? (int) ! empty( $data['secure_checkout'] ) : (int) $presets[ $preset ]['secure_checkout'],
+		'registration_enabled'   => (int) ! empty( $data['registration_enabled'] ),
+		'registration_opens_at'  => '' !== $reg_opens ? $reg_opens : null,
+		'registration_closes_at' => '' !== $reg_closes ? $reg_closes : null,
+		'waitlist_enabled'       => array_key_exists( 'waitlist_enabled', $data ) ? (int) ! empty( $data['waitlist_enabled'] ) : 1,
+		'form_fields'            => wp_json_encode( chkm_parse_form_fields( (string) ( $data['form_fields'] ?? '' ) ) ),
+		'confirmation_message'   => mb_substr( trim( wp_strip_all_tags( (string) ( $data['confirmation_message'] ?? '' ) ) ), 0, 1000 ),
 	];
 }
 
@@ -102,10 +117,11 @@ function chkm_create_event( array $data ) {
 		$row = array_merge(
 			$data,
 			[
-				'secret_key' => chkm_generate_secret_key(),
-				'created_by' => get_current_user_id() ? get_current_user_id() : null,
-				'created_at' => $now,
-				'updated_at' => $now,
+				'secret_key'       => chkm_generate_secret_key(),
+				'registration_key' => chkm_generate_secret_key(),
+				'created_by'       => get_current_user_id() ? get_current_user_id() : null,
+				'created_at'       => $now,
+				'updated_at'       => $now,
 			]
 		);
 		if ( $wpdb->insert( chkm_table( 'events' ), $row ) ) {
@@ -124,7 +140,7 @@ function chkm_create_event( array $data ) {
  */
 function chkm_update_event( $id, array $data ) {
 	global $wpdb;
-	unset( $data['secret_key'], $data['created_by'], $data['created_at'] );
+	unset( $data['secret_key'], $data['registration_key'], $data['created_by'], $data['created_at'] );
 	if ( empty( $data['organization_id'] ) ) {
 		$data['organization_id'] = chkm_default_organization_id();
 	}
@@ -161,6 +177,44 @@ function chkm_get_event_by_key( $key ) {
 	$event = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE secret_key = %s", $key ) );
 	// MySQL compares case-insensitively under most collations; keys are case-sensitive.
 	return ( $event && hash_equals( (string) $event->secret_key, $key ) ) ? $event : null;
+}
+
+/**
+ * The event a registration key belongs to.
+ *
+ * @param mixed $key Key from the URL.
+ * @return object|null
+ */
+function chkm_get_event_by_registration_key( $key ) {
+	global $wpdb;
+	if ( ! chkm_is_well_formed_key( $key ) ) {
+		return null;
+	}
+	$table = chkm_table( 'events' );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table().
+	$event = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE registration_key = %s", $key ) );
+	return ( $event && hash_equals( (string) $event->registration_key, $key ) ) ? $event : null;
+}
+
+/**
+ * Give an event a new registration key. Its old sign-up link stops working;
+ * manage links sent to people who registered change with it.
+ *
+ * @param int $id Event id.
+ * @return string|false The new key, or false on failure.
+ */
+function chkm_regenerate_registration_key( $id ) {
+	global $wpdb;
+	$key = chkm_generate_secret_key();
+	$ok  = $wpdb->update(
+		chkm_table( 'events' ),
+		[
+			'registration_key' => $key,
+			'updated_at'       => current_time( 'mysql', true ),
+		],
+		[ 'id' => absint( $id ) ]
+	);
+	return $ok ? $key : false;
 }
 
 /**
@@ -260,4 +314,15 @@ function chkm_event_when( $event ) {
 		$out .= ' – ' . wp_date( $same ? $tf : $df . ' ' . $tf, $end->getTimestamp(), $tz );
 	}
 	return $out;
+}
+
+/** Give every event made before registration existed its own registration key. */
+function chkm_fill_missing_registration_keys() {
+	global $wpdb;
+	$table = chkm_table( 'events' );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table().
+	$ids = (array) $wpdb->get_col( "SELECT id FROM {$table} WHERE registration_key IS NULL OR registration_key = ''" );
+	foreach ( $ids as $id ) {
+		chkm_regenerate_registration_key( (int) $id );
+	}
 }

@@ -76,4 +76,29 @@ final class EventsTest extends TestCase {
 		$this->assertSame( 120, $event['capacity'] );
 		$this->assertSame( 'draft', $event['status'] );
 	}
+
+	public function test_registration_settings() {
+		$event = chkm_sanitize_event(
+			[
+				'title'                  => 'Camp',
+				'registration_enabled'   => '1',
+				'registration_opens_at'  => '2026-12-20T08:00',
+				'registration_closes_at' => '2026-12-19T08:00',
+				'form_fields'            => 'Size | select | required | S, M',
+				'confirmation_message'   => ' <b>Bring water</b> ',
+			],
+			$this->tz()
+		);
+		$this->assertSame( 1, $event['registration_enabled'] );
+		$this->assertSame( '2026-12-20 13:00:00', $event['registration_opens_at'] );
+		$this->assertNull( $event['registration_closes_at'], 'A close before the open is dropped' );
+		$this->assertSame( 1, $event['waitlist_enabled'], 'Waitlist is on unless turned off' );
+		$this->assertSame( 'Bring water', $event['confirmation_message'] );
+		$fields = json_decode( $event['form_fields'], true );
+		$this->assertSame( [ 'S', 'M' ], $fields[0]['options'] );
+
+		$off = chkm_sanitize_event( [ 'title' => 'Service' ], $this->tz() );
+		$this->assertSame( 0, $off['registration_enabled'] );
+		$this->assertSame( '[]', $off['form_fields'] );
+	}
 }
