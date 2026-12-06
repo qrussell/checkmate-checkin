@@ -11,7 +11,7 @@ stages:
   - release
 
 variables:
-  PACKAGE_URL: "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/childrens-ministry-checkin/${CI_COMMIT_TAG}/childrens-ministry-checkin.zip"
+  PACKAGE_URL: "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/checkmate-checkin/${CI_COMMIT_TAG}/checkmate-checkin.zip"
   COMPOSER_ALLOW_SUPERUSER: "1"
   COMPOSER_NO_INTERACTION: "1"
 
@@ -81,7 +81,7 @@ build:
       if [ -n "${CI_COMMIT_TAG:-}" ]; then
         curl --fail --show-error --silent \
           --header "JOB-TOKEN: ${CI_JOB_TOKEN}" \
-          --upload-file dist/childrens-ministry-checkin.zip \
+          --upload-file dist/checkmate-checkin.zip \
           "${PACKAGE_URL}"
       fi
   artifacts:
@@ -103,10 +103,10 @@ release:
     - echo "Creating GitLab release ${CI_COMMIT_TAG}"
   release:
     tag_name: $CI_COMMIT_TAG
-    name: Children's Ministry Check-In $CI_COMMIT_TAG
+    name: CheckMate $CI_COMMIT_TAG
     description: ./dist/release-notes.md
     assets:
       links:
-        - name: childrens-ministry-checkin.zip
+        - name: checkmate-checkin.zip
           url: $PACKAGE_URL
           link_type: package

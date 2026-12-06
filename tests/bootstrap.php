@@ -1,0 +1,63 @@
+<?php
+/**
+ * Minimal WordPress stand-ins so the plugin's pure functions can be tested
+ * without a WordPress install.
+ */
+if ( PHP_SAPI !== 'cli' ) {
+	exit;
+}
+
+define( 'ABSPATH', __DIR__ . '/' );
+
+$GLOBALS['chkm_test_options'] = [];
+
+function get_option( $name, $default = false ) {
+	return array_key_exists( $name, $GLOBALS['chkm_test_options'] ) ? $GLOBALS['chkm_test_options'][ $name ] : $default;
+}
+function update_option( $name, $value, $autoload = null ) {
+	$GLOBALS['chkm_test_options'][ $name ] = $value;
+	return true;
+}
+function home_url( $path = '' ) {
+	return 'https://example.org' . ( '' === $path ? '' : '/' . ltrim( $path, '/' ) );
+}
+function user_trailingslashit( $s ) {
+	return rtrim( $s, '/' ) . '/';
+}
+function add_query_arg( $key, $value, $url ) {
+	return $url . ( false === strpos( $url, '?' ) ? '?' : '&' ) . rawurlencode( $key ) . '=' . rawurlencode( $value );
+}
+function absint( $n ) {
+	return abs( (int) $n );
+}
+function wp_strip_all_tags( $s ) {
+	return trim( strip_tags( (string) $s ) );
+}
+function add_action() {}
+function add_filter() {}
+
+/** Stand-in for $wpdb: get_row() returns whatever a test puts in $rows. */
+final class Chkm_Test_Wpdb {
+	public $prefix = 'wp_';
+	public $rows   = [];
+	public $last_query;
+
+	public function prepare( $sql, ...$args ) {
+		foreach ( $args as $arg ) {
+			$sql = preg_replace( '/%[sd]/', is_int( $arg ) ? (string) $arg : "'" . addslashes( (string) $arg ) . "'", $sql, 1 );
+		}
+		return $sql;
+	}
+
+	public function get_row( $sql ) {
+		$this->last_query = $sql;
+		return array_shift( $this->rows );
+	}
+}
+$GLOBALS['wpdb'] = new Chkm_Test_Wpdb();
+
+require_once dirname( __DIR__ ) . '/includes/helpers.php';
+require_once dirname( __DIR__ ) . '/includes/roles.php';
+require_once dirname( __DIR__ ) . '/includes/db.php';
+require_once dirname( __DIR__ ) . '/includes/events.php';
+require_once dirname( __DIR__ ) . '/includes/secret-url.php';

@@ -1,20 +1,20 @@
 # Local Windows build. Releases are built by CI (bin/build-zip.sh); keep the file list in sync.
 # 1. Dynamically find the parent folder and define the zip file path
 $ParentDir = (Get-Item .).Parent.FullName
-$ZipName = "$ParentDir\childrens-ministry-checkin.zip"
+$ZipName = "$ParentDir\checkmate-checkin.zip"
 
 if (Test-Path $ZipName) { Remove-Item $ZipName -Force }
 
 # 2. Create a temporary staging directory right on your C: drive
-$TempRoot = "C:\temp_cmci_build"
-$PluginFolder = "$TempRoot\childrens-ministry-checkin"
+$TempRoot = "C:\temp_chkm_build"
+$PluginFolder = "$TempRoot\checkmate-checkin"
 if (Test-Path $TempRoot) { Remove-Item $TempRoot -Recurse -Force }
 New-Item -ItemType Directory -Path $PluginFolder -Force | Out-Null
 
 Write-Host "Copying production files..." -ForegroundColor Cyan
 
 # 3. Copy files from your CURRENT directory
-Copy-Item -Path ".\childrens-ministry-checkin.php" -Destination $PluginFolder
+Copy-Item -Path ".\checkmate-checkin.php" -Destination $PluginFolder
 Copy-Item -Path ".\uninstall.php" -Destination $PluginFolder
 Copy-Item -Path ".\readme.txt" -Destination $PluginFolder
 Copy-Item -Path ".\LICENSE" -Destination $PluginFolder

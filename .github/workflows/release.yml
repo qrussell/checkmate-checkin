@@ -1,6 +1,6 @@
 # Runs when a version tag arrives on GitHub (pushed by the GitLab mirror).
 # Checks and builds the plugin, then publishes the GitHub release with
-# childrens-ministry-checkin.zip as its only asset, which is what the plugin's
+# checkmate-checkin.zip as its only asset, which is what the plugin's
 # auto-updater downloads. GitLab makes its own release from the same tag.
 name: Release
 
@@ -56,10 +56,10 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           if gh release view "$TAG" > /dev/null 2>&1; then
-            gh release upload "$TAG" dist/childrens-ministry-checkin.zip --clobber
+            gh release upload "$TAG" dist/checkmate-checkin.zip --clobber
           else
-            gh release create "$TAG" dist/childrens-ministry-checkin.zip \
-              --title "Children's Ministry Check-In $TAG" \
+            gh release create "$TAG" dist/checkmate-checkin.zip \
+              --title "CheckMate $TAG" \
               --notes-file dist/release-notes.md \
               --verify-tag
           fi
