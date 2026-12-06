@@ -17,7 +17,10 @@
  * attendance         Every check-in and check-out, from members, code holders
  *                    and guests. Names, signature and phone are copied in, so
  *                    it still reads correctly after a member or household is
- *                    edited or removed.
+ *                    edited or removed. A check-out row points at its check-in
+ *                    (checkin_id); a check-in with no check-out is "here".
+ *                    Children checked in at a secure event carry the pickup
+ *                    code needed to check them out.
  * registrations      One sign-up for an event: who to contact, answers to the
  *                    event's form, status (confirmed, waitlisted, cancelled), a
  *                    confirmation code and a secret token for the manage link.
@@ -31,7 +34,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** Bump when the schema below changes; chkm_maybe_upgrade() then runs dbDelta. */
-define( 'CHKM_DB_VERSION', '2' );
+define( 'CHKM_DB_VERSION', '3' );
 
 /** Option that holds the id of the organization new events belong to by default. */
 define( 'CHKM_DEFAULT_ORG_OPTION', 'chkm_default_organization_id' );
@@ -152,6 +155,8 @@ function chkm_schema( $prefix, $collate ) {
   method varchar(20) NOT NULL,
   member_id bigint(20) unsigned DEFAULT NULL,
   member_name varchar(201) NOT NULL,
+  member_type varchar(10) NOT NULL DEFAULT 'adult',
+  registration_person_id bigint(20) unsigned DEFAULT NULL,
   household_id bigint(20) unsigned DEFAULT NULL,
   user_id bigint(20) unsigned DEFAULT NULL,
   signature varchar(191) NOT NULL DEFAULT '',
@@ -164,7 +169,8 @@ function chkm_schema( $prefix, $collate ) {
   KEY created_at (created_at),
   KEY member_id (member_id),
   KEY household_id (household_id),
-  KEY checkin_id (checkin_id)
+  KEY checkin_id (checkin_id),
+  KEY registration_person_id (registration_person_id)
 ) {$collate};",
 		"CREATE TABLE {$t}registrations (
   id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
@@ -209,9 +215,12 @@ function chkm_attendance_actions() {
 	return [ 'check_in', 'check_out' ];
 }
 
-/** How an entry was made: logged-in account, household code, guest form, or by staff. */
+/**
+ * How an entry was made: signed-in account, household code, a registration's
+ * confirmation code, a pickup code (check-out), the guest form, or by staff.
+ */
 function chkm_attendance_methods() {
-	return [ 'account', 'household_code', 'guest', 'staff' ];
+	return [ 'account', 'household_code', 'registration', 'pickup_code', 'guest', 'staff' ];
 }
 
 /** Create or update the tables. */
@@ -371,8 +380,9 @@ function chkm_get_household_by_code( $code ) {
  * the caller passes the pickup code it handed out (chkm_generate_pickup_code()).
  *
  * @param array $entry event_id, action, method, member_name and optional
- *                     member_id, household_id, user_id, signature,
- *                     guest_phone, pickup_code, checkin_id.
+ *                     member_id, member_type, registration_person_id,
+ *                     household_id, user_id, signature, guest_phone,
+ *                     pickup_code, checkin_id.
  * @return int|false New attendance id, or false on failure or invalid input.
  */
 function chkm_record_attendance( array $entry ) {
@@ -390,7 +400,9 @@ function chkm_record_attendance( array $entry ) {
 			'action'       => $entry['action'],
 			'method'       => $entry['method'],
 			'member_id'    => isset( $entry['member_id'] ) ? absint( $entry['member_id'] ) : null,
-			'member_name'  => sanitize_text_field( $entry['member_name'] ),
+			'member_name'  => mb_substr( sanitize_text_field( $entry['member_name'] ), 0, 201 ),
+			'member_type'  => in_array( $entry['member_type'] ?? '', chkm_member_types(), true ) ? $entry['member_type'] : 'adult',
+			'registration_person_id' => isset( $entry['registration_person_id'] ) ? absint( $entry['registration_person_id'] ) : null,
 			'household_id' => isset( $entry['household_id'] ) ? absint( $entry['household_id'] ) : null,
 			'user_id'      => isset( $entry['user_id'] ) ? absint( $entry['user_id'] ) : null,
 			'signature'    => sanitize_text_field( $entry['signature'] ?? '' ),

@@ -8,6 +8,7 @@ if ( PHP_SAPI !== 'cli' ) {
 }
 
 define( 'ABSPATH', __DIR__ . '/' );
+define( 'MINUTE_IN_SECONDS', 60 );
 
 $GLOBALS['chkm_test_options'] = [];
 
@@ -70,5 +71,6 @@ require_once dirname( __DIR__ ) . '/includes/roles.php';
 require_once dirname( __DIR__ ) . '/includes/db.php';
 require_once dirname( __DIR__ ) . '/includes/events.php';
 require_once dirname( __DIR__ ) . '/includes/registration.php';
+require_once dirname( __DIR__ ) . '/includes/checkin.php';
 require_once dirname( __DIR__ ) . '/includes/notify.php';
 require_once dirname( __DIR__ ) . '/includes/secret-url.php';

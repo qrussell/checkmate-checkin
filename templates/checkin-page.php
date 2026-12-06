@@ -1,9 +1,8 @@
 <?php
 /**
  * The page a QR code opens. With $chkm_event set (an event's key) it is that
- * event's check-in page; without it (the site-wide key) it lists open events.
- * Step 1 shows that the secret URLs work; the member, household-code and guest
- * check-in forms replace the placeholder in a later step.
+ * event's check-in page (see public/checkin.php); without it (the site-wide
+ * key) it lists open events.
  *
  * @var object|null $chkm_event Set by chkm_maybe_render_checkin_page().
  */
@@ -24,8 +23,12 @@ $chkm_open     = $chkm_event ? [] : chkm_get_events( [ 'status' => 'open' ] );
 	<meta name="referrer" content="no-referrer">
 	<title><?php echo esc_html( $chkm_title ); ?></title>
 	<link rel="stylesheet" href="<?php echo esc_url( CHKM_URL . 'assets/checkin.css?ver=' . CHKM_VERSION ); ?>">
+	<?php if ( $chkm_event ) : ?>
+		<link rel="stylesheet" href="<?php echo esc_url( CHKM_URL . 'assets/register.css?ver=' . CHKM_VERSION ); ?>">
+		<link rel="stylesheet" href="<?php echo esc_url( CHKM_URL . 'assets/checkin-parts.css?ver=' . CHKM_VERSION ); ?>">
+	<?php endif; ?>
 </head>
-<body class="chkm-checkin">
+<body class="chkm-checkin<?php echo $chkm_event ? ' chkm-checkin-event' : ''; ?>">
 	<main class="chkm-card">
 		<?php if ( $chkm_event ) : ?>
 			<p class="chkm-org"><?php echo esc_html( $chkm_org_name ); ?></p>
@@ -34,11 +37,7 @@ $chkm_open     = $chkm_event ? [] : chkm_get_events( [ 'status' => 'open' ] );
 			<?php if ( '' !== $chkm_when || '' !== $chkm_event->location ) : ?>
 				<p class="chkm-meta"><?php echo esc_html( implode( ' · ', array_filter( [ $chkm_when, $chkm_event->location ] ) ) ); ?></p>
 			<?php endif; ?>
-			<?php if ( 'open' !== $chkm_event->status ) : ?>
-				<p><?php esc_html_e( 'Check-in for this event is not open.', 'checkmate-checkin' ); ?></p>
-			<?php else : ?>
-				<p><?php esc_html_e( 'Check-in is coming soon. This page is ready for the check-in form.', 'checkmate-checkin' ); ?></p>
-			<?php endif; ?>
+			<?php chkm_render_checkin( $chkm_event ); ?>
 		<?php else : ?>
 			<h1><?php echo esc_html( $chkm_org_name ); ?></h1>
 			<?php if ( ! $chkm_open ) : ?>
@@ -61,5 +60,8 @@ $chkm_open     = $chkm_event ? [] : chkm_get_events( [ 'status' => 'open' ] );
 			<?php endif; ?>
 		<?php endif; ?>
 	</main>
+	<?php if ( $chkm_event ) : ?>
+		<script src="<?php echo esc_url( CHKM_URL . 'assets/register.js?ver=' . CHKM_VERSION ); ?>"></script>
+	<?php endif; ?>
 </body>
 </html>

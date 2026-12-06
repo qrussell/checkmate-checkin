@@ -18,12 +18,16 @@ CheckMate gives every event a check-in page that people reach by scanning a QR c
 * **Registration.** Share an event's sign-up link or use the `[checkmate_register event="ID"]` shortcode. Members pick from their household; guests type names. Registration windows, capacity, a waitlist that moves people up automatically, and optional questions.
 * **Confirmations** by email, or by text message through Twilio, with a confirmation code and a private link to see or cancel.
 * **A front door code.** One site-wide QR code lists every open event, so a permanent sign never needs reprinting.
-* **Presets.** A general event lets anyone check in. Kids' check-in hands the adult a pickup code and requires it, or a signed-in household adult, at check-out.
+* **Check-in and check-out from phones.** Members tap their household; anyone can use a household code or registration confirmation code; guests type names.
+* **Secure pickup for children.** Kids' check-in hands the adult a pickup code. Check-out needs that code, the parent or an authorized adult signed in, or a coordinator.
+* **Who's here** for coordinators, with notes for staff and who may pick up each child.
+* **My household** for members, also on any page with `[checkmate_household]`.
+* **Presets.** A general event lets anyone check in and out without codes; Kids' check-in uses pickup codes.
 * **Roles:** Administrator, CheckMate Coordinator, CheckMate Member (parents and members), and Guest (no account).
 * **Households** with a household code, contact details (email or phone), members (children and adults) and authorized adults.
 * **Attendance** records every check-in and check-out for each event.
 
-This is an early release: the check-in forms and the attendance screens follow in the next versions.
+This is an early release: attendance reports and CSV export follow in the next version.
 
 == Installation ==
 
@@ -38,7 +42,11 @@ Pretty permalinks ("Post name") are recommended, so URLs read /checkmate/<key>/.
 
 = Do guests need an account? =
 
-No. Guests open an event's QR code page and type names and a phone number.
+No. Guests open an event's QR code page and type names (and, at a Kids' check-in event, their own name and mobile number).
+
+= How does secure pickup work? =
+
+At a Kids' check-in event, the adult who checks children in gets a 4-character pickup code. To check the children out, type that code on the check-in page, or sign in as the parent or as an authorized adult the parent added under My household. Coordinators can also check children out from Who's here.
 
 = Can people sign up for an event from our website? =
 
@@ -59,6 +67,9 @@ Open the event (or Settings, for the front door code) and use "Make a new secret
 * Feature: a front door QR code that lists open events.
 * Feature: event registration from phones, with sign-up link or shortcode, registration windows, capacity, waitlist and optional questions.
 * Feature: confirmations by email or text message (Twilio), with a confirmation code and a link to see or cancel.
+* Feature: check-in and check-out from phones by account, household code, confirmation code or as a guest.
+* Feature: secure pickup for children with pickup codes and authorized adults.
+* Feature: Who's here list for coordinators, and My household for members (`[checkmate_household]`).
 * Feature: General and Kids' check-in presets; kids' events use pickup codes for secure check-out.
 * Feature: CheckMate Coordinator and CheckMate Member roles.
 * Feature: database tables for organizations, households, members, authorized adults, events and attendance.
