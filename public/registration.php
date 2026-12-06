@@ -140,7 +140,11 @@ function chkm_handle_register() {
 	if ( 'open' !== chkm_registration_state( $event, current_time( 'mysql', true ) ) ) {
 		$back( [ 'form' => __( 'Registration for this event is not open.', 'checkmate-checkin' ) ] );
 	}
-	if ( ! $account['user'] && empty( $event->allow_guests ) ) {
+	$access = chkm_event_access( $event );
+	if ( 'denied' === $access ) {
+		$back( [ 'form' => __( 'This sign-up is only for people invited to it.', 'checkmate-checkin' ) ] );
+	}
+	if ( 'sign_in' === $access || ( ! $account['user'] && empty( $event->allow_guests ) ) ) {
 		$back( [ 'form' => __( 'Please sign in to register for this event.', 'checkmate-checkin' ) ] );
 	}
 	if ( 'phone' === ( $post['contact_method'] ?? '' ) && ! chkm_can_send_texts() ) {
@@ -286,6 +290,16 @@ function chkm_render_registration( $event, $return ) {
 		}
 	}
 
+	$access = chkm_event_access( $event );
+	if ( 'denied' === $access ) {
+		echo '<p class="chkm-note">' . esc_html__( 'This sign-up is only for people invited to it. Ask the organizer to add you.', 'checkmate-checkin' ) . '</p>';
+		return;
+	}
+	if ( 'sign_in' === $access ) {
+		echo '<p class="chkm-note">' . esc_html__( 'Please sign in to register.', 'checkmate-checkin' ) . '</p>';
+		echo '<p><a class="chkm-button" href="' . esc_url( wp_login_url( $return ) ) . '">' . esc_html__( 'Sign in', 'checkmate-checkin' ) . '</a></p>';
+		return;
+	}
 	$state = chkm_registration_state( $event, current_time( 'mysql', true ) );
 	if ( 'not_yet' === $state ) {
 		$opens = new DateTime( $event->registration_opens_at, new DateTimeZone( 'UTC' ) );

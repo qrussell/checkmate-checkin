@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 $chkm_org_name = chkm_organization_name();
 $chkm_title    = $chkm_event ? $chkm_event->title : $chkm_org_name;
-$chkm_open     = $chkm_event ? [] : chkm_get_events( [ 'status' => 'open' ] );
+$chkm_open     = $chkm_event ? [] : array_values( array_filter( chkm_get_events( [ 'status' => 'open' ] ), 'chkm_event_listed' ) );
 ?><!DOCTYPE html>
 <html <?php language_attributes(); ?>>
 <head>

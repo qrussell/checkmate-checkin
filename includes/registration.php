@@ -397,6 +397,7 @@ function chkm_create_registration( $event, array $data ) {
 				chkm_table( 'registrations' ),
 				[
 					'event_id'          => (int) $event->id,
+					'workspace_id'      => (int) ( $event->workspace_id ?? 0 ),
 					'user_id'           => ! empty( $data['user_id'] ) ? absint( $data['user_id'] ) : null,
 					'household_id'      => ! empty( $data['household_id'] ) ? absint( $data['household_id'] ) : null,
 					'contact_name'      => $data['contact']['contact_name'],

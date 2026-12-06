@@ -2,7 +2,7 @@
 /**
  * Plugin Name: CheckMate
  * Plugin URI:  https://github.com/qrussell/checkmate-checkin
- * Description: Event check-in and check-out from mobile devices for churches, schools, daycares and any organization that hosts events. Each event gets its own secret QR code link.
+ * Description: Check-in, registration and volunteer workspaces for churches, schools, daycares and any organization that hosts programs, from phones. Each workspace has its own roles, and each activity its own secret QR code link.
  * Version:     0.1.0
  * Requires at least: 6.4
  * Requires PHP: 7.4
@@ -25,15 +25,20 @@ define( 'CHKM_URL', plugin_dir_url( __FILE__ ) );
 require_once CHKM_DIR . 'includes/helpers.php';
 require_once CHKM_DIR . 'includes/roles.php';
 require_once CHKM_DIR . 'includes/db.php';
+require_once CHKM_DIR . 'includes/workspaces.php';
 require_once CHKM_DIR . 'includes/events.php';
 require_once CHKM_DIR . 'includes/registration.php';
 require_once CHKM_DIR . 'includes/checkin.php';
 require_once CHKM_DIR . 'includes/notify.php';
 require_once CHKM_DIR . 'includes/secret-url.php';
+require_once CHKM_DIR . 'includes/people.php';
 require_once CHKM_DIR . 'public/registration.php';
 require_once CHKM_DIR . 'public/checkin.php';
 require_once CHKM_DIR . 'admin/settings.php';
+require_once CHKM_DIR . 'admin/workspaces.php';
+require_once CHKM_DIR . 'admin/organizations.php';
 require_once CHKM_DIR . 'admin/events.php';
+require_once CHKM_DIR . 'admin/households.php';
 
 // 3. GITHUB UPDATE CHECKER
 // Uses the latest GitHub release and installs its checkmate-checkin.zip
@@ -72,7 +77,11 @@ function chkm_deactivate() {
 }
 
 add_action( 'plugins_loaded', 'chkm_maybe_upgrade' );
-/** Bring tables and roles up to date after an update installed through the updater. */
+/**
+ * Bring tables and roles up to date after an update installed through the
+ * updater. Version 4 moves events into workspaces and Coordinators onto
+ * workspace roles (chkm_migrate_to_workspaces()).
+ */
 function chkm_maybe_upgrade() {
 	if ( get_option( 'chkm_db_version' ) === CHKM_DB_VERSION ) {
 		return;
@@ -81,6 +90,8 @@ function chkm_maybe_upgrade() {
 	chkm_install_roles();
 	chkm_default_organization_id();
 	chkm_fill_missing_registration_keys();
+	chkm_migrate_to_workspaces();
+	chkm_remove_obsolete_roles();
 	update_option( 'chkm_db_version', CHKM_DB_VERSION );
 	update_option( 'chkm_flush_rewrites', 1 );
 }

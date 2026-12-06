@@ -90,3 +90,167 @@
 .chkm-registrations .chkm-reg-cancelled td {
 	opacity: 0.55;
 }
+
+/* People directory. */
+.chkm-filters {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 10px 14px;
+	margin: 16px 0 8px;
+}
+
+.chkm-filters label span {
+	display: block;
+	margin-bottom: 2px;
+	font-weight: 600;
+}
+
+.chkm-filters .chkm-export {
+	margin-left: auto;
+}
+
+.chkm-report th.num,
+.chkm-report td.num {
+	text-align: right;
+}
+
+.chkm-badge {
+	display: inline-block;
+	padding: 0 6px;
+	border-radius: 9px;
+	background: #f0f0f1;
+	font-size: 11px;
+}
+
+.chkm-badge-here {
+	background: #00a32a;
+	color: #fff;
+}
+
+.chkm-members-table input[type="text"],
+.chkm-members-table textarea,
+.chkm-report .chkm-add-row input {
+	width: 100%;
+}
+
+.chkm-inline-form {
+	display: inline-block;
+	margin: 0 6px 0 0;
+}
+
+.chkm-big-code {
+	font-size: 1.5em;
+	letter-spacing: 0.15em;
+}
+
+/* Workspaces. */
+.chkm-ws-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.chkm-ws-dot {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	border-radius: 50%;
+	color: #fff;
+	flex: none;
+}
+
+.chkm-ws-dot .dashicons {
+	font-size: 18px;
+	width: 18px;
+	height: 18px;
+}
+
+.chkm-ws-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+	gap: 16px;
+	max-width: 1100px;
+	margin: 16px 0 24px;
+}
+
+.chkm-ws-card {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 16px;
+	background: #fff;
+	border: 1px solid #c3c4c7;
+	border-top: 4px solid #546e7a;
+	border-radius: 4px;
+	color: inherit;
+	text-decoration: none;
+}
+
+.chkm-ws-card:hover,
+.chkm-ws-card:focus {
+	border-color: #2271b1;
+	color: inherit;
+}
+
+.chkm-ws-card-title {
+	font-size: 1.15em;
+	font-weight: 600;
+}
+
+.chkm-ws-card-meta {
+	color: #50575e;
+}
+
+.chkm-ws-archived {
+	opacity: 0.6;
+}
+
+.chkm-icon-choices label {
+	display: inline-block;
+	margin: 0 10px 6px 0;
+}
+
+.chkm-narrow-table {
+	max-width: 960px;
+}
+
+.chkm-grid-scroll {
+	max-width: 100%;
+	overflow-x: auto;
+}
+
+.chkm-role-grid {
+	width: auto;
+	min-width: 640px;
+}
+
+.chkm-role-grid th,
+.chkm-role-grid td.chkm-grid-cell {
+	vertical-align: middle;
+}
+
+.chkm-role-grid td.chkm-grid-cell {
+	text-align: center;
+}
+
+.chkm-role-grid .chkm-role-label {
+	width: 120px;
+}
+
+.nav-tab-wrapper + * {
+	margin-top: 16px;
+}
+
+.chkm-role-grid tbody th {
+	min-width: 260px;
+}
+
+.chkm-ws-draft {
+	border-style: dashed;
+}
+.chkm-draft-banner form p {
+	margin-top: 0;
+}
