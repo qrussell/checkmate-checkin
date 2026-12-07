@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en" data-version="0.1.0">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CheckMate – check-in, pickup and sign-up from phones</title>
+<meta name="description" content="CheckMate is a WordPress plugin for check-in, secure children's pickup, event registration and volunteer schedules from phones and tablets, for churches, schools, daycares and any organization that hosts programs.">
+<link rel="canonical" href="https://__SITE__/">
+<meta property="og:url" content="https://__SITE__/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="CheckMate – check-in, pickup and sign-up from phones">
+<meta property="og:description" content="A WordPress plugin for check-in, secure children's pickup, event registration and volunteer schedules, on the phones people already carry.">
+<meta property="og:image" content="https://__SITE__/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232f6fde'/%3E%3Cpath d='M17 33l10 10 20-22' fill='none' stroke='%23fff' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="theme-color" id="themeColorMeta" content="#0f1628">
+<script>
+(function () {
+  var d = document.documentElement, K = 'ck-theme', ok = /^(light|dark|auto)$/;
+  var q = new URLSearchParams(location.search), u = (q.get('theme') || q.get('igp_scheme') || '').toLowerCase(), s;
+  try { s = localStorage.getItem(K); } catch (e) {}
+  var mq = matchMedia('(prefers-color-scheme: dark)'), mode = 'auto';
+  function apply(m) {
+    if (!ok.test(m)) return false; mode = m;
+    var t = m === 'auto' ? (mq.matches ? 'dark' : 'light') : m;
+    d.classList.remove('light', 'dark'); d.classList.add(t);
+    d.setAttribute('data-theme', t); d.style.colorScheme = t;
+    var mc = document.getElementById('themeColorMeta');
+    if (mc) mc.content = t === 'dark' ? '#0f1628' : '#e8edf7';
+    document.dispatchEvent(new CustomEvent('gp:theme', { detail: { mode: m, scheme: t } }));
+    return true;
+  }
+  apply(ok.test(u) ? u : (ok.test(s) ? s : 'auto'));
+  mq.addEventListener('change', function () { if (mode === 'auto') apply('auto'); });
+  window.gpTheme = { get: function () { return mode; },
+    set: function (m) { if (apply(m)) { try { localStorage.setItem(K, m); } catch (e) {} } } };
+  if (window.parent !== window) {
+    d.classList.add('embedded');
+    addEventListener('message', function (e) {
+      if (e.source === window.parent && e.data && e.data.type === 'igp:scheme') apply(e.data.scheme);
+    });
+  }
+  // Blended inline is not framed, so this listener sits outside the framed check.
+  addEventListener('igp:scheme', function (e) { if (e.detail) apply(e.detail.scheme); });
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Direction: a welcome desk on a Sunday morning. Warm, practical, reassuring.
+   Motif: the dashed pickup ticket and the name label, as in the app itself.
+   Palette: CheckMate app blue, a sunny label yellow, deep navy ink. Figtree + JetBrains Mono for codes. */
+:root{--ck-bg:#0f1628;--ck-band:#131c33;--ck-card:#18233f;--ck-ink:#eef2fb;--ck-mute:#a9b4cc;--ck-line:rgba(255,255,255,.10);
+  --ck-accent:var(--igp-accent,#6f9dff);--ck-blue:#2f6fde;--ck-sun:#ffd25a;--ck-sun-ink:#3b2a00;--ck-ok:#4cc38a;--ck-warn:#ff8a8a;
+  --ck-shadow:0 10px 30px rgba(0,0,0,.35);--ck-head:rgba(15,22,40,.82)}
+html.light,html[data-theme="light"]{--ck-bg:#e8edf7;--ck-band:#dde4f2;--ck-card:#fff;--ck-ink:#14213d;--ck-mute:#4a5878;--ck-line:rgba(20,24,40,.11);
+  --ck-accent:var(--igp-accent,#2257c9);--ck-ok:#1d7a4c;--ck-warn:#b3261e;--ck-shadow:0 8px 24px rgba(20,33,61,.10);--ck-head:rgba(232,237,247,.85)}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--ck-bg);color:var(--ck-ink);font:17px/1.6 Figtree,system-ui,sans-serif}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.skip-link{position:absolute;left:-999px;top:8px;background:var(--ck-sun);color:var(--ck-sun-ink);padding:8px 14px;border-radius:8px;z-index:99}
+.skip-link:focus{left:8px}
+main *,.site-header *,.ck-foot *{box-sizing:border-box;min-width:0}
+main :focus-visible,.site-header :focus-visible,.ck-foot :focus-visible{outline:3px solid var(--ck-sun);outline-offset:2px;border-radius:6px}
+
+/* Header: the behaviour block is shared with Quentin's other sites; the look is CheckMate's. */
+.site-header{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:10px max(4vw,16px);background:var(--ck-head);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--ck-line)}
+.brand{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:10px;color:var(--ck-ink);text-decoration:none;font:800 20px/1 Figtree,sans-serif}
+.brand svg{flex:none}
+.ck-badge{font:700 12px/1 'JetBrains Mono',monospace;padding:4px 7px;border-radius:6px;background:var(--ck-sun);color:var(--ck-sun-ink)}
+#site-nav{display:flex;gap:2px}
+#site-nav a{color:var(--ck-mute);text-decoration:none;font:600 15px/1 Figtree,sans-serif;padding:10px 11px;border-radius:8px}
+#site-nav a:hover{color:var(--ck-ink)}
+#site-nav a[aria-current]{color:var(--ck-ink);background:var(--ck-line)}
+.ck-actions{display:flex;gap:8px;align-items:center}
+.ck-icon{width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;border:1px solid var(--ck-line);background:var(--ck-card);color:var(--ck-ink);cursor:pointer;padding:0;text-decoration:none}
+.ck-icon svg{width:18px;height:18px}
+.site-header [aria-controls="site-nav"]{display:none;width:36px;height:36px}
+.site-header [aria-controls="site-nav"] .ck-x,.site-header [aria-expanded="true"] .ck-ham{display:none}
+.site-header [aria-expanded="true"] .ck-x{display:block}
+html.embedded .ck-theme,html.igp-embedded .ck-theme{display:none}
+main section{scroll-margin-top:80px}
+@media (max-width:860px){
+  .site-header{position:relative}
+  #site-nav{display:none;order:3;flex-basis:100%;flex-direction:column}
+  .site-header.nav-open #site-nav{display:flex}
+  #site-nav a{font-size:16px;min-height:44px;display:flex;align-items:center}
+  .site-header [aria-controls="site-nav"]{display:inline-flex}
+  main section{scroll-margin-top:16px}
+}
+
+/* Type */
+main h1,main h2,main h3,main p,main li,main a,main td,main th{font-family:Figtree,system-ui,sans-serif}
+main h1,main h2,main h3{color:var(--ck-ink);margin:0}
+main h2{font-size:clamp(28px,3.4vw,40px);line-height:1.1;font-weight:800;letter-spacing:-.01em}
+main h3{font-size:20px;line-height:1.25;font-weight:700}
+main p,main li{color:var(--ck-ink)}
+main a{color:var(--ck-accent)}
+.ck-lede{color:var(--ck-mute);font-size:19px;max-width:62ch;margin:12px 0 0}
+.ck-wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+.ck-band{padding:clamp(56px,7vw,96px) 0}
+.ck-alt{background:var(--ck-band)}
+.ck-card{background:var(--ck-card);border:1px solid var(--ck-line);border-radius:16px;box-shadow:var(--ck-shadow)}
+.ck-btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;border-radius:12px;font:700 16px/1 Figtree,sans-serif;text-decoration:none;border:2px solid transparent;cursor:pointer}
+.ck-btn-main{background:var(--ck-sun);color:var(--ck-sun-ink)}
+.ck-btn-ghost{border-color:var(--ck-line);color:var(--ck-ink);background:transparent}
+main a.ck-btn-main{color:var(--ck-sun-ink)}
+main a.ck-btn-ghost{color:var(--ck-ink)}
+
+/* Hero */
+.hero{padding:clamp(40px,6vw,80px) 0 clamp(56px,7vw,96px);overflow:hidden}
+.ck-hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(24px,4vw,56px);align-items:center}
+.ck-pill{display:inline-flex;gap:8px;align-items:center;font:700 13px/1 'JetBrains Mono',monospace;color:var(--ck-mute);border:1px dashed var(--ck-line);padding:7px 10px;border-radius:999px}
+.hero h1{font-size:clamp(46px,6.4vw,80px);line-height:1;font-weight:800;letter-spacing:-.02em;margin:16px 0 0}
+.ck-tag{font-size:clamp(20px,2.2vw,26px);line-height:1.35;margin:14px 0 0;color:var(--ck-ink);max-width:28ch}
+.ck-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.ck-for{display:flex;flex-wrap:wrap;gap:8px;margin:28px 0 0;padding:0;list-style:none}
+.ck-for li{font-size:14px;color:var(--ck-mute);border:1px solid var(--ck-line);border-radius:999px;padding:5px 11px}
+.ck-stage{position:relative;min-height:520px}
+.ck-phone{position:absolute;width:min(270px,62%);border-radius:34px;border:9px solid #0b1020;box-shadow:var(--ck-shadow);background:#0b1020;overflow:hidden}
+.ck-phone img{display:block;width:100%;height:auto}
+.ck-p1{right:4%;top:0;z-index:2}
+.ck-p2{left:0;top:70px;transform:rotate(-5deg);opacity:.96}
+.ck-ticket{position:absolute;z-index:3;right:0;bottom:6px;background:var(--ck-sun);color:var(--ck-sun-ink);border-radius:14px;padding:12px 16px;box-shadow:var(--ck-shadow);border:2px dashed rgba(59,42,0,.35);transform:rotate(3deg)}
+.ck-ticket b{display:block;font:700 28px/1 'JetBrains Mono',monospace;letter-spacing:.18em}
+.ck-ticket span{font:600 12px/1.3 Figtree,sans-serif}
+
+/* Features */
+.ck-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:36px}
+.ck-feat{padding:22px}
+.ck-feat svg{width:34px;height:34px;color:var(--ck-accent)}
+.ck-feat h3{margin-top:12px}
+.ck-feat p{color:var(--ck-mute);margin:8px 0 0;font-size:16px}
+
+/* Try it */
+.ck-try{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:32px}
+.ck-demo{padding:24px}
+.ck-demo h3{font-size:18px}
+.ck-kids{list-style:none;padding:0;margin:14px 0}
+.ck-kids label{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--ck-line);border-radius:12px;margin-bottom:8px;cursor:pointer;font-weight:600}
+.ck-kids input{width:20px;height:20px;accent-color:var(--ck-blue)}
+.ck-kids small{margin-left:auto;color:var(--ck-mute);font-weight:500}
+.ck-out{margin-top:14px;border:2px dashed var(--ck-accent);border-radius:14px;padding:16px;text-align:center}
+.ck-code{font:700 36px/1.1 'JetBrains Mono',monospace;letter-spacing:.2em;color:var(--ck-ink)}
+.ck-field{display:flex;gap:8px;margin-top:10px}
+.ck-field input{flex:1;min-height:46px;font:700 18px 'JetBrains Mono',monospace;letter-spacing:.15em;text-transform:uppercase;padding:0 12px;border-radius:10px;border:1px solid var(--ck-line);background:var(--ck-bg);color:var(--ck-ink)}
+.ck-msg{min-height:26px;margin:10px 0 0;font-weight:700}
+.ck-msg.ok{color:var(--ck-ok)}.ck-msg.no{color:var(--ck-warn)}
+.ck-note{font-size:14px;color:var(--ck-mute);margin:12px 0 0}
+.ck-steps{counter-reset:s;list-style:none;padding:0;margin:14px 0 0}
+.ck-steps li{counter-increment:s;position:relative;padding:0 0 12px 40px}
+.ck-steps li::before{content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--ck-sun);color:var(--ck-sun-ink);font:800 14px/28px Figtree,sans-serif;text-align:center}
+
+/* Guide */
+.ck-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
+.ck-tab{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--ck-line);background:var(--ck-card);color:var(--ck-ink);font:700 15px Figtree,sans-serif;cursor:pointer}
+.ck-tab[aria-selected="true"]{background:var(--ck-blue);border-color:var(--ck-blue);color:#fff}
+.ck-panel{margin-top:22px;padding:clamp(18px,3vw,32px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;align-items:start}
+.ck-panel+.ck-panel{margin-top:18px}
+.ck-js .ck-panel[hidden]{display:none}
+.ck-panel ul{margin:12px 0 0;padding-left:20px}
+.ck-panel li{margin:6px 0}
+.ck-shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ck-shots figure{margin:0}
+.ck-shots img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--ck-line)}
+.ck-shots .ck-wide{grid-column:1/-1}
+.ck-shots figcaption{font-size:13px;color:var(--ck-mute);margin-top:6px}
+.ck-more{display:inline-block;margin-top:16px;font-weight:700}
+
+/* Developers and privacy */
+.ck-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:32px}
+.ck-snip{display:flex;align-items:center;gap:10px;background:#0b1020;color:#e6ecff;border-radius:12px;padding:10px 10px 10px 14px;margin-top:10px}
+.ck-snip code{flex:1;font:500 14px/1.5 'JetBrains Mono',monospace;color:#e6ecff;overflow-x:auto;white-space:nowrap}
+.ck-copy{flex:none;min-height:36px;padding:0 12px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:transparent;color:#e6ecff;font:600 13px Figtree,sans-serif;cursor:pointer}
+.ck-pre{background:#0b1020;color:#e6ecff;border-radius:12px;padding:14px;overflow-x:auto;font:500 13.5px/1.6 'JetBrains Mono',monospace;margin:12px 0 0}
+.ck-table{width:100%;border-collapse:collapse;font-size:15px;margin-top:12px}
+.ck-table th,.ck-table td{text-align:left;vertical-align:top;padding:10px 8px;border-bottom:1px solid var(--ck-line);color:var(--ck-ink)}
+.ck-table th{color:var(--ck-mute);font-weight:600;width:34%}
+.ck-scroll{overflow-x:auto}
+.ck-table code,.ck-lede code{word-break:break-all}
+.ck-pre{max-width:100%}
+.ck-demo{overflow:hidden}
+
+/* Install */
+.ck-install{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:32px;align-items:start}
+.ck-req{padding:24px}
+.ck-get{padding:28px;background:var(--ck-blue);color:#fff;border:0}
+.ck-get h3,.ck-get p,.ck-get li{color:#fff}
+.ck-get .ck-btn-ghost{color:#fff;border-color:rgba(255,255,255,.45)}
+main .ck-get a{color:#fff}
+
+/* Footer */
+.ck-foot{border-top:1px solid var(--ck-line);padding:36px 0 48px}
+.ck-foot-in{display:flex;flex-wrap:wrap;gap:24px;justify-content:space-between;align-items:flex-start}
+.ck-foot p,.ck-foot a,.ck-foot li{font:15px/1.6 Figtree,sans-serif;color:var(--ck-mute)}
+.ck-foot a:hover{color:var(--ck-ink)}
+.ck-foot ul{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px 18px}
+
+.ck-js .ck-reveal{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}
+.ck-js .ck-reveal.ck-in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.ck-js .ck-reveal{opacity:1;transform:none;transition:none}}
+
+@media (max-width:980px){.ck-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ck-panel{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:860px){.ck-hero,.ck-try,.ck-two,.ck-install{grid-template-columns:minmax(0,1fr)}.ck-stage{min-height:460px;max-width:440px;margin:0 auto;width:100%}}
+@media (max-width:560px){.ck-grid{grid-template-columns:minmax(0,1fr)}.ck-stage{min-height:400px}.ck-badge{display:none}.ck-table th{width:40%}}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#top">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="#top" aria-label="CheckMate home">
+    <svg width="32" height="32" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#2f6fde"/><path d="M17 33l10 10 20-22" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    CheckMate <span class="ck-badge">v<span class="js-version">0.1.0</span></span>
+  </a>
+  <nav id="site-nav" aria-label="Sections">
+    <a href="#features">Features</a>
+    <a href="#try">Try it</a>
+    <a href="#guide">Help guide</a>
+    <a href="#developers">Developers</a>
+    <a href="#privacy">Privacy</a>
+    <a href="#install">Install</a>
+  </nav>
+  <div class="ck-actions">
+    <button class="ck-icon ck-theme" type="button" aria-label="Theme: Auto">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path class="ck-half" d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
+    </button>
+    <button class="ck-icon" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu">
+      <svg class="ck-ham" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <svg class="ck-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <a class="ck-icon" href="https://github.com/qrussell/checkmate-checkin" target="_top" aria-label="CheckMate on GitHub">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.4 1.1 2.9.8.1-.6.4-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5a3.9 3.9 0 0 1 1-2.7c-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7a3.9 3.9 0 0 1 1 2.7c0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></svg>
+    </a>
+  </div>
+</header>
+
+<main id="top">
+<section class="hero">
+  <div class="ck-wrap ck-hero">
+    <div>
+      <span class="ck-pill">WordPress plugin · v<span class="js-version">0.1.0</span></span>
+      <h1>CheckMate</h1>
+      <p class="ck-tag">Check-in, safe pickup, sign-ups and volunteer schedules, on the phones people already carry.</p>
+      <p class="ck-lede">Families scan a QR code at the door and tap their names. Children go home only with a pickup code. Staff see who's here, with allergies and pickup warnings, on a tablet at the desk. It all runs on your own WordPress site.</p>
+      <div class="ck-cta">
+        <a class="ck-btn ck-btn-main" href="https://github.com/qrussell/checkmate-checkin/releases/latest" target="_top">Download the plugin</a>
+        <a class="ck-btn ck-btn-ghost" href="guide/" target="_top">Read the help guide</a>
+      </div>
+      <ul class="ck-for" aria-label="Made for">
+        <li>Churches and kids' ministry</li><li>Schools and daycares</li><li>Camps and clubs</li><li>Events and classes</li>
+      </ul>
+    </div>
+    <div class="ck-stage" aria-label="CheckMate on a phone">
+      <div class="ck-phone ck-p2"><img src="guide/images/member-app-home.png" width="585" height="1266" alt="The CheckMate app's home screen with workspace tiles and activities open for check-in"></div>
+      <div class="ck-phone ck-p1"><img src="guide/images/member-checkin-done.png" width="585" height="1266" alt="Checked in: two children placed in their rooms, with the pickup code S6DF"></div>
+      <div class="ck-ticket" aria-hidden="true"><span>Pickup code</span><b>S6DF</b></div>
+    </div>
+  </div>
+</section>
+
+<section id="features" class="ck-band ck-alt">
+  <div class="ck-wrap">
+    <h2>One plugin for every program you run</h2>
+    <p class="ck-lede">Each program gets a workspace with its own people, roles, activities and QR codes. Families keep one household that every workspace shares, so allergies and pickup lists are entered once.</p>
+    <div class="ck-grid">
+      <article class="ck-card ck-feat ck-reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg><h3>QR code check-in</h3><p>Every activity has its own secret QR code. Signed-in families tap their names; others type a household code or fill a short guest form.</p></article>
+      <article class="ck-card ck-feat ck-reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.7-7 9-4-1.3-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg><h3>Safe children's pickup</h3><p>A 4-character pickup code at every kids' check-in. Rooms by age or grade, alerts on name labels, and a warning for anyone not allowed to pick up.</p></article>
+      <article class="ck-card ck-feat ck-reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><h3>Registration and waitlists</h3><p>Sign-up links with your own questions, capacity and a waitlist that moves up on its own. Confirmations and reminders by email or text.</p></article>
+      <article class="ck-card ck-feat ck-reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M11 18h2"/></svg><h3>An app on every phone</h3><p>One installable web app: home screen, household, My pass, sign-ups and shifts for members; Who's here and counts for staff. No app store needed.</p></article>
+      <article class="ck-card ck-feat ck-reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><h3>Stations and kiosks</h3><p>Turn a tablet into a staff station or a self check-in kiosk, with no account left signed in. Revoke a lost tablet from wp-admin in one click.</p></article>
+      <article class="ck-card ck-feat ck-reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M14.5 14.3c3 .1 5.5 2.4 5.5 5.7"/></svg><h3>Volunteer schedules</h3><p>Positions per activity, scheduling with blockout warnings, accept, decline and swap from the app, and a reminder the day before.</p></article>
+      <article class="ck-card ck-feat ck-reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><h3>Dashboards and reports</h3><p>Check-ins per week, first-time guests, busiest sessions against room capacity, and CSV downloads, all per workspace.</p></article>
+      <article class="ck-card ck-feat ck-reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><h3>Private by membership</h3><p>Only a workspace's own people see inside it, site admins included. Looking in for an emergency needs a reason, lasts an hour, emails the owner and is logged.</p></article>
+      <article class="ck-card ck-feat ck-reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8.5a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0M12 19h.01"/><path d="M3 3l18 18"/></svg><h3>Works when the Wi-Fi doesn't</h3><p>Optional offline check-in for stations and staff phones, kept encrypted on the device for the day and sent when the connection is back.</p></article>
+    </div>
+  </div>
+</section>
+
+<section id="try" class="ck-band">
+  <div class="ck-wrap">
+    <h2>Try a pickup code</h2>
+    <p class="ck-lede">This is how a kids' check-in keeps children safe. Check two made-up children in, then try to check them out with the right code and with a wrong one. Nothing here is saved or sent anywhere.</p>
+    <div class="ck-try">
+      <div class="ck-card ck-demo" id="ck-demo-in">
+        <h3>1. A parent checks in</h3>
+        <ul class="ck-kids">
+          <li><label><input type="checkbox" value="Ava Rivera" data-room="Preschool" checked> Ava Rivera <small>age 4</small></label></li>
+          <li><label><input type="checkbox" value="Max Rivera" data-room="Elementary" checked> Max Rivera <small>grade 2</small></label></li>
+        </ul>
+        <button class="ck-btn ck-btn-main" type="button" id="ck-checkin">Check in</button>
+        <div class="ck-out" id="ck-result" aria-live="polite">
+          <p class="ck-note" style="margin:0">Pickup code</p>
+          <div class="ck-code" id="ck-code">K7Z2</div>
+          <p class="ck-note" id="ck-rooms">Ava Rivera → Preschool · Max Rivera → Elementary</p>
+        </div>
+      </div>
+      <div class="ck-card ck-demo">
+        <h3>2. Someone comes to pick up</h3>
+        <p class="ck-note">At a staff station the code goes in the same box as a household code. Type the code from step 1, or a wrong one.</p>
+        <form class="ck-field" id="ck-out-form">
+          <label for="ck-typed" class="skip-link">Pickup code</label>
+          <input id="ck-typed" maxlength="4" autocomplete="off" placeholder="Code" aria-label="Pickup code">
+          <button class="ck-btn ck-btn-main" type="submit">Check out</button>
+        </form>
+        <p class="ck-msg" id="ck-msg" aria-live="polite"></p>
+        <ol class="ck-steps">
+          <li>The code matches only the children checked in with it.</li>
+          <li>A signed-in parent, or an adult they added, can also check out from their own phone.</li>
+          <li>Lost code? Staff check who it is against the family's pickup list and ID first.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="guide" class="ck-band ck-alt">
+  <div class="ck-wrap">
+    <h2>Help guide</h2>
+    <p class="ck-lede">A screen-by-screen guide with real screenshots, for each person who uses CheckMate. The screenshots come from a test site with made-up families.</p>
+    <div class="ck-tabs" role="tablist" aria-label="Guide parts" hidden>
+      <button class="ck-tab" role="tab" id="ck-t1" aria-controls="ck-g1" aria-selected="true">Setting up</button>
+      <button class="ck-tab" role="tab" id="ck-t2" aria-controls="ck-g2" aria-selected="false" tabindex="-1">Running check-in</button>
+      <button class="ck-tab" role="tab" id="ck-t3" aria-controls="ck-g3" aria-selected="false" tabindex="-1">Stations and kiosks</button>
+      <button class="ck-tab" role="tab" id="ck-t4" aria-controls="ck-g4" aria-selected="false" tabindex="-1">Families</button>
+    </div>
+
+    <div class="ck-card ck-panel" role="tabpanel" id="ck-g1" aria-labelledby="ck-t1">
+      <div>
+        <h3>Setting up and running CheckMate</h3>
+        <p class="ck-note">For site admins, CheckMate Managers and workspace admins, in wp-admin.</p>
+        <ul>
+          <li>Choose who can create accounts, and turn on Google sign-in or text messages if you want them.</li>
+          <li>Add a workspace from a type such as Kids check-in or Event registration.</li>
+          <li>Give people roles: Workspace admin, Coordinator, Staff, Volunteer or Member, or your own.</li>
+          <li>Add rooms by age or grade, then activities, each with its own QR code to print.</li>
+          <li>Turn on registration with your own questions, and schedule volunteers.</li>
+          <li>Follow attendance on each workspace's dashboard.</li>
+        </ul>
+        <a class="ck-more" href="guide/#admins" target="_top">Read the full setup guide →</a>
+      </div>
+      <div class="ck-shots">
+        <figure class="ck-wide"><img src="guide/images/admin-activity-qr.png" width="1280" height="860" loading="lazy" alt="An activity's check-in QR code in wp-admin, with download and print buttons"><figcaption>Every activity has its own QR code.</figcaption></figure>
+        <figure><img src="guide/images/admin-ws-roles.png" width="1280" height="860" loading="lazy" alt="The Roles tab with a permission grid for each role"><figcaption>Roles and permissions per workspace.</figcaption></figure>
+        <figure><img src="guide/images/admin-ws-dashboard.png" width="1280" height="860" loading="lazy" alt="A workspace dashboard with check-ins per week"><figcaption>The workspace dashboard.</figcaption></figure>
+      </div>
+    </div>
+
+    <div class="ck-card ck-panel" role="tabpanel" id="ck-g2" aria-labelledby="ck-t2">
+      <div>
+        <h3>Running check-in</h3>
+        <p class="ck-note">For coordinators, staff and check-in volunteers, in the app.</p>
+        <ul>
+          <li>See each activity's counts on the Coordinator screen.</li>
+          <li>Open Who's here: everyone checked in today, by room, with alerts and who may pick up.</li>
+          <li>Check children out with their pickup code, or after checking ID when it is lost.</li>
+          <li>Watch for "not allowed to pick up" warnings and private notes for staff.</li>
+        </ul>
+        <a class="ck-more" href="guide/#staff" target="_top">Read the full check-in guide →</a>
+      </div>
+      <div class="ck-shots">
+        <figure class="ck-wide"><img src="guide/images/staff-whos-here-alerts.png" width="1024" height="768" loading="lazy" alt="Who's here showing an allergy alert and a not-allowed pickup warning"><figcaption>Alerts and pickup warnings on Who's here.</figcaption></figure>
+        <figure><img src="guide/images/staff-coordinator.png" width="585" height="1266" loading="lazy" alt="The Coordinator screen with counts for each activity"><figcaption>The Coordinator screen.</figcaption></figure>
+        <figure><img src="guide/images/staff-app-home.png" width="585" height="1266" loading="lazy" alt="A coordinator's app home screen"><figcaption>A coordinator's home screen.</figcaption></figure>
+      </div>
+    </div>
+
+    <div class="ck-card ck-panel" role="tabpanel" id="ck-g3" aria-labelledby="ck-t3">
+      <div>
+        <h3>Check-in stations and kiosks</h3>
+        <p class="ck-note">For whoever sets up the tablet at the door.</p>
+        <ul>
+          <li>Sign in on the tablet, add the app to its home screen, and open Station.</li>
+          <li>Choose a staff station (check in and out) or a self check-in kiosk (check in only), a name and a PIN.</li>
+          <li>Lock the tablet in the app with Guided Access on iPad or app pinning on Android; the app shows the steps.</li>
+          <li>Leave station mode with the PIN, or revoke a lost tablet from wp-admin.</li>
+        </ul>
+        <a class="ck-more" href="guide/#stations" target="_top">Read the full station guide →</a>
+      </div>
+      <div class="ck-shots">
+        <figure class="ck-wide"><img src="guide/images/station-checkin.png" width="1024" height="768" loading="lazy" alt="A staff station's check-in screen on a tablet"><figcaption>A staff station at the front door.</figcaption></figure>
+        <figure><img src="guide/images/station-setup-form.png" width="1024" height="768" loading="lazy" alt="The form to make a tablet a station"><figcaption>Making a tablet a station.</figcaption></figure>
+        <figure><img src="guide/images/station-lockdown-steps.png" width="1024" height="768" loading="lazy" alt="Guided Access steps shown in the app"><figcaption>Lock-down steps in the app.</figcaption></figure>
+      </div>
+    </div>
+
+    <div class="ck-card ck-panel" role="tabpanel" id="ck-g4" aria-labelledby="ck-t4">
+      <div>
+        <h3>For families and members</h3>
+        <p class="ck-note">For parents, members and visitors, on their phone.</p>
+        <ul>
+          <li>Create an account, and add the app to the home screen.</li>
+          <li>Keep the household up to date: children's birthdays, grades and alerts, who may pick up and who may not.</li>
+          <li>Check in by tapping names, with the household code or My pass, or as a guest.</li>
+          <li>Register for events, and answer volunteer shifts in My schedule.</li>
+        </ul>
+        <a class="ck-more" href="guide/#families" target="_top">Read the full guide for families →</a>
+      </div>
+      <div class="ck-shots">
+        <figure><img src="guide/images/member-household.png" width="585" height="1266" loading="lazy" alt="My household with the household code and people"><figcaption>My household.</figcaption></figure>
+        <figure><img src="guide/images/member-pass.png" width="585" height="1266" loading="lazy" alt="My pass with the household's QR code"><figcaption>My pass.</figcaption></figure>
+        <figure><img src="guide/images/guest-checkin-form.png" width="585" height="1629" loading="lazy" alt="The guest check-in form with each child's name and age"><figcaption>Checking in as a guest.</figcaption></figure>
+        <figure><img src="guide/images/member-register-form.png" width="585" height="1969" loading="lazy" alt="The registration form for an event"><figcaption>Registering for an event.</figcaption></figure>
+      </div>
+    </div>
+    <p class="ck-note">The <a href="guide/" target="_top">whole guide</a> has every screen, and there is an <a href="https://github.com/qrussell/checkmate-checkin/blob/main/docs/INSTALL.md" target="_top">installation guide</a>.</p>
+  </div>
+</section>
+
+<section id="developers" class="ck-band">
+  <div class="ck-wrap">
+    <h2>For developers and site builders</h2>
+    <p class="ck-lede">CheckMate's pages work without any shortcode at <code>/checkmate/app/</code> and <code>/checkmate/account/</code>. Shortcodes put them on pages of your own.</p>
+    <div class="ck-two">
+      <div class="ck-card ck-demo">
+        <h3>Shortcodes</h3>
+        <div class="ck-snip"><code>[checkmate_app]</code><button class="ck-copy" type="button" data-copy="[checkmate_app]">Copy</button></div>
+        <p class="ck-note">The app, full screen, at the address of this page.</p>
+        <div class="ck-snip"><code>[checkmate_account]</code><button class="ck-copy" type="button" data-copy="[checkmate_account]">Copy</button></div>
+        <p class="ck-note">Sign in, create an account, profile and linked sign-ins.</p>
+        <div class="ck-snip"><code>[checkmate_household]</code><button class="ck-copy" type="button" data-copy="[checkmate_household]">Copy</button></div>
+        <p class="ck-note">A "My family" page for the signed-in member.</p>
+        <div class="ck-snip"><code>[checkmate_register event="12"]</code><button class="ck-copy" type="button" data-copy='[checkmate_register event="12"]'>Copy</button></div>
+        <p class="ck-note">An activity's sign-up form; its ID is on the activity's screen.</p>
+      </div>
+      <div class="ck-card ck-demo">
+        <h3>Send texts your own way</h3>
+        <p class="ck-note">Texts go through Twilio when you enter its details in Settings. To use another provider, answer the <code>chkm_send_text</code> filter and return true when the message was sent.</p>
+<pre class="ck-pre"><code>add_filter( 'chkm_can_send_texts', '__return_true' );
+add_filter( 'chkm_send_text', function ( $sent, $to, $body ) {
+    // $to is an E.164 number such as +15125550142.
+    return my_sms_provider_send( $to, $body );
+}, 10, 3 );</code></pre>
+        <h3 style="margin-top:20px">Addresses</h3>
+        <table class="ck-table">
+          <tr><th scope="row">Check-in</th><td><code>/checkmate/&lt;secret key&gt;/</code>, one per activity, plus a front door code for all open activities</td></tr>
+          <tr><th scope="row">Sign-up</th><td><code>/checkmate/register/&lt;key&gt;/</code>, which never opens check-in</td></tr>
+          <tr><th scope="row">Without pretty permalinks</th><td><code>?chkm_key=&lt;key&gt;</code></td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="privacy" class="ck-band ck-alt">
+  <div class="ck-wrap">
+    <h2>Your families' data stays on your site</h2>
+    <p class="ck-lede">CheckMate keeps everything in your WordPress database. It only talks to other services you switch on yourself.</p>
+    <div class="ck-two">
+      <div class="ck-card ck-demo">
+        <h3>What leaves your site</h3>
+        <div class="ck-scroll"><table class="ck-table">
+          <tr><th scope="row">Google</th><td>Only if you add a Google client ID for Continue with Google: the sign-in itself.</td></tr>
+          <tr><th scope="row">Twilio</th><td>Only if you choose Twilio for texts: the phone number and the message.</td></tr>
+          <tr><th scope="row">GitHub</th><td>Update checks for new CheckMate releases, like any plugin update.</td></tr>
+          <tr><th scope="row">Nothing else</th><td>No tracking, no analytics, no fonts or scripts from other sites in the app.</td></tr>
+        </table></div>
+      </div>
+      <div class="ck-card ck-demo">
+        <h3>How it is kept</h3>
+        <ul>
+          <li>Its own <code>wp_chkm_</code> tables for workspaces, households, activities, registrations, attendance and the audit log.</li>
+          <li>Members see only their own household. Private notes are shown only to staff whose role needs them, and never printed.</li>
+          <li>Optional photos are shrunk, stripped of location details and kept in a private folder.</li>
+          <li>Offline check-in lists, when turned on, are encrypted on the device and deleted at the end of the day.</li>
+          <li>Deleting the plugin removes its roles, keys and credentials. Records go too only if you tick that in Settings.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="install" class="ck-band">
+  <div class="ck-wrap">
+    <h2>Install CheckMate</h2>
+    <p class="ck-lede">About 15 minutes from upload to your first QR code.</p>
+    <div class="ck-install">
+      <div class="ck-card ck-req">
+        <h3>Requirements</h3>
+        <table class="ck-table">
+          <tr><th scope="row">WordPress</th><td>6.4 or later</td></tr>
+          <tr><th scope="row">PHP</th><td>7.4 or later (8.x recommended)</td></tr>
+          <tr><th scope="row">HTTPS</th><td>Needed for phones to install the app and use the camera</td></tr>
+          <tr><th scope="row">Permalinks</th><td>Any setting but Plain, for short QR code addresses</td></tr>
+          <tr><th scope="row">Email</th><td>Working site email; an SMTP plugin is recommended</td></tr>
+          <tr><th scope="row">Optional</th><td>A Twilio account for text messages; a Google client ID for Google sign-in</td></tr>
+        </table>
+      </div>
+      <div class="ck-card ck-get">
+        <h3>Get started</h3>
+        <ol class="ck-steps">
+          <li>Download <code>checkmate-checkin.zip</code> from the latest release.</li>
+          <li>In wp-admin, go to Plugins → Add New Plugin → Upload Plugin, then Activate.</li>
+          <li>Open CheckMate → Settings, then add your first workspace and activity.</li>
+          <li>Print the activity's QR code and test it with a phone.</li>
+        </ol>
+        <div class="ck-cta">
+          <a class="ck-btn ck-btn-main" href="https://github.com/qrussell/checkmate-checkin/releases/latest" target="_top">Download v<span class="js-version">0.1.0</span></a>
+          <a class="ck-btn ck-btn-ghost" href="https://github.com/qrussell/checkmate-checkin/blob/main/docs/INSTALL.md" target="_top">Installation guide</a>
+        </div>
+        <p class="ck-note" style="color:#e8eeff">CheckMate updates itself from GitHub like any plugin, and is free under the GPL v2 or later.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="ck-foot">
+  <div class="ck-wrap ck-foot-in">
+    <p>CheckMate v<span class="js-version">0.1.0</span> · GPL v2 or later</p>
+    <ul>
+      <li><a href="https://github.com/qrussell/checkmate-checkin" target="_top">GitHub</a></li>
+      <li><a href="https://github.com/qrussell/checkmate-checkin/releases" target="_top">Releases</a></li>
+      <li><a href="guide/" target="_top">Help guide</a></li>
+      <li><a href="https://github.com/qrussell/checkmate-checkin/blob/main/docs/CONTRIBUTING.md" target="_top">Report an issue</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script>(function(){var h=document.querySelector('.site-header'),b=h&&h.querySelector('[aria-controls="site-nav"]'),nav=document.getElementById('site-nav');if(!b||!nav)return;
+function set(o){h.classList.toggle('nav-open',o);b.setAttribute('aria-expanded',String(o));b.setAttribute('aria-label',o?'Close menu':'Menu')}
+b.addEventListener('click',function(){set(b.getAttribute('aria-expanded')!=='true')});
+nav.addEventListener('click',function(e){if(e.target.closest('a'))set(false)});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&h.classList.contains('nav-open')){set(false);b.focus()}});
+matchMedia('(min-width: 861px)').addEventListener('change',function(e){if(e.matches)set(false)});
+if('IntersectionObserver' in window){var links={};nav.querySelectorAll('a[href^="#"]').forEach(function(a){links[a.getAttribute('href').slice(1)]=a});
+var io=new IntersectionObserver(function(es){es.forEach(function(en){var a=links[en.target.id];if(a&&en.isIntersecting){nav.querySelectorAll('a').forEach(function(x){x.removeAttribute('aria-current')});a.setAttribute('aria-current','true')}})},{rootMargin:'-45% 0px -50% 0px'});
+Object.keys(links).forEach(function(id){var s=document.getElementById(id);if(s)io.observe(s)})}})();</script>
+<script>
+(function () {
+  var d = document.documentElement;
+  d.classList.add('ck-js');
+  // One version, one place.
+  var v = d.getAttribute('data-version');
+  document.querySelectorAll('.js-version').forEach(function (el) { el.textContent = v; });
+
+  // Theme switch: Auto -> Light -> Dark.
+  var tb = document.querySelector('.ck-theme'), order = ['auto', 'light', 'dark'];
+  function paint() {
+    if (!tb || !window.gpTheme) return;
+    var m = gpTheme.get(), half = tb.querySelector('.ck-half');
+    tb.setAttribute('aria-label', 'Theme: ' + m.charAt(0).toUpperCase() + m.slice(1));
+    if (half) half.setAttribute('d', m === 'auto' ? 'M12 4a8 8 0 0 1 0 16z' : (m === 'dark' ? 'M12 4a8 8 0 0 1 0 16a8 8 0 0 1 0-16z' : 'M12 12z'));
+  }
+  if (tb && window.gpTheme) {
+    tb.addEventListener('click', function () { gpTheme.set(order[(order.indexOf(gpTheme.get()) + 1) % 3]); });
+    document.addEventListener('gp:theme', paint); paint();
+  }
+
+  // Copy buttons.
+  document.addEventListener('click', function (e) {
+    var c = e.target.closest('[data-copy]'); if (!c) return;
+    var done = function () { var t = c.textContent; c.textContent = 'Copied'; setTimeout(function () { c.textContent = t; }, 1400); };
+    if (navigator.clipboard) navigator.clipboard.writeText(c.getAttribute('data-copy')).then(done, function () {});
+  });
+
+  // Guide tabs.
+  var list = document.querySelector('.ck-tabs');
+  if (list) {
+    list.hidden = false;
+    var tabs = [].slice.call(list.querySelectorAll('[role="tab"]'));
+    function pick(t, focus) {
+      tabs.forEach(function (x) {
+        var on = x === t; x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1;
+        document.getElementById(x.getAttribute('aria-controls')).hidden = !on;
+      });
+      if (focus) t.focus();
+    }
+    tabs.forEach(function (t, i) {
+      t.addEventListener('click', function () { pick(t); });
+      t.addEventListener('keydown', function (e) {
+        var n = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (n) { e.preventDefault(); pick(tabs[(i + n + tabs.length) % tabs.length], true); }
+      });
+    });
+    pick(tabs[0]);
+  }
+
+  // Pickup code demo: in memory only.
+  var ABC = 'ACDEFGHJKMNPQRTUVWXYZ2346789', code = 'K7Z2', here = ['Ava Rivera', 'Max Rivera'];
+  var btn = document.getElementById('ck-checkin'), out = document.getElementById('ck-code'), rooms = document.getElementById('ck-rooms');
+  var form = document.getElementById('ck-out-form'), typed = document.getElementById('ck-typed'), msg = document.getElementById('ck-msg');
+  if (btn && form) {
+    btn.addEventListener('click', function () {
+      var picked = [].slice.call(document.querySelectorAll('#ck-demo-in input:checked'));
+      if (!picked.length) { rooms.textContent = 'Tick at least one child.'; return; }
+      code = ''; for (var i = 0; i < 4; i++) code += ABC.charAt(Math.floor(Math.random() * ABC.length));
+      here = picked.map(function (p) { return p.value; });
+      out.textContent = code;
+      rooms.textContent = picked.map(function (p) { return p.value + ' → ' + p.getAttribute('data-room'); }).join(' · ');
+      msg.textContent = ''; msg.className = 'ck-msg';
+    });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var t = typed.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (!here.length) { msg.textContent = 'Nobody is checked in. Check someone in first.'; msg.className = 'ck-msg no'; return; }
+      if (t === code) { msg.textContent = 'Checked out: ' + here.join(' and ') + '.'; msg.className = 'ck-msg ok'; here = []; }
+      else { msg.textContent = "That code doesn't match. Nobody was checked out."; msg.className = 'ck-msg no'; }
+    });
+  }
+
+  // Reveal on scroll.
+  var rv = document.querySelectorAll('.ck-reveal');
+  if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    var ro = new IntersectionObserver(function (es) { es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('ck-in'); ro.unobserve(en.target); } }); }, { rootMargin: '0px 0px -10% 0px' });
+    rv.forEach(function (el) { ro.observe(el); });
+  } else { rv.forEach(function (el) { el.classList.add('ck-in'); }); }
+})();
+</script>
+</body>
+</html>

@@ -73,7 +73,7 @@ Scan the QR code on the sign at the door, or tap the activity on the app's **Hom
 
 Tick who is checking in and tap **Check in**. (**Check out** works the same way when you leave.)
 
-<img src="images/member-checkin-done.png" alt="Checked in: Leo to Elementary, Sofia to Preschool, and the pickup code NFKR" width="300">
+<img src="images/member-checkin-done.png" alt="Checked in: Leo to Elementary, Sofia to Preschool, and the pickup code S6DF" width="300">
 
 At a kids' activity you see which room each child goes to, and a **pickup code**. You need the pickup code to collect your children, so keep it or take a screenshot. It is also sent to you by email or text, as you chose under Household.
 
