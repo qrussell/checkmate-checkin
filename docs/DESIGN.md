@@ -274,7 +274,8 @@ In code, `chkm_can( $permission, $workspace_id )` answers the workspace part, an
 
 People and households are stored once for the whole site and shared by every workspace. Staff and admins see a household only through a workspace they belong to; the People directory in wp-admin follows the same rule.
 
-- A **household** has a household code, contact details (email or phone, and the preferred one), its people (children and adults) and its **authorized pickup adults**. A parent can add another user as someone allowed to pick up their children.
+- A **household** has a household code, contact details (email or phone, and the preferred one), its people (children and adults) and its **authorized pickup adults**. A parent can add another user as someone allowed to pick up their children; an email typed for someone with no account yet is linked once an account confirms that address.
+- **Co-parents** keep a household with its owner. The owner or a co-parent invites one by email; the invite works only for an account with that address, for 14 days. Co-parents have the owner's rights in the household except removing other parents, which only the owner can do. Anyone may leave; when the owner leaves or is deleted, the longest-standing co-parent becomes owner. Invites, joins, removals, leaving and ownership changes are logged, and the people affected are emailed.
 - A person's notes for staff (allergies, medical, custody) are visible only to roles with the "See medical, allergy and custody notes" permission.
 - **Guests** type names and a phone number each time, or use a household code. A guest visit can become an account later.
 

@@ -34,6 +34,7 @@ require_once CHKM_DIR . 'includes/notify.php';
 require_once CHKM_DIR . 'includes/secret-url.php';
 require_once CHKM_DIR . 'includes/people.php';
 require_once CHKM_DIR . 'includes/accounts.php';
+require_once CHKM_DIR . 'includes/coparents.php';
 require_once CHKM_DIR . 'includes/stations.php';
 require_once CHKM_DIR . 'includes/kids.php';
 require_once CHKM_DIR . 'includes/volunteers.php';

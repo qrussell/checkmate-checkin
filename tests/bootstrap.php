@@ -115,6 +115,7 @@ require_once dirname( __DIR__ ) . '/includes/notify.php';
 require_once dirname( __DIR__ ) . '/includes/secret-url.php';
 require_once dirname( __DIR__ ) . '/includes/people.php';
 require_once dirname( __DIR__ ) . '/includes/accounts.php';
+require_once dirname( __DIR__ ) . '/includes/coparents.php';
 require_once dirname( __DIR__ ) . '/includes/stations.php';
 require_once dirname( __DIR__ ) . '/includes/kids.php';
 require_once dirname( __DIR__ ) . '/includes/volunteers.php';

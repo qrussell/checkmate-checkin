@@ -7,6 +7,11 @@ All notable changes to CheckMate. Each version's section is published word for w
 ### New
 * **In Spanish.** CheckMate ships with Spanish for Spain (es_ES) and for Mexico and Latin America (es_MX): wp-admin, the app, check-in and sign-up pages, stations, emails and text messages all follow the site language under Settings → General. Every screen now goes through WordPress translation, so other languages can be added with a plugin such as Loco Translate or from `languages/checkmate-checkin.pot`.
 
+* **Share a household with another parent.** Under **Household → Parents**, invite your partner by email. Once they sign in, or create their account, with that address and tap **Join**, you both keep the same household from your own phones: check the children in and out and edit the people, pickups and contact details. Only the person who set up the household can remove a parent; anyone can leave, and if the owner leaves the other parent takes over. Invites work only for the invited address, and every change is logged.
+
+### Fixed
+* **Someone added as a pickup before they had an account** is now linked once they create one with that email and confirm it. Before, the email was quietly dropped and they could only pick up with a pickup code.
+
 ## 0.1.0-beta.1 (2026-12-07)
 
 **This is a preview of CheckMate 0.1.0, for trying out on a test or staging site before you rely on it.** Install it from Plugins → Add New Plugin → Upload Plugin with the `checkmate-checkin.zip` below. Sites running this preview are offered 0.1.0 as an update when it is released.

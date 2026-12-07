@@ -34,9 +34,10 @@ The app reminds you the first time you open it.
 
 Open **Household** in the app. Your household is shared by every program at your organization, so you only enter your children's details once.
 
-<img src="images/member-household.png" alt="My household: the household code and the people in the household" width="300">
+<img src="images/member-household.png" alt="My household: the household code and the parents who keep it" width="300">
 
 - **Household code**: a 6-character code that checks your household in when you are not signed in. Share it only with people you trust to check your family in. **Make a new code** replaces it, for example if it was shared too widely.
+- **Parents**: who keeps the household. See [Share your household with another parent](#share-your-household-with-another-parent) below.
 - **People**: tap a name to edit them, or **+ Add a person** for someone new.
 
 <img src="images/member-household-person.png" alt="Editing a child: name, child or adult, date of birth, school grade, alerts and private notes for staff" width="300">
@@ -51,9 +52,25 @@ Tap **Save** under each person.
 
 <img src="images/member-household-pickup.png" alt="Who else may pick up the children, and Not allowed to pick up" width="300">
 
-- **Who else may pick up the children**: grandparents, a babysitter, a carpool parent. Staff see this list at check-out. If you enter the email someone signs in with, they can also check your children in and out from their own phone.
+- **Who else may pick up the children**: grandparents, a babysitter, a carpool parent. Staff see this list at check-out. If you enter the email someone signs in with, they can also check your children in and out from their own phone. They don't need an account yet: once they create one with that email and confirm it, your children appear on their phone too. They can't change your household; to share that, invite them as a parent instead.
 - **Not allowed to pick up**: anyone who must never collect your children, for example under a custody order. Staff see a warning, and must check the ID of whoever picks up.
 - **Contact details**: your household's name, email and mobile phone, and whether you want pickup codes and messages by **Email** or **Text message**. Tap **Save**.
+
+## Share your household with another parent
+
+Two parents (or more) can keep the same household, each signing in with their own account. Both see the same children, check them in and out, and can change everything on the Household screen.
+
+<img src="images/member-household-parents.png" alt="Parents: the owner, a second parent with Remove, and the form to invite another parent" width="300">
+
+1. Open **Household**, tap **+ Invite another parent** under **Parents**, enter their email address and tap **Send invite**.
+2. They get an email with a link. They open it and sign in, or create their account, **with that same email address**, then tap **Join**. The link works for 14 days, and only for that address, so a forwarded link is no use to anyone else.
+3. Their **Household** screen now shows your household (if they had set up an empty one of their own, it is replaced). You get an email when they join.
+
+Until they join, the invite shows as "invited, not joined yet" with **Cancel invite**. If they already keep a household with people in it, they can't join yours: ask an admin to combine the two.
+
+- The person who set up the household is its **owner**. Only the owner can **Remove** another parent; that parent is emailed.
+- Anyone can tap **Leave this household**. When the owner leaves, or their account is deleted, the parent who joined first becomes the owner. If you are the only parent, invite another one before you leave.
+- Someone who should only pick up, such as a grandparent, belongs under **Who else may pick up the children** instead.
 
 ## My pass
 
@@ -129,6 +146,7 @@ If you serve on a team, **My schedule** lists your shifts.
 ## Privacy
 
 - You see only your own household. Nobody else's children, notes or contact details are shown to you.
+- Inviting a parent or adding someone who may pick up never tells you whether that email has an account here.
 - Alerts are shown to staff who run check-in and printed on name labels. Private notes are shown only to staff whose role needs them, and are never printed.
 - Keep your household code and pass to yourself and people you trust. Make a new code under Household if it got out.
 - When you sign out of the app on a phone that kept an offline check-in list (staff only), the list is deleted. Members' phones never keep one.
