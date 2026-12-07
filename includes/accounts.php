@@ -693,9 +693,30 @@ function chkm_approve_account( $user_id ) {
 		/* translators: %s: site name */
 		sprintf( __( '[%s] Your account is approved', 'checkmate-checkin' ), get_bloginfo( 'name' ) ),
 		/* translators: %s: link */
-		sprintf( __( "Your account is approved. Sign in here:\n\n%s", 'checkmate-checkin' ), chkm_account_url() )
+		sprintf( __( "Your account is approved. Sign in here:\n\n%s", 'checkmate-checkin' ), chkm_with_pass( chkm_account_url() ) )
 	);
 	return true;
+}
+
+/**
+ * Someone tried to create an account with an email that already has one:
+ * tell the owner, at most once every 15 minutes, instead of telling the
+ * visitor that the email is taken.
+ *
+ * @param WP_User|false $user The account with that email.
+ */
+function chkm_notify_signup_for_existing( $user ) {
+	if ( ! $user || get_transient( 'chkm_dup_' . $user->ID ) ) {
+		return;
+	}
+	set_transient( 'chkm_dup_' . $user->ID, 1, 15 * MINUTE_IN_SECONDS );
+	wp_mail(
+		$user->user_email,
+		/* translators: %s: site name */
+		sprintf( __( '[%s] You already have an account', 'checkmate-checkin' ), get_bloginfo( 'name' ) ),
+		/* translators: 1: name, 2: sign-in link, 3: reset password link */
+		sprintf( __( "Hi %1\$s,\n\nSomeone tried to create a new account with this email address, but you already have one. If it was you, sign in here:\n\n%2\$s\n\nForgot your password? Reset it here:\n\n%3\$s\n\nIf it was not you, ignore this email: nothing changes.", 'checkmate-checkin' ), $user->display_name, chkm_with_pass( chkm_account_url() ), wp_lostpassword_url() )
+	);
 }
 
 // ---------------------------------------------------------------------------

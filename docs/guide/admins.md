@@ -19,6 +19,8 @@ Under **General**:
 - **Main organization name** and **Kind of organization** appear on check-in pages and printed signs.
 - **App** and **Sign-in page** show the addresses of the CheckMate app and the account page. Share these with your members.
 - **New accounts** decides who can create an account: **Open** (anyone, after confirming their email), **Needs approval** (a CheckMate Manager approves each one) or **Invite only**.
+- **QR codes only** hides the app and the sign-in page from people who just browse to them (see below). Off by default.
+- **Spam check on sign-ups** is optional: paste a Cloudflare Turnstile site key and secret key (free, from dash.cloudflare.com under Turnstile) and new accounts and guest sign-ups for activities ask for an "I am human" check. Sign-ups always have a hidden bot trap, a limit on tries per visitor and an email confirmation; choose **Needs approval** under New accounts to approve every new account yourself.
 - **Continue with Google** is optional: paste a Google client ID and secret to let people sign in with Google.
 - **Text message confirmations**: leave Off to use email only, or enter your Twilio details to send pickup codes and confirmations by text.
 
@@ -34,6 +36,22 @@ Further down:
 - **Site roles** at the bottom is a reminder of what each kind of admin can do.
 
 Click **Save Changes** when you are done.
+
+### Sign-in and sign-up QR codes, and "QR codes only"
+
+![Sign-in and sign-up QR codes on the Settings page, with their shortcodes](images/admin-settings-access.png)
+
+Under the front door QR code are two more: **Sign in** (opens the app) and **Create an account**. Print them, or put them on a page of your website with the shortcodes `[checkmate_qr link="signin"]` and `[checkmate_qr link="signup"]`. The shortcode shows the QR code with a tap-here link under it, for people who are reading the page on their phone.
+
+![The sign-up QR code on a website page, with a link to tap on a phone](images/website-qr-shortcode.png)
+
+To keep the app off your public website, tick **QR codes only** under General:
+
+- The plain addresses of the app (`/checkmate/app/`) and the sign-in page (`/checkmate/account/`) show your site's normal "page not found", and the `[checkmate_app]` and `[checkmate_account]` shortcodes show nothing.
+- People get in by scanning the sign-in or sign-up QR code, an activity's check-in or sign-up QR code, or by opening a workspace or co-parent invite or a link in an email from CheckMate. Their phone then keeps a pass for a year, so they don't need to scan again. People who are signed in, apps added to the home screen, and check-in stations keep working.
+- With it on, the sign-in and sign-up QR codes carry a secret key. Anyone who can see a page with `[checkmate_qr]` can use it, so put the shortcode on a members-only or password-protected page, or print the codes, if they should stay with your own people. **Make new sign-in and sign-up links** retires the old codes (and phones' passes) at once; people who are signed in stay signed in.
+- A sign-up form on an ordinary website page (`[checkmate_register]`) still works for guests. Instead of a "Sign in" link it asks people with an account to sign in with the QR code or link first.
+- WordPress's own login page (`wp-login.php`) is not hidden: existing WordPress users can still sign in there.
 
 ## 2. Workspaces
 

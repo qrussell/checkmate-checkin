@@ -124,7 +124,7 @@ function chkm_maybe_render_app() {
 		chkm_send_app_service_worker();
 	}
 	$page = chkm_app_page_id();
-	if ( 'shell' === $which || ( $page && is_page( $page ) ) ) {
+	if ( ( 'shell' === $which || ( $page && is_page( $page ) ) ) && chkm_access_gate() ) {
 		chkm_render_app_page();
 	}
 }
@@ -137,6 +137,9 @@ add_shortcode( 'checkmate_app', 'chkm_app_shortcode' );
  * @return string
  */
 function chkm_app_shortcode() {
+	if ( ! chkm_visitor_has_access() ) {
+		return ''; // "QR codes only": no way in from an ordinary page.
+	}
 	return '<p><a class="button" href="' . esc_url( chkm_app_url() ) . '">' . esc_html__( 'Open the CheckMate app', 'checkmate-checkin' ) . '</a></p>';
 }
 
@@ -157,7 +160,7 @@ function chkm_send_app_manifest() {
 		'short_name'       => mb_substr( chkm_organization_name(), 0, 12 ),
 		'description'      => __( 'Check-in, sign-ups and your household.', 'checkmate-checkin' ),
 		'id'               => chkm_app_scope(),
-		'start_url'        => chkm_app_url(),
+		'start_url'        => chkm_app_url( chkm_manifest_pass() ),
 		'scope'            => chkm_app_scope(),
 		'display'          => 'standalone',
 		'background_color' => '#f4f6fb',
@@ -168,6 +171,30 @@ function chkm_send_app_manifest() {
 	header( 'Content-Type: application/manifest+json; charset=utf-8' );
 	echo wp_json_encode( $manifest, JSON_UNESCAPED_SLASHES );
 	exit;
+}
+
+/**
+ * With "QR codes only", the installed app keeps the pass in its start
+ * address, because a home screen app may not share the browser's cookies.
+ * The app page asks for the manifest with the pass; a manifest fetched
+ * without it has a plain start address.
+ *
+ * @return array Query args for the start address.
+ */
+function chkm_manifest_pass() {
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- the pass is a secret of its own.
+	$pass = isset( $_GET['p'] ) ? preg_replace( '/[^a-f0-9]/', '', (string) wp_unslash( $_GET['p'] ) ) : '';
+	return chkm_qr_only() && chkm_pass_matches( $pass ) ? [ 'chkm_pass' => $pass ] : [];
+}
+
+/**
+ * Address of the manifest, carrying the pass when "QR codes only" is on.
+ *
+ * @return string
+ */
+function chkm_app_manifest_url() {
+	$url = chkm_app_asset_url( 'manifest' );
+	return chkm_qr_only() ? add_query_arg( 'p', chkm_current_pass(), $url ) : $url;
 }
 
 /**

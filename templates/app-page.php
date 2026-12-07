@@ -23,7 +23,7 @@ $chkm_css      = [ 'checkin.css', 'register.css', 'checkin-parts.css', 'account.
 	<meta name="mobile-web-app-capable" content="yes">
 	<meta name="apple-mobile-web-app-title" content="<?php echo esc_attr( $chkm_org_name ); ?>">
 	<title><?php echo esc_html( $chkm_org_name ); ?></title>
-	<link rel="manifest" href="<?php echo esc_url( chkm_app_asset_url( 'manifest' ) ); ?>">
+	<link rel="manifest" href="<?php echo esc_url( chkm_app_manifest_url() ); ?>">
 	<link rel="apple-touch-icon" href="<?php echo esc_url( '' !== $chkm_icon ? $chkm_icon : CHKM_URL . 'assets/app-icon-192.png' ); ?>">
 	<link rel="stylesheet" href="<?php echo esc_url( includes_url( 'css/dashicons.min.css' ) ); ?>">
 	<?php foreach ( $chkm_css as $chkm_file ) : ?>
