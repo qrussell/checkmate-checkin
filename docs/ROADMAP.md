@@ -94,6 +94,12 @@ Then the app:
 - Not-authorized-for-pickup list with a station warning
 - Personal household QR pass
 - Volunteer shifts: positions needed, accept or decline, reminders, blockout dates, swaps
+- Offline check-in that syncs later (decided 2026-12-07):
+  - A setting, off by default. Turning it on warns that people's personal details may be stored on phones and tablets.
+  - When on, a device keeps only the rosters of its own workspaces, encrypted.
+  - Check-ins made offline are queued on the device and sent to the website when the network is back. Each one is deleted from the device as soon as the website confirms it received it.
+  - Everything stored is cleared on sign-out, and after a set number of days.
+  - Today (phase 3) the installed app stores only its own files and an offline notice, never pages with people's details.
 
 ## Phase 5: Dashboard and reports
 
@@ -114,7 +120,6 @@ Ranked roughly by value. Order can change with feedback.
 | Health or screening questions at check-in | Rosters, kids |
 | Name tags and pickup labels (browser print) | Kids, registration |
 | Text a parent from the station | Kids |
-| Offline check-in that syncs later | Kids, attendance |
 | Live room ratios with an out-of-ratio alert | Rosters, kids |
 | Push notifications for pickup and shift reminders | All |
 | Sign-up sheets with item slots (potluck, carpool) | Sign-up sheets |
@@ -131,6 +136,6 @@ Ranked roughly by value. Order can change with feedback.
 
 
 - Sign-up default: open, approval required, or invite-only?
-- Is offline check-in needed in phase 4, or can it wait?
+- Offline check-in: should the roster also be cleared after each sync (and downloaded again the next time a station is online), or kept until sign-out or the day limit?
 - Which label printers should be supported, if any?
 - Are payments needed for registrations, or out of scope?
