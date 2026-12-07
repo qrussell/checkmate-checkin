@@ -25,7 +25,7 @@ Open the app at `your-site/checkmate/app/` (your admin may have given it a short
 
 <img src="images/staff-coordinator.png" alt="The Coordinator screen: each activity with here now, check-ins, registered and waitlist counts" width="300">
 
-Each activity shows how many people are **here now**, how many **check-ins** there have been today, and for events with registration how many are **registered** and on the **waitlist**. The links open **Who's here**, the activity's screen in wp-admin (**Edit and registrations**) and the workspace **Dashboard**.
+Each activity shows how many people are **here now**, how many **check-ins** there have been today, and for events with registration how many are **registered** and on the **waitlist**. The links open **Who's here**, the activity's screen (**Edit and registrations**) and the workspace **Dashboard**, all inside the app. **Manage activities** at the top lists every activity you can set up, with **Add activity**.
 
 ## Checking families in
 

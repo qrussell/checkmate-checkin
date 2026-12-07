@@ -138,6 +138,7 @@ function chkm_render_event_volunteers( $event ) {
 		echo '<input type="hidden" name="event_id" value="' . esc_attr( (string) $event->id ) . '">';
 		echo '<input type="hidden" name="vdate" value="' . esc_attr( $date ) . '">';
 		wp_nonce_field( 'chkm_volunteers' );
+		chkm_in_app_field();
 	};
 	?>
 	<h2 id="chkm-volunteers"><?php esc_html_e( 'Volunteers', 'checkmate-checkin' ); ?></h2>
@@ -196,8 +197,8 @@ function chkm_render_event_volunteers( $event ) {
 		<p><?php esc_html_e( 'This activity has no dates coming up. Give it a start date, or make it repeat weekly.', 'checkmate-checkin' ); ?></p>
 		<?php return; ?>
 	<?php endif; ?>
-	<form method="get" action="<?php echo esc_url( admin_url( 'admin.php' ) ); ?>">
-		<input type="hidden" name="page" value="chkm-events">
+	<form method="get" action="<?php echo esc_url( chkm_manage_in_app() ? chkm_app_url() : admin_url( 'admin.php' ) ); ?>">
+		<?php chkm_screen_get_fields( 'chkm-events', 'activities' ); ?>
 		<input type="hidden" name="action" value="edit">
 		<input type="hidden" name="event" value="<?php echo esc_attr( (string) $event->id ); ?>">
 		<label for="chkm-vdate"><?php esc_html_e( 'Date', 'checkmate-checkin' ); ?></label>

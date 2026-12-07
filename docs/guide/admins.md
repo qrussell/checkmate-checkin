@@ -59,9 +59,11 @@ A workspace is one program. Go to **CheckMate → Workspaces** to see yours. Eac
 
 ![The Workspaces list with three workspace cards](images/admin-workspaces.png)
 
-**Workspace admins who aren't WordPress admins can do all of this section, and People, Roles, Rooms and the Log, from the app**: on the app's **Home**, tap **Manage workspaces** (or **New workspace**, when self-serve workspaces are on). It shows the same tabs and options, laid out for a phone, with the same permission checks. Approving, suspending, transferring, saved templates and the dashboard stay in wp-admin.
+**Workspace owners and admins never need wp-admin: everything in sections 2 to 10 for their own workspaces is in the app.** On the app's **Home**, tap **Manage workspaces** (or **New workspace**, when self-serve workspaces are on) for the Dashboard, Settings, People, Roles, Rooms and Log; open **Activities** from there, or **Manage activities** on the Coordinator screen, for activities, QR codes, registrations, volunteer schedules and CSV downloads. The screens are the same, laid out for a phone, with the same permission checks, and every change is logged. Site admins also approve new workspaces there: Home says how many are waiting, and **Waiting for approval** has an **Approve** button. Suspending, transferring, emergency access, saved templates and the site-wide Reports stay in wp-admin.
 
 ![The app's Workspaces screen on a phone: the People tab](images/app-manage-people.png)
+
+![Waiting for approval in the app, with an Approve button](images/app-approve.png)
 
 ### Add a workspace
 

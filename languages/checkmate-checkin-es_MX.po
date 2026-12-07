@@ -6324,9 +6324,23 @@ msgid "New workspace"
 msgstr "Nuevo espacio de trabajo"
 
 #: admin/workspaces.php
-msgid "Approving, suspending and transferring workspaces you oversee, and saved templates, are in wp-admin."
-msgstr "La aprobación, suspensión y transferencia de los espacios de trabajo que supervisas, y las plantillas guardadas, están en wp-admin."
+msgid "Suspending and transferring workspaces you oversee, emergency access and saved templates are in wp-admin."
+msgstr "La suspensión y transferencia de los espacios de trabajo que supervisas, el acceso de emergencia y las plantillas guardadas están en wp-admin."
 
 #: admin/workspaces.php
 msgid "Open in wp-admin"
 msgstr "Abrir en wp-admin"
+
+#: public/app-manage.php
+msgid "Manage activities"
+msgstr "Administrar actividades"
+
+#: admin/workspaces.php
+msgid "Approving makes a draft live for its audience and emails its owner. You see only its name, owner and type, not its people."
+msgstr "Al aprobarlo, el borrador queda activo para su público y se avisa a su propietario por correo. Solo ves su nombre, propietario y tipo, no a sus personas."
+
+#: public/app-manage.php
+msgid "%d new workspace is waiting for your approval."
+msgid_plural "%d new workspaces are waiting for your approval."
+msgstr[0] "%d nuevo espacio de trabajo espera tu aprobación."
+msgstr[1] "%d nuevos espacios de trabajo esperan tu aprobación."

@@ -344,3 +344,152 @@
 		border: 0;
 	}
 }
+
+/* Activities: workspace filter, list, QR code panel, registration link. */
+.chkm-manage .subsubsub {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 8px;
+	margin: 8px 0 12px;
+	padding: 0;
+	list-style: none;
+}
+
+.chkm-manage .subsubsub .current {
+	font-weight: 700;
+	color: inherit;
+	text-decoration: none;
+}
+
+.chkm-manage .clear {
+	display: none;
+}
+
+.chkm-manage .chkm-events-table {
+	display: block;
+	overflow-x: auto;
+}
+
+.chkm-manage .chkm-qr-panel,
+.chkm-manage .chkm-reg-link {
+	padding: 14px;
+	background: transparent;
+	border-color: var(--chkm-line);
+	border-radius: 12px;
+}
+
+.chkm-manage .chkm-qr {
+	width: 200px;
+	height: 200px;
+	margin: 0 auto;
+}
+
+.chkm-manage .large-text {
+	width: 100%;
+	box-sizing: border-box;
+	padding: 10px;
+	border: 1px solid var(--chkm-line);
+	border-radius: 10px;
+	background: transparent;
+	color: inherit;
+	font-size: 14px;
+}
+
+.chkm-manage .chkm-url-row input {
+	font-size: 14px;
+}
+
+.chkm-manage .chkm-buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+.chkm-manage .chkm-buttons .button {
+	margin: 0;
+}
+
+.chkm-manage input[type="date"],
+.chkm-manage input[type="time"],
+.chkm-manage input[type="datetime-local"] {
+	box-sizing: border-box;
+	max-width: 100%;
+	padding: 10px;
+	font-size: 16px;
+	border: 1px solid var(--chkm-line);
+	border-radius: 10px;
+	background: transparent;
+	color: inherit;
+}
+
+.chkm-manage .chkm-registrations,
+.chkm-manage .chkm-schedule,
+.chkm-manage .chkm-positions {
+	display: block;
+	overflow-x: auto;
+}
+
+/* Dashboard tab: tiles, chart and tables in the app's colors. */
+.chkm-manage .chkm-report-range {
+	gap: 8px;
+}
+
+.chkm-manage .chkm-tiles {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 8px;
+}
+
+.chkm-manage .chkm-tile,
+.chkm-manage .chkm-chart {
+	background: transparent;
+	border-color: var(--chkm-line);
+	border-radius: 12px;
+}
+
+.chkm-manage .chkm-tile-n,
+.chkm-manage .chkm-tile-l,
+.chkm-manage .chkm-chart figcaption {
+	color: inherit;
+}
+
+.chkm-manage .chkm-tile-s,
+.chkm-manage .chkm-chart-max,
+.chkm-manage .chkm-chart-x {
+	color: var(--chkm-muted);
+}
+
+.chkm-manage .chkm-chart-plot {
+	border-bottom-color: var(--chkm-line);
+	background-image: linear-gradient(var(--chkm-line) 1px, transparent 1px);
+}
+
+.chkm-manage .chkm-chart-bar {
+	background: var(--chkm-accent);
+}
+
+.chkm-manage .chkm-report-table {
+	display: block;
+	overflow-x: auto;
+}
+
+@media (max-width: 600px) {
+	.chkm-manage .chkm-chart-table .chkm-narrow-table {
+		display: table;
+	}
+
+	.chkm-manage .chkm-chart-table .chkm-narrow-table thead {
+		display: table-header-group;
+	}
+
+	.chkm-manage .chkm-chart-table .chkm-narrow-table tbody {
+		display: table-row-group;
+	}
+
+	.chkm-manage .chkm-chart-table .chkm-narrow-table tr {
+		display: table-row;
+	}
+
+	.chkm-manage .chkm-chart-table .chkm-narrow-table td {
+		display: table-cell;
+	}
+}

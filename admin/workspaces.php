@@ -259,7 +259,7 @@ function chkm_handle_workspace() {
 			chkm_workspace_redirect( 0, '', 'created_for' );
 		}
 		if ( $new && 'draft' === $status ) {
-			chkm_notify_draft_created( chkm_get_workspace( (int) $new ), chkm_workspaces_wp_admin_url( [ 'action' => 'edit', 'workspace' => (int) $new ] ) );
+			chkm_notify_draft_created( chkm_get_workspace( (int) $new ), chkm_app_url( [ 's' => 'workspaces' ] ) . '#chkm-pending' );
 		}
 		chkm_workspace_redirect( (int) $new, 'settings', $new ? ( 'draft' === $status ? 'draft_created' : 'created' ) : 'error' );
 	}
@@ -607,10 +607,8 @@ function chkm_workspace_form_fields( $op, $workspace_id = 0 ) {
 	<input type="hidden" name="action" value="chkm_workspace">
 	<input type="hidden" name="op" value="<?php echo esc_attr( $op ); ?>">
 	<input type="hidden" name="workspace_id" value="<?php echo esc_attr( (string) $workspace_id ); ?>">
-	<?php if ( chkm_manage_in_app() ) : ?>
-		<input type="hidden" name="chkm_in_app" value="1">
-	<?php endif; ?>
 	<?php
+	chkm_in_app_field();
 	wp_nonce_field( 'chkm_workspace' );
 }
 
@@ -628,8 +626,11 @@ function chkm_render_workspaces_page() {
 	$mine     = chkm_workspace_ids_where( chkm_admin_area_permissions() );
 	$overseen = array_values( array_diff( chkm_overseen_workspace_ids(), $mine ) );
 	$in_app   = chkm_manage_in_app();
+	$pending  = [];
 	if ( $in_app ) {
-		// Oversight (approve, suspend, transfer, emergency access) stays in wp-admin.
+		// In the app, overseers approve drafts (chkm_render_pending_workspaces());
+		// the rest of oversight (suspend, transfer, emergency access) stays in wp-admin.
+		$pending  = chkm_pending_workspaces( $overseen );
 		$overseen = [];
 	}
 
@@ -641,6 +642,7 @@ function chkm_render_workspaces_page() {
 		chkm_render_workspace_edit( chkm_get_workspace( $id ), $tab, $notice );
 	} else {
 		chkm_render_workspaces_list( $mine, $notice, $overseen );
+		chkm_render_pending_workspaces( $pending );
 	}
 	echo '</div>';
 }
@@ -724,7 +726,7 @@ function chkm_render_workspaces_list( array $ids, $notice, array $overseen = [] 
 
 	<?php if ( chkm_manage_in_app() && current_user_can( CHKM_CAP_MANAGE_WORKSPACES ) ) : ?>
 		<p class="description">
-			<?php esc_html_e( 'Approving, suspending and transferring workspaces you oversee, and saved templates, are in wp-admin.', 'checkmate-checkin' ); ?>
+			<?php esc_html_e( 'Suspending and transferring workspaces you oversee, emergency access and saved templates are in wp-admin.', 'checkmate-checkin' ); ?>
 			<a href="<?php echo esc_url( chkm_workspaces_wp_admin_url() ); ?>"><?php esc_html_e( 'Open in wp-admin', 'checkmate-checkin' ); ?></a>
 		</p>
 	<?php endif; ?>
@@ -762,6 +764,64 @@ function chkm_render_workspaces_list( array $ids, $notice, array $overseen = [] 
 			</tbody>
 		</table>
 	<?php endif; ?>
+	<?php
+}
+
+/**
+ * Drafts waiting for approval among the workspaces someone oversees.
+ *
+ * @param int[] $ids Overseen workspace ids.
+ * @return object[]
+ */
+function chkm_pending_workspaces( array $ids ) {
+	if ( ! $ids ) {
+		return [];
+	}
+	return array_values(
+		array_filter(
+			chkm_get_workspaces( [ 'ids' => $ids ] ),
+			function ( $ws ) {
+				return chkm_workspace_is_draft( $ws ) && chkm_oversees_workspace( $ws );
+			}
+		)
+	);
+}
+
+/**
+ * Drafts waiting for approval, each with an Approve button (the app's
+ * Workspaces screen; wp-admin shows them in the overseen table).
+ *
+ * @param object[] $spaces Draft workspace rows.
+ */
+function chkm_render_pending_workspaces( array $spaces ) {
+	if ( ! $spaces ) {
+		return;
+	}
+	?>
+	<h2 id="chkm-pending"><?php esc_html_e( 'Waiting for approval', 'checkmate-checkin' ); ?></h2>
+	<p class="description"><?php esc_html_e( 'Approving makes a draft live for its audience and emails its owner. You see only its name, owner and type, not its people.', 'checkmate-checkin' ); ?></p>
+	<table class="widefat striped chkm-narrow-table">
+		<thead><tr>
+			<th><?php esc_html_e( 'Workspace', 'checkmate-checkin' ); ?></th>
+			<th><?php esc_html_e( 'Owner', 'checkmate-checkin' ); ?></th>
+			<th><span class="screen-reader-text"><?php esc_html_e( 'Actions', 'checkmate-checkin' ); ?></span></th>
+		</tr></thead>
+		<tbody>
+		<?php foreach ( $spaces as $space ) : ?>
+			<?php $owner = $space->owner_id ? get_userdata( (int) $space->owner_id ) : null; ?>
+			<tr>
+				<td><?php chkm_render_workspace_badge( $space ); ?><br><span class="description"><?php echo esc_html( chkm_workspace_type_label( $space->ws_type ) ); ?></span></td>
+				<td><?php echo esc_html( $owner ? $owner->display_name : __( 'No owner', 'checkmate-checkin' ) ); ?></td>
+				<td>
+					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+						<?php chkm_workspace_form_fields( 'approve', (int) $space->id ); ?>
+						<button type="submit" class="button button-primary"><?php esc_html_e( 'Approve', 'checkmate-checkin' ); ?></button>
+					</form>
+				</td>
+			</tr>
+		<?php endforeach; ?>
+		</tbody>
+	</table>
 	<?php
 }
 
@@ -977,8 +1037,8 @@ function chkm_render_workspace_edit( $ws, $tab, $notice ) {
 		$tabs['oversight'] = __( 'Oversight', 'checkmate-checkin' );
 	}
 	if ( chkm_manage_in_app() ) {
-		// The dashboard (reports) and oversight stay in wp-admin for now.
-		unset( $tabs['dashboard'], $tabs['oversight'] );
+		// Oversight (suspend, transfer, emergency access) stays in wp-admin.
+		unset( $tabs['oversight'] );
 	}
 	if ( ! isset( $tabs[ $tab ] ) ) {
 		$tab = (string) key( $tabs );
@@ -994,9 +1054,6 @@ function chkm_render_workspace_edit( $ws, $tab, $notice ) {
 				echo esc_html( sprintf( __( 'Activities (%d)', 'checkmate-checkin' ), chkm_count_workspace_events( $ws->id ) ) );
 				?>
 			</a>
-		<?php endif; ?>
-		<?php if ( chkm_manage_in_app() && chkm_can( 'view_reports', $ws->id ) ) : ?>
-			· <a href="<?php echo esc_url( chkm_workspaces_wp_admin_url( [ 'action' => 'edit', 'workspace' => $ws->id, 'tab' => 'dashboard' ] ) ); ?>"><?php esc_html_e( 'Dashboard', 'checkmate-checkin' ); ?></a>
 		<?php endif; ?>
 	</p>
 	<?php if ( 'archived' === $ws->status ) : ?>
