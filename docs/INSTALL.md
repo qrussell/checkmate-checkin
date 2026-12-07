@@ -31,7 +31,7 @@ flowchart TD
 
 ### 1. Download the plugin
 
-Download `checkmate-checkin.zip` from the latest release on [GitHub](https://github.com/qrussell/checkmate-checkin/releases/latest) or GitLab. Use the asset named `checkmate-checkin.zip`, not the "Source code" archives.
+Download `checkmate-checkin.zip` from the newest release on [GitHub](https://github.com/qrussell/checkmate-checkin/releases). Until 0.1.0 is out, that is a preview (marked Pre-release), best tried on a test or staging site first. Use the asset named `checkmate-checkin.zip`, not the "Source code" archives.
 
 CheckMate has not had its first public release yet. Until it does, ask the maintainer for a preview zip.
 
