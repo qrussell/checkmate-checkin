@@ -4,6 +4,7 @@ CheckMate is a WordPress plugin for check-in, check-out, registration and volunt
 
 | Document | Read it to learn |
 |---|---|
+| [Help guide](guide/README.md) | How to use CheckMate day to day, with screenshots: setting it up, running check-in, stations and kiosks, and a guide for families and members |
 | [Installing CheckMate](INSTALL.md) | Requirements, installation and first setup, step by step |
 | [Member access](MEMBER-ACCESS.md) | Giving members their own dashboard page, accounts, sign-in and privacy |
 | [Check-in stations](STATIONS.md) | Setting up a shared tablet as a staff station or a self check-in kiosk, labels, passes, offline check-in, and keeping it on and in the app |

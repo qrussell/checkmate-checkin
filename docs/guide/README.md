@@ -1,0 +1,28 @@
+# CheckMate help guide
+
+This guide shows how to use CheckMate day to day, screen by screen. Pick the part that fits what you do:
+
+| You are... | Read | It covers |
+|---|---|---|
+| The person who sets CheckMate up (site admin, CheckMate Manager, workspace admin) | [Setting up and running CheckMate](admins.md) | Settings, workspaces, people and roles, rooms, activities and QR codes, registration, volunteer schedules, the People directory, dashboards and reports, oversight |
+| A coordinator, staff member or check-in volunteer | [Running check-in](staff.md) | The app for staff, Who's here, checking children out, alerts and pickup warnings, answering your own volunteer shifts |
+| Setting up a tablet at the door | [Check-in stations and kiosks](stations.md) | Staff stations and self check-in kiosks, locking the tablet in the app with Guided Access (iPad) or app pinning (Android), leaving station mode |
+| A parent, member or visitor | [For families and members](families.md) | Signing in, adding the app to your phone, your household, My pass, checking in and picking up, registering for events, your volunteer schedule |
+
+New to CheckMate? Install it first with [Installing CheckMate](../INSTALL.md), then come back to [Setting up and running CheckMate](admins.md).
+
+## The words CheckMate uses
+
+| Word | What it means |
+|---|---|
+| **Workspace** | One program, such as Kids Church, a Christmas dinner or the greeter team. It has its own people, roles, activities and settings. |
+| **Activity** | Something people check in to or sign up for: a weekly Sunday school, a one-off dinner, a volunteer shift. Each has its own QR code. |
+| **Household** | A family: its people (children and adults), contact details, who may pick the children up and who may not. |
+| **Household code** | A 6-character code (like `R7C8HJ`) that checks a household in without signing in. |
+| **Pickup code** | A 4-character code (like `NFKR`) given at a kids' check-in. It is needed to check the children out. |
+| **Station** | A shared tablet at the door that runs check-in without anyone's account staying signed in. |
+| **The app** | CheckMate's phone page at `/checkmate/app/`. It adds to the home screen and shows each person only what their role allows. |
+
+## About the screenshots
+
+The screenshots come from a test site for a church called "Grace Fellowship", with made-up families, taken on a Sunday morning during Sunday school. Your site shows your own organization's name, colors and activities. CheckMate's screens follow your site's language settings, so the words may differ slightly if your site is not in English.

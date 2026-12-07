@@ -1,0 +1,138 @@
+# For families and members
+
+For parents, members, attendees and volunteers. Everything here works on your phone. You don't need an account to check in as a guest or to register for an event, but an account saves you typing every time.
+
+**On this page:** [Sign in or create an account](#sign-in-or-create-an-account) · [Add the app to your phone](#add-the-app-to-your-phone) · [Your household](#your-household) · [My pass](#my-pass) · [Checking in and picking up](#checking-in-and-picking-up) · [Registering for an event](#registering-for-an-event) · [Your volunteer schedule](#your-volunteer-schedule) · [Privacy](#privacy)
+
+## Sign in or create an account
+
+Your organization's sign-in page is at `your-site/checkmate/account/`. Check-in and sign-up pages also have a **Sign in** link.
+
+<img src="images/member-account-signin.png" alt="The Sign in page: email or username, password, keep me signed in, forgot your password and create an account" width="300">
+
+- **Sign in** with your email or username and password. If you already have an account on the website, use it.
+- **Create an account** if you don't have one. You confirm your email address before you can sign in. Some organizations approve new accounts first, or let people join only from an invite.
+- **Continue with Google** appears if your organization turned it on.
+- If someone invited you by email, open the link in the email: it creates your account and adds you to their program.
+
+Five wrong passwords lock the account for 15 minutes, and you get an email about it.
+
+## Add the app to your phone
+
+The CheckMate app is at `your-site/checkmate/app/`. Add it to your home screen so it opens full screen, like any other app:
+
+- **iPhone or iPad (Safari):** tap **Share**, then **Add to Home Screen**.
+- **Android (Chrome):** tap **Install app**, or **Add to home screen** in the browser menu.
+
+The app reminds you the first time you open it.
+
+<img src="images/member-app-home.png" alt="The app's home screen: My workspaces tiles, activities open for check-in, and the reminder to add the app to the home screen" width="300">
+
+**Home** shows the programs you belong to (with your role in each) and what is open for check-in. The menu at the bottom has **My pass**, **My schedule** (if you volunteer), **Sign up** and **Household**. **Account**, at the top right, is where you change your contact details and password, and link or unlink Google.
+
+## Your household
+
+Open **Household** in the app. Your household is shared by every program at your organization, so you only enter your children's details once.
+
+<img src="images/member-household.png" alt="My household: the household code and the people in the household" width="300">
+
+- **Household code**: a 6-character code that checks your household in when you are not signed in. Share it only with people you trust to check your family in. **Make a new code** replaces it, for example if it was shared too widely.
+- **People**: tap a name to edit them, or **+ Add a person** for someone new.
+
+<img src="images/member-household-person.png" alt="Editing a child: name, child or adult, date of birth, school grade, alerts and private notes for staff" width="300">
+
+For each child you can add:
+
+- **Date of birth** and **School grade**, so they go to the right room at check-in;
+- **Allergies or medical alerts**, shown to staff and printed on name labels;
+- **Private notes for staff**, which only staff who need them can see, and which are never printed.
+
+Tap **Save** under each person.
+
+<img src="images/member-household-pickup.png" alt="Who else may pick up the children, and Not allowed to pick up" width="300">
+
+- **Who else may pick up the children**: grandparents, a babysitter, a carpool parent. Staff see this list at check-out. If you enter the email someone signs in with, they can also check your children in and out from their own phone.
+- **Not allowed to pick up**: anyone who must never collect your children, for example under a custody order. Staff see a warning, and must check the ID of whoever picks up.
+- **Contact details**: your household's name, email and mobile phone, and whether you want pickup codes and messages by **Email** or **Text message**. Tap **Save**.
+
+## My pass
+
+**My pass** shows your household code as a QR code.
+
+<img src="images/member-pass.png" alt="My pass: the household's QR code and code R7C8HJ" width="300">
+
+At a check-in station, tap **Scan a pass** and hold your phone up to the tablet's camera, or type the code shown under the QR code. Anyone with your pass can check your household in, so share it only with people you trust.
+
+## Checking in and picking up
+
+Scan the QR code on the sign at the door, or tap the activity on the app's **Home**.
+
+### When you are signed in
+
+<img src="images/member-checkin-select.png" alt="The check-in page for a signed-in parent: tick Leo and Sofia, then Check in" width="300">
+
+Tick who is checking in and tap **Check in**. (**Check out** works the same way when you leave.)
+
+<img src="images/member-checkin-done.png" alt="Checked in: Leo to Elementary, Sofia to Preschool, and the pickup code NFKR" width="300">
+
+At a kids' activity you see which room each child goes to, and a **pickup code**. You need the pickup code to collect your children, so keep it or take a screenshot. It is also sent to you by email or text, as you chose under Household.
+
+### With your household code
+
+If you are not signed in (or are using a check-in station), type your **household code** under **Have a code?** and tap **Continue**. Tick who is checking in, type your name and tap **Check in**.
+
+<img src="images/member-code-household.png" alt="After typing a household code: choose who is checking in, and your name" width="300">
+
+The same box takes a **confirmation code** from an event registration, and a **pickup code** when you come to pick up.
+
+### As a guest
+
+First time here? Open **New here? Check in as a guest**, type the children's names (tap **+ Add another person** for more), your name and your mobile phone, and tap **Check in**.
+
+<img src="images/guest-checkin-form.png" alt="The guest check-in form: children's names, your name and mobile phone" width="300">
+
+You get a pickup code by text. Because we don't know a guest's age yet, the screen may ask you to see a staff member to find the right room.
+
+<img src="images/guest-checkin-done.png" alt="A guest's check-in: Olivia Hart checked in with pickup code 4JR5, and a note to see a staff member about the room" width="300">
+
+### Picking up
+
+Show or tell the staff member your **pickup code**, or type it at a staff station, tick who is going home and tap **Check out**. If you are signed in, or someone you added under "Who else may pick up" is signed in, you can also check your children out from your own phone. Self check-in kiosks don't do check-outs: pick up through staff.
+
+## Registering for an event
+
+Open the sign-up link your organization shared, or **Sign up** in the app, which lists what is open for registration in your programs.
+
+<img src="images/member-signup.png" alt="The app's Sign up screen listing Family Christmas Dinner" width="300">
+
+<img src="images/member-register-form.png" alt="The registration form: who is registering, your details, how to send the confirmation, and the event's questions" width="300">
+
+1. Type the name of each person coming (tap **+ Add another person** for more). If you are signed in, you can tick people from your household instead.
+2. Fill in your name, email and mobile phone, and choose whether to get your confirmation by **Email** or **Text message**.
+3. Answer the event's questions, and tap **Register**.
+
+<img src="images/member-register-done.png" alt="You're registered: confirmation code F448GS, the names, the event's note and Cancel registration" width="300">
+
+You get a **confirmation code** and a link by email or text. Keep it: the link lets you see or **cancel** your registration, and the code checks you in at the event. If the event is full and has a waitlist, you are put on the waitlist and told when a place opens up.
+
+## Your volunteer schedule
+
+If you serve on a team, **My schedule** lists your shifts.
+
+<img src="images/member-schedule.png" alt="My schedule: two Front door greeter shifts with Accept and Decline, and a day I cannot serve" width="300">
+
+- Tap **Accept** or **Decline** for each new shift. You get an email when you are scheduled and a reminder the day before.
+- After accepting, if something comes up, tap **I can't make it: ask for a swap**. The shift stays yours until someone else on the team takes it, and you get an email when they do.
+- **Shifts looking for a swap** lists other people's shifts you could take: tap **Take this shift**.
+- Under **Days I cannot serve**, add dates you are away (with an optional note). Schedulers see them and are warned before putting you on the schedule.
+
+## Privacy
+
+- You see only your own household. Nobody else's children, notes or contact details are shown to you.
+- Alerts are shown to staff who run check-in and printed on name labels. Private notes are shown only to staff whose role needs them, and are never printed.
+- Keep your household code and pass to yourself and people you trust. Make a new code under Household if it got out.
+- When you sign out of the app on a phone that kept an offline check-in list (staff only), the list is deleted. Members' phones never keep one.
+
+---
+
+[Back to the guide](README.md) · [Running check-in](staff.md) · [Check-in stations and kiosks](stations.md)

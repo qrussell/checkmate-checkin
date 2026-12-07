@@ -24,4 +24,4 @@ WordPress plugin for check-in, check-out, registration and volunteer workspaces 
 * `templates/`: the page a QR code opens and the sign-up page
 * `tests/`: PHPUnit tests for the pure helpers (`composer test`)
 
-Documentation: [installing](docs/INSTALL.md), [member access](docs/MEMBER-ACCESS.md), [design overview](docs/DESIGN.md), [who sees what](docs/AUDIENCES.md), [roadmap](docs/ROADMAP.md), [reporting issues and contributing](docs/CONTRIBUTING.md) and [releasing](docs/RELEASING.md). All of them are listed in [docs/README.md](docs/README.md).
+Documentation: the [help guide](docs/guide/README.md) (screen by screen, with screenshots), [installing](docs/INSTALL.md), [member access](docs/MEMBER-ACCESS.md), [design overview](docs/DESIGN.md), [who sees what](docs/AUDIENCES.md), [roadmap](docs/ROADMAP.md), [reporting issues and contributing](docs/CONTRIBUTING.md) and [releasing](docs/RELEASING.md). All of them are listed in [docs/README.md](docs/README.md).
