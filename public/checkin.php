@@ -979,7 +979,7 @@ function chkm_render_checkin_home( $event, array $old ) {
 				<?php $counts = chkm_event_attendance_counts( $event->id ); ?>
 				· <a href="<?php echo esc_url( add_query_arg( 'chkm_view', 'roster', chkm_checkin_page_url( $event ) ) ); ?>">
 				<?php
-				/* translators: %d: people checked in now */
+				/* translators: %d: people here now */
 				echo esc_html( sprintf( __( "Who's here (%d)", 'checkmate-checkin' ), $counts['here'] ) );
 				?>
 				</a>
@@ -989,7 +989,7 @@ function chkm_render_checkin_home( $event, array $old ) {
 				<?php $counts = chkm_event_attendance_counts( $event->id ); ?>
 				<a href="<?php echo esc_url( add_query_arg( 'chkm_view', 'roster', chkm_checkin_page_url( $event ) ) ); ?>">
 				<?php
-				/* translators: %d: people checked in now */
+				/* translators: %d: people here now */
 				echo esc_html( sprintf( __( "Who's here (%d)", 'checkmate-checkin' ), $counts['here'] ) );
 				?>
 				</a>
@@ -1523,7 +1523,7 @@ function chkm_render_household_manager( $return ) {
 		<p><?php esc_html_e( 'Set up your household once: add your children and anyone else who comes with you, and who may pick the children up.', 'checkmate-checkin' ); ?></p>
 		<?php $form( 'create' ); ?>
 			<label><span><?php esc_html_e( 'Household name', 'checkmate-checkin' ); ?></span>
-				<input type="text" name="household_name" value="<?php echo esc_attr( sprintf( /* translators: %s: last name or display name */ __( '%s household', 'checkmate-checkin' ), $user->last_name ? $user->last_name : $user->display_name ) ); ?>"></label>
+				<input type="text" name="household_name" value="<?php echo esc_attr( sprintf( /* translators: %s: person's name */ __( '%s household', 'checkmate-checkin' ), $user->last_name ? $user->last_name : $user->display_name ) ); ?>"></label>
 			<button type="submit" class="chkm-button"><?php esc_html_e( 'Set up my household', 'checkmate-checkin' ); ?></button>
 		</form>
 		</div>

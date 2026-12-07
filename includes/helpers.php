@@ -155,11 +155,11 @@ function chkm_contact_methods() {
  */
 function chkm_organization_types() {
 	return [
-		'church'  => 'Church',
-		'school'  => 'School',
-		'daycare' => 'Daycare',
-		'club'    => 'Club or association',
-		'other'   => 'Other',
+		'church'  => __( 'Church', 'checkmate-checkin' ),
+		'school'  => __( 'School', 'checkmate-checkin' ),
+		'daycare' => __( 'Daycare', 'checkmate-checkin' ),
+		'club'    => __( 'Club or association', 'checkmate-checkin' ),
+		'other'   => __( 'Other', 'checkmate-checkin' ),
 	];
 }
 

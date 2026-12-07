@@ -147,7 +147,7 @@ function chkm_validate_answers( array $fields, array $input ) {
 		$raw = is_scalar( $raw ) ? (string) $raw : '';
 		switch ( $field['type'] ) {
 			case 'checkbox':
-				$value = '' !== $raw ? 'Yes' : '';
+				$value = '' !== $raw ? __( 'Yes', 'checkmate-checkin' ) : '';
 				break;
 			case 'textarea':
 				$value = trim( wp_strip_all_tags( $raw ) );

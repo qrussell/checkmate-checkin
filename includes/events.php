@@ -27,14 +27,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 function chkm_event_presets() {
 	return [
 		'general' => [
-			'label'           => 'General event',
-			'description'     => 'Anyone can check in. Check-out is optional and needs no code.',
+			'label'           => __( 'General event', 'checkmate-checkin' ),
+			'description'     => __( 'Anyone can check in. Check-out is optional and needs no code.', 'checkmate-checkin' ),
 			'allow_guests'    => true,
 			'secure_checkout' => false,
 		],
 		'kids'    => [
-			'label'           => "Kids' check-in",
-			'description'     => 'Children are checked in by an adult who gets a pickup code. Check-out needs that code, or the household owner or an authorized adult signed in.',
+			'label'           => __( "Kids' check-in", 'checkmate-checkin' ),
+			'description'     => __( 'Children are checked in by an adult who gets a pickup code. Check-out needs that code, or the household owner or an authorized adult signed in.', 'checkmate-checkin' ),
 			'allow_guests'    => true,
 			'secure_checkout' => true,
 		],

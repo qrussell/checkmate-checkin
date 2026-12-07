@@ -548,7 +548,7 @@ function chkm_default_organization_id() {
 	$name = get_bloginfo( 'name' );
 	$id   = chkm_create_organization(
 		[
-			'name'     => '' !== $name ? $name : 'My organization',
+			'name'     => '' !== $name ? $name : __( 'My organization', 'checkmate-checkin' ),
 			'org_type' => 'other',
 		]
 	);

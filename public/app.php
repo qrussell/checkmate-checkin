@@ -649,7 +649,7 @@ function chkm_render_app_station() {
 						]
 					)
 				);
-				/* translators: %d: people checked in now */
+				/* translators: %d: people here now */
 				return '<a class="chkm-app-sub" href="' . esc_url( $url ) . '">' . esc_html( sprintf( __( "Who's here (%d)", 'checkmate-checkin' ), $counts['here'] ) ) . '</a>';
 			}
 		);

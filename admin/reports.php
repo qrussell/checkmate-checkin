@@ -159,10 +159,8 @@ function chkm_render_week_chart( array $weeks ) {
 function chkm_report_peak_text( $peak, $date, $capacity ) {
 	$share = chkm_capacity_share( $peak, $capacity );
 	$text  = null === $share
-		/* translators: 1: check-ins, 2: date */
-		? sprintf( __( '%1$d on %2$s', 'checkmate-checkin' ), $peak, chkm_report_date( $date ) )
-		/* translators: 1: check-ins, 2: capacity, 3: percent, 4: date */
-		: sprintf( __( '%1$d of %2$d (%3$d%%) on %4$s', 'checkmate-checkin' ), $peak, (int) $capacity, $share, chkm_report_date( $date ) );
+		? sprintf( /* translators: 1: check-ins, 2: date */ __( '%1$d on %2$s', 'checkmate-checkin' ), $peak, chkm_report_date( $date ) )
+		: sprintf( /* translators: 1: check-ins, 2: capacity, 3: percent, 4: date */ __( '%1$d of %2$d (%3$d%%) on %4$s', 'checkmate-checkin' ), $peak, (int) $capacity, $share, chkm_report_date( $date ) );
 	return $text;
 }
 

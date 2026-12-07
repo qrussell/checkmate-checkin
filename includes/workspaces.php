@@ -54,19 +54,19 @@ define( 'CHKM_WORKSPACE_ADMIN_ROLE', 'admin' );
  */
 function chkm_workspace_permissions() {
 	return [
-		'edit_workspace'       => 'Edit workspace settings, roles and templates',
-		'assign_roles'         => 'Assign workspace roles to people',
-		'manage_activities'    => 'Create and edit activities',
-		'manage_registrations' => 'Manage registrations and waitlist',
-		'schedule_volunteers'  => 'Schedule volunteers',
-		'run_station'          => "Run a check-in station, see who's here",
-		'check_out'            => 'Check people out, override a pickup warning',
-		'see_medical'          => 'See medical, allergy and custody notes',
-		'see_contacts'         => 'See contact details (phone, email)',
-		'message_people'       => 'Message people (email, text)',
-		'view_reports'         => 'View reports, export CSV',
-		'own_shifts'           => 'See own shifts, accept, decline, swap',
-		'own_household'        => 'Register and check in own household',
+		'edit_workspace'       => __( 'Edit workspace settings, roles and templates', 'checkmate-checkin' ),
+		'assign_roles'         => __( 'Assign workspace roles to people', 'checkmate-checkin' ),
+		'manage_activities'    => __( 'Create and edit activities', 'checkmate-checkin' ),
+		'manage_registrations' => __( 'Manage registrations and waitlist', 'checkmate-checkin' ),
+		'schedule_volunteers'  => __( 'Schedule volunteers', 'checkmate-checkin' ),
+		'run_station'          => __( "Run a check-in station, see who's here", 'checkmate-checkin' ),
+		'check_out'            => __( 'Check people out, override a pickup warning', 'checkmate-checkin' ),
+		'see_medical'          => __( 'See medical, allergy and custody notes', 'checkmate-checkin' ),
+		'see_contacts'         => __( 'See contact details (phone, email)', 'checkmate-checkin' ),
+		'message_people'       => __( 'Message people (email, text)', 'checkmate-checkin' ),
+		'view_reports'         => __( 'View reports, export CSV', 'checkmate-checkin' ),
+		'own_shifts'           => __( 'See own shifts, accept, decline, swap', 'checkmate-checkin' ),
+		'own_household'        => __( 'Register and check in own household', 'checkmate-checkin' ),
 	];
 }
 
@@ -88,23 +88,23 @@ function chkm_default_workspace_roles() {
 	$all = array_keys( chkm_workspace_permissions() );
 	return [
 		CHKM_WORKSPACE_ADMIN_ROLE => [
-			'label'       => 'Workspace admin',
+			'label'       => __( 'Workspace admin', 'checkmate-checkin' ),
 			'permissions' => $all,
 		],
 		'coordinator'             => [
-			'label'       => 'Coordinator',
+			'label'       => __( 'Coordinator', 'checkmate-checkin' ),
 			'permissions' => array_values( array_diff( $all, [ 'edit_workspace', 'assign_roles' ] ) ),
 		],
 		'staff'                   => [
-			'label'       => 'Staff',
+			'label'       => __( 'Staff', 'checkmate-checkin' ),
 			'permissions' => [ 'run_station', 'check_out', 'see_medical', 'own_shifts', 'own_household' ],
 		],
 		'volunteer'               => [
-			'label'       => 'Volunteer',
+			'label'       => __( 'Volunteer', 'checkmate-checkin' ),
 			'permissions' => [ 'own_shifts', 'own_household' ],
 		],
 		'member'                  => [
-			'label'       => 'Member',
+			'label'       => __( 'Member', 'checkmate-checkin' ),
 			'permissions' => [ 'own_household' ],
 		],
 	];
@@ -119,38 +119,38 @@ function chkm_default_workspace_roles() {
 function chkm_workspace_modules() {
 	return [
 		'registration'  => [
-			'label'       => 'Registration',
-			'description' => 'People sign up ahead of time, with questions, capacity and a waitlist.',
+			'label'       => __( 'Registration', 'checkmate-checkin' ),
+			'description' => __( 'People sign up ahead of time, with questions, capacity and a waitlist.', 'checkmate-checkin' ),
 			'available'   => true,
 		],
 		'checkin'       => [
-			'label'       => 'Check-in',
-			'description' => 'People check in and out from a phone with the QR code.',
+			'label'       => __( 'Check-in', 'checkmate-checkin' ),
+			'description' => __( 'People check in and out from a phone with the QR code.', 'checkmate-checkin' ),
 			'available'   => true,
 		],
 		'secure_pickup' => [
-			'label'       => 'Secure pickup',
-			'description' => 'Children get a pickup code at check-in that is needed to check them out.',
+			'label'       => __( 'Secure pickup', 'checkmate-checkin' ),
+			'description' => __( 'Children get a pickup code at check-in that is needed to check them out.', 'checkmate-checkin' ),
 			'available'   => true,
 		],
 		'rooms'         => [
-			'label'       => 'Rooms and ratios',
-			'description' => 'Rooms or groups with age or grade rules and capacity; children are placed at check-in.',
+			'label'       => __( 'Rooms and ratios', 'checkmate-checkin' ),
+			'description' => __( 'Rooms or groups with age or grade rules and capacity; children are placed at check-in.', 'checkmate-checkin' ),
 			'available'   => true,
 		],
 		'volunteers'    => [
-			'label'       => 'Volunteer shifts',
-			'description' => 'Positions each activity needs, scheduling, accept or decline, reminders, blockout dates and swaps.',
+			'label'       => __( 'Volunteer shifts', 'checkmate-checkin' ),
+			'description' => __( 'Positions each activity needs, scheduling, accept or decline, reminders, blockout dates and swaps.', 'checkmate-checkin' ),
 			'available'   => true,
 		],
 		'labels'        => [
-			'label'       => 'Labels',
-			'description' => 'Name labels with alerts and pickup codes, printed from a station.',
+			'label'       => __( 'Labels', 'checkmate-checkin' ),
+			'description' => __( 'Name labels with alerts and pickup codes, printed from a station.', 'checkmate-checkin' ),
 			'available'   => true,
 		],
 		'messaging'     => [
-			'label'       => 'Messaging',
-			'description' => 'Email and text people in the workspace.',
+			'label'       => __( 'Messaging', 'checkmate-checkin' ),
+			'description' => __( 'Email and text people in the workspace.', 'checkmate-checkin' ),
 			'available'   => false,
 		],
 	];
@@ -163,9 +163,9 @@ function chkm_workspace_modules() {
  */
 function chkm_workspace_audiences() {
 	return [
-		'public'  => 'Anyone with the link',
-		'members' => 'Signed-in site members',
-		'invited' => 'Invited people only',
+		'public'  => __( 'Anyone with the link', 'checkmate-checkin' ),
+		'members' => __( 'Signed-in site members', 'checkmate-checkin' ),
+		'invited' => __( 'Invited people only', 'checkmate-checkin' ),
 	];
 }
 
@@ -178,8 +178,8 @@ function chkm_workspace_audiences() {
 function chkm_workspace_types() {
 	return [
 		'kids'       => [
-			'label'    => 'Kids check-in',
-			'example'  => 'Sunday school, nursery, youth night',
+			'label'    => __( 'Kids check-in', 'checkmate-checkin' ),
+			'example'  => __( 'Sunday school, nursery, youth night', 'checkmate-checkin' ),
 			'modules'  => [ 'checkin', 'secure_pickup', 'rooms', 'labels' ],
 			'audience' => 'public',
 			'preset'   => 'kids',
@@ -187,8 +187,8 @@ function chkm_workspace_types() {
 			'icon'     => 'smiley',
 		],
 		'event'      => [
-			'label'    => 'Event registration',
-			'example'  => 'VBS, retreat, banquet, class',
+			'label'    => __( 'Event registration', 'checkmate-checkin' ),
+			'example'  => __( 'VBS, retreat, banquet, class', 'checkmate-checkin' ),
 			'modules'  => [ 'registration', 'checkin' ],
 			'audience' => 'public',
 			'preset'   => 'general',
@@ -196,8 +196,8 @@ function chkm_workspace_types() {
 			'icon'     => 'tickets-alt',
 		],
 		'volunteer'  => [
-			'label'    => 'Volunteer management',
-			'example'  => 'Greeters, kitchen, kids team',
+			'label'    => __( 'Volunteer management', 'checkmate-checkin' ),
+			'example'  => __( 'Greeters, kitchen, kids team', 'checkmate-checkin' ),
 			'modules'  => [ 'checkin', 'volunteers' ],
 			'audience' => 'members',
 			'preset'   => 'general',
@@ -205,8 +205,8 @@ function chkm_workspace_types() {
 			'icon'     => 'groups',
 		],
 		'signup'     => [
-			'label'    => 'Sign-up sheet',
-			'example'  => 'Potluck dishes, carpool, meal train',
+			'label'    => __( 'Sign-up sheet', 'checkmate-checkin' ),
+			'example'  => __( 'Potluck dishes, carpool, meal train', 'checkmate-checkin' ),
 			'modules'  => [ 'registration' ],
 			'audience' => 'public',
 			'preset'   => 'general',
@@ -214,8 +214,8 @@ function chkm_workspace_types() {
 			'icon'     => 'clipboard',
 		],
 		'roster'     => [
-			'label'    => 'Membership roster',
-			'example'  => 'Daycare, school class, club',
+			'label'    => __( 'Membership roster', 'checkmate-checkin' ),
+			'example'  => __( 'Daycare, school class, club', 'checkmate-checkin' ),
 			'modules'  => [ 'checkin', 'secure_pickup', 'rooms' ],
 			'audience' => 'invited',
 			'preset'   => 'kids',
@@ -223,8 +223,8 @@ function chkm_workspace_types() {
 			'icon'     => 'id-alt',
 		],
 		'attendance' => [
-			'label'    => 'General attendance',
-			'example'  => 'Small groups, classes, meetings',
+			'label'    => __( 'General attendance', 'checkmate-checkin' ),
+			'example'  => __( 'Small groups, classes, meetings', 'checkmate-checkin' ),
 			'modules'  => [ 'checkin' ],
 			'audience' => 'public',
 			'preset'   => 'general',
@@ -459,7 +459,7 @@ function chkm_workspace_migration_plan( array $events ) {
 			$type            = 'kids' === $preset ? 'kids' : 'event';
 			$plan[ $preset ] = [
 				'ws_type'   => $type,
-				'name'      => 'kids' === $preset ? 'Kids check-in' : 'Events',
+				'name'      => 'kids' === $preset ? __( 'Kids check-in', 'checkmate-checkin' ) : __( 'Events', 'checkmate-checkin' ),
 				'event_ids' => [],
 				'modules'   => $types[ $type ]['modules'],
 			];
@@ -1892,7 +1892,7 @@ function chkm_decide_emergency_request( $grant_id, $approve ) {
 		chkm_log( 'emergency_declined', (int) $ws->id, 'user', (int) $grant->user_id );
 		if ( $asker ) {
 			/* translators: %s: workspace */
-			wp_mail( $asker->user_email, sprintf( __( 'Emergency access to %s was declined', 'checkmate-checkin' ), $ws->name ), sprintf( __( '%1$s declined your request for emergency access to the workspace "%2$s".', 'checkmate-checkin' ), $me->display_name, $ws->name ) ); // phpcs:ignore WordPress.WP.I18n.MissingTranslatorsComment -- 1: person, 2: workspace.
+			wp_mail( $asker->user_email, sprintf( __( 'Emergency access to %s was declined', 'checkmate-checkin' ), $ws->name ), sprintf( /* translators: 1: person, 2: workspace */ __( '%1$s declined your request for emergency access to the workspace "%2$s".', 'checkmate-checkin' ), $me->display_name, $ws->name ) );
 		}
 		return true;
 	}
@@ -1918,8 +1918,8 @@ function chkm_decide_emergency_request( $grant_id, $approve ) {
 	chkm_reset_permission_cache();
 	if ( $asker ) {
 		chkm_notify_emergency_access( $ws, $asker, (string) $grant->reason, $me->display_name );
-		/* translators: 1: person, 2: workspace, 3: minutes */
-		wp_mail( $asker->user_email, sprintf( __( 'Emergency access to %s was approved', 'checkmate-checkin' ), $ws->name ), sprintf( __( '%1$s approved your emergency access to the workspace "%2$s". It lasts %3$d minutes.', 'checkmate-checkin' ), $me->display_name, $ws->name, (int) ( CHKM_EMERGENCY_ACCESS_TTL / 60 ) ) ); // phpcs:ignore WordPress.WP.I18n.MissingTranslatorsComment -- comment above.
+		/* translators: %s: workspace */
+		wp_mail( $asker->user_email, sprintf( __( 'Emergency access to %s was approved', 'checkmate-checkin' ), $ws->name ), sprintf( /* translators: 1: person, 2: workspace, 3: minutes */ __( '%1$s approved your emergency access to the workspace "%2$s". It lasts %3$d minutes.', 'checkmate-checkin' ), $me->display_name, $ws->name, (int) ( CHKM_EMERGENCY_ACCESS_TTL / 60 ) ) );
 	}
 	return true;
 }
@@ -1977,10 +1977,8 @@ function chkm_report_emergency_setting_change( $old, $new ) {
 		$to,
 		$now ? __( 'CheckMate: emergency access now needs a second admin', 'checkmate-checkin' ) : __( 'CheckMate: emergency access no longer needs a second admin', 'checkmate-checkin' ),
 		$now
-			/* translators: 1: person, 2: site */
-			? sprintf( __( '%1$s turned on second-admin approval for emergency access on %2$s. From now on, looking inside a workspace you do not belong to needs another admin to approve it.', 'checkmate-checkin' ), $name, get_bloginfo( 'name' ) )
-			/* translators: 1: person, 2: site */
-			: sprintf( __( '%1$s turned off second-admin approval for emergency access on %2$s. From now on, an admin can open emergency access on their own; the workspace owner is still told and it is still logged.', 'checkmate-checkin' ), $name, get_bloginfo( 'name' ) )
+			? sprintf( /* translators: 1: person, 2: site */ __( '%1$s turned on second-admin approval for emergency access on %2$s. From now on, looking inside a workspace you do not belong to needs another admin to approve it.', 'checkmate-checkin' ), $name, get_bloginfo( 'name' ) )
+			: sprintf( /* translators: 1: person, 2: site */ __( '%1$s turned off second-admin approval for emergency access on %2$s. From now on, an admin can open emergency access on their own; the workspace owner is still told and it is still logged.', 'checkmate-checkin' ), $name, get_bloginfo( 'name' ) )
 	);
 }
 
@@ -2051,7 +2049,7 @@ function chkm_unsuspend_workspace( $workspace ) {
 	$owner = ! empty( $workspace->owner_id ) ? get_userdata( (int) $workspace->owner_id ) : null;
 	if ( $owner ) {
 		/* translators: %s: workspace */
-		wp_mail( $owner->user_email, sprintf( __( 'Your workspace %s works again', 'checkmate-checkin' ), $workspace->name ), sprintf( __( 'A site admin lifted the suspension of your workspace "%s".', 'checkmate-checkin' ), $workspace->name ) ); // phpcs:ignore WordPress.WP.I18n.MissingTranslatorsComment -- %s: workspace.
+		wp_mail( $owner->user_email, sprintf( __( 'Your workspace %s works again', 'checkmate-checkin' ), $workspace->name ), sprintf( /* translators: %s: workspace */ __( 'A site admin lifted the suspension of your workspace "%s".', 'checkmate-checkin' ), $workspace->name ) );
 	}
 	return true;
 }

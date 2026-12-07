@@ -940,7 +940,7 @@ function chkm_render_account_home( $user ) {
 	?>
 	<h2>
 		<?php
-		/* translators: %s: name */
+		/* translators: %s: person's name */
 		echo esc_html( sprintf( __( 'Hi, %s', 'checkmate-checkin' ), $user->display_name ) );
 		?>
 	</h2>
