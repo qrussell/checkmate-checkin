@@ -1,6 +1,6 @@
 # CheckMate roadmap
 
-Last updated 2026-12-07 (phase 6 reminders, photos and screening in review). Each phase ends with a merge request reviewed before merge. Nothing has been released yet: everything below ships first as part of 0.1.0 or a later version, decided at release time.
+Last updated 2026-12-07 (phase 6: asking a guest child's age in review). Each phase ends with a merge request reviewed before merge. Nothing has been released yet: everything below ships first as part of 0.1.0 or a later version, decided at release time.
 
 Want something on this list sooner, or something that is missing? See [Reporting issues](CONTRIBUTING.md#asking-for-a-feature).
 
@@ -39,6 +39,7 @@ Green is merged, yellow is in progress, blue is planned, grey is later.
 | Phase 3: phone app and station mode (!10) | See below |
 | Phase 4: kids, volunteers and offline check-in (!11) | See below |
 | Phase 5: dashboard and reports (!12) | See below |
+| Phase 6: reminders, photos and screening (!14) | See below |
 
 ## Phase 1: Workspaces and permissions (merged)
 
@@ -115,13 +116,23 @@ This replaces the earlier admin dashboard work (merge request !4), rebuilt on to
 - CSV downloads of attendance and registrations, for the date range on the Dashboard or for one activity from its screen. Phone and email columns only for roles that may see contact details; not with emergency access; every download is written to the workspace's Log
 - CheckMate → Reports: totals per workspace (activities, sessions, check-ins, people, first-time, registered) with a CSV. Overseers (site admins, CheckMate Managers, organization admins) see these numbers for the workspaces they oversee, and never names; members see them for the workspaces they report on, with a link to each Dashboard
 
-## Phase 6, first items: reminders, photos and screening (in review)
+## Phase 6, first items: reminders, photos and screening (merged)
+
+Merge request !14.
 
 Started 2026-12-07 with the first three items of the list below. Photos and health answers are sensitive: they follow the same rule as offline check-in, that a device holds only what its user needs.
 
 - **Reminders by email and text.** Each activity with registration has a Reminder setting (off, 2 hours, 1 day, 2 days or 1 week before; new activities default to 1 day). An hourly WordPress task sends one reminder to each confirmed registration, by text when that is how they asked to hear and texts are set up, otherwise by email, with the session's date and time, the confirmation code and the link to see or cancel. A weekly activity reminds before each week's session. A registration is marked before its reminder goes out, so it is never sent twice.
 - **Photos of children and pickup adults.** Off by default (CheckMate → Settings → Photos). Families add, change and remove photos in My household. Photos are shrunk to 480 pixels and saved as new JPEGs (which drops location and camera details) under random names in a private uploads folder that cannot be opened directly, outside the media library. They are shown only through a check that lets in the household itself, and staff or staff stations who can check people out in a workspace where that household has someone checked in today. Who's here shows the child's photo and the photos of who may and may not pick up. Photos are never in downloads, offline lists or labels, and are deleted with the person or when removed.
 - **Screening questions at check-in.** An activity can ask up to 10 yes or no questions (one per line; add `| no` when No is the answer that needs attention). Everyone checking in answers them. A self check-in kiosk, a member or a guest whose answer needs attention is asked to see a staff member and is not checked in; staff (on a staff station or signed in) may let them in by ticking that they spoke with them. Only the result is kept with the check-in: passed, or let in by staff with the questions that needed attention. Answers are never stored. Results show to staff with the medical notes permission on Who's here, are never in downloads, and are cleared after 14 days (CheckMate → Settings, 1 to 90). Offline stations ask the same questions; a kiosk cannot record a staff let-in.
+
+## Guest children's age at check-in (in review)
+
+Asked for on 2026-12-07: a first-time guest's child used to get "No room" because their age was not known.
+
+- At a kids' activity whose workspace has rooms, the guest form asks each child's age (Under 1 to 18) when some room has an age rule, and their school grade when some room has a grade rule. When rooms use both, either one will do; otherwise the one asked is required.
+- The age is turned into a stand-in date of birth halfway through that year of age (so 3 fits rooms for 2 to 3 and for 3 to 5), used to choose the room and then dropped: it is not stored.
+- A child no room fits is still checked in with the warning, as before.
 
 ## Phase 6: Later, one at a time
 

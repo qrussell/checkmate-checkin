@@ -119,7 +119,7 @@ With the rooms module on, the **Rooms** tab lists the rooms children are placed 
 2. Use **Order** to set which room is tried first.
 3. Click **Save** on each row, or **Add room** for a new one.
 
-At check-in each child goes to the first room that fits and has space. A child whose age and grade are unknown (a first-time guest, for example), or whose rooms are full, is still checked in, and the screen tells the family to see a staff member. Families add a child's date of birth and grade under **My household**; you can also do it in the People directory.
+At check-in each child goes to the first room that fits and has space. Guests are asked each child's age, or grade when your rooms go by grade, so their children are placed too; the age is used only to choose the room and is not kept. A household child whose age and grade are unknown, a child no room fits, or one whose rooms are all full is still checked in, and the screen tells the family to see a staff member. Families add a child's date of birth and grade under **My household**; you can also do it in the People directory.
 
 ## 5. Activities and QR codes
 

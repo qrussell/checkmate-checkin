@@ -144,4 +144,32 @@ final class KidsTest extends TestCase {
 		$this->assertTrue( chkm_event_meets_today( $once, $monday ), 'A one-off activity is left to its status.' );
 		$this->assertSame( [], chkm_event_upcoming_dates( $once, 4, $monday ) );
 	}
+
+	public function test_a_guest_childs_age_stands_in_for_a_birth_date() {
+		$this->assertSame( '2023-06-07', chkm_birthdate_for_age( '3', '2026-12-07' ) );
+		$this->assertSame( '2026-06-07', chkm_birthdate_for_age( 0, '2026-12-07' ) );
+		$this->assertNull( chkm_birthdate_for_age( '', '2026-12-07' ) );
+		$this->assertNull( chkm_birthdate_for_age( '19', '2026-12-07' ) );
+		$this->assertNull( chkm_birthdate_for_age( '-1', '2026-12-07' ) );
+		$this->assertNull( chkm_birthdate_for_age( '3.5', '2026-12-07' ) );
+		// Age 3 fits rooms for 2 to 3 and for 3 to 5, and not 4 to 5.
+		$born = chkm_birthdate_for_age( 3, '2026-12-07' );
+		$this->assertTrue( chkm_room_fits( $this->room( [ 'min_age_months' => 24, 'max_age_months' => 47 ] ), [ 'birthdate' => $born ], '2026-12-07' ) );
+		$this->assertTrue( chkm_room_fits( $this->room( [ 'min_age_months' => 36, 'max_age_months' => 71 ] ), [ 'birthdate' => $born ], '2026-12-07' ) );
+		$this->assertFalse( chkm_room_fits( $this->room( [ 'min_age_months' => 48, 'max_age_months' => 71 ] ), [ 'birthdate' => $born ], '2026-12-07' ) );
+	}
+
+	public function test_rooms_ask_for_age_or_grade_as_their_rules_need() {
+		$none = [ 'age' => false, 'grade' => false ];
+		$this->assertSame( $none, chkm_rooms_ask( [] ) );
+		$this->assertSame( $none, chkm_rooms_ask( [ $this->room() ] ) );
+		$this->assertSame( [ 'age' => true, 'grade' => false ], chkm_rooms_ask( [ $this->room( [ 'max_age_months' => 47 ] ) ] ) );
+		$this->assertSame( [ 'age' => true, 'grade' => true ], chkm_rooms_ask( [ $this->room( [ 'min_age_months' => 24 ] ), $this->room( [ 'min_grade' => 0 ] ) ] ) );
+	}
+
+	public function test_guest_rows_keep_age_and_grade_when_given() {
+		list( $people ) = chkm_parse_people_rows( [ [ 'first_name' => 'Ada', 'age' => ' 4 ', 'grade' => '' ], [ 'first_name' => 'Bo' ] ] );
+		$this->assertSame( [ 'first_name' => 'Ada', 'last_name' => '', 'age' => '4' ], $people[0] );
+		$this->assertSame( [ 'first_name' => 'Bo', 'last_name' => '' ], $people[1] );
+	}
 }

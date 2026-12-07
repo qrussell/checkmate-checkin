@@ -16,8 +16,12 @@
 			}
 			var next = parseInt( rows.getAttribute( 'data-next' ), 10 ) || count;
 			var row = rows.querySelector( '.chkm-person' ).cloneNode( true );
-			row.querySelectorAll( 'input' ).forEach( function ( input ) {
-				input.value = '';
+			row.querySelectorAll( 'input, select' ).forEach( function ( input ) {
+				if ( input.tagName === 'SELECT' ) {
+					input.selectedIndex = 0;
+				} else {
+					input.value = '';
+				}
 				input.name = input.name.replace( /people\[\d+\]/, 'people[' + next + ']' );
 			} );
 			rows.setAttribute( 'data-next', String( next + 1 ) );

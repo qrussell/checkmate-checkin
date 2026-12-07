@@ -130,7 +130,8 @@ function chkm_person_name( $first, $last ) {
 /**
  * Names typed into a form, one row per person.
  *
- * @param mixed $rows Submitted rows, each first_name and last_name.
+ * @param mixed $rows Submitted rows, each first_name and last_name, and for a
+ *                    guest child optionally age (years) and grade.
  * @return array{0: array<int, array{first_name: string, last_name: string}>, 1: string} People, and an error ('' if none).
  */
 function chkm_parse_people_rows( $rows ) {
@@ -149,10 +150,17 @@ function chkm_parse_people_rows( $rows ) {
 			$error = __( 'Enter a first name for each person.', 'checkmate-checkin' );
 			continue;
 		}
-		$people[] = [
+		$person = [
 			'first_name' => $first,
 			'last_name'  => $last,
 		];
+		// A guest child's age and grade, only to find their room.
+		foreach ( [ 'age', 'grade' ] as $key ) {
+			if ( isset( $row[ $key ] ) && is_scalar( $row[ $key ] ) && '' !== trim( (string) $row[ $key ] ) ) {
+				$person[ $key ] = trim( (string) $row[ $key ] );
+			}
+		}
+		$people[] = $person;
 	}
 	if ( count( $people ) > CHKM_MAX_PEOPLE_PER_CHECKIN ) {
 		/* translators: %d: number of people */
