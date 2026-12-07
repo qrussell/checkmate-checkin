@@ -73,6 +73,14 @@ Sign-in:
 
 ## Phase 3: Phone app (next)
 
+First, the privacy pieces designed but not built in phase 2 (decided 2026-12-07):
+
+- A "suspended" workspace status that stops its links and screens but keeps its data (archiving does the job today)
+- View-only emergency access (today it is as wide as a Workspace admin's for the hour)
+- Logging each record viewed during emergency access
+
+Then the app:
+
 - The `[checkmate_app]` page: installable on iPhone, Android and desktop, full screen
 - Screens by permission: My workspaces, My household, My pass, Sign up, Station, Who's here, Coordinator
 - Station mode for shared tablets, with self stations that cannot check out
@@ -120,7 +128,6 @@ Ranked roughly by value. Order can change with feedback.
 
 ## Open questions
 
-- Designed but not built in phase 2: a "suspended" workspace status (archiving does the job today), read-only emergency access (today it is as wide as a Workspace admin's for the hour), and logging each record viewed during emergency access. Build them next, or later?
 
 
 - Sign-up default: open, approval required, or invite-only?

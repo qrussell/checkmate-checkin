@@ -142,7 +142,7 @@ stateDiagram-v2
 
 ## Roles and permissions
 
-> **Status:** decided on 2026-12-06 and built in phase 2. Suspending a workspace, read-only emergency access and logging each record viewed are designed but not built yet; see the [roadmap](ROADMAP.md#open-questions).
+> **Status:** decided on 2026-12-06 and built in phase 2. Suspending a workspace, view-only emergency access and logging each record viewed are designed but not built yet; they open [phase 3](ROADMAP.md#phase-3-phone-app-next).
 
 ### Two separate layers
 
@@ -186,8 +186,8 @@ flowchart LR
 - **Every workspace has one owner:** whoever created it, so the owner does not need to be a WordPress admin. The owner is always a Workspace admin of it and cannot be removed; ownership changes only by transfer. Workspaces from before phase 2 are owned by their Workspace admin, or else by the first site Administrator.
 - **The app is membership-based for everyone.** A person sees a workspace in the app only if they have a role in it. A WordPress Administrator who is not a member of someone's workspace does not see it in their dashboard.
 - **Oversight sees the outside, not the inside.** In wp-admin, site overseers (WordPress Administrators and CheckMate Managers), and organization admins for their own organization, see each workspace's name, type, organization, owner, status and dates. They can approve a draft, move a workspace to another organization, archive or restore it, transfer its ownership (for example when the owner leaves), or delete it. They cannot browse its people, registrations, check-ins, notes, reports or log.
-- **Archiving** stops a workspace's links for everyone but keeps its data, until an overseer restores it. (A separate "suspended" status is planned.)
-- **Emergency access** is the only way for an overseer to look inside a workspace they are not a member of, for example in a safeguarding concern or when the owner can't be reached. They must give a reason of at least a few words and get **one hour** of access, which they can end early. The owner and the workspace's admins are emailed the reason at once, and the request, its approval or refusal, the access and any early end are kept in the workspace's Log. During that hour the access is currently as wide as a Workspace admin's; making it read-only and logging each record viewed is planned.
+- **Archiving** stops a workspace's links for everyone but keeps its data, until an overseer restores it. (A separate "suspended" status comes at the start of phase 3.)
+- **Emergency access** is the only way for an overseer to look inside a workspace they are not a member of, for example in a safeguarding concern or when the owner can't be reached. They must give a reason of at least a few words and get **one hour** of access, which they can end early. The owner and the workspace's admins are emailed the reason at once, and the request, its approval or refusal, the access and any early end are kept in the workspace's Log. During that hour the access is currently as wide as a Workspace admin's; making it view-only and logging each record viewed come at the start of phase 3.
 - **Second approval (optional).** A setting under CheckMate → Settings, off by default, makes emergency access wait until a different person who oversees the workspace approves it; they are asked by email, and a request not approved within a day lapses. Turning the setting on or off emails every Administrator and CheckMate Manager and is logged, so it cannot be quietly switched off before an access.
 - **The People directory follows membership too.** CheckMate → People shows an admin only the households of workspaces they belong to, and the ones they added themselves, not every household on the site.
 
