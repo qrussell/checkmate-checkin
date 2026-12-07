@@ -226,6 +226,23 @@ The volunteer gets an email, answers in **My schedule** in their app, and gets a
 
 Families normally keep their own details up to date under My household in the app.
 
+### Accounts: the Users screen in the app
+
+Administrators and CheckMate Managers manage every account from a phone, without wp-admin. On the app's **Home**, tap **Manage users**. Home also says how many new accounts are waiting for approval, and the "waiting for approval" email links straight there.
+
+![The Users screen: search, filters and every account with its access and workspaces](images/app-users.png)
+
+- **Search** by name, username or email, and filter: **Waiting for approval**, **Email not confirmed**, **Locked**, **Managers and admins**, **Members**.
+- Tap a person to see their email, phone, CheckMate access, how they sign in, their household, the **workspaces** they belong to with their role in each, and the account's **history**. You see which workspaces someone is in, never what is inside them.
+- **Approve account** or **Decline and delete** a new account, or **Send the confirmation email again** when someone never got it.
+- **Email a password reset link** when someone is stuck.
+- **Lock account** (with a reason) stops someone signing in any way, password, Google or email link, and signs them out on every device. Their household and history stay. **Unlock account** undoes it.
+- **CheckMate access** (Administrators only) makes someone a CheckMate Manager or a Member. It sits beside their WordPress role and never changes it.
+
+![One account: details, workspaces and roles, actions and history](images/app-user-detail.png)
+
+Nobody can change their own account here or a WordPress Administrator's. A CheckMate Manager acts only on accounts that hold nothing but CheckMate access, so a Manager can never lock out or reset someone with WordPress rights such as an Editor. Every action is kept in the account's history.
+
 ## 9. Dashboard and reports
 
 A workspace's **Dashboard** tab (for roles with "View reports") shows how the program is doing.
@@ -263,7 +280,7 @@ Workspaces are private to their members. A WordPress Administrator or CheckMate 
 
 Members never need wp-admin: CheckMate sends people whose only roles are CheckMate roles to their account page and hides the admin bar. People with setup permissions in a workspace (Coordinator, Workspace admin) see the CheckMate menu, for their own workspaces only, and can manage their workspaces from the app instead. Self-serve workspaces don't open wp-admin: members start them from the app.
 
-To make someone a CheckMate Manager (they oversee CheckMate across the site without any power over the website), go to **Users**, edit the person, and set **CheckMate access** at the bottom of the page.
+To make someone a CheckMate Manager (they oversee CheckMate across the site without any power over the website), open them on the app's **Users** screen and set **CheckMate access**, or in wp-admin go to **Users**, edit the person, and set **CheckMate access** at the bottom of the page.
 
 ![Users → Edit user: the CheckMate access field](images/admin-user-access.png)
 

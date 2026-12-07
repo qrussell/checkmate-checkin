@@ -110,4 +110,13 @@
 			} ).then( look ).catch( close );
 		} );
 	}
+
+	// Buttons that ask before they act (Users screen: decline, lock).
+	document.querySelectorAll( '[data-chkm-confirm]' ).forEach( function ( button ) {
+		button.addEventListener( 'click', function ( e ) {
+			if ( ! window.confirm( button.getAttribute( 'data-chkm-confirm' ) ) ) {
+				e.preventDefault();
+			}
+		} );
+	} );
 } )();

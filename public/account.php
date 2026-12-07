@@ -106,6 +106,7 @@ function chkm_account_messages() {
 		'bad_login'         => [ false, __( 'That username or email and password do not match.', 'checkmate-checkin' ) ],
 		'chkm_locked'       => [ false, __( 'Too many wrong passwords. Try again in 15 minutes, or reset your password.', 'checkmate-checkin' ) ],
 		'chkm_unverified'   => [ false, __( 'Please confirm your email first: open the link we sent you. You can have it sent again below.', 'checkmate-checkin' ) ],
+		'chkm_locked_account' => [ false, __( 'This account is locked. Please contact the organization.', 'checkmate-checkin' ) ],
 		'chkm_pending'      => [ false, __( 'Your account is waiting for approval. You will get an email when it is approved.', 'checkmate-checkin' ) ],
 		'check_email'       => [ true, __( 'Almost done: we sent you an email. Open its link to confirm your address.', 'checkmate-checkin' ) ],
 		'pending'           => [ true, __( 'Thanks! Your account waits for approval. You will get an email when it is approved.', 'checkmate-checkin' ) ],
@@ -330,7 +331,7 @@ function chkm_account_signin( array $post, array $keep, $return ) {
 	);
 	if ( is_wp_error( $user ) ) {
 		$code = $user->get_error_code();
-		$msg  = in_array( $code, [ 'chkm_locked', 'chkm_unverified', 'chkm_pending' ], true ) ? $code : 'bad_login';
+		$msg  = in_array( $code, [ 'chkm_locked', 'chkm_locked_account', 'chkm_unverified', 'chkm_pending' ], true ) ? $code : 'bad_login';
 		chkm_account_redirect( $msg, array_merge( $keep, [ 'chkm_f' => chkm_keep_typed( [ 'login' => $login ] ) ] ) );
 	}
 	if ( ! empty( $keep['chkm_invite'] ) ) {
@@ -459,7 +460,7 @@ function chkm_account_link_existing( $op, array $post ) {
 	$check = wp_authenticate( $user->user_login, (string) ( $post['password'] ?? '' ) );
 	if ( is_wp_error( $check ) ) {
 		$code = $check->get_error_code();
-		chkm_account_redirect( in_array( $code, [ 'chkm_locked', 'chkm_pending' ], true ) ? $code : 'bad_password', [ 'chkm_link' => $token ] );
+		chkm_account_redirect( in_array( $code, [ 'chkm_locked', 'chkm_locked_account', 'chkm_pending' ], true ) ? $code : 'bad_password', [ 'chkm_link' => $token ] );
 	}
 	delete_transient( 'chkm_gl_' . hash( 'sha256', $token ) );
 	chkm_complete_google_link( $user, $data );
@@ -539,6 +540,9 @@ function chkm_handle_verify_link( $value ) {
 	}
 	if ( get_user_meta( $user->ID, 'chkm_pending', true ) ) {
 		chkm_account_redirect( 'pending' );
+	}
+	if ( chkm_account_locked( $user->ID ) ) {
+		chkm_account_redirect( 'chkm_locked_account' );
 	}
 	chkm_sign_user_in( $user );
 	chkm_account_redirect( 'verified' );

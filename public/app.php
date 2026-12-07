@@ -10,6 +10,8 @@
  * - Station: for people who run check-in, their activities, Who's here, and
  *   turning a shared tablet into a station (see includes/stations.php).
  * - Coordinator: today's and upcoming activities with counts and links.
+ * - Users (from Home, for Administrators and CheckMate Managers): every
+ *   account, approvals, access and locking (see public/app-users.php).
  *
  * It lives at /checkmate/app/, or on any page holding the [checkmate_app]
  * shortcode, which then shows the app full screen without the theme.
@@ -490,6 +492,9 @@ function chkm_app_state() {
 	} elseif ( 'workspaces' === $screen && chkm_app_may_manage_workspaces() ) {
 		// Reached from Home, not the tab bar (see chkm_render_app_manage_links()).
 		$screen = 'workspaces';
+	} elseif ( 'users' === $screen && chkm_may_manage_users() ) {
+		// Reached from Home (see chkm_render_app_user_links()).
+		$screen = 'users';
 	} elseif ( 'activities' === $screen && chkm_app_may_manage_activities() ) {
 		// Reached from Coordinator and the Workspaces screen.
 		$screen = 'activities';
@@ -554,6 +559,9 @@ function chkm_render_app_screen( array $state ) {
 			break;
 		case 'activities':
 			chkm_render_app_activities();
+			break;
+		case 'users':
+			chkm_render_app_users();
 			break;
 		case 'station_home':
 			chkm_render_station_home( $state['station'] );
@@ -645,6 +653,7 @@ function chkm_render_app_home() {
 		</ul>
 	<?php endif; ?>
 	<?php chkm_render_app_manage_links(); ?>
+	<?php chkm_render_app_user_links(); ?>
 	<h2><?php esc_html_e( 'Check in', 'checkmate-checkin' ); ?></h2>
 	<?php
 	$events = chkm_app_upcoming_events();
