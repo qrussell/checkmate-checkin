@@ -50,7 +50,7 @@ if ( in_array( $chkm_state['screen'], [ 'workspaces', 'activities' ], true ) ) {
 	<?php if ( count( $chkm_state['menu'] ) > 1 ) : ?>
 		<nav class="chkm-app-nav" aria-label="<?php esc_attr_e( 'App', 'checkmate-checkin' ); ?>">
 			<?php foreach ( $chkm_state['menu'] as $chkm_key => $chkm_label ) : ?>
-				<a href="<?php echo esc_url( chkm_app_url( [ 's' => $chkm_key ] ) ); ?>"<?php echo $chkm_key === $chkm_state['screen'] ? ' aria-current="page"' : ''; ?>><?php echo esc_html( $chkm_label ); ?></a>
+				<a href="<?php echo esc_url( chkm_app_url( [ 's' => $chkm_key ] ) ); ?>"<?php echo $chkm_key === $chkm_state['screen'] ? ' aria-current="page"' : ''; ?>><span class="dashicons <?php echo esc_attr( chkm_app_screen_icon( $chkm_key ) ); ?>" aria-hidden="true"></span><span class="chkm-app-nav-label"><?php echo esc_html( $chkm_label ); ?></span></a>
 			<?php endforeach; ?>
 		</nav>
 	<?php endif; ?>

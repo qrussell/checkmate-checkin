@@ -433,3 +433,85 @@
 	list-style: disc;
 	margin-left: 20px;
 }
+
+/*
+ * Phones and tablets. wp-admin itself turns responsive at 782px; CheckMate's
+ * own tables and inline forms follow it here.
+ */
+.chkm-grid-scroll,
+.chkm-inline-form {
+	position: relative; /* Hidden labels are absolute: keep them inside their box. */
+}
+
+.chkm-inline-form {
+	max-width: 100%;
+}
+
+.chkm-inline-form input,
+.chkm-inline-form select {
+	max-width: 100%;
+}
+
+/* Rooms: let the fields shrink so the table fits beside the admin menu on a tablet. */
+.chkm-rooms input.regular-text {
+	width: 100%;
+	min-width: 8em;
+}
+
+.chkm-rooms input.small-text {
+	width: 4.5em;
+}
+
+@media screen and (max-width: 1280px) {
+	/* Wide tables scroll sideways inside the page instead of pushing it wider. */
+	body[class*="page_chkm-"] .wrap .widefat.chkm-rooms,
+	body[class*="page_chkm-"] .wrap .widefat.chkm-positions,
+	body[class*="page_chkm-"] .wrap .widefat.chkm-schedule,
+	body[class*="page_chkm-"] .wrap .widefat.chkm-members-table {
+		display: block;
+		max-width: 100%;
+		overflow-x: auto;
+		position: relative;
+	}
+}
+
+@media screen and (max-width: 782px) {
+	body[class*="page_chkm-"] .wrap .widefat:not(.form-table) {
+		display: block;
+		max-width: 100%;
+		overflow-x: auto;
+		position: relative;
+		-webkit-overflow-scrolling: touch;
+	}
+
+	body[class*="page_chkm-"] .wrap .widefat td,
+	body[class*="page_chkm-"] .wrap .widefat th {
+		min-width: 4em;
+	}
+
+	/* Text-style buttons (Remove, Delete): a finger-sized target. */
+	body[class*="page_chkm-"] .wrap .button-link {
+		min-height: 36px;
+		padding: 6px 4px;
+	}
+
+	body[class*="page_chkm-"] .nav-tab-wrapper {
+		display: flex;
+		flex-wrap: nowrap;
+		overflow-x: auto;
+		gap: 4px;
+	}
+
+	body[class*="page_chkm-"] .nav-tab {
+		flex: none;
+		margin: 0;
+	}
+
+	.chkm-qr-panel {
+		padding: 12px;
+	}
+
+	.chkm-role-grid tbody th {
+		min-width: 180px;
+	}
+}

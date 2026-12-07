@@ -270,6 +270,25 @@ function chkm_app_screens( $signed_in, $runs, $coordinates, array $more = [] ) {
 	return $screens;
 }
 
+/**
+ * The Dashicons class of a tab in the app's tab bar.
+ *
+ * @param string $screen Screen key from chkm_app_screens().
+ * @return string
+ */
+function chkm_app_screen_icon( $screen ) {
+	$icons = [
+		'home'        => 'dashicons-admin-home',
+		'pass'        => 'dashicons-id',
+		'schedule'    => 'dashicons-calendar-alt',
+		'signup'      => 'dashicons-clipboard',
+		'household'   => 'dashicons-groups',
+		'station'     => 'dashicons-tablet',
+		'coordinator' => 'dashicons-chart-bar',
+	];
+	return $icons[ $screen ] ?? 'dashicons-marker';
+}
+
 /** Permissions that open the Coordinator screen. */
 function chkm_coordinator_permissions() {
 	return [ 'manage_activities', 'manage_registrations', 'view_reports' ];

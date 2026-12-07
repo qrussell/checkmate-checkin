@@ -18,6 +18,22 @@
 		document.addEventListener( 'visibilitychange', keepAwake );
 	}
 
+	// Tab bar: when the tabs do not all fit, fade the edge until it is scrolled to the end.
+	var nav = document.querySelector( '.chkm-app-nav' );
+	if ( nav ) {
+		var edge = function () {
+			nav.classList.toggle( 'is-scrollable', nav.scrollWidth > nav.clientWidth + 1 );
+			nav.classList.toggle( 'is-scrolled-end', nav.scrollLeft + nav.clientWidth >= nav.scrollWidth - 1 );
+		};
+		edge();
+		nav.addEventListener( 'scroll', edge, { passive: true } );
+		window.addEventListener( 'resize', edge );
+		var current = nav.querySelector( '[aria-current="page"]' );
+		if ( current && current.scrollIntoView && nav.scrollWidth > nav.clientWidth ) {
+			nav.scrollLeft = current.offsetLeft - ( nav.clientWidth - current.offsetWidth ) / 2;
+		}
+	}
+
 	// Kiosk-mode steps: show only this device's when we can tell which it is.
 	var agent = window.navigator.userAgent;
 	var apple = /iPad|iPhone|iPod/.test( agent ) || ( agent.indexOf( 'Macintosh' ) > -1 && navigator.maxTouchPoints > 1 );

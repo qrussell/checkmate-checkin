@@ -28,6 +28,12 @@
 .chkm-form input[type="email"],
 .chkm-form input[type="tel"],
 .chkm-form input[type="number"],
+.chkm-form input[type="password"],
+.chkm-form input[type="date"],
+.chkm-form input[type="time"],
+.chkm-form input[type="datetime-local"],
+.chkm-form input[type="url"],
+.chkm-form input[type="search"],
 .chkm-form select,
 .chkm-form textarea {
 	width: 100%;
@@ -56,7 +62,17 @@
 .chkm-person {
 	display: grid;
 	grid-template-columns: 1fr 1fr;
+	align-items: end;
 	gap: 10px;
+}
+
+/* Keep native date pickers the same height as the text fields around them. */
+.chkm-form input[type="date"],
+.chkm-form input[type="time"],
+.chkm-form input[type="datetime-local"] {
+	min-height: 48px;
+	-webkit-appearance: none;
+	appearance: none;
 }
 
 .chkm-check {
