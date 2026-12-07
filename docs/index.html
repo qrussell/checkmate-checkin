@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CheckMate – check-in, pickup and sign-up from phones</title>
 <meta name="description" content="CheckMate is a WordPress plugin for check-in, secure children's pickup, event registration and volunteer schedules from phones and tablets, for churches, schools, daycares and any organization that hosts programs.">
-<link rel="canonical" href="https://__SITE__/">
-<meta property="og:url" content="https://__SITE__/">
+<link rel="canonical" href="https://checkmate.cielocloud.org/">
+<meta property="og:url" content="https://checkmate.cielocloud.org/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="CheckMate – check-in, pickup and sign-up from phones">
 <meta property="og:description" content="A WordPress plugin for check-in, secure children's pickup, event registration and volunteer schedules, on the phones people already carry.">
-<meta property="og:image" content="https://__SITE__/assets/og.png">
+<meta property="og:image" content="https://checkmate.cielocloud.org/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232f6fde'/%3E%3Cpath d='M17 33l10 10 20-22' fill='none' stroke='%23fff' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
@@ -111,7 +111,7 @@ main a.ck-btn-main{color:var(--ck-sun-ink)}
 main a.ck-btn-ghost{color:var(--ck-ink)}
 
 /* Hero */
-.hero{padding:clamp(40px,6vw,80px) 0 clamp(56px,7vw,96px);overflow:hidden}
+.hero{padding:clamp(40px,6vw,80px) 0 clamp(76px,8vw,110px);overflow:hidden}
 .ck-hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(24px,4vw,56px);align-items:center}
 .ck-pill{display:inline-flex;gap:8px;align-items:center;font:700 13px/1 'JetBrains Mono',monospace;color:var(--ck-mute);border:1px dashed var(--ck-line);padding:7px 10px;border-radius:999px}
 .hero h1{font-size:clamp(46px,6.4vw,80px);line-height:1;font-weight:800;letter-spacing:-.02em;margin:16px 0 0}
@@ -199,6 +199,100 @@ main .ck-get a{color:#fff}
 .ck-foot a:hover{color:var(--ck-ink)}
 .ck-foot ul{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px 18px}
 
+
+/* Hero slideshow */
+.ck-slides{aspect-ratio:585/1266}
+.ck-slides img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;opacity:0;transition:opacity .6s ease}
+.ck-slides img.ck-on{opacity:1}
+.ck-ticket b.ck-cap{font:700 15px/1.25 Figtree,sans-serif;letter-spacing:0;max-width:200px}
+.ck-dots{position:absolute;left:0;bottom:-34px;display:flex;gap:6px;align-items:center;z-index:4}
+.ck-dots button{width:12px;height:12px;border-radius:50%;border:2px solid var(--ck-mute);background:transparent;padding:0;cursor:pointer}
+.ck-dots button[aria-pressed="true"]{background:var(--ck-sun);border-color:var(--ck-sun)}
+.ck-dots .ck-pause{width:30px;height:30px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;color:var(--ck-mute);border-width:1px}
+.ck-dots .ck-pause svg{width:14px;height:14px}
+.ck-dots .ck-pause[aria-pressed="true"]{background:transparent;border-color:var(--ck-sun);color:var(--ck-sun)}
+
+/* Facts */
+.ck-facts{background:var(--ck-blue);color:#fff}
+.ck-facts-in{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding-block:26px}
+.ck-facts b{display:block;font:800 clamp(34px,4vw,48px)/1 Figtree,sans-serif;color:#fff}
+.ck-facts span{font:500 15px/1.35 Figtree,sans-serif;color:#dfe8ff}
+
+/* Workspace types */
+.ck-types{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:22px;margin-top:30px;align-items:start}
+.ck-typelist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ck-typelist button{text-align:left;padding:14px 16px;border-radius:14px;border:1px solid var(--ck-line);background:var(--ck-card);color:var(--ck-ink);cursor:pointer;min-height:44px}
+.ck-typelist b{display:block;font:700 16px Figtree,sans-serif}
+.ck-typelist span{display:block;font:14px/1.35 Figtree,sans-serif;color:var(--ck-mute);margin-top:3px}
+.ck-typelist button[aria-checked="true"]{border:2px solid var(--ck-tc,var(--ck-blue));box-shadow:var(--ck-shadow)}
+.ck-typecard{padding:22px}
+.ck-tile{display:flex;flex-direction:column;gap:6px;color:#fff;background:var(--ck-tc,#2e7d32);border-radius:14px;padding:18px;max-width:260px;margin-bottom:18px;transition:background .3s}
+.ck-tile svg{width:28px;height:28px}
+.ck-tile b{font:800 20px Figtree,sans-serif}
+.ck-tile span{font:14px Figtree,sans-serif;opacity:.9}
+.ck-mods{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-wrap:wrap;gap:8px}
+.ck-mods li{font:600 14px Figtree,sans-serif;padding:7px 12px;border-radius:999px;border:1px dashed var(--ck-line);color:var(--ck-mute);transition:all .25s}
+.ck-mods li.on{border-style:solid;border-color:transparent;background:var(--ck-sun);color:var(--ck-sun-ink)}
+.ck-mods li.on::before{content:"\2713  "}
+
+/* Rooms */
+.ck-roomsbox{grid-column:1/-1}
+.ck-rooms{display:grid;gap:12px;margin-top:12px}
+.ck-room{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr) 64px;gap:12px;align-items:center}
+.ck-room span{font-weight:700;color:var(--ck-ink)}
+.ck-room small{display:block;font-weight:500;color:var(--ck-mute);font-size:13px}
+.ck-room i{display:block;height:14px;border-radius:99px;background:var(--ck-line);overflow:hidden}
+.ck-room em{display:block;height:100%;background:var(--ck-ok);border-radius:99px;transition:width .5s ease}
+.ck-room.full em{background:var(--ck-warn)}
+.ck-room b{white-space:nowrap;font:700 15px 'JetBrains Mono',monospace;text-align:right;color:var(--ck-ink)}
+.ck-room.ck-bump b{color:var(--ck-accent)}
+
+/* Sunday flow */
+.ck-flow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:28px;margin-top:30px;align-items:start}
+.ck-flowsteps{list-style:none;padding:0;margin:0;display:grid;gap:10px;position:relative}
+.ck-flowsteps button{width:100%;text-align:left;display:block;padding:14px 16px 14px 52px;border-radius:14px;border:1px solid var(--ck-line);background:var(--ck-card);color:var(--ck-ink);cursor:pointer;position:relative;counter-increment:f}
+.ck-flowsteps{counter-reset:f}
+.ck-flowsteps button::before{content:counter(f);position:absolute;left:14px;top:14px;width:26px;height:26px;border-radius:50%;background:var(--ck-line);color:var(--ck-ink);font:800 13px/26px Figtree,sans-serif;text-align:center}
+.ck-flowsteps button[aria-selected="true"]{border-color:var(--ck-blue);box-shadow:var(--ck-shadow)}
+.ck-flowsteps button[aria-selected="true"]::before{background:var(--ck-sun);color:var(--ck-sun-ink)}
+.ck-flowsteps b{display:block;font:700 17px Figtree,sans-serif}
+.ck-flowsteps span{display:block;font:15px/1.4 Figtree,sans-serif;color:var(--ck-mute);margin-top:2px}
+.ck-flowsteps .ck-bar{position:absolute;left:0;bottom:0;height:3px;background:var(--ck-sun);border-radius:3px;width:0}
+.ck-flowshot{margin:0;padding:14px;text-align:center}
+.ck-flowshot img{display:block;max-width:100%;max-height:560px;width:auto;height:auto;margin:0 auto;border-radius:16px;border:1px solid var(--ck-line);transition:opacity .3s}
+.ck-flowshot figcaption{margin-top:12px;font-size:15px;color:var(--ck-mute)}
+
+/* Help */
+.ck-help{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:28px}
+.ck-hcard{display:flex;flex-direction:column;gap:6px;padding:18px;text-decoration:none;transition:transform .2s}
+.ck-hcard:hover{transform:translateY(-3px)}
+.ck-hcard svg{width:28px;height:28px;color:var(--ck-accent)}
+main .ck-hcard b{font:800 18px Figtree,sans-serif;color:var(--ck-ink)}
+main .ck-hcard span{font:14px/1.4 Figtree,sans-serif;color:var(--ck-mute)}
+.ck-search{margin-top:16px;padding:20px}
+.ck-search b{font:700 17px Figtree,sans-serif;color:var(--ck-ink)}
+.ck-search input{display:block;width:100%;margin-top:10px;min-height:48px;padding:0 14px;font:16px Figtree,sans-serif;border-radius:12px;border:1px solid var(--ck-line);background:var(--ck-bg);color:var(--ck-ink)}
+.ck-topics{list-style:none;padding:0;margin:10px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 16px;max-height:330px;overflow:auto}
+.ck-topics a{display:flex;justify-content:space-between;gap:10px;padding:8px 6px;border-bottom:1px solid var(--ck-line);text-decoration:none}
+.ck-topics a span{color:var(--ck-ink);font-weight:600;font-size:15px}
+.ck-topics a small{color:var(--ck-mute);font-size:12px;white-space:nowrap}
+.ck-topics a:hover span{color:var(--ck-accent)}
+.ck-sub{margin-top:36px !important}
+
+/* FAQ */
+.ck-faqwrap{max-width:860px}
+.ck-faq{display:grid;gap:10px;margin-top:24px}
+.ck-faq details{padding:0}
+.ck-faq summary{cursor:pointer;padding:16px 18px;font:700 17px Figtree,sans-serif;color:var(--ck-ink);list-style:none;display:flex;justify-content:space-between;gap:12px}
+.ck-faq summary::after{content:"+";font-size:22px;line-height:1;color:var(--ck-accent)}
+.ck-faq details[open] summary::after{content:"\2212"}
+.ck-faq summary::-webkit-details-marker{display:none}
+.ck-faq details p{margin:0;padding:0 18px 16px;color:var(--ck-mute)}
+
+@media (max-width:980px){.ck-help{grid-template-columns:repeat(2,minmax(0,1fr))}.ck-topics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:860px){.ck-types,.ck-flow{grid-template-columns:minmax(0,1fr)}.ck-facts-in{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.ck-typelist,.ck-help,.ck-topics{grid-template-columns:minmax(0,1fr)}.ck-room{grid-template-columns:minmax(0,1fr) 76px}.ck-room i{grid-column:1/-1;grid-row:2}}
+
 .ck-js .ck-reveal{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}
 .ck-js .ck-reveal.ck-in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.ck-js .ck-reveal{opacity:1;transform:none;transition:none}}
@@ -217,8 +311,9 @@ main .ck-get a{color:#fff}
   </a>
   <nav id="site-nav" aria-label="Sections">
     <a href="#features">Features</a>
+    <a href="#workspaces">Workspaces</a>
     <a href="#try">Try it</a>
-    <a href="#guide">Help guide</a>
+    <a href="#guide">Help</a>
     <a href="#developers">Developers</a>
     <a href="#privacy">Privacy</a>
     <a href="#install">Install</a>
@@ -253,11 +348,33 @@ main .ck-get a{color:#fff}
         <li>Churches and kids' ministry</li><li>Schools and daycares</li><li>Camps and clubs</li><li>Events and classes</li>
       </ul>
     </div>
-    <div class="ck-stage" aria-label="CheckMate on a phone">
+    <div class="ck-stage" aria-roledescription="carousel" aria-label="The CheckMate app on a phone">
       <div class="ck-phone ck-p2"><img src="guide/images/member-app-home.png" width="585" height="1266" alt="The CheckMate app's home screen with workspace tiles and activities open for check-in"></div>
-      <div class="ck-phone ck-p1"><img src="guide/images/member-checkin-done.png" width="585" height="1266" alt="Checked in: two children placed in their rooms, with the pickup code S6DF"></div>
-      <div class="ck-ticket" aria-hidden="true"><span>Pickup code</span><b>S6DF</b></div>
+      <div class="ck-phone ck-p1 ck-slides">
+        <img class="ck-on" src="guide/images/member-checkin-done.png" width="585" height="1266" alt="Checked in: two children placed in their rooms, with the pickup code S6DF" data-cap="Checked in, with a pickup code">
+        <img src="guide/images/member-pass.png" width="585" height="1266" alt="My pass: the household's QR code" data-cap="My pass, to scan at a station" loading="lazy">
+        <img src="guide/images/member-household-pickup.png" width="585" height="1266" alt="Who may pick up the children, and who may not" data-cap="Who may pick up, and who may not" loading="lazy">
+        <img src="guide/images/member-schedule.png" width="585" height="1266" alt="My schedule with volunteer shifts to accept or decline" data-cap="Volunteer shifts to accept" loading="lazy">
+      </div>
+      <div class="ck-ticket" aria-live="polite"><span>On the phone</span><b class="ck-cap">Checked in, with a pickup code</b></div>
+      <div class="ck-dots" role="group" aria-label="Choose a screen" hidden>
+        <button type="button" aria-label="Screen 1: Checked in" aria-pressed="true"></button>
+        <button type="button" aria-label="Screen 2: My pass" aria-pressed="false"></button>
+        <button type="button" aria-label="Screen 3: Pickup lists" aria-pressed="false"></button>
+        <button type="button" aria-label="Screen 4: My schedule" aria-pressed="false"></button>
+        <button type="button" class="ck-pause" aria-label="Pause the slideshow" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+      </div>
     </div>
+  </div>
+</section>
+
+
+<section id="facts" class="ck-facts" aria-label="CheckMate at a glance">
+  <div class="ck-wrap ck-facts-in">
+    <div><b class="ck-count" data-n="6">6</b><span>workspace types to start from</span></div>
+    <div><b class="ck-count" data-n="5">5</b><span>ready-made roles, plus your own</span></div>
+    <div><b class="ck-count" data-n="4">4</b><span>characters in every pickup code</span></div>
+    <div><b class="ck-count" data-n="0">0</b><span>trackers, ads or analytics</span></div>
   </div>
 </section>
 
@@ -279,10 +396,38 @@ main .ck-get a{color:#fff}
   </div>
 </section>
 
-<section id="try" class="ck-band">
+
+<section id="workspaces" class="ck-band">
+  <div class="ck-wrap">
+    <h2>Start each program from a type</h2>
+    <p class="ck-lede">A type switches on the right modules and roles. Change anything later. Pick one to see what it starts with.</p>
+    <div class="ck-types">
+      <div class="ck-typelist" role="radiogroup" aria-label="Workspace types">
+        <button type="button" role="radio" aria-checked="true" data-t="0"><b>Kids check-in</b><span>Sunday school, nursery, youth night</span></button>
+        <button type="button" role="radio" aria-checked="false" tabindex="-1" data-t="1"><b>Event registration</b><span>VBS, retreat, banquet, class</span></button>
+        <button type="button" role="radio" aria-checked="false" tabindex="-1" data-t="2"><b>Volunteer management</b><span>Greeters, kitchen, kids team</span></button>
+        <button type="button" role="radio" aria-checked="false" tabindex="-1" data-t="3"><b>Sign-up sheet</b><span>Potluck dishes, carpool, meal train</span></button>
+        <button type="button" role="radio" aria-checked="false" tabindex="-1" data-t="4"><b>Membership roster</b><span>Daycare, school class, club</span></button>
+        <button type="button" role="radio" aria-checked="false" tabindex="-1" data-t="5"><b>General attendance</b><span>Small groups, classes, meetings</span></button>
+      </div>
+      <div class="ck-card ck-typecard" aria-live="polite">
+        <div class="ck-tile" id="ck-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1.8 1.6 5.2 1.6 7 0M9 10h.01M15 10h.01"/></svg><b id="ck-tname">Kids check-in</b><span id="ck-trole">Your role: Workspace admin</span></div>
+        <h3>Modules it starts with</h3>
+        <ul class="ck-mods" id="ck-mods">
+          <li data-m="registration">Registration</li><li data-m="checkin" class="on">Check-in</li><li data-m="secure_pickup" class="on">Secure pickup</li>
+          <li data-m="rooms" class="on">Rooms</li><li data-m="volunteers">Volunteer shifts</li><li data-m="labels" class="on">Labels</li>
+        </ul>
+        <p class="ck-note" id="ck-taud">Who can use its links: anyone with the link.</p>
+        <a class="ck-more" href="guide/#admins--add-a-workspace" target="_top">How to add a workspace →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="try" class="ck-band ck-alt">
   <div class="ck-wrap">
     <h2>Try a pickup code</h2>
-    <p class="ck-lede">This is how a kids' check-in keeps children safe. Check two made-up children in, then try to check them out with the right code and with a wrong one. Nothing here is saved or sent anywhere.</p>
+    <p class="ck-lede">This is how a kids' check-in keeps children safe. Check two made-up children in, watch the rooms fill, then try to check them out with the right code and with a wrong one. Nothing here is saved or sent anywhere.</p>
     <div class="ck-try">
       <div class="ck-card ck-demo" id="ck-demo-in">
         <h3>1. A parent checks in</h3>
@@ -312,6 +457,37 @@ main .ck-get a{color:#fff}
           <li>Lost code? Staff check who it is against the family's pickup list and ID first.</li>
         </ol>
       </div>
+      <div class="ck-card ck-demo ck-roomsbox">
+        <h3>3. Who's here, by room</h3>
+        <p class="ck-note">Staff see each room fill up against its capacity. These counts follow the demo.</p>
+        <div class="ck-rooms" id="ck-rooms-live">
+          <div class="ck-room" data-room="Nursery" data-n="3" data-cap="8"><span>Nursery <small>ages 0 to 2</small></span><i><em style="width:37.5%"></em></i><b>3 / 8</b></div>
+          <div class="ck-room" data-room="Preschool" data-n="8" data-cap="12"><span>Preschool <small>ages 3 to 5</small></span><i><em style="width:66.7%"></em></i><b>8 / 12</b></div>
+          <div class="ck-room" data-room="Elementary" data-n="13" data-cap="20"><span>Elementary <small>ages 6 to 11</small></span><i><em style="width:65%"></em></i><b>13 / 20</b></div>
+        </div>
+        <a class="ck-more" href="guide/#staff--whos-here" target="_top">How Who's here works →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section id="sunday" class="ck-band">
+  <div class="ck-wrap">
+    <h2>A Sunday morning with CheckMate</h2>
+    <p class="ck-lede">From the week before to the report after. Step through it, or let it play.</p>
+    <div class="ck-flow">
+      <ol class="ck-flowsteps" role="tablist" aria-label="Sunday morning, step by step">
+        <li><button type="button" role="tab" aria-selected="true" aria-controls="ck-fp" data-i="0"><b>During the week</b><span>Families add children, birthdays, allergies and who may pick up.</span></button></li>
+        <li><button type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="ck-fp" data-i="1"><b>At the door</b><span>A tablet station, or the QR code on a family's own phone.</span></button></li>
+        <li><button type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="ck-fp" data-i="2"><b>In the rooms</b><span>Staff see who's here, alerts and pickup warnings.</span></button></li>
+        <li><button type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="ck-fp" data-i="3"><b>At pickup</b><span>The pickup code releases only the right children.</span></button></li>
+        <li><button type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="ck-fp" data-i="4"><b>On Monday</b><span>The dashboard shows attendance and first-time guests.</span></button></li>
+      </ol>
+      <figure class="ck-card ck-flowshot" id="ck-fp" role="tabpanel" aria-live="polite">
+        <img id="ck-fimg" src="guide/images/member-household-person.png" width="585" height="1266" loading="lazy" alt="Editing a child in My household: date of birth, grade, alerts and notes for staff">
+        <figcaption><span id="ck-fcap">Families keep their own household: one place, shared by every program.</span> <a id="ck-flink" href="guide/#families--your-household" target="_top">Read more →</a></figcaption>
+      </figure>
     </div>
   </div>
 </section>
@@ -320,6 +496,71 @@ main .ck-get a{color:#fff}
   <div class="ck-wrap">
     <h2>Help guide</h2>
     <p class="ck-lede">A screen-by-screen guide with real screenshots, for each person who uses CheckMate. The screenshots come from a test site with made-up families.</p>
+    <div class="ck-help">
+      <a class="ck-card ck-hcard" href="guide/#admins" target="_top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><b>Setting up</b><span>Settings, workspaces, roles, rooms, QR codes, registration</span></a>
+      <a class="ck-card ck-hcard" href="guide/#staff" target="_top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg><b>Running check-in</b><span>Who's here, check-out, alerts and pickup warnings</span></a>
+      <a class="ck-card ck-hcard" href="guide/#stations" target="_top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><b>Stations and kiosks</b><span>Tablets at the door, Guided Access and app pinning</span></a>
+      <a class="ck-card ck-hcard" href="guide/#families" target="_top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><b>Families and members</b><span>Household, My pass, checking in, registering</span></a>
+    </div>
+    <div class="ck-card ck-search">
+      <label for="ck-q"><b>Search the help guide</b></label>
+      <input id="ck-q" type="search" placeholder="Try pickup, kiosk, rooms, Google, offline" autocomplete="off">
+      <p class="ck-note" id="ck-qn" aria-live="polite"></p>
+      <ul class="ck-topics" id="ck-topics">
+<!-- guide-topics -->
+<li><a href="guide/#overview--the-words-checkmate-uses" target="_top"><span>The words CheckMate uses</span><small>Overview</small></a></li>
+<li><a href="guide/#overview--about-the-screenshots" target="_top"><span>About the screenshots</span><small>Overview</small></a></li>
+<li><a href="guide/#admins--1-settings" target="_top"><span>Settings</span><small>Setting up</small></a></li>
+<li><a href="guide/#admins--2-workspaces" target="_top"><span>Workspaces</span><small>Setting up</small></a></li>
+<li><a href="guide/#admins--add-a-workspace" target="_top"><span>Add a workspace</span><small>Setting up</small></a></li>
+<li><a href="guide/#admins--workspace-settings" target="_top"><span>Workspace settings</span><small>Setting up</small></a></li>
+<li><a href="guide/#admins--3-people-and-roles" target="_top"><span>People and roles</span><small>Setting up</small></a></li>
+<li><a href="guide/#admins--add-people-to-a-workspace" target="_top"><span>Add people to a workspace</span><small>Setting up</small></a></li>
+<li><a href="guide/#admins--roles-and-what-they-allow" target="_top"><span>Roles and what they allow</span><small>Setting up</small></a></li>
+<li><a href="guide/#admins--4-rooms-kids-check-in" target="_top"><span>Rooms (kids check-in)</span><small>Setting up</small></a></li>
+<li><a href="guide/#admins--5-activities-and-qr-codes" target="_top"><span>Activities and QR codes</span><small>Setting up</small></a></li>
+<li><a href="guide/#admins--the-activitys-qr-code" target="_top"><span>The activity&#x27;s QR code</span><small>Setting up</small></a></li>
+<li><a href="guide/#admins--details" target="_top"><span>Details</span><small>Setting up</small></a></li>
+<li><a href="guide/#admins--6-registration" target="_top"><span>Registration</span><small>Setting up</small></a></li>
+<li><a href="guide/#admins--7-volunteer-schedules" target="_top"><span>Volunteer schedules</span><small>Setting up</small></a></li>
+<li><a href="guide/#admins--8-the-people-directory" target="_top"><span>The People directory</span><small>Setting up</small></a></li>
+<li><a href="guide/#admins--9-dashboard-and-reports" target="_top"><span>Dashboard and reports</span><small>Setting up</small></a></li>
+<li><a href="guide/#admins--10-the-log" target="_top"><span>The log</span><small>Setting up</small></a></li>
+<li><a href="guide/#admins--11-oversight-site-admins" target="_top"><span>Oversight (site admins)</span><small>Setting up</small></a></li>
+<li><a href="guide/#admins--12-who-can-open-wp-admin" target="_top"><span>Who can open wp-admin</span><small>Setting up</small></a></li>
+<li><a href="guide/#staff--your-app" target="_top"><span>Your app</span><small>Running check-in</small></a></li>
+<li><a href="guide/#staff--the-coordinator-screen" target="_top"><span>The Coordinator screen</span><small>Running check-in</small></a></li>
+<li><a href="guide/#staff--checking-families-in" target="_top"><span>Checking families in</span><small>Running check-in</small></a></li>
+<li><a href="guide/#staff--whos-here" target="_top"><span>Who&#x27;s here</span><small>Running check-in</small></a></li>
+<li><a href="guide/#staff--checking-children-out" target="_top"><span>Checking children out</span><small>Running check-in</small></a></li>
+<li><a href="guide/#staff--alerts-and-pickup-warnings" target="_top"><span>Alerts and pickup warnings</span><small>Running check-in</small></a></li>
+<li><a href="guide/#staff--your-own-shifts" target="_top"><span>Your own shifts</span><small>Running check-in</small></a></li>
+<li><a href="guide/#staff--quick-answers" target="_top"><span>Quick answers</span><small>Running check-in</small></a></li>
+<li><a href="guide/#stations--two-kinds-of-station" target="_top"><span>Two kinds of station</span><small>Stations and kiosks</small></a></li>
+<li><a href="guide/#stations--set-up-a-station" target="_top"><span>Set up a station</span><small>Stations and kiosks</small></a></li>
+<li><a href="guide/#stations--lock-the-tablet-in-the-app" target="_top"><span>Lock the tablet in the app</span><small>Stations and kiosks</small></a></li>
+<li><a href="guide/#stations--ipad-or-iphone-guided-access" target="_top"><span>iPad or iPhone: Guided Access</span><small>Stations and kiosks</small></a></li>
+<li><a href="guide/#stations--android-app-pinning" target="_top"><span>Android: app pinning</span><small>Stations and kiosks</small></a></li>
+<li><a href="guide/#stations--good-to-know" target="_top"><span>Good to know</span><small>Stations and kiosks</small></a></li>
+<li><a href="guide/#stations--using-a-station" target="_top"><span>Using a station</span><small>Stations and kiosks</small></a></li>
+<li><a href="guide/#stations--leave-station-mode" target="_top"><span>Leave station mode</span><small>Stations and kiosks</small></a></li>
+<li><a href="guide/#stations--if-a-tablet-is-lost" target="_top"><span>If a tablet is lost</span><small>Stations and kiosks</small></a></li>
+<li><a href="guide/#families--sign-in-or-create-an-account" target="_top"><span>Sign in or create an account</span><small>Families and members</small></a></li>
+<li><a href="guide/#families--add-the-app-to-your-phone" target="_top"><span>Add the app to your phone</span><small>Families and members</small></a></li>
+<li><a href="guide/#families--your-household" target="_top"><span>Your household</span><small>Families and members</small></a></li>
+<li><a href="guide/#families--my-pass" target="_top"><span>My pass</span><small>Families and members</small></a></li>
+<li><a href="guide/#families--checking-in-and-picking-up" target="_top"><span>Checking in and picking up</span><small>Families and members</small></a></li>
+<li><a href="guide/#families--when-you-are-signed-in" target="_top"><span>When you are signed in</span><small>Families and members</small></a></li>
+<li><a href="guide/#families--with-your-household-code" target="_top"><span>With your household code</span><small>Families and members</small></a></li>
+<li><a href="guide/#families--as-a-guest" target="_top"><span>As a guest</span><small>Families and members</small></a></li>
+<li><a href="guide/#families--picking-up" target="_top"><span>Picking up</span><small>Families and members</small></a></li>
+<li><a href="guide/#families--registering-for-an-event" target="_top"><span>Registering for an event</span><small>Families and members</small></a></li>
+<li><a href="guide/#families--your-volunteer-schedule" target="_top"><span>Your volunteer schedule</span><small>Families and members</small></a></li>
+<li><a href="guide/#families--privacy" target="_top"><span>Privacy</span><small>Families and members</small></a></li>
+<!-- /guide-topics -->
+      </ul>
+    </div>
+    <h3 class="ck-sub">A look at each part</h3>
     <div class="ck-tabs" role="tablist" aria-label="Guide parts" hidden>
       <button class="ck-tab" role="tab" id="ck-t1" aria-controls="ck-g1" aria-selected="true">Setting up</button>
       <button class="ck-tab" role="tab" id="ck-t2" aria-controls="ck-g2" aria-selected="false" tabindex="-1">Running check-in</button>
@@ -472,6 +713,22 @@ add_filter( 'chkm_send_text', function ( $sent, $to, $body ) {
   </div>
 </section>
 
+
+<section id="faq" class="ck-band ck-alt">
+  <div class="ck-wrap ck-faqwrap">
+    <h2>Questions people ask</h2>
+    <div class="ck-faq">
+      <details class="ck-card"><summary>Does it cost anything?</summary><p>No. CheckMate is free and open source under the GPL v2 or later. Text messages through Twilio cost whatever Twilio charges you.</p></details>
+      <details class="ck-card"><summary>Do families need to install an app from a store?</summary><p>No. The app is a web page that adds to the home screen on iPhone and Android and opens full screen. Guests can check in without an account at all.</p></details>
+      <details class="ck-card"><summary>Can site administrators see every family's details?</summary><p>No. A workspace's people and records are seen only by its members, as their roles allow. Site admins see a workspace's name, owner and status. Emergency access needs a reason, lasts an hour, emails the owner and is logged. See <a href="guide/#admins--11-oversight-site-admins" target="_top">Oversight</a>.</p></details>
+      <details class="ck-card"><summary>What happens if the internet goes down?</summary><p>If you turn on offline check-in, stations and staff phones keep the day's list, encrypted, and send what they did when the connection is back. New families and guests wait for the connection. It is off by default.</p></details>
+      <details class="ck-card"><summary>How do I keep a tablet from being used for other things?</summary><p>Turn it into a station, then lock it in the app with Guided Access on iPad or app pinning on Android. The app shows the steps. See <a href="guide/#stations--lock-the-tablet-in-the-app" target="_top">Lock the tablet in the app</a>.</p></details>
+      <details class="ck-card"><summary>Does it print name labels?</summary><p>Yes, with the labels module: a name label for each child with their room, alerts and pickup code, and a parent stub, printed from the browser on 2.25 x 1.25 inch labels.</p></details>
+      <details class="ck-card"><summary>What if a parent loses the pickup code?</summary><p>Staff check who is picking up against the family's list and a photo ID, then check the child out from Who's here. A signed-in parent can also check out from their phone. See <a href="guide/#staff--checking-children-out" target="_top">Checking children out</a>.</p></details>
+    </div>
+  </div>
+</section>
+
 <section id="install" class="ck-band">
   <div class="ck-wrap">
     <h2>Install CheckMate</h2>
@@ -578,10 +835,132 @@ Object.keys(links).forEach(function(id){var s=document.getElementById(id);if(s)i
     pick(tabs[0]);
   }
 
+
+  // Hero slideshow: pauses offscreen, on a hidden tab, on request, and under reduced motion.
+  var stage = document.querySelector('.ck-slides'), dots = document.querySelector('.ck-dots'), cap = document.querySelector('.ck-cap');
+  if (stage && dots) {
+    var slides = [].slice.call(stage.querySelectorAll('img')), db = [].slice.call(dots.querySelectorAll('button:not(.ck-pause)')), pz = dots.querySelector('.ck-pause');
+    var cur = 0, timer = null, still = matchMedia('(prefers-reduced-motion: reduce)').matches, paused = still, seen = true;
+    dots.hidden = false;
+    function go(i) {
+      cur = (i + slides.length) % slides.length;
+      slides.forEach(function (im, j) { im.classList.toggle('ck-on', j === cur); if (j === cur) im.loading = 'eager'; });
+      db.forEach(function (b, j) { b.setAttribute('aria-pressed', String(j === cur)); });
+      if (cap) cap.textContent = slides[cur].getAttribute('data-cap');
+    }
+    function tick() { clearInterval(timer); timer = null; if (!paused && seen && !document.hidden) timer = setInterval(function () { go(cur + 1); }, 4200); }
+    db.forEach(function (b, j) { b.addEventListener('click', function () { go(j); tick(); }); });
+    pz.setAttribute('aria-pressed', String(paused)); pz.setAttribute('aria-label', paused ? 'Play the slideshow' : 'Pause the slideshow');
+    pz.addEventListener('click', function () { paused = !paused; pz.setAttribute('aria-pressed', String(paused)); pz.setAttribute('aria-label', paused ? 'Play the slideshow' : 'Pause the slideshow'); tick(); });
+    document.addEventListener('visibilitychange', tick);
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { seen = es[0].isIntersecting; tick(); }).observe(stage);
+    tick();
+  }
+
+  // Facts count up once, when they come into view.
+  var nums = document.querySelectorAll('.ck-count');
+  if (nums.length && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    var co = new IntersectionObserver(function (es) {
+      es.forEach(function (en) {
+        if (!en.isIntersecting) return; co.unobserve(en.target);
+        var el = en.target, n = +el.getAttribute('data-n'), t0 = null;
+        if (!n) return;
+        (function step(t) { t0 = t0 || t; var k = Math.min(1, (t - t0) / 900); el.textContent = Math.round(n * k); if (k < 1) requestAnimationFrame(step); })(performance.now());
+      });
+    }, { threshold: .6 });
+    nums.forEach(function (el) { co.observe(el); });
+  }
+
+  // Workspace types (from chkm_workspace_types() in includes/workspaces.php).
+  var TYPES = [
+    { n: 'Kids check-in', c: '#2e7d32', m: ['checkin', 'secure_pickup', 'rooms', 'labels'], a: 'anyone with the link' },
+    { n: 'Event registration', c: '#1565c0', m: ['registration', 'checkin'], a: 'anyone with the link' },
+    { n: 'Volunteer management', c: '#6a1b9a', m: ['checkin', 'volunteers'], a: 'signed-in site members' },
+    { n: 'Sign-up sheet', c: '#ef6c00', m: ['registration'], a: 'anyone with the link' },
+    { n: 'Membership roster', c: '#00838f', m: ['checkin', 'secure_pickup', 'rooms'], a: 'invited people only' },
+    { n: 'General attendance', c: '#546e7a', m: ['checkin'], a: 'anyone with the link' }
+  ];
+  var tl = document.querySelector('.ck-typelist');
+  if (tl) {
+    var tb2 = [].slice.call(tl.querySelectorAll('[role="radio"]')), wrap = document.querySelector('.ck-types');
+    function pickType(i, focus) {
+      var t = TYPES[i];
+      tb2.forEach(function (b, j) { b.setAttribute('aria-checked', String(j === i)); b.tabIndex = j === i ? 0 : -1; });
+      wrap.style.setProperty('--ck-tc', t.c);
+      document.getElementById('ck-tname').textContent = t.n;
+      document.querySelectorAll('#ck-mods li').forEach(function (li) { li.classList.toggle('on', t.m.indexOf(li.getAttribute('data-m')) > -1); });
+      document.getElementById('ck-taud').textContent = 'Who can use its links: ' + t.a + '.';
+      if (focus) tb2[i].focus();
+    }
+    tb2.forEach(function (b, i) {
+      b.addEventListener('click', function () { pickType(i); });
+      b.addEventListener('keydown', function (e) {
+        var d2 = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+        if (d2) { e.preventDefault(); pickType((i + d2 + tb2.length) % tb2.length, true); }
+      });
+    });
+    pickType(0);
+  }
+
+  // Sunday morning walkthrough.
+  var FLOW = [
+    { img: 'member-household-person.png', alt: 'Editing a child in My household: date of birth, grade, alerts and notes for staff', cap: 'Families keep their own household: one place, shared by every program.', href: 'guide/#families--your-household' },
+    { img: 'station-checkin.png', alt: 'A staff station check-in screen on a tablet', cap: 'A tablet at the door checks families in with a code, a pass or the guest form.', href: 'guide/#stations--using-a-station' },
+    { img: 'staff-whos-here-alerts.png', alt: "Who's here with an allergy alert and a not-allowed pickup warning", cap: "Who's here shows each room, alerts in red, and anyone not allowed to pick up.", href: 'guide/#staff--alerts-and-pickup-warnings' },
+    { img: 'staff-checkout.png', alt: 'Checking out two children after typing their pickup code', cap: 'The pickup code lists only the children checked in with it.', href: 'guide/#staff--checking-children-out' },
+    { img: 'admin-ws-dashboard.png', alt: 'A workspace dashboard with check-ins per week', cap: 'The dashboard counts check-ins, people and first-time guests, week by week.', href: 'guide/#admins--9-dashboard-and-reports' }
+  ];
+  var fs = [].slice.call(document.querySelectorAll('.ck-flowsteps [role="tab"]'));
+  if (fs.length) {
+    var fimg = document.getElementById('ck-fimg'), fcap = document.getElementById('ck-fcap'), flink = document.getElementById('ck-flink');
+    var fi = 0, ft = null, fseen = false, fstop = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function step(i, focus) {
+      fi = i; var f = FLOW[i];
+      fs.forEach(function (b, j) { b.setAttribute('aria-selected', String(j === i)); b.tabIndex = j === i ? 0 : -1; });
+      fimg.style.opacity = 0;
+      setTimeout(function () { fimg.src = 'guide/images/' + f.img; fimg.alt = f.alt; fimg.style.opacity = 1; }, fstop ? 0 : 150);
+      fcap.textContent = f.cap; flink.href = f.href;
+      if (focus) fs[i].focus();
+    }
+    function play() { clearInterval(ft); ft = null; if (!fstop && fseen && !document.hidden) ft = setInterval(function () { step((fi + 1) % FLOW.length); }, 5000); }
+    fs.forEach(function (b, i) {
+      b.addEventListener('click', function () { fstop = true; play(); step(i); });
+      b.addEventListener('keydown', function (e) {
+        var d3 = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+        if (d3) { e.preventDefault(); fstop = true; play(); step((i + d3 + fs.length) % fs.length, true); }
+      });
+    });
+    document.addEventListener('visibilitychange', play);
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { fseen = es[0].isIntersecting; play(); }, { threshold: .3 }).observe(document.querySelector('.ck-flow'));
+  }
+
+  // Help topics search.
+  var q = document.getElementById('ck-q'), topics = [].slice.call(document.querySelectorAll('#ck-topics li')), qn = document.getElementById('ck-qn');
+  if (q && topics.length) {
+    q.addEventListener('input', function () {
+      var words = q.value.toLowerCase().split(/\s+/).filter(Boolean), shown = 0;
+      topics.forEach(function (li) {
+        var t = li.textContent.toLowerCase(), hit = words.every(function (w) { return t.indexOf(w) > -1; });
+        li.hidden = !hit; if (hit) shown++;
+      });
+      qn.textContent = words.length ? (shown ? shown + ' topic' + (shown === 1 ? '' : 's') + ' found' : 'No topic found. Try another word, or browse the guide parts below.') : '';
+    });
+  }
+
   // Pickup code demo: in memory only.
   var ABC = 'ACDEFGHJKMNPQRTUVWXYZ2346789', code = 'K7Z2', here = ['Ava Rivera', 'Max Rivera'];
   var btn = document.getElementById('ck-checkin'), out = document.getElementById('ck-code'), rooms = document.getElementById('ck-rooms');
   var form = document.getElementById('ck-out-form'), typed = document.getElementById('ck-typed'), msg = document.getElementById('ck-msg');
+  var roomEls = [].slice.call(document.querySelectorAll('.ck-room'));
+  function roomsFrom(extra) {
+    roomEls.forEach(function (r) {
+      var add = extra.filter(function (x) { return x === r.getAttribute('data-room'); }).length;
+      var n = +r.getAttribute('data-n') + add, c = +r.getAttribute('data-cap');
+      r.querySelector('em').style.width = Math.min(100, n / c * 100) + '%';
+      r.querySelector('b').textContent = n + ' / ' + c;
+      r.classList.toggle('full', n >= c); r.classList.toggle('ck-bump', add > 0);
+    });
+  }
   if (btn && form) {
     btn.addEventListener('click', function () {
       var picked = [].slice.call(document.querySelectorAll('#ck-demo-in input:checked'));
@@ -591,12 +970,13 @@ Object.keys(links).forEach(function(id){var s=document.getElementById(id);if(s)i
       out.textContent = code;
       rooms.textContent = picked.map(function (p) { return p.value + ' → ' + p.getAttribute('data-room'); }).join(' · ');
       msg.textContent = ''; msg.className = 'ck-msg';
+      roomsFrom(picked.map(function (p) { return p.getAttribute('data-room'); }));
     });
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var t = typed.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
       if (!here.length) { msg.textContent = 'Nobody is checked in. Check someone in first.'; msg.className = 'ck-msg no'; return; }
-      if (t === code) { msg.textContent = 'Checked out: ' + here.join(' and ') + '.'; msg.className = 'ck-msg ok'; here = []; }
+      if (t === code) { msg.textContent = 'Checked out: ' + here.join(' and ') + '.'; msg.className = 'ck-msg ok'; here = []; roomsFrom([]); }
       else { msg.textContent = "That code doesn't match. Nobody was checked out."; msg.className = 'ck-msg no'; }
     });
   }
