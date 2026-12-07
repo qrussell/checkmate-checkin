@@ -194,3 +194,25 @@ body.chkm-app {
 	display: block;
 	margin-bottom: 12px;
 }
+
+.chkm-lockdown {
+	text-align: left;
+}
+
+.chkm-lockdown h3 {
+	margin: 16px 0 4px;
+	font-size: 1rem;
+}
+
+.chkm-lockdown ol {
+	margin: 0 0 12px;
+	padding-left: 1.4em;
+}
+
+.chkm-lockdown li + li {
+	margin-top: 6px;
+}
+
+.chkm-lockdown [hidden] {
+	display: none;
+}

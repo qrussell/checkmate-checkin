@@ -18,6 +18,16 @@
 		document.addEventListener( 'visibilitychange', keepAwake );
 	}
 
+	// Kiosk-mode steps: show only this device's when we can tell which it is.
+	var agent = window.navigator.userAgent;
+	var apple = /iPad|iPhone|iPod/.test( agent ) || ( agent.indexOf( 'Macintosh' ) > -1 && navigator.maxTouchPoints > 1 );
+	var android = /Android/.test( agent );
+	if ( apple || android ) {
+		document.querySelectorAll( apple ? '.chkm-lockdown-android' : '.chkm-lockdown-ios' ).forEach( function ( el ) {
+			el.hidden = true;
+		} );
+	}
+
 	var box = document.querySelector( '.chkm-app-install' );
 	if ( ! box ) {
 		return;

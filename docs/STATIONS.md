@@ -30,13 +30,21 @@ A web page cannot stop people from leaving it, or change the tablet's own lock s
 
 1. Go to **Settings → Accessibility → Guided Access** and turn it on. Set a passcode that only staff know.
 2. In the same screen, set **Display Auto-Lock** to **Never**.
-3. Open the CheckMate app and triple-click the top (or Home) button, then tap **Start**. The iPad now stays in the app until someone triple-clicks and types the Guided Access passcode.
+3. Open the CheckMate app and triple-click the top (or Home) button, then tap **Start**. The iPad now stays in the app.
+4. To leave, triple-click again, type the Guided Access passcode and tap **End**.
 
 **Android: app pinning**
 
 1. Go to **Settings → Security** (on some tablets **Security & privacy → More security settings**) and turn on **App pinning** (also called screen pinning or Pin app). Turn on asking for the PIN before unpinning.
 2. Under **Settings → Display → Screen timeout**, choose the longest time.
 3. Open the CheckMate app, open the recent apps screen, tap the app's icon and choose **Pin**.
+4. To leave, touch and hold **Back** and **Recent apps** together (or swipe up and hold, with gesture navigation), then unlock the tablet.
+
+The app shows these steps for the tablet it is on: under **Make this device a station**, and again on the station's screen right after it starts.
+
+**A tablet that starts in CheckMate even after a restart**
+
+Guided Access and app pinning end when the tablet restarts. For a tablet that always opens in CheckMate, use a device management tool: **Single App Mode** on iPad (set up with Apple Configurator or a mobile device management service), or a kiosk app such as Fully Kiosk Browser, or a managed device's kiosk mode, on Android. Point it at the app's address.
 
 **Both**
 

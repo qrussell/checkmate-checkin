@@ -605,7 +605,8 @@ function chkm_render_app_station() {
 		<details class="chkm-section chkm-app-make-station">
 			<summary><h2><?php esc_html_e( 'Make this device a station', 'checkmate-checkin' ); ?></h2></summary>
 			<p class="chkm-note"><?php esc_html_e( 'For a shared tablet at the door. You will be signed out here, and the device keeps working as a station without anyone\'s account. The PIN takes it out of station mode.', 'checkmate-checkin' ); ?></p>
-			<p class="chkm-note"><?php esc_html_e( 'The app keeps the screen on while it is a station. To keep families in the app, turn on Guided Access (iPad) or app pinning (Android), and keep the tablet plugged in.', 'checkmate-checkin' ); ?></p>
+			<p class="chkm-note"><?php esc_html_e( 'The app keeps the screen on while it is a station. After it starts, lock the tablet in the app with the steps below, so nobody can switch apps.', 'checkmate-checkin' ); ?></p>
+			<?php chkm_render_station_lockdown_steps(); ?>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-form">
 				<input type="hidden" name="action" value="chkm_app">
 				<input type="hidden" name="op" value="make_station">
@@ -737,6 +738,10 @@ function chkm_render_station_home( $station ) {
 		}
 	}
 	echo '<h1>' . esc_html( $station->label ) . '</h1>';
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only message key.
+	if ( isset( $_GET['m'] ) && 'station_ready' === $_GET['m'] ) {
+		chkm_render_station_lockdown_steps( true );
+	}
 	if ( ! $events ) {
 		echo '<p class="chkm-note">' . esc_html__( 'Nothing is open for check-in at this station right now.', 'checkmate-checkin' ) . '</p>';
 		return;
@@ -771,5 +776,43 @@ function chkm_render_station_exit( $station ) {
 		echo esc_html( sprintf( __( 'This ends the station %s on this device.', 'checkmate-checkin' ), $station->label ) );
 		?>
 	</p>
+	<?php
+}
+
+/**
+ * How to lock a tablet in the app (kiosk mode), for its kind of device. A web
+ * app cannot stop people switching apps itself; the tablet's own setting
+ * does. Both sets of steps are in the page, and app.js shows the one for
+ * this device.
+ *
+ * @param bool $open Show the steps open, not folded away.
+ */
+function chkm_render_station_lockdown_steps( $open = false ) {
+	?>
+	<details class="chkm-section chkm-lockdown"<?php echo $open ? ' open' : ''; ?>>
+		<summary><h2><?php esc_html_e( 'Lock this tablet in the app (kiosk mode)', 'checkmate-checkin' ); ?></h2></summary>
+		<div class="chkm-lockdown-ios">
+			<h3><?php esc_html_e( 'iPad or iPhone: Guided Access', 'checkmate-checkin' ); ?></h3>
+			<ol>
+				<li><?php esc_html_e( 'Open Settings, then Accessibility, then Guided Access, and turn it on.', 'checkmate-checkin' ); ?></li>
+				<li><?php esc_html_e( 'Tap Passcode Settings and set a passcode that only staff know.', 'checkmate-checkin' ); ?></li>
+				<li><?php esc_html_e( 'In the same Guided Access screen, set Display Auto-Lock to Never.', 'checkmate-checkin' ); ?></li>
+				<li><?php esc_html_e( 'Come back to this app, triple-click the top button (or the Home button), and tap Start.', 'checkmate-checkin' ); ?></li>
+				<li><?php esc_html_e( 'To leave: triple-click again, type the Guided Access passcode, and tap End.', 'checkmate-checkin' ); ?></li>
+			</ol>
+		</div>
+		<div class="chkm-lockdown-android">
+			<h3><?php esc_html_e( 'Android: app pinning', 'checkmate-checkin' ); ?></h3>
+			<ol>
+				<li><?php esc_html_e( 'Open Settings, then Security (on some tablets Security and privacy, then More security settings), and turn on App pinning (also called Screen pinning or Pin app).', 'checkmate-checkin' ); ?></li>
+				<li><?php esc_html_e( 'Turn on asking for the PIN, pattern or password before unpinning.', 'checkmate-checkin' ); ?></li>
+				<li><?php esc_html_e( 'In Settings, then Display, set Screen timeout to the longest time.', 'checkmate-checkin' ); ?></li>
+				<li><?php esc_html_e( 'Come back to this app, open the recent apps screen, tap this app\'s icon at the top of its card, and tap Pin.', 'checkmate-checkin' ); ?></li>
+				<li><?php esc_html_e( 'To leave: touch and hold Back and Recent apps together (or swipe up and hold), then unlock the tablet.', 'checkmate-checkin' ); ?></li>
+			</ol>
+		</div>
+		<p class="chkm-note"><?php esc_html_e( 'Keep the tablet plugged in: a screen that stays on uses the battery quickly. The station PIN and the tablet\'s Guided Access or unpinning code are different: the first ends station mode, the second lets someone leave the app.', 'checkmate-checkin' ); ?></p>
+		<p class="chkm-note"><?php esc_html_e( 'For a tablet that starts in this app even after a restart, use a device management tool: Single App Mode on iPad (Apple Configurator or an MDM), or a kiosk app such as Fully Kiosk Browser or a managed kiosk mode on Android.', 'checkmate-checkin' ); ?></p>
+	</details>
 	<?php
 }
