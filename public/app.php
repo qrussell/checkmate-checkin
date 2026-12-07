@@ -605,6 +605,7 @@ function chkm_render_app_station() {
 		<details class="chkm-section chkm-app-make-station">
 			<summary><h2><?php esc_html_e( 'Make this device a station', 'checkmate-checkin' ); ?></h2></summary>
 			<p class="chkm-note"><?php esc_html_e( 'For a shared tablet at the door. You will be signed out here, and the device keeps working as a station without anyone\'s account. The PIN takes it out of station mode.', 'checkmate-checkin' ); ?></p>
+			<p class="chkm-note"><?php esc_html_e( 'The app keeps the screen on while it is a station. To keep families in the app, turn on Guided Access (iPad) or app pinning (Android), and keep the tablet plugged in.', 'checkmate-checkin' ); ?></p>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-form">
 				<input type="hidden" name="action" value="chkm_app">
 				<input type="hidden" name="op" value="make_station">

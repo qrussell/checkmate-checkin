@@ -1,0 +1,45 @@
+# Check-in stations and kiosks
+
+A station is a shared tablet (or phone) at the door that runs check-in without anyone's account. People who run check-in set one up in the CheckMate app.
+
+## Two kinds of station
+
+| Kind | What it does | Use it for |
+|---|---|---|
+| Staff station | Checks people in and out, shows Who's here and, if the person who set it up may see them, notes for staff | A volunteer at the welcome desk |
+| Self check-in kiosk | Families check themselves in with their household code or as guests. It never checks anyone out | A tablet on a stand that families use on their own |
+
+A station can be for one activity, or for every open activity of its workspace (it then asks which one).
+
+## Set one up
+
+1. On the tablet, open the app (`/checkmate/app/`, or your `[checkmate_app]` page) and sign in as someone who may run a check-in station.
+2. Add the app to the home screen, so it opens full screen: on iPad tap **Share**, then **Add to Home Screen**; on Android tap **Install app** or **Add to home screen** in the browser menu.
+3. Open **Station**, then **Make this device a station**. Choose the workspace, the activity (or any open activity), the kind of station, a name such as "Front door tablet", and a PIN of 4 to 8 digits.
+4. You are signed out on that tablet, and it shows the station's check-in screen.
+
+To end a station, tap its name at the top of the screen and type the PIN. Five wrong PINs lock it for 15 minutes. A workspace admin, or a site admin, can also revoke it at any time from the workspace's **Settings** or **Oversight** tab in wp-admin, for example when a tablet is lost. Stations, and ending or revoking them, are kept in the workspace's Log.
+
+## Keep the screen on and the tablet in the app
+
+While a device is a station, the app asks the tablet to keep its screen on (the browser's screen wake lock), so it never goes dark or needs unlocking between families. This works in current versions of Chrome on Android and Safari on iPad, as long as the app is the screen showing. If the tablet is switched to another app, or its screen is turned off, the lock is asked for again when the app comes back.
+
+A web page cannot stop people from leaving it, or change the tablet's own lock settings, so set the tablet up as well:
+
+**iPad: Guided Access**
+
+1. Go to **Settings → Accessibility → Guided Access** and turn it on. Set a passcode that only staff know.
+2. In the same screen, set **Display Auto-Lock** to **Never**.
+3. Open the CheckMate app and triple-click the top (or Home) button, then tap **Start**. The iPad now stays in the app until someone triple-clicks and types the Guided Access passcode.
+
+**Android: app pinning**
+
+1. Go to **Settings → Security** (on some tablets **Security & privacy → More security settings**) and turn on **App pinning** (also called screen pinning or Pin app). Turn on asking for the PIN before unpinning.
+2. Under **Settings → Display → Screen timeout**, choose the longest time.
+3. Open the CheckMate app, open the recent apps screen, tap the app's icon and choose **Pin**.
+
+**Both**
+
+- Keep the tablet plugged in. A screen that stays on uses the battery quickly.
+- Use a stand or a case that covers the power button, for a self check-in kiosk.
+- The station's PIN and the Guided Access or pinning PIN are different: the first ends station mode in CheckMate, the second lets someone leave the app on the tablet.

@@ -6,6 +6,18 @@
 		navigator.serviceWorker.register( config.sw, { scope: config.scope || '/' } ).catch( function () {} );
 	}
 
+	// Station mode: keep the screen on, so the tablet is ready for the next family.
+	// The wake lock is dropped whenever the page is hidden, so ask again when it is shown.
+	if ( document.body.classList.contains( 'chkm-app-station-mode' ) && 'wakeLock' in navigator ) {
+		var keepAwake = function () {
+			if ( document.visibilityState === 'visible' ) {
+				navigator.wakeLock.request( 'screen' ).catch( function () {} );
+			}
+		};
+		keepAwake();
+		document.addEventListener( 'visibilitychange', keepAwake );
+	}
+
 	var box = document.querySelector( '.chkm-app-install' );
 	if ( ! box ) {
 		return;
