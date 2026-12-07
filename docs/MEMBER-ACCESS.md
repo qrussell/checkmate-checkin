@@ -90,5 +90,7 @@ In the app (phase 3) this becomes a **New workspace** button. With self-serve of
 - Five wrong passwords lock an account for 15 minutes and email its owner; sign-up is rate-limited and has a spam trap.
 - Keep the front door and activity QR addresses off public web pages; they contain secret keys. Replace a key from the activity screen if a code leaks.
 - Exclude `/checkmate/` addresses and the My family page from page caching, or members may see someone else's cached page.
+- Photos (if turned on under Settings) are seen only by the family and by staff who can check people out, while that family has someone checked in today. They are never in downloads or on offline devices, and a family can remove them at any time.
+- Screening questions keep only the result (passed, or let in by staff), never the answers, and clear it after 14 days or the days you set.
 - Use HTTPS everywhere.
 - Set **CheckMate access** to None (or delete the account) when a family leaves; their check-in history stays in the records.

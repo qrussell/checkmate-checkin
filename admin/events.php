@@ -97,6 +97,8 @@ function chkm_handle_save_event() {
 		'waitlist_enabled'       => ! empty( $post['waitlist_enabled'] ),
 		'form_fields'            => $post['form_fields'] ?? '',
 		'confirmation_message'   => $post['confirmation_message'] ?? '',
+		'reminder_hours'         => $post['reminder_hours'] ?? 0,
+		'screening_questions'    => $post['screening_questions'] ?? '',
 	];
 	// New events take their rules from the preset; edits keep what was ticked.
 	if ( $id ) {
@@ -612,6 +614,18 @@ function chkm_render_event_form( $event, $ws_id = 0 ) {
 				</td>
 			</tr>
 			<?php endif; ?>
+			<?php if ( $has_checkin ) : ?>
+			<tr>
+				<th scope="row"><label for="chkm-screening"><?php esc_html_e( 'Screening questions', 'checkmate-checkin' ); ?></label></th>
+				<td>
+					<textarea id="chkm-screening" name="screening_questions" rows="3" class="large-text" placeholder="<?php echo esc_attr( "Has anyone had a fever in the last 24 hours?
+Has everyone been free of vomiting since yesterday? | no" ); ?>"><?php echo esc_textarea( $event ? chkm_screening_questions_to_text( chkm_event_screening_questions( $event ) ) : '' ); ?></textarea>
+					<p class="description"><?php esc_html_e( 'Optional yes or no questions asked at every check-in, one per line. A Yes answer stops the check-in; add "| no" after a question when a No answer should stop it. Families are asked to see a staff member, and staff can let them in. Only the result is kept, for the days set under CheckMate → Settings.', 'checkmate-checkin' ); ?></p>
+				</td>
+			</tr>
+			<?php else : ?>
+				<input type="hidden" name="screening_questions" value="<?php echo esc_attr( $event ? chkm_screening_questions_to_text( chkm_event_screening_questions( $event ) ) : '' ); ?>">
+			<?php endif; ?>
 		</table>
 
 		<?php if ( $has_reg ) : ?>
@@ -647,11 +661,23 @@ function chkm_render_event_form( $event, $ws_id = 0 ) {
 				<td><textarea id="chkm-confirmation" name="confirmation_message" rows="3" class="large-text"><?php echo esc_textarea( (string) $val( 'confirmation_message' ) ); ?></textarea>
 				<p class="description"><?php esc_html_e( 'Optional. Added to the confirmation email and page, e.g. what to bring or where to park.', 'checkmate-checkin' ); ?></p></td>
 			</tr>
+			<tr>
+				<th scope="row"><label for="chkm-reminder"><?php esc_html_e( 'Reminder', 'checkmate-checkin' ); ?></label></th>
+				<td>
+					<select id="chkm-reminder" name="reminder_hours">
+						<?php foreach ( chkm_reminder_choices() as $hours => $label ) : ?>
+							<option value="<?php echo esc_attr( (string) $hours ); ?>" <?php selected( (int) $val( 'reminder_hours', $is_new ? 24 : 0 ), $hours ); ?>><?php echo esc_html( $label ); ?></option>
+						<?php endforeach; ?>
+					</select>
+					<p class="description"><?php esc_html_e( 'Confirmed registrations get a reminder by email, or by text message when that is how they asked to be contacted. A weekly activity sends one before each week.', 'checkmate-checkin' ); ?></p>
+				</td>
+			</tr>
 		</table>
 		<?php else : ?>
 			<input type="hidden" name="waitlist_enabled" value="<?php echo esc_attr( (string) $val( 'waitlist_enabled', 1 ) ); ?>">
 			<input type="hidden" name="form_fields" value="<?php echo esc_attr( $event ? chkm_form_fields_to_text( chkm_event_form_fields( $event ) ) : '' ); ?>">
 			<input type="hidden" name="confirmation_message" value="<?php echo esc_attr( (string) $val( 'confirmation_message' ) ); ?>">
+			<input type="hidden" name="reminder_hours" value="<?php echo esc_attr( (string) $val( 'reminder_hours', 0 ) ); ?>">
 		<?php endif; ?>
 		<?php submit_button( $is_new ? __( 'Create activity', 'checkmate-checkin' ) : __( 'Save activity', 'checkmate-checkin' ) ); ?>
 	</form>

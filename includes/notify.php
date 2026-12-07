@@ -104,7 +104,7 @@ function chkm_e164( $phone ) {
 /**
  * The text of a registration message, for email or text.
  *
- * @param string $kind   confirmed, waitlisted, promoted or cancelled.
+ * @param string $kind   confirmed, waitlisted, promoted, cancelled or reminder.
  * @param array  $vars   org, event, when, location, code, people (string[]),
  *                       manage_url, extra (the event's confirmation message).
  * @param bool   $short  True for a text message: fewer lines.
@@ -122,6 +122,11 @@ function chkm_registration_message( $kind, array $vars, $short = false ) {
 			/* translators: %s: event name */
 			$subject = sprintf( __( "You're in: %s", 'checkmate-checkin' ), $event );
 			$lead    = __( 'A place opened up and your registration is now confirmed.', 'checkmate-checkin' );
+			break;
+		case 'reminder':
+			/* translators: %s: event name */
+			$subject = sprintf( __( 'Reminder: %s', 'checkmate-checkin' ), $event );
+			$lead    = __( "You're registered, and we look forward to seeing you. If your plans have changed, please cancel so someone else can have your place.", 'checkmate-checkin' );
 			break;
 		case 'cancelled':
 			/* translators: %s: event name */
@@ -196,12 +201,13 @@ function chkm_registration_message( $kind, array $vars, $short = false ) {
  * Tell a registration's contact about it, by their chosen method. Falls back to
  * email when texts can't be sent and an email address is known.
  *
- * @param object $reg   Registration row.
- * @param object $event Event row.
- * @param string $kind  confirmed, waitlisted, promoted or cancelled.
+ * @param object   $reg   Registration row.
+ * @param object   $event Event row.
+ * @param string   $kind  confirmed, waitlisted, promoted, cancelled or reminder.
+ * @param int|null $start For a reminder: the session's start (Unix time), shown instead of the activity's schedule.
  * @return bool Whether a message was sent.
  */
-function chkm_notify_registration( $reg, $event, $kind ) {
+function chkm_notify_registration( $reg, $event, $kind, $start = null ) {
 	$people = [];
 	foreach ( chkm_get_registration_people( $reg->id ) as $person ) {
 		$people[] = trim( $person->first_name . ' ' . $person->last_name );
@@ -209,7 +215,7 @@ function chkm_notify_registration( $reg, $event, $kind ) {
 	$vars = [
 		'org'        => chkm_organization_name(),
 		'event'      => $event->title,
-		'when'       => chkm_event_when( $event ),
+		'when'       => null === $start ? chkm_event_when( $event ) : wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $start, chkm_site_timezone() ),
 		'location'   => (string) $event->location,
 		'code'       => $reg->confirmation_code,
 		'people'     => $people,

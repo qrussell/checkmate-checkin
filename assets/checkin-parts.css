@@ -318,6 +318,64 @@ details.chkm-section > summary h2 {
 	letter-spacing: 0.1em;
 }
 
+/* Photos (shown to the household and to staff who can check out). */
+.chkm-photo {
+	display: inline-block;
+	object-fit: cover;
+	border-radius: 6px;
+	background: #f0f0f1;
+	vertical-align: middle;
+}
+
+.chkm-photo-small {
+	width: 48px;
+	height: 48px;
+}
+
+.chkm-photo-large {
+	width: 96px;
+	height: 96px;
+}
+
+.chkm-photo-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5em;
+	margin: 0.25em 0;
+}
+
+.chkm-photo-edit {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5em;
+	margin: 0.5em 0;
+}
+
+.chkm-photo-edit input[type="file"] {
+	max-width: 100%;
+}
+
+/* Screening questions at check-in. */
+.chkm-screening-q {
+	margin: 0 0 0.75em;
+}
+
+.chkm-screening-q p {
+	margin: 0 0 0.25em;
+	font-weight: 600;
+}
+
+.chkm-screening-q .chkm-check {
+	display: inline-flex;
+	margin-right: 1.5em;
+}
+
+.chkm-screening-override {
+	margin-top: 0.5em;
+}
+
 @media print {
 	@page {
 		size: 2.25in 1.25in;

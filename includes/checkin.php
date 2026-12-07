@@ -309,6 +309,8 @@ function chkm_check_in( $event, array $people, array $ctx ) {
 						'room_id'                => $person['room_id'] ?? null,
 						'client_ref'             => $person['client_ref'] ?? null,
 						'created_at'             => $ctx['created_at'] ?? null,
+						'screening'              => $ctx['screening'] ?? '',
+						'screening_note'         => $ctx['screening_note'] ?? '',
 					]
 				);
 				if ( $id ) {
@@ -545,6 +547,9 @@ function chkm_update_household_member( $id, array $data ) {
  */
 function chkm_remove_household_member( $id ) {
 	global $wpdb;
+	if ( function_exists( 'chkm_set_photo' ) ) {
+		chkm_set_photo( 'member', $id, '' );
+	}
 	return false !== $wpdb->update(
 		chkm_table( 'members' ),
 		[
@@ -607,6 +612,10 @@ function chkm_add_authorized_adult( $household_id, array $data ) {
  */
 function chkm_remove_authorized_adult( $household_id, $id ) {
 	global $wpdb;
+	$row = function_exists( 'chkm_photo_owner_row' ) ? chkm_photo_owner_row( 'adult', $id ) : null;
+	if ( $row && (int) $row->household_id === absint( $household_id ) ) {
+		chkm_set_photo( 'adult', $id, '' );
+	}
 	return (bool) $wpdb->delete(
 		chkm_table( 'authorized_adults' ),
 		[

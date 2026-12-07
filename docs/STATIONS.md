@@ -34,6 +34,8 @@ If an Administrator has turned on **Offline check-in** under CheckMate → Setti
 2. If the site cannot be reached, the app opens its **Offline check-in** screen: type a household code to check people in, and (on a staff station) a pickup code to check children out. New families and guests have to wait for the connection.
 3. When the connection is back, open the app: what was done offline is sent and then deleted from the tablet. A staff member who is signed in, or the station itself, has to send it; if the sign-in has lapsed, sign in again.
 
+If the activity asks screening questions, the offline screen asks them too. On a kiosk, an answer that needs attention sends the family to a staff member; on a staff station, staff tick that they spoke with them to let them in.
+
 The list is deleted at the end of the day, when the device signs out, and after the number of days set in Settings. A member's phone never gets one.
 
 ## Keep the screen on and the tablet in the app

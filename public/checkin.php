@@ -471,6 +471,7 @@ function chkm_handle_checkin_session() {
 		if ( '' === $signature && chkm_batch_needs_pickup_code( $event, $people ) ) {
 			chkm_checkin_fail( $event, __( 'Enter your name: you are checking children in.', 'checkmate-checkin' ), $post, $args );
 		}
+		$screen    = chkm_checkin_screening( $event, $post, $args );
 		$household = ! empty( $people[0]['household_id'] ) ? chkm_get_household( $people[0]['household_id'] ) : null;
 		$result    = chkm_check_in(
 			$event,
@@ -480,7 +481,7 @@ function chkm_handle_checkin_session() {
 				'user_id'      => $user_id,
 				'household_id' => $household ? (int) $household->id : null,
 				'signature'    => $signature,
-			]
+			] + $screen
 		);
 		chkm_checkin_session_end( $session['token'] );
 		chkm_checkin_done( $event, $result, $household && 'phone' === $household->contact_method ? (string) $household->phone : '' );
@@ -551,7 +552,7 @@ function chkm_handle_checkin_account() {
 				'user_id'      => $user->ID,
 				'household_id' => $people[0]['household_id'],
 				'signature'    => $user->display_name,
-			]
+			] + chkm_checkin_screening( $event, $post )
 		);
 		chkm_checkin_done( $event, $result, $people[0]['phone'] );
 	}
@@ -629,6 +630,7 @@ function chkm_handle_checkin_guest() {
 	foreach ( $people as $i => $person ) {
 		$people[ $i ]['member_type'] = $kids ? 'child' : 'adult';
 	}
+	$screen = chkm_checkin_screening( $event, $post );
 	$result = chkm_check_in(
 		$event,
 		$people,
@@ -637,7 +639,7 @@ function chkm_handle_checkin_guest() {
 			'user_id'     => get_current_user_id(),
 			'signature'   => '' !== $signature ? $signature : chkm_person_name( $people[0]['first_name'], $people[0]['last_name'] ),
 			'guest_phone' => $phone,
-		]
+		] + $screen
 	);
 	chkm_checkin_done( $event, $result, $phone );
 }
@@ -917,6 +919,7 @@ function chkm_render_checkin_home( $event, array $old ) {
 					<label><span><?php esc_html_e( 'Mobile phone', 'checkmate-checkin' ); ?></span>
 						<input type="tel" name="phone" autocomplete="tel" inputmode="tel" <?php echo $kids ? 'required' : ''; ?> value="<?php echo esc_attr( $scalar( 'phone' ) ); ?>"></label>
 				</fieldset>
+				<?php chkm_render_screening_questions( $event, $old ); ?>
 				<button type="submit" class="chkm-button"><?php esc_html_e( 'Check in', 'checkmate-checkin' ); ?></button>
 				<?php if ( $kids ) : ?>
 					<p class="chkm-note"><?php esc_html_e( "You'll get a pickup code. You need it to check your children out.", 'checkmate-checkin' ); ?></p>
@@ -996,6 +999,7 @@ function chkm_render_checkin_account( $event, $user ) {
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-form">
 				<?php chkm_checkin_form_fields( $event, 'chkm_checkin_account' ); ?>
 				<?php echo $list; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built above with escaping. ?>
+				<?php chkm_render_screening_questions( $event ); ?>
 				<div class="chkm-actions">
 					<button type="submit" name="do" value="check_in" class="chkm-button"><?php esc_html_e( 'Check in', 'checkmate-checkin' ); ?></button>
 					<button type="submit" name="do" value="check_out" class="chkm-button chkm-button-secondary"><?php esc_html_e( 'Check out', 'checkmate-checkin' ); ?></button>
@@ -1081,6 +1085,9 @@ function chkm_render_checkin_session( $event, array $session, array $scope, arra
 			<label><span><?php echo $pickup ? esc_html__( 'Who is picking up?', 'checkmate-checkin' ) : esc_html__( 'Your name', 'checkmate-checkin' ); ?></span>
 				<input type="text" name="signature" autocomplete="name" value="<?php echo esc_attr( $signature ); ?>" <?php echo $pickup ? 'required' : ''; ?>></label>
 		<?php endif; ?>
+		<?php if ( ! $pickup && $scope['people'] && count( $scope['open'] ) < count( $scope['people'] ) ) : ?>
+			<?php chkm_render_screening_questions( $event, $old ); ?>
+		<?php endif; ?>
 		<?php if ( $need_code && ! $pickup ) : ?>
 			<label><span><?php esc_html_e( 'Pickup code (to check children out)', 'checkmate-checkin' ); ?></span>
 				<input type="text" name="pickup_code" class="chkm-code-input" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="6"></label>
@@ -1116,6 +1123,7 @@ function chkm_render_checkin_roster( $event ) {
 	$can_out = chkm_can_in_event( 'check_out', $event );
 	$contact = chkm_can_in_event( 'see_contacts', $event );
 	$medical = chkm_can_in_event( 'see_medical', $event );
+	$photos  = $can_out && chkm_photos_enabled();
 	$tz      = chkm_site_timezone();
 	$blocked = [];
 	foreach ( $open as $row ) {
@@ -1185,6 +1193,9 @@ function chkm_render_checkin_roster( $event ) {
 				$time->setTimezone( $tz );
 				?>
 				<li class="chkm-roster-item<?php echo $hid && ! empty( $blocked[ $hid ] ) ? ' chkm-has-block' : ''; ?>">
+					<?php if ( $photos && $member ) : ?>
+						<?php chkm_render_photo( 'member', $member, $row->member_name, 'large' ); ?>
+					<?php endif; ?>
 					<div class="chkm-roster-head">
 						<strong><?php echo esc_html( $row->member_name ); ?></strong>
 						<?php if ( 'child' === $row->member_type ) : ?>
@@ -1198,7 +1209,17 @@ function chkm_render_checkin_roster( $event ) {
 					<?php if ( $member && '' !== (string) $member->alerts ) : ?>
 						<p class="chkm-alert-tag"><?php echo esc_html( $member->alerts ); ?></p>
 					<?php endif; ?>
+					<?php if ( $medical && '' !== chkm_screening_label( $row ) ) : ?>
+						<p class="<?php echo 'override' === $row->screening ? 'chkm-alert-tag' : 'chkm-note'; ?> chkm-screening-result"><?php echo esc_html( chkm_screening_label( $row ) ); ?></p>
+					<?php endif; ?>
 					<?php if ( $hid && ! empty( $blocked[ $hid ] ) ) : ?>
+						<?php if ( $photos ) : ?>
+							<div class="chkm-photo-row">
+								<?php foreach ( $blocked[ $hid ] as $adult ) : ?>
+									<?php chkm_render_photo( 'adult', $adult, $adult->name ); ?>
+								<?php endforeach; ?>
+							</div>
+						<?php endif; ?>
 						<p class="chkm-alert" role="alert">
 							<?php
 							$names = [];
@@ -1229,6 +1250,15 @@ function chkm_render_checkin_roster( $event ) {
 						<?php if ( $hid && ! empty( $adults[ $hid ] ) ) : ?>
 							<dt><?php esc_html_e( 'May pick up', 'checkmate-checkin' ); ?></dt>
 							<dd>
+								<?php if ( $photos ) : ?>
+									<span class="chkm-photo-row">
+										<?php
+										foreach ( $adults[ $hid ] as $adult ) {
+											chkm_render_photo( 'adult', $adult, $adult->name );
+										}
+										?>
+									</span>
+								<?php endif; ?>
 								<?php
 								$list = [];
 								foreach ( $adults[ $hid ] as $adult ) {
@@ -1427,9 +1457,12 @@ function chkm_render_household_manager( $return ) {
 		'adult_added'    => __( 'Added. Staff will see this person as allowed to pick up your children.', 'checkmate-checkin' ),
 		'adult_removed'  => __( 'Removed.', 'checkmate-checkin' ),
 		'need_name'      => __( 'Enter a name.', 'checkmate-checkin' ),
+		'photo_saved'    => __( 'Photo saved.', 'checkmate-checkin' ),
+		'photo_removed'  => __( 'Photo removed.', 'checkmate-checkin' ),
+		'photo_failed'   => __( 'That photo could not be used. Choose a JPEG, PNG or WebP photo of 10 MB or less.', 'checkmate-checkin' ),
 	];
 	if ( isset( $notices[ $notice ] ) ) {
-		$class = 'need_name' === $notice ? 'chkm-alert' : 'chkm-ok';
+		$class = in_array( $notice, [ 'need_name', 'photo_failed' ], true ) ? 'chkm-alert' : 'chkm-ok';
 		echo '<p class="' . esc_attr( $class ) . '" role="status">' . esc_html( $notices[ $notice ] ) . '</p>';
 	}
 	$household = chkm_get_household_for_user( $user->ID );
@@ -1500,6 +1533,7 @@ function chkm_render_household_manager( $return ) {
 				<input type="hidden" name="member_id" value="<?php echo esc_attr( (string) $member->id ); ?>">
 				<button type="submit" class="chkm-link-button chkm-danger" onclick="return window.confirm(this.getAttribute('data-confirm'));" data-confirm="<?php esc_attr_e( 'Remove this person from your household?', 'checkmate-checkin' ); ?>"><?php esc_html_e( 'Remove', 'checkmate-checkin' ); ?></button>
 			</form>
+			<?php chkm_render_photo_form( 'member', $member, chkm_person_name( $member->first_name, $member->last_name ), $return ); ?>
 		</details>
 	<?php endforeach; ?>
 	<details class="chkm-add" <?php echo $members ? '' : 'open'; ?>>
@@ -1529,6 +1563,7 @@ function chkm_render_household_manager( $return ) {
 						<input type="hidden" name="adult_id" value="<?php echo esc_attr( (string) $adult->id ); ?>">
 						<button type="submit" class="chkm-link-button chkm-danger"><?php esc_html_e( 'Remove', 'checkmate-checkin' ); ?></button>
 					</form>
+					<?php chkm_render_photo_form( 'adult', $adult, $adult->name, $return ); ?>
 				</li>
 			<?php endforeach; ?>
 		</ul>
@@ -1558,6 +1593,7 @@ function chkm_render_household_manager( $return ) {
 						<input type="hidden" name="adult_id" value="<?php echo esc_attr( (string) $adult->id ); ?>">
 						<button type="submit" class="chkm-link-button chkm-danger"><?php esc_html_e( 'Remove', 'checkmate-checkin' ); ?></button>
 					</form>
+					<?php chkm_render_photo_form( 'adult', $adult, $adult->name, $return ); ?>
 				</li>
 			<?php endforeach; ?>
 		</ul>
