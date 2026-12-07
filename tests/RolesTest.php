@@ -28,4 +28,33 @@ final class RolesTest extends TestCase {
 		$this->assertContains( 'chkm_coordinator', $old['roles'] );
 		$this->assertEmpty( array_intersect( $old['caps'], chkm_all_caps() ) );
 	}
+
+	public function test_checkmate_access_sits_beside_the_wordpress_role() {
+		$this->assertSame( 'admin', chkm_access_level( [ 'administrator', 'chkm_manager' ] ) );
+		$this->assertSame( 'manager', chkm_access_level( [ 'editor', 'chkm_manager' ] ) );
+		$this->assertSame( 'member', chkm_access_level( [ 'chkm_member' ] ) );
+		$this->assertSame( 'none', chkm_access_level( [ 'editor' ] ) );
+
+		$this->assertSame( [ 'editor', 'chkm_manager' ], chkm_roles_with_access( [ 'editor', 'chkm_member' ], 'manager' ) );
+		$this->assertSame( [ 'editor' ], chkm_roles_with_access( [ 'editor', 'chkm_manager' ], 'none' ) );
+		$this->assertSame( [ 'subscriber' ], chkm_roles_with_access( [ 'chkm_member' ], 'none' ) );
+		$this->assertSame( [ 'author', 'chkm_member' ], chkm_roles_with_access( [ 'author' ], 'member' ) );
+		$this->assertSame( [ 'editor' ], chkm_roles_with_access( [ 'editor' ], 'administrator' ) );
+	}
+
+	public function test_checkmate_roles_never_hold_wordpress_admin_caps() {
+		$defs = chkm_role_definitions();
+		foreach ( [ 'chkm_manager', 'chkm_member' ] as $slug ) {
+			foreach ( [ 'manage_options', 'promote_users', 'edit_users', 'activate_plugins', 'edit_posts' ] as $cap ) {
+				$this->assertNotContains( $cap, $defs[ $slug ]['caps'], $slug );
+			}
+		}
+	}
+
+	public function test_checkmate_only_users() {
+		$this->assertTrue( chkm_checkmate_only( [ 'chkm_member' ] ) );
+		$this->assertTrue( chkm_checkmate_only( [ 'chkm_manager', 'chkm_member' ] ) );
+		$this->assertFalse( chkm_checkmate_only( [ 'subscriber', 'chkm_member' ] ) );
+		$this->assertFalse( chkm_checkmate_only( [] ) );
+	}
 }

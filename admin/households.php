@@ -4,7 +4,8 @@
  * add and edit any household, its people (with notes for staff), who may pick
  * up its children, its owner account and its household code, and export
  * everyone's contact details. Users with chkm_manage_people (Administrators
- * and CheckMate Managers) can open it.
+ * and CheckMate Managers) can open it, and each sees only the households of
+ * the workspaces they belong to, plus the ones they added.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -62,7 +63,7 @@ function chkm_handle_admin_household() {
 		$done( $new ? $new : 0, $new ? 'created' : 'error' );
 	}
 
-	$household = chkm_get_household( $id );
+	$household = chkm_user_can_see_household( $id ) ? chkm_get_household( $id ) : null;
 	if ( ! $household ) {
 		$done( 0, 'error' );
 	}
@@ -173,7 +174,7 @@ function chkm_handle_export_households() {
 	check_admin_referer( 'chkm_export_households' );
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- verified above.
 	$query = isset( $_GET['q'] ) ? sanitize_text_field( wp_unslash( $_GET['q'] ) ) : '';
-	$found = chkm_search_households( $query, 100000, 0 );
+	$found = chkm_search_households( $query, 100000, 0, get_current_user_id() );
 	$rows  = [ [ 'Household', 'Household code', 'Owner account', 'Email', 'Phone', 'Contact by', 'First name', 'Last name', 'Type', 'Notes', 'Authorized adults' ] ];
 	foreach ( $found['rows'] as $household ) {
 		$owner  = $household->owner_user_id ? get_userdata( (int) $household->owner_user_id ) : false;
@@ -201,6 +202,66 @@ function chkm_handle_export_households() {
 	exit;
 }
 
+add_action( 'admin_post_chkm_signup_review', 'chkm_handle_signup_review' );
+/**
+ * Approve or decline an account that waits for approval. Declining deletes
+ * the account, and only ever an account that is nothing but a CheckMate
+ * Member waiting for approval.
+ */
+function chkm_handle_signup_review() {
+	check_admin_referer( 'chkm_signup_review' );
+	if ( ! current_user_can( CHKM_CAP_MANAGE_PEOPLE ) ) {
+		wp_die( esc_html__( 'You are not allowed to do that.', 'checkmate-checkin' ), 403 );
+	}
+	$user_id = absint( $_POST['user_id'] ?? 0 );
+	$op      = sanitize_key( wp_unslash( $_POST['op'] ?? '' ) );
+	$user    = get_userdata( $user_id );
+	$notice  = 'error';
+	if ( $user && get_user_meta( $user_id, 'chkm_pending', true ) ) {
+		if ( 'approve' === $op ) {
+			$notice = chkm_approve_account( $user_id ) ? 'account_approved' : 'error';
+		} elseif ( 'decline' === $op && chkm_checkmate_only( (array) $user->roles ) ) {
+			require_once ABSPATH . 'wp-admin/includes/user.php';
+			chkm_log( 'account_declined', null, 'user', $user_id, [ 'email' => $user->user_email ] );
+			$notice = wp_delete_user( $user_id ) ? 'account_declined' : 'error';
+		}
+	}
+	wp_safe_redirect( chkm_households_admin_url( [ 'chkm_notice' => $notice ] ) );
+	exit;
+}
+
+/** Accounts waiting for approval, on the People screen. */
+function chkm_render_pending_accounts() {
+	$pending = chkm_pending_accounts();
+	if ( ! $pending ) {
+		return;
+	}
+	?>
+	<h2><?php esc_html_e( 'New accounts waiting for approval', 'checkmate-checkin' ); ?></h2>
+	<table class="widefat striped chkm-narrow-table">
+		<tbody>
+		<?php foreach ( $pending as $user ) : ?>
+			<tr>
+				<td><strong><?php echo esc_html( $user->display_name ); ?></strong><br><span class="description"><?php echo esc_html( $user->user_email . ' · ' . (string) get_user_meta( $user->ID, 'chkm_phone', true ) ); ?></span></td>
+				<td><?php echo esc_html( get_user_meta( $user->ID, 'chkm_unverified', true ) ? __( 'Email not confirmed yet', 'checkmate-checkin' ) : __( 'Email confirmed', 'checkmate-checkin' ) ); ?></td>
+				<td>
+					<?php foreach ( [ 'approve' => __( 'Approve', 'checkmate-checkin' ), 'decline' => __( 'Decline and delete', 'checkmate-checkin' ) ] as $op => $label ) : ?>
+						<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-inline-form">
+							<input type="hidden" name="action" value="chkm_signup_review">
+							<input type="hidden" name="op" value="<?php echo esc_attr( $op ); ?>">
+							<input type="hidden" name="user_id" value="<?php echo esc_attr( (string) $user->ID ); ?>">
+							<?php wp_nonce_field( 'chkm_signup_review' ); ?>
+							<button type="submit" class="<?php echo 'approve' === $op ? 'button button-primary' : 'button-link button-link-delete'; ?>"><?php echo esc_html( $label ); ?></button>
+						</form>
+					<?php endforeach; ?>
+				</td>
+			</tr>
+		<?php endforeach; ?>
+		</tbody>
+	</table>
+	<?php
+}
+
 /** Notice text for a chkm_notice flag on the households screen. */
 function chkm_households_notice( $notice ) {
 	$messages = [
@@ -217,6 +278,8 @@ function chkm_households_notice( $notice ) {
 		'adult_no_account' => [ 'warning', __( 'Authorized adult added, but no account uses that email, so they can only pick up with the pickup code.', 'checkmate-checkin' ) ],
 		'adult_removed'    => [ 'success', __( 'Authorized adult removed.', 'checkmate-checkin' ) ],
 		'need_name'        => [ 'error', __( 'Enter a name.', 'checkmate-checkin' ) ],
+		'account_approved' => [ 'success', __( 'Account approved. They got an email and can sign in now.', 'checkmate-checkin' ) ],
+		'account_declined' => [ 'success', __( 'Account declined and deleted.', 'checkmate-checkin' ) ],
 		'error'            => [ 'error', __( 'That could not be done.', 'checkmate-checkin' ) ],
 	];
 	if ( isset( $messages[ $notice ] ) ) {
@@ -246,7 +309,7 @@ function chkm_render_households_page() {
 		return;
 	}
 	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- display-only routing and flags.
-	$household = isset( $_GET['household'] ) ? chkm_get_household( absint( $_GET['household'] ) ) : null;
+	$household = isset( $_GET['household'] ) && chkm_user_can_see_household( absint( $_GET['household'] ) ) ? chkm_get_household( absint( $_GET['household'] ) ) : null;
 	$notice    = isset( $_GET['chkm_notice'] ) ? sanitize_key( $_GET['chkm_notice'] ) : '';
 	// phpcs:enable WordPress.Security.NonceVerification.Recommended
 	echo '<div class="wrap chkm-households">';
@@ -269,13 +332,15 @@ function chkm_render_households_list( $notice ) {
 	$paged = isset( $_GET['paged'] ) ? max( 1, absint( $_GET['paged'] ) ) : 1;
 	// phpcs:enable WordPress.Security.NonceVerification.Recommended
 	$per   = 50;
-	$found = chkm_search_households( $query, $per, ( $paged - 1 ) * $per );
+	$found = chkm_search_households( $query, $per, ( $paged - 1 ) * $per, get_current_user_id() );
 	$pages = max( 1, (int) ceil( $found['total'] / $per ) );
 	?>
 	<h1 class="wp-heading-inline"><?php esc_html_e( 'People', 'checkmate-checkin' ); ?></h1>
 	<a class="page-title-action" href="<?php echo esc_url( wp_nonce_url( add_query_arg( array_filter( [ 'action' => 'chkm_export_households', 'q' => $query ] ), admin_url( 'admin-post.php' ) ), 'chkm_export_households' ) ); ?>"><?php esc_html_e( 'Export CSV', 'checkmate-checkin' ); ?></a>
 	<hr class="wp-header-end">
+	<p class="description"><?php esc_html_e( 'You see the households of the workspaces you belong to (their owner or one of their people has a role there, or they signed up or checked in there), and the ones you added.', 'checkmate-checkin' ); ?></p>
 	<?php chkm_households_notice( $notice ); ?>
+	<?php chkm_render_pending_accounts(); ?>
 	<form method="get" class="chkm-filters">
 		<input type="hidden" name="page" value="chkm-households">
 		<label><span><?php esc_html_e( 'Search', 'checkmate-checkin' ); ?></span><input type="search" name="q" value="<?php echo esc_attr( $query ); ?>" placeholder="<?php esc_attr_e( 'Name, person, code, email, phone', 'checkmate-checkin' ); ?>"></label>
@@ -286,7 +351,7 @@ function chkm_render_households_list( $notice ) {
 	</form>
 
 	<?php if ( ! $found['rows'] ) : ?>
-		<p><?php echo '' !== $query ? esc_html__( 'No households match.', 'checkmate-checkin' ) : esc_html__( 'No households yet. Members add theirs from the check-in page, or add one below.', 'checkmate-checkin' ); ?></p>
+		<p><?php echo '' !== $query ? esc_html__( 'No households match.', 'checkmate-checkin' ) : esc_html__( 'No households in your workspaces yet. Members add theirs from the check-in page, or add one below.', 'checkmate-checkin' ); ?></p>
 	<?php else : ?>
 		<table class="widefat striped chkm-report">
 			<thead><tr>

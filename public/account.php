@@ -1,0 +1,1034 @@
+<?php
+/**
+ * The account page at /checkmate/account/ (and the [checkmate_account]
+ * shortcode): sign in, create an account, Continue with Google, confirm an
+ * email, link Google to an existing account, accept a workspace invite, and,
+ * once signed in, contact details, password, linked sign-ins and what the
+ * person can open.
+ *
+ * Forms post to admin-post.php?action=chkm_account with an "op"; each
+ * handler redirects back to the account page with a message key (chkm_msg).
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+// ---------------------------------------------------------------------------
+// Routes
+// ---------------------------------------------------------------------------
+
+add_action( 'init', 'chkm_register_account_rewrite' );
+/** Route /checkmate/account/ and /checkmate/google/. */
+function chkm_register_account_rewrite() {
+	add_rewrite_rule( '^' . CHKM_URL_BASE . '/account/?$', 'index.php?chkm_account=main', 'top' );
+	add_rewrite_rule( '^' . CHKM_URL_BASE . '/google/?$', 'index.php?chkm_account=google', 'top' );
+}
+
+add_filter( 'query_vars', 'chkm_account_query_vars' );
+/**
+ * Let WordPress read chkm_account.
+ *
+ * @param string[] $vars Public query vars.
+ * @return string[]
+ */
+function chkm_account_query_vars( $vars ) {
+	$vars[] = 'chkm_account';
+	return $vars;
+}
+
+add_action( 'template_redirect', 'chkm_maybe_render_account_page', 0 );
+/** Serve the account page, the Google callback and email links. */
+function chkm_maybe_render_account_page() {
+	$which = (string) get_query_var( 'chkm_account' );
+	if ( 'google' === $which ) {
+		chkm_finish_google();
+		exit;
+	}
+	if ( 'main' !== $which ) {
+		return;
+	}
+	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- links from emails carry their own single-use tokens.
+	if ( isset( $_GET['chkm_verify'] ) ) {
+		chkm_handle_verify_link( sanitize_text_field( wp_unslash( $_GET['chkm_verify'] ) ) );
+	}
+	if ( isset( $_GET['chkm_link_ok'] ) ) {
+		chkm_handle_link_email_confirm( sanitize_text_field( wp_unslash( $_GET['chkm_link_ok'] ) ) );
+	}
+	// phpcs:enable WordPress.Security.NonceVerification.Recommended
+	if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+		define( 'DONOTCACHEPAGE', true );
+	}
+	nocache_headers();
+	header( 'X-Robots-Tag: noindex, nofollow', true );
+	header( 'Referrer-Policy: no-referrer', true );
+	status_header( 200 );
+	include CHKM_DIR . 'templates/account-page.php';
+	exit;
+}
+
+add_shortcode( 'checkmate_account', 'chkm_account_shortcode' );
+/**
+ * [checkmate_account]: the account screens on any page.
+ *
+ * @return string
+ */
+function chkm_account_shortcode() {
+	wp_enqueue_style( 'chkm-register', CHKM_URL . 'assets/register.css', [], CHKM_VERSION );
+	wp_enqueue_style( 'chkm-account', CHKM_URL . 'assets/account.css', [ 'chkm-register' ], CHKM_VERSION );
+	ob_start();
+	echo '<div class="chkm-embed">';
+	chkm_render_account();
+	echo '</div>';
+	return (string) ob_get_clean();
+}
+
+// ---------------------------------------------------------------------------
+// Messages and redirects
+// ---------------------------------------------------------------------------
+
+/**
+ * Message texts by key, and whether each is good news.
+ *
+ * @return array<string, array{0: bool, 1: string}>
+ */
+function chkm_account_messages() {
+	return [
+		'bad_login'         => [ false, __( 'That username or email and password do not match.', 'checkmate-checkin' ) ],
+		'chkm_locked'       => [ false, __( 'Too many wrong passwords. Try again in 15 minutes, or reset your password.', 'checkmate-checkin' ) ],
+		'chkm_unverified'   => [ false, __( 'Please confirm your email first: open the link we sent you. You can have it sent again below.', 'checkmate-checkin' ) ],
+		'chkm_pending'      => [ false, __( 'Your account is waiting for approval. You will get an email when it is approved.', 'checkmate-checkin' ) ],
+		'check_email'       => [ true, __( 'Almost done: we sent you an email. Open its link to confirm your address.', 'checkmate-checkin' ) ],
+		'pending'           => [ true, __( 'Thanks! Your account waits for approval. You will get an email when it is approved.', 'checkmate-checkin' ) ],
+		'verified'          => [ true, __( 'Your email is confirmed. Welcome!', 'checkmate-checkin' ) ],
+		'bad_link'          => [ false, __( 'That link is not valid any more. Sign in, or ask for a new one.', 'checkmate-checkin' ) ],
+		'resent'            => [ true, __( 'If that email has an account waiting to be confirmed, a new link is on its way.', 'checkmate-checkin' ) ],
+		'signup_closed'     => [ false, __( 'New accounts need an invite on this site. Ask the person who runs your group.', 'checkmate-checkin' ) ],
+		'too_many'          => [ false, __( 'Too many tries from here. Please wait a while and try again.', 'checkmate-checkin' ) ],
+		'saved'             => [ true, __( 'Saved.', 'checkmate-checkin' ) ],
+		'password_set'      => [ true, __( 'Your password is set. You can sign in with it or with Google.', 'checkmate-checkin' ) ],
+		'password_changed'  => [ true, __( 'Your password is changed.', 'checkmate-checkin' ) ],
+		'bad_password'      => [ false, __( 'Your current password is not right.', 'checkmate-checkin' ) ],
+		'short_password'    => [ false, chkm_password_problem( '' ) ],
+		'google_linked'     => [ true, __( 'Google is linked. You can sign in either way now.', 'checkmate-checkin' ) ],
+		'google_unlinked'   => [ true, __( 'Google is unlinked.', 'checkmate-checkin' ) ],
+		'cannot_unlink'     => [ false, __( 'Set a password first, so you still have a way to sign in.', 'checkmate-checkin' ) ],
+		'google_conflict'   => [ false, __( 'That Google account is already linked to another account here.', 'checkmate-checkin' ) ],
+		'google_failed'     => [ false, __( 'Signing in with Google did not finish. Please try again.', 'checkmate-checkin' ) ],
+		'google_unverified' => [ false, __( 'Google has not confirmed that email address, so it cannot be used here.', 'checkmate-checkin' ) ],
+		'google_off'        => [ false, __( 'Google sign-in is not set up on this site.', 'checkmate-checkin' ) ],
+		'link_email_sent'   => [ true, __( 'We sent a link to the email of that account. Open it to link Google and sign in.', 'checkmate-checkin' ) ],
+		'invite_accepted'   => [ true, __( 'You joined the workspace.', 'checkmate-checkin' ) ],
+		'bad_invite'        => [ false, __( 'That invite is not valid any more. Ask for a new one.', 'checkmate-checkin' ) ],
+		'signed_out'        => [ true, __( 'You are signed out.', 'checkmate-checkin' ) ],
+	];
+}
+
+/**
+ * Back to the account page with a message.
+ *
+ * @param string $msg  Message key.
+ * @param array  $args More query args.
+ */
+function chkm_account_redirect( $msg, array $args = [] ) {
+	wp_safe_redirect( chkm_account_url( array_filter( array_merge( $args, [ 'chkm_msg' => $msg ] ), 'strlen' ) ) );
+	exit;
+}
+
+/**
+ * Keep what someone typed (never passwords) for the form shown after an error.
+ *
+ * @param array $values Typed values.
+ * @return string Key for the chkm_f query arg.
+ */
+function chkm_keep_typed( array $values ) {
+	$key = wp_generate_password( 12, false, false );
+	set_transient( 'chkm_af_' . $key, array_map( 'sanitize_text_field', $values ), 10 * MINUTE_IN_SECONDS );
+	return $key;
+}
+
+/**
+ * Values kept by chkm_keep_typed().
+ *
+ * @return array
+ */
+function chkm_typed() {
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only.
+	$key   = isset( $_GET['chkm_f'] ) ? preg_replace( '/[^A-Za-z0-9]/', '', (string) wp_unslash( $_GET['chkm_f'] ) ) : '';
+	$saved = '' !== $key ? get_transient( 'chkm_af_' . $key ) : false;
+	return is_array( $saved ) ? $saved : [];
+}
+
+/**
+ * Count one try of something from this visitor; true when over the limit.
+ *
+ * @param string $what   Bucket name.
+ * @param int    $limit  Tries allowed.
+ * @param int    $window Seconds.
+ * @return bool
+ */
+function chkm_too_many( $what, $limit, $window ) {
+	$key   = 'chkm_rl_' . $what . '_' . md5( chkm_client_ip() . wp_salt( 'nonce' ) );
+	$count = (int) get_transient( $key ) + 1;
+	set_transient( $key, $count, $window );
+	return $count > $limit;
+}
+
+// ---------------------------------------------------------------------------
+// Form handler
+// ---------------------------------------------------------------------------
+
+add_action( 'admin_post_chkm_account', 'chkm_handle_account' );
+add_action( 'admin_post_nopriv_chkm_account', 'chkm_handle_account' );
+/** Every account form, by "op". */
+function chkm_handle_account() {
+	check_admin_referer( 'chkm_account' );
+	$post   = wp_unslash( $_POST );
+	$op     = sanitize_key( $post['op'] ?? '' );
+	$return = chkm_safe_return( $post['redirect_to'] ?? '' );
+	$keep   = [ 'redirect_to' => $return === chkm_account_url() ? '' : $return ];
+	$invite = sanitize_text_field( (string) ( $post['invite'] ?? '' ) );
+	if ( '' !== $invite ) {
+		$keep['chkm_invite'] = $invite;
+	}
+	$user = wp_get_current_user();
+
+	switch ( $op ) {
+		case 'signin':
+			chkm_account_signin( $post, $keep, $return );
+			break;
+		case 'signup':
+			chkm_account_signup( $post, $keep, $return );
+			break;
+		case 'resend':
+			if ( chkm_too_many( 'resend', 5, HOUR_IN_SECONDS ) ) {
+				chkm_account_redirect( 'too_many' );
+			}
+			$who = get_user_by( 'email', sanitize_email( (string) ( $post['email'] ?? '' ) ) );
+			if ( $who && get_user_meta( $who->ID, 'chkm_unverified', true ) && ! get_transient( 'chkm_resent_' . $who->ID ) ) {
+				set_transient( 'chkm_resent_' . $who->ID, 1, 5 * MINUTE_IN_SECONDS );
+				chkm_send_verification( $who );
+			}
+			chkm_account_redirect( 'resent', $keep );
+			break;
+		case 'link_password':
+		case 'link_email':
+			chkm_account_link_existing( $op, $post );
+			break;
+	}
+
+	if ( ! $user->exists() ) {
+		chkm_account_redirect( 'bad_link', $keep );
+	}
+
+	switch ( $op ) {
+		case 'save_profile':
+			$first = sanitize_text_field( (string) ( $post['first_name'] ?? '' ) );
+			$last  = sanitize_text_field( (string) ( $post['last_name'] ?? '' ) );
+			wp_update_user(
+				[
+					'ID'           => $user->ID,
+					'first_name'   => $first,
+					'last_name'    => $last,
+					'display_name' => trim( $first . ' ' . $last ) ? trim( $first . ' ' . $last ) : $user->display_name,
+				]
+			);
+			update_user_meta( $user->ID, 'chkm_phone', chkm_normalize_phone( $post['phone'] ?? '' ) );
+			update_user_meta( $user->ID, 'chkm_contact_pref', 'text' === ( $post['contact_pref'] ?? '' ) ? 'text' : 'email' );
+			chkm_account_redirect( 'saved' );
+			break;
+
+		case 'set_password':
+		case 'change_password':
+			$new = (string) ( $post['new_password'] ?? '' );
+			if ( 'change_password' === $op ) {
+				if ( chkm_signin_locked( $user->user_login ) ) {
+					chkm_account_redirect( 'chkm_locked' );
+				}
+				if ( ! wp_check_password( (string) ( $post['current_password'] ?? '' ), $user->user_pass, $user->ID ) ) {
+					chkm_count_signin_failure( $user->user_login );
+					chkm_account_redirect( 'bad_password' );
+				}
+			} elseif ( ! get_user_meta( $user->ID, 'chkm_no_password', true ) ) {
+				chkm_account_redirect( 'bad_link' );
+			}
+			if ( '' !== chkm_password_problem( $new ) ) {
+				chkm_account_redirect( 'short_password' );
+			}
+			wp_set_password( $new, $user->ID );
+			delete_user_meta( $user->ID, 'chkm_no_password' );
+			wp_set_auth_cookie( $user->ID, true, is_ssl() );
+			chkm_log( 'password_set', null, 'user', $user->ID );
+			chkm_account_redirect( 'set_password' === $op ? 'password_set' : 'password_changed' );
+			break;
+
+		case 'unlink':
+			chkm_account_redirect( chkm_unlink_login( $user->ID, 'google' ) ? 'google_unlinked' : 'cannot_unlink' );
+			break;
+
+		case 'accept_invite':
+			$row = chkm_get_invite( $invite );
+			if ( ! $row ) {
+				chkm_account_redirect( 'bad_invite' );
+			}
+			chkm_account_redirect( chkm_accept_invite( $row, $user->ID ) ? 'invite_accepted' : 'bad_invite' );
+			break;
+	}
+	wp_die( esc_html__( 'Unknown request.', 'checkmate-checkin' ), 400 );
+}
+
+/**
+ * Sign in with a username or email and password.
+ *
+ * @param array  $post   Posted values.
+ * @param array  $keep   Query args to keep on errors.
+ * @param string $return Where to go after.
+ */
+function chkm_account_signin( array $post, array $keep, $return ) {
+	$login = sanitize_text_field( (string) ( $post['login'] ?? '' ) );
+	$user  = wp_signon(
+		[
+			'user_login'    => $login,
+			'user_password' => (string) ( $post['password'] ?? '' ),
+			'remember'      => ! empty( $post['remember'] ),
+		],
+		is_ssl()
+	);
+	if ( is_wp_error( $user ) ) {
+		$code = $user->get_error_code();
+		$msg  = in_array( $code, [ 'chkm_locked', 'chkm_unverified', 'chkm_pending' ], true ) ? $code : 'bad_login';
+		chkm_account_redirect( $msg, array_merge( $keep, [ 'chkm_f' => chkm_keep_typed( [ 'login' => $login ] ) ] ) );
+	}
+	if ( ! empty( $keep['chkm_invite'] ) ) {
+		wp_safe_redirect( chkm_account_url( [ 'chkm_invite' => $keep['chkm_invite'] ] ) );
+		exit;
+	}
+	wp_safe_redirect( $return );
+	exit;
+}
+
+/**
+ * Create an account with a password.
+ *
+ * @param array  $post   Posted values.
+ * @param array  $keep   Query args to keep on errors.
+ * @param string $return Where to go after.
+ */
+function chkm_account_signup( array $post, array $keep, $return ) {
+	$keep['view'] = 'signup';
+	$typed        = [
+		'first_name'   => (string) ( $post['first_name'] ?? '' ),
+		'last_name'    => (string) ( $post['last_name'] ?? '' ),
+		'email'        => (string) ( $post['email'] ?? '' ),
+		'phone'        => (string) ( $post['phone'] ?? '' ),
+		'contact_pref' => (string) ( $post['contact_pref'] ?? '' ),
+	];
+	$back         = function ( $msg ) use ( $keep, $typed ) {
+		chkm_account_redirect( $msg, array_merge( $keep, [ 'chkm_f' => chkm_keep_typed( $typed + [ 'error' => $msg ] ) ] ) );
+	};
+	if ( '' !== trim( (string) ( $post['website'] ?? '' ) ) ) {
+		chkm_account_redirect( 'check_email' );
+	}
+	if ( chkm_too_many( 'signup', 5, HOUR_IN_SECONDS ) ) {
+		chkm_account_redirect( 'too_many', $keep );
+	}
+	$mode   = chkm_get_signin_settings()['signup_mode'];
+	$invite = chkm_get_invite( $keep['chkm_invite'] ?? '' );
+	if ( ! chkm_signup_allowed( $mode, (bool) $invite ) ) {
+		chkm_account_redirect( 'signup_closed' );
+	}
+	if ( '' === trim( $typed['first_name'] ) || '' === trim( $typed['last_name'] ) ) {
+		$back( 'need_name' );
+	}
+	if ( 'text' === $typed['contact_pref'] && '' === chkm_normalize_phone( $typed['phone'] ) ) {
+		$back( 'need_phone' );
+	}
+	$password = (string) ( $post['password'] ?? '' );
+	if ( '' !== chkm_password_problem( $password ) ) {
+		$back( 'short_password' );
+	}
+	$verified = $invite && 0 === strcasecmp( (string) $invite->email, trim( $typed['email'] ) );
+	$pending  = 'approval' === $mode && ! $invite;
+	$user_id  = chkm_create_account( $typed + [ 'password' => $password ], $verified, $pending );
+	if ( is_wp_error( $user_id ) ) {
+		$back( 'exists' === $user_id->get_error_code() ? 'exists' : 'bad_email' );
+	}
+	if ( $invite ) {
+		chkm_accept_invite( $invite, $user_id );
+	}
+	if ( ! $verified ) {
+		chkm_account_redirect( 'check_email' );
+	}
+	if ( $pending ) {
+		chkm_account_redirect( 'pending' );
+	}
+	chkm_sign_user_in( get_userdata( $user_id ) );
+	wp_safe_redirect( $invite ? chkm_account_url( [ 'chkm_msg' => 'invite_accepted' ] ) : $return );
+	exit;
+}
+
+/**
+ * Link Google to the existing account with the same email: by its password,
+ * or by a link sent to that email.
+ *
+ * @param string $op   link_password or link_email.
+ * @param array  $post Posted values.
+ */
+function chkm_account_link_existing( $op, array $post ) {
+	$token = preg_replace( '/[^A-Za-z0-9]/', '', (string) ( $post['link'] ?? '' ) );
+	$data  = '' !== $token ? get_transient( 'chkm_gl_' . hash( 'sha256', $token ) ) : false;
+	$user  = is_array( $data ) ? get_userdata( (int) $data['user_id'] ) : false;
+	if ( ! $user ) {
+		chkm_account_redirect( 'bad_link' );
+	}
+	if ( 'link_email' === $op ) {
+		delete_transient( 'chkm_gl_' . hash( 'sha256', $token ) );
+		list( $confirm, $hash ) = chkm_new_token();
+		set_transient( 'chkm_glc_' . $hash, $data, HOUR_IN_SECONDS );
+		wp_mail(
+			$user->user_email,
+			/* translators: %s: site name */
+			sprintf( __( '[%s] Link your Google account', 'checkmate-checkin' ), get_bloginfo( 'name' ) ),
+			/* translators: 1: Google email, 2: link */
+			sprintf( __( "Someone asked to sign in to your account with the Google account %1\$s. If it was you, open this link to link them and sign in:\n\n%2\$s\n\nIf it was not you, ignore this email: nothing changes.", 'checkmate-checkin' ), $data['email'], chkm_account_url( [ 'chkm_link_ok' => $confirm ] ) )
+		);
+		chkm_account_redirect( 'link_email_sent' );
+	}
+	$check = wp_authenticate( $user->user_login, (string) ( $post['password'] ?? '' ) );
+	if ( is_wp_error( $check ) ) {
+		$code = $check->get_error_code();
+		chkm_account_redirect( in_array( $code, [ 'chkm_locked', 'chkm_pending' ], true ) ? $code : 'bad_password', [ 'chkm_link' => $token ] );
+	}
+	delete_transient( 'chkm_gl_' . hash( 'sha256', $token ) );
+	chkm_complete_google_link( $user, $data );
+}
+
+/**
+ * Link Google to a user who proved the account is theirs, then sign them in.
+ *
+ * @param WP_User $user The user.
+ * @param array   $data Pending link: sub, email, redirect, invite.
+ */
+function chkm_complete_google_link( $user, array $data ) {
+	if ( ! chkm_link_login( $user->ID, 'google', $data['sub'], $data['email'] ) ) {
+		chkm_account_redirect( 'google_conflict' );
+	}
+	if ( chkm_safe_return( $data['redirect'] ?? '' ) === chkm_account_url() ) {
+		$data['redirect'] = chkm_account_url( [ 'chkm_msg' => 'google_linked' ] );
+	}
+	chkm_google_sign_in( $user, $data );
+}
+
+/**
+ * Sign in someone who came through Google, if their account may sign in.
+ *
+ * @param WP_User $user The user.
+ * @param array   $data email, redirect, invite.
+ */
+function chkm_google_sign_in( $user, array $data ) {
+	if ( 0 === strcasecmp( $user->user_email, (string) $data['email'] ) ) {
+		delete_user_meta( $user->ID, 'chkm_unverified' ); // Google confirmed this address.
+	}
+	$hold = chkm_account_hold( $user->ID );
+	if ( '' !== $hold ) {
+		chkm_account_redirect( 'chkm_' . $hold );
+	}
+	if ( chkm_signin_locked( $user->user_login ) ) {
+		chkm_account_redirect( 'chkm_locked' );
+	}
+	chkm_sign_user_in( $user );
+	if ( ! empty( $data['invite'] ) ) {
+		$invite = chkm_get_invite( $data['invite'] );
+		if ( $invite ) {
+			chkm_accept_invite( $invite, $user->ID );
+			chkm_account_redirect( 'invite_accepted' );
+		}
+	}
+	wp_safe_redirect( chkm_safe_return( $data['redirect'] ?? '' ) );
+	exit;
+}
+
+/**
+ * An email confirmation link was opened.
+ *
+ * @param string $value user_id.token.
+ */
+function chkm_handle_verify_link( $value ) {
+	$user = chkm_verify_email( $value );
+	if ( ! $user ) {
+		chkm_account_redirect( 'bad_link' );
+	}
+	if ( get_user_meta( $user->ID, 'chkm_pending', true ) ) {
+		chkm_account_redirect( 'pending' );
+	}
+	chkm_sign_user_in( $user );
+	chkm_account_redirect( 'verified' );
+}
+
+/**
+ * The "link your Google account" email link was opened.
+ *
+ * @param string $token Token from the link.
+ */
+function chkm_handle_link_email_confirm( $token ) {
+	$key  = 'chkm_glc_' . hash( 'sha256', preg_replace( '/[^A-Za-z0-9]/', '', $token ) );
+	$data = get_transient( $key );
+	$user = is_array( $data ) ? get_userdata( (int) $data['user_id'] ) : false;
+	if ( ! $user ) {
+		chkm_account_redirect( 'bad_link' );
+	}
+	delete_transient( $key );
+	chkm_complete_google_link( $user, $data );
+}
+
+// ---------------------------------------------------------------------------
+// Google
+// ---------------------------------------------------------------------------
+
+add_action( 'admin_post_chkm_google', 'chkm_start_google' );
+add_action( 'admin_post_nopriv_chkm_google', 'chkm_start_google' );
+/**
+ * Send the visitor to Google. Signing in needs no nonce (the state cookie
+ * ties the answer to this browser); linking to the signed-in account does.
+ */
+function chkm_start_google() {
+	if ( ! chkm_google_ready() ) {
+		chkm_account_redirect( 'google_off' );
+	}
+	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- checked below for linking.
+	$mode     = isset( $_GET['mode'] ) && 'link' === $_GET['mode'] ? 'link' : 'signin';
+	$redirect = isset( $_GET['redirect_to'] ) ? chkm_safe_return( wp_unslash( $_GET['redirect_to'] ) ) : chkm_account_url();
+	$invite   = isset( $_GET['invite'] ) ? preg_replace( '/[^A-Za-z0-9]/', '', (string) wp_unslash( $_GET['invite'] ) ) : '';
+	// phpcs:enable WordPress.Security.NonceVerification.Recommended
+	if ( 'link' === $mode ) {
+		check_admin_referer( 'chkm_google_link' );
+		if ( ! is_user_logged_in() ) {
+			chkm_account_redirect( 'bad_link' );
+		}
+	}
+	$state    = wp_generate_password( 32, false, false );
+	$verifier = wp_generate_password( 64, false, false );
+	set_transient(
+		'chkm_gs_' . $state,
+		[
+			'verifier' => $verifier,
+			'mode'     => $mode,
+			'user_id'  => 'link' === $mode ? get_current_user_id() : 0,
+			'redirect' => $redirect,
+			'invite'   => $invite,
+		],
+		10 * MINUTE_IN_SECONDS
+	);
+	setcookie( 'chkm_gstate', $state, time() + 10 * MINUTE_IN_SECONDS, COOKIEPATH ? COOKIEPATH : '/', COOKIE_DOMAIN, is_ssl(), true );
+	wp_redirect( chkm_google_auth_url( chkm_get_signin_settings()['google_client_id'], chkm_google_redirect_uri(), $state, $verifier ) ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- Google's sign-in page.
+	exit;
+}
+
+/** Google sent the visitor back: check the state, ask Google who it is, act. */
+function chkm_finish_google() {
+	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- the state value and cookie stand in for a nonce.
+	$state  = isset( $_GET['state'] ) ? preg_replace( '/[^A-Za-z0-9]/', '', (string) wp_unslash( $_GET['state'] ) ) : '';
+	$code   = isset( $_GET['code'] ) ? (string) wp_unslash( $_GET['code'] ) : '';
+	$cookie = isset( $_COOKIE['chkm_gstate'] ) ? preg_replace( '/[^A-Za-z0-9]/', '', (string) wp_unslash( $_COOKIE['chkm_gstate'] ) ) : '';
+	// phpcs:enable WordPress.Security.NonceVerification.Recommended
+	$data = '' !== $state ? get_transient( 'chkm_gs_' . $state ) : false;
+	if ( '' !== $state ) {
+		delete_transient( 'chkm_gs_' . $state );
+	}
+	setcookie( 'chkm_gstate', '', time() - HOUR_IN_SECONDS, COOKIEPATH ? COOKIEPATH : '/', COOKIE_DOMAIN, is_ssl(), true );
+	if ( ! is_array( $data ) || '' === $code || ! hash_equals( $state, $cookie ) ) {
+		chkm_account_redirect( 'google_failed' );
+	}
+	$profile = chkm_google_profile( $code, $data['verifier'] );
+	if ( is_wp_error( $profile ) ) {
+		chkm_account_redirect( 'google_failed' );
+	}
+	$current = 'link' === $data['mode'] ? get_current_user_id() : 0;
+	if ( 'link' === $data['mode'] && ( ! $current || (int) $data['user_id'] !== $current ) ) {
+		chkm_account_redirect( 'bad_link' );
+	}
+	$linked = chkm_linked_user( 'google', $profile['sub'] );
+	$match  = get_user_by( 'email', $profile['email'] );
+	$invite = chkm_get_invite( $data['invite'] );
+	$mode   = chkm_get_signin_settings()['signup_mode'];
+	$next   = [
+		'sub'      => $profile['sub'],
+		'email'    => $profile['email'],
+		'redirect' => $data['redirect'],
+		'invite'   => $invite ? $data['invite'] : '',
+	];
+	switch ( chkm_google_decision( $linked, $match ? $match->ID : 0, $current, $profile['email_verified'], chkm_signup_allowed( $mode, (bool) $invite ) ) ) {
+		case 'already':
+			chkm_account_redirect( 'google_linked' );
+			break;
+		case 'conflict':
+			chkm_account_redirect( 'google_conflict' );
+			break;
+		case 'linked':
+			chkm_account_redirect( chkm_link_login( $current, 'google', $profile['sub'], $profile['email'] ) ? 'google_linked' : 'google_conflict' );
+			break;
+		case 'signin':
+			chkm_google_sign_in( get_userdata( $linked ), $next );
+			break;
+		case 'unverified':
+			chkm_account_redirect( 'google_unverified' );
+			break;
+		case 'confirm':
+			list( $token, $hash ) = chkm_new_token();
+			set_transient( 'chkm_gl_' . $hash, $next + [ 'user_id' => $match->ID ], 15 * MINUTE_IN_SECONDS );
+			wp_safe_redirect( chkm_account_url( [ 'chkm_link' => $token ] ) );
+			exit;
+		case 'create':
+			$pending = 'approval' === $mode && ! $invite;
+			$user_id = chkm_create_account(
+				[
+					'first_name' => $profile['given_name'],
+					'last_name'  => $profile['family_name'],
+					'email'      => $profile['email'],
+					'password'   => '',
+				],
+				true,
+				$pending
+			);
+			if ( is_wp_error( $user_id ) ) {
+				chkm_account_redirect( 'google_failed' );
+			}
+			chkm_link_login( $user_id, 'google', $profile['sub'], $profile['email'] );
+			if ( $pending ) {
+				chkm_account_redirect( 'pending' );
+			}
+			chkm_google_sign_in( get_userdata( $user_id ), $next );
+			break;
+		default:
+			chkm_account_redirect( 'signup_closed' );
+	}
+	exit;
+}
+
+/**
+ * Link to start Continue with Google.
+ *
+ * @param string $mode     signin or link.
+ * @param string $redirect Where to go after.
+ * @param string $invite   Invite token to carry.
+ * @return string
+ */
+function chkm_google_start_url( $mode, $redirect = '', $invite = '' ) {
+	$url = add_query_arg(
+		array_filter(
+			[
+				'action'      => 'chkm_google',
+				'mode'        => $mode,
+				'redirect_to' => rawurlencode( $redirect ),
+				'invite'      => $invite,
+			],
+			'strlen'
+		),
+		admin_url( 'admin-post.php' )
+	);
+	return 'link' === $mode ? wp_nonce_url( $url, 'chkm_google_link' ) : $url;
+}
+
+add_action( 'login_form', 'chkm_wp_login_google_button' );
+/** Continue with Google on wp-login.php too, when CheckMate's Google sign-in is set up. */
+function chkm_wp_login_google_button() {
+	if ( ! chkm_google_ready() ) {
+		return;
+	}
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only.
+	$redirect = isset( $_REQUEST['redirect_to'] ) ? chkm_safe_return( wp_unslash( $_REQUEST['redirect_to'] ) ) : '';
+	printf( '<p style="margin:0 0 16px"><a class="button button-large" style="width:100%%;text-align:center" href="%1$s">%2$s</a></p>', esc_url( chkm_google_start_url( 'signin', $redirect ) ), esc_html__( 'Continue with Google', 'checkmate-checkin' ) );
+}
+
+// ---------------------------------------------------------------------------
+// Keep CheckMate-only accounts out of wp-admin
+// ---------------------------------------------------------------------------
+
+add_action( 'admin_init', 'chkm_keep_members_out_of_admin' );
+/**
+ * People whose only roles are CheckMate roles, and who have no CheckMate
+ * screens in wp-admin, go to their account page instead.
+ */
+function chkm_keep_members_out_of_admin() {
+	global $pagenow;
+	if ( wp_doing_ajax() || 'admin-post.php' === $pagenow || ! is_user_logged_in() ) {
+		return;
+	}
+	$user = wp_get_current_user();
+	if ( chkm_checkmate_only( (array) $user->roles ) && ! current_user_can( 'chkm_admin_area' ) ) {
+		wp_safe_redirect( chkm_account_url() );
+		exit;
+	}
+}
+
+add_filter( 'show_admin_bar', 'chkm_hide_admin_bar_for_members' );
+/**
+ * No admin bar for people kept out of wp-admin.
+ *
+ * @param bool $show Show the bar.
+ * @return bool
+ */
+function chkm_hide_admin_bar_for_members( $show ) {
+	if ( ! $show || ! is_user_logged_in() ) {
+		return $show;
+	}
+	$user = wp_get_current_user();
+	return ! ( chkm_checkmate_only( (array) $user->roles ) && ! current_user_can( 'chkm_admin_area' ) );
+}
+
+// ---------------------------------------------------------------------------
+// Screens
+// ---------------------------------------------------------------------------
+
+/**
+ * The nonce and hidden fields of an account form.
+ *
+ * @param string $op     Operation.
+ * @param array  $hidden More hidden fields.
+ */
+function chkm_account_fields( $op, array $hidden = [] ) {
+	echo '<input type="hidden" name="action" value="chkm_account">';
+	echo '<input type="hidden" name="op" value="' . esc_attr( $op ) . '">';
+	foreach ( $hidden as $name => $value ) {
+		if ( '' !== (string) $value ) {
+			echo '<input type="hidden" name="' . esc_attr( $name ) . '" value="' . esc_attr( (string) $value ) . '">';
+		}
+	}
+	wp_nonce_field( 'chkm_account' );
+}
+
+/** The account screens, by state. */
+function chkm_render_account() {
+	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- display-only routing.
+	$msg      = isset( $_GET['chkm_msg'] ) ? sanitize_key( wp_unslash( $_GET['chkm_msg'] ) ) : '';
+	$view     = isset( $_GET['view'] ) ? sanitize_key( wp_unslash( $_GET['view'] ) ) : '';
+	$redirect = isset( $_GET['redirect_to'] ) ? chkm_safe_return( rawurldecode( (string) wp_unslash( $_GET['redirect_to'] ) ) ) : '';
+	$token    = isset( $_GET['chkm_invite'] ) ? preg_replace( '/[^A-Za-z0-9]/', '', (string) wp_unslash( $_GET['chkm_invite'] ) ) : '';
+	$link     = isset( $_GET['chkm_link'] ) ? preg_replace( '/[^A-Za-z0-9]/', '', (string) wp_unslash( $_GET['chkm_link'] ) ) : '';
+	// phpcs:enable WordPress.Security.NonceVerification.Recommended
+	$redirect = chkm_account_url() === $redirect ? '' : $redirect;
+	$invite   = '' !== $token ? chkm_get_invite( $token ) : null;
+	$messages = chkm_account_messages();
+	echo '<div class="chkm-account">';
+	if ( isset( $messages[ $msg ] ) ) {
+		printf( '<p class="%1$s" role="status">%2$s</p>', $messages[ $msg ][0] ? 'chkm-ok' : 'chkm-alert', esc_html( $messages[ $msg ][1] ) );
+	}
+	if ( '' !== $token && ! $invite ) {
+		printf( '<p class="chkm-alert" role="status">%s</p>', esc_html( $messages['bad_invite'][1] ) );
+	}
+	if ( $invite ) {
+		$ws    = chkm_get_workspace( (int) $invite->workspace_id );
+		$roles = chkm_get_workspace_roles( (int) $invite->workspace_id );
+		echo '<div class="chkm-invite"><p>';
+		/* translators: 1: workspace, 2: role */
+		echo esc_html( sprintf( __( 'You are invited to %1$s as %2$s.', 'checkmate-checkin' ), $ws->name, $roles[ $invite->role_key ]->label ) );
+		echo '</p>';
+		if ( is_user_logged_in() ) {
+			echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
+			chkm_account_fields( 'accept_invite', [ 'invite' => $token ] );
+			echo '<button type="submit" class="chkm-button">' . esc_html__( 'Join', 'checkmate-checkin' ) . '</button></form>';
+		} else {
+			echo '<p class="chkm-note">' . esc_html__( 'Sign in, or create your account, to join.', 'checkmate-checkin' ) . '</p>';
+		}
+		echo '</div>';
+	}
+	if ( is_user_logged_in() ) {
+		chkm_render_account_home( wp_get_current_user() );
+	} elseif ( '' !== $link ) {
+		chkm_render_link_existing( $link );
+	} elseif ( 'signup' === $view ) {
+		chkm_render_signup( $redirect, $invite ? $token : '' );
+	} else {
+		chkm_render_signin( $redirect, $invite ? $token : '', in_array( $msg, [ 'chkm_unverified', 'check_email' ], true ) );
+	}
+	echo '</div>';
+}
+
+/**
+ * Continue with Google (CheckMate's own, or Nextend Social Login's).
+ *
+ * @param string $redirect Where to go after.
+ * @param string $invite   Invite token.
+ */
+function chkm_render_google_button( $redirect, $invite ) {
+	if ( chkm_google_ready() ) {
+		printf( '<a class="chkm-button chkm-google" href="%1$s"><span aria-hidden="true">G</span> %2$s</a>', esc_url( chkm_google_start_url( 'signin', $redirect, $invite ) ), esc_html__( 'Continue with Google', 'checkmate-checkin' ) );
+		echo '<p class="chkm-or">' . esc_html__( 'or', 'checkmate-checkin' ) . '</p>';
+	} elseif ( chkm_nextend_google() ) {
+		echo do_shortcode( '[nextend_social_login provider="google" redirect="' . esc_attr( '' !== $redirect ? $redirect : chkm_account_url() ) . '"]' );
+		echo '<p class="chkm-or">' . esc_html__( 'or', 'checkmate-checkin' ) . '</p>';
+	}
+}
+
+/**
+ * Sign in.
+ *
+ * @param string $redirect   Where to go after.
+ * @param string $invite     Invite token.
+ * @param bool   $show_resend Offer to send the confirmation email again.
+ */
+function chkm_render_signin( $redirect, $invite, $show_resend ) {
+	$typed = chkm_typed();
+	$mode  = chkm_get_signin_settings()['signup_mode'];
+	?>
+	<h2><?php esc_html_e( 'Sign in', 'checkmate-checkin' ); ?></h2>
+	<?php chkm_render_google_button( $redirect, $invite ); ?>
+	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-form">
+		<?php
+		chkm_account_fields(
+			'signin',
+			[
+				'redirect_to' => $redirect,
+				'invite'      => $invite,
+			]
+		);
+		?>
+		<label><span><?php esc_html_e( 'Email or username', 'checkmate-checkin' ); ?></span>
+			<input type="text" name="login" autocomplete="username" required value="<?php echo esc_attr( $typed['login'] ?? '' ); ?>"></label>
+		<label><span><?php esc_html_e( 'Password', 'checkmate-checkin' ); ?></span>
+			<input type="password" name="password" autocomplete="current-password" required></label>
+		<label class="chkm-check"><input type="checkbox" name="remember" value="1" checked> <?php esc_html_e( 'Keep me signed in', 'checkmate-checkin' ); ?></label>
+		<button type="submit" class="chkm-button"><?php esc_html_e( 'Sign in', 'checkmate-checkin' ); ?></button>
+	</form>
+	<p class="chkm-links">
+		<a href="<?php echo esc_url( wp_lostpassword_url( chkm_account_url() ) ); ?>"><?php esc_html_e( 'Forgot your password?', 'checkmate-checkin' ); ?></a>
+		<?php if ( chkm_signup_allowed( $mode, '' !== $invite ) ) : ?>
+			· <a href="<?php echo esc_url( chkm_account_url( array_filter( [ 'view' => 'signup', 'redirect_to' => $redirect, 'chkm_invite' => $invite ], 'strlen' ) ) ); ?>"><?php esc_html_e( 'Create an account', 'checkmate-checkin' ); ?></a>
+		<?php endif; ?>
+	</p>
+	<?php if ( $show_resend ) : ?>
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-form chkm-resend">
+			<?php chkm_account_fields( 'resend' ); ?>
+			<label><span><?php esc_html_e( 'Send the confirmation email again to', 'checkmate-checkin' ); ?></span>
+				<input type="email" name="email" autocomplete="email" required></label>
+			<button type="submit" class="chkm-link-button"><?php esc_html_e( 'Send it again', 'checkmate-checkin' ); ?></button>
+		</form>
+	<?php endif; ?>
+	<?php
+}
+
+/**
+ * Create an account.
+ *
+ * @param string $redirect Where to go after.
+ * @param string $invite   Invite token.
+ */
+function chkm_render_signup( $redirect, $invite ) {
+	$mode = chkm_get_signin_settings()['signup_mode'];
+	if ( ! chkm_signup_allowed( $mode, '' !== $invite ) ) {
+		echo '<p class="chkm-alert">' . esc_html( chkm_account_messages()['signup_closed'][1] ) . '</p>';
+		echo '<p><a href="' . esc_url( chkm_account_url() ) . '">' . esc_html__( 'Sign in', 'checkmate-checkin' ) . '</a></p>';
+		return;
+	}
+	$typed  = chkm_typed();
+	$errors = [
+		'need_name'      => __( 'Enter your first and last name.', 'checkmate-checkin' ),
+		'need_phone'     => __( 'Enter a mobile number to get text messages, or choose email.', 'checkmate-checkin' ),
+		'short_password' => chkm_password_problem( '' ),
+		'exists'         => __( 'That email already has an account. Sign in instead, or reset its password.', 'checkmate-checkin' ),
+		'bad_email'      => __( 'Enter a valid email address.', 'checkmate-checkin' ),
+	];
+	$error  = $errors[ $typed['error'] ?? '' ] ?? '';
+	$pref   = $typed['contact_pref'] ?? 'email';
+	?>
+	<h2><?php esc_html_e( 'Create your account', 'checkmate-checkin' ); ?></h2>
+	<?php if ( '' !== $error ) : ?>
+		<p class="chkm-alert" role="alert"><?php echo esc_html( $error ); ?></p>
+	<?php endif; ?>
+	<?php if ( 'approval' === $mode && '' === $invite ) : ?>
+		<p class="chkm-note"><?php esc_html_e( 'New accounts are approved by the people who run this site before they can sign in.', 'checkmate-checkin' ); ?></p>
+	<?php endif; ?>
+	<?php chkm_render_google_button( $redirect, $invite ); ?>
+	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-form" novalidate>
+		<?php
+		chkm_account_fields(
+			'signup',
+			[
+				'redirect_to' => $redirect,
+				'invite'      => $invite,
+			]
+		);
+		?>
+		<div class="chkm-hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+		<div class="chkm-person">
+			<label><span><?php esc_html_e( 'First name', 'checkmate-checkin' ); ?></span>
+				<input type="text" name="first_name" autocomplete="given-name" required value="<?php echo esc_attr( $typed['first_name'] ?? '' ); ?>"></label>
+			<label><span><?php esc_html_e( 'Last name', 'checkmate-checkin' ); ?></span>
+				<input type="text" name="last_name" autocomplete="family-name" required value="<?php echo esc_attr( $typed['last_name'] ?? '' ); ?>"></label>
+		</div>
+		<label><span><?php esc_html_e( 'Email', 'checkmate-checkin' ); ?></span>
+			<input type="email" name="email" autocomplete="email" required value="<?php echo esc_attr( $typed['email'] ?? '' ); ?>"></label>
+		<label><span><?php esc_html_e( 'Mobile phone', 'checkmate-checkin' ); ?></span>
+			<input type="tel" name="phone" autocomplete="tel" value="<?php echo esc_attr( $typed['phone'] ?? '' ); ?>"></label>
+		<fieldset class="chkm-fieldset">
+			<legend class="chkm-sub"><?php esc_html_e( 'How should we reach you?', 'checkmate-checkin' ); ?></legend>
+			<label class="chkm-check"><input type="radio" name="contact_pref" value="email" <?php checked( 'text' !== $pref ); ?>> <?php esc_html_e( 'Email', 'checkmate-checkin' ); ?></label>
+			<label class="chkm-check"><input type="radio" name="contact_pref" value="text" <?php checked( 'text' === $pref ); ?>> <?php esc_html_e( 'Text message', 'checkmate-checkin' ); ?></label>
+		</fieldset>
+		<label><span><?php esc_html_e( 'Password', 'checkmate-checkin' ); ?></span>
+			<input type="password" name="password" autocomplete="new-password" required minlength="<?php echo esc_attr( (string) CHKM_MIN_PASSWORD ); ?>"></label>
+		<button type="submit" class="chkm-button"><?php esc_html_e( 'Create account', 'checkmate-checkin' ); ?></button>
+	</form>
+	<p class="chkm-links"><a href="<?php echo esc_url( chkm_account_url( array_filter( [ 'redirect_to' => $redirect, 'chkm_invite' => $invite ], 'strlen' ) ) ); ?>"><?php esc_html_e( 'Already have an account? Sign in', 'checkmate-checkin' ); ?></a></p>
+	<?php
+}
+
+/**
+ * Google email matches an existing account: prove it is yours.
+ *
+ * @param string $link Pending link token.
+ */
+function chkm_render_link_existing( $link ) {
+	$data = get_transient( 'chkm_gl_' . hash( 'sha256', $link ) );
+	$user = is_array( $data ) ? get_userdata( (int) $data['user_id'] ) : false;
+	if ( ! $user ) {
+		echo '<p class="chkm-alert">' . esc_html( chkm_account_messages()['bad_link'][1] ) . '</p>';
+		chkm_render_signin( '', '', false );
+		return;
+	}
+	?>
+	<h2><?php esc_html_e( 'Link Google to your account', 'checkmate-checkin' ); ?></h2>
+	<p>
+		<?php
+		/* translators: %s: email */
+		echo esc_html( sprintf( __( 'There is already an account for %s. To use Google with it, show that it is yours once.', 'checkmate-checkin' ), $data['email'] ) );
+		?>
+	</p>
+	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-form">
+		<?php chkm_account_fields( 'link_password', [ 'link' => $link ] ); ?>
+		<label><span><?php esc_html_e( 'Password of that account', 'checkmate-checkin' ); ?></span>
+			<input type="password" name="password" autocomplete="current-password" required></label>
+		<button type="submit" class="chkm-button"><?php esc_html_e( 'Link and sign in', 'checkmate-checkin' ); ?></button>
+	</form>
+	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-form">
+		<?php chkm_account_fields( 'link_email', [ 'link' => $link ] ); ?>
+		<button type="submit" class="chkm-link-button"><?php esc_html_e( 'No password? Email me a link instead', 'checkmate-checkin' ); ?></button>
+	</form>
+	<?php
+}
+
+/**
+ * Signed in: what they can open, contact details, password, linked sign-ins.
+ *
+ * @param WP_User $user The user.
+ */
+function chkm_render_account_home( $user ) {
+	$logins = chkm_user_logins( $user->ID );
+	$google = null;
+	foreach ( $logins as $row ) {
+		if ( 'google' === $row->provider ) {
+			$google = $row;
+		}
+	}
+	$no_pass = (bool) get_user_meta( $user->ID, 'chkm_no_password', true );
+	$pref    = get_user_meta( $user->ID, 'chkm_contact_pref', true );
+	$level   = chkm_access_level( (array) $user->roles );
+	$roles   = [];
+	foreach ( chkm_get_workspaces( [ 'ids' => array_keys( chkm_user_workspace_permissions( $user->ID ) ) ] ) as $ws ) {
+		if ( 'archived' === $ws->status ) {
+			continue;
+		}
+		$label = '';
+		foreach ( chkm_get_workspace_people( $ws->id ) as $person ) {
+			if ( (int) $person->user_id === (int) $user->ID ) {
+				$all   = chkm_get_workspace_roles( $ws->id );
+				$label = isset( $all[ $person->role_key ] ) ? $all[ $person->role_key ]->label : '';
+			}
+		}
+		$roles[] = [ $ws, '' !== $label ? $label : __( 'Organization admin', 'checkmate-checkin' ) ];
+	}
+	?>
+	<h2>
+		<?php
+		/* translators: %s: name */
+		echo esc_html( sprintf( __( 'Hi, %s', 'checkmate-checkin' ), $user->display_name ) );
+		?>
+	</h2>
+
+	<section class="chkm-section">
+		<h3><?php esc_html_e( 'Your access', 'checkmate-checkin' ); ?></h3>
+		<?php if ( 'admin' === $level || 'manager' === $level ) : ?>
+			<p><?php echo 'admin' === $level ? esc_html__( 'You are a site Administrator: you change CheckMate settings and oversee every workspace.', 'checkmate-checkin' ) : esc_html__( 'You are a CheckMate Manager: you oversee every workspace and keep the households of your own workspaces.', 'checkmate-checkin' ); ?></p>
+		<?php endif; ?>
+		<?php if ( $roles ) : ?>
+			<ul class="chkm-ws-list">
+				<?php foreach ( $roles as $item ) : ?>
+					<li>
+						<span class="chkm-ws-dot" style="background:<?php echo esc_attr( chkm_sanitize_color( $item[0]->color ) ); ?>"></span>
+						<strong><?php echo esc_html( $item[0]->name ); ?></strong> · <?php echo esc_html( $item[1] ); ?>
+						<?php if ( 'draft' === $item[0]->status ) : ?>
+							<em><?php esc_html_e( '(draft)', 'checkmate-checkin' ); ?></em>
+						<?php endif; ?>
+					</li>
+				<?php endforeach; ?>
+			</ul>
+		<?php elseif ( 'admin' !== $level && 'manager' !== $level ) : ?>
+			<p class="chkm-note"><?php esc_html_e( 'You do not have a role in any workspace yet. You can still check your household in where a workspace is open to members.', 'checkmate-checkin' ); ?></p>
+		<?php endif; ?>
+		<?php if ( current_user_can( 'chkm_admin_area' ) ) : ?>
+			<p><a class="chkm-button" href="<?php echo esc_url( admin_url( 'admin.php?page=chkm-workspaces' ) ); ?>"><?php esc_html_e( 'Open CheckMate admin', 'checkmate-checkin' ); ?></a></p>
+		<?php endif; ?>
+	</section>
+
+	<section class="chkm-section">
+		<h3><?php esc_html_e( 'Your details', 'checkmate-checkin' ); ?></h3>
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-form">
+			<?php chkm_account_fields( 'save_profile' ); ?>
+			<div class="chkm-person">
+				<label><span><?php esc_html_e( 'First name', 'checkmate-checkin' ); ?></span>
+					<input type="text" name="first_name" autocomplete="given-name" value="<?php echo esc_attr( $user->first_name ); ?>"></label>
+				<label><span><?php esc_html_e( 'Last name', 'checkmate-checkin' ); ?></span>
+					<input type="text" name="last_name" autocomplete="family-name" value="<?php echo esc_attr( $user->last_name ); ?>"></label>
+			</div>
+			<p class="chkm-note"><?php echo esc_html( $user->user_email ); ?></p>
+			<label><span><?php esc_html_e( 'Mobile phone', 'checkmate-checkin' ); ?></span>
+				<input type="tel" name="phone" autocomplete="tel" value="<?php echo esc_attr( (string) get_user_meta( $user->ID, 'chkm_phone', true ) ); ?>"></label>
+			<fieldset class="chkm-fieldset">
+				<legend class="chkm-sub"><?php esc_html_e( 'How should we reach you?', 'checkmate-checkin' ); ?></legend>
+				<label class="chkm-check"><input type="radio" name="contact_pref" value="email" <?php checked( 'text' !== $pref ); ?>> <?php esc_html_e( 'Email', 'checkmate-checkin' ); ?></label>
+				<label class="chkm-check"><input type="radio" name="contact_pref" value="text" <?php checked( 'text' === $pref ); ?>> <?php esc_html_e( 'Text message', 'checkmate-checkin' ); ?></label>
+			</fieldset>
+			<button type="submit" class="chkm-button"><?php esc_html_e( 'Save', 'checkmate-checkin' ); ?></button>
+		</form>
+	</section>
+
+	<section class="chkm-section">
+		<h3><?php esc_html_e( 'Ways to sign in', 'checkmate-checkin' ); ?></h3>
+		<h4><?php esc_html_e( 'Password', 'checkmate-checkin' ); ?></h4>
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-form">
+			<?php chkm_account_fields( $no_pass ? 'set_password' : 'change_password' ); ?>
+			<?php if ( $no_pass ) : ?>
+				<p class="chkm-note"><?php esc_html_e( 'You sign in with Google. Add a password to sign in without it too.', 'checkmate-checkin' ); ?></p>
+			<?php else : ?>
+				<label><span><?php esc_html_e( 'Current password', 'checkmate-checkin' ); ?></span>
+					<input type="password" name="current_password" autocomplete="current-password" required></label>
+			<?php endif; ?>
+			<label><span><?php esc_html_e( 'New password', 'checkmate-checkin' ); ?></span>
+				<input type="password" name="new_password" autocomplete="new-password" required minlength="<?php echo esc_attr( (string) CHKM_MIN_PASSWORD ); ?>"></label>
+			<button type="submit" class="chkm-button"><?php echo $no_pass ? esc_html__( 'Set password', 'checkmate-checkin' ) : esc_html__( 'Change password', 'checkmate-checkin' ); ?></button>
+		</form>
+		<h4><?php esc_html_e( 'Google', 'checkmate-checkin' ); ?></h4>
+		<?php if ( $google ) : ?>
+			<p>
+				<?php
+				/* translators: %s: Google email */
+				echo esc_html( sprintf( __( 'Linked to %s.', 'checkmate-checkin' ), $google->email ) );
+				?>
+			</p>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+				<?php chkm_account_fields( 'unlink' ); ?>
+				<button type="submit" class="chkm-link-button" <?php disabled( $no_pass && count( $logins ) < 2 ); ?>><?php esc_html_e( 'Unlink Google', 'checkmate-checkin' ); ?></button>
+				<?php if ( $no_pass && count( $logins ) < 2 ) : ?>
+					<span class="chkm-note"><?php esc_html_e( 'Set a password first.', 'checkmate-checkin' ); ?></span>
+				<?php endif; ?>
+			</form>
+		<?php elseif ( chkm_google_ready() ) : ?>
+			<p><a class="chkm-button chkm-google" href="<?php echo esc_url( chkm_google_start_url( 'link' ) ); ?>"><span aria-hidden="true">G</span> <?php esc_html_e( 'Link Google', 'checkmate-checkin' ); ?></a></p>
+		<?php else : ?>
+			<p class="chkm-note"><?php esc_html_e( 'Google sign-in is not set up on this site.', 'checkmate-checkin' ); ?></p>
+		<?php endif; ?>
+	</section>
+
+	<p><a href="<?php echo esc_url( wp_logout_url( chkm_account_url( [ 'chkm_msg' => 'signed_out' ] ) ) ); ?>"><?php esc_html_e( 'Sign out', 'checkmate-checkin' ); ?></a></p>
+	<?php
+}

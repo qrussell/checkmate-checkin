@@ -7,7 +7,8 @@
  * - Administrators and CheckMate Managers see every organization, add and
  *   delete organizations, and choose each one's admins.
  * - Organization admins see only their own organizations: rename them, see
- *   their workspaces and approve their drafts. They cannot add or remove
+ *   their workspaces (name, owner and status, never their people) and approve
+ *   their drafts. They cannot add or remove
  *   organization admins, so nobody hands out more than they hold.
  * Every handler checks again on the server.
  */
@@ -71,7 +72,7 @@ function chkm_handle_org() {
 	$post    = wp_unslash( $_POST );
 	$op      = sanitize_key( $post['op'] ?? '' );
 	$org_id  = absint( $post['org_id'] ?? 0 );
-	$manager = chkm_manages_all_workspaces();
+	$manager = chkm_oversees_all_workspaces();
 
 	if ( 'create' === $op ) {
 		if ( ! $manager ) {
@@ -224,7 +225,7 @@ function chkm_render_organizations_page() {
  * @param string $notice Notice flag.
  */
 function chkm_render_orgs_list( array $ids, $notice ) {
-	$manager = chkm_manages_all_workspaces();
+	$manager = chkm_oversees_all_workspaces();
 	$main    = chkm_default_organization_id();
 	$orgs    = array_filter(
 		chkm_get_organizations(),
@@ -293,7 +294,7 @@ function chkm_render_orgs_list( array $ids, $notice ) {
  * @param string $notice Notice flag.
  */
 function chkm_render_org_edit( $org, $notice ) {
-	$manager = chkm_manages_all_workspaces();
+	$manager = chkm_oversees_all_workspaces();
 	$admins  = chkm_get_org_admins( (int) $org->id );
 	$spaces  = chkm_get_org_workspaces( (int) $org->id );
 	?>
@@ -323,6 +324,7 @@ function chkm_render_org_edit( $org, $notice ) {
 		<table class="widefat striped chkm-narrow-table">
 			<thead><tr>
 				<th><?php esc_html_e( 'Workspace', 'checkmate-checkin' ); ?></th>
+				<th><?php esc_html_e( 'Owner', 'checkmate-checkin' ); ?></th>
 				<th><?php esc_html_e( 'Status', 'checkmate-checkin' ); ?></th>
 				<th><span class="screen-reader-text"><?php esc_html_e( 'Actions', 'checkmate-checkin' ); ?></span></th>
 			</tr></thead>
@@ -330,6 +332,12 @@ function chkm_render_org_edit( $org, $notice ) {
 			<?php foreach ( $spaces as $ws ) : ?>
 				<tr>
 					<td><a href="<?php echo esc_url( chkm_workspaces_admin_url( [ 'action' => 'edit', 'workspace' => $ws->id ] ) ); ?>"><?php chkm_render_workspace_badge( $ws ); ?></a></td>
+					<td>
+						<?php
+						$owner = ! empty( $ws->owner_id ) ? get_userdata( (int) $ws->owner_id ) : null;
+						echo esc_html( $owner ? $owner->display_name : '' );
+						?>
+					</td>
 					<td>
 						<?php
 						if ( 'draft' === $ws->status ) {
@@ -360,7 +368,7 @@ function chkm_render_org_edit( $org, $notice ) {
 	<?php endif; ?>
 
 	<h2><?php esc_html_e( 'Organization admins', 'checkmate-checkin' ); ?></h2>
-	<p class="description"><?php esc_html_e( 'They hold every permission in every workspace of this organization, add its workspaces and approve its drafts. Only Administrators and CheckMate Managers choose them.', 'checkmate-checkin' ); ?></p>
+	<p class="description"><?php esc_html_e( 'They add workspaces to this organization, approve its drafts and can transfer, archive or delete them. Like Administrators, they see a workspace by name, owner and status only unless they are a member of it or open emergency access. Only Administrators and CheckMate Managers choose them.', 'checkmate-checkin' ); ?></p>
 	<?php if ( $admins ) : ?>
 		<table class="widefat striped chkm-narrow-table">
 			<tbody>

@@ -6,12 +6,24 @@
  * |-------------------|-----------------------------------|---------------------------------------------------------------|
  * | Administrator     | WordPress administrator + caps    | Everything, including settings and sign-in setup              |
  * | CheckMate Manager | Role "CheckMate Manager"          | Create workspaces and templates, manage the People directory, |
- * |                   |                                   | assign workspace roles anywhere (everything in every workspace)|
+ * |                   |                                   | oversee every workspace (name, owner, status only)            |
  * | Member            | Role "CheckMate Member"           | Own profile and household; joins workspaces                   |
  * | Guest             | No account (secret URL only)      | Public links and household codes                              |
  *
  * Inside each workspace a person's workspace role decides what they can do
  * there (second layer, see workspaces.php and chkm_can()).
+ *
+ * CheckMate access is kept apart from WordPress access. A person's WordPress
+ * role (Subscriber, Editor, ...) stays what it is; CheckMate Manager or
+ * CheckMate Member is added next to it as a second role (Users → Edit user →
+ * CheckMate access). The CheckMate roles hold only "read" and CheckMate
+ * capabilities, never a WordPress admin capability, so being a CheckMate
+ * admin never makes someone a WordPress admin. WordPress Administrators
+ * oversee every workspace but, like everyone, see inside one only through a
+ * workspace role or logged emergency access. Nothing in CheckMate changes WordPress
+ * roles, except an Administrator setting CheckMate access on a user.
+ * People whose only roles are CheckMate roles stay out of wp-admin unless a
+ * workspace role gives them CheckMate screens there.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -20,9 +32,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /** Change plugin settings, see and regenerate the site-wide secret URL. */
 define( 'CHKM_CAP_MANAGE_SETTINGS', 'chkm_manage_settings' );
-/** Create workspaces and templates; holds every permission in every workspace. */
+/** Create workspaces and templates; oversee every workspace (not see inside it). */
 define( 'CHKM_CAP_MANAGE_WORKSPACES', 'chkm_manage_workspaces' );
-/** Add and edit any household, its members and authorized adults (the People directory). */
+/** Open the People directory: the households of one's own workspaces, their members and authorized adults. */
 define( 'CHKM_CAP_MANAGE_PEOPLE', 'chkm_manage_people' );
 /** Keep one's own household and check its members in and out. */
 define( 'CHKM_CAP_CHECK_IN', 'chkm_check_in' );
@@ -156,4 +168,55 @@ function chkm_remove_roles() {
 			}
 		}
 	}
+}
+
+/**
+ * The CheckMate roles, which only ever add CheckMate access.
+ *
+ * @return string[]
+ */
+function chkm_checkmate_roles() {
+	return [ 'chkm_manager', 'chkm_member' ];
+}
+
+/**
+ * A user's CheckMate access from their roles.
+ *
+ * @param string[] $roles WordPress role slugs.
+ * @return string admin (WordPress Administrator), manager, member or none.
+ */
+function chkm_access_level( array $roles ) {
+	if ( in_array( 'administrator', $roles, true ) ) {
+		return 'admin';
+	}
+	if ( in_array( 'chkm_manager', $roles, true ) ) {
+		return 'manager';
+	}
+	return in_array( 'chkm_member', $roles, true ) ? 'member' : 'none';
+}
+
+/**
+ * A user's roles after setting their CheckMate access. Their other WordPress
+ * roles are kept as they are; someone left with no role becomes a Subscriber.
+ *
+ * @param string[] $roles  Current role slugs.
+ * @param string   $access manager, member or none.
+ * @return string[]
+ */
+function chkm_roles_with_access( array $roles, $access ) {
+	$out = array_values( array_diff( $roles, chkm_checkmate_roles() ) );
+	if ( in_array( $access, [ 'manager', 'member' ], true ) ) {
+		$out[] = 'chkm_' . $access;
+	}
+	return $out ? $out : [ 'subscriber' ];
+}
+
+/**
+ * Whether a user has only CheckMate roles (no WordPress role of their own).
+ *
+ * @param string[] $roles WordPress role slugs.
+ * @return bool
+ */
+function chkm_checkmate_only( array $roles ) {
+	return $roles && ! array_diff( $roles, chkm_checkmate_roles() );
 }

@@ -32,13 +32,16 @@ require_once CHKM_DIR . 'includes/checkin.php';
 require_once CHKM_DIR . 'includes/notify.php';
 require_once CHKM_DIR . 'includes/secret-url.php';
 require_once CHKM_DIR . 'includes/people.php';
+require_once CHKM_DIR . 'includes/accounts.php';
 require_once CHKM_DIR . 'public/registration.php';
 require_once CHKM_DIR . 'public/checkin.php';
+require_once CHKM_DIR . 'public/account.php';
 require_once CHKM_DIR . 'admin/settings.php';
 require_once CHKM_DIR . 'admin/workspaces.php';
 require_once CHKM_DIR . 'admin/organizations.php';
 require_once CHKM_DIR . 'admin/events.php';
 require_once CHKM_DIR . 'admin/households.php';
+require_once CHKM_DIR . 'admin/users.php';
 
 // 3. GITHUB UPDATE CHECKER
 // Uses the latest GitHub release and installs its checkmate-checkin.zip
@@ -68,6 +71,7 @@ function chkm_activate() {
 	chkm_maybe_upgrade();
 	chkm_get_secret_key();
 	chkm_register_rewrite();
+	chkm_register_account_rewrite();
 	flush_rewrite_rules();
 }
 
@@ -91,6 +95,7 @@ function chkm_maybe_upgrade() {
 	chkm_default_organization_id();
 	chkm_fill_missing_registration_keys();
 	chkm_migrate_to_workspaces();
+	chkm_assign_workspace_owners();
 	chkm_remove_obsolete_roles();
 	update_option( 'chkm_db_version', CHKM_DB_VERSION );
 	update_option( 'chkm_flush_rewrites', 1 );

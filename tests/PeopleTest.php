@@ -15,4 +15,18 @@ final class PeopleTest extends TestCase {
 		$this->assertSame( '7', chkm_csv_cell( 7 ) );
 		$this->assertSame( "a,\"b,c\",\r\n", chkm_csv_line( [ 'a', 'b,c', '' ] ) );
 	}
+
+	public function test_people_directory_is_scoped_to_ones_workspaces() {
+		$sql = chkm_household_scope_sql( [ 4, '7', 0 ], 9, 'wp_chkm_' );
+		$this->assertStringStartsWith( '(h.created_by = 9 OR ', $sql );
+		$this->assertSame( 4, substr_count( $sql, 'workspace_id IN (4,7)' ) );
+		$this->assertStringContainsString( 'h.owner_user_id IN (SELECT user_id FROM wp_chkm_workspace_people WHERE workspace_id IN (4,7))', $sql );
+		$this->assertStringContainsString( 'wp_chkm_registrations', $sql );
+		$this->assertStringContainsString( 'wp_chkm_attendance', $sql );
+		$none = chkm_household_scope_sql( [], 9, 'wp_chkm_; DROP' );
+		$this->assertStringContainsString( 'workspace_id IN (0)', $none );
+		$this->assertStringNotContainsString( ';', $none );
+		$this->assertStringContainsString( 'created_by bigint(20) unsigned DEFAULT NULL,', implode( "
+", chkm_schema( 'wp_', '' ) ) );
+	}
 }

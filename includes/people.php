@@ -1,8 +1,10 @@
 <?php
 /**
- * The People directory: households, their members and authorized adults,
- * shared by every workspace. Administrators and CheckMate Managers
- * (chkm_manage_people) manage it under CheckMate → People.
+ * The People directory: households, their members and authorized adults.
+ * Administrators and CheckMate Managers (chkm_manage_people) manage it under
+ * CheckMate → People, but each of them sees only the households of the
+ * workspaces they belong to (chkm_household_scope_sql()), and the ones they
+ * added themselves. Nobody browses every family on the site.
  *
  * Also the CSV helpers used by its export.
  */
@@ -48,16 +50,16 @@ function chkm_csv_line( array $cells ) {
  * @param int    $offset Rows to skip.
  * @return array{rows: object[], total: int}
  */
-function chkm_search_households( $query, $limit = 50, $offset = 0 ) {
+function chkm_search_households( $query, $limit = 50, $offset = 0, $user_id = null ) {
 	global $wpdb;
 	$homes   = chkm_table( 'households' );
 	$members = chkm_table( 'members' );
-	$where   = '1=1';
+	$where   = null === $user_id ? '1=1' : chkm_household_scope_sql( chkm_household_workspace_ids( (int) $user_id ), (int) $user_id, $wpdb->prefix . 'chkm_' );
 	$args    = [];
 	$query   = trim( (string) $query );
 	if ( '' !== $query ) {
 		$like  = '%' . $wpdb->esc_like( $query ) . '%';
-		$where = "(h.household_name LIKE %s OR h.household_code LIKE %s OR h.email LIKE %s OR h.phone LIKE %s OR h.id IN (SELECT household_id FROM {$members} WHERE active = 1 AND CONCAT(first_name, ' ', last_name) LIKE %s))";
+		$where .= " AND (h.household_name LIKE %s OR h.household_code LIKE %s OR h.email LIKE %s OR h.phone LIKE %s OR h.id IN (SELECT household_id FROM {$members} WHERE active = 1 AND CONCAT(first_name, ' ', last_name) LIKE %s))";
 		$args  = [ $like, $like, $like, $like, $like ];
 	}
 	// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- table names from chkm_table(); placeholders match $args.
@@ -70,6 +72,56 @@ function chkm_search_households( $query, $limit = 50, $offset = 0 ) {
 		'rows'  => $rows,
 		'total' => $total,
 	];
+}
+
+/**
+ * The workspaces whose households a user sees in the People directory: the
+ * ones they belong to (with any role, or open emergency access).
+ *
+ * @param int $user_id User id.
+ * @return int[]
+ */
+function chkm_household_workspace_ids( $user_id ) {
+	return array_map( 'intval', array_keys( chkm_user_workspace_permissions( $user_id ) ) );
+}
+
+/**
+ * SQL condition (on households aliased h) for the households a user may see:
+ * ones they added, and ones tied to their workspaces because the household's
+ * owner or one of its people holds a role there, or it registered or checked
+ * in to one of its activities.
+ *
+ * @param int[]  $workspace_ids Workspaces the user belongs to.
+ * @param int    $user_id       User id.
+ * @param string $prefix        Table prefix including "chkm_".
+ * @return string Safe SQL (integers only).
+ */
+function chkm_household_scope_sql( array $workspace_ids, $user_id, $prefix ) {
+	$ids = array_filter( array_map( 'absint', $workspace_ids ) );
+	$in  = $ids ? implode( ',', $ids ) : '0';
+	$uid = absint( $user_id );
+	$p   = preg_replace( '/[^A-Za-z0-9_]/', '', (string) $prefix );
+	return "(h.created_by = {$uid}"
+		. " OR h.owner_user_id IN (SELECT user_id FROM {$p}workspace_people WHERE workspace_id IN ({$in}))"
+		. " OR h.id IN (SELECT household_id FROM {$p}members WHERE user_id IN (SELECT user_id FROM {$p}workspace_people WHERE workspace_id IN ({$in})))"
+		. " OR h.id IN (SELECT household_id FROM {$p}registrations WHERE household_id IS NOT NULL AND workspace_id IN ({$in}))"
+		. " OR h.id IN (SELECT household_id FROM {$p}attendance WHERE household_id IS NOT NULL AND workspace_id IN ({$in})))";
+}
+
+/**
+ * Whether a user may open a household in the People directory.
+ *
+ * @param int $household_id Household id.
+ * @param int $user_id      User id; 0 for the current user.
+ * @return bool
+ */
+function chkm_user_can_see_household( $household_id, $user_id = 0 ) {
+	global $wpdb;
+	$user_id = $user_id ? (int) $user_id : get_current_user_id();
+	$homes   = chkm_table( 'households' );
+	$scope   = chkm_household_scope_sql( chkm_household_workspace_ids( $user_id ), $user_id, $wpdb->prefix . 'chkm_' );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table(); $scope holds integers only.
+	return $user_id && (bool) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$homes} h WHERE h.id = %d AND {$scope}", absint( $household_id ) ) );
 }
 
 /**

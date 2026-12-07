@@ -12,11 +12,15 @@
  * Permissions come in three layers:
  *
  * - Site roles (WordPress roles, see roles.php). Administrators and CheckMate
- *   Managers (chkm_manage_workspaces) can do everything in every workspace,
- *   create organizations and choose their admins.
+ *   Managers (chkm_manage_workspaces) oversee every workspace, create
+ *   organizations and choose their admins.
  * - Organization admins (organization_people). They create their
- *   organization's workspaces, approve its drafts and hold every permission
- *   in its workspaces.
+ *   organization's workspaces, approve its drafts and oversee them.
+ * - Overseeing a workspace means seeing its name, owner and status and being
+ *   able to approve, move, archive, transfer or delete it: never its people
+ *   or check-ins. Every workspace has an owner (its creator by default) who
+ *   is its Workspace admin. Looking inside without a role takes emergency
+ *   access: a reason, an email to the owner, a log entry, one hour.
  * - Workspace roles. Each person gets one role per workspace; a role is a named
  *   bundle of the permissions in chkm_workspace_permissions(), editable per
  *   workspace. chkm_can() answers "may this person do X in this workspace?",
@@ -362,8 +366,7 @@ function chkm_rules_forced_off( array $modules ) {
  * @param string $audience     The workspace's audience.
  * @param bool   $signed_in    The person is signed in.
  * @param bool   $is_included  The person holds a workspace role that lets them
- *                             register and check in their household (or manages
- *                             every workspace).
+ *                             register and check in their household.
  * @return string ok, sign_in (they must sign in first) or denied.
  */
 function chkm_audience_decision( $audience, $signed_in, $is_included ) {
@@ -919,8 +922,10 @@ function chkm_reset_permission_cache() {
 
 /**
  * Every workspace permission a user holds, by workspace: from their role in
- * each workspace, and every permission in the workspaces of organizations
- * they administer.
+ * each workspace, and every permission in a workspace they opened with
+ * emergency access (until it ends). Being a site Administrator, a CheckMate
+ * Manager or an organization admin adds nothing here: workspaces are private
+ * to their members (see chkm_oversees_workspace()).
  *
  * @param int $user_id WordPress user id.
  * @return array<int, string[]> Workspace id => permission keys.
@@ -945,39 +950,39 @@ function chkm_user_workspace_permissions( $user_id ) {
 		$perms = json_decode( (string) $row->permissions, true );
 		$out[ (int) $row->workspace_id ] = CHKM_WORKSPACE_ADMIN_ROLE === $row->role_key ? $all : chkm_sanitize_permissions( is_array( $perms ) ? $perms : [] );
 	}
-	$orgs = chkm_org_admin_ids( $user_id );
-	if ( $orgs ) {
-		$table = chkm_table( 'workspaces' );
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table(); ids are integers.
-		foreach ( (array) $wpdb->get_col( "SELECT id FROM {$table} WHERE organization_id IN (" . implode( ',', $orgs ) . ')' ) as $workspace_id ) {
-			$out[ (int) $workspace_id ] = $all;
-		}
+	foreach ( chkm_active_grant_workspaces( $user_id ) as $workspace_id ) {
+		$out[ $workspace_id ] = $all;
 	}
 	$GLOBALS['chkm_permission_cache'][ $user_id ] = $out;
 	return $out;
 }
 
 /**
- * Whether a user manages every workspace (Administrators and CheckMate Managers).
+ * Whether a user oversees every workspace (Administrators and CheckMate
+ * Managers): they see each workspace's name, owner and status, create,
+ * approve, archive and transfer workspaces, but see inside only the ones
+ * they belong to, or by emergency access.
  *
  * @param int $user_id WordPress user id; 0 for the current user.
  * @return bool
  */
-function chkm_manages_all_workspaces( $user_id = 0 ) {
+function chkm_oversees_all_workspaces( $user_id = 0 ) {
 	$user_id = $user_id ? absint( $user_id ) : get_current_user_id();
 	return $user_id && user_can( $user_id, CHKM_CAP_MANAGE_WORKSPACES );
 }
 
 /**
- * Whether a user runs a workspace from above: manages every workspace, or
- * administers its organization. They may approve, archive and delete it.
+ * Whether a user oversees a workspace: oversees every workspace, or
+ * administers its organization. They may approve, archive, delete and
+ * transfer it, and open it with emergency access, but they do not see its
+ * people, activities or check-ins otherwise.
  *
  * @param object|null $workspace Workspace row.
  * @param int         $user_id   WordPress user id; 0 for the current user.
  * @return bool
  */
 function chkm_oversees_workspace( $workspace, $user_id = 0 ) {
-	return $workspace && ( chkm_manages_all_workspaces( $user_id ) || chkm_is_org_admin( (int) $workspace->organization_id, $user_id ) );
+	return $workspace && ( chkm_oversees_all_workspaces( $user_id ) || chkm_is_org_admin( (int) $workspace->organization_id, $user_id ) );
 }
 
 /**
@@ -995,9 +1000,6 @@ function chkm_can( $permission, $workspace_id, $user_id = 0 ) {
 	if ( ! $user_id || ! $workspace_id || ! isset( chkm_workspace_permissions()[ $permission ] ) ) {
 		return false;
 	}
-	if ( chkm_manages_all_workspaces( $user_id ) ) {
-		return true;
-	}
 	$all = chkm_user_workspace_permissions( $user_id );
 	return isset( $all[ $workspace_id ] ) && in_array( $permission, $all[ $workspace_id ], true );
 }
@@ -1011,9 +1013,6 @@ function chkm_can( $permission, $workspace_id, $user_id = 0 ) {
  */
 function chkm_permissions_in( $workspace_id, $user_id = 0 ) {
 	$user_id = $user_id ? absint( $user_id ) : get_current_user_id();
-	if ( chkm_manages_all_workspaces( $user_id ) ) {
-		return array_keys( chkm_workspace_permissions() );
-	}
 	return chkm_user_workspace_permissions( $user_id )[ absint( $workspace_id ) ] ?? [];
 }
 
@@ -1071,18 +1070,12 @@ function chkm_can_in_event( $permission, $event, $user_id = 0 ) {
  *
  * @param string|string[] $permissions One or more keys from chkm_workspace_permissions().
  * @param int             $user_id     WordPress user id; 0 for the current user.
- * @return int[] Workspace ids; every workspace for those who manage them all.
+ * @return int[] Workspace ids.
  */
 function chkm_workspace_ids_where( $permissions, $user_id = 0 ) {
-	global $wpdb;
 	$user_id = $user_id ? absint( $user_id ) : get_current_user_id();
 	if ( ! $user_id ) {
 		return [];
-	}
-	if ( chkm_manages_all_workspaces( $user_id ) ) {
-		$table = chkm_table( 'workspaces' );
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table().
-		return array_map( 'intval', (array) $wpdb->get_col( "SELECT id FROM {$table}" ) );
 	}
 	$ids = [];
 	foreach ( chkm_user_workspace_permissions( $user_id ) as $workspace_id => $perms ) {
@@ -1143,11 +1136,12 @@ add_filter( 'user_has_cap', 'chkm_dynamic_caps', 10, 4 );
  *
  * - chkm_admin_area: holds a permission that needs the CheckMate screens in
  *   some workspace (chkm_admin_area_permissions()), can create a workspace, or
- *   manages every workspace.
- * - chkm_org_area: administers an organization, or manages every workspace.
- * - chkm_create_workspace: manages every workspace, administers an
+ *   oversees every workspace.
+ * - chkm_org_area: administers an organization, or oversees every workspace.
+ * - chkm_create_workspace: oversees every workspace, administers an
  *   organization, or self-serve workspaces are on.
- * - chkm_any_<permission>: holds that permission in some workspace.
+ * - chkm_any_<permission>: holds that permission in some workspace (only
+ *   from membership or emergency access, never from overseeing).
  *
  * @param array    $allcaps Capabilities the user has.
  * @param string[] $caps    Capabilities being checked.
@@ -1161,7 +1155,7 @@ function chkm_dynamic_caps( $allcaps, $caps, $args, $user ) {
 		if ( ! in_array( $cap, [ 'chkm_admin_area', 'chkm_org_area', 'chkm_create_workspace' ], true ) && 0 !== strpos( $cap, 'chkm_any_' ) ) {
 			continue;
 		}
-		if ( ! empty( $allcaps[ CHKM_CAP_MANAGE_WORKSPACES ] ) ) {
+		if ( ! empty( $allcaps[ CHKM_CAP_MANAGE_WORKSPACES ] ) && 0 !== strpos( $cap, 'chkm_any_' ) ) {
 			$allcaps[ $cap ] = true;
 			continue;
 		}
@@ -1269,7 +1263,7 @@ function chkm_is_org_admin( $organization_id, $user_id = 0 ) {
  * @return int[] Every organization for those who manage every workspace.
  */
 function chkm_overseen_org_ids( $user_id = 0 ) {
-	if ( chkm_manages_all_workspaces( $user_id ) ) {
+	if ( chkm_oversees_all_workspaces( $user_id ) ) {
 		return array_map( 'intval', wp_list_pluck( chkm_get_organizations(), 'id' ) );
 	}
 	return chkm_org_admin_ids( $user_id );
@@ -1548,6 +1542,438 @@ function chkm_notify_draft_created( $workspace, $url ) {
 		/* translators: 1: person, 2: workspace name, 3: link */
 		sprintf( __( "%1\$s started the CheckMate workspace \"%2\$s\". It stays a draft, open only to signed-in people, until it is approved:\n\n%3\$s", 'checkmate-checkin' ), $creator->display_name, $workspace->name, $url )
 	);
+}
+
+// ---------------------------------------------------------------------------
+// Ownership, oversight and emergency access
+// ---------------------------------------------------------------------------
+
+/** How long emergency access lasts, in seconds. */
+define( 'CHKM_EMERGENCY_ACCESS_TTL', HOUR_IN_SECONDS );
+
+/**
+ * Workspaces a user oversees (sees by name, owner and status only).
+ *
+ * @param int $user_id WordPress user id; 0 for the current user.
+ * @return int[]
+ */
+function chkm_overseen_workspace_ids( $user_id = 0 ) {
+	global $wpdb;
+	$table = chkm_table( 'workspaces' );
+	if ( chkm_oversees_all_workspaces( $user_id ) ) {
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table().
+		return array_map( 'intval', (array) $wpdb->get_col( "SELECT id FROM {$table}" ) );
+	}
+	$orgs = chkm_org_admin_ids( $user_id );
+	if ( ! $orgs ) {
+		return [];
+	}
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table(); ids are integers.
+	return array_map( 'intval', (array) $wpdb->get_col( "SELECT id FROM {$table} WHERE organization_id IN (" . implode( ',', $orgs ) . ')' ) );
+}
+
+/**
+ * Workspaces a user holds open emergency access to.
+ *
+ * @param int $user_id User id.
+ * @return int[]
+ */
+function chkm_active_grant_workspaces( $user_id ) {
+	global $wpdb;
+	if ( ! function_exists( 'chkm_table' ) || ! isset( $wpdb ) || ! method_exists( $wpdb, 'get_col' ) ) {
+		return [];
+	}
+	$table = chkm_table( 'access_grants' );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table().
+	return array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT workspace_id FROM {$table} WHERE user_id = %d AND status = 'active' AND ended_at IS NULL AND expires_at > %s", absint( $user_id ), current_time( 'mysql', true ) ) ) );
+}
+
+/**
+ * The open emergency access of a user to a workspace.
+ *
+ * @param int $workspace_id Workspace id.
+ * @param int $user_id      User id; 0 for the current user.
+ * @return object|null
+ */
+function chkm_active_grant( $workspace_id, $user_id = 0 ) {
+	global $wpdb;
+	$table = chkm_table( 'access_grants' );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table().
+	return $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE workspace_id = %d AND user_id = %d AND status = 'active' AND ended_at IS NULL AND expires_at > %s ORDER BY id DESC LIMIT 1", absint( $workspace_id ), $user_id ? absint( $user_id ) : get_current_user_id(), current_time( 'mysql', true ) ) );
+}
+
+/**
+ * Whether a reason for emergency access is good enough to record.
+ *
+ * @param string $reason Reason typed.
+ * @return bool
+ */
+function chkm_emergency_reason_ok( $reason ) {
+	return mb_strlen( trim( (string) $reason ) ) >= 10;
+}
+
+/** How long a request for emergency access waits for a second admin. */
+define( 'CHKM_EMERGENCY_REQUEST_TTL', DAY_IN_SECONDS );
+
+/**
+ * Whether emergency access needs a second admin's approval (a setting, off
+ * by default).
+ *
+ * @return bool
+ */
+function chkm_emergency_needs_approval() {
+	$saved = get_option( 'chkm_settings', [] );
+	return is_array( $saved ) && ! empty( $saved['emergency_approval'] );
+}
+
+/**
+ * Whether someone may approve a request for emergency access: they oversee
+ * the workspace and did not ask for it themselves.
+ *
+ * @param int  $requester_id Who asked.
+ * @param int  $approver_id  Who would approve.
+ * @param bool $oversees     The approver oversees the workspace.
+ * @return bool
+ */
+function chkm_may_approve_grant( $requester_id, $approver_id, $oversees ) {
+	return $oversees && (int) $approver_id > 0 && (int) $requester_id !== (int) $approver_id;
+}
+
+/**
+ * Ask for emergency access to a workspace. Without the approval setting it
+ * opens at once for an hour; with it, it waits for a second admin
+ * (chkm_approve_emergency_access()), who is asked by email. Either way the
+ * reason goes in the workspace's log.
+ *
+ * @param object $workspace Workspace row.
+ * @param string $reason    Why.
+ * @return string active, pending, or '' when refused.
+ */
+function chkm_grant_emergency_access( $workspace, $reason ) {
+	global $wpdb;
+	$reason = sanitize_textarea_field( (string) $reason );
+	if ( ! $workspace || ! chkm_oversees_workspace( $workspace ) || ! chkm_emergency_reason_ok( $reason ) ) {
+		return '';
+	}
+	$now     = time();
+	$pending = chkm_emergency_needs_approval();
+	$ok      = $wpdb->insert(
+		chkm_table( 'access_grants' ),
+		[
+			'workspace_id' => (int) $workspace->id,
+			'user_id'      => get_current_user_id(),
+			'reason'       => $reason,
+			'status'       => $pending ? 'pending' : 'active',
+			'created_at'   => gmdate( 'Y-m-d H:i:s', $now ),
+			'expires_at'   => gmdate( 'Y-m-d H:i:s', $now + ( $pending ? CHKM_EMERGENCY_REQUEST_TTL : CHKM_EMERGENCY_ACCESS_TTL ) ),
+		]
+	);
+	if ( ! $ok ) {
+		return '';
+	}
+	$who = wp_get_current_user();
+	if ( $pending ) {
+		chkm_log( 'emergency_requested', (int) $workspace->id, 'user', get_current_user_id(), [ 'reason' => $reason ] );
+		$to = [];
+		foreach ( chkm_workspace_overseers( $workspace ) as $user ) {
+			if ( (int) $user->ID !== get_current_user_id() ) {
+				$to[] = (string) $user->user_email;
+			}
+		}
+		$to = array_values( array_unique( array_filter( $to, 'is_email' ) ) );
+		if ( $to ) {
+			wp_mail(
+				$to,
+				/* translators: %s: workspace */
+				sprintf( __( 'Approve emergency access to %s?', 'checkmate-checkin' ), $workspace->name ),
+				/* translators: 1: person, 2: workspace, 3: reason, 4: link */
+				sprintf( __( "%1\$s asks for emergency access to the workspace \"%2\$s\". The reason they gave:\n\n%3\$s\n\nA second admin must approve it before they can see inside. Approve or decline it here:\n\n%4\$s", 'checkmate-checkin' ), $who->display_name, $workspace->name, $reason, admin_url( 'admin.php?page=chkm-workspaces&action=edit&tab=oversight&workspace=' . (int) $workspace->id ) )
+			);
+		}
+		return 'pending';
+	}
+	chkm_log( 'emergency_access', (int) $workspace->id, 'user', get_current_user_id(), [ 'reason' => $reason ] );
+	chkm_reset_permission_cache();
+	chkm_notify_emergency_access( $workspace, $who, $reason );
+	return 'active';
+}
+
+/**
+ * Tell a workspace's owner and Workspace admins that someone opened it.
+ *
+ * @param object  $workspace Workspace row.
+ * @param WP_User $who       Who has access now.
+ * @param string  $reason    Their reason.
+ * @param string  $approver  Who approved it, if anyone.
+ */
+function chkm_notify_emergency_access( $workspace, $who, $reason, $approver = '' ) {
+	$to = [];
+	foreach ( chkm_get_workspace_people( (int) $workspace->id ) as $person ) {
+		if ( CHKM_WORKSPACE_ADMIN_ROLE === $person->role_key || (int) $person->user_id === (int) $workspace->owner_id ) {
+			$to[] = (string) $person->user_email;
+		}
+	}
+	$to = array_values( array_unique( array_filter( $to, 'is_email' ) ) );
+	if ( ! $to ) {
+		return;
+	}
+	/* translators: 1: person, 2: workspace, 3: reason, 4: minutes */
+	$body = sprintf( __( "%1\$s opened the workspace \"%2\$s\" with emergency access, for up to %4\$d minutes. The reason they gave:\n\n%3\$s\n\nThis is recorded in the workspace's Log.", 'checkmate-checkin' ), $who->display_name, $workspace->name, $reason, (int) ( CHKM_EMERGENCY_ACCESS_TTL / 60 ) );
+	if ( '' !== $approver ) {
+		/* translators: %s: person */
+		$body .= "\n\n" . sprintf( __( 'Approved by %s.', 'checkmate-checkin' ), $approver );
+	}
+	/* translators: %s: workspace */
+	wp_mail( $to, sprintf( __( 'Emergency access to your workspace %s', 'checkmate-checkin' ), $workspace->name ), $body );
+}
+
+/**
+ * Everyone who oversees a workspace: Administrators, CheckMate Managers and,
+ * with organizations on, the admins of its organization.
+ *
+ * @param object $workspace Workspace row.
+ * @return WP_User[]
+ */
+function chkm_workspace_overseers( $workspace ) {
+	$users = get_users( [ 'role__in' => [ 'administrator', 'chkm_manager' ] ] );
+	if ( chkm_organizations_enabled() ) {
+		foreach ( chkm_get_org_admins( (int) $workspace->organization_id ) as $row ) {
+			$user = get_userdata( (int) $row->user_id );
+			if ( $user ) {
+				$users[] = $user;
+			}
+		}
+	}
+	$out = [];
+	foreach ( $users as $user ) {
+		$out[ (int) $user->ID ] = $user;
+	}
+	return array_values( $out );
+}
+
+/**
+ * Requests for emergency access to a workspace that wait for approval.
+ *
+ * @param int $workspace_id Workspace id.
+ * @return object[]
+ */
+function chkm_pending_grants( $workspace_id ) {
+	global $wpdb;
+	$table = chkm_table( 'access_grants' );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table().
+	return (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} WHERE workspace_id = %d AND status = 'pending' AND ended_at IS NULL AND expires_at > %s ORDER BY id ASC", absint( $workspace_id ), current_time( 'mysql', true ) ) );
+}
+
+/**
+ * Approve or decline a request for emergency access.
+ *
+ * @param int  $grant_id Request id.
+ * @param bool $approve  Approve, or decline.
+ * @return bool
+ */
+function chkm_decide_emergency_request( $grant_id, $approve ) {
+	global $wpdb;
+	$table = chkm_table( 'access_grants' );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table().
+	$grant = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE id = %d AND status = 'pending' AND ended_at IS NULL AND expires_at > %s", absint( $grant_id ), current_time( 'mysql', true ) ) );
+	$ws    = $grant ? chkm_get_workspace( (int) $grant->workspace_id ) : null;
+	if ( ! $ws || ! chkm_may_approve_grant( (int) $grant->user_id, get_current_user_id(), chkm_oversees_workspace( $ws ) ) ) {
+		return false;
+	}
+	$asker = get_userdata( (int) $grant->user_id );
+	$me    = wp_get_current_user();
+	if ( ! $approve ) {
+		$wpdb->update(
+			$table,
+			[
+				'status'      => 'declined',
+				'approved_by' => get_current_user_id(),
+				'ended_at'    => current_time( 'mysql', true ),
+			],
+			[ 'id' => (int) $grant->id ]
+		);
+		chkm_log( 'emergency_declined', (int) $ws->id, 'user', (int) $grant->user_id );
+		if ( $asker ) {
+			/* translators: %s: workspace */
+			wp_mail( $asker->user_email, sprintf( __( 'Emergency access to %s was declined', 'checkmate-checkin' ), $ws->name ), sprintf( __( '%1$s declined your request for emergency access to the workspace "%2$s".', 'checkmate-checkin' ), $me->display_name, $ws->name ) ); // phpcs:ignore WordPress.WP.I18n.MissingTranslatorsComment -- 1: person, 2: workspace.
+		}
+		return true;
+	}
+	$wpdb->update(
+		$table,
+		[
+			'status'      => 'active',
+			'approved_by' => get_current_user_id(),
+			'expires_at'  => gmdate( 'Y-m-d H:i:s', time() + CHKM_EMERGENCY_ACCESS_TTL ),
+		],
+		[ 'id' => (int) $grant->id ]
+	);
+	chkm_log(
+		'emergency_access',
+		(int) $ws->id,
+		'user',
+		(int) $grant->user_id,
+		[
+			'reason'      => $grant->reason,
+			'approved_by' => get_current_user_id(),
+		]
+	);
+	chkm_reset_permission_cache();
+	if ( $asker ) {
+		chkm_notify_emergency_access( $ws, $asker, (string) $grant->reason, $me->display_name );
+		/* translators: 1: person, 2: workspace, 3: minutes */
+		wp_mail( $asker->user_email, sprintf( __( 'Emergency access to %s was approved', 'checkmate-checkin' ), $ws->name ), sprintf( __( '%1$s approved your emergency access to the workspace "%2$s". It lasts %3$d minutes.', 'checkmate-checkin' ), $me->display_name, $ws->name, (int) ( CHKM_EMERGENCY_ACCESS_TTL / 60 ) ) ); // phpcs:ignore WordPress.WP.I18n.MissingTranslatorsComment -- comment above.
+	}
+	return true;
+}
+
+/**
+ * Whether the current user has asked for emergency access to a workspace and
+ * waits for approval.
+ *
+ * @param int $workspace_id Workspace id.
+ * @return object|null The request.
+ */
+function chkm_own_pending_grant( $workspace_id ) {
+	foreach ( chkm_pending_grants( $workspace_id ) as $grant ) {
+		if ( (int) $grant->user_id === get_current_user_id() ) {
+			return $grant;
+		}
+	}
+	return null;
+}
+
+add_action( 'update_option_chkm_settings', 'chkm_report_emergency_setting_change', 10, 2 );
+add_action(
+	'add_option_chkm_settings',
+	function ( $option, $value ) {
+		chkm_report_emergency_setting_change( [], $value );
+	},
+	10,
+	2
+);
+/**
+ * Every Administrator and CheckMate Manager is told, and the log records it,
+ * when someone turns second-admin approval for emergency access on or off.
+ *
+ * @param mixed $old Old settings.
+ * @param mixed $new New settings.
+ */
+function chkm_report_emergency_setting_change( $old, $new ) {
+	$was = is_array( $old ) && ! empty( $old['emergency_approval'] );
+	$now = is_array( $new ) && ! empty( $new['emergency_approval'] );
+	if ( $was === $now ) {
+		return;
+	}
+	chkm_log( 'emergency_setting', 0, 'setting', 0, [ 'on' => $now ] );
+	$who = wp_get_current_user();
+	$to  = [];
+	foreach ( get_users( [ 'role__in' => [ 'administrator', 'chkm_manager' ] ] ) as $user ) {
+		$to[] = (string) $user->user_email;
+	}
+	$to = array_values( array_unique( array_filter( $to, 'is_email' ) ) );
+	if ( ! $to ) {
+		return;
+	}
+	$name = $who && $who->exists() ? $who->display_name : __( 'Someone', 'checkmate-checkin' );
+	wp_mail(
+		$to,
+		$now ? __( 'CheckMate: emergency access now needs a second admin', 'checkmate-checkin' ) : __( 'CheckMate: emergency access no longer needs a second admin', 'checkmate-checkin' ),
+		$now
+			/* translators: 1: person, 2: site */
+			? sprintf( __( '%1$s turned on second-admin approval for emergency access on %2$s. From now on, looking inside a workspace you do not belong to needs another admin to approve it.', 'checkmate-checkin' ), $name, get_bloginfo( 'name' ) )
+			/* translators: 1: person, 2: site */
+			: sprintf( __( '%1$s turned off second-admin approval for emergency access on %2$s. From now on, an admin can open emergency access on their own; the workspace owner is still told and it is still logged.', 'checkmate-checkin' ), $name, get_bloginfo( 'name' ) )
+	);
+}
+
+/**
+ * End one's emergency access to a workspace now.
+ *
+ * @param int $workspace_id Workspace id.
+ * @return bool
+ */
+function chkm_end_emergency_access( $workspace_id ) {
+	global $wpdb;
+	$grant = chkm_active_grant( $workspace_id );
+	if ( ! $grant ) {
+		return false;
+	}
+	$wpdb->update( chkm_table( 'access_grants' ), [ 'ended_at' => current_time( 'mysql', true ) ], [ 'id' => (int) $grant->id ] );
+	chkm_log( 'emergency_access_ended', (int) $workspace_id, 'user', get_current_user_id() );
+	chkm_reset_permission_cache();
+	return true;
+}
+
+/**
+ * Make someone a workspace's owner: they get the Workspace admin role.
+ *
+ * @param int $workspace_id Workspace id.
+ * @param int $user_id      New owner.
+ * @return bool
+ */
+function chkm_set_workspace_owner( $workspace_id, $user_id ) {
+	global $wpdb;
+	$ws   = chkm_get_workspace( $workspace_id );
+	$user = get_userdata( absint( $user_id ) );
+	if ( ! $ws || ! $user ) {
+		return false;
+	}
+	$wpdb->update( chkm_table( 'workspaces' ), [ 'owner_id' => (int) $user->ID ], [ 'id' => (int) $ws->id ] );
+	chkm_set_workspace_role( (int) $ws->id, (int) $user->ID, CHKM_WORKSPACE_ADMIN_ROLE );
+	if ( (int) $ws->owner_id !== (int) $user->ID ) {
+		chkm_log(
+			'owner_set',
+			(int) $ws->id,
+			'user',
+			(int) $user->ID,
+			[ 'from' => (int) $ws->owner_id ]
+		);
+	}
+	return true;
+}
+
+/**
+ * Give every workspace without an owner one: a Workspace admin it already
+ * has, else whoever created it, else the first site Administrator. Run on
+ * upgrade, since site Administrators no longer see inside workspaces they do
+ * not belong to.
+ */
+function chkm_assign_workspace_owners() {
+	global $wpdb;
+	$table = chkm_table( 'workspaces' );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table().
+	$rows = (array) $wpdb->get_results( "SELECT id, created_by FROM {$table} WHERE owner_id IS NULL OR owner_id = 0" );
+	if ( ! $rows ) {
+		return;
+	}
+	$admins = get_users(
+		[
+			'role'    => 'administrator',
+			'orderby' => 'ID',
+			'order'   => 'ASC',
+			'number'  => 1,
+			'fields'  => 'ID',
+		]
+	);
+	foreach ( $rows as $row ) {
+		$owner = 0;
+		foreach ( chkm_get_workspace_people( (int) $row->id ) as $person ) {
+			if ( CHKM_WORKSPACE_ADMIN_ROLE === $person->role_key ) {
+				$owner = (int) $person->user_id;
+				break;
+			}
+		}
+		if ( ! $owner && $row->created_by && get_userdata( (int) $row->created_by ) ) {
+			$owner = (int) $row->created_by;
+		}
+		if ( ! $owner && $admins ) {
+			$owner = (int) $admins[0];
+		}
+		if ( $owner ) {
+			chkm_set_workspace_owner( (int) $row->id, $owner );
+		}
+	}
 }
 
 // ---------------------------------------------------------------------------

@@ -27,6 +27,7 @@ function chkm_get_settings() {
 			'self_serve'          => false,
 			'organizations'       => false,
 			'self_serve_limit'    => 2,
+			'emergency_approval'  => false,
 		],
 		is_array( $saved ) ? $saved : []
 	);
@@ -125,6 +126,15 @@ function chkm_register_settings() {
 	);
 	register_setting(
 		'chkm_settings_group',
+		CHKM_SIGNIN_OPTION,
+		[
+			'type'              => 'array',
+			'sanitize_callback' => 'chkm_sanitize_signin_settings',
+			'default'           => [],
+		]
+	);
+	register_setting(
+		'chkm_settings_group',
 		CHKM_TEXT_OPTION,
 		[
 			'type'              => 'array',
@@ -132,6 +142,16 @@ function chkm_register_settings() {
 			'default'           => [],
 		]
 	);
+}
+
+/**
+ * Clean submitted sign-in settings.
+ *
+ * @param mixed $input Raw form values.
+ * @return array
+ */
+function chkm_sanitize_signin_settings( $input ) {
+	return chkm_clean_signin_settings( $input, chkm_get_signin_settings() );
 }
 
 /**
@@ -180,6 +200,7 @@ function chkm_sanitize_settings( $input ) {
 		'delete_on_uninstall' => ! empty( $input['delete_on_uninstall'] ),
 		'self_serve'          => ! empty( $input['self_serve'] ),
 		'self_serve_limit'    => max( 1, min( 20, absint( $input['self_serve_limit'] ?? 2 ) ) ),
+		'emergency_approval'  => ! empty( $input['emergency_approval'] ),
 	];
 }
 
@@ -296,6 +317,7 @@ function chkm_render_settings_page() {
 	}
 	$settings = chkm_get_settings();
 	$text     = chkm_get_text_settings();
+	$signin   = chkm_get_signin_settings();
 	$org      = chkm_get_organization( chkm_default_organization_id() );
 	$org_name = $org ? $org->name : chkm_organization_name();
 	$org_type = $org ? $org->org_type : 'other';
@@ -336,6 +358,42 @@ function chkm_render_settings_page() {
 								<option value="<?php echo esc_attr( $value ); ?>" <?php selected( $org_type, $value ); ?>><?php echo esc_html( $label ); ?></option>
 							<?php endforeach; ?>
 						</select>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Sign-in page', 'checkmate-checkin' ); ?></th>
+					<td>
+						<p><a href="<?php echo esc_url( chkm_account_url() ); ?>"><?php echo esc_html( chkm_account_url() ); ?></a></p>
+						<p class="description"><?php esc_html_e( 'Where people sign in, create an account and link Google. Check-in and sign-up pages send people here. Existing WordPress users sign in with their usual username or email and password. You can also put it on any page with the [checkmate_account] shortcode.', 'checkmate-checkin' ); ?></p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'New accounts', 'checkmate-checkin' ); ?></th>
+					<td>
+						<fieldset>
+							<?php foreach ( chkm_signup_modes() as $key => $label ) : ?>
+								<label style="display:block;margin-bottom:6px"><input type="radio" name="<?php echo esc_attr( CHKM_SIGNIN_OPTION ); ?>[signup_mode]" value="<?php echo esc_attr( $key ); ?>" <?php checked( $signin['signup_mode'], $key ); ?>> <?php echo esc_html( $label ); ?></label>
+							<?php endforeach; ?>
+						</fieldset>
+						<p class="description"><?php esc_html_e( 'New accounts get the CheckMate Member role and nothing else. Someone invited to a workspace by email can always create an account from the invite.', 'checkmate-checkin' ); ?></p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><label for="chkm-google-id"><?php esc_html_e( 'Continue with Google', 'checkmate-checkin' ); ?></label></th>
+					<td>
+						<p>
+							<label for="chkm-google-id"><?php esc_html_e( 'Google Client ID', 'checkmate-checkin' ); ?></label><br>
+							<input type="text" id="chkm-google-id" class="large-text code" autocomplete="off" name="<?php echo esc_attr( CHKM_SIGNIN_OPTION ); ?>[google_client_id]" value="<?php echo esc_attr( $signin['google_client_id'] ); ?>">
+						</p>
+						<p>
+							<label for="chkm-google-secret"><?php esc_html_e( 'Google Client secret', 'checkmate-checkin' ); ?></label><br>
+							<input type="password" id="chkm-google-secret" class="regular-text code" autocomplete="new-password" name="<?php echo esc_attr( CHKM_SIGNIN_OPTION ); ?>[google_client_secret]" value="" placeholder="<?php echo '' !== $signin['google_client_secret'] ? esc_attr__( 'Saved. Leave empty to keep it.', 'checkmate-checkin' ) : ''; ?>">
+						</p>
+						<p class="description">
+							<?php esc_html_e( 'In Google Cloud Console, create an OAuth client of type "Web application" and add this as an authorized redirect URI:', 'checkmate-checkin' ); ?>
+							<br><code><?php echo esc_html( chkm_google_redirect_uri() ); ?></code>
+						</p>
+						<p class="description"><?php esc_html_e( 'A Google account whose email matches an existing user is linked to that user, never made into a second account; the person confirms it once with their password or a link sent to their email. Leave these empty to keep Google sign-in off, or to use the Nextend Social Login plugin instead if it is active.', 'checkmate-checkin' ); ?></p>
 					</td>
 				</tr>
 				<tr>
@@ -385,6 +443,16 @@ function chkm_render_settings_page() {
 					</td>
 				</tr>
 				<tr>
+					<th scope="row"><?php esc_html_e( 'Emergency access', 'checkmate-checkin' ); ?></th>
+					<td>
+						<label>
+							<input type="checkbox" name="<?php echo esc_attr( CHKM_SETTINGS_OPTION ); ?>[emergency_approval]" value="1" <?php checked( $settings['emergency_approval'] ); ?>>
+							<?php esc_html_e( 'A second admin must approve emergency access to a workspace', 'checkmate-checkin' ); ?>
+						</label>
+						<p class="description"><?php esc_html_e( 'Emergency access lets an Administrator, CheckMate Manager or organization admin look inside a workspace they do not belong to for one hour, with a reason that is emailed to its owner and logged. With this on, another of them must approve each request first, so the site needs at least two. Every Administrator and CheckMate Manager gets an email when this setting changes.', 'checkmate-checkin' ); ?></p>
+					</td>
+				</tr>
+				<tr>
 					<th scope="row"><?php esc_html_e( 'When the plugin is deleted', 'checkmate-checkin' ); ?></th>
 					<td>
 						<label>
@@ -399,13 +467,13 @@ function chkm_render_settings_page() {
 		</form>
 
 		<h2><?php esc_html_e( 'Site roles', 'checkmate-checkin' ); ?></h2>
-		<p class="description"><?php esc_html_e( 'Give people a site role under Users → Edit user. What they can do inside each workspace comes from their workspace role (CheckMate → Workspaces → People).', 'checkmate-checkin' ); ?></p>
+		<p class="description"><?php esc_html_e( 'Give people CheckMate access under Users → Edit user. It sits beside their WordPress role and never adds WordPress admin rights. What they can do inside a workspace comes only from their workspace role there: the person who creates a workspace owns it, and nobody else sees its people unless the owner adds them.', 'checkmate-checkin' ); ?></p>
 		<table class="widefat striped chkm-roles">
 			<thead><tr><th><?php esc_html_e( 'Role', 'checkmate-checkin' ); ?></th><th><?php esc_html_e( 'Can', 'checkmate-checkin' ); ?></th></tr></thead>
 			<tbody>
-				<tr><td><?php esc_html_e( 'Administrator', 'checkmate-checkin' ); ?></td><td><?php esc_html_e( 'Everything, including these settings and every workspace.', 'checkmate-checkin' ); ?></td></tr>
-				<tr><td><?php esc_html_e( 'Organization admin', 'checkmate-checkin' ); ?></td><td><?php esc_html_e( 'Only when Organizations is on below. Not a WordPress role: given per organization under CheckMate → Organizations. Creates the workspaces of that organization, approves its drafts and does everything in them, including choosing workspace admins.', 'checkmate-checkin' ); ?></td></tr>
-				<tr><td><?php esc_html_e( 'CheckMate Manager', 'checkmate-checkin' ); ?></td><td><?php esc_html_e( 'Create workspaces and templates, manage households (the People directory), and do everything in every workspace, including assigning workspace roles.', 'checkmate-checkin' ); ?></td></tr>
+				<tr><td><?php esc_html_e( 'Administrator', 'checkmate-checkin' ); ?></td><td><?php esc_html_e( 'These settings, sign-in, organizations and oversight of every workspace: approve, transfer, archive or delete it. A workspace\'s people and check-ins stay private to its members; looking inside takes emergency access, which tells the owner and is logged.', 'checkmate-checkin' ); ?></td></tr>
+				<tr><td><?php esc_html_e( 'Organization admin', 'checkmate-checkin' ); ?></td><td><?php esc_html_e( 'Only when Organizations is on below. Not a WordPress role: given per organization under CheckMate → Organizations. Creates the workspaces of that organization, approves its drafts and oversees them the same way, without seeing inside.', 'checkmate-checkin' ); ?></td></tr>
+				<tr><td><?php esc_html_e( 'CheckMate Manager', 'checkmate-checkin' ); ?></td><td><?php esc_html_e( 'Create workspaces and templates, keep the households of their own workspaces (the People directory) and oversee every workspace like an Administrator, without WordPress admin rights.', 'checkmate-checkin' ); ?></td></tr>
 				<tr><td><?php esc_html_e( 'CheckMate Member', 'checkmate-checkin' ); ?></td><td><?php esc_html_e( 'Parents and members: keep their own household and authorized adults, and check themselves or their children in and out. Workspace roles add more.', 'checkmate-checkin' ); ?></td></tr>
 				<tr><td><?php esc_html_e( 'Guest', 'checkmate-checkin' ); ?></td><td><?php esc_html_e( 'No account. Registers or checks in by typing names and a phone number or email, where the workspace is open to anyone.', 'checkmate-checkin' ); ?></td></tr>
 			</tbody>
