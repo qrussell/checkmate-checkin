@@ -196,13 +196,51 @@ final class WorkspacesTest extends TestCase {
 		$this->assertTrue( chkm_can( 'own_household', 2, 7 ) );
 	}
 
-	public function test_managers_can_do_everything_everywhere() {
+	public function test_managers_oversee_but_cannot_look_inside_without_a_role() {
 		$GLOBALS['chkm_test_caps'][9]        = [ CHKM_CAP_MANAGE_WORKSPACES ];
-		$GLOBALS['chkm_permission_cache'][9] = [];
+		$GLOBALS['chkm_permission_cache'][9] = [ 5 => [ 'run_station' ] ];
 		$GLOBALS['chkm_test_user']           = 9;
-		$this->assertTrue( chkm_can( 'edit_workspace', 42 ) );
-		$this->assertTrue( chkm_manages_all_workspaces() );
-		$this->assertFalse( chkm_manages_all_workspaces( 7 ) );
+		$this->assertTrue( chkm_oversees_all_workspaces() );
+		$this->assertTrue( chkm_oversees_workspace( (object) [ 'organization_id' => 1 ] ) );
+		$this->assertFalse( chkm_oversees_all_workspaces( 7 ) );
+		$this->assertFalse( chkm_can( 'edit_workspace', 42 ) );
+		$this->assertFalse( chkm_can( 'see_medical', 42 ) );
+		$this->assertFalse( chkm_can( 'edit_workspace', 5 ) );
+		$this->assertTrue( chkm_can( 'run_station', 5 ) );
+		$this->assertSame( [], chkm_permissions_in( 42 ) );
+		$this->assertSame( [ 5 ], chkm_workspace_ids_where( 'run_station' ) );
+		$this->assertSame( [], chkm_workspace_ids_where( 'edit_workspace' ) );
+	}
+
+	public function test_org_admins_oversee_without_workspace_permissions() {
+		$GLOBALS['chkm_test_options']['chkm_settings'] = [ 'organizations' => true ];
+		$GLOBALS['chkm_org_admin_cache'][8]  = [ 2 ];
+		$GLOBALS['chkm_permission_cache'][8] = [];
+		$GLOBALS['chkm_test_user']           = 8;
+		$this->assertTrue( chkm_oversees_workspace( (object) [ 'organization_id' => 2 ] ) );
+		$this->assertFalse( chkm_can( 'edit_workspace', 11 ) );
+		$this->assertSame( [], chkm_workspace_ids_where( 'edit_workspace' ) );
+	}
+
+	public function test_second_admin_approval_is_optional_and_never_self() {
+		$this->assertFalse( chkm_emergency_needs_approval() );
+		$GLOBALS['chkm_test_options']['chkm_settings'] = [ 'emergency_approval' => true ];
+		$this->assertTrue( chkm_emergency_needs_approval() );
+		$this->assertTrue( chkm_may_approve_grant( 3, 4, true ) );
+		$this->assertFalse( chkm_may_approve_grant( 3, 3, true ) );
+		$this->assertFalse( chkm_may_approve_grant( 3, 4, false ) );
+		$this->assertFalse( chkm_may_approve_grant( 3, 0, true ) );
+		$sql = implode( "
+", chkm_schema( 'wp_', '' ) );
+		$this->assertStringContainsString( "status varchar(10) NOT NULL DEFAULT 'active',
+  approved_by", $sql );
+	}
+
+	public function test_emergency_access_needs_a_real_reason() {
+		$this->assertFalse( chkm_emergency_reason_ok( '' ) );
+		$this->assertFalse( chkm_emergency_reason_ok( '   short   ' ) );
+		$this->assertTrue( chkm_emergency_reason_ok( 'Safeguarding report from a parent' ) );
+		$this->assertSame( HOUR_IN_SECONDS, CHKM_EMERGENCY_ACCESS_TTL );
 	}
 
 	public function test_dynamic_caps_open_the_admin_area_for_workspace_staff_only() {

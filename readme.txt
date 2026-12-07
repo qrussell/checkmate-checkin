@@ -27,8 +27,10 @@ CheckMate gives every program its own workspace, and every activity in it a chec
 * **Who's here** for staff, with notes for staff and who may pick up each child.
 * **My household** for members, also on any page with `[checkmate_household]`.
 * **Presets.** A general event lets anyone check in and out without codes; Kids' check-in uses pickup codes.
-* **Site roles:** Administrator, CheckMate Manager (all organizations and workspaces, and the People directory), CheckMate Member (parents and members), and Guest (no account).
-* **People directory** for Administrators and Managers, with CSV export.
+* **Private workspaces.** The person who creates a workspace owns it. Site admins see other workspaces by name, owner and status only; looking inside takes logged emergency access with a reason the owner is told, optionally approved by a second admin.
+* **Sign-in and sign-up** at /checkmate/account/ or with `[checkmate_account]`: existing WordPress users sign in as usual, new members sign up (open, with approval, or by invite), and Continue with Google links to the same account.
+* **Site roles:** Administrator, CheckMate Manager (oversees every workspace, keeps the People directory of their own workspaces), CheckMate Member (parents and members), and Guest (no account). CheckMate access sits beside the WordPress role and never adds WordPress admin rights.
+* **People directory** for Administrators and Managers, limited to the households of their own workspaces, with CSV export.
 * **Households** with a household code, contact details (email or phone), members (children and adults) and authorized adults.
 * **Attendance** records every check-in and check-out for each event.
 
@@ -80,5 +82,7 @@ Open the event (or Settings, for the front door code) and use "Make a new secret
 * Feature: workspaces per program, from types or saved templates, with modules and an audience.
 * Feature: editable workspace roles (permission grid), people per workspace, and a change log.
 * Feature: optional organizations with their own admins, and optional self-serve draft workspaces that go live when approved.
-* Feature: CheckMate Manager and CheckMate Member site roles, and a People directory with CSV export.
+* Feature: CheckMate Manager and CheckMate Member site roles, set beside the WordPress role, and a People directory limited to one's own workspaces, with CSV export.
+* Feature: private workspaces with owners; admins oversee them by name and status, with logged emergency access (optional second-admin approval).
+* Feature: member sign-in and sign-up page, invites, Continue with Google with account linking, and sign-in lockouts.
 * Feature: database tables for organizations, households, members, authorized adults, events and attendance.

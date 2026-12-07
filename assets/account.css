@@ -1,0 +1,97 @@
+/* CheckMate account page: sign in, sign up, linked accounts. Mobile first. */
+.chkm-account-page .chkm-card,
+.chkm-account {
+	text-align: left;
+}
+
+.chkm-account h2 {
+	margin: 8px 0 12px;
+	text-align: center;
+}
+
+.chkm-account h3 {
+	margin: 0 0 8px;
+	font-size: 1.1rem;
+}
+
+.chkm-account h4 {
+	margin: 16px 0 4px;
+	font-size: 1rem;
+}
+
+.chkm-account .chkm-form input[type="password"] {
+	width: 100%;
+	box-sizing: border-box;
+	padding: 12px;
+	font-size: 16px;
+	border: 1px solid rgba(127, 127, 127, 0.35);
+	border-radius: 10px;
+	background: transparent;
+	color: inherit;
+}
+
+.chkm-account .chkm-form .chkm-button {
+	margin-top: 16px;
+}
+
+.chkm-ok {
+	padding: 10px 12px;
+	border-radius: 10px;
+	background: rgba(0, 163, 42, 0.12);
+}
+
+.chkm-google span {
+	display: inline-block;
+	width: 1.4em;
+	height: 1.4em;
+	margin-right: 6px;
+	border-radius: 50%;
+	background: #fff;
+	color: #4285f4;
+	font-weight: 800;
+	line-height: 1.4em;
+	text-align: center;
+}
+
+.chkm-or {
+	margin: 12px 0 0;
+	text-align: center;
+	opacity: 0.7;
+}
+
+.chkm-links {
+	margin-top: 16px;
+	text-align: center;
+}
+
+.chkm-section {
+	margin: 20px 0;
+	padding-top: 16px;
+	border-top: 1px solid rgba(127, 127, 127, 0.25);
+}
+
+.chkm-invite {
+	margin: 0 0 16px;
+	padding: 12px;
+	border-radius: 12px;
+	background: rgba(47, 111, 222, 0.1);
+}
+
+.chkm-ws-list {
+	margin: 0 0 12px;
+	padding: 0;
+	list-style: none;
+}
+
+.chkm-ws-list li {
+	padding: 6px 0;
+}
+
+.chkm-ws-list .chkm-ws-dot {
+	display: inline-block;
+	width: 12px;
+	height: 12px;
+	margin-right: 6px;
+	border-radius: 50%;
+	vertical-align: middle;
+}

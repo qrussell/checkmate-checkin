@@ -47,7 +47,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** Bump when the schema below changes; chkm_maybe_upgrade() then runs dbDelta. */
-define( 'CHKM_DB_VERSION', '4' );
+define( 'CHKM_DB_VERSION', '5' );
 
 /** Option that holds the id of the organization new events belong to by default. */
 define( 'CHKM_DEFAULT_ORG_OPTION', 'chkm_default_organization_id' );
@@ -65,7 +65,7 @@ function chkm_table( $name ) {
 
 /** Table short names, in creation order. */
 function chkm_table_names() {
-	return [ 'organizations', 'organization_people', 'workspaces', 'workspace_roles', 'workspace_people', 'audit_log', 'households', 'members', 'authorized_adults', 'events', 'attendance', 'registrations', 'registration_people' ];
+	return [ 'organizations', 'organization_people', 'user_logins', 'invites', 'access_grants', 'workspaces', 'workspace_roles', 'workspace_people', 'audit_log', 'households', 'members', 'authorized_adults', 'events', 'attendance', 'registrations', 'registration_people' ];
 }
 
 /**
@@ -103,6 +103,7 @@ function chkm_schema( $prefix, $collate ) {
   modules text NULL,
   status varchar(10) NOT NULL DEFAULT 'active',
   self_serve tinyint(1) NOT NULL DEFAULT 0,
+  owner_id bigint(20) unsigned DEFAULT NULL,
   secret_key char(32) NOT NULL,
   created_by bigint(20) unsigned DEFAULT NULL,
   approved_by bigint(20) unsigned DEFAULT NULL,
@@ -162,6 +163,46 @@ function chkm_schema( $prefix, $collate ) {
   KEY workspace_id (workspace_id),
   KEY created_at (created_at)
 ) {$collate};",
+		"CREATE TABLE {$t}user_logins (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  user_id bigint(20) unsigned NOT NULL,
+  provider varchar(20) NOT NULL,
+  provider_uid varchar(191) NOT NULL,
+  email varchar(191) NOT NULL DEFAULT '',
+  linked_at datetime NOT NULL,
+  PRIMARY KEY  (id),
+  UNIQUE KEY provider_account (provider,provider_uid),
+  KEY user_id (user_id)
+) {$collate};",
+		"CREATE TABLE {$t}access_grants (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  workspace_id bigint(20) unsigned NOT NULL,
+  user_id bigint(20) unsigned NOT NULL,
+  reason text NOT NULL,
+  status varchar(10) NOT NULL DEFAULT 'active',
+  approved_by bigint(20) unsigned DEFAULT NULL,
+  created_at datetime NOT NULL,
+  expires_at datetime NOT NULL,
+  ended_at datetime DEFAULT NULL,
+  PRIMARY KEY  (id),
+  KEY user_id (user_id),
+  KEY workspace_id (workspace_id)
+) {$collate};",
+		"CREATE TABLE {$t}invites (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  token_hash char(64) NOT NULL,
+  email varchar(191) NOT NULL,
+  workspace_id bigint(20) unsigned NOT NULL,
+  role_key varchar(40) NOT NULL,
+  invited_by bigint(20) unsigned DEFAULT NULL,
+  created_at datetime NOT NULL,
+  expires_at datetime NOT NULL,
+  accepted_by bigint(20) unsigned DEFAULT NULL,
+  accepted_at datetime DEFAULT NULL,
+  PRIMARY KEY  (id),
+  UNIQUE KEY token_hash (token_hash),
+  KEY workspace_id (workspace_id)
+) {$collate};",
 		"CREATE TABLE {$t}households (
   id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   household_name varchar(191) NOT NULL DEFAULT '',
@@ -170,6 +211,7 @@ function chkm_schema( $prefix, $collate ) {
   email varchar(191) NOT NULL DEFAULT '',
   phone varchar(32) NOT NULL DEFAULT '',
   contact_method varchar(10) NOT NULL DEFAULT 'email',
+  created_by bigint(20) unsigned DEFAULT NULL,
   created_at datetime NOT NULL,
   updated_at datetime NOT NULL,
   PRIMARY KEY  (id),
@@ -439,6 +481,7 @@ function chkm_create_household( array $data ) {
 				'email'          => sanitize_email( $data['email'] ?? '' ),
 				'phone'          => chkm_normalize_phone( $data['phone'] ?? '' ),
 				'contact_method' => $method,
+				'created_by'     => get_current_user_id() ? get_current_user_id() : null,
 				'created_at'     => $now,
 				'updated_at'     => $now,
 			]

@@ -297,7 +297,7 @@ function chkm_render_registration( $event, $return ) {
 	}
 	if ( 'sign_in' === $access ) {
 		echo '<p class="chkm-note">' . esc_html__( 'Please sign in to register.', 'checkmate-checkin' ) . '</p>';
-		echo '<p><a class="chkm-button" href="' . esc_url( wp_login_url( $return ) ) . '">' . esc_html__( 'Sign in', 'checkmate-checkin' ) . '</a></p>';
+		echo '<p><a class="chkm-button" href="' . esc_url( chkm_signin_url( $return ) ) . '">' . esc_html__( 'Sign in', 'checkmate-checkin' ) . '</a></p>';
 		return;
 	}
 	$state = chkm_registration_state( $event, current_time( 'mysql', true ) );
@@ -435,7 +435,7 @@ function chkm_render_registration_form( $event, $return ) {
 		<?php endif; ?>
 
 		<?php if ( ! $user && empty( $event->allow_guests ) ) : ?>
-			<p><a class="chkm-button" href="<?php echo esc_url( wp_login_url( $return ) ); ?>"><?php esc_html_e( 'Sign in to register', 'checkmate-checkin' ); ?></a></p>
+			<p><a class="chkm-button" href="<?php echo esc_url( chkm_signin_url( $return ) ); ?>"><?php esc_html_e( 'Sign in to register', 'checkmate-checkin' ); ?></a></p>
 		</form>
 			<?php
 			return;
@@ -536,7 +536,7 @@ function chkm_render_registration_form( $event, $return ) {
 
 		<button type="submit" class="chkm-button"><?php esc_html_e( 'Register', 'checkmate-checkin' ); ?></button>
 		<?php if ( ! $user ) : ?>
-			<p class="chkm-note"><a href="<?php echo esc_url( wp_login_url( $return ) ); ?>"><?php esc_html_e( 'Have an account? Sign in to use your household.', 'checkmate-checkin' ); ?></a></p>
+			<p class="chkm-note"><a href="<?php echo esc_url( chkm_signin_url( $return ) ); ?>"><?php esc_html_e( 'Have an account? Sign in to use your household.', 'checkmate-checkin' ); ?></a></p>
 		<?php endif; ?>
 	</form>
 	<?php
