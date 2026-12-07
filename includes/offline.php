@@ -207,6 +207,7 @@ function chkm_offline_roster( $event, array $access ) {
 			$item['name']      = (string) $row->member_name;
 			$item['household'] = (int) $row->household_id;
 			$item['p']         = '' !== (string) $row->pickup_code ? chkm_offline_hash( $salt, chkm_normalize_pickup_code( $row->pickup_code ) ) : '';
+			$item['c']         = '' !== (string) $row->card_number ? chkm_offline_hash( $salt, 'card:' . $row->card_number ) : '';
 		}
 		$open[] = $item;
 	}
@@ -219,6 +220,8 @@ function chkm_offline_roster( $event, array $access ) {
 			// device deletes the list then, whatever its own clock's time zone.
 			'ends'    => ( new DateTime( $today . ' 00:00:00', chkm_site_timezone() ) )->modify( '+1 day' )->getTimestamp() * 1000,
 			'secure'  => ! empty( $event->secure_checkout ) && chkm_workspace_has_module( chkm_event_workspace( $event ), 'secure_pickup' ),
+			// Card numbers: whether to ask for them, and what they look like.
+			'cards'   => chkm_event_card_settings( $event ),
 			// The activity's screening questions (no answers or people): asked on the device too.
 			'screening' => array_map(
 				function ( $q ) {
@@ -326,6 +329,7 @@ function chkm_offline_sync( $event, array $access, array $items ) {
 	}
 
 	// Check-ins, grouped by household and pickup code.
+	$cards  = chkm_event_card_settings( $event );
 	$groups = [];
 	foreach ( $ins as $item ) {
 		$member = chkm_get_member( absint( $item['member'] ?? 0 ) );
@@ -349,6 +353,7 @@ function chkm_offline_sync( $event, array $access, array $items ) {
 				'birthdate'    => $member->birthdate,
 				'grade'        => $member->grade,
 				'client_ref'   => $item['ref'],
+				'card_number'  => $cards ? (string) chkm_normalize_card_number( $item['card'] ?? '', $cards ) : '',
 			];
 		}
 		$first  = $group[0][1];
@@ -368,6 +373,8 @@ function chkm_offline_sync( $event, array $access, array $items ) {
 				'created_at'   => $at,
 				'session_date' => get_date_from_gmt( $at, 'Y-m-d' ),
 				'pickup_code'  => chkm_normalize_pickup_code( $first['pickup'] ?? '' ),
+				// The card was handed over at the door already: keep it, even if the site sees another family holding it.
+				'card_check'   => false,
 				'screening'      => in_array( $screen, [ 'passed', 'override' ], true ) ? $screen : '',
 				'screening_note' => 'override' === $screen ? mb_substr( sanitize_text_field( (string) ( $first['screening_note'] ?? '' ) ), 0, 255 ) : '',
 			]
@@ -395,6 +402,7 @@ function chkm_offline_sync( $event, array $access, array $items ) {
 			continue;
 		}
 		$code_ok = '' !== (string) $checkin->pickup_code && chkm_pickup_code_matches( $item['code'] ?? '', (string) $checkin->pickup_code );
+		$code_ok = $code_ok || ( $access['staff'] && chkm_card_checkout_allowed( $event ) && chkm_card_matches( (string) ( $item['code'] ?? '' ), $checkin, $event ) );
 		if ( ! $access['check_out'] || ( '' !== (string) $checkin->pickup_code && ! $code_ok && empty( $item['override'] ) ) ) {
 			$out['failed'][ $item['ref'] ] = 'not_allowed';
 			continue;
@@ -534,6 +542,14 @@ function chkm_offline_strings() {
 		'pickupnote'  => __( 'Keep this code: it is needed to pick the children up.', 'checkmate-checkin' ),
 		'checkout'    => __( 'Check out', 'checkmate-checkin' ),
 		'pickuptype'  => __( 'Type the pickup code', 'checkmate-checkin' ),
+		'pickuporcard' => __( 'Type the pickup code or card number', 'checkmate-checkin' ),
+		'card'        => __( 'Card number', 'checkmate-checkin' ),
+		'optional'    => __( '(optional)', 'checkmate-checkin' ),
+		/* translators: %s: card number */
+		'cardlabel'   => __( 'Card %s', 'checkmate-checkin' ),
+		'cardnote'    => __( 'Enter the number on the card the check-in table gave each child. Brothers and sisters can share one card: enter the same number.', 'checkmate-checkin' ),
+		/* translators: %s: name */
+		'cardbad'     => __( 'Check the card number for %s.', 'checkmate-checkin' ),
 		'signature'   => __( 'Picked up by (name)', 'checkmate-checkin' ),
 		'checkedinby' => __( 'Checked in by (name)', 'checkmate-checkin' ),
 		'nomatch'     => __( 'No one checked in with that code.', 'checkmate-checkin' ),

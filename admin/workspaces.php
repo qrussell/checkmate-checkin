@@ -298,6 +298,18 @@ function chkm_handle_workspace() {
 			if ( chkm_workspace_is_draft( $ws ) ) {
 				$data['modules'] = wp_json_encode( chkm_draft_modules( json_decode( (string) $data['modules'], true ) ) );
 			}
+			if ( isset( $post['card_mode'] ) ) {
+				$data['card_settings'] = wp_json_encode(
+					chkm_sanitize_card_settings(
+						[
+							'mode'     => $post['card_mode'],
+							'format'   => $post['card_format'] ?? '',
+							'length'   => $post['card_length'] ?? '',
+							'checkout' => ! empty( $post['card_checkout'] ),
+						]
+					)
+				);
+			}
 			chkm_update_workspace( $id, $data );
 			chkm_workspace_redirect( $id, 'settings', 'saved' );
 			break;
@@ -1182,6 +1194,31 @@ function chkm_render_workspace_settings_tab( $ws ) {
 						<?php endforeach; ?>
 					</fieldset>
 					<p class="description"><?php esc_html_e( 'Switching Registration, Check-in or Secure pickup off turns it off on every activity in this workspace.', 'checkmate-checkin' ); ?></p>
+				</td>
+			</tr>
+			<?php $card = chkm_sanitize_card_settings( (string) ( $ws->card_settings ?? '' ) ); ?>
+			<tr class="chkm-card-settings">
+				<th scope="row"><?php esc_html_e( 'Card numbers', 'checkmate-checkin' ); ?></th>
+				<td>
+					<p class="description"><?php esc_html_e( 'Used when the Card numbers module is on. Siblings can share one card by entering the same number; two families can never hold the same card at once.', 'checkmate-checkin' ); ?></p>
+					<fieldset>
+						<legend class="screen-reader-text"><?php esc_html_e( 'Card number at check-in', 'checkmate-checkin' ); ?></legend>
+						<label class="chkm-preset"><input type="radio" name="card_mode" value="optional" <?php checked( $card['mode'], 'optional' ); ?>> <?php esc_html_e( 'Optional: enter a card number when one is handed out', 'checkmate-checkin' ); ?></label>
+						<label class="chkm-preset"><input type="radio" name="card_mode" value="required" <?php checked( $card['mode'], 'required' ); ?>> <?php esc_html_e( 'Required: every child checked in needs a card number', 'checkmate-checkin' ); ?></label>
+					</fieldset>
+					<p>
+						<label><?php esc_html_e( 'Card numbers are', 'checkmate-checkin' ); ?>
+							<select name="card_format">
+								<?php foreach ( chkm_card_formats() as $key => $label ) : ?>
+									<option value="<?php echo esc_attr( $key ); ?>" <?php selected( $card['format'], $key ); ?>><?php echo esc_html( $label ); ?></option>
+								<?php endforeach; ?>
+							</select></label>
+						<label><?php esc_html_e( 'up to', 'checkmate-checkin' ); ?>
+							<input type="number" name="card_length" min="1" max="<?php echo esc_attr( (string) CHKM_CARD_MAX_LENGTH ); ?>" class="small-text" value="<?php echo esc_attr( (string) $card['length'] ); ?>"></label>
+						<?php esc_html_e( 'characters long', 'checkmate-checkin' ); ?>
+					</p>
+					<label class="chkm-preset"><input type="checkbox" name="card_checkout" value="1" <?php checked( $card['checkout'] ); ?>> <?php esc_html_e( 'Staff can check a child out with their card (Who\'s here and staff stations), in place of the pickup code', 'checkmate-checkin' ); ?></label>
+					<p class="description"><?php esc_html_e( 'Families never check out with a card from their own phone: a short number is too easy to guess.', 'checkmate-checkin' ); ?></p>
 				</td>
 			</tr>
 		</table>

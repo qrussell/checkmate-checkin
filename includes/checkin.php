@@ -131,7 +131,7 @@ function chkm_person_name( $first, $last ) {
  * Names typed into a form, one row per person.
  *
  * @param mixed $rows Submitted rows, each first_name and last_name, and for a
- *                    guest child optionally age (years) and grade.
+ *                    guest child optionally age (years), grade and card (number).
  * @return array{0: array<int, array{first_name: string, last_name: string}>, 1: string} People, and an error ('' if none).
  */
 function chkm_parse_people_rows( $rows ) {
@@ -154,8 +154,8 @@ function chkm_parse_people_rows( $rows ) {
 			'first_name' => $first,
 			'last_name'  => $last,
 		];
-		// A guest child's age and grade, only to find their room.
-		foreach ( [ 'age', 'grade' ] as $key ) {
+		// A guest child's age and grade, only to find their room, and their card number.
+		foreach ( [ 'age', 'grade', 'card' ] as $key ) {
 			if ( isset( $row[ $key ] ) && is_scalar( $row[ $key ] ) && '' !== trim( (string) $row[ $key ] ) ) {
 				$person[ $key ] = trim( (string) $row[ $key ] );
 			}
@@ -257,9 +257,11 @@ function chkm_open_checkins_by_registration_person( array $open ) {
  *
  * @param object $event  Event row.
  * @param array  $people Each first_name, last_name, member_type and optional
- *                       member_id, household_id, registration_person_id.
- * @param array  $ctx    method, and optional user_id, household_id, signature, guest_phone.
- * @return array{checked_in: string[], skipped: string[], pickup_code: string, ids: int[]}
+ *                       member_id, household_id, registration_person_id, card_number.
+ * @param array  $ctx    method, and optional user_id, household_id, signature, guest_phone,
+ *                       card_check (false: record card numbers even if another family holds one, for offline check-ins).
+ * @return array{checked_in: string[], skipped: string[], pickup_code: string, ids: int[]} With card_taken
+ *         (card numbers another family holds) when nothing was recorded for that reason.
  */
 function chkm_check_in( $event, array $people, array $ctx ) {
 	return chkm_with_event_lock(
@@ -283,6 +285,21 @@ function chkm_check_in( $event, array $people, array $ctx ) {
 					continue;
 				}
 				$new[] = $person + [ 'name' => $name ];
+			}
+			// A card another family holds stops the whole check-in, before anyone is recorded.
+			$cards = [];
+			foreach ( $new as $person ) {
+				if ( 'child' === ( $person['member_type'] ?? '' ) && '' !== (string) ( $person['card_number'] ?? '' ) ) {
+					$cards[] = (string) $person['card_number'];
+				}
+			}
+			if ( $cards && false !== ( $ctx['card_check'] ?? true ) ) {
+				$household = ! empty( $new[0]['household_id'] ) ? $new[0]['household_id'] : ( $ctx['household_id'] ?? 0 );
+				$taken     = chkm_card_conflicts( $open, $cards, chkm_card_family_key( $household, (string) ( $ctx['guest_phone'] ?? '' ), 'new' ) );
+				if ( $taken ) {
+					$result['card_taken'] = $taken;
+					return $result;
+				}
 			}
 			$result['no_room'] = chkm_assign_rooms( $event, $new, $open );
 			if ( chkm_batch_needs_pickup_code( $event, $new ) ) {
@@ -313,6 +330,7 @@ function chkm_check_in( $event, array $people, array $ctx ) {
 						'signature'              => $ctx['signature'] ?? '',
 						'guest_phone'            => $ctx['guest_phone'] ?? '',
 						'pickup_code'            => $child ? $result['pickup_code'] : '',
+						'card_number'            => $child ? (string) ( $person['card_number'] ?? '' ) : '',
 						'session_date'           => $ctx['session_date'] ?? chkm_event_session_date( $event ),
 						'room_id'                => $person['room_id'] ?? null,
 						'client_ref'             => $person['client_ref'] ?? null,

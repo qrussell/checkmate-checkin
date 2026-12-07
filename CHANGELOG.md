@@ -2,6 +2,11 @@
 
 All notable changes to CheckMate. Each version's section is published word for word as the release notes on GitLab and GitHub.
 
+## Unreleased
+
+### New
+* **Card numbers.** For check-in tables that hand out numbered cards: switch on the new **Card numbers** module in a workspace's settings, and each child checked in gets the number of their card, typed by the family on their phone, at a station, or on the guest form. Brothers and sisters can share one card by entering the same number, and two families can never hold the same card at once. Choose whether a card is optional or required, whether card numbers are numbers only or letters and numbers, and how long they can be. Card numbers show in **Who's here**, on the check-in result, on labels and in the attendance CSV. Staff can type a card number in **Who's here** to find the children holding it and check them out with it, in place of the pickup code (a setting); families never check out with a card from their own phone. Staff can add or change a child's card after check-in. Works on offline stations too. In English and Spanish.
+
 ## 0.1.0-beta.3 (2026-12-07)
 
 **The third preview of CheckMate 0.1.0**: run your workspaces from the app, a one-tap Install the app card, a QR-codes-only mode with sign-in and sign-up QR codes for your website, a layout that fits every screen, and easier Google sign-in setup. Try it on a test or staging site before you rely on it. Install it from Plugins → Add New Plugin → Upload Plugin with the `checkmate-checkin.zip` below, or over an earlier preview the same way (WordPress offers to replace the installed version). Sites running a preview are offered 0.1.0 as an update when it is released.

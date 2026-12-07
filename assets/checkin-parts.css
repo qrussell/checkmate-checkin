@@ -413,3 +413,69 @@ details.chkm-section > summary h2 {
 		padding: 0 4px;
 	}
 }
+
+/* Card numbers: the numbered cards the check-in table hands out. */
+.chkm-choice-with-card {
+	display: grid;
+	grid-template-columns: 1fr 7.5em;
+	gap: 6px 10px;
+	align-items: end;
+}
+
+.chkm-card-field > span {
+	font-size: 0.85rem;
+}
+
+.chkm-card-field em {
+	font-style: normal;
+	opacity: 0.7;
+}
+
+.chkm-card-input {
+	text-transform: uppercase;
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	font-size: 1.2rem !important;
+	font-weight: 700;
+	text-align: center;
+}
+
+.chkm-card-tag {
+	background: #ffd25a;
+	color: #1d2327;
+}
+
+.chkm-card-number {
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	font-size: 1.3rem;
+	font-weight: 700;
+}
+
+.chkm-card-search {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 10px;
+	align-items: end;
+	margin: 12px 0;
+}
+
+.chkm-card-search label {
+	flex: 1 1 12em;
+}
+
+.chkm-card-search .chkm-button {
+	margin-top: 0;
+}
+
+.chkm-card-set {
+	margin-top: 10px;
+}
+
+.chkm-card-set summary {
+	cursor: pointer;
+	color: var(--chkm-accent, #2f6fde);
+}
+
+.chkm-label-card {
+	font-size: 1.6rem;
+	font-weight: 800;
+}

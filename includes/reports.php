@@ -328,7 +328,7 @@ function chkm_attendance_csv_rows( array $rows, array $opts, \DateTimeZone $tz )
 	$events   = (array) ( $opts['events'] ?? [] );
 	$rooms    = (array) ( $opts['rooms'] ?? [] );
 	$first    = array_fill_keys( (array) ( $opts['first_keys'] ?? [] ), true );
-	$header   = [ __( 'Session', 'checkmate-checkin' ), __( 'Activity', 'checkmate-checkin' ), __( 'Name', 'checkmate-checkin' ), __( 'Type', 'checkmate-checkin' ), __( 'Room', 'checkmate-checkin' ), __( 'Checked in', 'checkmate-checkin' ), __( 'Checked in by', 'checkmate-checkin' ), __( 'Check-in method', 'checkmate-checkin' ), __( 'Checked out', 'checkmate-checkin' ), __( 'Picked up by', 'checkmate-checkin' ), __( 'Check-out method', 'checkmate-checkin' ), __( 'Household', 'checkmate-checkin' ), __( 'First time', 'checkmate-checkin' ) ];
+	$header   = [ __( 'Session', 'checkmate-checkin' ), __( 'Activity', 'checkmate-checkin' ), __( 'Name', 'checkmate-checkin' ), __( 'Type', 'checkmate-checkin' ), __( 'Room', 'checkmate-checkin' ), __( 'Checked in', 'checkmate-checkin' ), __( 'Checked in by', 'checkmate-checkin' ), __( 'Check-in method', 'checkmate-checkin' ), __( 'Checked out', 'checkmate-checkin' ), __( 'Picked up by', 'checkmate-checkin' ), __( 'Check-out method', 'checkmate-checkin' ), __( 'Household', 'checkmate-checkin' ), __( 'First time', 'checkmate-checkin' ), __( 'Card', 'checkmate-checkin' ) ];
 	if ( $contacts ) {
 		array_push( $header, __( 'Phone', 'checkmate-checkin' ), __( 'Email', 'checkmate-checkin' ) );
 	}
@@ -351,6 +351,7 @@ function chkm_attendance_csv_rows( array $rows, array $opts, \DateTimeZone $tz )
 			empty( $row->out_method ) ? '' : (string) ( $methods[ $row->out_method ] ?? $row->out_method ),
 			(string) ( $row->household_name ?? '' ),
 			$new ? __( 'Yes', 'checkmate-checkin' ) : '',
+			(string) ( $row->card_number ?? '' ),
 		];
 		if ( $contacts ) {
 			$line[] = '' !== (string) ( $row->guest_phone ?? '' ) ? (string) $row->guest_phone : (string) ( $row->phone ?? '' );
@@ -482,7 +483,7 @@ function chkm_get_report_checkins( $workspace_id, $from, $to, $event_id = 0 ) {
 	// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- table names from chkm_table(); $date fixed SQL; $where from prepare().
 	$sql = $wpdb->prepare(
 		"SELECT a.id, a.event_id, a.workspace_id, a.method, a.member_id, a.member_name, a.member_type, a.registration_person_id,
-			a.household_id, a.signature, a.guest_phone, a.session_date, a.room_id, a.created_at,
+			a.household_id, a.signature, a.guest_phone, a.card_number, a.session_date, a.room_id, a.created_at,
 			o.created_at AS out_at, o.signature AS out_signature, o.method AS out_method,
 			h.household_name, COALESCE(h.phone, '') AS phone, COALESCE(h.email, '') AS email
 		FROM {$att} a
