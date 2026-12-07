@@ -331,6 +331,8 @@ final class WorkspacesTest extends TestCase {
 		$GLOBALS['chkm_test_options']['chkm_settings'] = [ 'self_serve' => true ];
 		$this->assertTrue( chkm_dynamic_caps( [], [ 'chkm_create_workspace' ], [], $member )['chkm_create_workspace'] );
 		$this->assertArrayNotHasKey( 'chkm_org_area', chkm_dynamic_caps( [], [ 'chkm_org_area' ], [], $member ) );
+		// Starting one happens in the app: it does not open wp-admin.
+		$this->assertArrayNotHasKey( 'chkm_admin_area', chkm_dynamic_caps( [], [ 'chkm_admin_area' ], [], $member ) );
 		$GLOBALS['chkm_test_options'] = [];
 	}
 

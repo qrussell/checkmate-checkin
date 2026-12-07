@@ -49,6 +49,7 @@ require_once CHKM_DIR . 'public/checkin.php';
 require_once CHKM_DIR . 'public/account.php';
 require_once CHKM_DIR . 'public/app.php';
 require_once CHKM_DIR . 'public/app-member.php';
+require_once CHKM_DIR . 'public/app-manage.php';
 require_once CHKM_DIR . 'admin/settings.php';
 require_once CHKM_DIR . 'admin/workspaces.php';
 require_once CHKM_DIR . 'admin/organizations.php';

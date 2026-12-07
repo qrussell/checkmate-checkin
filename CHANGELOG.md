@@ -9,9 +9,11 @@ All notable changes to CheckMate. Each version's section is published word for w
 * **QR codes only.** A new setting under **CheckMate → Settings → General** hides the app and the sign-in page from people who just browse to them: `/checkmate/app/` and `/checkmate/account/` show your site's normal "page not found". People get in by scanning the new **sign-in** or **sign-up QR code**, an activity's check-in or sign-up QR code, a workspace or co-parent invite, or a link in an email from CheckMate. The phone then keeps a pass for a year, so nobody scans twice, and people who are signed in, installed apps and check-in stations keep working. **Make new sign-in and sign-up links** retires the old codes at once. Off by default.
 * **Sign-in and sign-up QR codes for your website.** `[checkmate_qr link="signin"]` and `[checkmate_qr link="signup"]` show the QR code with a tap-here link under it for people reading on their phone. Both codes are also on the Settings page.
 * **Spam check on sign-ups (optional).** Add a free Cloudflare Turnstile site key and secret key under Settings, and new accounts and guest sign-ups for activities ask for Cloudflare's "I am human" check.
+* **Manage workspaces from the app.** Workspace owners and admins no longer need wp-admin: on the app's **Home**, **Manage workspaces** opens the same Settings, People, Roles, Rooms and Log as CheckMate → Workspaces, laid out for a phone. With **Self-serve workspaces** on, **New workspace** on Home starts one as a draft for approval. Every change goes through the same permission checks as wp-admin and lands in the workspace's Log. Approving, suspending and transferring workspaces, saved templates and the dashboard stay in wp-admin.
 
 ### Changed
 * **Creating an account no longer says whether an email already has one.** The visitor sees the usual "check your email", and the owner of that email gets a message with a sign-in and a password reset link instead.
+* **Self-serve workspaces no longer open wp-admin to every member.** Members start workspaces from the app instead, so wp-admin stays closed to people whose only roles are CheckMate roles, unless they hold setup permissions in a workspace or run an organization.
 
 ## 0.1.0-beta.2 (2026-12-07)
 

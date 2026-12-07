@@ -1264,10 +1264,16 @@ function chkm_dynamic_caps( $allcaps, $caps, $args, $user ) {
 			}
 			continue;
 		}
-		if ( 'chkm_create_workspace' === $cap || ( 'chkm_admin_area' === $cap && $creator ) ) {
+		if ( 'chkm_create_workspace' === $cap ) {
 			if ( $creator ) {
 				$allcaps[ $cap ] = true;
 			}
+			continue;
+		}
+		// Starting a self-serve workspace does not open wp-admin: that is done
+		// in the app (public/app-manage.php). Organization admins keep it.
+		if ( 'chkm_admin_area' === $cap && $org_admin ) {
+			$allcaps[ $cap ] = true;
 			continue;
 		}
 		$wanted = 'chkm_admin_area' === $cap ? chkm_admin_area_permissions() : [ substr( $cap, strlen( 'chkm_any_' ) ) ];

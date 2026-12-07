@@ -6314,3 +6314,19 @@ msgstr ""
 #: templates/install-banner.php:48
 msgid "Not now"
 msgstr "Ahora no"
+
+#: public/app-manage.php
+msgid "Manage workspaces"
+msgstr "Administrar espacios de trabajo"
+
+#: public/app-manage.php
+msgid "New workspace"
+msgstr "Nuevo espacio de trabajo"
+
+#: admin/workspaces.php
+msgid "Approving, suspending and transferring workspaces you oversee, and saved templates, are in wp-admin."
+msgstr "La aprobación, suspensión y transferencia de los espacios de trabajo que supervisas, y las plantillas guardadas, están en wp-admin."
+
+#: admin/workspaces.php
+msgid "Open in wp-admin"
+msgstr "Abrir en wp-admin"

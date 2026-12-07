@@ -32,7 +32,7 @@ Not now? Tap **×** on the card and it stays away for 30 days. Scan a QR code an
 
 <img src="images/member-app-home.png" alt="The app's home screen: My workspaces tiles, activities open for check-in, and the card for installing the app" width="300">
 
-**Home** shows the programs you belong to (with your role in each) and what is open for check-in. The menu at the bottom has **My pass**, **My schedule** (if you volunteer), **Sign up** and **Household**. **Account**, at the top right, is where you change your contact details and password, and link or unlink Google.
+**Home** shows the programs you belong to (with your role in each) and what is open for check-in. The menu at the bottom has **My pass**, **My schedule** (if you volunteer), **Sign up** and **Household**. **Account**, at the top right, is where you change your contact details and password, and link or unlink Google. If you run a workspace, **Manage workspaces** on Home opens its settings, people and roles; if your organization lets members start their own (a potluck sheet, say), **New workspace** is there too.
 
 ## Your household
 
