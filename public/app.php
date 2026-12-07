@@ -217,7 +217,7 @@ function chkm_app_file_url( $file ) {
 /** The service worker: caches the app's own files and an offline notice. */
 function chkm_send_app_service_worker() {
 	$files = [];
-	foreach ( [ 'checkin.css', 'register.css', 'checkin-parts.css', 'account.css', 'app.css', 'app.js', 'install.js', 'offline.js', 'register.js', 'app-icon-192.png' ] as $file ) {
+	foreach ( [ 'checkin.css', 'register.css', 'checkin-parts.css', 'account.css', 'app.css', 'ui.css', 'app.js', 'install.js', 'offline.js', 'register.js', 'app-icon-192.png' ] as $file ) {
 		$files[] = chkm_app_file_url( $file );
 	}
 	$config = [

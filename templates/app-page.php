@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 $chkm_state    = chkm_app_state();
 $chkm_org_name = chkm_organization_name();
 $chkm_icon     = get_site_icon_url( 180 );
-$chkm_css      = [ 'checkin.css', 'register.css', 'checkin-parts.css', 'account.css', 'app.css' ];
+$chkm_css      = [ 'checkin.css', 'register.css', 'checkin-parts.css', 'account.css', 'app.css', 'ui.css' ];
 if ( in_array( $chkm_state['screen'], [ 'workspaces', 'activities' ], true ) ) {
 	// The workspace screens are wp-admin's (see public/app-manage.php), restyled for the app.
 	$chkm_css[] = 'admin.css';

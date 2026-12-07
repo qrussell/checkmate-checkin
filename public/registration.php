@@ -282,6 +282,7 @@ function chkm_register_shortcode( $atts ) {
 		return '';
 	}
 	wp_enqueue_style( 'chkm-register', CHKM_URL . 'assets/register.css', [], CHKM_VERSION );
+	chkm_enqueue_ui_css();
 	wp_enqueue_script( 'chkm-register', CHKM_URL . 'assets/register.js', [], CHKM_VERSION, true );
 	ob_start();
 	echo '<div class="chkm-embed">';

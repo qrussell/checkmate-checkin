@@ -85,6 +85,7 @@ function chkm_account_shortcode() {
 	}
 	wp_enqueue_style( 'chkm-register', CHKM_URL . 'assets/register.css', [], CHKM_VERSION );
 	wp_enqueue_style( 'chkm-account', CHKM_URL . 'assets/account.css', [ 'chkm-register' ], CHKM_VERSION );
+	chkm_enqueue_ui_css();
 	ob_start();
 	echo '<div class="chkm-embed">';
 	chkm_render_account();
