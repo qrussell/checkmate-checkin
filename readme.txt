@@ -4,7 +4,7 @@ Tags: check-in, event registration, attendance, qr code, kids check-in
 Requires at least: 6.4
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 0.1.0
+Stable tag: 0.1.0-beta.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -73,7 +73,8 @@ Open the event (or Settings, for the front door code) and use "Make a new secret
 
 == Changelog ==
 
-= 0.1.0 =
+= 0.1.0-beta.1 =
+* Preview release of 0.1.0 for testing. Not yet tried on real devices: offline check-in, scanning QR codes with the camera, label printing, and screening on the offline screen.
 * Feature: events with their own secret check-in URL and QR code (download PNG/SVG, print sign, regenerate).
 * Feature: a front door QR code that lists open events.
 * Feature: event registration from phones, with sign-up link or shortcode, registration windows, capacity, waitlist and optional questions.

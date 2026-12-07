@@ -44,6 +44,12 @@ The build fails if the tag doesn't match the `Version:` header, `CHKM_VERSION` o
 
 To build a zip locally, run `bin/build-zip.sh` on Linux, macOS or Git Bash, or `build-zip.ps1` on Windows. To run the checks: `composer install`, then `composer test`, `composer lint` and `composer lint:wpcs`.
 
+## Preview releases
+
+A preview uses a version with a `-beta.N` (or `-rc.N`) suffix, such as `0.1.0-beta.1`, in all three places, its own `## 0.1.0-beta.1 (date)` CHANGELOG section and the tag `v0.1.0-beta.1`. Use `beta` or `rc`, not `preview`: PHP's `version_compare()` reads a `p…` suffix as a patch level, so `0.1.0-preview.1` would count as newer than `0.1.0` and sites would never be offered the real release.
+
+The GitHub workflow publishes any tag with a `-` as a **pre-release**. The update checker reads `releases/latest`, which skips pre-releases, so sites on a stable version are never offered a preview; a site running a preview is offered the next stable release. (While a repository has no stable release at all, the checker falls back to the highest tag, so a later preview reaches sites on an earlier one as GitHub's source zip.) GitLab has no pre-release flag; its release name carries the `-beta.N` tag.
+
 ## Verifying
 
 - GitLab: the tag pipeline's `build` job uploads the zip to the package registry and `release` creates the release.
