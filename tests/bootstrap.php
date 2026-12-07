@@ -62,6 +62,17 @@ function is_user_logged_in() {
 }
 function add_action() {}
 function add_filter() {}
+function wp_timezone() {
+	return new DateTimeZone( $GLOBALS['chkm_test_tz'] ?? 'UTC' );
+}
+function wp_date( $format, $timestamp = null, $timezone = null ) {
+	$d = new DateTime( '@' . ( null === $timestamp ? time() : (int) $timestamp ) );
+	$d->setTimezone( $timezone ? $timezone : wp_timezone() );
+	return $d->format( $format );
+}
+function remove_accents( $s ) {
+	return $s;
+}
 
 /** The signed-in user for chkm_can(): set $GLOBALS['chkm_test_user'] and $GLOBALS['chkm_test_caps'][ user id ]. */
 $GLOBALS['chkm_test_user'] = 0;
@@ -105,3 +116,6 @@ require_once dirname( __DIR__ ) . '/includes/secret-url.php';
 require_once dirname( __DIR__ ) . '/includes/people.php';
 require_once dirname( __DIR__ ) . '/includes/accounts.php';
 require_once dirname( __DIR__ ) . '/includes/stations.php';
+require_once dirname( __DIR__ ) . '/includes/kids.php';
+require_once dirname( __DIR__ ) . '/includes/volunteers.php';
+require_once dirname( __DIR__ ) . '/includes/offline.php';

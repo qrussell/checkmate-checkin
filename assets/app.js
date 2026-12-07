@@ -28,6 +28,73 @@
 		} );
 	}
 
+	// My pass: draw the household code as a QR code (assets/vendor/qrcode.js).
+	var pass = document.querySelector( '.chkm-pass-qr' );
+	if ( pass && window.qrcode ) {
+		var qr = window.qrcode( 0, 'M' );
+		qr.addData( pass.getAttribute( 'data-code' ) );
+		qr.make();
+		pass.innerHTML = qr.createSvgTag( { cellSize: 8, margin: 32, scalable: true } );
+	}
+
+	// Stations: scan a pass with the camera, where the browser can read QR codes.
+	var scan = document.querySelector( '.chkm-scan-pass' );
+	if ( scan && 'BarcodeDetector' in window && navigator.mediaDevices && navigator.mediaDevices.getUserMedia ) {
+		scan.hidden = false;
+		scan.addEventListener( 'click', function () {
+			var form = scan.form;
+			var input = form.querySelector( 'input[name="code"]' );
+			var detector = new window.BarcodeDetector( { formats: [ 'qr_code' ] } );
+			var video = document.createElement( 'video' );
+			var overlay = document.createElement( 'div' );
+			var stop = document.createElement( 'button' );
+			var stream = null;
+			var done = false;
+			overlay.className = 'chkm-scan-overlay';
+			video.setAttribute( 'playsinline', '' );
+			video.muted = true;
+			stop.type = 'button';
+			stop.className = 'chkm-button';
+			stop.textContent = '×';
+			stop.setAttribute( 'aria-label', 'Close' );
+			overlay.appendChild( video );
+			overlay.appendChild( stop );
+			document.body.appendChild( overlay );
+			var close = function () {
+				done = true;
+				if ( stream ) {
+					stream.getTracks().forEach( function ( track ) {
+						track.stop();
+					} );
+				}
+				overlay.remove();
+			};
+			stop.addEventListener( 'click', close );
+			var look = function () {
+				if ( done ) {
+					return;
+				}
+				detector.detect( video ).then( function ( codes ) {
+					var value = codes.length ? String( codes[ 0 ].rawValue || '' ).replace( /[^A-Za-z0-9]/g, '' ).toUpperCase() : '';
+					if ( value && value.length <= 10 ) {
+						close();
+						input.value = value;
+						form.submit();
+						return;
+					}
+					window.setTimeout( look, 250 );
+				} ).catch( function () {
+					window.setTimeout( look, 500 );
+				} );
+			};
+			navigator.mediaDevices.getUserMedia( { video: { facingMode: 'environment' } } ).then( function ( s ) {
+				stream = s;
+				video.srcObject = s;
+				return video.play();
+			} ).then( look ).catch( close );
+		} );
+	}
+
 	var box = document.querySelector( '.chkm-app-install' );
 	if ( ! box ) {
 		return;

@@ -231,3 +231,127 @@ details.chkm-section > summary h2 {
 .chkm-roster-out {
 	margin-top: 8px;
 }
+
+/* Rooms, alerts and pickup blocks */
+.chkm-room-counts {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 8px 0 12px;
+	padding: 0;
+	list-style: none;
+}
+
+.chkm-room-counts li {
+	padding: 4px 10px;
+	border-radius: 999px;
+	border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+	font-size: 0.9rem;
+}
+
+.chkm-room-counts .chkm-full {
+	border-color: #b32d2e;
+	color: #b32d2e;
+}
+
+.chkm-room-tag {
+	background: color-mix(in srgb, var(--chkm-accent, #2f6fde) 15%, transparent);
+}
+
+.chkm-alert-tag {
+	margin: 6px 0 0;
+	padding: 4px 8px;
+	border-radius: 6px;
+	background: #fcebea;
+	color: #8a1f1f;
+	font-weight: 600;
+}
+
+.chkm-roster-item.chkm-has-block {
+	border-left: 4px solid #b32d2e;
+}
+
+.chkm-rooms-result {
+	margin: 8px 0;
+	padding: 0;
+	list-style: none;
+}
+
+/* Name labels: one per page, for a 2.25 x 1.25 inch label printer. */
+.chkm-labels-tools {
+	display: flex;
+	gap: 8px;
+	margin-bottom: 12px;
+}
+
+.chkm-labels {
+	display: grid;
+	gap: 12px;
+}
+
+.chkm-label {
+	padding: 8px 10px;
+	border: 1px dashed color-mix(in srgb, currentColor 40%, transparent);
+	text-align: left;
+}
+
+.chkm-label p {
+	margin: 0;
+}
+
+.chkm-label-name {
+	font-size: 1.4rem;
+	font-weight: 700;
+}
+
+.chkm-label-meta {
+	font-size: 0.8rem;
+}
+
+.chkm-label-alert {
+	font-weight: 700;
+}
+
+.chkm-label-code {
+	font-size: 1.3rem;
+	font-weight: 700;
+	letter-spacing: 0.1em;
+}
+
+@media print {
+	@page {
+		size: 2.25in 1.25in;
+		margin: 0;
+	}
+
+	body * {
+		visibility: hidden;
+	}
+
+	.chkm-labels,
+	.chkm-labels * {
+		visibility: visible;
+		color: #000 !important;
+	}
+
+	.chkm-labels {
+		position: absolute;
+		top: 0;
+		left: 0;
+		display: block;
+	}
+
+	.chkm-label {
+		width: 2.25in;
+		height: 1.25in;
+		overflow: hidden;
+		border: 0;
+		page-break-after: always;
+		break-after: page;
+	}
+
+	.chkm-label-alert {
+		border: 2px solid #000;
+		padding: 0 4px;
+	}
+}

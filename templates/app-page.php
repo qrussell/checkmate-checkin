@@ -27,7 +27,7 @@ $chkm_css      = [ 'checkin.css', 'register.css', 'checkin-parts.css', 'account.
 	<link rel="apple-touch-icon" href="<?php echo esc_url( '' !== $chkm_icon ? $chkm_icon : CHKM_URL . 'assets/app-icon-192.png' ); ?>">
 	<link rel="stylesheet" href="<?php echo esc_url( includes_url( 'css/dashicons.min.css' ) ); ?>">
 	<?php foreach ( $chkm_css as $chkm_file ) : ?>
-		<link rel="stylesheet" href="<?php echo esc_url( CHKM_URL . 'assets/' . $chkm_file . '?ver=' . CHKM_VERSION ); ?>">
+		<link rel="stylesheet" href="<?php echo esc_url( chkm_app_file_url( $chkm_file ) ); ?>">
 	<?php endforeach; ?>
 </head>
 <body class="chkm-checkin chkm-app chkm-app-<?php echo esc_attr( $chkm_state['screen'] ); ?><?php echo $chkm_state['station'] ? ' chkm-app-station-mode' : ''; ?>">
@@ -55,7 +55,16 @@ $chkm_css      = [ 'checkin.css', 'register.css', 'checkin-parts.css', 'account.
 		<button type="button" class="chkm-app-install-close" aria-label="<?php esc_attr_e( 'Close', 'checkmate-checkin' ); ?>">&times;</button>
 	</div>
 	<script>window.chkmApp = <?php echo wp_json_encode( [ 'sw' => chkm_app_asset_url( 'sw' ), 'scope' => chkm_app_scope() ], JSON_UNESCAPED_SLASHES ); ?>;</script>
-	<script src="<?php echo esc_url( CHKM_URL . 'assets/register.js?ver=' . CHKM_VERSION ); ?>"></script>
-	<script src="<?php echo esc_url( CHKM_URL . 'assets/app.js?ver=' . CHKM_VERSION ); ?>"></script>
+	<?php if ( 'offline' !== $chkm_state['screen'] ) : ?>
+		<script>window.chkmOffline = <?php echo wp_json_encode( chkm_offline_client_config(), JSON_UNESCAPED_SLASHES ); ?>;</script>
+	<?php else : ?>
+		<script>window.chkmOffline = <?php echo wp_json_encode( [ 'offlinePage' => true, 'i18n' => chkm_offline_strings() ], JSON_UNESCAPED_SLASHES ); ?>;</script>
+	<?php endif; ?>
+	<?php if ( 'pass' === $chkm_state['screen'] ) : ?>
+		<script src="<?php echo esc_url( CHKM_URL . 'assets/vendor/qrcode.js?ver=1.4.4' ); ?>"></script>
+	<?php endif; ?>
+	<script src="<?php echo esc_url( chkm_app_file_url( 'register.js' ) ); ?>"></script>
+	<script src="<?php echo esc_url( chkm_app_file_url( 'app.js' ) ); ?>"></script>
+	<script src="<?php echo esc_url( chkm_app_file_url( 'offline.js' ) ); ?>"></script>
 </body>
 </html>

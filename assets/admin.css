@@ -254,3 +254,23 @@
 .chkm-draft-banner form p {
 	margin-top: 0;
 }
+
+/* Volunteer schedule */
+.chkm-schedule .chkm-short {
+	color: #b32d2e;
+	font-weight: 600;
+}
+
+.chkm-schedule .chkm-filled {
+	color: #1e7d34;
+}
+
+.chkm-shift-list {
+	margin: 0;
+}
+
+.chkm-warning {
+	padding: 8px 12px;
+	border-left: 4px solid #dba617;
+	background: #fcf9e8;
+}

@@ -138,11 +138,14 @@ body.chkm-app {
 	padding-bottom: env(safe-area-inset-bottom);
 	background: var(--chkm-card);
 	border-top: 1px solid color-mix(in srgb, var(--chkm-text) 15%, transparent);
+	overflow-x: auto;
+	scrollbar-width: none;
 }
 
 .chkm-app-nav a {
-	flex: 1;
-	padding: 16px 4px;
+	flex: 1 0 auto;
+	min-width: 64px;
+	padding: 16px 8px;
 	text-align: center;
 	font-size: 0.85rem;
 	color: inherit;
@@ -215,4 +218,75 @@ body.chkm-app {
 
 .chkm-lockdown [hidden] {
 	display: none;
+}
+
+/* My pass */
+.chkm-pass {
+	text-align: center;
+}
+
+.chkm-pass-name {
+	font-weight: 600;
+}
+
+.chkm-pass-qr svg {
+	width: min(72vw, 280px);
+	height: auto;
+	background: #fff;
+}
+
+/* Scanning a pass at a station */
+.chkm-scan-overlay {
+	position: fixed;
+	inset: 0;
+	z-index: 10;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 16px;
+	background: rgba(0, 0, 0, 0.85);
+}
+
+.chkm-scan-overlay video {
+	width: min(90vw, 480px);
+	border-radius: 12px;
+}
+
+/* My schedule */
+.chkm-shifts {
+	padding: 0;
+	list-style: none;
+}
+
+.chkm-shift strong,
+.chkm-shift .chkm-meta,
+.chkm-shift-status {
+	display: block;
+}
+
+.chkm-shift-status {
+	font-size: 0.9rem;
+}
+
+.chkm-shift-pending .chkm-shift-status,
+.chkm-shift-swap .chkm-shift-status {
+	color: #a15c00;
+}
+
+.chkm-shift-accepted .chkm-shift-status {
+	color: #1e7d34;
+}
+
+.chkm-shift .chkm-inline {
+	display: inline-block;
+	margin-right: 12px;
+}
+
+.chkm-blockouts li {
+	margin-bottom: 8px;
+}
+
+.chkm-offline-status {
+	margin-top: 24px;
 }

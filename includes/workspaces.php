@@ -76,7 +76,7 @@ function chkm_workspace_permissions() {
  * @return string[]
  */
 function chkm_admin_area_permissions() {
-	return [ 'edit_workspace', 'assign_roles', 'manage_activities', 'manage_registrations', 'view_reports' ];
+	return [ 'edit_workspace', 'assign_roles', 'manage_activities', 'manage_registrations', 'schedule_volunteers', 'view_reports' ];
 }
 
 /**
@@ -135,18 +135,18 @@ function chkm_workspace_modules() {
 		],
 		'rooms'         => [
 			'label'       => 'Rooms and ratios',
-			'description' => 'Rooms or groups with age or grade rules, capacity and ratios.',
-			'available'   => false,
+			'description' => 'Rooms or groups with age or grade rules and capacity; children are placed at check-in.',
+			'available'   => true,
 		],
 		'volunteers'    => [
 			'label'       => 'Volunteer shifts',
-			'description' => 'Shifts, positions needed, accept or decline, reminders and swaps.',
-			'available'   => false,
+			'description' => 'Positions each activity needs, scheduling, accept or decline, reminders, blockout dates and swaps.',
+			'available'   => true,
 		],
 		'labels'        => [
 			'label'       => 'Labels',
-			'description' => 'Name tags and pickup labels.',
-			'available'   => false,
+			'description' => 'Name labels with alerts and pickup codes, printed from a station.',
+			'available'   => true,
 		],
 		'messaging'     => [
 			'label'       => 'Messaging',

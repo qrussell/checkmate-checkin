@@ -1,6 +1,6 @@
 # CheckMate roadmap
 
-Last updated 2026-12-07. Each phase ends with a merge request reviewed before merge. Nothing has been released yet: everything below ships first as part of 0.1.0 or a later version, decided at release time.
+Last updated 2026-12-07 (phase 4 in review). Each phase ends with a merge request reviewed before merge. Nothing has been released yet: everything below ships first as part of 0.1.0 or a later version, decided at release time.
 
 Want something on this list sooner, or something that is missing? See [Reporting issues](CONTRIBUTING.md#asking-for-a-feature).
 
@@ -13,8 +13,8 @@ flowchart LR
     C["Check-in and out<br/>secure pickup"]:::done
     P1["Phase 1<br/>workspaces, roles,<br/>organizations, drafts"]:::done
     P2["Phase 2<br/>sign-in, Google,<br/>ownership and privacy"]:::done
-    P3["Phase 3<br/>phone app and<br/>station mode"]:::next
-    P4["Phase 4<br/>kids and volunteer depth"]:::next
+    P3["Phase 3<br/>phone app and<br/>station mode"]:::done
+    P4["Phase 4<br/>kids, volunteers,<br/>offline check-in"]:::now
     P5["Phase 5<br/>dashboard and reports"]:::next
     P6["Phase 6<br/>later items"]:::later
     F --> R --> C --> P1 --> P2 --> P3 --> P4 --> P5 --> P6
@@ -36,6 +36,7 @@ Green is merged, yellow is in progress, blue is planned, grey is later.
 | Check-in and check-out | Check-in by account, household code, confirmation code or as a guest; pickup codes for children; Who's here; `[checkmate_household]` |
 | Phase 1: workspaces and permissions (!5) | See below |
 | Phase 2: sign-in, ownership and privacy (!8) | See below |
+| Phase 3: phone app and station mode (!10) | See below |
 
 ## Phase 1: Workspaces and permissions (merged)
 
@@ -71,40 +72,34 @@ Sign-in:
 - Sign-up mode: open (default), approval required, or invite-only; workspace invites by email
 - Rate limits and lockout notices; members kept out of wp-admin
 
-## Phase 3: Phone app (next)
+## Phase 3: Phone app and station mode (merged)
 
-First, the privacy pieces designed but not built in phase 2 (decided 2026-12-07):
+Merge request !10.
 
-- A "suspended" workspace status that stops its links and screens but keeps its data (archiving does the job today)
-- View-only emergency access (today it is as wide as a Workspace admin's for the hour)
-- Logging each record viewed during emergency access
+- A "suspended" workspace status that closes its links and screens, its owner's included, and keeps its data; only a site admin lifts it
+- Emergency access is view-only, and every page opened during it is logged
+- The CheckMate app at `/checkmate/app/` or a `[checkmate_app]` page: installable on iPhone, Android and desktop, full screen, with screens by permission (Home, Household, Station, Coordinator)
+- Check-in stations for shared tablets: staff stations and self check-in kiosks that never check out, left with a PIN, revoked from wp-admin, logged
+- Stations keep the screen on, and the app shows how to lock the tablet in it (Guided Access, app pinning); see [Check-in stations](STATIONS.md)
 
-Then the app:
+## Phase 4: Kids, volunteers and offline check-in (in review)
 
-- The `[checkmate_app]` page: installable on iPhone, Android and desktop, full screen
-- Screens by permission: My workspaces, My household, My pass, Sign up, Station, Who's here, Coordinator
-- Station mode for shared tablets, with self stations that cannot check out
-- Today's check-in pages move into the app
-
-## Phase 4: Kids and volunteer depth
-
-- Recurring sessions (every Sunday) instead of one event a week
-- Rooms and groups with age or grade rules and capacity
-- Allergy and medical alerts on the station and labels; private notes that never print
-- Not-authorized-for-pickup list with a station warning
-- Personal household QR pass
-- Volunteer shifts: positions needed, accept or decline, reminders, blockout dates, swaps
-- Offline check-in that syncs later (decided 2026-12-07):
-  - A setting, off by default. Turning it on warns that people's personal details may be stored on phones and tablets.
-  - The rule: a device never holds more than its user needs (decided 2026-12-07).
-    - A member's phone (only member permissions in a workspace) keeps at most their own household: its people, its household code and their own check-ins. Never a roster, and never another family.
-    - Rosters are kept only on the devices of people who run check-in (staff, coordinators) and on stations, and only for the workspace and the check-in session in use. A station keeps only its own activity, or its own workspace's open activities.
-    - The website decides what each device may download, by the same permission check as every page. Asking for more returns nothing.
-    - Everything kept is encrypted.
-  - Check-ins made offline are queued on the device and sent to the website when the network is back. Each one is deleted from the device as soon as the website confirms it received it.
-  - The roster stays on the device for the whole check-in session, so check-in stays fast. Once the device has synced, the website holds everything and the device is no longer the only copy, so its cache can be cleared when the session ends. The next session syncs with the website and downloads the roster again.
-  - Everything stored is also cleared on sign-out, and after a set number of days.
-  - Today (phase 3) the installed app stores only its own files (styles, scripts, icons) and an offline notice. Every page with people's details is sent with no-store, so the browser does not keep it either. The only other things kept are a station's device cookie and whether the install hint was closed. There is no data API yet: members get pages that show only their own household, and Who's here needs the run-station permission.
+- Activities that repeat every week, with check-ins counted per session
+- Rooms and groups with age or grade rules and capacity; children placed at check-in; Who's here by room
+- Alerts on the station and on printed labels; private notes that never print
+- A not-allowed-to-pick-up list, with a warning and a refusal at check-out
+- Name labels with a parent stub (browser print)
+- My pass (the household QR code) in the app, and Scan a pass on stations whose browser can read QR codes
+- Volunteer shifts: positions per activity, scheduling with blockout and double-booking warnings, accept or decline, swaps, reminders the day before; My schedule in the app
+- Sign up in the app
+- Offline check-in that syncs later, following the rules decided on 2026-12-07:
+  - A setting, off by default. Turning it on warns that people's personal details will be stored on phones and tablets.
+  - A device never holds more than its user needs. A member's phone gets no list at all (the household code it needs is on My pass). Lists go only to stations and to people who run check-in, only for the workspace and the day's session in use, and a kiosk's list has names only.
+  - The website decides what each device may download, by the same permission checks as every page.
+  - Everything kept is encrypted (AES-GCM, with a key the browser will not export).
+  - Check-ins made offline are queued and deleted from the device once the website confirms them.
+  - The list stays on the device for the whole session for speed, and is deleted when the session's day ends, on sign-out, and after a set number of days (7 by default).
+  - See [Offline check-in](DESIGN.md#offline-check-in).
 
 ## Phase 5: Dashboard and reports
 
@@ -123,9 +118,10 @@ Ranked roughly by value. Order can change with feedback.
 | Automatic reminders by email and text | Registration, volunteers, sign-up sheets |
 | Photos of children and pickup adults at check-out | Kids, rosters |
 | Health or screening questions at check-in | Rosters, kids |
-| Name tags and pickup labels (browser print) | Kids, registration |
 | Text a parent from the station | Kids |
-| Live room ratios with an out-of-ratio alert | Rosters, kids |
+| Staff-to-child ratios per room, with an out-of-ratio alert | Rosters, kids |
+| Limit a role to certain rooms (a nursery volunteer sees only the nursery) | Kids |
+| Automatic scheduling (fill a month of shifts from availability) | Volunteers |
 | Push notifications for pickup and shift reminders | All |
 | Sign-up sheets with item slots (potluck, carpool) | Sign-up sheets |
 | Follow-up steps for first-time guests | Attendance |
@@ -141,5 +137,5 @@ Ranked roughly by value. Order can change with feedback.
 
 
 - Sign-up default: open, approval required, or invite-only?
-- Which label printers should be supported, if any?
+- Which label printers should be supported beyond browser printing on 2.25 x 1.25 inch labels?
 - Are payments needed for registrations, or out of scope?

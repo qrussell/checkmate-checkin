@@ -1,0 +1,715 @@
+/*
+ * CheckMate offline check-in (see includes/offline.php for the rules).
+ *
+ * On app pages, while online: keeps today's check-in list for the activities
+ * the site allows this device (window.chkmOffline.events), sends check-ins
+ * kept offline, and deletes what the device may no longer hold. On the
+ * offline page (served by the service worker when the site cannot be
+ * reached): a small check-in and check-out screen that works from the list.
+ *
+ * Everything is kept in IndexedDB, encrypted with AES-GCM under a key the
+ * browser generates and will not export.
+ */
+( function () {
+	'use strict';
+	var cfg = window.chkmOffline || {};
+	var t = cfg.i18n || {};
+	var DB = 'chkm-offline';
+	var REFRESH = 10 * 60 * 1000;
+	var root = document.getElementById( 'chkm-offline-app' );
+
+	var supported = !! ( window.indexedDB && window.crypto && window.crypto.subtle && window.TextEncoder && window.fetch );
+	if ( ! supported ) {
+		if ( cfg.offlinePage && root ) {
+			root.appendChild( el( 'p', 'chkm-alert', t.unsupported ) );
+		}
+		return;
+	}
+
+	// -----------------------------------------------------------------------
+	// Small helpers
+	// -----------------------------------------------------------------------
+
+	function el( tag, cls, text ) {
+		var node = document.createElement( tag );
+		if ( cls ) {
+			node.className = cls;
+		}
+		if ( text !== undefined && text !== null ) {
+			node.textContent = text;
+		}
+		return node;
+	}
+
+	/** Fill %d, %s, %1$s, %2$s in a translated string. */
+	function fmt( str ) {
+		var args = Array.prototype.slice.call( arguments, 1 );
+		var i = 0;
+		return String( str || '' ).replace( /%(\d)\$[sd]|%[sd]/g, function ( match, n ) {
+			var value = n ? args[ Number( n ) - 1 ] : args[ i++ ];
+			return value === undefined ? '' : String( value );
+		} );
+	}
+
+	function normalize( code ) {
+		return String( code || '' ).replace( /[\s-]+/g, '' ).toUpperCase();
+	}
+
+	function hex( buffer ) {
+		return Array.prototype.map.call( new Uint8Array( buffer ), function ( b ) {
+			return ( '0' + b.toString( 16 ) ).slice( -2 );
+		} ).join( '' );
+	}
+
+	function sha( text ) {
+		return window.crypto.subtle.digest( 'SHA-256', new TextEncoder().encode( text ) ).then( hex );
+	}
+
+	function newRef() {
+		if ( window.crypto.randomUUID ) {
+			return window.crypto.randomUUID();
+		}
+		return hex( window.crypto.getRandomValues( new Uint8Array( 16 ) ) );
+	}
+
+	function pickupCode( alphabet, length ) {
+		var bytes = window.crypto.getRandomValues( new Uint8Array( length ) );
+		var out = '';
+		for ( var i = 0; i < length; i++ ) {
+			out += alphabet.charAt( bytes[ i ] % alphabet.length );
+		}
+		return out;
+	}
+
+	// -----------------------------------------------------------------------
+	// Encrypted storage
+	// -----------------------------------------------------------------------
+
+	var dbPromise = null;
+	function db() {
+		if ( ! dbPromise ) {
+			dbPromise = new Promise( function ( resolve, reject ) {
+				var req = window.indexedDB.open( DB, 1 );
+				req.onupgradeneeded = function () {
+					var d = req.result;
+					d.createObjectStore( 'keys' );
+					d.createObjectStore( 'rosters', { keyPath: 'id' } );
+					d.createObjectStore( 'queue', { keyPath: 'ref' } );
+				};
+				req.onsuccess = function () {
+					resolve( req.result );
+				};
+				req.onerror = function () {
+					reject( req.error );
+				};
+			} );
+		}
+		return dbPromise;
+	}
+
+	function store( name, mode, work ) {
+		return db().then( function ( d ) {
+			return new Promise( function ( resolve, reject ) {
+				var tx = d.transaction( name, mode );
+				var result;
+				var req = work( tx.objectStore( name ) );
+				if ( req ) {
+					req.onsuccess = function () {
+						result = req.result;
+					};
+				}
+				tx.oncomplete = function () {
+					resolve( result );
+				};
+				tx.onerror = tx.onabort = function () {
+					reject( tx.error );
+				};
+			} );
+		} );
+	}
+
+	function all( name ) {
+		return store( name, 'readonly', function ( s ) {
+			return s.getAll();
+		} ).then( function ( rows ) {
+			return rows || [];
+		} );
+	}
+
+	function put( name, value ) {
+		return store( name, 'readwrite', function ( s ) {
+			return s.put( value );
+		} );
+	}
+
+	function remove( name, key ) {
+		return store( name, 'readwrite', function ( s ) {
+			return s.delete( key );
+		} );
+	}
+
+	var keyPromise = null;
+	function key() {
+		if ( ! keyPromise ) {
+			keyPromise = store( 'keys', 'readonly', function ( s ) {
+				return s.get( 'main' );
+			} ).then( function ( found ) {
+				if ( found ) {
+					return found;
+				}
+				return window.crypto.subtle.generateKey( { name: 'AES-GCM', length: 256 }, false, [ 'encrypt', 'decrypt' ] ).then( function ( made ) {
+					return store( 'keys', 'readwrite', function ( s ) {
+						return s.put( made, 'main' );
+					} ).then( function () {
+						return made;
+					} );
+				} );
+			} );
+		}
+		return keyPromise;
+	}
+
+	function seal( value ) {
+		var iv = window.crypto.getRandomValues( new Uint8Array( 12 ) );
+		return key().then( function ( k ) {
+			return window.crypto.subtle.encrypt( { name: 'AES-GCM', iv: iv }, k, new TextEncoder().encode( JSON.stringify( value ) ) );
+		} ).then( function ( data ) {
+			return { iv: iv, data: data };
+		} );
+	}
+
+	function unseal( record ) {
+		return key().then( function ( k ) {
+			return window.crypto.subtle.decrypt( { name: 'AES-GCM', iv: record.iv }, k, record.data );
+		} ).then( function ( plain ) {
+			return JSON.parse( new TextDecoder().decode( plain ) );
+		} );
+	}
+
+	/** Save a roster with its local changes (check-ins and check-outs done here). */
+	function saveRoster( roster ) {
+		return seal( roster ).then( function ( box ) {
+			return put( 'rosters', {
+				id: roster.event.id,
+				title: roster.event.title,
+				session: roster.event.session,
+				expires: roster.expires,
+				fetched: roster.fetched,
+				iv: box.iv,
+				data: box.data
+			} );
+		} );
+	}
+
+	function loadRosters() {
+		return all( 'rosters' ).then( function ( rows ) {
+			return Promise.all( rows.map( function ( row ) {
+				return unseal( row ).catch( function () {
+					return remove( 'rosters', row.id ).then( function () {
+						return null;
+					} );
+				} );
+			} ) );
+		} ).then( function ( list ) {
+			return list.filter( Boolean );
+		} );
+	}
+
+	function queueItem( eventId, item ) {
+		return seal( item ).then( function ( box ) {
+			return put( 'queue', {
+				ref: item.ref,
+				event: eventId,
+				expires: item.expires,
+				iv: box.iv,
+				data: box.data
+			} );
+		} );
+	}
+
+	// -----------------------------------------------------------------------
+	// Talking to the site
+	// -----------------------------------------------------------------------
+
+	function request( method, eventId, body ) {
+		var url = cfg.endpoint + ( method === 'GET' ? '&event=' + encodeURIComponent( eventId ) : '' );
+		var opts = {
+			method: method,
+			credentials: 'same-origin',
+			cache: 'no-store',
+			headers: { 'X-CheckMate': '1' }
+		};
+		if ( body ) {
+			opts.headers[ 'Content-Type' ] = 'application/json';
+			opts.body = JSON.stringify( body );
+		}
+		return fetch( url, opts ).then( function ( res ) {
+			return res.json().catch( function () {
+				return {};
+			} ).then( function ( json ) {
+				return { status: res.status, json: json };
+			} );
+		} );
+	}
+
+	/** Send every kept check-in and check-out. Resolves with what happened. */
+	function sync() {
+		var summary = { sent: 0, failed: 0, changed: [], signin: false, left: 0 };
+		return all( 'queue' ).then( function ( rows ) {
+			var byEvent = {};
+			rows.forEach( function ( row ) {
+				( byEvent[ row.event ] = byEvent[ row.event ] || [] ).push( row );
+			} );
+			return Object.keys( byEvent ).reduce( function ( chain, eventId ) {
+				return chain.then( function () {
+					return Promise.all( byEvent[ eventId ].map( unseal ) ).then( function ( items ) {
+						return request( 'POST', eventId, { event: Number( eventId ), items: items } ).then( function ( res ) {
+							if ( res.status !== 200 ) {
+								summary.signin = summary.signin || ( res.json && res.json.error === 'signin' );
+								summary.left += items.length;
+								return null;
+							}
+							var gone = ( res.json.done || [] ).concat( Object.keys( res.json.failed || {} ) );
+							summary.sent += ( res.json.done || [] ).length;
+							summary.failed += Object.keys( res.json.failed || {} ).length;
+							Object.keys( res.json.changed || {} ).forEach( function ( ref ) {
+								var item = items.filter( function ( i ) {
+									return i.ref === ref;
+								} )[ 0 ];
+								summary.changed.push( fmt( t.changed, item ? item.name : '', res.json.changed[ ref ] ) );
+							} );
+							summary.left += items.length - gone.length;
+							return Promise.all( gone.map( function ( ref ) {
+								return remove( 'queue', ref );
+							} ) );
+						} );
+					} );
+				} );
+			}, Promise.resolve() );
+		} ).then( function () {
+			return summary;
+		}, function () {
+			return summary;
+		} );
+	}
+
+	/** Download today's list for one activity, keeping what this device did today. */
+	function refresh( eventId, old ) {
+		return request( 'GET', eventId ).then( function ( res ) {
+			if ( res.status !== 200 || ! res.json.event ) {
+				return remove( 'rosters', eventId );
+			}
+			var roster = res.json;
+			roster.fetched = Date.now();
+			roster.local = old && old.event.session === roster.event.session && old.local ? old.local : { ins: [], outs: [] };
+			// Check-ins the site now has come back in the list; drop them from what is kept here.
+			return all( 'queue' ).then( function ( rows ) {
+				var waiting = {};
+				rows.forEach( function ( row ) {
+					waiting[ row.ref ] = true;
+				} );
+				roster.local.ins = roster.local.ins.filter( function ( i ) {
+					return waiting[ i.ref ];
+				} );
+				roster.local.outs = roster.local.outs.filter( function ( ref ) {
+					return waiting[ ref ];
+				} );
+				return saveRoster( roster );
+			} );
+		} );
+	}
+
+	/** Delete what this device may no longer hold. */
+	function tidy() {
+		var now = Date.now();
+		var allowed = {};
+		( cfg.events || [] ).forEach( function ( e ) {
+			allowed[ e.id ] = true;
+		} );
+		return all( 'rosters' ).then( function ( rows ) {
+			return Promise.all( rows.map( function ( row ) {
+				// Signed out, not allowed any more, another day, or too old.
+				if ( ! cfg.signedIn || ! cfg.enabled || ! allowed[ row.id ] || row.session !== cfg.today || row.expires < now ) {
+					return remove( 'rosters', row.id );
+				}
+				return null;
+			} ) );
+		} ).then( function () {
+			return all( 'queue' );
+		} ).then( function ( rows ) {
+			return Promise.all( rows.map( function ( row ) {
+				return row.expires < now ? remove( 'queue', row.ref ) : null;
+			} ) );
+		} );
+	}
+
+	// -----------------------------------------------------------------------
+	// Online app pages: keep the list fresh, send what was kept
+	// -----------------------------------------------------------------------
+
+	function statusBox() {
+		var main = document.querySelector( '.chkm-app-main' );
+		var body = document.body.classList;
+		if ( ! main || ! ( body.contains( 'chkm-app-station-mode' ) || body.contains( 'chkm-app-station' ) || body.contains( 'chkm-app-checkin' ) ) ) {
+			return null;
+		}
+		var box = main.querySelector( '.chkm-offline-status' );
+		if ( ! box ) {
+			box = el( 'div', 'chkm-offline-status chkm-note' );
+			main.appendChild( box );
+		}
+		return box;
+	}
+
+	function showStatus( summary ) {
+		var box = statusBox();
+		if ( ! box ) {
+			return;
+		}
+		Promise.all( [ loadRosters(), all( 'queue' ) ] ).then( function ( res ) {
+			var homes = 0;
+			res[ 0 ].forEach( function ( r ) {
+				homes += r.homes.length;
+			} );
+			box.textContent = '';
+			if ( res[ 0 ].length ) {
+				box.appendChild( el( 'p', '', fmt( t.ready, homes ) ) );
+			}
+			if ( summary && summary.sent ) {
+				box.appendChild( el( 'p', 'chkm-ok', t.sent ) );
+			}
+			( summary ? summary.changed : [] ).forEach( function ( line ) {
+				box.appendChild( el( 'p', 'chkm-alert', line ) );
+			} );
+			if ( summary && summary.failed ) {
+				box.appendChild( el( 'p', 'chkm-alert', fmt( t.failed, summary.failed ) ) );
+			}
+			if ( res[ 1 ].length ) {
+				box.appendChild( el( 'p', 'chkm-alert', summary && summary.signin ? t.signin : fmt( t.queued, res[ 1 ].length ) ) );
+				var send = el( 'button', 'chkm-button', t.send );
+				send.type = 'button';
+				send.addEventListener( 'click', function () {
+					sync().then( showStatus );
+				} );
+				box.appendChild( send );
+			}
+		} );
+	}
+
+	function online() {
+		tidy().then( sync ).then( function ( summary ) {
+			if ( ! cfg.enabled || ! cfg.signedIn ) {
+				return summary;
+			}
+			return loadRosters().then( function ( rosters ) {
+				var have = {};
+				rosters.forEach( function ( r ) {
+					have[ r.event.id ] = r;
+				} );
+				return Promise.all( ( cfg.events || [] ).map( function ( e ) {
+					var old = have[ e.id ];
+					if ( old && Date.now() - ( old.fetched || 0 ) < REFRESH ) {
+						return null;
+					}
+					return refresh( e.id, old ).catch( function () {} );
+				} ) );
+			} ).then( function () {
+				return summary;
+			} );
+		} ).then( showStatus, function () {} );
+	}
+
+	// -----------------------------------------------------------------------
+	// The offline page
+	// -----------------------------------------------------------------------
+
+	function offlinePage() {
+		var state = { rosters: [], roster: null, queued: 0 };
+
+		function here( roster ) {
+			var ids = {};
+			var outs = {};
+			roster.local.outs.forEach( function ( ref ) {
+				outs[ ref ] = true;
+			} );
+			roster.open.forEach( function ( o ) {
+				if ( ! outs[ 'c' + o.id ] ) {
+					ids[ o.member ] = true;
+				}
+			} );
+			roster.local.ins.forEach( function ( i ) {
+				if ( ! outs[ i.ref ] ) {
+					ids[ i.member ] = true;
+				}
+			} );
+			return ids;
+		}
+
+		function section( title ) {
+			var box = el( 'section', 'chkm-section chkm-form' );
+			box.appendChild( el( 'h2', '', title ) );
+			root.appendChild( box );
+			return box;
+		}
+
+		function field( label, name ) {
+			var wrap = el( 'label' );
+			wrap.appendChild( el( 'span', '', label ) );
+			var input = el( 'input', 'chkm-code-input' );
+			input.name = name;
+			input.autocomplete = 'off';
+			input.setAttribute( 'autocapitalize', 'characters' );
+			input.spellcheck = false;
+			wrap.appendChild( input );
+			return { wrap: wrap, input: input };
+		}
+
+		function render( message ) {
+			root.textContent = '';
+			root.appendChild( el( 'h1', '', t.title ) );
+			if ( message ) {
+				root.appendChild( message );
+			}
+			if ( ! state.rosters.length ) {
+				root.appendChild( el( 'p', '', t.none ) );
+			}
+			if ( state.queued ) {
+				root.appendChild( el( 'p', 'chkm-note', fmt( t.queued, state.queued ) ) );
+			}
+			if ( ! state.roster ) {
+				return;
+			}
+			if ( state.rosters.length > 1 ) {
+				var pick = el( 'select' );
+				pick.setAttribute( 'aria-label', t.activity );
+				state.rosters.forEach( function ( r ) {
+					var opt = el( 'option', '', r.event.title );
+					opt.value = r.event.id;
+					opt.selected = r === state.roster;
+					pick.appendChild( opt );
+				} );
+				pick.addEventListener( 'change', function () {
+					state.roster = state.rosters.filter( function ( r ) {
+						return String( r.event.id ) === pick.value;
+					} )[ 0 ];
+					render();
+				} );
+				root.appendChild( pick );
+			} else {
+				root.appendChild( el( 'p', 'chkm-meta', state.roster.event.title ) );
+			}
+			renderCheckin();
+			if ( state.roster.check_out ) {
+				renderCheckout();
+			}
+		}
+
+		function renderCheckin() {
+			var roster = state.roster;
+			var box = section( t.checkin );
+			var code = field( t.code, 'code' );
+			var go = el( 'button', 'chkm-button', t.find );
+			var out = el( 'div' );
+			box.appendChild( code.wrap );
+			box.appendChild( go );
+			box.appendChild( out );
+			go.addEventListener( 'click', function () {
+				sha( roster.salt + normalize( code.input.value ) ).then( function ( h ) {
+					var home = roster.homes.filter( function ( x ) {
+						return x.h === h;
+					} )[ 0 ];
+					out.textContent = '';
+					if ( ! home ) {
+						out.appendChild( el( 'p', 'chkm-alert', t.notfound ) );
+						return;
+					}
+					var already = here( roster );
+					out.appendChild( el( 'h3', '', home.name ) );
+					if ( home.blocked && home.blocked.length ) {
+						out.appendChild( el( 'p', 'chkm-alert', fmt( t.blocked, home.blocked.join( ', ' ) ) ) );
+					}
+					var boxes = [];
+					home.members.forEach( function ( m ) {
+						var line = el( 'label', 'chkm-check' );
+						var tick = el( 'input' );
+						tick.type = 'checkbox';
+						tick.disabled = !! already[ m.id ];
+						tick.checked = ! already[ m.id ];
+						line.appendChild( tick );
+						line.appendChild( document.createTextNode( ' ' + m.name + ( already[ m.id ] ? ' (' + t.here + ')' : '' ) ) );
+						if ( m.alerts ) {
+							line.appendChild( el( 'span', 'chkm-alert-tag', m.alerts ) );
+						}
+						out.appendChild( line );
+						boxes.push( { tick: tick, member: m } );
+					} );
+					var who = field( t.checkedinby, 'signature' );
+					who.input.className = '';
+					out.appendChild( who.wrap );
+					var save = el( 'button', 'chkm-button', t.checkin );
+					out.appendChild( save );
+					save.addEventListener( 'click', function () {
+						var chosen = boxes.filter( function ( b ) {
+							return b.tick.checked && ! b.tick.disabled;
+						} );
+						if ( ! chosen.length ) {
+							return;
+						}
+						var kids = chosen.some( function ( b ) {
+							return b.member.type === 'child';
+						} );
+						var pickup = roster.event.secure && kids ? pickupCode( roster.alphabet, roster.pickup ) : '';
+						var now = Date.now();
+						var work = chosen.map( function ( b ) {
+							var item = {
+								ref: newRef(),
+								type: 'in',
+								member: b.member.id,
+								household: home.id,
+								name: b.member.name,
+								pickup: pickup,
+								signature: who.input.value,
+								at: now,
+								expires: roster.expires
+							};
+							roster.local.ins.push( { ref: item.ref, member: item.member, household: home.id, name: item.name, pickup: pickup } );
+							return queueItem( roster.event.id, item );
+						} );
+						Promise.all( work ).then( function () {
+							return saveRoster( roster );
+						} ).then( function () {
+							state.queued += chosen.length;
+							var done = el( 'div', 'chkm-status' );
+							done.appendChild( el( 'p', 'chkm-ok', fmt( t.done, chosen.map( function ( b ) {
+								return b.member.name;
+							} ).join( ', ' ) ) ) );
+							if ( pickup ) {
+								done.appendChild( el( 'p', 'chkm-code-label', t.pickup ) );
+								done.appendChild( el( 'p', 'chkm-code', pickup ) );
+								done.appendChild( el( 'p', 'chkm-note', t.pickupnote ) );
+							}
+							var next = el( 'button', 'chkm-button', t.next );
+							next.addEventListener( 'click', function () {
+								render();
+							} );
+							done.appendChild( next );
+							render( done );
+						} );
+					} );
+				} );
+			} );
+		}
+
+		function renderCheckout() {
+			var roster = state.roster;
+			var box = section( t.checkout );
+			var code = field( t.pickuptype, 'pickup' );
+			var go = el( 'button', 'chkm-button chkm-button-secondary', t.find );
+			var out = el( 'div' );
+			box.appendChild( code.wrap );
+			box.appendChild( go );
+			box.appendChild( out );
+			go.addEventListener( 'click', function () {
+				var typed = normalize( code.input.value );
+				sha( roster.salt + typed ).then( function ( h ) {
+					var outs = {};
+					roster.local.outs.forEach( function ( ref ) {
+						outs[ ref ] = true;
+					} );
+					var found = [];
+					roster.open.forEach( function ( o ) {
+						if ( o.p && o.p === h && ! outs[ 'c' + o.id ] ) {
+							found.push( { key: 'c' + o.id, checkin: o.id, name: o.name, household: o.household } );
+						}
+					} );
+					roster.local.ins.forEach( function ( i ) {
+						if ( i.pickup && i.pickup === typed && ! outs[ i.ref ] ) {
+							found.push( { key: i.ref, in_ref: i.ref, name: i.name, household: i.household } );
+						}
+					} );
+					out.textContent = '';
+					if ( ! typed || ! found.length ) {
+						out.appendChild( el( 'p', 'chkm-alert', t.nomatch ) );
+						return;
+					}
+					var home = roster.homes.filter( function ( x ) {
+						return x.id === found[ 0 ].household;
+					} )[ 0 ];
+					if ( home && home.blocked && home.blocked.length ) {
+						out.appendChild( el( 'p', 'chkm-alert', fmt( t.blocked, home.blocked.join( ', ' ) ) ) );
+					}
+					found.forEach( function ( f ) {
+						out.appendChild( el( 'p', '', f.name ) );
+					} );
+					var who = field( t.signature, 'signature' );
+					who.input.className = '';
+					out.appendChild( who.wrap );
+					var save = el( 'button', 'chkm-button', t.checkout );
+					out.appendChild( save );
+					save.addEventListener( 'click', function () {
+						var now = Date.now();
+						Promise.all( found.map( function ( f ) {
+							var item = {
+								ref: newRef(),
+								type: 'out',
+								checkin: f.checkin || 0,
+								in_ref: f.in_ref || '',
+								code: typed,
+								name: f.name,
+								signature: who.input.value,
+								at: now,
+								expires: roster.expires
+							};
+							roster.local.outs.push( f.key );
+							return queueItem( roster.event.id, item );
+						} ) ).then( function () {
+							return saveRoster( roster );
+						} ).then( function () {
+							state.queued += found.length;
+							render( el( 'p', 'chkm-ok', fmt( t.out, found.map( function ( f ) {
+								return f.name;
+							} ).join( ', ' ) ) ) );
+						} );
+					} );
+				} );
+			} );
+		}
+
+		Promise.all( [ loadRosters(), all( 'queue' ) ] ).then( function ( res ) {
+			var now = Date.now();
+			// Only today's session: a list whose day is over is deleted, even offline.
+			state.rosters = res[ 0 ].filter( function ( r ) {
+				var keep = r.expires > now && r.event.ends > now;
+				if ( ! keep ) {
+					remove( 'rosters', r.event.id );
+				}
+				return keep;
+			} );
+			state.roster = state.rosters[ 0 ] || null;
+			state.queued = res[ 1 ].length;
+			render();
+		} ).catch( function () {
+			root.textContent = '';
+			root.appendChild( el( 'p', 'chkm-alert', t.unsupported ) );
+		} );
+
+		window.addEventListener( 'online', function () {
+			var back = el( 'p', 'chkm-ok', t.online + ' ' );
+			var link = el( 'a', '', t.open );
+			link.href = window.location.pathname;
+			back.appendChild( link );
+			root.insertBefore( back, root.firstChild );
+		} );
+	}
+
+	if ( cfg.offlinePage ) {
+		if ( root ) {
+			offlinePage();
+		}
+		return;
+	}
+	if ( cfg.endpoint ) {
+		online();
+		window.addEventListener( 'online', online );
+	}
+} )();

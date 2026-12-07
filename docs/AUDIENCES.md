@@ -15,7 +15,7 @@ Two rules shape everything below:
 | Members | Parents, attendees and anyone with an account | Yes | App on their phone |
 | Guests | Visitors with no account | No | QR codes and public links |
 
-The **app** is the `[checkmate_app]` page planned for phase 3. Until it ships, members and staff use the check-in pages that the QR codes open, the `[checkmate_household]` and `[checkmate_register]` shortcodes, and wp-admin. See [Member access](MEMBER-ACCESS.md) for how to set that up today.
+The **app** is `/checkmate/app/`, or the page holding the `[checkmate_app]` shortcode. Members and staff can also use the check-in pages that the QR codes open, the `[checkmate_household]` and `[checkmate_register]` shortcodes, and wp-admin for setup. See [Member access](MEMBER-ACCESS.md).
 
 ## The whole picture
 
@@ -157,7 +157,7 @@ sequenceDiagram
 
 ## Members
 
-Anyone with an account. A member's role can differ in each workspace. When an Administrator has turned on **self-serve workspaces**, any member can also **start a workspace**, up to a limit (2 by default), and it starts as a draft. They do this under CheckMate → Workspaces in wp-admin until the phone app (phase 3) adds a New workspace button.
+Anyone with an account. A member's role can differ in each workspace. When an Administrator has turned on **self-serve workspaces**, any member can also **start a workspace**, up to a limit (2 by default), and it starts as a draft. They do this under CheckMate → Workspaces in wp-admin.
 
 ```mermaid
 flowchart LR
@@ -206,7 +206,11 @@ Guests cannot open workspaces whose audience is "signed-in members" or "invited 
 | Activities and QR codes | member of it | member of it | coordinator | | |
 | Reports and CSV | member of it | member of it | coordinator | | |
 | Station and Who's here | member of it | member of it | staff | | |
-| My schedule (shifts) | member of it | member of it | volunteer | | |
+| My schedule (shifts, swaps, blockout dates) | member of it | member of it | volunteer | | |
+| Schedule volunteers (positions, who serves when) | member of it | member of it | coordinator | | |
+| Rooms tab (age and grade rules, capacity) | member of it | member of it | workspace admin | | |
+| Print labels | member of it | member of it | staff, stations | | |
+| Offline check-in list on the device (when turned on) | member of it | member of it | staff, stations | never | never |
 | My workspaces, My household, My pass | ✅ | ✅ | ✅ | ✅ | |
 | Sign up for activities | ✅ | ✅ | ✅ | ✅ | public links |
 | Check in at a QR code | ✅ | ✅ | ✅ | ✅ | ✅ |

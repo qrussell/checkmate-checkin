@@ -20,6 +20,22 @@ A station can be for one activity, or for every open activity of its workspace (
 
 To end a station, tap its name at the top of the screen and type the PIN. Five wrong PINs lock it for 15 minutes. A workspace admin, or a site admin, can also revoke it at any time from the workspace's **Settings** or **Oversight** tab in wp-admin, for example when a tablet is lost. Stations, and ending or revoking them, are kept in the workspace's Log.
 
+## Labels and passes
+
+With the workspace's labels module on, a station shows **Print labels** after each check-in: a name label for each child, with their room, alerts and pickup code, and a parent stub with the pickup code. Private notes never print. Set the printer to 2.25 x 1.25 inch labels; each print opens the browser's print dialog.
+
+Members can show **My pass** from their app. On tablets whose browser can read QR codes (Chrome on Android), the check-in screen shows **Scan a pass**, which opens the camera and fills in the household code. On iPad, type the code shown under the QR code.
+
+## When the internet goes down
+
+If an Administrator has turned on **Offline check-in** under CheckMate → Settings, a station keeps working without the site:
+
+1. Open the app on the station while online at the start of the day. It saves today's check-in list (encrypted) and says "Ready for offline check-in".
+2. If the site cannot be reached, the app opens its **Offline check-in** screen: type a household code to check people in, and (on a staff station) a pickup code to check children out. New families and guests have to wait for the connection.
+3. When the connection is back, open the app: what was done offline is sent and then deleted from the tablet. A staff member who is signed in, or the station itself, has to send it; if the sign-in has lapsed, sign in again.
+
+The list is deleted at the end of the day, when the device signs out, and after the number of days set in Settings. A member's phone never gets one.
+
 ## Keep the screen on and the tablet in the app
 
 While a device is a station, the app asks the tablet to keep its screen on (the browser's screen wake lock), so it never goes dark or needs unlocking between families. This works in current versions of Chrome on Android and Safari on iPad, as long as the app is the screen showing. If the tablet is switched to another app, or its screen is turned off, the lock is asked for again when the app comes back.

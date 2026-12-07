@@ -1,0 +1,147 @@
+<?php
+use PHPUnit\Framework\TestCase;
+
+/** Rooms, grades, ages, blocked pickup names and weekly sessions. */
+final class KidsTest extends TestCase {
+
+	private function room( array $over = [] ) {
+		return (object) array_merge(
+			[
+				'id'             => 1,
+				'capacity'       => null,
+				'min_age_months' => null,
+				'max_age_months' => null,
+				'min_grade'      => null,
+				'max_grade'      => null,
+			],
+			$over
+		);
+	}
+
+	public function test_grades_run_from_preschool_to_twelfth() {
+		$grades = chkm_grades();
+		$this->assertSame( -2, array_key_first( $grades ) );
+		$this->assertSame( 12, array_key_last( $grades ) );
+		$this->assertSame( 0, chkm_sanitize_grade( '0' ) );
+		$this->assertNull( chkm_sanitize_grade( '' ) );
+		$this->assertNull( chkm_sanitize_grade( '13' ) );
+	}
+
+	public function test_birthdates_must_be_real_and_past() {
+		$this->assertSame( '2020-02-29', chkm_sanitize_birthdate( '2020-02-29', '2026-12-06' ) );
+		$this->assertNull( chkm_sanitize_birthdate( '2021-02-29', '2026-12-06' ) );
+		$this->assertNull( chkm_sanitize_birthdate( '2027-01-01', '2026-12-06' ) );
+		$this->assertNull( chkm_sanitize_birthdate( 'soon', '2026-12-06' ) );
+	}
+
+	public function test_age_in_months_counts_whole_months() {
+		$this->assertSame( 48, chkm_age_in_months( '2022-12-06', '2026-12-06' ) );
+		$this->assertSame( 47, chkm_age_in_months( '2022-12-07', '2026-12-06' ) );
+		$this->assertNull( chkm_age_in_months( '', '2026-12-06' ) );
+	}
+
+	public function test_room_form_is_cleaned() {
+		$this->assertFalse( chkm_sanitize_room( [ 'name' => '  ' ] ) );
+		$row = chkm_sanitize_room(
+			[
+				'name'      => 'Toddlers',
+				'capacity'  => '12',
+				'min_age'   => '3',
+				'max_age'   => '1.5',
+				'min_grade' => '',
+			]
+		);
+		$this->assertSame( 12, $row['capacity'] );
+		$this->assertSame( 36, $row['min_age_months'] );
+		$this->assertSame( 36, $row['max_age_months'], 'An inverted range is closed up.' );
+		$this->assertNull( $row['min_grade'] );
+	}
+
+	public function test_age_rooms_include_the_whole_top_year() {
+		$room = $this->room(
+			[
+				'min_age_months' => 24,
+				'max_age_months' => 36,
+			]
+		);
+		$this->assertTrue( chkm_room_fits( $room, [ 'birthdate' => '2022-12-07' ], '2026-12-06' ), 'Still 3 the day before their 4th birthday.' );
+		$this->assertFalse( chkm_room_fits( $room, [ 'birthdate' => '2022-12-06' ], '2026-12-06' ), '4 today.' );
+		$this->assertFalse( chkm_room_fits( $room, [ 'birthdate' => '' ], '2026-12-06' ), 'No birth date, no age room.' );
+		$this->assertTrue( chkm_room_fits( $this->room(), [], '2026-12-06' ), 'A room without rules takes anyone.' );
+	}
+
+	public function test_age_or_grade_either_fits() {
+		$room = $this->room(
+			[
+				'min_age_months' => 60,
+				'max_age_months' => 60,
+				'min_grade'      => 0,
+				'max_grade'      => 0,
+			]
+		);
+		$this->assertTrue( chkm_room_fits( $room, [ 'grade' => 0 ], '2026-12-06' ) );
+		$this->assertTrue( chkm_room_fits( $room, [ 'birthdate' => '2021-06-01' ], '2026-12-06' ) );
+		$this->assertFalse( chkm_room_fits( $room, [ 'grade' => 1 ], '2026-12-06' ) );
+	}
+
+	public function test_first_room_with_space_wins() {
+		$small = $this->room(
+			[
+				'id'        => 1,
+				'capacity'  => 1,
+				'min_grade' => 0,
+				'max_grade' => 2,
+			]
+		);
+		$big   = $this->room(
+			[
+				'id'        => 2,
+				'min_grade' => 0,
+				'max_grade' => 5,
+			]
+		);
+		$pick  = chkm_pick_room( [ $small, $big ], [ 'grade' => 1 ], [], '2026-12-06' );
+		$this->assertSame( 1, $pick['room']->id );
+		$pick = chkm_pick_room( [ $small, $big ], [ 'grade' => 1 ], [ 1 => 1 ], '2026-12-06' );
+		$this->assertSame( 2, $pick['room']->id );
+		$pick = chkm_pick_room( [ $small ], [ 'grade' => 1 ], [ 1 => 1 ], '2026-12-06' );
+		$this->assertNull( $pick['room'] );
+		$this->assertTrue( $pick['full'] );
+		$pick = chkm_pick_room( [ $small ], [ 'grade' => 9 ], [], '2026-12-06' );
+		$this->assertFalse( $pick['full'] );
+	}
+
+	public function test_room_rules_in_words() {
+		$this->assertSame( 'Ages 2–3', chkm_room_rules_text( $this->room( [ 'min_age_months' => 24, 'max_age_months' => 36 ] ) ) );
+		$this->assertSame( 'Kindergarten–Grade 2', chkm_room_rules_text( $this->room( [ 'min_grade' => 0, 'max_grade' => 2 ] ) ) );
+		$this->assertSame( 'Anyone', chkm_room_rules_text( $this->room() ) );
+	}
+
+	public function test_blocked_names_match_loosely() {
+		$blocked = [ 'John Q. Smith', 'Ann Lee' ];
+		$this->assertSame( 'Ann Lee', chkm_blocked_name_match( 'ann  LEE', $blocked ) );
+		$this->assertSame( 'John Q. Smith', chkm_blocked_name_match( 'john q smith', $blocked ) );
+		$this->assertSame( 'Ann Lee', chkm_blocked_name_match( 'Mrs Ann Lee', $blocked ) );
+		$this->assertSame( '', chkm_blocked_name_match( 'Annie Leeds', $blocked ) );
+		$this->assertSame( '', chkm_blocked_name_match( '', $blocked ) );
+	}
+
+	public function test_weekly_activities_meet_on_their_weekday() {
+		$event = (object) [
+			'starts_at'     => '2026-12-06 15:00:00', // A Sunday.
+			'repeat_weekly' => 1,
+		];
+		$sunday  = strtotime( '2026-12-13 10:00:00 UTC' );
+		$monday  = strtotime( '2026-12-14 10:00:00 UTC' );
+		$earlier = strtotime( '2026-11-29 10:00:00 UTC' );
+		$this->assertTrue( chkm_event_meets_today( $event, $sunday ) );
+		$this->assertFalse( chkm_event_meets_today( $event, $monday ) );
+		$this->assertFalse( chkm_event_meets_today( $event, $earlier ), 'Not before the first date.' );
+		$this->assertSame( [ '2026-12-13', '2026-12-20' ], chkm_event_upcoming_dates( $event, 2, $monday - DAY_IN_SECONDS ) );
+		$this->assertSame( [ '2026-12-20' ], chkm_event_upcoming_dates( $event, 1, $monday ) );
+
+		$once = (object) [ 'starts_at' => '2026-12-06 15:00:00' ];
+		$this->assertTrue( chkm_event_meets_today( $once, $monday ), 'A one-off activity is left to its status.' );
+		$this->assertSame( [], chkm_event_upcoming_dates( $once, 4, $monday ) );
+	}
+}

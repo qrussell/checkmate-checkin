@@ -30,7 +30,7 @@ function chkm_current_admin_event() {
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only lookup for display.
 	$id    = isset( $_GET['event'] ) ? absint( $_GET['event'] ) : 0;
 	$event = $id ? chkm_get_event( $id ) : null;
-	if ( ! $event || ! ( chkm_can_in_event( 'manage_activities', $event ) || chkm_can_in_event( 'manage_registrations', $event ) ) ) {
+	if ( ! $event || ! ( chkm_can_in_event( 'manage_activities', $event ) || chkm_can_in_event( 'manage_registrations', $event ) || chkm_can_in_event( 'schedule_volunteers', $event ) ) ) {
 		return null;
 	}
 	return $event;
@@ -88,6 +88,7 @@ function chkm_handle_save_event() {
 		'status'                 => $post['status'] ?? 'open',
 		'starts_at'              => $post['starts_at'] ?? '',
 		'ends_at'                => $post['ends_at'] ?? '',
+		'repeat_weekly'          => ! empty( $post['repeat_weekly'] ),
 		'location'               => $post['location'] ?? '',
 		'capacity'               => $post['capacity'] ?? '',
 		'registration_enabled'   => ! empty( $post['registration_enabled'] ),
@@ -367,7 +368,7 @@ function chkm_render_events_page() {
  * @param int    $ws_id  Show only this workspace (0 for all).
  */
 function chkm_render_events_list( $notice, $ws_id = 0 ) {
-	$ids     = chkm_workspace_ids_where( [ 'manage_activities', 'manage_registrations' ] );
+	$ids     = chkm_workspace_ids_where( [ 'manage_activities', 'manage_registrations', 'schedule_volunteers' ] );
 	$spaces  = [];
 	foreach ( chkm_get_workspaces( [ 'ids' => $ids ] ) as $space ) {
 		$spaces[ (int) $space->id ] = $space;
@@ -510,9 +511,10 @@ function chkm_render_event_form( $event, $ws_id = 0 ) {
 
 	<?php
 	if ( ! $can_edit ) {
-		if ( ! empty( $event->registration_enabled ) ) {
+		if ( ! empty( $event->registration_enabled ) && chkm_can_in_event( 'manage_registrations', $event ) ) {
 			chkm_render_event_registrations( $event );
 		}
+		chkm_render_event_volunteers( $event );
 		return;
 	}
 	?>
@@ -564,6 +566,11 @@ function chkm_render_event_form( $event, $ws_id = 0 ) {
 				<th scope="row"><label for="chkm-ends"><?php esc_html_e( 'Ends', 'checkmate-checkin' ); ?></label></th>
 				<td><input type="datetime-local" id="chkm-ends" name="ends_at" value="<?php echo esc_attr( chkm_utc_to_local_input( $val( 'ends_at' ), $tz ) ); ?>">
 				<p class="description"><?php echo esc_html( sprintf( /* translators: %s: time zone name */ __( 'Times are in the site time zone (%s).', 'checkmate-checkin' ), wp_timezone_string() ) ); ?></p></td>
+			</tr>
+			<tr>
+				<th scope="row"><?php esc_html_e( 'Repeats', 'checkmate-checkin' ); ?></th>
+				<td><label><input type="checkbox" name="repeat_weekly" value="1" <?php checked( (int) $val( 'repeat_weekly', 0 ), 1 ); ?>> <?php esc_html_e( 'Every week, on the day and at the time it starts', 'checkmate-checkin' ); ?></label>
+				<p class="description"><?php esc_html_e( "One activity with one QR code for every week, such as Sunday school. Check-in opens on that weekday, and each week's Who's here starts empty.", 'checkmate-checkin' ); ?></p></td>
 			</tr>
 			<tr>
 				<th scope="row"><label for="chkm-location"><?php esc_html_e( 'Location', 'checkmate-checkin' ); ?></label></th>
@@ -649,6 +656,9 @@ function chkm_render_event_form( $event, $ws_id = 0 ) {
 	<?php
 	if ( ! $is_new && ! empty( $event->registration_enabled ) ) {
 		chkm_render_event_registrations( $event );
+	}
+	if ( ! $is_new ) {
+		chkm_render_event_volunteers( $event );
 	}
 	?>
 

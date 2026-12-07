@@ -1,0 +1,530 @@
+<?php
+/**
+ * Offline check-in: a station keeps working while the site cannot be reached,
+ * and sends what it did when the connection comes back.
+ *
+ * The rules (docs/ROADMAP.md, "Offline check-in"):
+ *
+ * - Off by default. An Administrator switches it on under CheckMate →
+ *   Settings, where a warning says personal details will be kept on devices.
+ * - The site decides what a device may download. Only stations, and people
+ *   who run a check-in station for the activity (run_station), get a check-in
+ *   list, and only for one activity's session today. A member's phone gets
+ *   nothing: never a list, never another family.
+ * - The list holds what check-in needs: household names and a hash of their
+ *   codes, first and last names, child or adult, and for staff the alerts and
+ *   who may not pick up. Private notes, phones and emails are never sent.
+ * - The device keeps it encrypted (assets/offline.js), for the whole session,
+ *   so check-in stays fast. It is deleted when the session's day is over,
+ *   when the device signs out, and after the number of days set here.
+ * - Check-ins done offline are kept, encrypted, until the site confirms them,
+ *   then deleted. Each has a reference so sending it twice records it once.
+ *
+ * Every list downloaded is written to the workspace's log.
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/** Most offline check-ins and check-outs one sync may send. */
+define( 'CHKM_OFFLINE_SYNC_MAX', 500 );
+
+/**
+ * Offline check-in settings.
+ *
+ * @return array{enabled: bool, days: int}
+ */
+function chkm_offline_settings() {
+	$saved = get_option( 'chkm_settings', [] );
+	$saved = is_array( $saved ) ? $saved : [];
+	return [
+		'enabled' => ! empty( $saved['offline'] ),
+		'days'    => max( 1, min( 30, absint( $saved['offline_days'] ?? 7 ) ) ),
+	];
+}
+
+/**
+ * What this device may do offline for an activity, decided by the site.
+ *
+ * @param object|null $event Event row.
+ * @return array{list: bool, staff: bool, check_out: bool}
+ */
+function chkm_offline_access( $event ) {
+	$none = [
+		'list'      => false,
+		'staff'     => false,
+		'check_out' => false,
+	];
+	if ( ! $event || ! chkm_offline_settings()['enabled'] || 'open' !== $event->status || empty( $event->checkin_enabled ) ) {
+		return $none;
+	}
+	$ws = chkm_event_workspace( $event );
+	if ( ! $ws || chkm_workspace_is_closed( $ws ) || ! chkm_workspace_has_module( $ws, 'checkin' ) || ! chkm_event_meets_today( $event ) ) {
+		return $none;
+	}
+	$station = chkm_acting_station();
+	if ( $station ) {
+		if ( ! chkm_station_covers_event( $station, $event ) ) {
+			return $none;
+		}
+		$staff = chkm_station_can( $station, 'run_station', (int) $ws->id );
+		return [
+			'list'      => true,
+			'staff'     => $staff,
+			'check_out' => $staff && chkm_station_can( $station, 'check_out', (int) $ws->id ),
+		];
+	}
+	if ( ! is_user_logged_in() || ! chkm_can( 'run_station', (int) $ws->id ) ) {
+		return $none;
+	}
+	return [
+		'list'      => true,
+		'staff'     => true,
+		'check_out' => chkm_can( 'check_out', (int) $ws->id ),
+	];
+}
+
+/**
+ * Activities this device may keep a list for today.
+ *
+ * @return object[]
+ */
+function chkm_offline_events_for_device() {
+	if ( ! chkm_offline_settings()['enabled'] ) {
+		return [];
+	}
+	$station = chkm_acting_station();
+	if ( $station ) {
+		$ids = [ (int) $station->workspace_id ];
+	} elseif ( is_user_logged_in() ) {
+		$ids = chkm_workspace_ids_where( 'run_station' );
+	} else {
+		return [];
+	}
+	if ( ! $ids ) {
+		return [];
+	}
+	$out = [];
+	foreach ( chkm_get_events(
+		[
+			'status'        => 'open',
+			'workspace_ids' => $ids,
+		]
+	) as $event ) {
+		if ( chkm_offline_access( $event )['list'] && chkm_checkin_is_open( $event ) ) {
+			$out[] = $event;
+		}
+	}
+	return $out;
+}
+
+/**
+ * The hash a device compares a typed code with. The salt is new for each
+ * list, so lists from different days cannot be matched up.
+ *
+ * @param string $salt Salt of the list.
+ * @param string $code Normalized code.
+ * @return string
+ */
+function chkm_offline_hash( $salt, $code ) {
+	return hash( 'sha256', $salt . $code );
+}
+
+/**
+ * Households a workspace's check-in list holds: those who checked in to one
+ * of its activities in the last year, or registered for this activity.
+ *
+ * @param object $event Event row.
+ * @return int[]
+ */
+function chkm_offline_household_ids( $event ) {
+	global $wpdb;
+	$att   = chkm_table( 'attendance' );
+	$since = gmdate( 'Y-m-d H:i:s', time() - YEAR_IN_SECONDS );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table().
+	$ids = (array) $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT household_id FROM {$att} WHERE workspace_id = %d AND household_id IS NOT NULL AND created_at >= %s LIMIT 3000", (int) $event->workspace_id, $since ) );
+	$reg = chkm_table( 'registrations' );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table().
+	$ids = array_merge( $ids, (array) $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT household_id FROM {$reg} WHERE event_id = %d AND household_id IS NOT NULL AND status <> 'cancelled'", (int) $event->id ) ) );
+	return array_values( array_unique( array_filter( array_map( 'absint', $ids ) ) ) );
+}
+
+/**
+ * The check-in list for one activity's session today, for this device.
+ *
+ * @param object $event  Event row.
+ * @param array  $access From chkm_offline_access().
+ * @return array
+ */
+function chkm_offline_roster( $event, array $access ) {
+	global $wpdb;
+	$salt   = wp_generate_password( 24, false, false );
+	$today  = chkm_site_today();
+	$grades = chkm_grades();
+	$homes  = [];
+	$ids    = chkm_offline_household_ids( $event );
+	if ( $ids ) {
+		$h   = chkm_table( 'households' );
+		$m   = chkm_table( 'members' );
+		$in  = implode( ',', $ids );
+		$hhs = (array) $wpdb->get_results( "SELECT id, household_name, household_code FROM {$h} WHERE id IN ({$in})" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- ids are integers.
+		$mem = (array) $wpdb->get_results( "SELECT id, household_id, member_type, first_name, last_name, birthdate, grade, alerts FROM {$m} WHERE active = 1 AND household_id IN ({$in}) ORDER BY member_type DESC, first_name ASC" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- ids are integers.
+		foreach ( $hhs as $row ) {
+			$homes[ (int) $row->id ] = [
+				'id'      => (int) $row->id,
+				'h'       => chkm_offline_hash( $salt, chkm_normalize_household_code( $row->household_code ) ),
+				'name'    => (string) $row->household_name,
+				'members' => [],
+				'blocked' => $access['staff'] ? array_values( chkm_blocked_pickup_names( (int) $row->id ) ) : [],
+			];
+		}
+		foreach ( $mem as $row ) {
+			if ( ! isset( $homes[ (int) $row->household_id ] ) ) {
+				continue;
+			}
+			$person = [
+				'id'   => (int) $row->id,
+				'name' => chkm_person_name( $row->first_name, $row->last_name ),
+				'type' => 'child' === $row->member_type ? 'child' : 'adult',
+			];
+			if ( $access['staff'] ) {
+				$person['alerts'] = (string) $row->alerts;
+				$person['grade']  = null !== $row->grade && '' !== $row->grade ? ( $grades[ (int) $row->grade ] ?? '' ) : '';
+				$age              = $row->birthdate ? chkm_age_in_months( $row->birthdate, $today ) : null;
+				$person['age']    = null === $age ? '' : (string) floor( $age / 12 );
+			}
+			$homes[ (int) $row->household_id ]['members'][] = $person;
+		}
+	}
+	$open = [];
+	foreach ( chkm_get_open_checkins( (int) $event->id ) as $row ) {
+		$item = [
+			'id'     => (int) $row->id,
+			'member' => (int) $row->member_id,
+		];
+		if ( $access['staff'] ) {
+			$item['name']      = (string) $row->member_name;
+			$item['household'] = (int) $row->household_id;
+			$item['p']         = '' !== (string) $row->pickup_code ? chkm_offline_hash( $salt, chkm_normalize_pickup_code( $row->pickup_code ) ) : '';
+		}
+		$open[] = $item;
+	}
+	return [
+		'event'     => [
+			'id'      => (int) $event->id,
+			'title'   => (string) $event->title,
+			'session' => $today,
+			// When the session's day ends (site time), in milliseconds: the
+			// device deletes the list then, whatever its own clock's time zone.
+			'ends'    => ( new DateTime( $today . ' 00:00:00', chkm_site_timezone() ) )->modify( '+1 day' )->getTimestamp() * 1000,
+			'secure'  => ! empty( $event->secure_checkout ) && chkm_workspace_has_module( chkm_event_workspace( $event ), 'secure_pickup' ),
+		],
+		'salt'      => $salt,
+		'staff'     => (bool) $access['staff'],
+		'check_out' => (bool) $access['check_out'],
+		'expires'   => ( time() + chkm_offline_settings()['days'] * DAY_IN_SECONDS ) * 1000,
+		'alphabet'  => CHKM_CODE_ALPHABET,
+		'pickup'    => CHKM_PICKUP_CODE_LENGTH,
+		'homes'     => array_values(
+			array_filter(
+				$homes,
+				function ( $home ) {
+					return (bool) $home['members'];
+				}
+			)
+		),
+		'open'      => $open,
+	];
+}
+
+/**
+ * A time sent by a device, as a UTC MySQL date: not in the future, and not
+ * older than the offline limit. Anything else becomes now.
+ *
+ * @param mixed    $ms  Milliseconds since 1970.
+ * @param int|null $now Unix time; now when null.
+ * @return string
+ */
+function chkm_offline_time( $ms, $now = null ) {
+	$now = null === $now ? time() : (int) $now;
+	$at  = (int) floor( (float) $ms / 1000 );
+	if ( $at > $now || $at < $now - chkm_offline_settings()['days'] * DAY_IN_SECONDS ) {
+		$at = $now;
+	}
+	return gmdate( 'Y-m-d H:i:s', $at );
+}
+
+/**
+ * Whether an attendance row with this reference was recorded already.
+ *
+ * @param string $ref Client reference.
+ * @return object|null The row.
+ */
+function chkm_attendance_by_ref( $ref ) {
+	global $wpdb;
+	$table = chkm_table( 'attendance' );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table().
+	return $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE client_ref = %s", (string) $ref ) );
+}
+
+/**
+ * A device reference: letters, digits and dashes, up to 40.
+ *
+ * @param mixed $ref Sent reference.
+ * @return string Empty when unusable.
+ */
+function chkm_offline_ref( $ref ) {
+	$ref = (string) $ref;
+	return 1 === preg_match( '/^[A-Za-z0-9\-]{8,40}$/D', $ref ) ? $ref : '';
+}
+
+/**
+ * Record what a device did offline. Check-ins of one household with the same
+ * pickup code go in together, so they keep sharing it.
+ *
+ * @param object $event  Event row.
+ * @param array  $access From chkm_offline_access().
+ * @param array  $items  Sent items: ref, type (in or out), at, and member,
+ *                       household, pickup (in) or checkin, in_ref, code,
+ *                       signature (out).
+ * @return array{done: string[], failed: array<string, string>, changed: array<string, string>}
+ */
+function chkm_offline_sync( $event, array $access, array $items ) {
+	$out = [
+		'done'    => [],
+		'failed'  => [],
+		'changed' => [],
+	];
+	$ins  = [];
+	$outs = [];
+	foreach ( array_slice( $items, 0, CHKM_OFFLINE_SYNC_MAX ) as $item ) {
+		$ref = chkm_offline_ref( $item['ref'] ?? '' );
+		if ( '' === $ref ) {
+			continue;
+		}
+		if ( chkm_attendance_by_ref( $ref ) ) {
+			$out['done'][] = $ref;
+			continue;
+		}
+		if ( 'out' === ( $item['type'] ?? '' ) ) {
+			$outs[] = [ 'ref' => $ref ] + $item;
+		} else {
+			$ins[] = [ 'ref' => $ref ] + $item;
+		}
+	}
+
+	// Check-ins, grouped by household and pickup code.
+	$groups = [];
+	foreach ( $ins as $item ) {
+		$member = chkm_get_member( absint( $item['member'] ?? 0 ) );
+		if ( ! $member || empty( $member->active ) || (int) $member->household_id !== absint( $item['household'] ?? 0 ) ) {
+			$out['failed'][ $item['ref'] ] = 'person';
+			continue;
+		}
+		$key              = (int) $member->household_id . '|' . chkm_normalize_pickup_code( $item['pickup'] ?? '' );
+		$groups[ $key ][] = [ $member, $item ];
+	}
+	foreach ( $groups as $group ) {
+		$people = [];
+		foreach ( $group as $pair ) {
+			list( $member, $item ) = $pair;
+			$people[]              = [
+				'member_id'    => (int) $member->id,
+				'household_id' => (int) $member->household_id,
+				'first_name'   => $member->first_name,
+				'last_name'    => $member->last_name,
+				'member_type'  => $member->member_type,
+				'birthdate'    => $member->birthdate,
+				'grade'        => $member->grade,
+				'client_ref'   => $item['ref'],
+			];
+		}
+		$first  = $group[0][1];
+		$at     = chkm_offline_time( $first['at'] ?? 0 );
+		$result = chkm_check_in(
+			$event,
+			$people,
+			[
+				'method'       => 'offline',
+				'household_id' => (int) $group[0][0]->household_id,
+				'user_id'      => get_current_user_id(),
+				'signature'    => mb_substr( sanitize_text_field( (string) ( $first['signature'] ?? '' ) ), 0, 191 ),
+				'created_at'   => $at,
+				'session_date' => get_date_from_gmt( $at, 'Y-m-d' ),
+				'pickup_code'  => chkm_normalize_pickup_code( $first['pickup'] ?? '' ),
+			]
+		);
+		$sent = chkm_normalize_pickup_code( $first['pickup'] ?? '' );
+		foreach ( $group as $pair ) {
+			// Recorded now, or skipped because they were already here: either way it is done.
+			$out['done'][] = $pair[1]['ref'];
+			if ( '' !== $sent && '' !== $result['pickup_code'] && $sent !== $result['pickup_code'] ) {
+				$out['changed'][ $pair[1]['ref'] ] = $result['pickup_code'];
+			}
+		}
+	}
+
+	// Check-outs.
+	foreach ( $outs as $item ) {
+		$checkin = null;
+		if ( ! empty( $item['checkin'] ) ) {
+			$checkin = chkm_get_attendance( absint( $item['checkin'] ) );
+		} elseif ( ! empty( $item['in_ref'] ) ) {
+			$checkin = chkm_attendance_by_ref( chkm_offline_ref( $item['in_ref'] ) );
+		}
+		if ( ! $checkin || 'check_in' !== $checkin->action || (int) $checkin->event_id !== (int) $event->id ) {
+			$out['failed'][ $item['ref'] ] = 'not_found';
+			continue;
+		}
+		$code_ok = '' !== (string) $checkin->pickup_code && chkm_pickup_code_matches( $item['code'] ?? '', (string) $checkin->pickup_code );
+		if ( ! $access['check_out'] || ( '' !== (string) $checkin->pickup_code && ! $code_ok && empty( $item['override'] ) ) ) {
+			$out['failed'][ $item['ref'] ] = 'not_allowed';
+			continue;
+		}
+		$names = chkm_check_out(
+			$event,
+			[ $checkin ],
+			[
+				'method'     => 'offline',
+				'user_id'    => get_current_user_id(),
+				'signature'  => mb_substr( sanitize_text_field( (string) ( $item['signature'] ?? '' ) ), 0, 191 ),
+				'client_ref' => $item['ref'],
+				'created_at' => chkm_offline_time( $item['at'] ?? 0 ),
+			]
+		);
+		// Already checked out (online, by someone else) counts as done too.
+		$out['done'][] = $item['ref'];
+		unset( $names );
+	}
+	$out['done'] = array_values( array_unique( $out['done'] ) );
+	return $out;
+}
+
+add_action( 'admin_post_chkm_offline', 'chkm_handle_offline' );
+add_action( 'admin_post_nopriv_chkm_offline', 'chkm_handle_offline' );
+/**
+ * The device endpoint: GET a check-in list, POST what was done offline.
+ * Both need the X-CheckMate header, which another site's page cannot send
+ * without the site's say-so.
+ */
+function chkm_handle_offline() {
+	nocache_headers();
+	header( 'X-Robots-Tag: noindex, nofollow', true );
+	if ( empty( $_SERVER['HTTP_X_CHECKMATE'] ) ) {
+		wp_send_json( [ 'error' => 'header' ], 400 );
+	}
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- the X-CheckMate header guards these requests.
+	$event_id = isset( $_GET['event'] ) ? absint( $_GET['event'] ) : 0;
+	$body     = [];
+	if ( 'POST' === ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) {
+		$body     = json_decode( (string) file_get_contents( 'php://input' ), true );
+		$body     = is_array( $body ) ? $body : [];
+		$event_id = absint( $body['event'] ?? $event_id );
+	}
+	$event  = chkm_get_event( $event_id );
+	$access = chkm_offline_access( $event );
+	if ( ! chkm_offline_settings()['enabled'] ) {
+		wp_send_json( [ 'error' => 'off' ], 403 );
+	}
+	if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) {
+		if ( ! $access['list'] ) {
+			wp_send_json( [ 'error' => is_user_logged_in() || chkm_acting_station() ? 'not_allowed' : 'signin' ], 403 );
+		}
+		$roster = chkm_offline_roster( $event, $access );
+		chkm_log(
+			'offline_list',
+			(int) $event->workspace_id,
+			'event',
+			(int) $event->id,
+			[
+				'households' => count( $roster['homes'] ),
+				'station'    => chkm_acting_station() ? (int) chkm_acting_station()->id : 0,
+			]
+		);
+		wp_send_json( $roster );
+	}
+	// Sending can happen after the session's day: what counts is that the
+	// device may still run check-in for the activity's workspace.
+	$may_send = $event && ( chkm_acting_station() ? chkm_station_covers_event( chkm_acting_station(), $event ) : ( is_user_logged_in() && chkm_can( 'run_station', (int) $event->workspace_id ) ) );
+	if ( ! $may_send ) {
+		wp_send_json( [ 'error' => is_user_logged_in() || chkm_acting_station() ? 'not_allowed' : 'signin' ], 403 );
+	}
+	if ( ! $access['list'] ) {
+		$ws     = chkm_event_workspace( $event );
+		$access = [
+			'list'      => false,
+			'staff'     => true,
+			'check_out' => chkm_acting_station() ? chkm_station_can( chkm_acting_station(), 'check_out', (int) $ws->id ) : chkm_can( 'check_out', (int) $ws->id ),
+		];
+	}
+	$items  = isset( $body['items'] ) && is_array( $body['items'] ) ? $body['items'] : [];
+	$result = chkm_offline_sync( $event, $access, $items );
+	if ( $result['done'] ) {
+		chkm_log( 'offline_synced', (int) $event->workspace_id, 'event', (int) $event->id, [ 'items' => count( $result['done'] ) ] );
+	}
+	wp_send_json( $result );
+}
+
+/**
+ * Settings for the device script, printed on app pages. An empty events
+ * list tells the device to delete any check-in list it holds.
+ *
+ * @return array
+ */
+function chkm_offline_client_config() {
+	$events = [];
+	foreach ( chkm_offline_events_for_device() as $event ) {
+		$events[] = [
+			'id'    => (int) $event->id,
+			'title' => (string) $event->title,
+		];
+	}
+	return [
+		'enabled'  => chkm_offline_settings()['enabled'],
+		'endpoint' => admin_url( 'admin-post.php?action=chkm_offline' ),
+		'events'   => $events,
+		'today'    => chkm_site_today(),
+		'signedIn' => is_user_logged_in() || (bool) chkm_acting_station(),
+		'i18n'     => chkm_offline_strings(),
+	];
+}
+
+/**
+ * Words the offline screen uses.
+ *
+ * @return array<string, string>
+ */
+function chkm_offline_strings() {
+	return [
+		'title'       => __( 'Offline check-in', 'checkmate-checkin' ),
+		'none'        => __( 'This device has no check-in list saved, so it cannot check people in offline. When the site is back, open the app on a station to save today\'s list.', 'checkmate-checkin' ),
+		'ready'       => __( 'Ready for offline check-in: %d households saved on this device until the end of today.', 'checkmate-checkin' ),
+		'queued'      => __( '%d check-ins and check-outs are waiting to be sent to the site.', 'checkmate-checkin' ),
+		'send'        => __( 'Send now', 'checkmate-checkin' ),
+		'sent'        => __( 'Sent. The site has them all.', 'checkmate-checkin' ),
+		'signin'      => __( 'Sign in again to send the check-ins this device kept.', 'checkmate-checkin' ),
+		'code'        => __( 'Household code', 'checkmate-checkin' ),
+		'find'        => __( 'Find', 'checkmate-checkin' ),
+		'notfound'    => __( 'No household with that code is saved on this device. Check in by name when the site is back.', 'checkmate-checkin' ),
+		'checkin'     => __( 'Check in', 'checkmate-checkin' ),
+		'here'        => __( 'already here', 'checkmate-checkin' ),
+		'done'        => __( 'Checked in: %s. It will be sent to the site when the connection is back.', 'checkmate-checkin' ),
+		'pickup'      => __( 'Pickup code', 'checkmate-checkin' ),
+		'pickupnote'  => __( 'Keep this code: it is needed to pick the children up.', 'checkmate-checkin' ),
+		'checkout'    => __( 'Check out', 'checkmate-checkin' ),
+		'pickuptype'  => __( 'Type the pickup code', 'checkmate-checkin' ),
+		'signature'   => __( 'Picked up by (name)', 'checkmate-checkin' ),
+		'checkedinby' => __( 'Checked in by (name)', 'checkmate-checkin' ),
+		'nomatch'     => __( 'No one checked in with that code.', 'checkmate-checkin' ),
+		'out'         => __( 'Checked out: %s.', 'checkmate-checkin' ),
+		'blocked'     => __( 'Not allowed to pick up: %s', 'checkmate-checkin' ),
+		'activity'    => __( 'Activity', 'checkmate-checkin' ),
+		'next'        => __( 'Next family', 'checkmate-checkin' ),
+		'changed'     => __( 'The site gave a new pickup code to %1$s: %2$s. Tell the family.', 'checkmate-checkin' ),
+		'failed'      => __( '%d could not be recorded (the person or the check-in was no longer there).', 'checkmate-checkin' ),
+		'online'      => __( 'You are back online.', 'checkmate-checkin' ),
+		'open'        => __( 'Open the app', 'checkmate-checkin' ),
+		'unsupported' => __( 'This browser cannot keep data safely, so offline check-in is off on this device.', 'checkmate-checkin' ),
+	];
+}

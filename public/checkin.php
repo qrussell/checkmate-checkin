@@ -230,6 +230,8 @@ function chkm_checkin_done( $event, array $result, $phone = '' ) {
 			'skipped'     => $result['skipped'],
 			'pickup_code' => $result['pickup_code'],
 			'texted'      => $texted,
+			'ids'         => $result['ids'] ?? [],
+			'no_room'     => $result['no_room'] ?? [],
 		]
 	);
 	chkm_checkin_redirect( $event, [ 'chkm_r' => $token ] );
@@ -665,6 +667,17 @@ function chkm_handle_checkin_staff() {
 		}
 	}
 	$signature = mb_substr( trim( sanitize_text_field( (string) ( $post['signature'] ?? '' ) ) ), 0, 150 );
+	$blocked   = chkm_blocked_pickup_names( (int) $checkin->household_id );
+	if ( $blocked ) {
+		$match = chkm_blocked_name_match( $signature, $blocked );
+		if ( '' !== $match ) {
+			/* translators: %s: name */
+			chkm_checkin_fail( $event, sprintf( __( '%s is on the list of people not allowed to pick up this child. Do not release the child; ask a coordinator.', 'checkmate-checkin' ), $match ), [], $args );
+		}
+		if ( '' === $signature || empty( $post['override_block'] ) ) {
+			chkm_checkin_fail( $event, __( 'This child has people who are not allowed to pick up. Type who is picking up, check their ID, and tick that they are not on the list.', 'checkmate-checkin' ), [], $args );
+		}
+	}
 	$staff     = wp_get_current_user();
 	$station   = chkm_acting_station();
 	if ( $station ) {
@@ -743,6 +756,10 @@ function chkm_render_checkin( $event ) {
 	if ( isset( $stash['errors']['form'] ) ) {
 		echo '<p class="chkm-alert" role="alert">' . esc_html( $stash['errors']['form'] ) . '</p>';
 	}
+	if ( $result && 'labels' === $view && chkm_may_print_labels( $event ) ) {
+		chkm_render_labels( $event, $result );
+		return;
+	}
 	if ( $result ) {
 		chkm_render_checkin_result( $event, $result, 'roster' === $view );
 		return;
@@ -788,6 +805,24 @@ function chkm_render_checkin_result( $event, array $result, $staff ) {
 				<?php endforeach; ?>
 			</ul>
 		<?php endif; ?>
+		<?php
+		$rooms = $in ? chkm_result_rooms( $result ) : [];
+		if ( $rooms ) :
+			?>
+			<ul class="chkm-rooms-result">
+				<?php foreach ( $rooms as $name => $room ) : ?>
+					<li><strong><?php echo esc_html( $name ); ?></strong> &rarr; <?php echo esc_html( $room ); ?></li>
+				<?php endforeach; ?>
+			</ul>
+		<?php endif; ?>
+		<?php if ( ! empty( $result['no_room'] ) ) : ?>
+			<p class="chkm-alert" role="alert">
+				<?php
+				/* translators: %s: names */
+				echo esc_html( sprintf( __( 'No room fits or has space for %s. Please see a staff member.', 'checkmate-checkin' ), implode( ', ', $result['no_room'] ) ) );
+				?>
+			</p>
+		<?php endif; ?>
 		<?php if ( $result['skipped'] ) : ?>
 			<p class="chkm-note">
 				<?php
@@ -814,6 +849,9 @@ function chkm_render_checkin_result( $event, array $result, $staff ) {
 				</p>
 			</div>
 		<?php endif; ?>
+		<?php if ( $in && ! empty( $result['ids'] ) && chkm_may_print_labels( $event ) ) : ?>
+			<a class="chkm-button chkm-button-secondary" href="<?php echo esc_url( add_query_arg( 'chkm_view', 'labels', chkm_checkin_result_url( $event ) ) ); ?>"><?php esc_html_e( 'Print labels', 'checkmate-checkin' ); ?></a>
+		<?php endif; ?>
 		<a class="chkm-button" href="<?php echo esc_url( $staff ? add_query_arg( 'chkm_view', 'roster', chkm_checkin_page_url( $event ) ) : chkm_checkin_page_url( $event ) ); ?>"><?php esc_html_e( 'Done', 'checkmate-checkin' ); ?></a>
 	</div>
 	<?php
@@ -838,6 +876,9 @@ function chkm_render_checkin_home( $event, array $old ) {
 		<label><span><?php echo $kids ? esc_html__( 'Household code, confirmation code, or pickup code', 'checkmate-checkin' ) : esc_html__( 'Household code or confirmation code', 'checkmate-checkin' ); ?></span>
 			<input type="text" name="code" class="chkm-code-input" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="10" required></label>
 		<button type="submit" class="chkm-button"><?php esc_html_e( 'Continue', 'checkmate-checkin' ); ?></button>
+		<?php if ( ! empty( $GLOBALS['chkm_in_app'] ) ) : ?>
+			<button type="button" class="chkm-button chkm-button-secondary chkm-scan-pass" hidden><?php esc_html_e( 'Scan a pass', 'checkmate-checkin' ); ?></button>
+		<?php endif; ?>
 	</form>
 
 	<?php if ( ! empty( $event->allow_guests ) ) : ?>
@@ -1076,13 +1117,39 @@ function chkm_render_checkin_roster( $event ) {
 	$contact = chkm_can_in_event( 'see_contacts', $event );
 	$medical = chkm_can_in_event( 'see_medical', $event );
 	$tz      = chkm_site_timezone();
+	$blocked = [];
 	foreach ( $open as $row ) {
 		$hid = (int) $row->household_id;
 		if ( $hid && ! isset( $homes[ $hid ] ) ) {
-			$homes[ $hid ]  = chkm_get_household( $hid );
-			$adults[ $hid ] = chkm_get_authorized_adults( $hid );
+			$homes[ $hid ]   = chkm_get_household( $hid );
+			$adults[ $hid ]  = [];
+			$blocked[ $hid ] = [];
+			foreach ( chkm_get_authorized_adults( $hid ) as $adult ) {
+				if ( empty( $adult->blocked ) ) {
+					$adults[ $hid ][] = $adult;
+				} else {
+					$blocked[ $hid ][] = $adult;
+				}
+			}
 		}
 	}
+	$rooms = [];
+	foreach ( chkm_event_rooms( $event ) as $room ) {
+		$rooms[ (int) $room->id ] = $room;
+	}
+	if ( $rooms ) {
+		// Group by room, in the rooms' order, then people with no room.
+		$order = array_flip( array_keys( $rooms ) );
+		usort(
+			$open,
+			function ( $a, $b ) use ( $order ) {
+				$ra = isset( $order[ (int) $a->room_id ] ) ? $order[ (int) $a->room_id ] : PHP_INT_MAX;
+				$rb = isset( $order[ (int) $b->room_id ] ) ? $order[ (int) $b->room_id ] : PHP_INT_MAX;
+				return $ra <=> $rb ?: strcmp( (string) $a->created_at, (string) $b->created_at );
+			}
+		);
+	}
+	$room_counts = chkm_room_counts( $open );
 	?>
 	<div class="chkm-section">
 		<p><a href="<?php echo esc_url( chkm_checkin_page_url( $event ) ); ?>">&larr; <?php esc_html_e( 'Back to check-in', 'checkmate-checkin' ); ?></a></p>
@@ -1098,6 +1165,14 @@ function chkm_render_checkin_roster( $event ) {
 			echo esc_html( sprintf( __( '%1$d check-ins and %2$d check-outs so far.', 'checkmate-checkin' ), $counts['check_in'], $counts['check_out'] ) );
 			?>
 		</p>
+		<?php if ( $rooms ) : ?>
+			<ul class="chkm-room-counts">
+				<?php foreach ( $rooms as $room ) : ?>
+					<?php $n = $room_counts[ (int) $room->id ] ?? 0; ?>
+					<li class="<?php echo ! empty( $room->capacity ) && $n >= (int) $room->capacity ? 'chkm-full' : ''; ?>"><strong><?php echo esc_html( $room->name ); ?></strong> <?php echo esc_html( ! empty( $room->capacity ) ? $n . ' / ' . $room->capacity : (string) $n ); ?></li>
+				<?php endforeach; ?>
+			</ul>
+		<?php endif; ?>
 		<?php if ( ! $open ) : ?>
 			<p><?php esc_html_e( 'No one is checked in right now.', 'checkmate-checkin' ); ?></p>
 		<?php endif; ?>
@@ -1109,14 +1184,32 @@ function chkm_render_checkin_roster( $event ) {
 				$time   = new DateTime( $row->created_at, new DateTimeZone( 'UTC' ) );
 				$time->setTimezone( $tz );
 				?>
-				<li class="chkm-roster-item">
+				<li class="chkm-roster-item<?php echo $hid && ! empty( $blocked[ $hid ] ) ? ' chkm-has-block' : ''; ?>">
 					<div class="chkm-roster-head">
 						<strong><?php echo esc_html( $row->member_name ); ?></strong>
 						<?php if ( 'child' === $row->member_type ) : ?>
 							<span class="chkm-tag"><?php esc_html_e( 'child', 'checkmate-checkin' ); ?></span>
 						<?php endif; ?>
+						<?php if ( $rooms ) : ?>
+							<span class="chkm-tag chkm-room-tag"><?php echo esc_html( isset( $rooms[ (int) $row->room_id ] ) ? $rooms[ (int) $row->room_id ]->name : __( 'No room', 'checkmate-checkin' ) ); ?></span>
+						<?php endif; ?>
 						<span class="chkm-time"><?php echo esc_html( wp_date( get_option( 'time_format' ), $time->getTimestamp(), $tz ) ); ?></span>
 					</div>
+					<?php if ( $member && '' !== (string) $member->alerts ) : ?>
+						<p class="chkm-alert-tag"><?php echo esc_html( $member->alerts ); ?></p>
+					<?php endif; ?>
+					<?php if ( $hid && ! empty( $blocked[ $hid ] ) ) : ?>
+						<p class="chkm-alert" role="alert">
+							<?php
+							$names = [];
+							foreach ( $blocked[ $hid ] as $adult ) {
+								$names[] = $adult->name . ( '' !== $adult->relationship ? ' (' . $adult->relationship . ')' : '' );
+							}
+							/* translators: %s: names */
+							echo esc_html( sprintf( __( 'Not allowed to pick up: %s', 'checkmate-checkin' ), implode( ', ', $names ) ) );
+							?>
+						</p>
+					<?php endif; ?>
 					<dl class="chkm-roster-details">
 						<?php if ( '' !== (string) $row->signature ) : ?>
 							<dt><?php esc_html_e( 'Checked in by', 'checkmate-checkin' ); ?></dt>
@@ -1156,6 +1249,9 @@ function chkm_render_checkin_roster( $event ) {
 								<label><span><?php esc_html_e( 'Pickup code', 'checkmate-checkin' ); ?></span>
 									<input type="text" name="pickup_code" class="chkm-code-input" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="6"></label>
 								<label class="chkm-check"><input type="checkbox" name="override" value="1"> <?php esc_html_e( 'No code: I checked who is picking up another way', 'checkmate-checkin' ); ?></label>
+							<?php endif; ?>
+							<?php if ( $hid && ! empty( $blocked[ $hid ] ) ) : ?>
+								<label class="chkm-check"><input type="checkbox" name="override_block" value="1"> <?php esc_html_e( 'The person picking up is not on the "not allowed" list (I checked their ID)', 'checkmate-checkin' ); ?></label>
 							<?php endif; ?>
 							<button type="submit" class="chkm-button chkm-button-secondary"><?php esc_html_e( 'Check out', 'checkmate-checkin' ); ?></button>
 						</form>
@@ -1231,8 +1327,8 @@ function chkm_handle_household() {
 					'member_type' => (string) ( $post['member_type'] ?? 'child' ),
 				]
 			);
-			if ( $id && '' !== trim( (string) ( $post['notes'] ?? '' ) ) ) {
-				chkm_update_household_member( $id, [ 'notes' => (string) $post['notes'] ] );
+			if ( $id ) {
+				chkm_update_household_member( $id, chkm_posted_member_details( $post ) );
 			}
 			$done( 'member_added' );
 			break;
@@ -1252,8 +1348,7 @@ function chkm_handle_household() {
 					'first_name'  => (string) ( $post['first_name'] ?? '' ),
 					'last_name'   => (string) ( $post['last_name'] ?? '' ),
 					'member_type' => (string) ( $post['member_type'] ?? '' ),
-					'notes'       => (string) ( $post['notes'] ?? '' ),
-				]
+				] + chkm_posted_member_details( $post )
 			);
 			$done( 'saved' );
 			break;
@@ -1268,6 +1363,17 @@ function chkm_handle_household() {
 					'phone'        => (string) ( $post['phone'] ?? '' ),
 					'relationship' => (string) ( $post['relationship'] ?? '' ),
 					'user_id'      => $account && (int) $account->ID !== (int) $user->ID ? $account->ID : 0,
+				]
+			);
+			$done( $id ? 'adult_added' : 'need_name' );
+			break;
+		case 'add_blocked':
+			$id = chkm_add_authorized_adult(
+				$household->id,
+				[
+					'name'         => (string) ( $post['name'] ?? '' ),
+					'relationship' => (string) ( $post['relationship'] ?? '' ),
+					'blocked'      => true,
 				]
 			);
 			$done( $id ? 'adult_added' : 'need_name' );
@@ -1348,7 +1454,15 @@ function chkm_render_household_manager( $return ) {
 		return;
 	}
 	$members = chkm_get_household_members( $household->id );
-	$adults  = chkm_get_authorized_adults( $household->id );
+	$adults  = [];
+	$blocked = [];
+	foreach ( chkm_get_authorized_adults( $household->id ) as $adult ) {
+		if ( empty( $adult->blocked ) ) {
+			$adults[] = $adult;
+		} else {
+			$blocked[] = $adult;
+		}
+	}
 	$texts   = chkm_can_send_texts();
 	?>
 	<h2><?php echo esc_html( '' !== $household->household_name ? $household->household_name : __( 'My household', 'checkmate-checkin' ) ); ?></h2>
@@ -1379,8 +1493,7 @@ function chkm_render_household_manager( $return ) {
 					<label><span><?php esc_html_e( 'Last name', 'checkmate-checkin' ); ?></span><input type="text" name="last_name" value="<?php echo esc_attr( $member->last_name ); ?>"></label>
 				</div>
 				<?php chkm_render_member_type_choice( $member->member_type ); ?>
-				<label><span><?php esc_html_e( 'Allergies, medical or other notes for staff', 'checkmate-checkin' ); ?></span>
-					<textarea name="notes" rows="2"><?php echo esc_textarea( (string) $member->notes ); ?></textarea></label>
+				<?php chkm_render_member_details_fields( $member ); ?>
 				<button type="submit" class="chkm-button chkm-button-secondary"><?php esc_html_e( 'Save', 'checkmate-checkin' ); ?></button>
 			</form>
 			<?php $form( 'remove_member', 'chkm-inline' ); ?>
@@ -1397,8 +1510,7 @@ function chkm_render_household_manager( $return ) {
 				<label><span><?php esc_html_e( 'Last name', 'checkmate-checkin' ); ?></span><input type="text" name="last_name" value="<?php echo esc_attr( $user->last_name ); ?>"></label>
 			</div>
 			<?php chkm_render_member_type_choice( 'child' ); ?>
-			<label><span><?php esc_html_e( 'Allergies, medical or other notes for staff', 'checkmate-checkin' ); ?></span>
-				<textarea name="notes" rows="2"></textarea></label>
+			<?php chkm_render_member_details_fields( null ); ?>
 			<button type="submit" class="chkm-button"><?php esc_html_e( 'Add', 'checkmate-checkin' ); ?></button>
 		</form>
 	</details>
@@ -1432,6 +1544,33 @@ function chkm_render_household_manager( $return ) {
 		</form>
 	</details>
 
+	<h3><?php esc_html_e( 'Not allowed to pick up', 'checkmate-checkin' ); ?></h3>
+	<p class="chkm-note"><?php esc_html_e( 'For a custody order or anyone else who must never collect your children. Staff see a warning at check-out and must check the ID of whoever picks up.', 'checkmate-checkin' ); ?></p>
+	<?php if ( $blocked ) : ?>
+		<ul class="chkm-adults chkm-blocked">
+			<?php foreach ( $blocked as $adult ) : ?>
+				<li>
+					<span>
+						<strong><?php echo esc_html( $adult->name ); ?></strong>
+						<?php echo esc_html( $adult->relationship ); ?>
+					</span>
+					<?php $form( 'remove_adult', 'chkm-inline' ); ?>
+						<input type="hidden" name="adult_id" value="<?php echo esc_attr( (string) $adult->id ); ?>">
+						<button type="submit" class="chkm-link-button chkm-danger"><?php esc_html_e( 'Remove', 'checkmate-checkin' ); ?></button>
+					</form>
+				</li>
+			<?php endforeach; ?>
+		</ul>
+	<?php endif; ?>
+	<details class="chkm-add">
+		<summary><?php esc_html_e( '+ Add someone who may not pick up', 'checkmate-checkin' ); ?></summary>
+		<?php $form( 'add_blocked' ); ?>
+			<label><span><?php esc_html_e( 'Full name', 'checkmate-checkin' ); ?></span><input type="text" name="name" required></label>
+			<label><span><?php esc_html_e( 'Note for staff (optional)', 'checkmate-checkin' ); ?></span><input type="text" name="relationship" placeholder="<?php esc_attr_e( 'Court order, call 911…', 'checkmate-checkin' ); ?>"></label>
+			<button type="submit" class="chkm-button"><?php esc_html_e( 'Add', 'checkmate-checkin' ); ?></button>
+		</form>
+	</details>
+
 	<h3><?php esc_html_e( 'Contact details', 'checkmate-checkin' ); ?></h3>
 	<?php $form( 'details' ); ?>
 		<label><span><?php esc_html_e( 'Household name', 'checkmate-checkin' ); ?></span><input type="text" name="household_name" value="<?php echo esc_attr( $household->household_name ); ?>"></label>
@@ -1460,6 +1599,162 @@ function chkm_render_member_type_choice( $current ) {
 	<div class="chkm-choice chkm-inline-choice">
 		<label class="chkm-check"><input type="radio" name="member_type" value="child" <?php checked( $current, 'child' ); ?>> <?php esc_html_e( 'Child', 'checkmate-checkin' ); ?></label>
 		<label class="chkm-check"><input type="radio" name="member_type" value="adult" <?php checked( $current, 'adult' ); ?>> <?php esc_html_e( 'Adult', 'checkmate-checkin' ); ?></label>
+	</div>
+	<?php
+}
+
+/**
+ * A child's date of birth, grade, alerts and notes from a household form.
+ *
+ * @param array $post Posted values.
+ * @return array For chkm_update_household_member().
+ */
+function chkm_posted_member_details( array $post ) {
+	$out = [
+		'notes'  => (string) ( $post['notes'] ?? '' ),
+		'alerts' => (string) ( $post['alerts'] ?? '' ),
+	];
+	if ( array_key_exists( 'birthdate', $post ) ) {
+		$out['birthdate'] = (string) $post['birthdate'];
+	}
+	if ( array_key_exists( 'grade', $post ) ) {
+		$out['grade'] = (string) $post['grade'];
+	}
+	return $out;
+}
+
+/**
+ * Date of birth, grade, alerts and private notes, for a household member.
+ *
+ * @param object|null $member Member row, or null for a new one.
+ */
+function chkm_render_member_details_fields( $member ) {
+	?>
+	<div class="chkm-person">
+		<label><span><?php esc_html_e( 'Date of birth', 'checkmate-checkin' ); ?></span>
+			<input type="date" name="birthdate" max="<?php echo esc_attr( chkm_site_today() ); ?>" value="<?php echo esc_attr( $member ? (string) $member->birthdate : '' ); ?>"></label>
+		<label><span><?php esc_html_e( 'School grade', 'checkmate-checkin' ); ?></span>
+			<select name="grade">
+				<option value=""><?php esc_html_e( 'None', 'checkmate-checkin' ); ?></option>
+				<?php foreach ( chkm_grades() as $value => $label ) : ?>
+					<option value="<?php echo esc_attr( (string) $value ); ?>" <?php selected( $member && null !== $member->grade && '' !== $member->grade ? (int) $member->grade : null, $value ); ?>><?php echo esc_html( $label ); ?></option>
+				<?php endforeach; ?>
+			</select></label>
+	</div>
+	<label><span><?php esc_html_e( 'Allergies or medical alerts (shown to staff and printed on name labels)', 'checkmate-checkin' ); ?></span>
+		<input type="text" name="alerts" maxlength="255" placeholder="<?php esc_attr_e( 'Peanut allergy, EpiPen in bag', 'checkmate-checkin' ); ?>" value="<?php echo esc_attr( $member ? (string) $member->alerts : '' ); ?>"></label>
+	<label><span><?php esc_html_e( 'Private notes for staff (never printed)', 'checkmate-checkin' ); ?></span>
+		<textarea name="notes" rows="2"><?php echo $member ? esc_textarea( (string) $member->notes ) : ''; ?></textarea></label>
+	<?php
+}
+
+/**
+ * The address of the result screen for this request's result.
+ *
+ * @param object $event Event row.
+ * @return string
+ */
+function chkm_checkin_result_url( $event ) {
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- our own result token.
+	$token = isset( $_GET['chkm_r'] ) ? preg_replace( '/[^A-Za-z0-9]/', '', (string) wp_unslash( $_GET['chkm_r'] ) ) : '';
+	return add_query_arg( 'chkm_r', $token, chkm_checkin_page_url( $event ) );
+}
+
+/**
+ * Rooms the children of a check-in result were placed in, by name.
+ *
+ * @param array $result A check-in result.
+ * @return array<string, string> Name => room name.
+ */
+function chkm_result_rooms( array $result ) {
+	$out = [];
+	if ( empty( $result['ids'] ) ) {
+		return $out;
+	}
+	$rooms = [];
+	foreach ( chkm_get_attendance_rows( $result['ids'] ) as $row ) {
+		if ( ! empty( $row->room_id ) ) {
+			if ( ! isset( $rooms[ (int) $row->room_id ] ) ) {
+				$rooms[ (int) $row->room_id ] = chkm_get_room( (int) $row->room_id );
+			}
+			if ( $rooms[ (int) $row->room_id ] ) {
+				$out[ $row->member_name ] = $rooms[ (int) $row->room_id ]->name;
+			}
+		}
+	}
+	return $out;
+}
+
+/**
+ * Whether this device may print labels for an activity: its workspace has
+ * the Labels module, and it is a station there or someone who runs check-in.
+ *
+ * @param object $event Event row.
+ * @return bool
+ */
+function chkm_may_print_labels( $event ) {
+	$ws = chkm_event_workspace( $event );
+	if ( ! $ws || ! chkm_workspace_has_module( $ws, 'labels' ) ) {
+		return false;
+	}
+	$station = chkm_acting_station();
+	if ( $station ) {
+		return chkm_station_covers_event( $station, $event );
+	}
+	return chkm_can_in_event( 'run_station', $event );
+}
+
+/**
+ * Name labels for a check-in: one per child (name, room, alerts, pickup
+ * code, date) and one pickup stub for the adult (pickup code and date only,
+ * so it shows nothing about the child or where they are). Private notes are
+ * never printed. Sized for 2.25 x 1.25 inch labels; the browser's print
+ * dialog sends them to the label printer.
+ *
+ * @param object $event  Event row.
+ * @param array  $result A check-in result.
+ */
+function chkm_render_labels( $event, array $result ) {
+	$rows    = chkm_get_attendance_rows( $result['ids'] );
+	$members = chkm_get_members_by_ids( array_filter( array_map( 'absint', wp_list_pluck( $rows, 'member_id' ) ) ) );
+	$date    = wp_date( get_option( 'date_format' ), null, chkm_site_timezone() );
+	$code    = (string) $result['pickup_code'];
+	$rooms   = [];
+	?>
+	<div class="chkm-labels-tools">
+		<button type="button" class="chkm-button" onclick="window.print()"><?php esc_html_e( 'Print', 'checkmate-checkin' ); ?></button>
+		<a class="chkm-button chkm-button-secondary" href="<?php echo esc_url( chkm_checkin_result_url( $event ) ); ?>"><?php esc_html_e( 'Back', 'checkmate-checkin' ); ?></a>
+	</div>
+	<div class="chkm-labels">
+		<?php foreach ( $rows as $row ) : ?>
+			<?php
+			if ( 'child' !== $row->member_type ) {
+				continue;
+			}
+			$member = ! empty( $row->member_id ) ? ( $members[ (int) $row->member_id ] ?? null ) : null;
+			if ( ! empty( $row->room_id ) && ! isset( $rooms[ (int) $row->room_id ] ) ) {
+				$rooms[ (int) $row->room_id ] = chkm_get_room( (int) $row->room_id );
+			}
+			$room = ! empty( $row->room_id ) && $rooms[ (int) $row->room_id ] ? $rooms[ (int) $row->room_id ]->name : '';
+			?>
+			<div class="chkm-label">
+				<p class="chkm-label-name"><?php echo esc_html( $row->member_name ); ?></p>
+				<p class="chkm-label-meta"><?php echo esc_html( implode( ' · ', array_filter( [ $room, $event->title, $date ] ) ) ); ?></p>
+				<?php if ( $member && '' !== (string) $member->alerts ) : ?>
+					<p class="chkm-label-alert"><?php echo esc_html( $member->alerts ); ?></p>
+				<?php endif; ?>
+				<?php if ( '' !== $code ) : ?>
+					<p class="chkm-label-code"><?php echo esc_html( $code ); ?></p>
+				<?php endif; ?>
+			</div>
+		<?php endforeach; ?>
+		<?php if ( '' !== $code ) : ?>
+			<div class="chkm-label chkm-label-stub">
+				<p class="chkm-label-meta"><?php esc_html_e( 'Pickup', 'checkmate-checkin' ); ?> · <?php echo esc_html( $date ); ?></p>
+				<p class="chkm-label-code"><?php echo esc_html( $code ); ?></p>
+				<p class="chkm-label-meta"><?php esc_html_e( 'Show this to pick up your children.', 'checkmate-checkin' ); ?></p>
+			</div>
+		<?php endif; ?>
 	</div>
 	<?php
 }

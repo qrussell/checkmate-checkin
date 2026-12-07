@@ -4,12 +4,13 @@ Members (parents, attendees, volunteers) never need wp-admin. Their dashboard is
 
 ## What a member's dashboard is
 
-| Today | After phase 3 (the phone app) |
+| On the website | In the app (`/checkmate/app/`, or a `[checkmate_app]` page) |
 |---|---|
-| **Account page** at `/checkmate/account/` (or any page with `[checkmate_account]`): sign in, create an account, Continue with Google, accept an invite, then contact details, password, linked sign-ins and the workspaces they can open | The same account screens inside the app |
-| **My household**, on any page with `[checkmate_household]`: the household code, the people in it with notes for staff, contact details, and who else may pick up the children | My household and My pass screens in the app |
-| The **check-in page** an activity's QR code opens, where signed-in members tap their household | The Station and check-in screens in the app |
-| **Sign-up pages** from activity links or `[checkmate_register event="ID"]` | Sign up inside the app |
+| **Account page** at `/checkmate/account/` (or any page with `[checkmate_account]`): sign in, create an account, Continue with Google, accept an invite, then contact details, password, linked sign-ins and the workspaces they can open | Home, with their workspaces and what is open for check-in; the Account link opens the account page |
+| **My household**, on any page with `[checkmate_household]`: the household code, the people in it with their date of birth, grade, alerts and private notes for staff, contact details, who else may pick up the children and who may not | **Household**, the same screen, and **My pass**: the household code as a QR code a station scans |
+| The **check-in page** an activity's QR code opens, where signed-in members tap their household | The same check-in screens inside the app |
+| **Sign-up pages** from activity links or `[checkmate_register event="ID"]` | **Sign up**: what is open for registration in their workspaces |
+| | **My schedule**, for volunteers: shifts to accept or decline, swaps, days they cannot serve |
 
 ```mermaid
 flowchart LR
@@ -52,7 +53,7 @@ A visitor who is not signed in sees a **Sign in** button that brings them back t
 
 - Add **My account** (`/checkmate/account/`) and **My family** to the site's menu.
 - Print or share the account address with your QR code signs: "Sign in or create your family's account at your-site/checkmate/account".
-- On phones, members can add the page to the home screen now (Share → Add to Home Screen on iPhone; menu → Add to Home screen on Android). After phase 3 it becomes a full installable app.
+- Point members to the app (`/checkmate/app/`): on iPhone they tap Share → Add to Home Screen, on Android Install app, and it opens full screen like an app.
 
 ## 5. wp-admin stays closed to members
 
