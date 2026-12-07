@@ -57,6 +57,8 @@ Ownership and privacy (decided 2026-12-06):
 - Membership-based access for everyone, including WordPress Administrators and CheckMate Managers
 - Oversight in wp-admin limited to name, type, organization, owner, status and dates, with approve, suspend, restore, archive and transfer
 - Emergency access: reason required, read-only and time-limited, owner emailed at once, everything logged
+- Optional setting: emergency access also needs a second admin's approval (off by default); turning the setting on or off emails every site admin and is logged
+- The People directory (CheckMate → People) shows an admin only the households in workspaces they belong to
 
 Sign-in:
 
@@ -115,8 +117,6 @@ Ranked roughly by value. Order can change with feedback.
 
 ## Open questions
 
-- The People directory (CheckMate → People) lets site admins see every household today. Under membership-based privacy, should it show only households linked to workspaces they belong to, or only names and contact details without staff notes?
-- Should emergency access also need a second overseer to approve it, or is the reason, the log and the owner's email enough?
 
 - Sign-up default: open, approval required, or invite-only?
 - Is offline check-in needed in phase 4, or can it wait?

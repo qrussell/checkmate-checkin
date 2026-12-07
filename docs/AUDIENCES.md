@@ -85,9 +85,10 @@ flowchart LR
 | Add organizations and choose their admins | CheckMate → Organizations |
 | Approve draft workspaces | The draft's entry under CheckMate → Workspaces, or the waiting list under CheckMate → Organizations |
 | Suspend, restore or archive a workspace, transfer its ownership | CheckMate → Workspaces (phase 2) |
-| Look inside a workspace they are not a member of | Emergency access: give a reason; the owner is emailed and it is logged (phase 2) |
+| Look inside a workspace they are not a member of | Emergency access: give a reason; the owner is emailed and it is logged; a second admin approves it if that setting is on (phase 2) |
+| Find a household | CheckMate → People, limited to workspaces they belong to (phase 2) |
 
-In phase 1, site admins can still open every workspace, and CheckMate → People shows every household. Phase 2 narrows both; see the [open questions](ROADMAP.md#open-questions) for the People directory.
+In phase 1, site admins can still open every workspace, and CheckMate → People shows every household. From phase 2, CheckMate → People shows them only the households in workspaces they belong to, and an optional setting (off by default) makes emergency access wait for a second admin's approval. Changing that setting emails every site admin.
 
 ## Organization admins
 

@@ -70,7 +70,7 @@ Each program gets a workspace (see the [design overview](DESIGN.md#workspaces)).
 From phase 2, workspaces are private to their members: the person who creates a workspace owns it, and a WordPress Administrator sees what is inside only if they are a member of it. If you create workspaces for others while setting up, transfer each one to the person who will run it.
 4. Under **Settings → General**, decide whether visitors may create their own accounts (**Anyone can register**). If so, set **New User Default Role** to **CheckMate Member**. See [Member access](MEMBER-ACCESS.md) for the trade-offs.
 
-Households live in **CheckMate → People**, shared by every workspace. Administrators and CheckMate Managers can add families there ahead of time, and export contact details as CSV.
+Households live in **CheckMate → People**, shared by every workspace. Administrators and CheckMate Managers can add families there ahead of time, and export contact details as CSV. From phase 2 it shows each admin only the households in workspaces they belong to.
 
 ### 6. Add an activity and its QR code
 

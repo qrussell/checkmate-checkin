@@ -190,6 +190,8 @@ flowchart LR
 - **Oversight sees the outside, not the inside.** In wp-admin, site overseers (WordPress Administrators and CheckMate Managers), and organization admins for their own organization, see each workspace's name, type, organization, owner, status and dates. They can approve a draft, suspend or restore a workspace, archive it, and transfer its ownership, for example when the owner leaves. They cannot browse its people, registrations, check-ins, notes, reports or log.
 - **Suspending** stops a workspace's links and app screens for everyone but keeps its data, until an overseer restores it.
 - **Emergency access** is the only way for an overseer to look inside a workspace they are not a member of, for example in a child-safety incident. They must give a reason; the access is read-only and time-limited; the owner is emailed at once with who, when and why; and the access and everything viewed are written to the workspace's log.
+- **Second approval (optional).** A setting under CheckMate → Settings, off by default, makes emergency access wait until a second site admin (or, for an organization's workspace, a second admin of that organization or a site admin) approves the request. Turning the setting on or off emails every site admin and is logged, so it cannot be quietly switched off before an access.
+- **The People directory follows membership too.** CheckMate → People shows an admin only the households of people in workspaces they belong to, not every household on the site.
 
 ```mermaid
 sequenceDiagram
@@ -201,6 +203,9 @@ sequenceDiagram
     CM->>A: Reason required
     A->>CM: Gives the reason
     CM->>L: Records who, when and why
+    opt Second approval setting is on
+        CM->>CM: Waits for a second admin to approve
+    end
     CM->>O: Emails the owner at once
     CM-->>A: Read-only access for a limited time
     A->>CM: Views records
@@ -264,7 +269,7 @@ In code, `chkm_can( $permission, $workspace_id )` answers the workspace part, an
 
 ## People and households
 
-People and households are stored once for the whole site and shared by every workspace.
+People and households are stored once for the whole site and shared by every workspace. From phase 2, staff and admins see a household only through a workspace they belong to; the People directory in wp-admin follows the same rule.
 
 - A **household** has a household code, contact details (email or phone, and the preferred one), its people (children and adults) and its **authorized pickup adults**. A parent can add another user as someone allowed to pick up their children.
 - A person's notes for staff (allergies, medical, custody) are visible only to roles with the "See medical, allergy and custody notes" permission.
