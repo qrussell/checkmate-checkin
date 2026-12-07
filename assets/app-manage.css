@@ -493,3 +493,14 @@
 		display: table-cell;
 	}
 }
+
+/* Finger-sized targets on phones and tablets. */
+.chkm-manage .chkm-role-grid input[type="checkbox"] {
+	width: 22px;
+	height: 22px;
+}
+
+.chkm-manage .button-link {
+	min-height: 40px;
+	padding: 8px 4px;
+}
