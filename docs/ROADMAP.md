@@ -94,6 +94,17 @@ Then the app:
 - Not-authorized-for-pickup list with a station warning
 - Personal household QR pass
 - Volunteer shifts: positions needed, accept or decline, reminders, blockout dates, swaps
+- Offline check-in that syncs later (decided 2026-12-07):
+  - A setting, off by default. Turning it on warns that people's personal details may be stored on phones and tablets.
+  - The rule: a device never holds more than its user needs (decided 2026-12-07).
+    - A member's phone (only member permissions in a workspace) keeps at most their own household: its people, its household code and their own check-ins. Never a roster, and never another family.
+    - Rosters are kept only on the devices of people who run check-in (staff, coordinators) and on stations, and only for the workspace and the check-in session in use. A station keeps only its own activity, or its own workspace's open activities.
+    - The website decides what each device may download, by the same permission check as every page. Asking for more returns nothing.
+    - Everything kept is encrypted.
+  - Check-ins made offline are queued on the device and sent to the website when the network is back. Each one is deleted from the device as soon as the website confirms it received it.
+  - The roster stays on the device for the whole check-in session, so check-in stays fast. Once the device has synced, the website holds everything and the device is no longer the only copy, so its cache can be cleared when the session ends. The next session syncs with the website and downloads the roster again.
+  - Everything stored is also cleared on sign-out, and after a set number of days.
+  - Today (phase 3) the installed app stores only its own files (styles, scripts, icons) and an offline notice. Every page with people's details is sent with no-store, so the browser does not keep it either. The only other things kept are a station's device cookie and whether the install hint was closed. There is no data API yet: members get pages that show only their own household, and Who's here needs the run-station permission.
 
 ## Phase 5: Dashboard and reports
 
@@ -114,7 +125,6 @@ Ranked roughly by value. Order can change with feedback.
 | Health or screening questions at check-in | Rosters, kids |
 | Name tags and pickup labels (browser print) | Kids, registration |
 | Text a parent from the station | Kids |
-| Offline check-in that syncs later | Kids, attendance |
 | Live room ratios with an out-of-ratio alert | Rosters, kids |
 | Push notifications for pickup and shift reminders | All |
 | Sign-up sheets with item slots (potluck, carpool) | Sign-up sheets |
@@ -131,6 +141,5 @@ Ranked roughly by value. Order can change with feedback.
 
 
 - Sign-up default: open, approval required, or invite-only?
-- Is offline check-in needed in phase 4, or can it wait?
 - Which label printers should be supported, if any?
 - Are payments needed for registrations, or out of scope?

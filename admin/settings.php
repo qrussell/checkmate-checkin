@@ -361,6 +361,13 @@ function chkm_render_settings_page() {
 					</td>
 				</tr>
 				<tr>
+					<th scope="row"><?php esc_html_e( 'App', 'checkmate-checkin' ); ?></th>
+					<td>
+						<p><a href="<?php echo esc_url( chkm_app_url() ); ?>"><?php echo esc_html( chkm_app_url() ); ?></a></p>
+						<p class="description"><?php esc_html_e( 'The CheckMate app for phones and tablets: workspaces, household, check-in stations and coordinators. People add it to their home screen from there. To give it your own address, put the [checkmate_app] shortcode on a page; that page then shows the app full screen.', 'checkmate-checkin' ); ?></p>
+					</td>
+				</tr>
+				<tr>
 					<th scope="row"><?php esc_html_e( 'Sign-in page', 'checkmate-checkin' ); ?></th>
 					<td>
 						<p><a href="<?php echo esc_url( chkm_account_url() ); ?>"><?php echo esc_html( chkm_account_url() ); ?></a></p>

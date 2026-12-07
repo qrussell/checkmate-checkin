@@ -925,7 +925,7 @@ function chkm_render_account_home( $user ) {
 	$level   = chkm_access_level( (array) $user->roles );
 	$roles   = [];
 	foreach ( chkm_get_workspaces( [ 'ids' => array_keys( chkm_user_workspace_permissions( $user->ID ) ) ] ) as $ws ) {
-		if ( 'archived' === $ws->status ) {
+		if ( chkm_workspace_is_closed( $ws ) ) {
 			continue;
 		}
 		$label = '';
@@ -965,6 +965,7 @@ function chkm_render_account_home( $user ) {
 		<?php elseif ( 'admin' !== $level && 'manager' !== $level ) : ?>
 			<p class="chkm-note"><?php esc_html_e( 'You do not have a role in any workspace yet. You can still check your household in where a workspace is open to members.', 'checkmate-checkin' ); ?></p>
 		<?php endif; ?>
+		<p><a class="chkm-button chkm-open-app" href="<?php echo esc_url( chkm_app_url() ); ?>"><?php esc_html_e( 'Open the app', 'checkmate-checkin' ); ?></a></p>
 		<?php if ( current_user_can( 'chkm_admin_area' ) ) : ?>
 			<p><a class="chkm-button" href="<?php echo esc_url( admin_url( 'admin.php?page=chkm-workspaces' ) ); ?>"><?php esc_html_e( 'Open CheckMate admin', 'checkmate-checkin' ); ?></a></p>
 		<?php endif; ?>

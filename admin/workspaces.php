@@ -281,13 +281,34 @@ function chkm_handle_workspace() {
 
 		case 'archive':
 		case 'unarchive':
-			if ( ! chkm_oversees_workspace( $ws ) && ! chkm_can( 'edit_workspace', $id ) ) {
+			if ( ( ! chkm_oversees_workspace( $ws ) && ! chkm_can( 'edit_workspace', $id ) ) || 'suspended' === $ws->status ) {
 				chkm_forbidden();
 			}
 			// A self-serve workspace that was never approved goes back to being a draft.
 			$back = ! empty( $ws->self_serve ) && empty( $ws->approved_at ) ? 'draft' : 'active';
 			chkm_update_workspace( $id, [ 'status' => 'archive' === $op ? 'archived' : $back ] );
 			chkm_workspace_redirect( $id, chkm_workspace_home_tab( $ws ), 'archive' === $op ? 'archived' : 'unarchived' );
+			break;
+
+		case 'suspend':
+		case 'unsuspend':
+			if ( ! chkm_oversees_workspace( $ws ) ) {
+				chkm_forbidden();
+			}
+			if ( 'suspend' === $op ) {
+				chkm_suspend_workspace( $ws, sanitize_textarea_field( (string) ( $post['reason'] ?? '' ) ) );
+			} else {
+				chkm_unsuspend_workspace( $ws );
+			}
+			chkm_workspace_redirect( $id, 'oversight', 'suspend' === $op ? 'suspended' : 'unsuspended' );
+			break;
+
+		case 'revoke_station':
+			if ( ! chkm_oversees_workspace( $ws ) && ! chkm_can( 'edit_workspace', $id ) ) {
+				chkm_forbidden();
+			}
+			chkm_revoke_station( $id, absint( $post['station_id'] ?? 0 ) );
+			chkm_workspace_redirect( $id, chkm_workspace_home_tab( $ws ), 'station_revoked' );
 			break;
 
 		case 'approve':
@@ -493,6 +514,9 @@ function chkm_workspaces_notice( $notice ) {
 		'need_reason'      => [ 'error', __( 'Write the reason you need to look inside (at least a sentence). It is sent to the owner and kept in the log.', 'checkmate-checkin' ) ],
 		'emergency_open'   => [ 'warning', __( 'Emergency access is open for one hour. The owner was told why, and it is in the log.', 'checkmate-checkin' ) ],
 		'emergency_ended'  => [ 'success', __( 'Emergency access ended.', 'checkmate-checkin' ) ],
+		'suspended'        => [ 'warning', __( 'Workspace suspended. Its links and screens are closed to everyone until a site admin lifts it, and its owner was told.', 'checkmate-checkin' ) ],
+		'station_revoked'  => [ 'success', __( 'Station revoked. That device is not a station any more.', 'checkmate-checkin' ) ],
+		'unsuspended'      => [ 'success', __( 'Suspension lifted. The workspace works again.', 'checkmate-checkin' ) ],
 		'emergency_requested' => [ 'warning', __( 'Request sent. Another admin must approve it before you can look inside; they were emailed.', 'checkmate-checkin' ) ],
 		'emergency_approved'  => [ 'success', __( 'Approved. They have emergency access for one hour, and the owner was told.', 'checkmate-checkin' ) ],
 		'emergency_declined'  => [ 'success', __( 'Request declined. They were told.', 'checkmate-checkin' ) ],
@@ -633,6 +657,9 @@ function chkm_render_workspaces_list( array $ids, $notice, array $overseen = [] 
 						if ( 'archived' === $space->status ) {
 							echo ' · ' . esc_html__( 'Archived', 'checkmate-checkin' );
 						}
+						if ( 'suspended' === $space->status ) {
+							echo ' · <strong>' . esc_html__( 'Suspended', 'checkmate-checkin' ) . '</strong>';
+						}
 						if ( 'draft' === $space->status ) {
 							echo ' · <strong>' . esc_html__( 'Draft, waiting for approval', 'checkmate-checkin' ) . '</strong>';
 						}
@@ -719,6 +746,7 @@ function chkm_workspace_status_label( $status ) {
 		'active'   => __( 'Live', 'checkmate-checkin' ),
 		'draft'    => __( 'Draft, waiting for approval', 'checkmate-checkin' ),
 		'archived' => __( 'Archived', 'checkmate-checkin' ),
+		'suspended' => __( 'Suspended by a site admin', 'checkmate-checkin' ),
 	];
 	return $labels[ $status ] ?? (string) $status;
 }
@@ -902,6 +930,12 @@ function chkm_render_workspace_edit( $ws, $tab, $notice ) {
 	<?php if ( 'archived' === $ws->status ) : ?>
 		<div class="notice notice-warning inline"><p><?php esc_html_e( 'This workspace is archived: its check-in and sign-up links do not work.', 'checkmate-checkin' ); ?></p></div>
 	<?php endif; ?>
+	<?php if ( 'suspended' === $ws->status ) : ?>
+		<div class="notice notice-error inline"><p><?php esc_html_e( 'This workspace is suspended by a site admin: its links and screens are closed to its members until the suspension is lifted.', 'checkmate-checkin' ); ?></p></div>
+	<?php endif; ?>
+	<?php if ( chkm_emergency_only( (int) $ws->id ) ) : ?>
+		<div class="notice notice-warning inline"><p><?php esc_html_e( 'You are looking with emergency access: view only. Nothing can be changed, and every page you open here is recorded in the workspace\'s Log.', 'checkmate-checkin' ); ?></p></div>
+	<?php endif; ?>
 	<?php if ( chkm_workspace_is_draft( $ws ) ) : ?>
 		<div class="notice notice-warning inline chkm-draft-banner">
 			<p>
@@ -1030,6 +1064,8 @@ function chkm_render_workspace_settings_tab( $ws ) {
 		</form>
 	<?php endif; ?>
 
+	<?php chkm_render_workspace_stations( $ws ); ?>
+
 	<h2><?php esc_html_e( 'Archive or delete', 'checkmate-checkin' ); ?></h2>
 	<?php if ( ! $draft ) : ?>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-inline-form">
@@ -1038,6 +1074,52 @@ function chkm_render_workspace_settings_tab( $ws ) {
 		</form>
 	<?php endif; ?>
 	<?php chkm_render_workspace_delete_form( $ws ); ?>
+	<?php
+}
+
+/**
+ * Check-in stations of a workspace (shared devices set up in the app), each
+ * with a Revoke button: the device stops being a station on its next request.
+ *
+ * @param object $ws Workspace row.
+ */
+function chkm_render_workspace_stations( $ws ) {
+	$stations = chkm_get_stations( (int) $ws->id );
+	?>
+	<h2><?php esc_html_e( 'Check-in stations', 'checkmate-checkin' ); ?></h2>
+	<?php if ( ! $stations ) : ?>
+		<p class="description"><?php esc_html_e( 'No devices are stations. People who run check-in can make a shared tablet a station in the app, under Station.', 'checkmate-checkin' ); ?></p>
+		<?php
+		return;
+	endif;
+	?>
+	<table class="widefat striped chkm-stations">
+		<thead><tr>
+			<th scope="col"><?php esc_html_e( 'Station', 'checkmate-checkin' ); ?></th>
+			<th scope="col"><?php esc_html_e( 'Kind', 'checkmate-checkin' ); ?></th>
+			<th scope="col"><?php esc_html_e( 'Set up by', 'checkmate-checkin' ); ?></th>
+			<th scope="col"><?php esc_html_e( 'Last used', 'checkmate-checkin' ); ?></th>
+			<th scope="col"><span class="screen-reader-text"><?php esc_html_e( 'Revoke', 'checkmate-checkin' ); ?></span></th>
+		</tr></thead>
+		<tbody>
+			<?php foreach ( $stations as $station ) : ?>
+				<?php $maker = get_userdata( (int) $station->created_by ); ?>
+				<tr>
+					<td><?php echo esc_html( $station->label ); ?></td>
+					<td><?php echo esc_html( chkm_station_modes()[ $station->mode ] ?? $station->mode ); ?></td>
+					<td><?php echo esc_html( $maker ? $maker->display_name : '' ); ?></td>
+					<td><?php echo esc_html( mysql2date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), get_date_from_gmt( (string) $station->last_seen_at ) ) ); ?></td>
+					<td>
+						<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-inline-form">
+							<?php chkm_workspace_form_fields( 'revoke_station', (int) $ws->id ); ?>
+							<input type="hidden" name="station_id" value="<?php echo esc_attr( (string) $station->id ); ?>">
+							<button type="submit" class="button button-link-delete"><?php esc_html_e( 'Revoke', 'checkmate-checkin' ); ?></button>
+						</form>
+					</td>
+				</tr>
+			<?php endforeach; ?>
+		</tbody>
+	</table>
 	<?php
 }
 
@@ -1125,8 +1207,26 @@ function chkm_render_workspace_oversight_tab( $ws ) {
 		</form>
 	<?php endif; ?>
 
+	<h2><?php esc_html_e( 'Suspend', 'checkmate-checkin' ); ?></h2>
+	<?php if ( 'suspended' === $ws->status ) : ?>
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-inline-form">
+			<?php chkm_workspace_form_fields( 'unsuspend', (int) $ws->id ); ?>
+			<button type="submit" class="button button-primary"><?php esc_html_e( 'Lift suspension', 'checkmate-checkin' ); ?></button>
+		</form>
+	<?php else : ?>
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+			<?php chkm_workspace_form_fields( 'suspend', (int) $ws->id ); ?>
+			<p><label for="chkm-ws-suspend-reason"><?php esc_html_e( 'Reason (sent to the owner, optional)', 'checkmate-checkin' ); ?></label></p>
+			<textarea id="chkm-ws-suspend-reason" name="reason" rows="2" class="large-text"></textarea>
+			<p class="description"><?php esc_html_e( 'Closes its links and screens to everyone, the owner included, until you lift it. Unlike archiving, only a site admin can undo it. Nothing is deleted.', 'checkmate-checkin' ); ?></p>
+			<p><button type="submit" class="button"><?php esc_html_e( 'Suspend workspace', 'checkmate-checkin' ); ?></button></p>
+		</form>
+	<?php endif; ?>
+
+	<?php chkm_render_workspace_stations( $ws ); ?>
+
 	<h2><?php esc_html_e( 'Archive or delete', 'checkmate-checkin' ); ?></h2>
-	<?php if ( 'draft' !== $ws->status ) : ?>
+	<?php if ( ! in_array( $ws->status, [ 'draft', 'suspended' ], true ) ) : ?>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-inline-form">
 			<?php chkm_workspace_form_fields( 'archived' === $ws->status ? 'unarchive' : 'archive', (int) $ws->id ); ?>
 			<button type="submit" class="button"><?php echo 'archived' === $ws->status ? esc_html__( 'Make active again', 'checkmate-checkin' ) : esc_html__( 'Archive workspace', 'checkmate-checkin' ); ?></button>
@@ -1498,6 +1598,23 @@ function chkm_describe_log_entry( $row, array $roles ) {
 		case 'emergency_access_ended':
 			/* translators: %s: person */
 			return sprintf( __( '%s ended emergency access.', 'checkmate-checkin' ), $who );
+		case 'emergency_view':
+			/* translators: 1: person, 2: page */
+			return sprintf( __( '%1$s viewed %2$s with emergency access.', 'checkmate-checkin' ), $who, $d['page'] ?? '' );
+		case 'workspace_suspended':
+			/* translators: %s: reason */
+			return '' !== (string) ( $d['reason'] ?? '' ) ? sprintf( __( 'Suspended by a site admin. Reason: %s', 'checkmate-checkin' ), $d['reason'] ) : __( 'Suspended by a site admin.', 'checkmate-checkin' );
+		case 'workspace_unsuspended':
+			return __( 'Suspension lifted.', 'checkmate-checkin' );
+		case 'station_created':
+			/* translators: %s: station name */
+			return sprintf( __( 'Made a device the check-in station %s.', 'checkmate-checkin' ), $d['label'] ?? '' );
+		case 'station_revoked':
+			/* translators: %s: station name */
+			return sprintf( __( 'Revoked the check-in station %s.', 'checkmate-checkin' ), $d['label'] ?? '' );
+		case 'station_exited':
+			/* translators: %s: station name */
+			return sprintf( __( 'The check-in station %s was ended on its device with its PIN.', 'checkmate-checkin' ), $d['label'] ?? '' );
 		case 'emergency_requested':
 			/* translators: 1: person, 2: reason */
 			return sprintf( __( '%1$s asked for emergency access. Reason: %2$s', 'checkmate-checkin' ), $who, $d['reason'] ?? '' );

@@ -769,7 +769,7 @@ function chkm_get_invite( $token ) {
 		return null;
 	}
 	$ws = chkm_get_workspace( (int) $row->workspace_id );
-	return $ws && 'archived' !== $ws->status && isset( chkm_get_workspace_roles( $ws->id )[ $row->role_key ] ) ? $row : null;
+	return $ws && ! chkm_workspace_is_closed( $ws ) && isset( chkm_get_workspace_roles( $ws->id )[ $row->role_key ] ) ? $row : null;
 }
 
 /**

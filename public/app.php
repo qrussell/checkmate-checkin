@@ -1,0 +1,818 @@
+<?php
+/**
+ * The CheckMate app: one page, phone first, that installs to the home screen
+ * (web app manifest and service worker) and shows each person only the
+ * screens their permissions allow:
+ *
+ * - Home: their workspaces as colored tiles, and upcoming activities.
+ * - My household: the people in it, who may pick up, the household code.
+ * - Check-in: an activity's check-in screen (the same one its QR code opens).
+ * - Station: for people who run check-in, their activities, Who's here, and
+ *   turning a shared tablet into a station (see includes/stations.php).
+ * - Coordinator: today's and upcoming activities with counts and links.
+ *
+ * It lives at /checkmate/app/, or on any page holding the [checkmate_app]
+ * shortcode, which then shows the app full screen without the theme. Setup
+ * of workspaces, roles and activities stays in wp-admin.
+ *
+ * The service worker caches only the app's styles, scripts, icons and an
+ * offline notice, never a page with someone's data.
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+// ---------------------------------------------------------------------------
+// Routes and addresses
+// ---------------------------------------------------------------------------
+
+add_action( 'init', 'chkm_register_app_rewrite' );
+/** Route /checkmate/app/, its manifest and its service worker. */
+function chkm_register_app_rewrite() {
+	add_rewrite_rule( '^' . CHKM_URL_BASE . '/app/?$', 'index.php?chkm_app=shell', 'top' );
+	add_rewrite_rule( '^' . CHKM_URL_BASE . '/app/manifest\.webmanifest$', 'index.php?chkm_app=manifest', 'top' );
+	add_rewrite_rule( '^' . CHKM_URL_BASE . '/app/sw\.js$', 'index.php?chkm_app=sw', 'top' );
+}
+
+add_filter(
+	'query_vars',
+	function ( $vars ) {
+		$vars[] = 'chkm_app';
+		return $vars;
+	}
+);
+
+/**
+ * The page that holds [checkmate_app], if there is a published one.
+ *
+ * @return int Page id, or 0.
+ */
+function chkm_app_page_id() {
+	$id   = (int) get_option( 'chkm_app_page', 0 );
+	$post = $id ? get_post( $id ) : null;
+	return $post && 'publish' === $post->post_status && has_shortcode( (string) $post->post_content, 'checkmate_app' ) ? $id : 0;
+}
+
+add_action( 'save_post', 'chkm_remember_app_page', 10, 2 );
+/**
+ * Remember the page that holds [checkmate_app], so the app lives there.
+ *
+ * @param int     $post_id Post id.
+ * @param WP_Post $post    Post.
+ */
+function chkm_remember_app_page( $post_id, $post ) {
+	if ( wp_is_post_revision( $post_id ) || ! $post ) {
+		return;
+	}
+	if ( 'publish' === $post->post_status && has_shortcode( (string) $post->post_content, 'checkmate_app' ) ) {
+		update_option( 'chkm_app_page', (int) $post_id, false );
+	} elseif ( (int) get_option( 'chkm_app_page', 0 ) === (int) $post_id ) {
+		delete_option( 'chkm_app_page' );
+	}
+}
+
+/**
+ * The app's address, with screen arguments.
+ *
+ * @param array $args Query args (s for the screen, event, m for a message).
+ * @return string
+ */
+function chkm_app_url( array $args = [] ) {
+	$page = chkm_app_page_id();
+	if ( $page ) {
+		$url = get_permalink( $page );
+	} elseif ( get_option( 'permalink_structure' ) ) {
+		$url = home_url( user_trailingslashit( CHKM_URL_BASE . '/app' ) );
+	} else {
+		$url = add_query_arg( 'chkm_app', 'shell', home_url( '/' ) );
+	}
+	return $args ? add_query_arg( array_map( 'rawurlencode', array_map( 'strval', $args ) ), $url ) : $url;
+}
+
+/**
+ * Address of the manifest or the service worker.
+ *
+ * @param string $which manifest or sw.
+ * @return string
+ */
+function chkm_app_asset_url( $which ) {
+	if ( get_option( 'permalink_structure' ) ) {
+		return home_url( CHKM_URL_BASE . '/app/' . ( 'sw' === $which ? 'sw.js' : 'manifest.webmanifest' ) );
+	}
+	return add_query_arg( 'chkm_app', $which, home_url( '/' ) );
+}
+
+/**
+ * The path the app (and its service worker) covers.
+ *
+ * @return string
+ */
+function chkm_app_scope() {
+	$path = (string) wp_parse_url( chkm_app_url(), PHP_URL_PATH );
+	return '' !== $path ? trailingslashit( $path ) : '/';
+}
+
+add_action( 'template_redirect', 'chkm_maybe_render_app', 0 );
+/** Serve the app, its manifest and its service worker. */
+function chkm_maybe_render_app() {
+	$which = (string) get_query_var( 'chkm_app' );
+	if ( 'manifest' === $which ) {
+		chkm_send_app_manifest();
+	}
+	if ( 'sw' === $which ) {
+		chkm_send_app_service_worker();
+	}
+	$page = chkm_app_page_id();
+	if ( 'shell' === $which || ( $page && is_page( $page ) ) ) {
+		chkm_render_app_page();
+	}
+}
+
+add_shortcode( 'checkmate_app', 'chkm_app_shortcode' );
+/**
+ * [checkmate_app]: the page holding it shows the app full screen (see
+ * chkm_maybe_render_app()). Anywhere else it is a link to the app.
+ *
+ * @return string
+ */
+function chkm_app_shortcode() {
+	return '<p><a class="button" href="' . esc_url( chkm_app_url() ) . '">' . esc_html__( 'Open the CheckMate app', 'checkmate-checkin' ) . '</a></p>';
+}
+
+/** The web app manifest. */
+function chkm_send_app_manifest() {
+	$icons = [];
+	foreach ( [ 192, 512 ] as $size ) {
+		$site    = get_site_icon_url( $size );
+		$icons[] = [
+			'src'     => '' !== $site ? $site : CHKM_URL . 'assets/app-icon-' . $size . '.png',
+			'sizes'   => $size . 'x' . $size,
+			'type'    => 'image/png',
+			'purpose' => 'any',
+		];
+	}
+	$manifest = [
+		'name'             => chkm_organization_name(),
+		'short_name'       => mb_substr( chkm_organization_name(), 0, 12 ),
+		'description'      => __( 'Check-in, sign-ups and your household.', 'checkmate-checkin' ),
+		'id'               => chkm_app_scope(),
+		'start_url'        => chkm_app_url(),
+		'scope'            => chkm_app_scope(),
+		'display'          => 'standalone',
+		'background_color' => '#f4f6fb',
+		'theme_color'      => '#2f6fde',
+		'icons'            => $icons,
+	];
+	nocache_headers();
+	header( 'Content-Type: application/manifest+json; charset=utf-8' );
+	echo wp_json_encode( $manifest, JSON_UNESCAPED_SLASHES );
+	exit;
+}
+
+/** The service worker: caches the app's own files and an offline notice. */
+function chkm_send_app_service_worker() {
+	$files = [];
+	foreach ( [ 'checkin.css', 'register.css', 'checkin-parts.css', 'account.css', 'app.css', 'app.js', 'register.js', 'app-icon-192.png' ] as $file ) {
+		$files[] = CHKM_URL . 'assets/' . $file . '?ver=' . CHKM_VERSION;
+	}
+	$config = [
+		'cache'   => 'chkm-app-' . CHKM_VERSION,
+		'files'   => $files,
+		'offline' => chkm_app_url( [ 's' => 'offline' ] ),
+		'assets'  => CHKM_URL . 'assets/',
+	];
+	header( 'Content-Type: application/javascript; charset=utf-8' );
+	header( 'Service-Worker-Allowed: /' );
+	header( 'Cache-Control: no-cache' );
+	echo 'self.CHKM = ' . wp_json_encode( $config, JSON_UNESCAPED_SLASHES ) . ";\n";
+	echo file_get_contents( CHKM_DIR . 'assets/app-sw.js' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents,WordPress.Security.EscapeOutput.OutputNotEscaped -- the plugin's own script.
+	exit;
+}
+
+// ---------------------------------------------------------------------------
+// Who sees which screen
+// ---------------------------------------------------------------------------
+
+/**
+ * The app's screens a person may open, in menu order, with their labels.
+ *
+ * @param bool $signed_in  Someone is signed in.
+ * @param bool $runs       They may run a check-in station somewhere.
+ * @param bool $coordinates They manage activities, registrations or reports somewhere.
+ * @return array<string, string>
+ */
+function chkm_app_screens( $signed_in, $runs, $coordinates ) {
+	if ( ! $signed_in ) {
+		return [];
+	}
+	$screens = [
+		'home'      => __( 'Home', 'checkmate-checkin' ),
+		'household' => __( 'Household', 'checkmate-checkin' ),
+	];
+	if ( $runs ) {
+		$screens['station'] = __( 'Station', 'checkmate-checkin' );
+	}
+	if ( $coordinates ) {
+		$screens['coordinator'] = __( 'Coordinator', 'checkmate-checkin' );
+	}
+	return $screens;
+}
+
+/** Permissions that open the Coordinator screen. */
+function chkm_coordinator_permissions() {
+	return [ 'manage_activities', 'manage_registrations', 'view_reports' ];
+}
+
+/**
+ * Whether the person (or station) may open an activity's check-in screen in
+ * the app: a station's own activity, an activity of a workspace they belong
+ * to, or one on the public "choose your event" list.
+ *
+ * @param object|null $event Event row.
+ * @return bool
+ */
+function chkm_app_may_open_event( $event ) {
+	if ( ! $event ) {
+		return false;
+	}
+	$station = chkm_acting_station();
+	if ( $station ) {
+		return chkm_station_covers_event( $station, $event );
+	}
+	if ( ! is_user_logged_in() ) {
+		return false;
+	}
+	return chkm_permissions_in( (int) $event->workspace_id ) || chkm_event_listed( $event );
+}
+
+/**
+ * Open activities a person can check in to from Home: those of their
+ * workspaces and those on the public list, soonest first.
+ *
+ * @return object[]
+ */
+function chkm_app_upcoming_events() {
+	$mine = array_keys( chkm_user_workspace_permissions( get_current_user_id() ) );
+	$list = [];
+	foreach ( chkm_get_events( [ 'status' => 'open' ] ) as $event ) {
+		$ws = chkm_event_workspace( $event );
+		if ( chkm_workspace_is_closed( $ws ) ) {
+			continue;
+		}
+		if ( in_array( (int) $event->workspace_id, $mine, true ) || chkm_event_listed( $event ) ) {
+			$list[] = $event;
+		}
+	}
+	usort(
+		$list,
+		function ( $a, $b ) {
+			return strcmp( (string) $a->starts_at, (string) $b->starts_at );
+		}
+	);
+	return $list;
+}
+
+// ---------------------------------------------------------------------------
+// Form handler
+// ---------------------------------------------------------------------------
+
+add_action( 'admin_post_chkm_app', 'chkm_handle_app' );
+add_action( 'admin_post_nopriv_chkm_app', 'chkm_handle_app' );
+/** Form handler: set up a station on this device, or leave station mode. */
+function chkm_handle_app() {
+	$post = wp_unslash( $_POST ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked per operation below.
+	$op   = sanitize_key( (string) ( $post['op'] ?? '' ) );
+	$back = function ( $screen, $msg, array $more = [] ) {
+		wp_safe_redirect( chkm_app_url( array_merge( [ 's' => $screen ], $more, [ 'm' => $msg ] ) ) );
+		exit;
+	};
+
+	if ( 'exit_station' === $op ) {
+		// Not signed in on a station: its cookie is SameSite=Strict, so no other site can post here with it.
+		$station = chkm_acting_station();
+		if ( ! $station ) {
+			$back( 'home', '' );
+		}
+		$check = chkm_station_check_pin( $station, (string) ( $post['pin'] ?? '' ) );
+		if ( 'ok' !== $check ) {
+			$back( 'exit', 'locked' === $check ? 'pin_locked' : 'pin_wrong' );
+		}
+		chkm_revoke_station( (int) $station->workspace_id, (int) $station->id, 'station_exited' );
+		chkm_set_station_cookie( '' );
+		wp_safe_redirect( chkm_signin_url( chkm_app_url() ) );
+		exit;
+	}
+
+	if ( 'make_station' === $op ) {
+		check_admin_referer( 'chkm_app' );
+		$ws = chkm_get_workspace( absint( $post['workspace_id'] ?? 0 ) );
+		if ( ! $ws || chkm_workspace_is_closed( $ws ) || ! chkm_can( 'run_station', (int) $ws->id ) ) {
+			wp_die( esc_html__( 'You are not allowed to do that.', 'checkmate-checkin' ), 403 );
+		}
+		if ( (string) ( $post['pin'] ?? '' ) !== (string) ( $post['pin2'] ?? '' ) ) {
+			$back( 'station', 'pin_mismatch' );
+		}
+		$made = chkm_create_station(
+			$ws,
+			[
+				'label'    => $post['label'] ?? '',
+				'mode'     => $post['mode'] ?? 'self',
+				'event_id' => $post['event_id'] ?? 0,
+				'pin'      => $post['pin'] ?? '',
+			]
+		);
+		if ( is_wp_error( $made ) ) {
+			$back( 'station', 'station_' . $made->get_error_code() );
+		}
+		wp_logout();
+		chkm_set_station_cookie( $made['token'] );
+		wp_safe_redirect( chkm_app_url( [ 'm' => 'station_ready' ] ) );
+		exit;
+	}
+	$back( 'home', '' );
+}
+
+/**
+ * The app's messages.
+ *
+ * @return array<string, array{0: bool, 1: string}>
+ */
+function chkm_app_messages() {
+	return [
+		'station_ready'   => [ true, __( 'This device is a station now. Nobody is signed in on it. Use the PIN to leave station mode.', 'checkmate-checkin' ) ],
+		'pin_wrong'       => [ false, __( 'That PIN is not right.', 'checkmate-checkin' ) ],
+		'pin_locked'      => [ false, __( 'Too many wrong PINs. Try again in 15 minutes, or ask an admin to revoke this station.', 'checkmate-checkin' ) ],
+		'pin_mismatch'    => [ false, __( 'The two PINs are not the same.', 'checkmate-checkin' ) ],
+		'station_pin'     => [ false, __( 'Choose a PIN of 4 to 8 digits.', 'checkmate-checkin' ) ],
+		'station_event'   => [ false, __( 'That activity is not in this workspace.', 'checkmate-checkin' ) ],
+		'station_mode'    => [ false, __( 'You can only set up a station with what you may do yourself.', 'checkmate-checkin' ) ],
+		'station_db'      => [ false, __( 'The station could not be saved. Please try again.', 'checkmate-checkin' ) ],
+		'not_found'       => [ false, __( 'That activity is not open to you here.', 'checkmate-checkin' ) ],
+	];
+}
+
+// ---------------------------------------------------------------------------
+// The page
+// ---------------------------------------------------------------------------
+
+/** Render the app page and stop. */
+function chkm_render_app_page() {
+	if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+		define( 'DONOTCACHEPAGE', true );
+	}
+	nocache_headers();
+	header( 'X-Robots-Tag: noindex, nofollow', true );
+	header( 'Referrer-Policy: no-referrer', true );
+	status_header( 200 );
+	$GLOBALS['chkm_in_app'] = true;
+	include CHKM_DIR . 'templates/app-page.php';
+	exit;
+}
+
+/**
+ * The screen to show and its menu.
+ *
+ * @return array{screen: string, menu: array<string, string>, station: object|null}
+ */
+function chkm_app_state() {
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only routing.
+	$screen  = isset( $_GET['s'] ) ? sanitize_key( wp_unslash( $_GET['s'] ) ) : '';
+	$station = chkm_acting_station();
+	$uid     = get_current_user_id();
+	$menu    = chkm_app_screens(
+		(bool) $uid,
+		$uid && chkm_workspace_ids_where( 'run_station' ),
+		$uid && chkm_workspace_ids_where( chkm_coordinator_permissions() )
+	);
+	if ( 'offline' === $screen ) {
+		return [
+			'screen'  => 'offline',
+			'menu'    => [],
+			'station' => null,
+		];
+	}
+	if ( $station ) {
+		$screen = in_array( $screen, [ 'checkin', 'exit' ], true ) ? $screen : 'station_home';
+	} elseif ( ! $uid ) {
+		$screen = 'signin';
+	} elseif ( 'checkin' !== $screen && ! isset( $menu[ $screen ] ) ) {
+		$screen = 'home';
+	}
+	return [
+		'screen'  => $screen,
+		'menu'    => $menu,
+		'station' => $station,
+	];
+}
+
+/**
+ * The body of the current screen.
+ *
+ * @param array $state From chkm_app_state().
+ */
+function chkm_render_app_screen( array $state ) {
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only message key.
+	$msg      = isset( $_GET['m'] ) ? sanitize_key( wp_unslash( $_GET['m'] ) ) : '';
+	$messages = chkm_app_messages();
+	if ( isset( $messages[ $msg ] ) ) {
+		printf( '<p class="%1$s" role="status">%2$s</p>', $messages[ $msg ][0] ? 'chkm-ok' : 'chkm-alert', esc_html( $messages[ $msg ][1] ) );
+	}
+	switch ( $state['screen'] ) {
+		case 'offline':
+			echo '<h1>' . esc_html__( 'You are offline', 'checkmate-checkin' ) . '</h1>';
+			echo '<p>' . esc_html__( 'Check-in and sign-up need a connection. This page will work again when you are back online.', 'checkmate-checkin' ) . '</p>';
+			break;
+		case 'signin':
+			echo '<div class="chkm-account">';
+			chkm_render_signin( chkm_app_url(), '', false );
+			echo '</div>';
+			break;
+		case 'household':
+			echo '<h1>' . esc_html__( 'My household', 'checkmate-checkin' ) . '</h1>';
+			chkm_render_household_manager( chkm_app_url( [ 's' => 'household' ] ) );
+			break;
+		case 'checkin':
+			chkm_render_app_checkin();
+			break;
+		case 'station':
+			chkm_render_app_station();
+			break;
+		case 'coordinator':
+			chkm_render_app_coordinator();
+			break;
+		case 'station_home':
+			chkm_render_station_home( $state['station'] );
+			break;
+		case 'exit':
+			chkm_render_station_exit( $state['station'] );
+			break;
+		default:
+			chkm_render_app_home();
+	}
+}
+
+/**
+ * A list of activities with links into the app.
+ *
+ * @param object[] $events Event rows.
+ * @param callable $extra  Optional: more links for one event, as HTML.
+ */
+function chkm_render_app_event_list( array $events, $extra = null ) {
+	echo '<ul class="chkm-event-list chkm-app-events">';
+	foreach ( $events as $event ) {
+		$ws   = chkm_event_workspace( $event );
+		$when = chkm_event_when( $event );
+		echo '<li><a href="' . esc_url(
+			chkm_app_url(
+				[
+					's'     => 'checkin',
+					'event' => (int) $event->id,
+				]
+			)
+		) . '">';
+		if ( $ws ) {
+			echo '<span class="chkm-app-dot" style="background:' . esc_attr( chkm_sanitize_color( $ws->color ) ) . '" aria-hidden="true"></span>';
+		}
+		echo '<strong>' . esc_html( $event->title ) . '</strong>';
+		$meta = array_filter( [ $when, $ws ? $ws->name : '' ] );
+		if ( $meta ) {
+			echo '<span>' . esc_html( implode( ' · ', $meta ) ) . '</span>';
+		}
+		echo '</a>';
+		if ( $extra ) {
+			echo $extra( $event ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- callers escape.
+		}
+		echo '</li>';
+	}
+	echo '</ul>';
+}
+
+/** Home: workspaces as tiles, then upcoming activities. */
+function chkm_render_app_home() {
+	$user   = wp_get_current_user();
+	$perms  = chkm_user_workspace_permissions( $user->ID );
+	$spaces = array_filter(
+		chkm_get_workspaces( [ 'ids' => array_keys( $perms ) ] ),
+		function ( $ws ) {
+			return ! chkm_workspace_is_closed( $ws );
+		}
+	);
+	?>
+	<h1>
+		<?php
+		/* translators: %s: person's name */
+		echo esc_html( sprintf( __( 'Hi, %s', 'checkmate-checkin' ), $user->display_name ) );
+		?>
+	</h1>
+	<?php if ( $spaces ) : ?>
+		<h2><?php esc_html_e( 'My workspaces', 'checkmate-checkin' ); ?></h2>
+		<ul class="chkm-app-tiles">
+			<?php foreach ( $spaces as $ws ) : ?>
+				<?php
+				$role = '';
+				foreach ( chkm_get_workspace_people( (int) $ws->id ) as $person ) {
+					if ( (int) $person->user_id === (int) $user->ID ) {
+						$roles = chkm_get_workspace_roles( (int) $ws->id );
+						$role  = isset( $roles[ $person->role_key ] ) ? $roles[ $person->role_key ]->label : '';
+					}
+				}
+				?>
+				<li class="chkm-app-tile" style="--chkm-tile:<?php echo esc_attr( chkm_sanitize_color( $ws->color ) ); ?>">
+					<span class="dashicons dashicons-<?php echo esc_attr( $ws->icon ); ?>" aria-hidden="true"></span>
+					<strong><?php echo esc_html( $ws->name ); ?></strong>
+					<?php if ( '' !== $role ) : ?>
+						<span><?php echo esc_html( $role ); ?></span>
+					<?php elseif ( chkm_emergency_only( (int) $ws->id ) ) : ?>
+						<span><?php esc_html_e( 'Emergency access', 'checkmate-checkin' ); ?></span>
+					<?php endif; ?>
+				</li>
+			<?php endforeach; ?>
+		</ul>
+	<?php endif; ?>
+	<h2><?php esc_html_e( 'Check in', 'checkmate-checkin' ); ?></h2>
+	<?php
+	$events = chkm_app_upcoming_events();
+	if ( $events ) {
+		chkm_render_app_event_list( $events );
+	} else {
+		echo '<p class="chkm-note">' . esc_html__( 'Nothing is open for check-in right now.', 'checkmate-checkin' ) . '</p>';
+	}
+}
+
+/** An activity's check-in screen inside the app. */
+function chkm_render_app_checkin() {
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only routing.
+	$event = isset( $_GET['event'] ) ? chkm_get_event( absint( $_GET['event'] ) ) : null;
+	if ( ! chkm_app_may_open_event( $event ) ) {
+		echo '<p class="chkm-alert" role="status">' . esc_html( chkm_app_messages()['not_found'][1] ) . '</p>';
+		return;
+	}
+	$when = chkm_event_when( $event );
+	echo '<h1>' . esc_html( $event->title ) . '</h1>';
+	if ( '' !== $when || '' !== $event->location ) {
+		echo '<p class="chkm-meta">' . esc_html( implode( ' · ', array_filter( [ $when, $event->location ] ) ) ) . '</p>';
+	}
+	chkm_render_checkin( $event );
+}
+
+/** Station: the activities this person runs, and making this device a station. */
+function chkm_render_app_station() {
+	$ids    = chkm_workspace_ids_where( 'run_station' );
+	$spaces = array_filter(
+		chkm_get_workspaces( [ 'ids' => $ids ] ),
+		function ( $ws ) {
+			return ! chkm_workspace_is_closed( $ws );
+		}
+	);
+	$events = array_filter(
+		chkm_get_events(
+			[
+				'status'        => 'open',
+				'workspace_ids' => wp_list_pluck( $spaces, 'id' ),
+			]
+		),
+		'chkm_checkin_is_open'
+	);
+	?>
+	<h1><?php esc_html_e( 'Station', 'checkmate-checkin' ); ?></h1>
+	<?php if ( ! $events ) : ?>
+		<p class="chkm-note"><?php esc_html_e( 'None of your activities is open for check-in right now.', 'checkmate-checkin' ); ?></p>
+	<?php else : ?>
+		<?php
+		chkm_render_app_event_list(
+			array_values( $events ),
+			function ( $event ) {
+				$counts = chkm_event_attendance_counts( $event->id );
+				$url    = add_query_arg(
+					'chkm_view',
+					'roster',
+					chkm_app_url(
+						[
+							's'     => 'checkin',
+							'event' => (int) $event->id,
+						]
+					)
+				);
+				/* translators: %d: people checked in now */
+				return '<a class="chkm-app-sub" href="' . esc_url( $url ) . '">' . esc_html( sprintf( __( "Who's here (%d)", 'checkmate-checkin' ), $counts['here'] ) ) . '</a>';
+			}
+		);
+		?>
+	<?php endif; ?>
+
+	<?php if ( $spaces ) : ?>
+		<details class="chkm-section chkm-app-make-station">
+			<summary><h2><?php esc_html_e( 'Make this device a station', 'checkmate-checkin' ); ?></h2></summary>
+			<p class="chkm-note"><?php esc_html_e( 'For a shared tablet at the door. You will be signed out here, and the device keeps working as a station without anyone\'s account. The PIN takes it out of station mode.', 'checkmate-checkin' ); ?></p>
+			<p class="chkm-note"><?php esc_html_e( 'The app keeps the screen on while it is a station. After it starts, lock the tablet in the app with the steps below, so nobody can switch apps.', 'checkmate-checkin' ); ?></p>
+			<?php chkm_render_station_lockdown_steps(); ?>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-form">
+				<input type="hidden" name="action" value="chkm_app">
+				<input type="hidden" name="op" value="make_station">
+				<?php wp_nonce_field( 'chkm_app' ); ?>
+				<label><span><?php esc_html_e( 'Workspace', 'checkmate-checkin' ); ?></span>
+					<select name="workspace_id">
+						<?php foreach ( $spaces as $ws ) : ?>
+							<option value="<?php echo esc_attr( (string) $ws->id ); ?>"><?php echo esc_html( $ws->name ); ?></option>
+						<?php endforeach; ?>
+					</select></label>
+				<label><span><?php esc_html_e( 'Activity', 'checkmate-checkin' ); ?></span>
+					<select name="event_id">
+						<option value="0"><?php esc_html_e( 'Any open activity of the workspace', 'checkmate-checkin' ); ?></option>
+						<?php foreach ( $events as $event ) : ?>
+							<option value="<?php echo esc_attr( (string) $event->id ); ?>"><?php echo esc_html( $event->title ); ?></option>
+						<?php endforeach; ?>
+					</select></label>
+				<fieldset class="chkm-fieldset">
+					<legend><?php esc_html_e( 'Kind of station', 'checkmate-checkin' ); ?></legend>
+					<?php foreach ( chkm_station_modes() as $key => $label ) : ?>
+						<label class="chkm-check"><input type="radio" name="mode" value="<?php echo esc_attr( $key ); ?>" <?php checked( 'self', $key ); ?>> <?php echo esc_html( $label ); ?></label>
+					<?php endforeach; ?>
+				</fieldset>
+				<label><span><?php esc_html_e( 'Name of this station', 'checkmate-checkin' ); ?></span>
+					<input type="text" name="label" maxlength="100" placeholder="<?php esc_attr_e( 'Front door tablet', 'checkmate-checkin' ); ?>"></label>
+				<label><span><?php esc_html_e( 'PIN to leave station mode (4 to 8 digits)', 'checkmate-checkin' ); ?></span>
+					<input type="password" name="pin" inputmode="numeric" pattern="[0-9]{4,8}" autocomplete="new-password" required></label>
+				<label><span><?php esc_html_e( 'PIN again', 'checkmate-checkin' ); ?></span>
+					<input type="password" name="pin2" inputmode="numeric" pattern="[0-9]{4,8}" autocomplete="new-password" required></label>
+				<button type="submit" class="chkm-button"><?php esc_html_e( 'Make this device a station', 'checkmate-checkin' ); ?></button>
+			</form>
+		</details>
+	<?php endif; ?>
+	<?php
+}
+
+/** Coordinator: activities of the workspaces they coordinate, with counts. */
+function chkm_render_app_coordinator() {
+	$ids    = chkm_workspace_ids_where( chkm_coordinator_permissions() );
+	$events = [];
+	foreach ( chkm_get_events( [ 'workspace_ids' => $ids ] ) as $event ) {
+		if ( 'open' === $event->status || ( $event->starts_at && strtotime( $event->starts_at . ' UTC' ) >= strtotime( 'today' ) ) ) {
+			$events[] = $event;
+		}
+	}
+	?>
+	<h1><?php esc_html_e( 'Coordinator', 'checkmate-checkin' ); ?></h1>
+	<?php if ( ! $events ) : ?>
+		<p class="chkm-note"><?php esc_html_e( 'No open or upcoming activities.', 'checkmate-checkin' ); ?></p>
+	<?php endif; ?>
+	<ul class="chkm-app-coord">
+		<?php foreach ( $events as $event ) : ?>
+			<?php
+			$ws     = chkm_event_workspace( $event );
+			$counts = chkm_event_attendance_counts( $event->id );
+			$regs   = [];
+			if ( ! empty( $event->registration_enabled ) ) {
+				foreach ( chkm_get_event_registrations( $event->id ) as $reg ) {
+					$regs[ $reg->status ] = ( $regs[ $reg->status ] ?? 0 ) + 1;
+				}
+			}
+			?>
+			<li class="chkm-section">
+				<h2><?php echo esc_html( $event->title ); ?></h2>
+				<p class="chkm-meta"><?php echo esc_html( implode( ' · ', array_filter( [ chkm_event_when( $event ), $ws ? $ws->name : '', 'open' === $event->status ? __( 'Open', 'checkmate-checkin' ) : __( 'Closed', 'checkmate-checkin' ) ] ) ) ); ?></p>
+				<dl class="chkm-app-counts">
+					<div><dt><?php esc_html_e( 'Here now', 'checkmate-checkin' ); ?></dt><dd><?php echo esc_html( (string) $counts['here'] ); ?></dd></div>
+					<div><dt><?php esc_html_e( 'Check-ins', 'checkmate-checkin' ); ?></dt><dd><?php echo esc_html( (string) $counts['check_in'] ); ?></dd></div>
+					<?php if ( ! empty( $event->registration_enabled ) ) : ?>
+						<div><dt><?php esc_html_e( 'Registered', 'checkmate-checkin' ); ?></dt><dd><?php echo esc_html( (string) ( $regs['confirmed'] ?? 0 ) ); ?></dd></div>
+						<div><dt><?php esc_html_e( 'Waitlist', 'checkmate-checkin' ); ?></dt><dd><?php echo esc_html( (string) ( $regs['waitlist'] ?? 0 ) ); ?></dd></div>
+					<?php endif; ?>
+				</dl>
+				<p class="chkm-links">
+					<?php if ( chkm_can_in_event( 'run_station', $event ) && 'open' === $event->status ) : ?>
+						<a href="
+						<?php
+						echo esc_url(
+							add_query_arg(
+								'chkm_view',
+								'roster',
+								chkm_app_url(
+									[
+										's'     => 'checkin',
+										'event' => (int) $event->id,
+									]
+								)
+							)
+						);
+						?>
+						"><?php esc_html_e( "Who's here", 'checkmate-checkin' ); ?></a>
+					<?php endif; ?>
+					<?php if ( chkm_can_in_event( 'manage_activities', $event ) || chkm_can_in_event( 'manage_registrations', $event ) ) : ?>
+						<a href="
+						<?php
+						echo esc_url(
+							chkm_events_admin_url(
+								[
+									'action' => 'edit',
+									'event'  => (int) $event->id,
+								]
+							)
+						);
+						?>
+						"><?php esc_html_e( 'Edit and registrations', 'checkmate-checkin' ); ?></a>
+					<?php endif; ?>
+				</p>
+			</li>
+		<?php endforeach; ?>
+	</ul>
+	<?php
+}
+
+/**
+ * A station's home: its activity, or a choice of its workspace's open ones.
+ *
+ * @param object $station Station row.
+ */
+function chkm_render_station_home( $station ) {
+	$events = [];
+	foreach ( chkm_get_events(
+		[
+			'status'        => 'open',
+			'workspace_ids' => [ (int) $station->workspace_id ],
+		]
+	) as $event ) {
+		if ( chkm_station_covers_event( $station, $event ) && chkm_checkin_is_open( $event ) ) {
+			$events[] = $event;
+		}
+	}
+	echo '<h1>' . esc_html( $station->label ) . '</h1>';
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only message key.
+	if ( isset( $_GET['m'] ) && 'station_ready' === $_GET['m'] ) {
+		chkm_render_station_lockdown_steps( true );
+	}
+	if ( ! $events ) {
+		echo '<p class="chkm-note">' . esc_html__( 'Nothing is open for check-in at this station right now.', 'checkmate-checkin' ) . '</p>';
+		return;
+	}
+	if ( 1 === count( $events ) ) {
+		$_GET['event'] = (string) $events[0]->id; // The one activity: show it straight away.
+		chkm_render_app_checkin();
+		return;
+	}
+	echo '<p>' . esc_html__( 'Choose your activity.', 'checkmate-checkin' ) . '</p>';
+	chkm_render_app_event_list( $events );
+}
+
+/**
+ * Leave station mode with the PIN.
+ *
+ * @param object $station Station row.
+ */
+function chkm_render_station_exit( $station ) {
+	?>
+	<h1><?php esc_html_e( 'Leave station mode', 'checkmate-checkin' ); ?></h1>
+	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-form">
+		<input type="hidden" name="action" value="chkm_app">
+		<input type="hidden" name="op" value="exit_station">
+		<label><span><?php esc_html_e( 'PIN', 'checkmate-checkin' ); ?></span>
+			<input type="password" name="pin" inputmode="numeric" autocomplete="off" required></label>
+		<button type="submit" class="chkm-button"><?php esc_html_e( 'Leave station mode', 'checkmate-checkin' ); ?></button>
+	</form>
+	<p class="chkm-note">
+		<?php
+		/* translators: %s: station name */
+		echo esc_html( sprintf( __( 'This ends the station %s on this device.', 'checkmate-checkin' ), $station->label ) );
+		?>
+	</p>
+	<?php
+}
+
+/**
+ * How to lock a tablet in the app (kiosk mode), for its kind of device. A web
+ * app cannot stop people switching apps itself; the tablet's own setting
+ * does. Both sets of steps are in the page, and app.js shows the one for
+ * this device.
+ *
+ * @param bool $open Show the steps open, not folded away.
+ */
+function chkm_render_station_lockdown_steps( $open = false ) {
+	?>
+	<details class="chkm-section chkm-lockdown"<?php echo $open ? ' open' : ''; ?>>
+		<summary><h2><?php esc_html_e( 'Lock this tablet in the app (kiosk mode)', 'checkmate-checkin' ); ?></h2></summary>
+		<div class="chkm-lockdown-ios">
+			<h3><?php esc_html_e( 'iPad or iPhone: Guided Access', 'checkmate-checkin' ); ?></h3>
+			<ol>
+				<li><?php esc_html_e( 'Open Settings, then Accessibility, then Guided Access, and turn it on.', 'checkmate-checkin' ); ?></li>
+				<li><?php esc_html_e( 'Tap Passcode Settings and set a passcode that only staff know.', 'checkmate-checkin' ); ?></li>
+				<li><?php esc_html_e( 'In the same Guided Access screen, set Display Auto-Lock to Never.', 'checkmate-checkin' ); ?></li>
+				<li><?php esc_html_e( 'Come back to this app, triple-click the top button (or the Home button), and tap Start.', 'checkmate-checkin' ); ?></li>
+				<li><?php esc_html_e( 'To leave: triple-click again, type the Guided Access passcode, and tap End.', 'checkmate-checkin' ); ?></li>
+			</ol>
+		</div>
+		<div class="chkm-lockdown-android">
+			<h3><?php esc_html_e( 'Android: app pinning', 'checkmate-checkin' ); ?></h3>
+			<ol>
+				<li><?php esc_html_e( 'Open Settings, then Security (on some tablets Security and privacy, then More security settings), and turn on App pinning (also called Screen pinning or Pin app).', 'checkmate-checkin' ); ?></li>
+				<li><?php esc_html_e( 'Turn on asking for the PIN, pattern or password before unpinning.', 'checkmate-checkin' ); ?></li>
+				<li><?php esc_html_e( 'In Settings, then Display, set Screen timeout to the longest time.', 'checkmate-checkin' ); ?></li>
+				<li><?php esc_html_e( 'Come back to this app, open the recent apps screen, tap this app\'s icon at the top of its card, and tap Pin.', 'checkmate-checkin' ); ?></li>
+				<li><?php esc_html_e( 'To leave: touch and hold Back and Recent apps together (or swipe up and hold), then unlock the tablet.', 'checkmate-checkin' ); ?></li>
+			</ol>
+		</div>
+		<p class="chkm-note"><?php esc_html_e( 'Keep the tablet plugged in: a screen that stays on uses the battery quickly. The station PIN and the tablet\'s Guided Access or unpinning code are different: the first ends station mode, the second lets someone leave the app.', 'checkmate-checkin' ); ?></p>
+		<p class="chkm-note"><?php esc_html_e( 'For a tablet that starts in this app even after a restart, use a device management tool: Single App Mode on iPad (Apple Configurator or an MDM), or a kiosk app such as Fully Kiosk Browser or a managed kiosk mode on Android.', 'checkmate-checkin' ); ?></p>
+	</details>
+	<?php
+}
