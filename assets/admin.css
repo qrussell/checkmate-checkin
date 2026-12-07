@@ -515,3 +515,8 @@
 		min-width: 180px;
 	}
 }
+
+.chkm-google-steps {
+	margin: 6px 0 10px 1.5em;
+	list-style: decimal;
+}

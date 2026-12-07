@@ -128,3 +128,27 @@
 		} );
 	}
 }() );
+
+/* Copy buttons next to read-only fields: <button class="chkm-copy-field" data-target="field-id">. */
+( function () {
+	'use strict';
+
+	var copied = window.CHKM_ADMIN && window.CHKM_ADMIN.i18n ? window.CHKM_ADMIN.i18n.copied : 'Copied';
+	document.addEventListener( 'click', function ( e ) {
+		var button = e.target.closest ? e.target.closest( '.chkm-copy-field' ) : null;
+		var input = button ? document.getElementById( button.getAttribute( 'data-target' ) ) : null;
+		if ( ! input ) {
+			return;
+		}
+		var done = function () {
+			button.textContent = copied;
+		};
+		if ( navigator.clipboard && window.isSecureContext ) {
+			navigator.clipboard.writeText( input.value ).then( done );
+		} else {
+			input.select();
+			document.execCommand( 'copy' );
+			done();
+		}
+	} );
+}() );
