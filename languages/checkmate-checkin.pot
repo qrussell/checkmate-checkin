@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-07T20:21:42+00:00\n"
+"POT-Creation-Date: 2026-12-07T20:45:39+00:00\n"
 "Project-Id-Version: CheckMate 0.1.0-beta.2\n"
 "Report-Msgid-Bugs-To: https://github.com/qrussell/checkmate-checkin/issues\n"
 "X-Domain: checkmate-checkin\n"
@@ -1735,6 +1735,10 @@ msgstr ""
 
 #: admin/settings.php:675
 msgid "In Google Cloud Console, open APIs & Services → Credentials and create an OAuth client ID of type \"Web application\" (or open the one you have)."
+msgstr ""
+
+#: admin/settings.php:675
+msgid "Open Google Cloud Console credentials"
 msgstr ""
 
 #: admin/settings.php:676

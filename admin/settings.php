@@ -672,7 +672,7 @@ function chkm_render_google_redirect_help() {
 		echo '<div class="notice notice-warning inline"><p>' . esc_html( $messages[ $problem ] ) . '</p></div>';
 	}
 	echo '<ol class="description chkm-google-steps">';
-	echo '<li>' . esc_html__( 'In Google Cloud Console, open APIs & Services → Credentials and create an OAuth client ID of type "Web application" (or open the one you have).', 'checkmate-checkin' ) . '</li>';
+	echo '<li>' . esc_html__( 'In Google Cloud Console, open APIs & Services → Credentials and create an OAuth client ID of type "Web application" (or open the one you have).', 'checkmate-checkin' ) . ' <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Open Google Cloud Console credentials', 'checkmate-checkin' ) . '</a></li>';
 	echo '<li>' . esc_html__( 'Under "Authorized redirect URIs", add the address above. It must match exactly: https, www or no www, and the slash at the end. Leave "Authorized JavaScript origins" empty.', 'checkmate-checkin' ) . '</li>';
 	echo '<li>' . esc_html__( 'Save, then paste the client ID and secret here. Google can take a few minutes to apply a new redirect URI.', 'checkmate-checkin' ) . '</li>';
 	echo '</ol>';

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: CheckMate 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/qrussell/checkmate-checkin/issues\n"
-"POT-Creation-Date: 2026-12-07T20:21:42+00:00\n"
+"POT-Creation-Date: 2026-12-07T20:45:39+00:00\n"
 "PO-Revision-Date: 2026-12-07 00:00+0000\n"
 "Last-Translator: CheckMate\n"
 "Language-Team: Spanish\n"
@@ -1964,6 +1964,10 @@ msgid ""
 msgstr ""
 "En Google Cloud Console, abre APIs y servicios → Credenciales y crea un ID "
 "de cliente de OAuth de tipo \"Aplicación web\" (o abre el que ya tienes)."
+
+#: admin/settings.php:675
+msgid "Open Google Cloud Console credentials"
+msgstr "Abrir las credenciales de Google Cloud Console"
 
 #: admin/settings.php:676
 msgid ""
