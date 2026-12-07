@@ -337,7 +337,7 @@ What a browser app can and cannot do:
 
 | Capability | Plan | Limits |
 |---|---|---|
-| Install to home screen | Web app manifest and service worker from the plugin | Needs HTTPS; on iPhone, install is manual (Share, Add to Home Screen) |
+| Install to home screen | Web app manifest and service worker from the plugin | Needs HTTPS. An install card (`templates/install-banner.php`, `assets/install.js`) uses the browser's install prompt on Android and shows the Share, Add to Home Screen steps on iPhone; QR code pages link to the app to install it. Hidden when installed, on stations, and for 30 days after it is closed |
 | QR scanning | Phone camera in the browser | Needs camera permission |
 | Offline | Optional (off by default): stations and staff phones keep today's check-in list, encrypted, and queue check-ins to send later. See [Offline check-in](#offline-check-in) | Sign-up, registration and new families need a connection |
 | Push notifications | Standard web push | On iPhone only after install, iOS 16.4 or later |

@@ -19,14 +19,18 @@ Five wrong passwords lock the account for 15 minutes, and you get an email about
 
 ## Add the app to your phone
 
-The CheckMate app is at `your-site/checkmate/app/`. Add it to your home screen so it opens full screen, like any other app:
+The CheckMate app is at `your-site/checkmate/app/`. Install it on your home screen so it opens full screen, like any other app. You don't need an app store: an **Install the app** card shows up when you open the app, and when you scan a check-in or sign-up QR code (there it says **Get the app** and takes you to the app to install it).
 
-- **iPhone or iPad (Safari):** tap **Share**, then **Add to Home Screen**.
-- **Android (Chrome):** tap **Install app**, or **Add to home screen** in the browser menu.
+- **Android:** tap **Install** on the card, then **Install** again in the box that pops up. The app's icon appears on your home screen. If your browser shows no Install button, the card tells you to open the browser menu (⋮) and tap **Install app** or **Add to Home screen**.
+- **iPhone or iPad:** use Safari. The card shows the steps: tap **Share** (the square with the arrow pointing up), scroll down, tap **Add to Home Screen**, then **Add**. If you opened the link in another app (Facebook, Gmail, Chrome...), the card says to open the page in Safari first and gives you a **Copy link** button to paste there.
 
-The app reminds you the first time you open it.
+<img src="images/member-install-qr.png" alt="The Get the app card at the top of a check-in page opened from a QR code" width="300">
 
-<img src="images/member-app-home.png" alt="The app's home screen: My workspaces tiles, activities open for check-in, and the reminder to add the app to the home screen" width="300">
+<img src="images/member-install-android.png" alt="The Install the app card on Android, with an Install button" width="300"> <img src="images/member-install-iphone.png" alt="The Install the app card on iPhone: tap Share, scroll down and tap Add to Home Screen, then tap Add" width="300">
+
+Not now? Tap **×** on the card and it stays away for 30 days. Scan a QR code and tap **Get the app** whenever you want it back. The card never shows inside the installed app, or on a check-in station.
+
+<img src="images/member-app-home.png" alt="The app's home screen: My workspaces tiles, activities open for check-in, and the card for installing the app" width="300">
 
 **Home** shows the programs you belong to (with your role in each) and what is open for check-in. The menu at the bottom has **My pass**, **My schedule** (if you volunteer), **Sign up** and **Household**. **Account**, at the top right, is where you change your contact details and password, and link or unlink Google.
 

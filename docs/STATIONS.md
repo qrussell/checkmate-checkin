@@ -14,7 +14,7 @@ A station can be for one activity, or for every open activity of its workspace (
 ## Set one up
 
 1. On the tablet, open the app (`/checkmate/app/`, or your `[checkmate_app]` page) and sign in as someone who may run a check-in station.
-2. Add the app to the home screen, so it opens full screen: on iPad tap **Share**, then **Add to Home Screen**; on Android tap **Install app** or **Add to home screen** in the browser menu.
+2. Add the app to the home screen, so it opens full screen: the **Install the app** card shows how (on Android tap **Install**; on iPad, in Safari, tap **Share**, then **Add to Home Screen**). Once the tablet is a station the card no longer shows.
 3. Open **Station**, then **Make this device a station**. Choose the workspace, the activity (or any open activity), the kind of station, a name such as "Front door tablet", and a PIN of 4 to 8 digits.
 4. You are signed out on that tablet, and it shows the station's check-in screen.
 

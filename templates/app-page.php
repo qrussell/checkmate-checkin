@@ -49,11 +49,6 @@ $chkm_css      = [ 'checkin.css', 'register.css', 'checkin-parts.css', 'account.
 			<?php endforeach; ?>
 		</nav>
 	<?php endif; ?>
-	<div class="chkm-app-install" hidden>
-		<p class="chkm-app-install-ios" hidden><?php esc_html_e( 'To add this app to your home screen, tap Share, then "Add to Home Screen".', 'checkmate-checkin' ); ?></p>
-		<button type="button" class="chkm-button chkm-app-install-button" hidden><?php esc_html_e( 'Add to home screen', 'checkmate-checkin' ); ?></button>
-		<button type="button" class="chkm-app-install-close" aria-label="<?php esc_attr_e( 'Close', 'checkmate-checkin' ); ?>">&times;</button>
-	</div>
 	<script>window.chkmApp = <?php echo wp_json_encode( [ 'sw' => chkm_app_asset_url( 'sw' ), 'scope' => chkm_app_scope(), 'close' => __( 'Close', 'checkmate-checkin' ) ], JSON_UNESCAPED_SLASHES ); ?>;</script>
 	<?php if ( 'offline' !== $chkm_state['screen'] ) : ?>
 		<script>window.chkmOffline = <?php echo wp_json_encode( chkm_offline_client_config(), JSON_UNESCAPED_SLASHES ); ?>;</script>
@@ -66,5 +61,11 @@ $chkm_css      = [ 'checkin.css', 'register.css', 'checkin-parts.css', 'account.
 	<script src="<?php echo esc_url( chkm_app_file_url( 'register.js' ) ); ?>"></script>
 	<script src="<?php echo esc_url( chkm_app_file_url( 'app.js' ) ); ?>"></script>
 	<script src="<?php echo esc_url( chkm_app_file_url( 'offline.js' ) ); ?>"></script>
+	<?php
+	if ( ! $chkm_state['station'] && 'offline' !== $chkm_state['screen'] ) {
+		$chkm_install_mode = 'app';
+		include CHKM_DIR . 'templates/install-banner.php';
+	}
+	?>
 </body>
 </html>

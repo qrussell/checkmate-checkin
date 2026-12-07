@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-07T17:00:03+00:00\n"
-"Project-Id-Version: CheckMate 0.1.0-beta.1\n"
+"POT-Creation-Date: 2026-12-07T18:42:38+00:00\n"
+"Project-Id-Version: CheckMate 0.1.0-beta.2\n"
 "Report-Msgid-Bugs-To: https://github.com/qrussell/checkmate-checkin/issues\n"
 "X-Domain: checkmate-checkin\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -1163,7 +1163,7 @@ msgstr ""
 msgid "%1$d on %2$s"
 msgstr ""
 
-#. translators: 1: check-ins, 2: capacity, 3: percent, 4: date
+#. translators: 1: check-ins, 2: date
 #: admin/reports.php:163
 #, php-format
 msgid "%1$d of %2$d (%3$d%%) on %4$s"
@@ -2529,7 +2529,7 @@ msgstr ""
 msgid "Changed %1$s from %2$s to %3$s."
 msgstr ""
 
-#. translators: 1: person, 2: role
+#. translators: 1: person, 2: old role, 3: new role
 #: admin/workspaces.php:1665
 #, php-format
 msgid "Gave %1$s the role %2$s."
@@ -3001,7 +3001,7 @@ msgstr ""
 msgid "Ages %1$s–%2$s"
 msgstr ""
 
-#. translators: %s: youngest age
+#. translators: 1: youngest age, 2: oldest age
 #: includes/kids.php:239
 #, php-format
 msgid "Ages %s and up"
@@ -4281,6 +4281,7 @@ msgstr ""
 msgid "Set up your household first. Your pass then shows here."
 msgstr ""
 
+#. translators: %s: person's name
 #: public/app-member.php:92
 #: public/checkin.php:1054
 #: public/checkin.php:1560
@@ -5285,23 +5286,69 @@ msgstr ""
 msgid "Your account"
 msgstr ""
 
-#: templates/app-page.php:53
-msgid "To add this app to your home screen, tap Share, then \"Add to Home Screen\"."
-msgstr ""
-
-#: templates/app-page.php:54
-msgid "Add to home screen"
-msgstr ""
-
-#: templates/app-page.php:55
-#: templates/app-page.php:57
+#: templates/app-page.php:52
 msgid "Close"
 msgstr ""
 
-#: templates/checkin-page.php:44
+#: templates/checkin-page.php:50
 msgid "No events are open for check-in right now."
 msgstr ""
 
-#: templates/checkin-page.php:46
+#: templates/checkin-page.php:52
 msgid "Choose your event to check in."
+msgstr ""
+
+#: templates/install-banner.php:21
+#: templates/install-banner.php:24
+msgid "Install the app"
+msgstr ""
+
+#: templates/install-banner.php:26
+msgid "Check in and sign up faster next time, right from your home screen."
+msgstr ""
+
+#: templates/install-banner.php:27
+msgid "Get the app"
+msgstr ""
+
+#: templates/install-banner.php:29
+msgid "Open it from your home screen, full screen, like any other app."
+msgstr ""
+
+#: templates/install-banner.php:30
+msgid "Install"
+msgstr ""
+
+#. translators: %s: the Share icon (a square with an arrow pointing up).
+#: templates/install-banner.php:35
+#, php-format
+msgid "Tap Share %s in the browser bar."
+msgstr ""
+
+#: templates/install-banner.php:38
+msgid "Scroll down and tap \"Add to Home Screen\"."
+msgstr ""
+
+#: templates/install-banner.php:39
+msgid "Tap \"Add\". The app is on your home screen."
+msgstr ""
+
+#: templates/install-banner.php:42
+msgid "To install the app, open this page in Safari, then tap Share and \"Add to Home Screen\"."
+msgstr ""
+
+#: templates/install-banner.php:43
+msgid "Link copied. Paste it in Safari."
+msgstr ""
+
+#: templates/install-banner.php:43
+msgid "Copy link"
+msgstr ""
+
+#: templates/install-banner.php:45
+msgid "Open your browser menu (⋮) and tap \"Install app\" or \"Add to Home screen\"."
+msgstr ""
+
+#: templates/install-banner.php:48
+msgid "Not now"
 msgstr ""

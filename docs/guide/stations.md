@@ -18,7 +18,7 @@ A station can serve one activity, or every open activity of its workspace (it th
 You need: the tablet, its charger, and your own CheckMate sign-in.
 
 1. On the tablet, open the app (`your-site/checkmate/app/`) and sign in.
-2. Add the app to the home screen so it opens full screen. On iPad: tap **Share**, then **Add to Home Screen**. On Android: tap **Install app** or **Add to home screen** in the browser menu. Open it from the new icon.
+2. Add the app to the home screen so it opens full screen. The **Install the app** card shows how: on Android tap **Install**; on iPad, in Safari, tap **Share**, then **Add to Home Screen**. Once the tablet is a station the card no longer shows. Open it from the new icon.
 3. Tap **Station** in the menu at the bottom, then **Make this device a station**.
 4. Fill in the form:
 
