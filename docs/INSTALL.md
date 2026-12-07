@@ -55,6 +55,9 @@ Go to **CheckMate → Settings**:
 - **Main organization name** and **kind of organization**: shown on check-in pages and printed signs.
 - **Organizations**: leave off unless separate groups need separate admins (see [Organizations](DESIGN.md#organizations-optional)). Turning it on adds CheckMate → Organizations and puts every existing workspace into the main organization.
 - **Self-serve workspaces**: leave off unless members should be able to start their own workspaces. When on, each member may start up to the limit you set (2 by default), and each one stays a draft until an Administrator, a CheckMate Manager or an organization admin approves it (see [Draft workspaces](DESIGN.md#draft-workspaces-and-approval)).
+- **Sign-up**: Open (default; people confirm their email), Needs approval, or Invite only. The account page is at `/checkmate/account/`.
+- **Google sign-in** (optional): paste a Google client ID and secret, and add `https://your-site/checkmate/google/` as an authorized redirect URI in the Google Cloud console.
+- **Emergency access second approval** (optional, off by default): makes an admin's emergency access to a workspace wait for a second admin. Changing it emails every Administrator and CheckMate Manager.
 - **Text message confirmations**: leave Off to use email only, or choose Twilio and enter the Account SID, Auth Token and the Twilio number to send from.
 - **When the plugin is deleted**: leave unticked so records survive a reinstall.
 - **Front door QR code**: one code that lists every open activity. Print it for a permanent sign. Keep the address off public web pages, since it contains a secret key.
@@ -65,12 +68,12 @@ Each program gets a workspace (see the [design overview](DESIGN.md#workspaces)).
 
 1. Go to **CheckMate → Workspaces** and add one, choosing the type closest to the program (Kids check-in, Event registration, Volunteer management...). Sites upgraded from an earlier preview already have workspaces made from their events: review their names and colors.
 2. In the workspace's **People** tab, add the people who run it and give each a role: Workspace admin, Coordinator, Staff or Volunteer.
-3. Give anyone who should oversee CheckMate across the whole site the **CheckMate Manager** role under **Users → Edit user**. It carries no WordPress admin rights, so a ministry director or office manager can run CheckMate without being able to change the website. Do **not** make people WordPress Administrators just so they can run CheckMate. If someone also needs to edit the website, give them the WordPress role for that (Editor, for example) and their CheckMate access separately; see [Two separate layers](DESIGN.md#two-separate-layers).
+3. Give anyone who should oversee CheckMate across the whole site **CheckMate access: Manager** under **Users → Edit user** (the field sits beside the WordPress role and never changes it). It carries no WordPress admin rights, so a ministry director or office manager can run CheckMate without being able to change the website. Do **not** make people WordPress Administrators just so they can run CheckMate. If someone also needs to edit the website, give them the WordPress role for that (Editor, for example) and their CheckMate access separately; see [Two separate layers](DESIGN.md#two-separate-layers).
 
-From phase 2, workspaces are private to their members: the person who creates a workspace owns it, and a WordPress Administrator sees what is inside only if they are a member of it. If you create workspaces for others while setting up, transfer each one to the person who will run it.
-4. Under **Settings → General**, decide whether visitors may create their own accounts (**Anyone can register**). If so, set **New User Default Role** to **CheckMate Member**. See [Member access](MEMBER-ACCESS.md) for the trade-offs.
+Workspaces are private to their members: the person who creates a workspace owns it, and a WordPress Administrator sees what is inside only if they are a member of it. If you create workspaces for others while setting up, transfer each one to the person who will run it. Workspaces from an earlier preview are owned by their Workspace admin, or else by the first Administrator.
+4. Members create their own accounts on CheckMate's account page, so leave WordPress' **Anyone can register** setting off. Choose the sign-up mode under CheckMate → Settings instead (step 4 above and [Member access](MEMBER-ACCESS.md)).
 
-Households live in **CheckMate → People**, shared by every workspace. Administrators and CheckMate Managers can add families there ahead of time, and export contact details as CSV. From phase 2 it shows each admin only the households in workspaces they belong to.
+Households live in **CheckMate → People**, shared by every workspace. Administrators and CheckMate Managers can add families there ahead of time, and export contact details as CSV. It shows each admin only the households of workspaces they belong to, and the ones they added.
 
 ### 6. Add an activity and its QR code
 
@@ -85,7 +88,7 @@ Go to **CheckMate → Activities** and add an activity (an event) to the workspa
 
 ### 8. Give members a home page
 
-Members need one bookmarkable page for their household and, later, the app. Follow [Member access](MEMBER-ACCESS.md).
+Members sign in at `/checkmate/account/`. Add it and a My family page (`[checkmate_household]`) to the site menu. Follow [Member access](MEMBER-ACCESS.md).
 
 ## Updates
 

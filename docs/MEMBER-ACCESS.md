@@ -1,128 +1,93 @@
 # Member access: giving members their dashboard
 
-Members (parents, attendees, volunteers) should never need wp-admin. Their "dashboard" is a page on the public site where they see their household, check in, and sign up. This guide sets that page up and covers how members get accounts, how they sign in, and what to keep away from them.
+Members (parents, attendees, volunteers) never need wp-admin. Their dashboard is on the public site: the CheckMate account page, their household, and the check-in and sign-up pages. This guide covers how members get accounts, how they sign in, where they go, and what stays private.
 
 ## What a member's dashboard is
 
 | Today | After phase 3 (the phone app) |
 |---|---|
-| A page with the `[checkmate_household]` shortcode: the household code, the people in the household with notes for staff, contact details, and who else may pick up the children | One page with the `[checkmate_app]` shortcode, installable on the phone's home screen: My workspaces, My household, My pass, Sign up and My schedule |
-| The check-in page an activity's QR code opens, where signed-in members tap their household to check in | The same screens inside the app, plus scanning from the app |
-| Sign-up pages from activity links or `[checkmate_register event="ID"]` | Sign up inside the app |
-
-Set up the page now with `[checkmate_household]`; when the app ships, swap in `[checkmate_app]` on the same page so bookmarks and home-screen icons keep working.
+| **Account page** at `/checkmate/account/` (or any page with `[checkmate_account]`): sign in, create an account, Continue with Google, accept an invite, then contact details, password, linked sign-ins and the workspaces they can open | The same account screens inside the app |
+| **My household**, on any page with `[checkmate_household]`: the household code, the people in it with notes for staff, contact details, and who else may pick up the children | My household and My pass screens in the app |
+| The **check-in page** an activity's QR code opens, where signed-in members tap their household | The Station and check-in screens in the app |
+| **Sign-up pages** from activity links or `[checkmate_register event="ID"]` | Sign up inside the app |
 
 ```mermaid
 flowchart LR
-    S["Member signs in"] --> P["My CheckMate page<br/>(your-site/my-checkmate/)"]
-    P --> H["My household<br/>people, notes, pickup adults, code"]
-    P --> L["Links to sign-up pages"]
+    S["Member signs in<br/>password or Google"] --> A["Account page<br/>/checkmate/account/"]
+    A --> H["My family page<br/>[checkmate_household]"]
+    A --> W["Workspaces they belong to"]
     Q["QR code at the door"] --> C["Check-in page<br/>tap household, check in"]
-    S -. "not wp-admin" .-x W["wp-admin"]
+    S -. "CheckMate keeps members out" .-x X["wp-admin"]
 ```
 
-## 1. Create the page
+## 1. Choose how people get accounts
 
-1. **Pages → Add New Page**. Title it **My CheckMate** (or "My Family", "My Account"), and set the address to `my-checkmate`.
-2. Add a Shortcode block with `[checkmate_household]`.
-3. Optional: below it, add links to current sign-up pages, or `[checkmate_register event="ID"]` blocks.
-4. Publish it.
+Under **CheckMate → Settings**, choose the sign-up mode:
 
-A visitor who is not signed in sees a **Sign in** button that brings them back to this page afterwards.
-
-## 2. Make it easy to find
-
-- Add the page to the site's main menu. To show it only to signed-in people, use a menu visibility plugin, or add a separate **Sign in** link for everyone else.
-- Print or share its address with your QR code signs: "Manage your family at your-site/my-checkmate".
-- On phones, members can add it to the home screen now (Share, Add to Home Screen on iPhone; menu, Add to Home screen on Android). After phase 3 it becomes a full installable app.
-
-## 3. How members get accounts
-
-Choose one way and tell staff which it is.
-
-| Way | Set up | Good for |
+| Mode | What happens | Good for |
 |---|---|---|
-| **Self sign-up** | Settings → General: tick **Anyone can register**, set **New User Default Role** to **CheckMate Member** | Churches and open programs; pair it with a spam-protection plugin |
-| **Staff create accounts** | Users → Add New User, role **CheckMate Member**, tick "Send the new user an email" | Daycares and schools with enrolled families |
-| **Guest first, account later** | Nothing: guests check in with names and a phone number, and staff invite regulars to create an account | Visitors and first-time guests |
+| **Open** (default) | Anyone can create an account on the account page and confirms their email address | Churches and open programs |
+| **Needs approval** | New accounts wait until a CheckMate Manager approves them | Sites that want to know everyone first |
+| **Invite only** | People need an invite from a workspace | Daycares and schools with enrolled families |
 
-Never make **New User Default Role** anything above CheckMate Member (and never Administrator).
+Whatever the mode, a workspace admin can **invite** someone by email with a role. The link lets them create an account (even when sign-up is invite only) or sign in, and puts them in the workspace.
 
-In phase 2, CheckMate adds its own sign-up screen with email verification, a choice of open, approval-required or invite-only sign-up, and **Continue with Google**. These settings will move into CheckMate → Settings then.
+Existing WordPress users sign in on the account page with their usual username or email and password. You do not need WordPress' own **Anyone can register** setting; leave it off unless the website needs it for something else.
 
-## 4. Send members to their page after sign-in, not to wp-admin
+## 2. Turn on Continue with Google (optional)
 
-By default, WordPress sends a member who signs in to the wp-admin profile screen and shows them the black admin bar. Neither is useful to a parent. Until CheckMate's own sign-in screen ships in phase 2, either use a login-redirect plugin (send the CheckMate Member role to `/my-checkmate/`) or add this small must-use plugin as `wp-content/mu-plugins/checkmate-member-access.php`:
+Paste a Google client ID and secret under **CheckMate → Settings**. Members then see **Continue with Google** on the account page and on `wp-login.php`. In the Google Cloud console, add `https://your-site/checkmate/google/` as an authorized redirect URI.
 
-```php
-<?php
-/**
- * Plugin Name: CheckMate member access
- * Description: Sends members to the My CheckMate page after sign-in and hides the admin bar for them.
- */
+A Google account whose email matches an existing account is linked only after the person types that account's password or opens a link sent to its email, so nobody ends up with two accounts and nobody can take over an account with a matching Google address. Members can link or unlink Google from the account page, as long as another way in remains. Sites already using Nextend Social Login can keep it.
 
-/** True for people who only use CheckMate as members: no editing rights, and no setup role in any workspace. */
-function my_chkm_is_member_only( $user ) {
-	if ( ! $user instanceof WP_User || ! $user->exists() || user_can( $user, 'edit_posts' ) ) {
-		return false;
-	}
-	// Site-wide CheckMate rights, organization admins, and workspace roles that open the CheckMate screens.
-	// (Not chkm_admin_area: with self-serve on, every member has it.)
-	foreach ( [ 'chkm_manage_workspaces', 'chkm_org_area', 'chkm_any_edit_workspace', 'chkm_any_assign_roles', 'chkm_any_manage_activities', 'chkm_any_manage_registrations', 'chkm_any_view_reports' ] as $cap ) {
-		if ( user_can( $user, $cap ) ) {
-			return false;
-		}
-	}
-	return true;
-}
+## 3. Add a My family page
 
-add_filter(
-	'login_redirect',
-	function ( $redirect_to, $requested, $user ) {
-		// Keep a specific page the person was heading to, such as a check-in page.
-		if ( my_chkm_is_member_only( $user ) && ( '' === $requested || admin_url() === $redirect_to ) ) {
-			return home_url( '/my-checkmate/' );
-		}
-		return $redirect_to;
-	},
-	10,
-	3
-);
+1. **Pages → Add New Page**. Title it **My family** (or "My household") and set the address, for example `my-family`.
+2. Add a Shortcode block with `[checkmate_household]`, and publish it.
+3. Optional: add links to current sign-up pages, or `[checkmate_register event="ID"]` blocks, below it.
 
-add_filter(
-	'show_admin_bar',
-	function ( $show ) {
-		return my_chkm_is_member_only( wp_get_current_user() ) ? false : $show;
-	}
-);
-```
+A visitor who is not signed in sees a **Sign in** button that brings them back to this page.
 
-Members can still reach their WordPress profile (to change their password) at `/wp-admin/profile.php`; link it from the My CheckMate page if you like, or use **Lost your password?** on the sign-in screen.
+## 4. Make it easy to find
 
-## 5. Members who are also staff
+- Add **My account** (`/checkmate/account/`) and **My family** to the site's menu.
+- Print or share the account address with your QR code signs: "Sign in or create your family's account at your-site/checkmate/account".
+- On phones, members can add the page to the home screen now (Share → Add to Home Screen on iPhone; menu → Add to Home screen on Android). After phase 3 it becomes a full installable app.
 
-Roles are per workspace, so one person can be a Member in Kids check-in and a Coordinator on the greeter team. CheckMate shows each person what their roles allow:
+## 5. wp-admin stays closed to members
 
-- Staff and volunteers use the same My CheckMate page for their own household, and the check-in page (or, after phase 3, the Station screen) for their workspace.
-- People with setup permissions in a workspace (Coordinator, Workspace admin) also get the **CheckMate** menu in wp-admin for that workspace only. The snippet above leaves wp-admin and the admin bar alone for them, including members who have started a self-serve workspace (they are its Workspace admin).
+CheckMate does this itself: people whose only roles are CheckMate roles are sent to the account page if they open wp-admin, and they do not see the admin bar. Nothing to install.
+
+They reach wp-admin only when they need it for CheckMate: a role with setup permissions in some workspace (Coordinator, Workspace admin), organization admin, or self-serve workspaces turned on. Even then they see only the CheckMate screens for what they run, and get no WordPress admin rights.
+
+Someone who also needs to edit the website gets a WordPress role for that, such as Editor, set as usual under **Users → Edit user**. The **CheckMate access** field on the same screen (None, Member or Manager) is separate, and CheckMate never changes the WordPress role. See [Two separate layers](DESIGN.md#two-separate-layers).
+
+## 6. Members who are also staff
+
+Roles are per workspace, so one person can be a Member in Kids check-in and a Coordinator on the greeter team.
+
+- Staff and volunteers use the same account and My family pages for their own household, and the check-in page (after phase 3, the Station screen) for their workspace.
+- People with setup permissions in a workspace also get the **CheckMate** menu in wp-admin for that workspace only.
 - On a shared tablet, use station mode (phase 3) instead of leaving a staff member signed in.
 
-## 6. Members creating workspaces
+## 7. Members creating workspaces
 
 Members can start their own workspaces, for example a potluck sign-up sheet, only if an Administrator turns on **Self-serve workspaces** under CheckMate → Settings. It is off by default. The same setting caps how many each member may start (2 by default; archived ones do not count).
 
 With self-serve on:
 
-- Every signed-in member gets **CheckMate → Workspaces** in wp-admin, where they add a workspace. Link to `/wp-admin/admin.php?page=chkm-workspaces` from the My CheckMate page so they can find it, since the snippet above hides their admin bar until they have a workspace.
-- The new workspace is a **draft**: its creator becomes its Workspace admin, only signed-in people can open its links, it stays off the front door page, and secure pickup, rooms and labels stay off.
-- An Administrator, a CheckMate Manager or an admin of its organization approves it, from the workspace's screen or from CheckMate → Organizations. The creator gets an email, and it goes live for its audience.
+- Every signed-in member can open **CheckMate → Workspaces** in wp-admin and add a workspace. Link to `/wp-admin/admin.php?page=chkm-workspaces` from the My family page so they can find it.
+- The member **owns** the new workspace and is its Workspace admin. It starts as a **draft**: only signed-in people can open its links, it stays off the front door page, and secure pickup, rooms and labels stay off.
+- An Administrator, a CheckMate Manager or an admin of its organization approves it. They see its name, owner and status, not its people. The owner gets an email, and it goes live for its audience.
 
-Tell members who approves workspaces, and check for drafts waiting. In the app (phase 3) this becomes a **New workspace** button. With self-serve off, a site admin can create the workspace and make the member its Workspace admin instead.
+In the app (phase 3) this becomes a **New workspace** button. With self-serve off, a site admin can create the workspace and then transfer it to the member.
 
-## 7. Privacy checklist
+## 8. Privacy checklist
 
-- Members see only their own household. They never see other families, staff notes about other children, or contact details.
+- Members see only their own household, never other families, staff notes about other children, or other people's contact details.
+- Workspace contents are seen only by the people their owner adds. Site admins see a workspace's name, owner and status; looking inside takes emergency access, which needs a reason, lasts one hour, emails the owner and is logged.
+- Five wrong passwords lock an account for 15 minutes and email its owner; sign-up is rate-limited and has a spam trap.
 - Keep the front door and activity QR addresses off public web pages; they contain secret keys. Replace a key from the activity screen if a code leaks.
-- Exclude `/checkmate/` addresses and the My CheckMate page from page caching, or members may see someone else's cached page.
+- Exclude `/checkmate/` addresses and the My family page from page caching, or members may see someone else's cached page.
 - Use HTTPS everywhere.
-- Remove the CheckMate Member role (or delete the account) when a family leaves; their check-in history stays in the records.
+- Set **CheckMate access** to None (or delete the account) when a family leaves; their check-in history stays in the records.

@@ -110,7 +110,7 @@ Each workspace has:
 - **Rules:** who may check in or out, whether guests are allowed, age limits, capacity, waitlist, registration window, reminder timing.
 - **Branding:** a color and an icon on its tile and in the app header, and the text of its messages.
 - **Links:** its own secret link and QR code, plus one per activity.
-- **Status:** draft, active (live) or archived (see below), and suspended from phase 2.
+- **Status:** draft, active (live) or archived (see below).
 
 ## Draft workspaces and approval
 
@@ -136,15 +136,13 @@ stateDiagram-v2
     Draft --> [*]: creator or admin deletes it
     Draft --> Archived: admin archives it
     Active --> Archived: admin archives it
-    Active --> Suspended: overseer suspends it (phase 2)
-    Suspended --> Active: overseer restores it
     Archived --> Active: restored, if it was approved
     Archived --> Draft: restored, if never approved
 ```
 
 ## Roles and permissions
 
-> **Status:** the model in this section was decided on 2026-12-06 and is built in phase 2. In phase 1, Administrators, CheckMate Managers and organization admins can still open every workspace they oversee.
+> **Status:** decided on 2026-12-06 and built in phase 2. Suspending a workspace, view-only emergency access and logging each record viewed are designed but not built yet; they open [phase 3](ROADMAP.md#phase-3-phone-app-next).
 
 ### Two separate layers
 
@@ -172,7 +170,7 @@ flowchart LR
 
 - **CheckMate roles never grant WordPress rights.** The CheckMate Manager and CheckMate Member roles carry only CheckMate capabilities and WordPress' basic `read`. Organization admins and workspace roles are CheckMate records, not WordPress roles. None of them can install plugins, edit pages, change themes or manage WordPress users.
 - **WordPress Administrators can act as CheckMate site admins.** They get CheckMate settings and site oversight. That still does not make them members of any workspace.
-- **Limited WordPress access is a separate choice.** Someone who should edit the website's pages and also run a workspace gets a WordPress role for the first (Editor, for example) and CheckMate access for the second. WordPress lets a user hold several roles; CheckMate adds and removes its own roles from its own screens without changing the person's WordPress role (phase 2).
+- **Limited WordPress access is a separate choice.** Someone who should edit the website's pages and also run a workspace gets a WordPress role for the first (Editor, for example) and CheckMate access for the second. **Users → Edit user** has a **CheckMate access** field (None, Member or Manager) beside the WordPress role, and CheckMate never changes the WordPress role.
 
 | Person | WordPress role | CheckMate access |
 |---|---|---|
@@ -185,13 +183,13 @@ flowchart LR
 
 ### Ownership, oversight and privacy
 
-- **Every workspace has one owner:** whoever created it, so the owner does not need to be a WordPress admin. The owner is always a Workspace admin of it and cannot be removed; ownership changes only by transfer.
+- **Every workspace has one owner:** whoever created it, so the owner does not need to be a WordPress admin. The owner is always a Workspace admin of it and cannot be removed; ownership changes only by transfer. Workspaces from before phase 2 are owned by their Workspace admin, or else by the first site Administrator.
 - **The app is membership-based for everyone.** A person sees a workspace in the app only if they have a role in it. A WordPress Administrator who is not a member of someone's workspace does not see it in their dashboard.
-- **Oversight sees the outside, not the inside.** In wp-admin, site overseers (WordPress Administrators and CheckMate Managers), and organization admins for their own organization, see each workspace's name, type, organization, owner, status and dates. They can approve a draft, suspend or restore a workspace, archive it, and transfer its ownership, for example when the owner leaves. They cannot browse its people, registrations, check-ins, notes, reports or log.
-- **Suspending** stops a workspace's links and app screens for everyone but keeps its data, until an overseer restores it.
-- **Emergency access** is the only way for an overseer to look inside a workspace they are not a member of, for example in a child-safety incident. They must give a reason; the access is read-only and time-limited; the owner is emailed at once with who, when and why; and the access and everything viewed are written to the workspace's log.
-- **Second approval (optional).** A setting under CheckMate → Settings, off by default, makes emergency access wait until a second site admin (or, for an organization's workspace, a second admin of that organization or a site admin) approves the request. Turning the setting on or off emails every site admin and is logged, so it cannot be quietly switched off before an access.
-- **The People directory follows membership too.** CheckMate → People shows an admin only the households of people in workspaces they belong to, not every household on the site.
+- **Oversight sees the outside, not the inside.** In wp-admin, site overseers (WordPress Administrators and CheckMate Managers), and organization admins for their own organization, see each workspace's name, type, organization, owner, status and dates. They can approve a draft, move a workspace to another organization, archive or restore it, transfer its ownership (for example when the owner leaves), or delete it. They cannot browse its people, registrations, check-ins, notes, reports or log.
+- **Archiving** stops a workspace's links for everyone but keeps its data, until an overseer restores it. (A separate "suspended" status comes at the start of phase 3.)
+- **Emergency access** is the only way for an overseer to look inside a workspace they are not a member of, for example in a safeguarding concern or when the owner can't be reached. They must give a reason of at least a few words and get **one hour** of access, which they can end early. The owner and the workspace's admins are emailed the reason at once, and the request, its approval or refusal, the access and any early end are kept in the workspace's Log. During that hour the access is currently as wide as a Workspace admin's; making it view-only and logging each record viewed come at the start of phase 3.
+- **Second approval (optional).** A setting under CheckMate → Settings, off by default, makes emergency access wait until a different person who oversees the workspace approves it; they are asked by email, and a request not approved within a day lapses. Turning the setting on or off emails every Administrator and CheckMate Manager and is logged, so it cannot be quietly switched off before an access.
+- **The People directory follows membership too.** CheckMate → People shows an admin only the households of workspaces they belong to, and the ones they added themselves, not every household on the site.
 
 ```mermaid
 sequenceDiagram
@@ -206,10 +204,10 @@ sequenceDiagram
     opt Second approval setting is on
         CM->>CM: Waits for a second admin to approve
     end
-    CM->>O: Emails the owner at once
-    CM-->>A: Read-only access for a limited time
-    A->>CM: Views records
-    CM->>L: Records what was viewed
+    CM->>O: Emails the owner and workspace admins the reason
+    CM-->>A: Access for one hour
+    A->>CM: Ends it, or the hour runs out
+    CM->>L: Records the end
 ```
 
 **The limit:** whoever controls the web server or database, which includes a WordPress Administrator who can install plugins, can read the data directly, so CheckMate cannot hide it from them completely. It keeps personal data out of their normal screens and makes looking inside a deliberate, visible act. The same applies to a future hosted portal, where the host runs the server.
@@ -258,18 +256,18 @@ flowchart TD
     WR -- yes --> OK["Allowed"]
     WR -- no --> PUB{"Does a public rule allow it?<br/>guest check-in, pickup code"}
     PUB -- yes --> OK
-    PUB -- no --> OV{"An oversight action, such as approve, suspend,<br/>transfer or view name and status, by someone<br/>who oversees this workspace?"}
+    PUB -- no --> OV{"An oversight action, such as approve, archive,<br/>transfer or view name and status, by someone<br/>who oversees this workspace?"}
     OV -- yes --> META["Allowed, outside only"]
     OV -- no --> EA{"Open emergency access<br/>for this person?"}
-    EA -- yes --> RO["Read-only, logged,<br/>owner already notified"]
+    EA -- yes --> RO["Allowed for the hour,<br/>logged, owner notified"]
     EA -- no --> NO["Refused, and the app hides the action"]
 ```
 
-In code, `chkm_can( $permission, $workspace_id )` answers the workspace part, and `chkm_can_in_event()` does the same for an activity's workspace. In phase 1 it also lets anyone who oversees a workspace do everything in it; phase 2 narrows that to the oversight actions above.
+In code, `chkm_can( $permission, $workspace_id )` answers the workspace part, and `chkm_can_in_event()` does the same for an activity's workspace. Oversight actions check `chkm_oversees_workspace()` instead, and emergency access is an `access_grants` row that expires after an hour.
 
 ## People and households
 
-People and households are stored once for the whole site and shared by every workspace. From phase 2, staff and admins see a household only through a workspace they belong to; the People directory in wp-admin follows the same rule.
+People and households are stored once for the whole site and shared by every workspace. Staff and admins see a household only through a workspace they belong to; the People directory in wp-admin follows the same rule.
 
 - A **household** has a household code, contact details (email or phone, and the preferred one), its people (children and adults) and its **authorized pickup adults**. A parent can add another user as someone allowed to pick up their children.
 - A person's notes for staff (allergies, medical, custody) are visible only to roles with the "See medical, allergy and custody notes" permission.
@@ -279,11 +277,14 @@ People and households are stored once for the whole site and shared by every wor
 
 | Way in | How it works | Status |
 |---|---|---|
-| Username or email and password | CheckMate's own sign-in and sign-up forms in the app (no trip to `wp-login.php`), email verification; the admin chooses open sign-up, sign-up with approval, or invite-only | Planned, phase 2 (WordPress sign-in works today) |
-| Continue with Google | Built-in Google sign-in with the authorization-code flow; the admin pastes a Client ID and secret. Nextend Social Login can be used instead if it is installed | Planned, phase 2 |
+| Username or email and password | The account page at `/checkmate/account/` (or `[checkmate_account]`): sign in, sign up with email confirmation, password, contact details and linked sign-ins. The admin chooses open sign-up (default), sign-up that needs approval, or invite-only | Built |
+| Continue with Google | Built-in Google sign-in with the authorization-code flow, on the account page and `wp-login.php`; the admin pastes a client ID and secret. Nextend Social Login can be used instead if it is installed | Built |
+| Invite | A workspace admin invites someone by email with a role; the link creates an account (even when sign-up is invite-only) or signs them in, and adds them to the workspace | Built |
 | No account (guest) | Names and phone number, household code, or a registration confirmation code | Built |
 
 Linking is never silent. If someone uses Google with an email that matches an existing account, CheckMate asks for that account's password (or emails a one-time link) before linking, so controlling a matching Google address is not enough to take over an account. A sign-in method can only be unlinked if another way in remains.
+
+Safeguards: five wrong passwords lock an account for 15 minutes on every sign-in form (twenty lock a network address), and the account's owner is emailed. Sign-up is limited per network address and has a spam trap. People whose only roles are CheckMate roles are kept out of wp-admin and do not see the admin bar, unless they run something in CheckMate.
 
 ```mermaid
 sequenceDiagram
@@ -360,6 +361,7 @@ erDiagram
     WORKSPACE_ROLES ||--o{ WORKSPACE_PEOPLE : "given to"
     WORKSPACES ||--o{ EVENTS : "runs (activities)"
     WORKSPACES ||--o{ AUDIT_LOG : records
+    WORKSPACES ||--o{ ACCESS_GRANTS : "emergency access"
     EVENTS ||--o{ REGISTRATIONS : receives
     REGISTRATIONS ||--o{ REGISTRATION_PEOPLE : lists
     EVENTS ||--o{ ATTENDANCE : records
@@ -424,6 +426,8 @@ The audit log records changes to each workspace, who granted which role, and who
 | `includes/roles.php` | Site roles and capabilities |
 | `includes/workspaces.php` | Workspaces, types, modules, workspace roles and `chkm_can()` permission checks, organization admins, self-serve drafts and approval, templates, audit log, migration |
 | `includes/people.php` | The shared People directory |
+| `includes/accounts.php`, `public/account.php`, `templates/account-page.php` | Sign-in, sign-up, Google, linked sign-ins, invites, lockouts, the account page and `[checkmate_account]`, keeping members out of wp-admin |
+| `admin/users.php` | The CheckMate access field on Users → Edit user |
 | `includes/db.php` | Database tables and upgrades |
 | `includes/events.php` | Activities (events) and presets |
 | `includes/registration.php`, `public/registration.php` | Registration, waitlist, confirmations, `[checkmate_register]` |

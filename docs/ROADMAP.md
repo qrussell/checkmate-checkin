@@ -1,6 +1,6 @@
 # CheckMate roadmap
 
-Last updated 2026-12-06. Each phase ends with a merge request reviewed before merge. Nothing has been released yet: everything below ships first as part of 0.1.0 or a later version, decided at release time.
+Last updated 2026-12-07. Each phase ends with a merge request reviewed before merge. Nothing has been released yet: everything below ships first as part of 0.1.0 or a later version, decided at release time.
 
 Want something on this list sooner, or something that is missing? See [Reporting issues](CONTRIBUTING.md#asking-for-a-feature).
 
@@ -12,7 +12,7 @@ flowchart LR
     R["Registration<br/>waitlist, confirmations"]:::done
     C["Check-in and out<br/>secure pickup"]:::done
     P1["Phase 1<br/>workspaces, roles,<br/>organizations, drafts"]:::done
-    P2["Phase 2<br/>sign-in, Google,<br/>ownership and privacy"]:::now
+    P2["Phase 2<br/>sign-in, Google,<br/>ownership and privacy"]:::done
     P3["Phase 3<br/>phone app and<br/>station mode"]:::next
     P4["Phase 4<br/>kids and volunteer depth"]:::next
     P5["Phase 5<br/>dashboard and reports"]:::next
@@ -35,6 +35,7 @@ Green is merged, yellow is in progress, blue is planned, grey is later.
 | Registration | Sign-up links and `[checkmate_register]`, custom questions, capacity and waitlist, confirmations by email or Twilio text |
 | Check-in and check-out | Check-in by account, household code, confirmation code or as a guest; pickup codes for children; Who's here; `[checkmate_household]` |
 | Phase 1: workspaces and permissions (!5) | See below |
+| Phase 2: sign-in, ownership and privacy (!8) | See below |
 
 ## Phase 1: Workspaces and permissions (merged)
 
@@ -48,16 +49,18 @@ Merge request !5.
 - Optional organizations (off by default): CheckMate → Organizations, each with its own admins; existing workspaces go into the main organization
 - Optional self-serve workspaces (off by default): members start drafts, up to 2 each by default, approved by an Administrator, CheckMate Manager or organization admin
 
-## Phase 2: Sign-in, ownership and privacy (in progress)
+## Phase 2: Sign-in, ownership and privacy (merged)
+
+Merge request !8.
 
 Ownership and privacy (decided 2026-12-06):
 
-- WordPress roles and CheckMate access kept apart: no CheckMate role grants WordPress admin rights; CheckMate adds and removes its own roles without changing a person's WordPress role
-- Workspace owners: the creator owns the workspace, is always one of its Workspace admins, and ownership moves only by transfer
+- WordPress roles and CheckMate access kept apart: no CheckMate role grants WordPress admin rights; a CheckMate access field (None, Member, Manager) on Users → Edit user never changes a person's WordPress role
+- Workspace owners: the creator owns the workspace, is always one of its Workspace admins, and ownership moves only by transfer; existing workspaces are owned by their Workspace admin, or else the first Administrator
 - Membership-based access for everyone, including WordPress Administrators and CheckMate Managers
-- Oversight in wp-admin limited to name, type, organization, owner, status and dates, with approve, suspend, restore, archive and transfer
-- Emergency access: reason required, read-only and time-limited, owner emailed at once, everything logged
-- Optional setting: emergency access also needs a second admin's approval (off by default); turning the setting on or off emails every site admin and is logged
+- Oversight in wp-admin limited to name, type, organization, owner, status and dates, with approve, move, archive, restore, transfer and delete
+- Emergency access: reason required, one hour, owner and workspace admins emailed at once, logged
+- Optional setting: emergency access also needs a second admin's approval (off by default); turning the setting on or off emails every Administrator and CheckMate Manager
 - The People directory (CheckMate → People) shows an admin only the households in workspaces they belong to
 
 Sign-in:
@@ -65,10 +68,18 @@ Sign-in:
 - CheckMate's own sign-in and sign-up screens, email verification
 - Built-in "Continue with Google", with Nextend Social Login as an alternative
 - Linked accounts page; safe linking when a Google email matches an existing account
-- Sign-up mode: open, approval required, or invite-only
-- Rate limits and lockout notices
+- Sign-up mode: open (default), approval required, or invite-only; workspace invites by email
+- Rate limits and lockout notices; members kept out of wp-admin
 
-## Phase 3: Phone app
+## Phase 3: Phone app (next)
+
+First, the privacy pieces designed but not built in phase 2 (decided 2026-12-07):
+
+- A "suspended" workspace status that stops its links and screens but keeps its data (archiving does the job today)
+- View-only emergency access (today it is as wide as a Workspace admin's for the hour)
+- Logging each record viewed during emergency access
+
+Then the app:
 
 - The `[checkmate_app]` page: installable on iPhone, Android and desktop, full screen
 - Screens by permission: My workspaces, My household, My pass, Sign up, Station, Who's here, Coordinator
@@ -116,6 +127,7 @@ Ranked roughly by value. Order can change with feedback.
 | Hosted, subscription-based portal where each customer is an organization | Organizations that do not run WordPress |
 
 ## Open questions
+
 
 
 - Sign-up default: open, approval required, or invite-only?
