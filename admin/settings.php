@@ -17,7 +17,7 @@ define( 'CHKM_SETTINGS_OPTION', 'chkm_settings' );
 /**
  * Saved settings merged over the defaults.
  *
- * @return array{delete_on_uninstall: bool, self_serve: bool, self_serve_limit: int, offline: bool, offline_days: int}
+ * @return array{delete_on_uninstall: bool, self_serve: bool, self_serve_limit: int, offline: bool, offline_days: int, photos: bool, screening_days: int}
  */
 function chkm_get_settings() {
 	$saved = get_option( CHKM_SETTINGS_OPTION, [] );
@@ -30,6 +30,8 @@ function chkm_get_settings() {
 			'emergency_approval'  => false,
 			'offline'             => false,
 			'offline_days'        => 7,
+			'photos'              => false,
+			'screening_days'      => 14,
 		],
 		is_array( $saved ) ? $saved : []
 	);
@@ -213,6 +215,8 @@ function chkm_sanitize_settings( $input ) {
 		'emergency_approval'  => ! empty( $input['emergency_approval'] ),
 		'offline'             => ! empty( $input['offline'] ),
 		'offline_days'        => max( 1, min( 30, absint( $input['offline_days'] ?? 7 ) ) ),
+		'photos'              => ! empty( $input['photos'] ),
+		'screening_days'      => max( 1, min( 90, absint( $input['screening_days'] ?? 14 ) ) ),
 	];
 }
 
@@ -484,6 +488,26 @@ function chkm_render_settings_page() {
 							<label for="chkm-offline-days"><?php esc_html_e( 'Delete check-ins not yet sent after this many days', 'checkmate-checkin' ); ?></label>
 							<input type="number" min="1" max="30" id="chkm-offline-days" class="small-text" name="<?php echo esc_attr( CHKM_SETTINGS_OPTION ); ?>[offline_days]" value="<?php echo esc_attr( (string) $settings['offline_days'] ); ?>">
 						</p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Photos', 'checkmate-checkin' ); ?></th>
+					<td>
+						<label>
+							<input type="checkbox" name="<?php echo esc_attr( CHKM_SETTINGS_OPTION ); ?>[photos]" value="1" <?php checked( $settings['photos'] ); ?>>
+							<?php esc_html_e( 'Families may add photos of their children and of the people who may pick them up', 'checkmate-checkin' ); ?>
+						</label>
+						<p class="chkm-warning"><strong><?php esc_html_e( 'Photos of children are personal data.', 'checkmate-checkin' ); ?></strong>
+						<?php esc_html_e( "With this on, families add photos in My household. Staff who can check people out see them on Who's here, only while that family has someone checked in today, so they can match a child and the adult collecting them. Nobody else sees them: they are not in the People list for other workspaces, downloads or the offline list, and they are kept outside the media library, under random names, and never sent to search engines. Photos are shrunk and their location and camera details removed. A family can remove a photo at any time, and removing a person removes their photo. Turning this off hides every photo; they are deleted with the people they show, or with all CheckMate data when the plugin is deleted.", 'checkmate-checkin' ); ?></p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><label for="chkm-screening-days"><?php esc_html_e( 'Screening answers', 'checkmate-checkin' ); ?></label></th>
+					<td>
+						<?php esc_html_e( 'Keep the result of screening questions for', 'checkmate-checkin' ); ?>
+						<input type="number" min="1" max="90" id="chkm-screening-days" class="small-text" name="<?php echo esc_attr( CHKM_SETTINGS_OPTION ); ?>[screening_days]" value="<?php echo esc_attr( (string) $settings['screening_days'] ); ?>">
+						<?php esc_html_e( 'days', 'checkmate-checkin' ); ?>
+						<p class="description"><?php esc_html_e( "Activities can ask yes or no health or screening questions at check-in. Only the result is kept with each check-in (passed, or let in by staff with the question that was flagged), shown to staff who may see medical notes, and wiped after this many days. Individual answers are never stored.", 'checkmate-checkin' ); ?></p>
 					</td>
 				</tr>
 				<tr>

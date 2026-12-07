@@ -546,6 +546,43 @@
 					var who = field( t.checkedinby, 'signature' );
 					who.input.className = '';
 					out.appendChild( who.wrap );
+					var questions = roster.event.screening || [];
+					var letIn = null;
+					var problem = el( 'p', 'chkm-alert' );
+					problem.hidden = true;
+					var say = function ( text ) {
+						problem.textContent = text;
+						problem.hidden = false;
+					};
+					if ( questions.length ) {
+						var set = el( 'fieldset', 'chkm-fieldset chkm-screening' );
+						set.appendChild( el( 'legend', '', t.screening ) );
+						questions.forEach( function ( q ) {
+							var group = el( 'div', 'chkm-screening-q' );
+							group.appendChild( el( 'p', '', q.label ) );
+							[ 'yes', 'no' ].forEach( function ( v ) {
+								var lab = el( 'label', 'chkm-check' );
+								var radio = el( 'input' );
+								radio.type = 'radio';
+								radio.name = 'screening-' + home.id + '-' + q.key;
+								radio.value = v;
+								lab.appendChild( radio );
+								lab.appendChild( document.createTextNode( ' ' + t[ v ] ) );
+								group.appendChild( lab );
+							} );
+							set.appendChild( group );
+						} );
+						if ( roster.staff ) {
+							var lab = el( 'label', 'chkm-check' );
+							letIn = el( 'input' );
+							letIn.type = 'checkbox';
+							lab.appendChild( letIn );
+							lab.appendChild( document.createTextNode( ' ' + t.letin ) );
+							set.appendChild( lab );
+						}
+						out.appendChild( set );
+					}
+					out.appendChild( problem );
 					var save = el( 'button', 'chkm-button', t.checkin );
 					out.appendChild( save );
 					save.addEventListener( 'click', function () {
@@ -554,6 +591,31 @@
 						} );
 						if ( ! chosen.length ) {
 							return;
+						}
+						// Screening: only the result is kept, never the answers.
+						var screening = '';
+						var flagged = [];
+						if ( questions.length ) {
+							var missing = questions.some( function ( q ) {
+								var picked = out.querySelector( 'input[name="screening-' + home.id + '-' + q.key + '"]:checked' );
+								if ( picked && picked.value === q.stop ) {
+									flagged.push( q.label );
+								}
+								return ! picked;
+							} );
+							if ( missing ) {
+								say( t.answerall );
+								return;
+							}
+							if ( flagged.length && ! roster.staff ) {
+								say( t.seestaff );
+								return;
+							}
+							if ( flagged.length && ! ( letIn && letIn.checked ) ) {
+								say( t.needletin );
+								return;
+							}
+							screening = flagged.length ? 'override' : 'passed';
 						}
 						var kids = chosen.some( function ( b ) {
 							return b.member.type === 'child';
@@ -569,6 +631,8 @@
 								name: b.member.name,
 								pickup: pickup,
 								signature: who.input.value,
+								screening: screening,
+								screening_note: flagged.join( '; ' ),
 								at: now,
 								expires: roster.expires
 							};

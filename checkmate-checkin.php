@@ -38,6 +38,9 @@ require_once CHKM_DIR . 'includes/kids.php';
 require_once CHKM_DIR . 'includes/volunteers.php';
 require_once CHKM_DIR . 'includes/offline.php';
 require_once CHKM_DIR . 'includes/reports.php';
+require_once CHKM_DIR . 'includes/reminders.php';
+require_once CHKM_DIR . 'includes/screening.php';
+require_once CHKM_DIR . 'includes/photos.php';
 require_once CHKM_DIR . 'public/registration.php';
 require_once CHKM_DIR . 'public/checkin.php';
 require_once CHKM_DIR . 'public/account.php';
@@ -88,6 +91,8 @@ function chkm_activate() {
 /** Remove the check-in URL. Roles, tables and data stay until the plugin is deleted. */
 function chkm_deactivate() {
 	wp_clear_scheduled_hook( 'chkm_shift_reminders' );
+	wp_clear_scheduled_hook( 'chkm_registration_reminders' );
+	wp_clear_scheduled_hook( 'chkm_screening_cleanup' );
 	flush_rewrite_rules();
 }
 

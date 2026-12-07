@@ -18,6 +18,7 @@ This document explains the structure. [Who sees what](AUDIENCES.md) shows each a
 - [Kids and volunteers](#kids-and-volunteers)
 - [Offline check-in](#offline-check-in)
 - [Dashboard and reports](#dashboard-and-reports)
+- [Reminders, photos and screening](#reminders-photos-and-screening)
 - [Secret links and QR codes](#secret-links-and-qr-codes)
 - [Data model](#data-model)
 - [Code map](#code-map)
@@ -412,6 +413,34 @@ Built in phase 5.
 - **Downloads.** Attendance (one row per check-in, with the check-out, the room and a first-time mark) and registrations (one row per registered person, with the answers to the questions) as CSV, for the Dashboard's dates or one activity. Phone and email columns need "See contact details". Cells that a spreadsheet would run as a formula are made plain text. Emergency access never downloads, and each download is written to the Log with what it covered and how many rows.
 - **CheckMate → Reports.** Totals per workspace, never names. Overseers see the workspaces they oversee; members see the ones they report on, with a link to each Dashboard.
 
+## Reminders, photos and screening
+
+Built in phase 6. Photos and health answers are sensitive, so they follow the offline rule: a device gets only what its user needs.
+
+**Reminders.** An activity with registration has a reminder time (`reminder_hours`: 0, 2, 24, 48 or 168). The hourly `chkm_registration_reminders` task finds the next session of each open activity (this week's session for a weekly one) that starts within that time, and sends each confirmed registration one reminder by text or email. Each registration records the session date it was reminded for (`reminded_for`), set by an update that only one run can win before the message is sent, so two overlapping runs never send twice.
+
+**Photos.** Off by default (setting `photos`).
+
+```mermaid
+flowchart LR
+    U["Family uploads in My household"] --> R["Checked as an image, resized to 480 px,<br/>saved as a new JPEG (no EXIF)"]
+    R --> F["uploads/checkmate-private/&lt;random&gt;.jpg<br/>deny-all .htaccess, not in the media library"]
+    F --> G{"admin-post.php?action=chkm_photo"}
+    G -- "the household's own account" --> OK["Image, no-store"]
+    G -- "staff or staff station with check-out,<br/>household checked in today in that workspace" --> OK
+    G -- "anyone else, kiosk, emergency access,<br/>photos off" --> NO["404"]
+```
+
+- Photos are shown on Who's here (the child, who may pick up, who may not) to people who can check out, and in My household to the family. They are not in People (wp-admin), downloads, the offline list, labels or emails.
+- Removing a photo, a person or an authorized adult deletes the file. Deleting the plugin with its data deletes the folder.
+
+**Screening.** An activity's `screening_questions` holds up to 10 questions, each with the answer that needs attention (`stop`: yes by default). The check-in forms ask them (account, guest, household code and station screens).
+
+- No answers are stored. The check-in keeps `screening` (`passed`, or `override` when staff let someone in) and, for an override, `screening_note` with the questions that needed attention.
+- A self check-in kiosk, a member or a guest whose answer needs attention is not checked in. Only someone who runs check-in and is not a kiosk (a signed-in staff member or a staff station) can let them in, by ticking a box; the site checks this, so a forged field from a member does nothing.
+- Results show on Who's here to roles that see medical notes. They are not in downloads, and the daily `chkm_screening_cleanup` task clears them after `screening_days` (14 by default, 1 to 90).
+- Offline, the list carries the questions (not results). The device works out the result the same way and sends it with the check-in; the site accepts an override only from a staff station or staff member.
+
 ## Secret links and QR codes
 
 Check-in and sign-up pages live at secret addresses that cannot be found by browsing or guessing:
@@ -517,4 +546,7 @@ The audit log records changes to each workspace, who granted which role, and who
 | `includes/volunteers.php`, `admin/volunteers.php` | Positions, shifts, swaps, blockout dates, shift emails and reminders, and scheduling on the activity's screen |
 | `includes/offline.php`, `assets/offline.js` | Offline check-in: what a device may keep, the list and sync endpoint, and the encrypted store and offline screen on the device |
 | `includes/reports.php`, `admin/reports.php` | The Dashboard tab, attendance and registration CSV downloads, and CheckMate → Reports |
+| `includes/reminders.php` | Registration reminders: when each is due, and the hourly task that sends them |
+| `includes/photos.php` | Photos: storing, the permission check, serving them, and the My household forms |
+| `includes/screening.php` | Screening questions: parsing, the check at check-in, staff let-in, and clearing old results |
 | `tests/` | PHPUnit tests for the pure helpers (`composer test`) |

@@ -172,6 +172,8 @@ flowchart LR
     D2 --> D3["Active for its audience,<br/>creator gets an email"]
 ```
 
+Members also add or remove **photos** of their children and pickup adults in My household when photos are turned on, and answer an activity's **screening questions** when they check in. An answer that needs attention sends them to a staff member: only staff can let them in.
+
 What members **cannot** do: see other households, see anyone's notes or contact details, or check a child out with only a household code.
 
 ## Guests

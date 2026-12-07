@@ -4,7 +4,7 @@
  * secret key, text message credentials and the Google client are always removed. Organizations,
  * workspaces (with their roles, people and templates), activities, households,
  * members, authorized adults, attendance, registrations, rooms, volunteer
- * positions, shifts and blockout dates, and the change log are
+ * positions, shifts and blockout dates, photos, and the change log are
  * removed only when "Delete all ..." is ticked under CheckMate → Settings.
  */
 
@@ -18,6 +18,8 @@ delete_option( 'chkm_secret_key' );
 delete_option( 'chkm_text_settings' ); // Holds the text message provider's credentials.
 delete_option( 'chkm_signin' ); // Holds the Google client secret.
 wp_clear_scheduled_hook( 'chkm_shift_reminders' );
+wp_clear_scheduled_hook( 'chkm_registration_reminders' );
+wp_clear_scheduled_hook( 'chkm_screening_cleanup' );
 
 $chkm_opts = get_option( 'chkm_settings', [] );
 if ( empty( $chkm_opts['delete_on_uninstall'] ) ) {
@@ -27,6 +29,16 @@ if ( empty( $chkm_opts['delete_on_uninstall'] ) ) {
 global $wpdb;
 foreach ( [ 'organizations', 'organization_people', 'user_logins', 'invites', 'access_grants', 'stations', 'workspaces', 'workspace_roles', 'workspace_people', 'audit_log', 'households', 'members', 'authorized_adults', 'events', 'attendance', 'registrations', 'registration_people', 'rooms', 'positions', 'assignments', 'blockouts' ] as $chkm_table ) {
 	$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}chkm_{$chkm_table}" ); // phpcs:ignore WordPress.DB.PreparedSQL,WordPress.DB.DirectDatabaseQuery,WordPress.DB.DirectDatabaseQuery.SchemaChange
+}
+$chkm_up  = wp_upload_dir( null, false );
+$chkm_dir = trailingslashit( $chkm_up['basedir'] ) . 'checkmate-private/';
+if ( is_dir( $chkm_dir ) ) {
+	foreach ( (array) glob( $chkm_dir . '*.jpg' ) as $chkm_file ) {
+		wp_delete_file( $chkm_file );
+	}
+	wp_delete_file( $chkm_dir . '.htaccess' );
+	wp_delete_file( $chkm_dir . 'index.php' );
+	rmdir( $chkm_dir ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- our own, now empty, folder.
 }
 delete_option( 'chkm_settings' );
 delete_option( 'chkm_db_version' );

@@ -1,6 +1,6 @@
 # CheckMate roadmap
 
-Last updated 2026-12-07 (phase 5 in review). Each phase ends with a merge request reviewed before merge. Nothing has been released yet: everything below ships first as part of 0.1.0 or a later version, decided at release time.
+Last updated 2026-12-07 (phase 6 reminders, photos and screening in review). Each phase ends with a merge request reviewed before merge. Nothing has been released yet: everything below ships first as part of 0.1.0 or a later version, decided at release time.
 
 Want something on this list sooner, or something that is missing? See [Reporting issues](CONTRIBUTING.md#asking-for-a-feature).
 
@@ -15,8 +15,8 @@ flowchart LR
     P2["Phase 2<br/>sign-in, Google,<br/>ownership and privacy"]:::done
     P3["Phase 3<br/>phone app and<br/>station mode"]:::done
     P4["Phase 4<br/>kids, volunteers,<br/>offline check-in"]:::done
-    P5["Phase 5<br/>dashboard and reports"]:::now
-    P6["Phase 6<br/>later items"]:::later
+    P5["Phase 5<br/>dashboard and reports"]:::done
+    P6["Phase 6<br/>reminders, photos,<br/>screening, then later items"]:::now
     F --> R --> C --> P1 --> P2 --> P3 --> P4 --> P5 --> P6
 
     classDef done fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
@@ -38,6 +38,7 @@ Green is merged, yellow is in progress, blue is planned, grey is later.
 | Phase 2: sign-in, ownership and privacy (!8) | See below |
 | Phase 3: phone app and station mode (!10) | See below |
 | Phase 4: kids, volunteers and offline check-in (!11) | See below |
+| Phase 5: dashboard and reports (!12) | See below |
 
 ## Phase 1: Workspaces and permissions (merged)
 
@@ -104,7 +105,9 @@ Merge request !11.
   - The list stays on the device for the whole session for speed, and is deleted when the session's day ends, on sign-out, and after a set number of days (7 by default).
   - See [Offline check-in](DESIGN.md#offline-check-in).
 
-## Phase 5: Dashboard and reports (in review)
+## Phase 5: Dashboard and reports (merged)
+
+Merge request !12.
 
 This replaces the earlier admin dashboard work (merge request !4), rebuilt on top of workspaces.
 
@@ -112,15 +115,20 @@ This replaces the earlier admin dashboard work (merge request !4), rebuilt on to
 - CSV downloads of attendance and registrations, for the date range on the Dashboard or for one activity from its screen. Phone and email columns only for roles that may see contact details; not with emergency access; every download is written to the workspace's Log
 - CheckMate → Reports: totals per workspace (activities, sessions, check-ins, people, first-time, registered) with a CSV. Overseers (site admins, CheckMate Managers, organization admins) see these numbers for the workspaces they oversee, and never names; members see them for the workspaces they report on, with a link to each Dashboard
 
+## Phase 6, first items: reminders, photos and screening (in review)
+
+Started 2026-12-07 with the first three items of the list below. Photos and health answers are sensitive: they follow the same rule as offline check-in, that a device holds only what its user needs.
+
+- **Reminders by email and text.** Each activity with registration has a Reminder setting (off, 2 hours, 1 day, 2 days or 1 week before; new activities default to 1 day). An hourly WordPress task sends one reminder to each confirmed registration, by text when that is how they asked to hear and texts are set up, otherwise by email, with the session's date and time, the confirmation code and the link to see or cancel. A weekly activity reminds before each week's session. A registration is marked before its reminder goes out, so it is never sent twice.
+- **Photos of children and pickup adults.** Off by default (CheckMate → Settings → Photos). Families add, change and remove photos in My household. Photos are shrunk to 480 pixels and saved as new JPEGs (which drops location and camera details) under random names in a private uploads folder that cannot be opened directly, outside the media library. They are shown only through a check that lets in the household itself, and staff or staff stations who can check people out in a workspace where that household has someone checked in today. Who's here shows the child's photo and the photos of who may and may not pick up. Photos are never in downloads, offline lists or labels, and are deleted with the person or when removed.
+- **Screening questions at check-in.** An activity can ask up to 10 yes or no questions (one per line; add `| no` when No is the answer that needs attention). Everyone checking in answers them. A self check-in kiosk, a member or a guest whose answer needs attention is asked to see a staff member and is not checked in; staff (on a staff station or signed in) may let them in by ticking that they spoke with them. Only the result is kept with the check-in: passed, or let in by staff with the questions that needed attention. Answers are never stored. Results show to staff with the medical notes permission on Who's here, are never in downloads, and are cleared after 14 days (CheckMate → Settings, 1 to 90). Offline stations ask the same questions; a kiosk cannot record a staff let-in.
+
 ## Phase 6: Later, one at a time
 
 Ranked roughly by value. Order can change with feedback.
 
 | Item | Helps |
 |---|---|
-| Automatic reminders by email and text | Registration, volunteers, sign-up sheets |
-| Photos of children and pickup adults at check-out | Kids, rosters |
-| Health or screening questions at check-in | Rosters, kids |
 | Text a parent from the station | Kids |
 | Staff-to-child ratios per room, with an out-of-ratio alert | Rosters, kids |
 | Limit a role to certain rooms (a nursery volunteer sees only the nursery) | Kids |

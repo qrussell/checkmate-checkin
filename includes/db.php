@@ -61,7 +61,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** Bump when the schema below changes; chkm_maybe_upgrade() then runs dbDelta. */
-define( 'CHKM_DB_VERSION', '7' );
+define( 'CHKM_DB_VERSION', '8' );
 
 /** Option that holds the id of the organization new events belong to by default. */
 define( 'CHKM_DEFAULT_ORG_OPTION', 'chkm_default_organization_id' );
@@ -260,6 +260,7 @@ function chkm_schema( $prefix, $collate ) {
   grade tinyint(4) DEFAULT NULL,
   alerts varchar(255) NOT NULL DEFAULT '',
   notes text NULL,
+  photo varchar(64) NOT NULL DEFAULT '',
   active tinyint(1) NOT NULL DEFAULT 1,
   created_at datetime NOT NULL,
   updated_at datetime NOT NULL,
@@ -275,6 +276,7 @@ function chkm_schema( $prefix, $collate ) {
   phone varchar(32) NOT NULL DEFAULT '',
   relationship varchar(100) NOT NULL DEFAULT '',
   blocked tinyint(1) NOT NULL DEFAULT 0,
+  photo varchar(64) NOT NULL DEFAULT '',
   added_by bigint(20) unsigned DEFAULT NULL,
   created_at datetime NOT NULL,
   PRIMARY KEY  (id),
@@ -304,6 +306,8 @@ function chkm_schema( $prefix, $collate ) {
   waitlist_enabled tinyint(1) NOT NULL DEFAULT 1,
   form_fields longtext NULL,
   confirmation_message text NULL,
+  reminder_hours smallint(5) unsigned NOT NULL DEFAULT 0,
+  screening_questions text NULL,
   created_by bigint(20) unsigned DEFAULT NULL,
   created_at datetime NOT NULL,
   updated_at datetime NOT NULL,
@@ -333,6 +337,8 @@ function chkm_schema( $prefix, $collate ) {
   session_date date DEFAULT NULL,
   room_id bigint(20) unsigned DEFAULT NULL,
   client_ref varchar(40) DEFAULT NULL,
+  screening varchar(10) NOT NULL DEFAULT '',
+  screening_note varchar(255) NOT NULL DEFAULT '',
   created_at datetime NOT NULL,
   PRIMARY KEY  (id),
   UNIQUE KEY client_ref (client_ref),
@@ -359,6 +365,7 @@ function chkm_schema( $prefix, $collate ) {
   confirmation_code varchar(12) NOT NULL,
   manage_token char(32) NOT NULL,
   answers longtext NULL,
+  reminded_for varchar(10) NOT NULL DEFAULT '',
   created_at datetime NOT NULL,
   updated_at datetime NOT NULL,
   PRIMARY KEY  (id),
@@ -643,6 +650,8 @@ function chkm_record_attendance( array $entry ) {
 			'session_date' => isset( $entry['session_date'] ) && preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) $entry['session_date'] ) ? $entry['session_date'] : null,
 			'room_id'      => ! empty( $entry['room_id'] ) ? absint( $entry['room_id'] ) : null,
 			'client_ref'   => ! empty( $entry['client_ref'] ) ? substr( preg_replace( '/[^A-Za-z0-9-]/', '', (string) $entry['client_ref'] ), 0, 40 ) : null,
+			'screening'    => in_array( $entry['screening'] ?? '', [ 'passed', 'override' ], true ) ? $entry['screening'] : '',
+			'screening_note' => mb_substr( sanitize_text_field( (string) ( $entry['screening_note'] ?? '' ) ), 0, 255 ),
 			'created_at'   => ! empty( $entry['created_at'] ) ? $entry['created_at'] : current_time( 'mysql', true ),
 		]
 	);

@@ -219,6 +219,17 @@ function chkm_offline_roster( $event, array $access ) {
 			// device deletes the list then, whatever its own clock's time zone.
 			'ends'    => ( new DateTime( $today . ' 00:00:00', chkm_site_timezone() ) )->modify( '+1 day' )->getTimestamp() * 1000,
 			'secure'  => ! empty( $event->secure_checkout ) && chkm_workspace_has_module( chkm_event_workspace( $event ), 'secure_pickup' ),
+			// The activity's screening questions (no answers or people): asked on the device too.
+			'screening' => array_map(
+				function ( $q ) {
+					return [
+						'key'   => $q['key'],
+						'label' => $q['label'],
+						'stop'  => $q['stop'],
+					];
+				},
+				chkm_event_screening_questions( $event )
+			),
 		],
 		'salt'      => $salt,
 		'staff'     => (bool) $access['staff'],
@@ -342,6 +353,10 @@ function chkm_offline_sync( $event, array $access, array $items ) {
 		}
 		$first  = $group[0][1];
 		$at     = chkm_offline_time( $first['at'] ?? 0 );
+		$screen = (string) ( $first['screening'] ?? '' );
+		if ( 'override' === $screen && ! $access['staff'] ) {
+			$screen = '';
+		}
 		$result = chkm_check_in(
 			$event,
 			$people,
@@ -353,6 +368,8 @@ function chkm_offline_sync( $event, array $access, array $items ) {
 				'created_at'   => $at,
 				'session_date' => get_date_from_gmt( $at, 'Y-m-d' ),
 				'pickup_code'  => chkm_normalize_pickup_code( $first['pickup'] ?? '' ),
+				'screening'      => in_array( $screen, [ 'passed', 'override' ], true ) ? $screen : '',
+				'screening_note' => 'override' === $screen ? mb_substr( sanitize_text_field( (string) ( $first['screening_note'] ?? '' ) ), 0, 255 ) : '',
 			]
 		);
 		$sent = chkm_normalize_pickup_code( $first['pickup'] ?? '' );
@@ -519,6 +536,13 @@ function chkm_offline_strings() {
 		'nomatch'     => __( 'No one checked in with that code.', 'checkmate-checkin' ),
 		'out'         => __( 'Checked out: %s.', 'checkmate-checkin' ),
 		'blocked'     => __( 'Not allowed to pick up: %s', 'checkmate-checkin' ),
+		'yes'         => __( 'Yes', 'checkmate-checkin' ),
+		'no'          => __( 'No', 'checkmate-checkin' ),
+		'screening'   => __( 'Before checking in', 'checkmate-checkin' ),
+		'answerall'   => __( 'Please answer every question before checking in.', 'checkmate-checkin' ),
+		'seestaff'    => __( 'Please see a staff member before checking in. Thank you for letting us know.', 'checkmate-checkin' ),
+		'letin'       => __( 'Staff: I have spoken with them and they may come in despite an answer', 'checkmate-checkin' ),
+		'needletin'   => __( 'A screening answer needs a staff decision. Tick that you have spoken with them and they may come in, or do not check them in.', 'checkmate-checkin' ),
 		'activity'    => __( 'Activity', 'checkmate-checkin' ),
 		'next'        => __( 'Next family', 'checkmate-checkin' ),
 		'changed'     => __( 'The site gave a new pickup code to %1$s: %2$s. Tell the family.', 'checkmate-checkin' ),
