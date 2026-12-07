@@ -271,6 +271,33 @@ function chkm_google_redirect_uri() {
 }
 
 /**
+ * Reasons Google will refuse a redirect URI, before anyone tries it: Google
+ * accepts only https (except localhost), a host name rather than an IP
+ * address, and a public domain ending.
+ *
+ * @param string $uri Redirect URI.
+ * @return string[] Problem codes: http, ip, private_host.
+ */
+function chkm_google_redirect_problems( $uri ) {
+	$parts = wp_parse_url( (string) $uri );
+	$host  = strtolower( (string) ( $parts['host'] ?? '' ) );
+	$local = 'localhost' === $host || '127.0.0.1' === $host || '[::1]' === $host;
+	$found = [];
+	if ( 'https' !== strtolower( (string) ( $parts['scheme'] ?? '' ) ) && ! $local ) {
+		$found[] = 'http';
+	}
+	if ( ! $local && ( filter_var( trim( $host, '[]' ), FILTER_VALIDATE_IP ) ) ) {
+		$found[] = 'ip';
+	} elseif ( ! $local && '' !== $host ) {
+		$tld = substr( (string) strrchr( '.' . $host, '.' ), 1 );
+		if ( false === strpos( $host, '.' ) || in_array( $tld, [ 'local', 'localhost', 'test', 'internal', 'lan', 'home', 'corp', 'invalid', 'example' ], true ) ) {
+			$found[] = 'private_host';
+		}
+	}
+	return $found;
+}
+
+/**
  * A safe local redirect target, or the account page.
  *
  * @param mixed $url Requested target.

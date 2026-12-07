@@ -529,10 +529,7 @@ function chkm_render_settings_page() {
 							<label for="chkm-google-secret"><?php esc_html_e( 'Google Client secret', 'checkmate-checkin' ); ?></label><br>
 							<input type="password" id="chkm-google-secret" class="regular-text code" autocomplete="new-password" name="<?php echo esc_attr( CHKM_SIGNIN_OPTION ); ?>[google_client_secret]" value="" placeholder="<?php echo '' !== $signin['google_client_secret'] ? esc_attr__( 'Saved. Leave empty to keep it.', 'checkmate-checkin' ) : ''; ?>">
 						</p>
-						<p class="description">
-							<?php esc_html_e( 'In Google Cloud Console, create an OAuth client of type "Web application" and add this as an authorized redirect URI:', 'checkmate-checkin' ); ?>
-							<br><code><?php echo esc_html( chkm_google_redirect_uri() ); ?></code>
-						</p>
+						<?php chkm_render_google_redirect_help(); ?>
 						<p class="description"><?php esc_html_e( 'A Google account whose email matches an existing user is linked to that user, never made into a second account; the person confirms it once with their password or a link sent to their email. Leave these empty to keep Google sign-in off, or to use the Nextend Social Login plugin instead if it is active.', 'checkmate-checkin' ); ?></p>
 					</td>
 				</tr>
@@ -655,4 +652,29 @@ function chkm_render_settings_page() {
 		</table>
 	</div>
 	<?php
+}
+
+/**
+ * Settings → Continue with Google: the redirect URI to copy into Google Cloud
+ * Console, how to add it, and what Google will refuse about it.
+ */
+function chkm_render_google_redirect_help() {
+	$uri      = chkm_google_redirect_uri();
+	$messages = [
+		'http'         => __( 'This site\'s address starts with http://, and Google only accepts https:// redirect URIs. Turn on HTTPS for the site (and set the WordPress Address and Site Address under Settings → General to https://) before setting up Google sign-in.', 'checkmate-checkin' ),
+		'ip'           => __( 'This site\'s address is an IP address, and Google only accepts a domain name. Give the site a domain name first.', 'checkmate-checkin' ),
+		'private_host' => __( 'This site\'s address does not end in a public domain (such as .org or .com), and Google will refuse it. Google sign-in works once the site is on its public address.', 'checkmate-checkin' ),
+	];
+	echo '<p class="description">' . esc_html__( 'Authorized redirect URI. Copy it exactly as shown:', 'checkmate-checkin' ) . '</p>';
+	echo '<p class="chkm-url-row"><input type="text" id="chkm-google-redirect" class="code" readonly value="' . esc_attr( $uri ) . '" onfocus="this.select()"> ';
+	echo '<button type="button" class="button chkm-copy-field" data-target="chkm-google-redirect">' . esc_html__( 'Copy', 'checkmate-checkin' ) . '</button></p>';
+	foreach ( chkm_google_redirect_problems( $uri ) as $problem ) {
+		echo '<div class="notice notice-warning inline"><p>' . esc_html( $messages[ $problem ] ) . '</p></div>';
+	}
+	echo '<ol class="description chkm-google-steps">';
+	echo '<li>' . esc_html__( 'In Google Cloud Console, open APIs & Services → Credentials and create an OAuth client ID of type "Web application" (or open the one you have).', 'checkmate-checkin' ) . '</li>';
+	echo '<li>' . esc_html__( 'Under "Authorized redirect URIs", add the address above. It must match exactly: https, www or no www, and the slash at the end. Leave "Authorized JavaScript origins" empty.', 'checkmate-checkin' ) . '</li>';
+	echo '<li>' . esc_html__( 'Save, then paste the client ID and secret here. Google can take a few minutes to apply a new redirect URI.', 'checkmate-checkin' ) . '</li>';
+	echo '</ol>';
+	echo '<p class="description">' . esc_html__( 'If Google shows "Error 400: redirect_uri_mismatch", the address in Google Cloud Console differs from the one above. If the site\'s address changes (a new domain, or moving to https), update it there too.', 'checkmate-checkin' ) . '</p>';
 }

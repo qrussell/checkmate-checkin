@@ -90,4 +90,13 @@ final class AccountsTest extends TestCase {
 		$this->assertStringContainsString( 'token_hash char(64)', $sql );
 		$this->assertStringContainsString( 'owner_id bigint(20) unsigned DEFAULT NULL', $sql );
 	}
+
+	public function test_google_redirect_problems_catch_what_google_refuses() {
+		$this->assertSame( [], chkm_google_redirect_problems( 'https://church.example.org/checkmate/google/' ) );
+		$this->assertSame( [], chkm_google_redirect_problems( 'http://localhost:8080/checkmate/google/' ) );
+		$this->assertSame( [ 'http' ], chkm_google_redirect_problems( 'http://church.org/checkmate/google/' ) );
+		$this->assertSame( [ 'http', 'ip' ], chkm_google_redirect_problems( 'http://192.168.1.20/checkmate/google/' ) );
+		$this->assertSame( [ 'private_host' ], chkm_google_redirect_problems( 'https://church.local/?chkm_account=google' ) );
+		$this->assertSame( [ 'private_host' ], chkm_google_redirect_problems( 'https://intranet/checkmate/google/' ) );
+	}
 }
