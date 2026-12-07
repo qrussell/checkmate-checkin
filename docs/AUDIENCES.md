@@ -2,11 +2,16 @@
 
 CheckMate serves five audiences. This page shows what each one sees and can do, and where. The permissions behind it are in the [design overview](DESIGN.md#roles-and-permissions).
 
+Two rules shape everything below (decided 2026-12-06, built in phase 2):
+
+- **CheckMate admin is not WordPress admin.** No CheckMate role gives anyone rights over the website itself. WordPress Administrators can act as CheckMate site admins, but other CheckMate admins need no WordPress admin rights.
+- **Workspaces are private to their members.** Whoever creates a workspace owns it. Site and organization admins see a workspace's name, owner and status and can approve, suspend or transfer it, but they see what is inside only if they are members, or through logged emergency access that notifies the owner.
+
 | Audience | Who they are | Account | Mostly uses |
 |---|---|---|---|
-| Site admins | WordPress Administrators and CheckMate Managers | Yes | wp-admin |
-| Organization admins | Run one organization's workspaces, when organizations are turned on | Yes | wp-admin |
-| Workspace staff | Workspace admins, coordinators, staff and volunteers in a workspace | Yes | App, station tablets, wp-admin for setup |
+| Site admins | WordPress Administrators and CheckMate Managers (a CheckMate-only role with no WordPress admin rights) | Yes | wp-admin |
+| Organization admins | Oversee one organization's workspaces, when organizations are turned on | Yes | wp-admin |
+| Workspace staff | Workspace owners and admins, coordinators, staff and volunteers in a workspace | Yes | App, station tablets, wp-admin for setup |
 | Members | Parents, attendees and anyone with an account | Yes | App on their phone |
 | Guests | Visitors with no account | No | QR codes and public links |
 
@@ -26,7 +31,8 @@ flowchart TB
 
     subgraph Admin["wp-admin"]
         SET["CheckMate settings<br/>sign-in, texts, organizations"]
-        APP_Q["Approve draft workspaces"]
+        APP_Q["Workspace oversight<br/>name, owner, status; approve,<br/>suspend, transfer"]
+        EMG["Emergency access<br/>reason, logged, owner notified"]
         WSA["Workspace setup<br/>type, modules, fields, roles, people"]
         ACT["Activities, rooms, QR codes"]
         REP["Reports and CSV"]
@@ -38,7 +44,7 @@ flowchart TB
         SIGN["Sign up for activities and shifts"]
         STA["Station: check in and out"]
         HERE["Who's here"]
-        NEW["Create a draft workspace"]
+        NEW["Create a draft workspace<br/>(when self-serve is on)"]
     end
 
     subgraph Public["Public links"]
@@ -46,8 +52,8 @@ flowchart TB
         REG["Sign-up link"]
     end
 
-    SA --> SET & APP_Q & WSA & ACT & REP
-    OA --> APP_Q & WSA & ACT & REP
+    SA --> SET & APP_Q & EMG
+    OA --> APP_Q & EMG
     ST --> WSA & ACT & REP
     ST --> STA & HERE & TILES
     ME --> TILES & HH & SIGN & NEW
@@ -55,47 +61,51 @@ flowchart TB
     GU --> QR & REG
 ```
 
-What a person reaches in wp-admin and in the app depends on their role in each workspace, so the staff arrows above apply only where they hold a role with that permission.
+What a person reaches inside a workspace depends only on their role in it, so the staff arrows above apply only where they hold a role with that permission. A site or organization admin who is also a member of a workspace gets that workspace's screens like any other member.
 
 ## Site admins
 
-WordPress Administrators control everything. CheckMate Managers do the same except the plugin settings and sign-in setup.
+WordPress Administrators and CheckMate Managers. A CheckMate Manager has no WordPress admin rights: they cannot change the website, its plugins or its users. Only WordPress Administrators change CheckMate's settings.
 
 ```mermaid
 flowchart LR
-    SA(["Site admin"]) --> S1["CheckMate, Settings<br/>organization details, front door QR code,<br/>text and email delivery, sign-in options"]
-    SA --> S2["Turn organizations on or off,<br/>add organizations and their admins"]
-    SA --> S3["Approve, send back or archive<br/>any draft workspace"]
-    SA --> S4["Create workspaces and templates<br/>from any type"]
-    SA --> S5["People directory<br/>households, merge duplicates"]
-    SA --> S6["Every workspace's activities,<br/>reports and audit log"]
+    SA(["Site admin"]) --> S1["CheckMate → Settings (Administrators)<br/>organization details, front door QR code,<br/>texts, sign-in, organizations, self-serve"]
+    SA --> S2["Add organizations<br/>and choose their admins"]
+    SA --> S3["Workspace list: name, type,<br/>organization, owner, status, dates"]
+    S3 --> S4["Approve drafts, suspend or restore,<br/>archive, transfer ownership"]
+    SA --> S5["Templates and workspace types"]
     SA --> S7["Revoke station tablets"]
+    SA -. "only as a member, or by<br/>emergency access" .-> S6["Inside a workspace: people,<br/>registrations, check-ins, notes, reports, log"]
 ```
 
 | Task | Where |
 |---|---|
-| Configure the plugin, texts and sign-in | wp-admin, CheckMate, Settings |
-| Turn organizations on | wp-admin, CheckMate, Settings (planned with the organization layer) |
-| Approve draft workspaces | wp-admin, CheckMate, Workspaces |
-| Give someone a role in any workspace | The workspace's People tab |
-| See everything that happened | Each workspace's audit log; reports (phase 5) |
+| Configure the plugin and texts | CheckMate → Settings (Administrators only) |
+| Turn organizations or self-serve workspaces on, set the draft limit | CheckMate → Settings (Administrators only) |
+| Add organizations and choose their admins | CheckMate → Organizations |
+| Approve draft workspaces | The draft's entry under CheckMate → Workspaces, or the waiting list under CheckMate → Organizations |
+| Suspend, restore or archive a workspace, transfer its ownership | CheckMate → Workspaces (phase 2) |
+| Look inside a workspace they are not a member of | Emergency access: give a reason; the owner is emailed and it is logged; a second admin approves it if that setting is on (phase 2) |
+| Find a household | CheckMate → People, limited to workspaces they belong to (phase 2) |
+
+In phase 1, site admins can still open every workspace, and CheckMate → People shows every household. From phase 2, CheckMate → People shows them only the households in workspaces they belong to, and an optional setting (off by default) makes emergency access wait for a second admin's approval. Changing that setting emails every site admin.
 
 ## Organization admins
 
-Only when organizations are turned on. They have site-admin powers **inside their organization** and nothing outside it.
+Only when organizations are turned on. They oversee the workspaces **in their organization** the way site admins oversee the whole site, and see nothing outside it. Being an organization admin gives no WordPress rights.
 
 ```mermaid
 flowchart LR
-    OA(["Organization admin"]) --> O1["Create workspaces<br/>in their organization"]
+    OA(["Organization admin"]) --> O1["Create workspaces in their<br/>organization; they own them"]
     OA --> O2["Approve drafts created<br/>in their organization"]
-    OA --> O3["Assign workspace admins<br/>and other roles"]
-    OA --> O4["Reports across their<br/>organization's workspaces"]
+    OA --> O3["Suspend, restore, transfer<br/>their organization's workspaces"]
+    OA -. "only as a member, or by<br/>emergency access" .-> O4["Inside those workspaces"]
     OA -. "cannot see" .-> X["Other organizations,<br/>site settings, sign-in setup"]
 ```
 
 ## Workspace staff
 
-Staff roles are per workspace. The defaults are Workspace admin, Coordinator, Staff and Volunteer, and a workspace admin can edit them or add custom roles.
+Staff roles are per workspace. The defaults are Workspace admin, Coordinator, Staff and Volunteer, and a workspace admin can edit them or add custom roles. Every workspace also has one **owner**, the person who created it, who is always one of its Workspace admins and does not need to be a WordPress admin. Workspace staff never get WordPress admin rights from their role.
 
 ```mermaid
 flowchart TB
@@ -145,7 +155,7 @@ sequenceDiagram
 
 ## Members
 
-Anyone with an account. A member's role can differ in each workspace, and any member can **create a workspace**, which starts as a draft.
+Anyone with an account. A member's role can differ in each workspace. When an Administrator has turned on **self-serve workspaces**, any member can also **start a workspace**, up to a limit (2 by default), and it starts as a draft. They do this under CheckMate → Workspaces in wp-admin until the phone app (phase 3) adds a New workspace button.
 
 ```mermaid
 flowchart LR
@@ -154,10 +164,10 @@ flowchart LR
     ME --> M3["My pass<br/>a QR code a station scans"]
     ME --> M4["Sign up for activities,<br/>see or cancel registrations"]
     ME --> M5["Check in their own household<br/>by scanning an activity's QR code"]
-    ME --> M6["Create a workspace"]
-    M6 --> D1["Draft: they are its workspace admin,<br/>only signed-in users can open it"]
+    ME --> M6["Start a workspace<br/>(self-serve on, under the limit)"]
+    M6 --> D1["Draft: they are its Workspace admin,<br/>only signed-in people can open it,<br/>no secure pickup until approved"]
     D1 --> D2["An admin approves it"]
-    D2 --> D3["Live for its audience"]
+    D2 --> D3["Active for its audience,<br/>creator gets an email"]
 ```
 
 What members **cannot** do: see other households, see anyone's notes or contact details, or check a child out with only a household code.
@@ -180,17 +190,22 @@ Guests cannot open workspaces whose audience is "signed-in members" or "invited 
 
 ## Screens by audience
 
+From phase 2. "Member of it" means the person sees that screen only for workspaces where they hold a role with the permission.
+
 | Screen | Site admin | Org admin | Staff | Member | Guest |
 |---|:-:|:-:|:-:|:-:|:-:|
-| CheckMate settings (wp-admin) | ✅ | | | | |
+| CheckMate settings, self-serve, organizations on or off (wp-admin) | Administrator | | | | |
 | Organizations (wp-admin) | ✅ | own | | | |
-| Approve drafts (wp-admin) | ✅ | own org | | | |
-| Workspace setup (wp-admin) | ✅ | own org | workspace admin | own drafts | |
-| Activities and QR codes (wp-admin) | ✅ | own org | coordinator | | |
-| Reports and CSV | ✅ | own org | coordinator | | |
-| Station and Who's here | ✅ | own org | staff | | |
-| My schedule (shifts) | | | volunteer | | |
+| Workspace list: name, owner, status (wp-admin) | ✅ | own org | own workspaces | own drafts | |
+| Approve, suspend, transfer workspaces | ✅ | own org | | | |
+| Emergency access (logged, owner notified) | ✅ | own org | | | |
+| Workspace setup: settings, roles, people | member of it | member of it | workspace admin | own drafts | |
+| Activities and QR codes | member of it | member of it | coordinator | | |
+| Reports and CSV | member of it | member of it | coordinator | | |
+| Station and Who's here | member of it | member of it | staff | | |
+| My schedule (shifts) | member of it | member of it | volunteer | | |
 | My workspaces, My household, My pass | ✅ | ✅ | ✅ | ✅ | |
 | Sign up for activities | ✅ | ✅ | ✅ | ✅ | public links |
 | Check in at a QR code | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Create a draft workspace | ✅ | ✅ | ✅ | ✅ | |
+| Create a workspace (they own it) | ✅ active | ✅ active | draft, if self-serve is on | draft, if self-serve is on | |
+| WordPress admin screens (posts, plugins, users) | Administrator only | from their WordPress role | from their WordPress role | from their WordPress role | |

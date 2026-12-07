@@ -11,8 +11,8 @@ flowchart LR
     F["Foundation<br/>events, households,<br/>secret QR links"]:::done
     R["Registration<br/>waitlist, confirmations"]:::done
     C["Check-in and out<br/>secure pickup"]:::done
-    P1["Phase 1<br/>workspaces, roles,<br/>organizations, drafts"]:::now
-    P2["Phase 2<br/>sign-in and Google"]:::next
+    P1["Phase 1<br/>workspaces, roles,<br/>organizations, drafts"]:::done
+    P2["Phase 2<br/>sign-in, Google,<br/>ownership and privacy"]:::now
     P3["Phase 3<br/>phone app and<br/>station mode"]:::next
     P4["Phase 4<br/>kids and volunteer depth"]:::next
     P5["Phase 5<br/>dashboard and reports"]:::next
@@ -34,19 +34,33 @@ Green is merged, yellow is in progress, blue is planned, grey is later.
 | Foundation | Events with their own secret QR links, the front door code, households and authorized adults, CheckMate Coordinator and Member roles |
 | Registration | Sign-up links and `[checkmate_register]`, custom questions, capacity and waitlist, confirmations by email or Twilio text |
 | Check-in and check-out | Check-in by account, household code, confirmation code or as a guest; pickup codes for children; Who's here; `[checkmate_household]` |
+| Phase 1: workspaces and permissions (!5) | See below |
 
-## Phase 1: Workspaces and permissions (in progress)
+## Phase 1: Workspaces and permissions (merged)
 
 Merge request !5.
 
-- Workspaces built from six types, with modules, audience, color and icon
-- Workspace roles with an editable permission grid and custom roles; one person can hold different roles in different workspaces
-- Workspace templates and an audit log
+- Workspaces built from six types or a saved template, with modules, audience, color and icon (CheckMate → Workspaces)
+- Workspace roles with an editable permission grid and custom roles; one person can hold different roles in different workspaces; nobody can grant a permission they do not hold
+- Workspace templates and a Log tab for every change
+- Activities (CheckMate → Activities) checked against their workspace's permissions; the People directory (CheckMate → People) with CSV export
 - Migration: existing events move into default workspaces, CheckMate Coordinators become Coordinators in them
-- Optional organization layer (off by default; turning it on creates a default organization holding the existing workspaces)
-- Draft workspaces that any signed-in user can create, visible only to signed-in users until an admin approves them
+- Optional organizations (off by default): CheckMate → Organizations, each with its own admins; existing workspaces go into the main organization
+- Optional self-serve workspaces (off by default): members start drafts, up to 2 each by default, approved by an Administrator, CheckMate Manager or organization admin
 
-## Phase 2: Sign-in
+## Phase 2: Sign-in, ownership and privacy (in progress)
+
+Ownership and privacy (decided 2026-12-06):
+
+- WordPress roles and CheckMate access kept apart: no CheckMate role grants WordPress admin rights; CheckMate adds and removes its own roles without changing a person's WordPress role
+- Workspace owners: the creator owns the workspace, is always one of its Workspace admins, and ownership moves only by transfer
+- Membership-based access for everyone, including WordPress Administrators and CheckMate Managers
+- Oversight in wp-admin limited to name, type, organization, owner, status and dates, with approve, suspend, restore, archive and transfer
+- Emergency access: reason required, read-only and time-limited, owner emailed at once, everything logged
+- Optional setting: emergency access also needs a second admin's approval (off by default); turning the setting on or off emails every site admin and is logged
+- The People directory (CheckMate → People) shows an admin only the households in workspaces they belong to
+
+Sign-in:
 
 - CheckMate's own sign-in and sign-up screens, email verification
 - Built-in "Continue with Google", with Nextend Social Login as an alternative
@@ -102,6 +116,7 @@ Ranked roughly by value. Order can change with feedback.
 | Hosted, subscription-based portal where each customer is an organization | Organizations that do not run WordPress |
 
 ## Open questions
+
 
 - Sign-up default: open, approval required, or invite-only?
 - Is offline check-in needed in phase 4, or can it wait?

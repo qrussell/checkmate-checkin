@@ -23,7 +23,7 @@ flowchart LR
 
 ## 1. Create the page
 
-1. **Pages, Add New Page**. Title it **My CheckMate** (or "My Family", "My Account"), and set the address to `my-checkmate`.
+1. **Pages → Add New Page**. Title it **My CheckMate** (or "My Family", "My Account"), and set the address to `my-checkmate`.
 2. Add a Shortcode block with `[checkmate_household]`.
 3. Optional: below it, add links to current sign-up pages, or `[checkmate_register event="ID"]` blocks.
 4. Publish it.
@@ -42,13 +42,13 @@ Choose one way and tell staff which it is.
 
 | Way | Set up | Good for |
 |---|---|---|
-| **Self sign-up** | Settings, General: tick **Anyone can register**, set **New User Default Role** to **CheckMate Member** | Churches and open programs; pair it with a spam-protection plugin |
-| **Staff create accounts** | Users, Add New User, role **CheckMate Member**, tick "Send the new user an email" | Daycares and schools with enrolled families |
+| **Self sign-up** | Settings → General: tick **Anyone can register**, set **New User Default Role** to **CheckMate Member** | Churches and open programs; pair it with a spam-protection plugin |
+| **Staff create accounts** | Users → Add New User, role **CheckMate Member**, tick "Send the new user an email" | Daycares and schools with enrolled families |
 | **Guest first, account later** | Nothing: guests check in with names and a phone number, and staff invite regulars to create an account | Visitors and first-time guests |
 
 Never make **New User Default Role** anything above CheckMate Member (and never Administrator).
 
-In phase 2, CheckMate adds its own sign-up screen with email verification, a choice of open, approval-required or invite-only sign-up, and **Continue with Google**. These settings will move into CheckMate, Settings then.
+In phase 2, CheckMate adds its own sign-up screen with email verification, a choice of open, approval-required or invite-only sign-up, and **Continue with Google**. These settings will move into CheckMate → Settings then.
 
 ## 4. Send members to their page after sign-in, not to wp-admin
 
@@ -61,13 +61,19 @@ By default, WordPress sends a member who signs in to the wp-admin profile screen
  * Description: Sends members to the My CheckMate page after sign-in and hides the admin bar for them.
  */
 
-/** True for people who only use CheckMate as members (no editing or CheckMate setup rights). */
+/** True for people who only use CheckMate as members: no editing rights, and no setup role in any workspace. */
 function my_chkm_is_member_only( $user ) {
-	return $user instanceof WP_User
-		&& $user->exists()
-		&& ! user_can( $user, 'edit_posts' )
-		&& ! user_can( $user, 'chkm_admin_area' )     // Workspace roles with setup permissions (after phase 1).
-		&& ! user_can( $user, 'chkm_manage_events' ); // Coordinators on sites before phase 1.
+	if ( ! $user instanceof WP_User || ! $user->exists() || user_can( $user, 'edit_posts' ) ) {
+		return false;
+	}
+	// Site-wide CheckMate rights, organization admins, and workspace roles that open the CheckMate screens.
+	// (Not chkm_admin_area: with self-serve on, every member has it.)
+	foreach ( [ 'chkm_manage_workspaces', 'chkm_org_area', 'chkm_any_edit_workspace', 'chkm_any_assign_roles', 'chkm_any_manage_activities', 'chkm_any_manage_registrations', 'chkm_any_view_reports' ] as $cap ) {
+		if ( user_can( $user, $cap ) ) {
+			return false;
+		}
+	}
+	return true;
 }
 
 add_filter(
@@ -98,12 +104,20 @@ Members can still reach their WordPress profile (to change their password) at `/
 Roles are per workspace, so one person can be a Member in Kids check-in and a Coordinator on the greeter team. CheckMate shows each person what their roles allow:
 
 - Staff and volunteers use the same My CheckMate page for their own household, and the check-in page (or, after phase 3, the Station screen) for their workspace.
-- People with setup permissions in a workspace (Coordinator, Workspace admin) also get the **CheckMate** menu in wp-admin for that workspace only. The snippet above leaves wp-admin and the admin bar alone for them.
+- People with setup permissions in a workspace (Coordinator, Workspace admin) also get the **CheckMate** menu in wp-admin for that workspace only. The snippet above leaves wp-admin and the admin bar alone for them, including members who have started a self-serve workspace (they are its Workspace admin).
 - On a shared tablet, use station mode (phase 3) instead of leaving a staff member signed in.
 
 ## 6. Members creating workspaces
 
-Any signed-in member can create a workspace, for example a potluck sign-up sheet. It starts as a **draft**: its creator becomes its Workspace admin, only signed-in users can open it, and it goes live after a site or organization admin approves it. Tell members who to ask for approval, and check **CheckMate, Workspaces** for drafts waiting. In the app (phase 3) this is a **New workspace** button; until then a site admin can create the workspace and make the member its Workspace admin.
+Members can start their own workspaces, for example a potluck sign-up sheet, only if an Administrator turns on **Self-serve workspaces** under CheckMate → Settings. It is off by default. The same setting caps how many each member may start (2 by default; archived ones do not count).
+
+With self-serve on:
+
+- Every signed-in member gets **CheckMate → Workspaces** in wp-admin, where they add a workspace. Link to `/wp-admin/admin.php?page=chkm-workspaces` from the My CheckMate page so they can find it, since the snippet above hides their admin bar until they have a workspace.
+- The new workspace is a **draft**: its creator becomes its Workspace admin, only signed-in people can open its links, it stays off the front door page, and secure pickup, rooms and labels stay off.
+- An Administrator, a CheckMate Manager or an admin of its organization approves it, from the workspace's screen or from CheckMate → Organizations. The creator gets an email, and it goes live for its audience.
+
+Tell members who approves workspaces, and check for drafts waiting. In the app (phase 3) this becomes a **New workspace** button. With self-serve off, a site admin can create the workspace and make the member its Workspace admin instead.
 
 ## 7. Privacy checklist
 
