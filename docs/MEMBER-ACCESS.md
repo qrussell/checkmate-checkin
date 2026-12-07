@@ -60,7 +60,7 @@ A visitor who is not signed in sees a **Sign in** button that brings them back t
 
 CheckMate does this itself: people whose only roles are CheckMate roles are sent to the account page if they open wp-admin, and they do not see the admin bar. Nothing to install.
 
-They reach wp-admin only when they need it for CheckMate: a role with setup permissions in some workspace (Coordinator, Workspace admin), organization admin, or self-serve workspaces turned on. Even then they see only the CheckMate screens for what they run, and get no WordPress admin rights.
+They reach wp-admin only when they need it for CheckMate: a role with setup permissions in some workspace (Coordinator, Workspace admin) or organization admin. Starting or managing their own workspace does not need it: that is in the app. Even then they see only the CheckMate screens for what they run, and get no WordPress admin rights.
 
 Someone who also needs to edit the website gets a WordPress role for that, such as Editor, set as usual under **Users → Edit user**. The **CheckMate access** field on the same screen (None, Member or Manager) is separate, and CheckMate never changes the WordPress role. See [Two separate layers](DESIGN.md#two-separate-layers).
 
@@ -69,7 +69,7 @@ Someone who also needs to edit the website gets a WordPress role for that, such 
 Roles are per workspace, so one person can be a Member in Kids check-in and a Coordinator on the greeter team.
 
 - Staff and volunteers use the same account and My family pages for their own household, and the check-in page (after phase 3, the Station screen) for their workspace.
-- People with setup permissions in a workspace also get the **CheckMate** menu in wp-admin for that workspace only.
+- People with setup permissions in a workspace also get the **CheckMate** menu in wp-admin for that workspace only. Workspace admins can do the workspace part in the app instead (**Manage workspaces** on Home).
 - On a shared tablet, use station mode (phase 3) instead of leaving a staff member signed in.
 
 ## 7. Members creating workspaces
@@ -78,11 +78,11 @@ Members can start their own workspaces, for example a potluck sign-up sheet, onl
 
 With self-serve on:
 
-- Every signed-in member can open **CheckMate → Workspaces** in wp-admin and add a workspace. Link to `/wp-admin/admin.php?page=chkm-workspaces` from the My family page so they can find it.
+- Every signed-in member sees **New workspace** on the app's **Home** and starts one there, without wp-admin.
 - The member **owns** the new workspace and is its Workspace admin. It starts as a **draft**: only signed-in people can open its links, it stays off the front door page, and secure pickup, rooms and labels stay off.
 - An Administrator, a CheckMate Manager or an admin of its organization approves it. They see its name, owner and status, not its people. The owner gets an email, and it goes live for its audience.
 
-In the app (phase 3) this becomes a **New workspace** button. With self-serve off, a site admin can create the workspace and then transfer it to the member.
+Owners and Workspace admins then run it from **Manage workspaces** on the app's Home: Settings, People (add, invite, change roles), Roles, Rooms and the Log, the same screens and checks as wp-admin. With self-serve off, a site admin can create the workspace and then transfer it to the member, who manages it the same way.
 
 ## 8. Privacy checklist
 

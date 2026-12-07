@@ -5463,3 +5463,19 @@ msgstr ""
 #: templates/install-banner.php:48
 msgid "Not now"
 msgstr ""
+
+#: public/app-manage.php
+msgid "Manage workspaces"
+msgstr ""
+
+#: public/app-manage.php
+msgid "New workspace"
+msgstr ""
+
+#: admin/workspaces.php
+msgid "Approving, suspending and transferring workspaces you oversee, and saved templates, are in wp-admin."
+msgstr ""
+
+#: admin/workspaces.php
+msgid "Open in wp-admin"
+msgstr ""

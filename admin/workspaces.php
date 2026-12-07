@@ -24,8 +24,29 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/** Admin URL of the workspaces screen, with optional query args. */
+/**
+ * Address of the workspaces screen, with optional query args: in wp-admin,
+ * or in the app's Workspaces screen while that is showing (or handling a
+ * form posted from it, see chkm_manage_in_app()).
+ *
+ * @param array $args Query args (action, workspace, tab, chkm_notice).
+ * @return string
+ */
 function chkm_workspaces_admin_url( array $args = [] ) {
+	if ( chkm_manage_in_app() ) {
+		return chkm_app_url( array_merge( [ 's' => 'workspaces' ], $args ) );
+	}
+	return chkm_workspaces_wp_admin_url( $args );
+}
+
+/**
+ * The wp-admin workspaces screen, wherever the request came from (for emails
+ * to site admins and links to wp-admin-only tabs).
+ *
+ * @param array $args Query args.
+ * @return string
+ */
+function chkm_workspaces_wp_admin_url( array $args = [] ) {
 	return add_query_arg( array_merge( [ 'page' => 'chkm-workspaces' ], $args ), admin_url( 'admin.php' ) );
 }
 
@@ -172,6 +193,8 @@ add_action( 'admin_post_chkm_workspace', 'chkm_handle_workspace' );
 function chkm_handle_workspace() {
 	check_admin_referer( 'chkm_workspace' );
 	$post = wp_unslash( $_POST );
+	// Posted from the app: answer there. Permission checks below are the same.
+	chkm_manage_in_app( ! empty( $post['chkm_in_app'] ) );
 	$op   = sanitize_key( $post['op'] ?? '' );
 	$id   = absint( $post['workspace_id'] ?? 0 );
 	$ws   = $id ? chkm_get_workspace( $id ) : null;
@@ -236,7 +259,7 @@ function chkm_handle_workspace() {
 			chkm_workspace_redirect( 0, '', 'created_for' );
 		}
 		if ( $new && 'draft' === $status ) {
-			chkm_notify_draft_created( chkm_get_workspace( (int) $new ), chkm_workspaces_admin_url( [ 'action' => 'edit', 'workspace' => (int) $new ] ) );
+			chkm_notify_draft_created( chkm_get_workspace( (int) $new ), chkm_workspaces_wp_admin_url( [ 'action' => 'edit', 'workspace' => (int) $new ] ) );
 		}
 		chkm_workspace_redirect( (int) $new, 'settings', $new ? ( 'draft' === $status ? 'draft_created' : 'created' ) : 'error' );
 	}
@@ -584,13 +607,16 @@ function chkm_workspace_form_fields( $op, $workspace_id = 0 ) {
 	<input type="hidden" name="action" value="chkm_workspace">
 	<input type="hidden" name="op" value="<?php echo esc_attr( $op ); ?>">
 	<input type="hidden" name="workspace_id" value="<?php echo esc_attr( (string) $workspace_id ); ?>">
+	<?php if ( chkm_manage_in_app() ) : ?>
+		<input type="hidden" name="chkm_in_app" value="1">
+	<?php endif; ?>
 	<?php
 	wp_nonce_field( 'chkm_workspace' );
 }
 
 /** The workspaces screen: the list, the add form, or one workspace. */
 function chkm_render_workspaces_page() {
-	if ( ! current_user_can( 'chkm_admin_area' ) ) {
+	if ( ! current_user_can( 'chkm_admin_area' ) && ! ( chkm_manage_in_app() && current_user_can( 'chkm_create_workspace' ) ) ) {
 		return;
 	}
 	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- display-only routing and flags.
@@ -601,6 +627,11 @@ function chkm_render_workspaces_page() {
 	// phpcs:enable WordPress.Security.NonceVerification.Recommended
 	$mine     = chkm_workspace_ids_where( chkm_admin_area_permissions() );
 	$overseen = array_values( array_diff( chkm_overseen_workspace_ids(), $mine ) );
+	$in_app   = chkm_manage_in_app();
+	if ( $in_app ) {
+		// Oversight (approve, suspend, transfer, emergency access) stays in wp-admin.
+		$overseen = [];
+	}
 
 	echo '<div class="wrap chkm-workspaces">';
 	if ( 'new' === $action && current_user_can( 'chkm_create_workspace' ) ) {
@@ -624,7 +655,7 @@ function chkm_render_workspaces_page() {
 function chkm_render_workspaces_list( array $ids, $notice, array $overseen = [] ) {
 	$spaces    = chkm_get_workspaces( [ 'ids' => $ids ] );
 	$manager   = current_user_can( CHKM_CAP_MANAGE_WORKSPACES );
-	$templates = $manager ? chkm_get_workspace_templates() : [];
+	$templates = $manager && ! chkm_manage_in_app() ? chkm_get_workspace_templates() : [];
 	$orgs_on   = chkm_organizations_enabled();
 	$org_names = $orgs_on ? wp_list_pluck( chkm_get_organizations(), 'name', 'id' ) : [];
 	?>
@@ -689,6 +720,13 @@ function chkm_render_workspaces_list( array $ids, $notice, array $overseen = [] 
 				</a>
 			<?php endforeach; ?>
 		</div>
+	<?php endif; ?>
+
+	<?php if ( chkm_manage_in_app() && current_user_can( CHKM_CAP_MANAGE_WORKSPACES ) ) : ?>
+		<p class="description">
+			<?php esc_html_e( 'Approving, suspending and transferring workspaces you oversee, and saved templates, are in wp-admin.', 'checkmate-checkin' ); ?>
+			<a href="<?php echo esc_url( chkm_workspaces_wp_admin_url() ); ?>"><?php esc_html_e( 'Open in wp-admin', 'checkmate-checkin' ); ?></a>
+		</p>
 	<?php endif; ?>
 
 	<?php if ( $overseen ) : ?>
@@ -938,6 +976,10 @@ function chkm_render_workspace_edit( $ws, $tab, $notice ) {
 	if ( chkm_oversees_workspace( $ws ) ) {
 		$tabs['oversight'] = __( 'Oversight', 'checkmate-checkin' );
 	}
+	if ( chkm_manage_in_app() ) {
+		// The dashboard (reports) and oversight stay in wp-admin for now.
+		unset( $tabs['dashboard'], $tabs['oversight'] );
+	}
 	if ( ! isset( $tabs[ $tab ] ) ) {
 		$tab = (string) key( $tabs );
 	}
@@ -952,6 +994,9 @@ function chkm_render_workspace_edit( $ws, $tab, $notice ) {
 				echo esc_html( sprintf( __( 'Activities (%d)', 'checkmate-checkin' ), chkm_count_workspace_events( $ws->id ) ) );
 				?>
 			</a>
+		<?php endif; ?>
+		<?php if ( chkm_manage_in_app() && chkm_can( 'view_reports', $ws->id ) ) : ?>
+			· <a href="<?php echo esc_url( chkm_workspaces_wp_admin_url( [ 'action' => 'edit', 'workspace' => $ws->id, 'tab' => 'dashboard' ] ) ); ?>"><?php esc_html_e( 'Dashboard', 'checkmate-checkin' ); ?></a>
 		<?php endif; ?>
 	</p>
 	<?php if ( 'archived' === $ws->status ) : ?>

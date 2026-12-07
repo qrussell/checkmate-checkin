@@ -13,7 +13,8 @@
  *
  * It lives at /checkmate/app/, or on any page holding the [checkmate_app]
  * shortcode, which then shows the app full screen without the theme. Setup
- * of workspaces, roles and activities stays in wp-admin.
+ * of activities stays in wp-admin; workspaces are managed in the app's
+ * Workspaces screen (public/app-manage.php) or in wp-admin.
  *
  * The service worker caches only the app's styles, scripts, icons and an
  * offline notice, never a page with someone's data.
@@ -467,6 +468,9 @@ function chkm_app_state() {
 		$screen = in_array( $screen, [ 'checkin', 'exit' ], true ) ? $screen : 'station_home';
 	} elseif ( ! $uid ) {
 		$screen = 'signin';
+	} elseif ( 'workspaces' === $screen && chkm_app_may_manage_workspaces() ) {
+		// Reached from Home, not the tab bar (see chkm_render_app_manage_links()).
+		$screen = 'workspaces';
 	} elseif ( 'checkin' !== $screen && ! isset( $menu[ $screen ] ) ) {
 		$screen = 'home';
 	}
@@ -522,6 +526,9 @@ function chkm_render_app_screen( array $state ) {
 			break;
 		case 'coordinator':
 			chkm_render_app_coordinator();
+			break;
+		case 'workspaces':
+			chkm_render_app_workspaces();
 			break;
 		case 'station_home':
 			chkm_render_station_home( $state['station'] );
@@ -612,6 +619,7 @@ function chkm_render_app_home() {
 			<?php endforeach; ?>
 		</ul>
 	<?php endif; ?>
+	<?php chkm_render_app_manage_links(); ?>
 	<h2><?php esc_html_e( 'Check in', 'checkmate-checkin' ); ?></h2>
 	<?php
 	$events = chkm_app_upcoming_events();

@@ -254,3 +254,18 @@ body.chkm-app {
 .chkm-offline-status {
 	margin-top: 24px;
 }
+
+/* Home's links to the Workspaces screen (public/app-manage.php). */
+.chkm-app-manage-links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 12px 0 0;
+}
+
+.chkm-app-manage-links .chkm-button {
+	flex: 1 1 160px;
+	width: auto;
+	padding: 10px;
+	font-size: 0.95rem;
+}

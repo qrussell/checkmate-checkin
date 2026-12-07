@@ -1,0 +1,346 @@
+/*
+ * The app's Workspaces screen (public/app-manage.php): wp-admin's workspace
+ * screens, restyled for the app on phones, light and dark.
+ */
+.chkm-manage {
+	--chkm-line: rgba(127, 127, 127, 0.35);
+	--chkm-muted: color-mix(in srgb, var(--chkm-text) 65%, transparent);
+}
+
+.chkm-manage .wrap {
+	margin: 0;
+}
+
+/* Hidden labels are absolute: keep them inside their scroll box. */
+.chkm-manage,
+.chkm-manage .chkm-grid-scroll,
+.chkm-manage .widefat {
+	position: relative;
+}
+
+.chkm-manage .screen-reader-text {
+	position: absolute !important;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	border: 0;
+	white-space: nowrap;
+}
+
+.chkm-manage h1 {
+	margin: 0 0 8px;
+}
+
+.chkm-manage .wp-heading-inline {
+	display: inline-block;
+	margin-right: 10px;
+}
+
+.chkm-manage .wp-header-end {
+	display: none;
+}
+
+.chkm-manage .description {
+	color: var(--chkm-muted);
+	font-size: 0.9rem;
+}
+
+.chkm-manage a {
+	color: var(--chkm-accent);
+}
+
+/* Notices */
+.chkm-manage .notice {
+	margin: 12px 0;
+	padding: 2px 12px;
+	border-left: 4px solid var(--chkm-accent);
+	border-radius: 8px;
+	background: color-mix(in srgb, var(--chkm-accent) 10%, transparent);
+}
+
+.chkm-manage .notice-success {
+	border-left-color: #00a32a;
+	background: rgba(0, 163, 42, 0.12);
+}
+
+.chkm-manage .notice-warning {
+	border-left-color: #dba617;
+	background: rgba(219, 166, 23, 0.14);
+}
+
+.chkm-manage .notice-error {
+	border-left-color: #d63638;
+	background: rgba(214, 54, 56, 0.12);
+}
+
+/* Tabs */
+.chkm-manage .nav-tab-wrapper {
+	display: flex;
+	gap: 6px;
+	margin: 16px 0;
+	padding-bottom: 4px;
+	overflow-x: auto;
+	border-bottom: 1px solid var(--chkm-line);
+}
+
+.chkm-manage .nav-tab {
+	flex: none;
+	padding: 8px 14px;
+	border-radius: 999px;
+	color: inherit;
+	text-decoration: none;
+	font-weight: 600;
+	font-size: 0.95rem;
+}
+
+.chkm-manage .nav-tab-active {
+	background: var(--chkm-accent);
+	color: #fff;
+}
+
+/* Forms */
+.chkm-manage .form-table,
+.chkm-manage .form-table tbody,
+.chkm-manage .form-table tr,
+.chkm-manage .form-table th,
+.chkm-manage .form-table td {
+	display: block;
+	width: auto;
+	padding: 0;
+	text-align: left;
+}
+
+.chkm-manage .form-table tr {
+	margin: 0 0 18px;
+}
+
+.chkm-manage .form-table th {
+	margin-bottom: 6px;
+	font-weight: 600;
+}
+
+.chkm-manage input[type="text"],
+.chkm-manage input[type="email"],
+.chkm-manage input[type="number"],
+.chkm-manage select,
+.chkm-manage textarea {
+	box-sizing: border-box;
+	max-width: 100%;
+	padding: 10px;
+	font-size: 16px; /* 16px stops iOS zooming into the field. */
+	border: 1px solid var(--chkm-line);
+	border-radius: 10px;
+	background: transparent;
+	color: inherit;
+}
+
+.chkm-manage select option {
+	color: #1d2333;
+}
+
+.chkm-manage .regular-text {
+	width: 100%;
+}
+
+.chkm-manage .small-text {
+	width: 5.5em;
+}
+
+.chkm-manage input[type="color"] {
+	width: 56px;
+	height: 40px;
+	padding: 0;
+	border: 0;
+	background: none;
+}
+
+.chkm-manage fieldset {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.chkm-manage .chkm-preset {
+	margin-bottom: 12px;
+}
+
+.chkm-manage .chkm-preset .description {
+	margin-left: 26px;
+}
+
+.chkm-manage .chkm-icon-choices label {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+}
+
+.chkm-manage .chkm-inline-form {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin: 0 0 12px;
+}
+
+.chkm-manage .chkm-inline-form > .regular-text {
+	flex: 1 1 220px;
+}
+
+.chkm-manage .chkm-inline-form .description {
+	flex-basis: 100%;
+	margin: 0;
+}
+
+.chkm-manage td .chkm-inline-form {
+	margin: 0;
+}
+
+/* Buttons */
+.chkm-manage .button,
+.chkm-manage .page-title-action {
+	display: inline-block;
+	padding: 9px 16px;
+	border: 0;
+	border-radius: 10px;
+	background: transparent;
+	box-shadow: inset 0 0 0 2px var(--chkm-accent);
+	color: var(--chkm-accent);
+	font: inherit;
+	font-weight: 600;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.chkm-manage .button-primary {
+	background: var(--chkm-accent);
+	color: #fff;
+}
+
+.chkm-manage .button-link {
+	padding: 0;
+	border: 0;
+	background: none;
+	box-shadow: none;
+	color: var(--chkm-accent);
+	font: inherit;
+	text-decoration: underline;
+	cursor: pointer;
+}
+
+.chkm-manage .button-link-delete {
+	color: #d63638;
+	box-shadow: none;
+}
+
+.chkm-manage .submit {
+	margin: 16px 0 24px;
+}
+
+/* Tables fit the phone: long words wrap; the role grid scrolls sideways. */
+.chkm-manage .widefat {
+	width: 100%;
+	max-width: 100%;
+	border-collapse: separate;
+	border-spacing: 0;
+	border: 1px solid var(--chkm-line);
+	border-radius: 10px;
+}
+
+.chkm-manage .widefat th,
+.chkm-manage .widefat td {
+	padding: 8px 10px;
+	overflow-wrap: break-word;
+	border-bottom: 1px solid var(--chkm-line);
+	text-align: left;
+	vertical-align: top;
+}
+
+.chkm-manage .widefat tbody tr:last-child > * {
+	border-bottom: 0;
+}
+
+.chkm-manage .widefat select {
+	max-width: 10em;
+}
+
+.chkm-manage .chkm-grid-scroll .widefat th,
+.chkm-manage .chkm-grid-scroll .widefat td {
+	overflow-wrap: normal;
+}
+
+.chkm-manage .chkm-role-grid tbody th {
+	min-width: 200px;
+	font-weight: 400;
+}
+
+/* Workspace cards */
+.chkm-manage .chkm-ws-grid {
+	grid-template-columns: 1fr;
+	gap: 10px;
+}
+
+.chkm-manage .chkm-ws-card {
+	background: var(--chkm-card);
+	border-color: var(--chkm-line);
+	border-radius: 12px;
+}
+
+.chkm-manage .chkm-ws-card-meta {
+	color: var(--chkm-muted);
+	font-size: 0.9rem;
+}
+
+.chkm-manage h1 .chkm-ws-badge {
+	font-size: 1.3rem;
+}
+
+
+/* Wide tables (rooms, stations) scroll sideways inside their box. */
+.chkm-manage .chkm-rooms,
+.chkm-manage .chkm-stations {
+	display: block;
+	overflow-x: auto;
+}
+
+.chkm-manage .chkm-rooms td,
+.chkm-manage .chkm-rooms th,
+.chkm-manage .chkm-stations td,
+.chkm-manage .chkm-stations th {
+	white-space: nowrap;
+	overflow-wrap: normal;
+}
+
+.chkm-manage .chkm-rooms .regular-text {
+	width: 11em;
+}
+
+/* People and invites: each row becomes a small card on a phone. */
+@media (max-width: 600px) {
+	.chkm-manage .chkm-narrow-table thead {
+		display: none;
+	}
+
+	.chkm-manage .chkm-narrow-table,
+	.chkm-manage .chkm-narrow-table tbody,
+	.chkm-manage .chkm-narrow-table tr,
+	.chkm-manage .chkm-narrow-table td {
+		display: block;
+	}
+
+	.chkm-manage .chkm-narrow-table tr {
+		padding: 6px 0;
+		border-bottom: 1px solid var(--chkm-line);
+	}
+
+	.chkm-manage .chkm-narrow-table tbody tr:last-child {
+		border-bottom: 0;
+	}
+
+	.chkm-manage .chkm-narrow-table td {
+		padding: 4px 12px;
+		border: 0;
+	}
+}

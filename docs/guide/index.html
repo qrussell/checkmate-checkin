@@ -274,7 +274,7 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <p>Further down:</p>
 <ul>
 <li><strong>Organizations</strong>: leave off unless separate groups need separate admins.</li>
-<li><strong>Self-serve workspaces</strong>: lets any signed-in member start their own workspace (a potluck sheet, for example) as a draft that an admin approves. Off by default.</li>
+<li><strong>Self-serve workspaces</strong>: lets any signed-in member start their own workspace (a potluck sheet, for example) as a draft that an admin approves, with <strong>New workspace</strong> on the app's Home. Off by default.</li>
 <li><strong>Emergency access second approval</strong>: makes an admin's emergency look inside a workspace wait for a second admin.</li>
 <li><strong>Offline check-in</strong>: lets stations keep working when the internet drops. Read the yellow warning first: the day's check-in list is then kept, encrypted, on stations and on the phones of people who run check-in. Members' phones never get it.</li>
 <li><strong>When the plugin is deleted</strong>: leave unticked so your records survive a reinstall.</li>
@@ -296,6 +296,8 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <h3 id="admins--2-workspaces">2. Workspaces</h3>
 <p>A workspace is one program. Go to <strong>CheckMate → Workspaces</strong> to see yours. Each card shows the workspace's color, type, who can use its links, how many activities and people it has, and your role in it.</p>
 <figure class="ck-fig"><img loading="lazy" alt="The Workspaces list with three workspace cards" src="images/admin-workspaces.png" /></figure>
+<p><strong>Workspace admins who aren't WordPress admins can do all of this section, and People, Roles, Rooms and the Log, from the app</strong>: on the app's <strong>Home</strong>, tap <strong>Manage workspaces</strong> (or <strong>New workspace</strong>, when self-serve workspaces are on). It shows the same tabs and options, laid out for a phone, with the same permission checks. Approving, suspending, transferring, saved templates and the dashboard stay in wp-admin.</p>
+<figure class="ck-fig"><img loading="lazy" alt="The app's Workspaces screen on a phone: the People tab" src="images/app-manage-people.png" /></figure>
 <h4 id="admins--add-a-workspace">Add a workspace</h4>
 <p>Click <strong>Add workspace</strong>.</p>
 <figure class="ck-fig"><img loading="lazy" alt="Add workspace: name, owner and type" src="images/admin-workspace-new.png" /></figure>
@@ -504,7 +506,7 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <li><strong>Emergency access</strong> is for a safeguarding concern or when the owner cannot be reached. Type the reason and click <strong>Open emergency access</strong>. You get one hour of view-only access, the owner and the workspace's admins are emailed your reason at once, and every page you open is kept in the Log.</li>
 </ul>
 <h3 id="admins--12-who-can-open-wp-admin">12. Who can open wp-admin</h3>
-<p>Members never need wp-admin: CheckMate sends people whose only roles are CheckMate roles to their account page and hides the admin bar. People with setup permissions in a workspace (Coordinator, Workspace admin) see the CheckMate menu, for their own workspaces only.</p>
+<p>Members never need wp-admin: CheckMate sends people whose only roles are CheckMate roles to their account page and hides the admin bar. People with setup permissions in a workspace (Coordinator, Workspace admin) see the CheckMate menu, for their own workspaces only, and can manage their workspaces from the app instead. Self-serve workspaces don't open wp-admin: members start them from the app.</p>
 <p>To make someone a CheckMate Manager (they oversee CheckMate across the site without any power over the website), go to <strong>Users</strong>, edit the person, and set <strong>CheckMate access</strong> at the bottom of the page.</p>
 <figure class="ck-fig"><img loading="lazy" alt="Users → Edit user: the CheckMate access field" src="images/admin-user-access.png" /></figure>
 <p>This field sits beside the WordPress role and never changes it. Don't make people WordPress Administrators just so they can run CheckMate.</p></section>
@@ -736,7 +738,7 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <p><img loading="lazy" src="images/member-install-android.png" alt="The Install the app card on Android, with an Install button" width="300"> <img loading="lazy" src="images/member-install-iphone.png" alt="The Install the app card on iPhone: tap Share, scroll down and tap Add to Home Screen, then tap Add" width="300"></p>
 <p>Not now? Tap <strong>×</strong> on the card and it stays away for 30 days. Scan a QR code and tap <strong>Get the app</strong> whenever you want it back. The card never shows inside the installed app, or on a check-in station.</p>
 <figure class="ck-fig"><img loading="lazy" src="images/member-app-home.png" alt="The app's home screen: My workspaces tiles, activities open for check-in, and the card for installing the app" width="300"></figure>
-<p><strong>Home</strong> shows the programs you belong to (with your role in each) and what is open for check-in. The menu at the bottom has <strong>My pass</strong>, <strong>My schedule</strong> (if you volunteer), <strong>Sign up</strong> and <strong>Household</strong>. <strong>Account</strong>, at the top right, is where you change your contact details and password, and link or unlink Google.</p>
+<p><strong>Home</strong> shows the programs you belong to (with your role in each) and what is open for check-in. The menu at the bottom has <strong>My pass</strong>, <strong>My schedule</strong> (if you volunteer), <strong>Sign up</strong> and <strong>Household</strong>. <strong>Account</strong>, at the top right, is where you change your contact details and password, and link or unlink Google. If you run a workspace, <strong>Manage workspaces</strong> on Home opens its settings, people and roles; if your organization lets members start their own (a potluck sheet, say), <strong>New workspace</strong> is there too.</p>
 <h3 id="families--your-household">Your household</h3>
 <p>Open <strong>Household</strong> in the app. Your household is shared by every program at your organization, so you only enter your children's details once.</p>
 <figure class="ck-fig"><img loading="lazy" src="images/member-household.png" alt="My household: the household code and the parents who keep it" width="300"></figure>

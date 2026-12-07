@@ -31,7 +31,7 @@ This document explains the structure. [Who sees what](AUDIENCES.md) shows each a
 - **Workspaces belong to their owners.** Whoever creates a workspace owns it. Inside it, every person has a workspace role, a bundle of permissions the workspace admin can edit. One person can hold different roles in different workspaces.
 - **Private by membership.** A workspace's people, registrations, check-ins and notes are visible only to its members, as their roles allow, and that includes site administrators. Oversight sees a workspace's name, owner and status, and looking inside takes a logged, owner-notified emergency step.
 - **The server decides.** Every request checks the person's permissions on the server. The app hides what a person cannot use, but hiding is never the protection.
-- **One app page.** A single installable page shows each person only the screens their permissions allow. Heavy setup stays in wp-admin.
+- **One app page.** A single installable page shows each person only the screens their permissions allow. Workspace owners and admins manage their workspaces there too (Settings, People, Roles, Rooms, Log: the wp-admin screens and checks, shown in the app); activity setup, oversight and reports stay in wp-admin.
 - **Children are protected by default.** Kids' check-out needs a pickup code, a signed-in parent or authorized adult, or staff. A household code alone never releases a child.
 
 ## How the parts nest
@@ -120,7 +120,7 @@ Each workspace has:
 
 Site admins, CheckMate Managers and organization admins create workspaces that are **active** straight away, under CheckMate → Workspaces.
 
-**Self-serve workspaces** let any signed-in member start one too, for example a youth leader setting up a potluck sign-up sheet without waiting for an administrator. Self-serve is **off by default**: turn on **Self-serve workspaces** under CheckMate → Settings and set how many each person may start (**2 by default**, 1 to 20; archived ones do not count). With it on, members get CheckMate → Workspaces in wp-admin, where they can add a workspace.
+**Self-serve workspaces** let any signed-in member start one too, for example a youth leader setting up a potluck sign-up sheet without waiting for an administrator. Self-serve is **off by default**: turn on **Self-serve workspaces** under CheckMate → Settings and set how many each person may start (**2 by default**, 1 to 20; archived ones do not count). With it on, members get a **New workspace** button on the app's Home; starting one does not open wp-admin to them.
 
 A self-serve workspace starts as a **draft**:
 

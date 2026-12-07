@@ -29,7 +29,7 @@ Under **General**:
 Further down:
 
 - **Organizations**: leave off unless separate groups need separate admins.
-- **Self-serve workspaces**: lets any signed-in member start their own workspace (a potluck sheet, for example) as a draft that an admin approves. Off by default.
+- **Self-serve workspaces**: lets any signed-in member start their own workspace (a potluck sheet, for example) as a draft that an admin approves, with **New workspace** on the app's Home. Off by default.
 - **Emergency access second approval**: makes an admin's emergency look inside a workspace wait for a second admin.
 - **Offline check-in**: lets stations keep working when the internet drops. Read the yellow warning first: the day's check-in list is then kept, encrypted, on stations and on the phones of people who run check-in. Members' phones never get it.
 - **When the plugin is deleted**: leave unticked so your records survive a reinstall.
@@ -58,6 +58,10 @@ To keep the app off your public website, tick **QR codes only** under General:
 A workspace is one program. Go to **CheckMate → Workspaces** to see yours. Each card shows the workspace's color, type, who can use its links, how many activities and people it has, and your role in it.
 
 ![The Workspaces list with three workspace cards](images/admin-workspaces.png)
+
+**Workspace admins who aren't WordPress admins can do all of this section, and People, Roles, Rooms and the Log, from the app**: on the app's **Home**, tap **Manage workspaces** (or **New workspace**, when self-serve workspaces are on). It shows the same tabs and options, laid out for a phone, with the same permission checks. Approving, suspending, transferring, saved templates and the dashboard stay in wp-admin.
+
+![The app's Workspaces screen on a phone: the People tab](images/app-manage-people.png)
 
 ### Add a workspace
 
@@ -254,7 +258,7 @@ Workspaces are private to their members. A WordPress Administrator or CheckMate 
 
 ## 12. Who can open wp-admin
 
-Members never need wp-admin: CheckMate sends people whose only roles are CheckMate roles to their account page and hides the admin bar. People with setup permissions in a workspace (Coordinator, Workspace admin) see the CheckMate menu, for their own workspaces only.
+Members never need wp-admin: CheckMate sends people whose only roles are CheckMate roles to their account page and hides the admin bar. People with setup permissions in a workspace (Coordinator, Workspace admin) see the CheckMate menu, for their own workspaces only, and can manage their workspaces from the app instead. Self-serve workspaces don't open wp-admin: members start them from the app.
 
 To make someone a CheckMate Manager (they oversee CheckMate across the site without any power over the website), go to **Users**, edit the person, and set **CheckMate access** at the bottom of the page.
 
