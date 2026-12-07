@@ -2,10 +2,10 @@
 
 CheckMate serves five audiences. This page shows what each one sees and can do, and where. The permissions behind it are in the [design overview](DESIGN.md#roles-and-permissions).
 
-Two rules shape everything below (decided 2026-12-06, built in phase 2):
+Two rules shape everything below:
 
 - **CheckMate admin is not WordPress admin.** No CheckMate role gives anyone rights over the website itself. WordPress Administrators can act as CheckMate site admins, but other CheckMate admins need no WordPress admin rights.
-- **Workspaces are private to their members.** Whoever creates a workspace owns it. Site and organization admins see a workspace's name, owner and status and can approve, suspend or transfer it, but they see what is inside only if they are members, or through logged emergency access that notifies the owner.
+- **Workspaces are private to their members.** Whoever creates a workspace owns it. Site and organization admins see a workspace's name, owner and status and can approve, archive or transfer it, but they see what is inside only if they are members, or through logged emergency access that notifies the owner.
 
 | Audience | Who they are | Account | Mostly uses |
 |---|---|---|---|
@@ -31,7 +31,7 @@ flowchart TB
 
     subgraph Admin["wp-admin"]
         SET["CheckMate settings<br/>sign-in, texts, organizations"]
-        APP_Q["Workspace oversight<br/>name, owner, status; approve,<br/>suspend, transfer"]
+        APP_Q["Workspace oversight<br/>name, owner, status; approve,<br/>archive, transfer"]
         EMG["Emergency access<br/>reason, logged, owner notified"]
         WSA["Workspace setup<br/>type, modules, fields, roles, people"]
         ACT["Activities, rooms, QR codes"]
@@ -72,7 +72,7 @@ flowchart LR
     SA(["Site admin"]) --> S1["CheckMate → Settings (Administrators)<br/>organization details, front door QR code,<br/>texts, sign-in, organizations, self-serve"]
     SA --> S2["Add organizations<br/>and choose their admins"]
     SA --> S3["Workspace list: name, type,<br/>organization, owner, status, dates"]
-    S3 --> S4["Approve drafts, suspend or restore,<br/>archive, transfer ownership"]
+    S3 --> S4["Approve drafts, move, archive<br/>or restore, transfer, delete"]
     SA --> S5["Templates and workspace types"]
     SA --> S7["Revoke station tablets"]
     SA -. "only as a member, or by<br/>emergency access" .-> S6["Inside a workspace: people,<br/>registrations, check-ins, notes, reports, log"]
@@ -84,11 +84,13 @@ flowchart LR
 | Turn organizations or self-serve workspaces on, set the draft limit | CheckMate → Settings (Administrators only) |
 | Add organizations and choose their admins | CheckMate → Organizations |
 | Approve draft workspaces | The draft's entry under CheckMate → Workspaces, or the waiting list under CheckMate → Organizations |
-| Suspend, restore or archive a workspace, transfer its ownership | CheckMate → Workspaces (phase 2) |
-| Look inside a workspace they are not a member of | Emergency access: give a reason; the owner is emailed and it is logged; a second admin approves it if that setting is on (phase 2) |
-| Find a household | CheckMate → People, limited to workspaces they belong to (phase 2) |
+| Archive or restore a workspace, transfer its ownership | CheckMate → Workspaces |
+| Look inside a workspace they are not a member of | Emergency access on the workspace's Oversight tab: give a reason, get one hour; the owner and workspace admins are emailed and it is logged; a second admin approves it first if that setting is on |
+| Find a household | CheckMate → People, limited to workspaces they belong to and households they added |
+| Set someone's CheckMate access (None, Member, Manager) | Users → Edit user, beside their WordPress role |
+| Approve new accounts (when sign-up needs approval) | CheckMate Managers |
 
-In phase 1, site admins can still open every workspace, and CheckMate → People shows every household. From phase 2, CheckMate → People shows them only the households in workspaces they belong to, and an optional setting (off by default) makes emergency access wait for a second admin's approval. Changing that setting emails every site admin.
+An optional setting (off by default) makes emergency access wait for a second admin's approval. Changing that setting emails every Administrator and CheckMate Manager.
 
 ## Organization admins
 
@@ -98,7 +100,7 @@ Only when organizations are turned on. They oversee the workspaces **in their or
 flowchart LR
     OA(["Organization admin"]) --> O1["Create workspaces in their<br/>organization; they own them"]
     OA --> O2["Approve drafts created<br/>in their organization"]
-    OA --> O3["Suspend, restore, transfer<br/>their organization's workspaces"]
+    OA --> O3["Archive, restore, transfer<br/>their organization's workspaces"]
     OA -. "only as a member, or by<br/>emergency access" .-> O4["Inside those workspaces"]
     OA -. "cannot see" .-> X["Other organizations,<br/>site settings, sign-in setup"]
 ```
@@ -190,14 +192,15 @@ Guests cannot open workspaces whose audience is "signed-in members" or "invited 
 
 ## Screens by audience
 
-From phase 2. "Member of it" means the person sees that screen only for workspaces where they hold a role with the permission.
+"Member of it" means the person sees that screen only for workspaces where they hold a role with the permission.
 
 | Screen | Site admin | Org admin | Staff | Member | Guest |
 |---|:-:|:-:|:-:|:-:|:-:|
 | CheckMate settings, self-serve, organizations on or off (wp-admin) | Administrator | | | | |
 | Organizations (wp-admin) | ✅ | own | | | |
 | Workspace list: name, owner, status (wp-admin) | ✅ | own org | own workspaces | own drafts | |
-| Approve, suspend, transfer workspaces | ✅ | own org | | | |
+| Approve, archive, transfer workspaces | ✅ | own org | | | |
+| Account page: sign-in, details, linked sign-ins | ✅ | ✅ | ✅ | ✅ | sign up, unless invite-only |
 | Emergency access (logged, owner notified) | ✅ | own org | | | |
 | Workspace setup: settings, roles, people | member of it | member of it | workspace admin | own drafts | |
 | Activities and QR codes | member of it | member of it | coordinator | | |
