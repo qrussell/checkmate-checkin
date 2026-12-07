@@ -83,7 +83,7 @@ If you are on a volunteer schedule, open **My schedule** to accept or decline sh
 
 | Question | Answer |
 |---|---|
-| A child was placed in "No room" | Their age and grade are unknown (often a first-time guest), or every room that fits them is full. Take them to the right room; ask the family to add the child's date of birth or grade under My household next time. |
+| A child was placed in "No room" | No room's rules fit their age or grade (or these are not known for a household member), or every room that fits them is full. Take them to the right room; ask the family to add the child's date of birth or grade under My household next time. |
 | A family forgot their household code | They can sign in instead, or check in with the guest form. The code is on their **My pass** and **Household** screens. |
 | A parent lost the pickup code | Check who they are against **May pick up** and a photo ID, then use **No code: I checked who is picking up another way** in Who's here. |
 | I can't see Who's here or check-outs | Your role in that workspace needs "Run a check-in station, see who's here". Ask the workspace admin. |

@@ -627,8 +627,28 @@ function chkm_handle_checkin_guest() {
 	if ( $kids && ( '' === $signature || '' === $phone ) ) {
 		chkm_checkin_fail( $event, __( 'Enter your name and mobile number, so we can reach you while your children are with us.', 'checkmate-checkin' ), $post );
 	}
+	$ask   = $kids ? chkm_rooms_ask( chkm_event_rooms( $event ) ) : [
+		'age'   => false,
+		'grade' => false,
+	];
+	$today = chkm_event_session_date( $event );
 	foreach ( $people as $i => $person ) {
 		$people[ $i ]['member_type'] = $kids ? 'child' : 'adult';
+		$birthdate                   = $ask['age'] && isset( $person['age'] ) ? chkm_birthdate_for_age( $person['age'], $today ) : null;
+		$grade                       = $ask['grade'] && isset( $person['grade'] ) ? chkm_sanitize_grade( $person['grade'] ) : null;
+		if ( ( $ask['age'] || $ask['grade'] ) && null === $birthdate && null === $grade ) {
+			chkm_checkin_fail(
+				$event,
+				$ask['age']
+					? __( "Enter each child's age, so we can take them to the right room.", 'checkmate-checkin' )
+					: __( "Choose each child's school grade, so we can take them to the right room.", 'checkmate-checkin' ),
+				$post
+			);
+		}
+		// Used only to choose a room; a guest's age is not kept.
+		unset( $people[ $i ]['age'], $people[ $i ]['grade'] );
+		$people[ $i ]['birthdate'] = (string) $birthdate;
+		$people[ $i ]['grade']     = $grade;
 	}
 	$screen = chkm_checkin_screening( $event, $post );
 	$result = chkm_check_in(
@@ -886,6 +906,10 @@ function chkm_render_checkin_home( $event, array $old ) {
 	<?php if ( ! empty( $event->allow_guests ) ) : ?>
 		<?php
 		$rows   = isset( $old['people'] ) && is_array( $old['people'] ) ? array_values( $old['people'] ) : [];
+		$ask    = $kids ? chkm_rooms_ask( chkm_event_rooms( $event ) ) : [
+			'age'   => false,
+			'grade' => false,
+		];
 		$count  = max( 1, count( $rows ) );
 		$scalar = function ( $key ) use ( $old ) {
 			return isset( $old[ $key ] ) && is_scalar( $old[ $key ] ) ? (string) $old[ $key ] : '';
@@ -905,6 +929,26 @@ function chkm_render_checkin_home( $event, array $old ) {
 									<input type="text" name="people[<?php echo (int) $i; ?>][first_name]" autocomplete="off" value="<?php echo esc_attr( (string) ( $rows[ $i ]['first_name'] ?? '' ) ); ?>"></label>
 								<label><span><?php esc_html_e( 'Last name', 'checkmate-checkin' ); ?></span>
 									<input type="text" name="people[<?php echo (int) $i; ?>][last_name]" autocomplete="off" value="<?php echo esc_attr( (string) ( $rows[ $i ]['last_name'] ?? '' ) ); ?>"></label>
+								<?php if ( $ask['age'] ) : ?>
+									<?php $was = isset( $rows[ $i ]['age'] ) && is_scalar( $rows[ $i ]['age'] ) ? (string) $rows[ $i ]['age'] : ''; ?>
+									<label><span><?php esc_html_e( 'Age', 'checkmate-checkin' ); ?></span>
+										<select name="people[<?php echo (int) $i; ?>][age]" <?php echo $ask['grade'] ? '' : 'required'; ?>>
+											<option value=""></option>
+											<?php for ( $y = 0; $y <= 18; $y++ ) : ?>
+												<option value="<?php echo (int) $y; ?>" <?php selected( $was, (string) $y ); ?>><?php echo 0 === $y ? esc_html__( 'Under 1', 'checkmate-checkin' ) : (int) $y; ?></option>
+											<?php endfor; ?>
+										</select></label>
+								<?php endif; ?>
+								<?php if ( $ask['grade'] ) : ?>
+									<?php $was = isset( $rows[ $i ]['grade'] ) && is_scalar( $rows[ $i ]['grade'] ) ? (string) $rows[ $i ]['grade'] : ''; ?>
+									<label><span><?php echo $ask['age'] ? esc_html__( 'School grade (if in school)', 'checkmate-checkin' ) : esc_html__( 'School grade', 'checkmate-checkin' ); ?></span>
+										<select name="people[<?php echo (int) $i; ?>][grade]" <?php echo $ask['age'] ? '' : 'required'; ?>>
+											<option value=""></option>
+											<?php foreach ( chkm_grades() as $value => $label ) : ?>
+												<option value="<?php echo esc_attr( (string) $value ); ?>" <?php selected( $was, (string) $value ); ?>><?php echo esc_html( $label ); ?></option>
+											<?php endforeach; ?>
+										</select></label>
+								<?php endif; ?>
 							</div>
 						<?php endfor; ?>
 					</div>

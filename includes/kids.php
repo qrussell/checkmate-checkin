@@ -68,6 +68,44 @@ function chkm_sanitize_birthdate( $value, $today ) {
 }
 
 /**
+ * A stand-in date of birth for a child whose age in years is all we know:
+ * halfway through that year of age, so "3" fits a room for ages 2 to 3 and
+ * one for 3 to 5.
+ *
+ * @param mixed  $years Age in whole years (0 for under one).
+ * @param string $today Y-m-d.
+ * @return string|null Y-m-d, or null if not an age from 0 to 18.
+ */
+function chkm_birthdate_for_age( $years, $today ) {
+	$years = trim( (string) $years );
+	if ( ! preg_match( '/^\d{1,2}$/', $years ) || (int) $years > 18 || ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) $today ) ) {
+		return null;
+	}
+	$date = new \DateTimeImmutable( $today . ' 12:00:00', new \DateTimeZone( 'UTC' ) );
+	return $date->modify( '-' . ( (int) $years * 12 + 6 ) . ' months' )->format( 'Y-m-d' );
+}
+
+/**
+ * What a guest must tell us about a child so their room can be found: their
+ * age when some room has an age rule, their grade when some room has a
+ * grade rule.
+ *
+ * @param object[] $rooms Rooms.
+ * @return array{age: bool, grade: bool}
+ */
+function chkm_rooms_ask( array $rooms ) {
+	$ask = [
+		'age'   => false,
+		'grade' => false,
+	];
+	foreach ( $rooms as $room ) {
+		$ask['age']   = $ask['age'] || null !== $room->min_age_months || null !== $room->max_age_months;
+		$ask['grade'] = $ask['grade'] || null !== $room->min_grade || null !== $room->max_grade;
+	}
+	return $ask;
+}
+
+/**
  * Age in whole months on a day.
  *
  * @param string $birthdate Y-m-d.

@@ -87,11 +87,11 @@ The same box takes a **confirmation code** from an event registration, and a **p
 
 ### As a guest
 
-First time here? Open **New here? Check in as a guest**, type the children's names (tap **+ Add another person** for more), your name and your mobile phone, and tap **Check in**.
+First time here? Open **New here? Check in as a guest**, type the children's names and ages (tap **+ Add another person** for more), your name and your mobile phone, and tap **Check in**.
 
 <img src="images/guest-checkin-form.png" alt="The guest check-in form: children's names, your name and mobile phone" width="300">
 
-You get a pickup code by text. Because we don't know a guest's age yet, the screen may ask you to see a staff member to find the right room.
+You get a pickup code by text, and the screen shows each child's room. We ask the age only to choose the room, and don't keep it. If no room fits, the screen asks you to see a staff member.
 
 <img src="images/guest-checkin-done.png" alt="A guest's check-in: Olivia Hart checked in with pickup code 4JR5, and a note to see a staff member about the room" width="300">
 
