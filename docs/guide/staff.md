@@ -1,0 +1,94 @@
+# Running check-in
+
+For coordinators, staff and check-in volunteers. You use the CheckMate app on your phone or on a tablet; you never need wp-admin for check-in.
+
+**On this page:** [Your app](#your-app) · [The Coordinator screen](#the-coordinator-screen) · [Checking families in](#checking-families-in) · [Who's here](#whos-here) · [Checking children out](#checking-children-out) · [Alerts and pickup warnings](#alerts-and-pickup-warnings) · [Your own shifts](#your-own-shifts) · [Quick answers](#quick-answers)
+
+## Your app
+
+Open the app at `your-site/checkmate/app/` (your admin may have given it a shorter address) and sign in. Add it to your home screen so it opens like an app: see [Add the app to your phone](families.md#add-the-app-to-your-phone).
+
+<img src="images/staff-app-home.png" alt="The app's home screen for a coordinator, with three workspace tiles and the activities open for check-in" width="300">
+
+**Home** shows your workspaces with your role in each, and the activities you can check in to. The menu at the bottom shows only the screens your roles allow:
+
+| Screen | Who sees it | What it is for |
+|---|---|---|
+| Home | Everyone | Your workspaces and what is open for check-in |
+| My pass, Household | Anyone with a household | Your own family (see [For families](families.md)) |
+| My schedule | Volunteers | Your shifts and days you cannot serve |
+| Sign up | Members | Events open for registration |
+| Station | People who run check-in | Who's here for each activity, and turning a tablet into a station |
+| Coordinator | Coordinators and admins | Counts, registrations and links for each activity |
+
+## The Coordinator screen
+
+<img src="images/staff-coordinator.png" alt="The Coordinator screen: each activity with here now, check-ins, registered and waitlist counts" width="300">
+
+Each activity shows how many people are **here now**, how many **check-ins** there have been today, and for events with registration how many are **registered** and on the **waitlist**. The links open **Who's here**, the activity's screen in wp-admin (**Edit and registrations**) and the workspace **Dashboard**.
+
+## Checking families in
+
+Most families check themselves in: they scan the activity's QR code and tap their names, type their household code, or fill in the guest form. See [Checking in](families.md#checking-in-and-picking-up) for what they see.
+
+At a welcome desk, use a **staff station** on a tablet instead of your own phone, so that your account is not left signed in on a shared device. See [Check-in stations and kiosks](stations.md).
+
+On the **Station** screen of your own phone you can also open **Who's here** for each activity you run.
+
+<img src="images/staff-station.png" alt="The Station screen: each activity with its Who's here link, and Make this device a station" width="300">
+
+## Who's here
+
+**Who's here** lists everyone checked in to the activity today, grouped by room, with each room's count against its capacity.
+
+![Who's here on a tablet: 11 here, room counts, and each child with who checked them in](images/staff-whos-here.png)
+
+For each person you see:
+
+- their name, child or adult, their room and when they checked in;
+- **Checked in by**: the name typed or the account that checked them in;
+- **May pick up**: the household's authorized adults;
+- alerts (in red) and, if your role allows it, private **Notes** for staff;
+- a check-out form.
+
+## Checking children out
+
+There are two ways to check a child out of a kids' activity.
+
+**With the pickup code (usual).** The parent shows or tells you the 4-character pickup code they got at check-in. On a station, they type it in the code box on the check-in screen, or you type it for them. The children checked in with that code are listed. Tick who is going home, type who is picking up, and tap **Check out**.
+
+![A staff station after typing a pickup code: Leo and Sofia ticked and Maria Diaz picking up](images/staff-checkout.png)
+
+**From Who's here.** For each child, type who is picking up under **Picked up by** and the **Pickup code**, then tap **Check out**. If the parent lost the code, tick **No code: I checked who is picking up another way** only after you have checked who they are, for example against the **May pick up** list and a photo ID.
+
+Parents who are signed in, and the authorized adults they added who have an account, can also check their own children out from their phone without the code.
+
+A self check-in kiosk never checks anyone out; children leave through staff.
+
+## Alerts and pickup warnings
+
+![Who's here for a child with an allergy alert, a not-allowed pickup warning and a custody note](images/staff-whos-here-alerts.png)
+
+- **Alerts** (such as "Peanut allergy (EpiPen in bag)") are shown in red to everyone who runs check-in, and printed on name labels.
+- **Notes** are private notes for staff, shown only to roles with "See medical, allergy and custody notes". They never print.
+- **Not allowed to pick up** names someone the family says must never collect their children, for example under a court order. For these children you must type who is picking up and tick **The person picking up is not on the "not allowed" list (I checked their ID)**. A check-out is refused when the name typed matches someone on the list.
+
+If you are worried about a pickup, don't release the child: find your coordinator.
+
+## Your own shifts
+
+If you are on a volunteer schedule, open **My schedule** to accept or decline shifts, ask for a swap, and add days you cannot serve. See [Your volunteer schedule](families.md#your-volunteer-schedule).
+
+## Quick answers
+
+| Question | Answer |
+|---|---|
+| A child was placed in "No room" | Their age and grade are unknown (often a first-time guest), or every room that fits them is full. Take them to the right room; ask the family to add the child's date of birth or grade under My household next time. |
+| A family forgot their household code | They can sign in instead, or check in with the guest form. The code is on their **My pass** and **Household** screens. |
+| A parent lost the pickup code | Check who they are against **May pick up** and a photo ID, then use **No code: I checked who is picking up another way** in Who's here. |
+| I can't see Who's here or check-outs | Your role in that workspace needs "Run a check-in station, see who's here". Ask the workspace admin. |
+| The activity isn't listed | Check-in opens only while the activity is Open, and for weekly activities only on their day. |
+
+---
+
+Next: [Check-in stations and kiosks](stations.md) · [For families and members](families.md) · [Back to the guide](README.md)

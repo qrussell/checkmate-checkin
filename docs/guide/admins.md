@@ -1,0 +1,249 @@
+# Setting up and running CheckMate
+
+For site administrators, CheckMate Managers and workspace admins. Everything here is in wp-admin, under the **CheckMate** menu. If CheckMate is not installed yet, start with [Installing CheckMate](../INSTALL.md).
+
+**On this page:** [Settings](#1-settings) · [Workspaces](#2-workspaces) · [People and roles](#3-people-and-roles) · [Rooms](#4-rooms-kids-check-in) · [Activities and QR codes](#5-activities-and-qr-codes) · [Registration](#6-registration) · [Volunteer schedules](#7-volunteer-schedules) · [The People directory](#8-the-people-directory) · [Dashboard and reports](#9-dashboard-and-reports) · [The log](#10-the-log) · [Oversight](#11-oversight-site-admins) · [Who can open wp-admin](#12-who-can-open-wp-admin)
+
+## 1. Settings
+
+Go to **CheckMate → Settings**. Only WordPress Administrators and CheckMate Managers see it.
+
+![CheckMate Settings: the front door QR code at the top](images/admin-settings.png)
+
+At the top is the **front door QR code**. It opens a page listing every open activity, so one printed sign at the entrance works for all of them. Use **Download PNG**, **Download SVG** or **Print sign**. The address contains a secret key: keep it off public web pages, and use **Make a new secret URL** if it was shared too widely (old printed codes then stop working).
+
+![General settings: organization name, kind, app and sign-in addresses, and new accounts](images/admin-settings-options.png)
+
+Under **General**:
+
+- **Main organization name** and **Kind of organization** appear on check-in pages and printed signs.
+- **App** and **Sign-in page** show the addresses of the CheckMate app and the account page. Share these with your members.
+- **New accounts** decides who can create an account: **Open** (anyone, after confirming their email), **Needs approval** (a CheckMate Manager approves each one) or **Invite only**.
+- **Continue with Google** is optional: paste a Google client ID and secret to let people sign in with Google.
+- **Text message confirmations**: leave Off to use email only, or enter your Twilio details to send pickup codes and confirmations by text.
+
+![More settings: offline check-in, what happens when the plugin is deleted, and site roles](images/admin-settings-more.png)
+
+Further down:
+
+- **Organizations**: leave off unless separate groups need separate admins.
+- **Self-serve workspaces**: lets any signed-in member start their own workspace (a potluck sheet, for example) as a draft that an admin approves. Off by default.
+- **Emergency access second approval**: makes an admin's emergency look inside a workspace wait for a second admin.
+- **Offline check-in**: lets stations keep working when the internet drops. Read the yellow warning first: the day's check-in list is then kept, encrypted, on stations and on the phones of people who run check-in. Members' phones never get it.
+- **When the plugin is deleted**: leave unticked so your records survive a reinstall.
+- **Site roles** at the bottom is a reminder of what each kind of admin can do.
+
+Click **Save Changes** when you are done.
+
+## 2. Workspaces
+
+A workspace is one program. Go to **CheckMate → Workspaces** to see yours. Each card shows the workspace's color, type, who can use its links, how many activities and people it has, and your role in it.
+
+![The Workspaces list with three workspace cards](images/admin-workspaces.png)
+
+### Add a workspace
+
+Click **Add workspace**.
+
+![Add workspace: name, owner and type](images/admin-workspace-new.png)
+
+1. Type a **Name**, such as "Kids Church".
+2. **Owner**: leave empty to own it yourself, or type the username or email of the person who will run it. The owner is always its Workspace admin. They do not need to be a WordPress admin.
+3. Under **Start from**, pick the type closest to the program. The type only sets the starting modules and roles; you can change everything later.
+
+   | Type | Good for | Starts with |
+   |---|---|---|
+   | Kids check-in | Sunday school, nursery, youth night | Check-in, secure pickup, rooms, labels |
+   | Event registration | VBS, retreat, banquet, class | Registration, check-in |
+   | Volunteer management | Greeters, kitchen, kids team | Check-in, volunteer shifts |
+   | Sign-up sheet | Potluck, carpool, meal train | Registration |
+   | Membership roster | Daycare, school class, club | Check-in, secure pickup, rooms |
+   | General attendance | Small groups, classes, meetings | Check-in |
+
+4. Click **Create workspace**.
+
+### Workspace settings
+
+Open a workspace to see its tabs: **Dashboard**, **Settings**, **People**, **Roles**, **Rooms** (when the rooms module is on), **Log**, and **Oversight** for site admins.
+
+![A workspace's Settings tab: name, color, icon, audience and modules](images/admin-ws-settings.png)
+
+- **Color** and **Icon** show on the workspace's tile in the app and on its activities.
+- **Who can use its links**: **Anyone with the link** (guests can check in and sign up), **Signed-in site members**, or **Invited people only** (only people with a role in this workspace).
+- **Modules** switch features on and off: Registration, Check-in, Secure pickup, Rooms and ratios, Volunteer shifts and Labels. Messaging is listed but not built yet. Switching Registration, Check-in or Secure pickup off turns it off on every activity in the workspace.
+- **Save as a template** keeps this workspace's modules, audience and roles, so new workspaces can start from it.
+- **Check-in stations** lists the tablets set up as stations for this workspace. Click **Revoke** to end one at once, for example when a tablet is lost.
+- **Archive workspace** stops its links but keeps everything. **Delete workspace** works only when it has no activities.
+
+## 3. People and roles
+
+### Add people to a workspace
+
+Open the workspace's **People** tab.
+
+![The People tab: add a person, invite by email, and the people in this workspace](images/admin-ws-people.png)
+
+- **Add a person**: type the username or email of someone who already has an account, choose a role and click **Add**.
+- **Invite by email**: for someone without an account. They get a link to create one (even when new accounts are invite only), and land in the workspace with the role you chose. Invites expire after 14 days.
+- **People in this workspace**: change a role with the drop-down and **Change**, or **Remove** someone. The owner cannot be removed.
+
+You can only give out roles and permissions that you hold yourself.
+
+### Roles and what they allow
+
+The **Roles** tab shows each role's permissions. Tick or untick boxes and click **Save roles**.
+
+![The Roles tab: permissions for Workspace admin, Coordinator, Staff, Volunteer and Member](images/admin-ws-roles.png)
+
+The default roles:
+
+| Role | Typical person | Can |
+|---|---|---|
+| **Workspace admin** | The ministry or program leader | Everything, including settings, roles and who has them |
+| **Coordinator** | Sunday school coordinator | Activities, registrations, volunteer schedules, contact details, reports, and everything Staff can |
+| **Staff** | Classroom teacher, check-in desk | Run a check-in station, see Who's here, check children out, see medical and custody notes |
+| **Volunteer** | Greeter, kitchen helper | See and answer their own shifts |
+| **Member** | Parent, attendee | Register and check in their own household |
+
+To add a role such as "Nursery lead", use **Add a role** at the bottom: give it a name and start from an existing role's permissions.
+
+A person's role belongs to the workspace, so the same parent can be a Member in Kids Church and a Coordinator on the Greeter Team.
+
+## 4. Rooms (kids check-in)
+
+With the rooms module on, the **Rooms** tab lists the rooms children are placed in at check-in.
+
+![The Rooms tab: Nursery, Preschool and Elementary with capacity, ages and grades](images/admin-ws-rooms.png)
+
+1. Add rooms from youngest to oldest. For each, set a **Capacity** (or leave it empty for no limit) and an age range in years and/or a grade range. "2 to 3" years means until the 4th birthday.
+2. Use **Order** to set which room is tried first.
+3. Click **Save** on each row, or **Add room** for a new one.
+
+At check-in each child goes to the first room that fits and has space. A child whose age and grade are unknown (a first-time guest, for example), or whose rooms are full, is still checked in, and the screen tells the family to see a staff member. Families add a child's date of birth and grade under **My household**; you can also do it in the People directory.
+
+## 5. Activities and QR codes
+
+Go to **CheckMate → Activities**, or click **Activities** on a workspace.
+
+![The Activities list](images/admin-activities.png)
+
+Click **Add activity**, or an activity's name to edit it.
+
+### The activity's QR code
+
+The top of an activity's screen is its own **Check-in QR code**. Print it for the classroom door or the welcome desk, or show it on a screen. Scanning it opens the check-in page for this activity only.
+
+![An activity's check-in QR code with Open, Download PNG, Download SVG and Print sign](images/admin-activity-qr.png)
+
+Below the code you can see how many people are here now, and links to **Who's here**, the attendance CSV and the workspace dashboard.
+
+### Details
+
+![Activity details: name, type, times, weekly repeat, location, capacity, status and check-in rules](images/admin-activity-details.png)
+
+- **Type**: **General event** (check-out is optional and needs no code) or **Kids' check-in** (children are checked in by an adult, who gets a pickup code that is needed to check them out).
+- **Starts** and **Ends**, in the site's time zone.
+- **Repeats: Every week** makes a weekly activity, such as Sunday school, with one QR code for every week. Check-in opens on that weekday only, and Who's here and the counts show only today.
+- **Capacity**: leave empty for no limit.
+- **Status**: only **Open** activities take check-ins.
+- **Check-in rules**: whether people can check in and out with the QR code, whether guests can check in and register without an account, and whether check-out needs the pickup code (or a signed-in household adult) with **Secure check-out**.
+
+Click **Save activity**.
+
+## 6. Registration
+
+In a workspace with the registration module, an activity's screen has a **Registration** section.
+
+![Registration settings: sign-up, opening and closing dates, questions and confirmation note](images/admin-activity-registration.png)
+
+- **Sign-up**: tick to let people register ahead of time, and tick the waitlist box so that people can join a waitlist when it is full. When a place frees up, people on the waitlist move up, oldest first.
+- **Registration opens** and **Registration closes**: leave empty to open now and close when the activity ends.
+- **Questions**: one per line, written as `Question | type | required | choices`. Types are text, textarea, email, phone, number, select and checkbox. For example:
+
+  ```
+  T-shirt size | select | required | S, M, L, XL
+  Dietary needs | textarea
+  Bringing a dessert? | checkbox
+  ```
+
+- **Confirmation note**: added to the confirmation email and page, such as "Doors open at 5:15 PM."
+
+After saving, the **Registrations** section shows the sign-up link and everyone who registered.
+
+![Registrations: the sign-up link and the list of registrations with their answers](images/admin-activity-registrations.png)
+
+- Share the **Sign-up link** by email, in a bulletin or on social media. It never opens check-in. Or put the form on any page of your site with the shortcode shown, such as `[checkmate_register event="2"]`.
+- Each registration shows the people, contact, status (Confirmed or Waitlist), the confirmation code and the answers. **Cancel** cancels one, and the first person on the waitlist moves up.
+- People who registered can check in at the event with their confirmation code.
+
+## 7. Volunteer schedules
+
+In a workspace with the volunteer shifts module, an activity's screen has a **Volunteers** section. You need a role with "Schedule volunteers".
+
+![Volunteers: positions and the schedule for a date](images/admin-activity-volunteers.png)
+
+1. Under **Positions**, add each job and how many people it needs, such as "Front door greeter, 2". Click **Save** on each row, or **Add position**.
+2. Under **Schedule**, pick a **Date**. Each position shows who is scheduled and whether they accepted.
+3. Choose a person in **Add someone** and click **Schedule**. The list shows anyone in the workspace whose role has "See own shifts", and warns you about days they said they cannot serve and other shifts the same day.
+
+The volunteer gets an email, answers in **My schedule** in their app, and gets a reminder the day before. If they ask for a swap, the shift stays theirs until someone else takes it. Reminders rely on WordPress' scheduler; on a quiet site set up a real server cron so they go out on time.
+
+## 8. The People directory
+
+**CheckMate → People** lists households. You see the households of the workspaces you belong to, and the ones you added yourself.
+
+![CheckMate → People: households with their code, people, owner and contact](images/admin-people.png)
+
+- **Search** by household or person name, code, email or phone.
+- Click a household to edit its people, alerts, private notes and pickup lists.
+- **Add a household** at the bottom adds a family ahead of time.
+- **Export CSV** downloads the contact details.
+
+Families normally keep their own details up to date under My household in the app.
+
+## 9. Dashboard and reports
+
+A workspace's **Dashboard** tab (for roles with "View reports") shows how the program is doing.
+
+![A workspace dashboard: check-ins, people, first-time guests, average per session, and check-ins per week](images/admin-ws-dashboard.png)
+
+- Pick the **Dates** (last 4 or 12 weeks, or your own range) and click **Show**.
+- The top shows check-ins, people (each counted once), first-time guests and the average per session, then a chart of check-ins per week.
+- Below: each activity's and each room's busiest session against its capacity, first-time guests by name, registrations, and how people checked in (household code, signed in, guest form).
+- **Download** gives the attendance as a CSV file. Phone and email columns are included only for roles with "See contact details". Each download is recorded in the Log.
+
+**CheckMate → Reports** shows totals for every workspace you oversee or report on: activities, sessions, check-ins, people, first-time guests and registrations. It shows numbers only, never names, and links to each workspace's dashboard.
+
+![CheckMate → Reports: totals per workspace](images/admin-reports.png)
+
+## 10. The log
+
+The **Log** tab records every change to the workspace: settings, roles and who holds them, stations set up or revoked, offline lists downloaded, CSV downloads, and emergency access.
+
+![A workspace's Log tab](images/admin-ws-log.png)
+
+## 11. Oversight (site admins)
+
+Workspaces are private to their members. A WordPress Administrator or CheckMate Manager who is not a member of a workspace sees only its name, owner and status. The **Oversight** tab is where they manage it from the outside.
+
+![The Oversight tab: owner, status, transfer, suspend, stations, archive and emergency access](images/admin-ws-oversight.png)
+
+- **Transfer ownership**, for example when the owner leaves. The new owner becomes a Workspace admin and everyone else keeps their role.
+- **Suspend** closes the workspace's links and screens to everyone, the owner included, until a site admin lifts it. The reason is emailed to the owner.
+- **Check-in stations**: revoke any station.
+- **Archive** or **Delete** the workspace.
+- **Emergency access** is for a safeguarding concern or when the owner cannot be reached. Type the reason and click **Open emergency access**. You get one hour of view-only access, the owner and the workspace's admins are emailed your reason at once, and every page you open is kept in the Log.
+
+## 12. Who can open wp-admin
+
+Members never need wp-admin: CheckMate sends people whose only roles are CheckMate roles to their account page and hides the admin bar. People with setup permissions in a workspace (Coordinator, Workspace admin) see the CheckMate menu, for their own workspaces only.
+
+To make someone a CheckMate Manager (they oversee CheckMate across the site without any power over the website), go to **Users**, edit the person, and set **CheckMate access** at the bottom of the page.
+
+![Users → Edit user: the CheckMate access field](images/admin-user-access.png)
+
+This field sits beside the WordPress role and never changes it. Don't make people WordPress Administrators just so they can run CheckMate.
+
+---
+
+Next: [Running check-in](staff.md) · [Check-in stations and kiosks](stations.md) · [For families and members](families.md) · [Back to the guide](README.md)
