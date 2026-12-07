@@ -95,3 +95,14 @@
 	border-radius: 50%;
 	vertical-align: middle;
 }
+
+.chkm-link-password {
+	margin-top: 16px;
+}
+
+.chkm-link-password summary {
+	cursor: pointer;
+	padding: 10px 0;
+	color: #2f6fde;
+	text-decoration: underline;
+}

@@ -288,7 +288,7 @@ People and households are stored once for the whole site and shared by every wor
 | Invite | A workspace admin invites someone by email with a role; the link creates an account (even when sign-up is invite-only) or signs them in, and adds them to the workspace | Built |
 | No account (guest) | Names and phone number, household code, or a registration confirmation code | Built |
 
-Linking is never silent. If someone uses Google with an email that matches an existing account, CheckMate asks for that account's password (or emails a one-time link) before linking, so controlling a matching Google address is not enough to take over an account. A sign-in method can only be unlinked if another way in remains.
+Linking only happens with proof that the person reads the account's mailbox. If someone uses Google with an email that matches an existing account and Google runs that mailbox (Gmail, or the Google Workspace domain in Google's `hd` claim), the Google sign-in is that proof: CheckMate links, signs them in and emails the account. For any other address CheckMate emails a one-time link (or accepts that account's password) first, because Google's check of a non-Google address may be years old. A sign-in method can only be unlinked if another way in remains.
 
 Safeguards: five wrong passwords lock an account for 15 minutes on every sign-in form (twenty lock a network address), and the account's owner is emailed. Sign-up is limited per network address and has a spam trap. People whose only roles are CheckMate roles are kept out of wp-admin and do not see the admin bar, unless they run something in CheckMate.
 

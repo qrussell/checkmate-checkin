@@ -425,6 +425,23 @@ function chkm_account_link_existing( $op, array $post ) {
 }
 
 /**
+ * Tell the account's owner that Google was linked without asking them, since
+ * Google proved they read that mailbox: if it was not them, they can act.
+ *
+ * @param WP_User $user  The user.
+ * @param string  $email Google email.
+ */
+function chkm_notify_google_linked( $user, $email ) {
+	wp_mail(
+		$user->user_email,
+		/* translators: %s: site name */
+		sprintf( __( '[%s] Google sign-in added to your account', 'checkmate-checkin' ), get_bloginfo( 'name' ) ),
+		/* translators: 1: Google email, 2: account page link */
+		sprintf( __( "You signed in with the Google account %1\$s, so it is now linked to your account and you can sign in with it from now on.\n\nIf this was not you, open your account page, unlink Google and change your password:\n\n%2\$s", 'checkmate-checkin' ), $email, chkm_with_pass( chkm_account_url() ) )
+	);
+}
+
+/**
  * Link Google to a user who proved the account is theirs, then sign them in.
  *
  * @param WP_User $user The user.
@@ -580,7 +597,7 @@ function chkm_finish_google() {
 		'redirect' => $data['redirect'],
 		'invite'   => $invite ? $data['invite'] : '',
 	];
-	switch ( chkm_google_decision( $linked, $match ? $match->ID : 0, $current, $profile['email_verified'], chkm_signup_allowed( $mode, (bool) $invite ) ) ) {
+	switch ( chkm_google_decision( $linked, $match ? $match->ID : 0, $current, $profile['email_verified'], chkm_signup_allowed( $mode, (bool) $invite ), chkm_google_owns_email( $profile['email'], $profile['hd'] ) ) ) {
 		case 'already':
 			chkm_account_redirect( 'google_linked' );
 			break;
@@ -595,6 +612,10 @@ function chkm_finish_google() {
 			break;
 		case 'unverified':
 			chkm_account_redirect( 'google_unverified' );
+			break;
+		case 'link':
+			chkm_notify_google_linked( $match, $profile['email'] );
+			chkm_complete_google_link( $match, $next );
 			break;
 		case 'confirm':
 			list( $token, $hash ) = chkm_new_token();
@@ -928,19 +949,22 @@ function chkm_render_link_existing( $link ) {
 	<p>
 		<?php
 		/* translators: %s: email */
-		echo esc_html( sprintf( __( 'There is already an account for %s. To use Google with it, show that it is yours once.', 'checkmate-checkin' ), $data['email'] ) );
+		echo esc_html( sprintf( __( 'There is already an account for %s. To use Google with it, show that it is yours once: we email that address a link, and opening it links Google and signs you in. You will not be asked again.', 'checkmate-checkin' ), $data['email'] ) );
 		?>
 	</p>
 	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-form">
-		<?php chkm_account_fields( 'link_password', [ 'link' => $link ] ); ?>
-		<label><span><?php esc_html_e( 'Password of that account', 'checkmate-checkin' ); ?></span>
-			<input type="password" name="password" autocomplete="current-password" required></label>
-		<button type="submit" class="chkm-button"><?php esc_html_e( 'Link and sign in', 'checkmate-checkin' ); ?></button>
-	</form>
-	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-form">
 		<?php chkm_account_fields( 'link_email', [ 'link' => $link ] ); ?>
-		<button type="submit" class="chkm-link-button"><?php esc_html_e( 'No password? Email me a link instead', 'checkmate-checkin' ); ?></button>
+		<button type="submit" class="chkm-button"><?php esc_html_e( 'Email me a link', 'checkmate-checkin' ); ?></button>
 	</form>
+	<details class="chkm-link-password">
+		<summary><?php esc_html_e( 'Or use the password of that account', 'checkmate-checkin' ); ?></summary>
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-form">
+			<?php chkm_account_fields( 'link_password', [ 'link' => $link ] ); ?>
+			<label><span><?php esc_html_e( 'Password of that account', 'checkmate-checkin' ); ?></span>
+				<input type="password" name="password" autocomplete="current-password" required></label>
+			<button type="submit" class="chkm-button"><?php esc_html_e( 'Link and sign in', 'checkmate-checkin' ); ?></button>
+		</form>
+	</details>
 	<?php
 }
 

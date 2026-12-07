@@ -160,9 +160,10 @@ function chkm_google_auth_url( $client_id, $redirect, $state, $verifier ) {
  * @param int  $current_user Signed-in user when linking (0 when signing in).
  * @param bool $verified     Google has verified the email.
  * @param bool $can_sign_up  A new account may be made.
- * @return string signin, linked, already, conflict, confirm, create, unverified or closed.
+ * @param bool $google_owns  Google runs that mailbox (see chkm_google_owns_email()).
+ * @return string signin, linked, already, conflict, link, confirm, create, unverified or closed.
  */
-function chkm_google_decision( $linked_user, $email_user, $current_user, $verified, $can_sign_up ) {
+function chkm_google_decision( $linked_user, $email_user, $current_user, $verified, $can_sign_up, $google_owns = false ) {
 	if ( $current_user ) {
 		if ( $linked_user ) {
 			return (int) $linked_user === (int) $current_user ? 'already' : 'conflict';
@@ -176,9 +177,29 @@ function chkm_google_decision( $linked_user, $email_user, $current_user, $verifi
 		return 'unverified';
 	}
 	if ( $email_user ) {
-		return 'confirm';
+		return $google_owns ? 'link' : 'confirm';
 	}
 	return $can_sign_up ? 'create' : 'closed';
+}
+
+/**
+ * Whether Google itself runs the mailbox of an email address: a Gmail address,
+ * or an address of the Google Workspace domain the account belongs to (Google's
+ * "hd" claim). Then Google's sign-in proves the person reads that mailbox, the
+ * same proof as an emailed link. For any other address Google only checked
+ * the email once, when the Google account was made, so the address may have
+ * changed hands since.
+ *
+ * @param string $email Email Google gave.
+ * @param string $hd    Google Workspace domain ('' for none).
+ * @return bool
+ */
+function chkm_google_owns_email( $email, $hd ) {
+	$domain = strtolower( (string) substr( (string) strrchr( (string) $email, '@' ), 1 ) );
+	if ( '' === $domain ) {
+		return false;
+	}
+	return in_array( $domain, [ 'gmail.com', 'googlemail.com' ], true ) || ( '' !== (string) $hd && strtolower( (string) $hd ) === $domain );
 }
 
 /**
@@ -899,7 +920,7 @@ function chkm_revoke_invite( $workspace_id, $invite_id ) {
  *
  * @param string $code     Authorization code.
  * @param string $verifier PKCE code verifier.
- * @return array|WP_Error sub, email, email_verified, given_name, family_name, name.
+ * @return array|WP_Error sub, email, email_verified, given_name, family_name, hd.
  */
 function chkm_google_profile( $code, $verifier ) {
 	$s     = chkm_get_signin_settings();
@@ -938,6 +959,7 @@ function chkm_google_profile( $code, $verifier ) {
 		'email_verified' => true === $profile['email_verified'] || 'true' === $profile['email_verified'],
 		'given_name'     => sanitize_text_field( (string) ( $profile['given_name'] ?? '' ) ),
 		'family_name'    => sanitize_text_field( (string) ( $profile['family_name'] ?? '' ) ),
+		'hd'             => strtolower( preg_replace( '/[^A-Za-z0-9.\-]/', '', (string) ( $profile['hd'] ?? '' ) ) ),
 	];
 }
 

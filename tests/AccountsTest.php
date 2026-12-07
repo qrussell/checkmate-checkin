@@ -55,6 +55,9 @@ final class AccountsTest extends TestCase {
 		$this->assertSame( 'unverified', chkm_google_decision( 0, 5, 0, false, true ) );
 		$this->assertSame( 'confirm', chkm_google_decision( 0, 5, 0, true, true ) );
 		$this->assertSame( 'confirm', chkm_google_decision( 0, 5, 0, true, false ) );
+		$this->assertSame( 'link', chkm_google_decision( 0, 5, 0, true, false, true ) );
+		$this->assertSame( 'unverified', chkm_google_decision( 0, 5, 0, false, true, true ) );
+		$this->assertSame( 'signin', chkm_google_decision( 5, 6, 0, true, true, true ) );
 		$this->assertSame( 'create', chkm_google_decision( 0, 0, 0, true, true ) );
 		$this->assertSame( 'closed', chkm_google_decision( 0, 0, 0, true, false ) );
 	}
@@ -98,5 +101,15 @@ final class AccountsTest extends TestCase {
 		$this->assertSame( [ 'http', 'ip' ], chkm_google_redirect_problems( 'http://192.168.1.20/checkmate/google/' ) );
 		$this->assertSame( [ 'private_host' ], chkm_google_redirect_problems( 'https://church.local/?chkm_account=google' ) );
 		$this->assertSame( [ 'private_host' ], chkm_google_redirect_problems( 'https://intranet/checkmate/google/' ) );
+	}
+
+	public function test_google_owns_only_gmail_and_its_workspace_domain() {
+		$this->assertTrue( chkm_google_owns_email( 'Quentin@Gmail.com', '' ) );
+		$this->assertTrue( chkm_google_owns_email( 'a@googlemail.com', '' ) );
+		$this->assertTrue( chkm_google_owns_email( 'pastor@church.org', 'church.org' ) );
+		$this->assertFalse( chkm_google_owns_email( 'pastor@church.org', '' ) );
+		$this->assertFalse( chkm_google_owns_email( 'pastor@church.org', 'other.org' ) );
+		$this->assertFalse( chkm_google_owns_email( 'a@gmail.com.evil.org', '' ) );
+		$this->assertFalse( chkm_google_owns_email( 'nobody', '' ) );
 	}
 }
