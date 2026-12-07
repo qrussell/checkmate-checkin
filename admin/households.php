@@ -149,6 +149,7 @@ function chkm_handle_admin_household() {
 					'phone'        => (string) ( $post['phone'] ?? '' ),
 					'relationship' => (string) ( $post['relationship'] ?? '' ),
 					'user_id'      => $account && empty( $post['blocked'] ) ? $account->ID : 0,
+					'email'        => ! $account && empty( $post['blocked'] ) ? $email : '',
 					'blocked'      => ! empty( $post['blocked'] ),
 				]
 			);
@@ -282,7 +283,7 @@ function chkm_households_notice( $notice ) {
 		'member_added'     => [ 'success', __( 'Person added.', 'checkmate-checkin' ) ],
 		'member_removed'   => [ 'success', __( 'Person removed. Their past attendance is kept.', 'checkmate-checkin' ) ],
 		'adult_added'      => [ 'success', __( 'Authorized adult added.', 'checkmate-checkin' ) ],
-		'adult_no_account' => [ 'warning', __( 'Authorized adult added, but no account uses that email, so they can only pick up with the pickup code.', 'checkmate-checkin' ) ],
+		'adult_no_account' => [ 'warning', __( 'Authorized adult added. No account uses that email yet: they are linked when they create one with it and confirm the address.', 'checkmate-checkin' ) ],
 		'adult_removed'    => [ 'success', __( 'Authorized adult removed.', 'checkmate-checkin' ) ],
 		'need_name'        => [ 'error', __( 'Enter a name.', 'checkmate-checkin' ) ],
 		'account_approved' => [ 'success', __( 'Account approved. They got an email and can sign in now.', 'checkmate-checkin' ) ],
@@ -507,7 +508,23 @@ function chkm_render_household_edit( $household, $notice ) {
 				<td><?php echo esc_html( $adult->name ); ?></td>
 				<td><?php echo esc_html( $adult->relationship ); ?></td>
 				<td><?php echo esc_html( $adult->phone ); ?></td>
-				<td><?php echo ! empty( $adult->blocked ) ? '<strong class="chkm-danger">' . esc_html__( 'Not allowed to pick up', 'checkmate-checkin' ) . '</strong>' : ( $account ? esc_html( $account->user_email ) : '&mdash;' ); ?></td>
+				<td>
+					<?php
+					if ( ! empty( $adult->blocked ) ) {
+						echo '<strong class="chkm-danger">' . esc_html__( 'Not allowed to pick up', 'checkmate-checkin' ) . '</strong>';
+					} elseif ( $account ) {
+						echo esc_html( $account->user_email );
+						if ( ! empty( $adult->co_parent ) ) {
+							echo ' <span class="chkm-badge">' . esc_html__( 'Co-parent: keeps the household', 'checkmate-checkin' ) . '</span>';
+						}
+					} elseif ( '' !== (string) $adult->email ) {
+						/* translators: %s: email address */
+						echo esc_html( sprintf( __( '%s (linked when they confirm this email)', 'checkmate-checkin' ), $adult->email ) );
+					} else {
+						echo '&mdash;';
+					}
+					?>
+				</td>
 				<td>
 					<?php chkm_admin_household_form( 'remove_adult', $id, 'chkm-inline-form' ); ?>
 						<input type="hidden" name="adult_id" value="<?php echo esc_attr( (string) $adult->id ); ?>">

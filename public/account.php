@@ -119,6 +119,9 @@ function chkm_account_messages() {
 		'google_off'        => [ false, __( 'Google sign-in is not set up on this site.', 'checkmate-checkin' ) ],
 		'link_email_sent'   => [ true, __( 'We sent a link to the email of that account. Open it to link Google and sign in.', 'checkmate-checkin' ) ],
 		'invite_accepted'   => [ true, __( 'You joined the workspace.', 'checkmate-checkin' ) ],
+		'household_joined'  => [ true, __( 'You joined the household. You can now check the children in and out and edit the household.', 'checkmate-checkin' ) ],
+		'wrong_email'       => [ false, __( 'This invite was sent to a different email address. Sign in with that address, or ask for an invite to the address you use here.', 'checkmate-checkin' ) ],
+		'has_household'     => [ false, __( 'You already keep a household with people in it, so you can\'t join another. Ask a CheckMate admin to combine the two households.', 'checkmate-checkin' ) ],
 		'bad_invite'        => [ false, __( 'That invite is not valid any more. Ask for a new one.', 'checkmate-checkin' ) ],
 		'signed_out'        => [ true, __( 'You are signed out.', 'checkmate-checkin' ) ],
 	];
@@ -271,7 +274,7 @@ function chkm_handle_account() {
 			if ( ! $row ) {
 				chkm_account_redirect( 'bad_invite' );
 			}
-			chkm_account_redirect( chkm_accept_invite( $row, $user->ID ) ? 'invite_accepted' : 'bad_invite' );
+			chkm_account_redirect( chkm_accept_any_invite( $row, $user->ID ) );
 			break;
 	}
 	wp_die( esc_html__( 'Unknown request.', 'checkmate-checkin' ), 400 );
@@ -353,9 +356,7 @@ function chkm_account_signup( array $post, array $keep, $return ) {
 	if ( is_wp_error( $user_id ) ) {
 		$back( 'exists' === $user_id->get_error_code() ? 'exists' : 'bad_email' );
 	}
-	if ( $invite ) {
-		chkm_accept_invite( $invite, $user_id );
-	}
+	$joined = $invite ? chkm_accept_any_invite( $invite, $user_id ) : '';
 	if ( ! $verified ) {
 		chkm_account_redirect( 'check_email' );
 	}
@@ -363,7 +364,7 @@ function chkm_account_signup( array $post, array $keep, $return ) {
 		chkm_account_redirect( 'pending' );
 	}
 	chkm_sign_user_in( get_userdata( $user_id ) );
-	wp_safe_redirect( $invite ? chkm_account_url( [ 'chkm_msg' => 'invite_accepted' ] ) : $return );
+	wp_safe_redirect( $invite ? chkm_account_url( [ 'chkm_msg' => $joined ] ) : $return );
 	exit;
 }
 
@@ -428,6 +429,7 @@ function chkm_complete_google_link( $user, array $data ) {
 function chkm_google_sign_in( $user, array $data ) {
 	if ( 0 === strcasecmp( $user->user_email, (string) $data['email'] ) ) {
 		delete_user_meta( $user->ID, 'chkm_unverified' ); // Google confirmed this address.
+		chkm_link_pending_pickups( $user );
 	}
 	$hold = chkm_account_hold( $user->ID );
 	if ( '' !== $hold ) {
@@ -440,8 +442,7 @@ function chkm_google_sign_in( $user, array $data ) {
 	if ( ! empty( $data['invite'] ) ) {
 		$invite = chkm_get_invite( $data['invite'] );
 		if ( $invite ) {
-			chkm_accept_invite( $invite, $user->ID );
-			chkm_account_redirect( 'invite_accepted' );
+			chkm_account_redirect( chkm_accept_any_invite( $invite, $user->ID ) );
 		}
 	}
 	wp_safe_redirect( chkm_safe_return( $data['redirect'] ?? '' ) );
@@ -716,13 +717,26 @@ function chkm_render_account() {
 	if ( '' !== $token && ! $invite ) {
 		printf( '<p class="chkm-alert" role="status">%s</p>', esc_html( $messages['bad_invite'][1] ) );
 	}
-	if ( $invite ) {
+	if ( $invite && ! empty( $invite->household_id ) ) {
+		$home = chkm_get_household( (int) $invite->household_id );
+		$from = $invite->invited_by ? get_userdata( (int) $invite->invited_by ) : false;
+		if ( $from ) {
+			/* translators: 1: person, 2: household name */
+			$line = sprintf( __( '%1$s invited you to keep %2$s with them.', 'checkmate-checkin' ), $from->display_name, chkm_household_display_name( $home ) );
+		} else {
+			/* translators: %s: household name */
+			$line = sprintf( __( 'You are invited to keep %s.', 'checkmate-checkin' ), chkm_household_display_name( $home ) );
+		}
+		echo '<div class="chkm-invite"><p>' . esc_html( $line ) . '</p><p class="chkm-note">' . esc_html__( 'You will both see the same household: check the children in and out, and edit its people, pickups and contact details. Use the email address the invite was sent to.', 'checkmate-checkin' ) . '</p>';
+	} elseif ( $invite ) {
 		$ws    = chkm_get_workspace( (int) $invite->workspace_id );
 		$roles = chkm_get_workspace_roles( (int) $invite->workspace_id );
 		echo '<div class="chkm-invite"><p>';
 		/* translators: 1: workspace, 2: role */
 		echo esc_html( sprintf( __( 'You are invited to %1$s as %2$s.', 'checkmate-checkin' ), $ws->name, $roles[ $invite->role_key ]->label ) );
 		echo '</p>';
+	}
+	if ( $invite ) {
 		if ( is_user_logged_in() ) {
 			echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 			chkm_account_fields( 'accept_invite', [ 'invite' => $token ] );

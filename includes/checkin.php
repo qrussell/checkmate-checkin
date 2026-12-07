@@ -587,6 +587,8 @@ function chkm_get_authorized_adults( $household_id ) {
  * @param int   $household_id Household id.
  * @param array $data         name, phone, relationship, optional user_id, and
  *                            blocked: someone who must NOT pick the children up.
+ *                            email: for someone with no account yet, linked
+ *                            when they make one (chkm_link_pending_pickups()).
  * @return int|false New id.
  */
 function chkm_add_authorized_adult( $household_id, array $data ) {
@@ -600,6 +602,7 @@ function chkm_add_authorized_adult( $household_id, array $data ) {
 		[
 			'household_id' => absint( $household_id ),
 			'user_id'      => ! empty( $data['user_id'] ) ? absint( $data['user_id'] ) : null,
+			'email'        => empty( $data['user_id'] ) && ! empty( $data['email'] ) && is_email( $data['email'] ) ? mb_substr( sanitize_email( $data['email'] ), 0, 191 ) : '',
 			'name'         => $name,
 			'phone'        => chkm_normalize_phone( $data['phone'] ?? '' ),
 			'relationship' => mb_substr( sanitize_text_field( $data['relationship'] ?? '' ), 0, 100 ),
@@ -634,11 +637,13 @@ function chkm_remove_authorized_adult( $household_id, $id ) {
 }
 
 /**
- * Households whose children a user may check in and out: the one they own,
- * and those that named them (their account) an authorized adult.
+ * Households whose children a user may check in and out: the one they own
+ * or keep as a co-parent, and those that named them (their account) an
+ * authorized adult.
  *
  * @param int $user_id User id.
- * @return object[] Household rows, each with is_owner set.
+ * @return object[] Household rows, each with is_owner set (true for a
+ *                  co-parent too: they keep it).
  */
 function chkm_get_households_for_user( $user_id ) {
 	global $wpdb;
@@ -648,7 +653,7 @@ function chkm_get_households_for_user( $user_id ) {
 	$households = chkm_table( 'households' );
 	$adults     = chkm_table( 'authorized_adults' );
 	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names from chkm_table().
-	$sql  = $wpdb->prepare( "SELECT h.*, IF(h.owner_user_id = %d, 1, 0) AS is_owner FROM {$households} h WHERE h.owner_user_id = %d OR h.id IN (SELECT household_id FROM {$adults} WHERE user_id = %d AND blocked = 0) ORDER BY is_owner DESC, h.household_name ASC", absint( $user_id ), absint( $user_id ), absint( $user_id ) );
+	$sql  = $wpdb->prepare( "SELECT h.*, IF(h.owner_user_id = %d OR h.id IN (SELECT household_id FROM {$adults} WHERE user_id = %d AND co_parent = 1 AND blocked = 0), 1, 0) AS is_owner FROM {$households} h WHERE h.owner_user_id = %d OR h.id IN (SELECT household_id FROM {$adults} WHERE user_id = %d AND blocked = 0) ORDER BY is_owner DESC, h.household_name ASC", absint( $user_id ), absint( $user_id ), absint( $user_id ), absint( $user_id ) );
 	$rows = (array) $wpdb->get_results( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- prepared above.
 	foreach ( $rows as $row ) {
 		$row->is_owner = (bool) (int) $row->is_owner;

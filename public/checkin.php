@@ -1430,6 +1430,7 @@ function chkm_handle_household() {
 			$email   = sanitize_email( (string) ( $post['email'] ?? '' ) );
 			$account = '' !== $email ? get_user_by( 'email', $email ) : false;
 			// Whether the email has an account is never shown, so the form can't be used to find accounts.
+			// With no account yet, the email is kept and the row is linked once they confirm that address.
 			$id = chkm_add_authorized_adult(
 				$household->id,
 				[
@@ -1437,6 +1438,7 @@ function chkm_handle_household() {
 					'phone'        => (string) ( $post['phone'] ?? '' ),
 					'relationship' => (string) ( $post['relationship'] ?? '' ),
 					'user_id'      => $account && (int) $account->ID !== (int) $user->ID ? $account->ID : 0,
+					'email'        => $account ? '' : $email,
 				]
 			);
 			$done( $id ? 'adult_added' : 'need_name' );
@@ -1453,8 +1455,32 @@ function chkm_handle_household() {
 			$done( $id ? 'adult_added' : 'need_name' );
 			break;
 		case 'remove_adult':
-			chkm_remove_authorized_adult( $household->id, absint( $post['adult_id'] ?? 0 ) );
+			$adult_id = absint( $post['adult_id'] ?? 0 );
+			foreach ( chkm_get_coparents( $household->id ) as $row ) {
+				if ( (int) $row->id === $adult_id ) {
+					$done( 'none' ); // Co-parents are removed with remove_parent, by the owner.
+				}
+			}
+			chkm_remove_authorized_adult( $household->id, $adult_id );
 			$done( 'adult_removed' );
+			break;
+		case 'invite_parent':
+			$sent = chkm_invite_coparent( $household, (string) ( $post['email'] ?? '' ) );
+			$done( 'sent' === $sent ? 'invite_sent' : ( 'self' === $sent ? 'invite_self' : 'bad_email' ) );
+			break;
+		case 'cancel_invite':
+			chkm_revoke_household_invite( $household->id, absint( $post['invite_id'] ?? 0 ) );
+			$done( 'invite_cancelled' );
+			break;
+		case 'remove_parent':
+			if ( 'owner' !== chkm_household_role( $household, $user->ID ) ) {
+				$done( 'none' );
+			}
+			$done( chkm_remove_coparent( $household, absint( $post['adult_id'] ?? 0 ) ) ? 'parent_removed' : 'none' );
+			break;
+		case 'leave':
+			$left = chkm_leave_household( $household, $user->ID );
+			$done( 'left' === $left ? 'left' : 'only_parent' );
 			break;
 	}
 	$done( 'none' );
@@ -1504,9 +1530,16 @@ function chkm_render_household_manager( $return ) {
 		'photo_saved'    => __( 'Photo saved.', 'checkmate-checkin' ),
 		'photo_removed'  => __( 'Photo removed.', 'checkmate-checkin' ),
 		'photo_failed'   => __( 'That photo could not be used. Choose a JPEG, PNG or WebP photo of 10 MB or less.', 'checkmate-checkin' ),
+		'invite_sent'    => __( 'Invite sent. They join when they open the link and sign in, or create their account, with that email address.', 'checkmate-checkin' ),
+		'invite_self'    => __( 'That person already keeps this household.', 'checkmate-checkin' ),
+		'bad_email'      => __( 'Enter a valid email address.', 'checkmate-checkin' ),
+		'invite_cancelled' => __( 'Invite cancelled. Its link no longer works.', 'checkmate-checkin' ),
+		'parent_removed' => __( 'Removed. They can no longer see or edit your household.', 'checkmate-checkin' ),
+		'left'           => __( 'You left the household. Its people are no longer on your account.', 'checkmate-checkin' ),
+		'only_parent'    => __( 'You are the only parent keeping this household, so you can\'t leave it. Invite another parent first.', 'checkmate-checkin' ),
 	];
 	if ( isset( $notices[ $notice ] ) ) {
-		$class = in_array( $notice, [ 'need_name', 'photo_failed' ], true ) ? 'chkm-alert' : 'chkm-ok';
+		$class = in_array( $notice, [ 'need_name', 'photo_failed', 'invite_self', 'bad_email', 'only_parent' ], true ) ? 'chkm-alert' : 'chkm-ok';
 		echo '<p class="' . esc_attr( $class ) . '" role="status">' . esc_html( $notices[ $notice ] ) . '</p>';
 	}
 	$household = chkm_get_household_for_user( $user->ID );
@@ -1534,6 +1567,9 @@ function chkm_render_household_manager( $return ) {
 	$adults  = [];
 	$blocked = [];
 	foreach ( chkm_get_authorized_adults( $household->id ) as $adult ) {
+		if ( ! empty( $adult->co_parent ) && empty( $adult->blocked ) ) {
+			continue; // Listed under Parents.
+		}
 		if ( empty( $adult->blocked ) ) {
 			$adults[] = $adult;
 		} else {
@@ -1552,6 +1588,8 @@ function chkm_render_household_manager( $return ) {
 			<button type="submit" class="chkm-link-button" onclick="return window.confirm(this.getAttribute('data-confirm'));" data-confirm="<?php esc_attr_e( 'Make a new household code? The old one stops working.', 'checkmate-checkin' ); ?>"><?php esc_html_e( 'Make a new code', 'checkmate-checkin' ); ?></button>
 		</form>
 	</div>
+
+	<?php chkm_render_household_parents( $household, $user, $form ); ?>
 
 	<h3><?php esc_html_e( 'People', 'checkmate-checkin' ); ?></h3>
 	<?php if ( ! $members ) : ?>
@@ -1594,7 +1632,7 @@ function chkm_render_household_manager( $return ) {
 	</details>
 
 	<h3><?php esc_html_e( 'Who else may pick up the children', 'checkmate-checkin' ); ?></h3>
-	<p class="chkm-note"><?php esc_html_e( 'Staff see this list at check-out. Someone with an account here (enter the email they sign in with) can also check your children in and out from their own phone.', 'checkmate-checkin' ); ?></p>
+	<p class="chkm-note"><?php esc_html_e( 'Staff see this list at check-out. Enter the email someone signs in with (or will sign up with) and they can also check your children in and out from their own phone. To share editing the household, invite them as a parent above instead.', 'checkmate-checkin' ); ?></p>
 	<?php if ( $adults ) : ?>
 		<ul class="chkm-adults">
 			<?php foreach ( $adults as $adult ) : ?>
@@ -1666,6 +1704,74 @@ function chkm_render_household_manager( $return ) {
 		<button type="submit" class="chkm-button chkm-button-secondary"><?php esc_html_e( 'Save', 'checkmate-checkin' ); ?></button>
 	</form>
 	</div>
+	<?php
+}
+
+/**
+ * Parents who keep the household: the owner and co-parents, open invites,
+ * a form to invite another parent, and leaving.
+ *
+ * @param object   $household Household row.
+ * @param WP_User  $user      Signed-in user.
+ * @param callable $form      Opens a household form: $form( $op, $class ).
+ */
+function chkm_render_household_parents( $household, $user, $form ) {
+	$role      = chkm_household_role( $household, $user->ID );
+	$owner     = $household->owner_user_id ? get_userdata( (int) $household->owner_user_id ) : false;
+	$coparents = chkm_get_coparents( $household->id );
+	$invites   = chkm_get_household_invites( $household->id );
+	?>
+	<h3><?php esc_html_e( 'Parents', 'checkmate-checkin' ); ?></h3>
+	<p class="chkm-note"><?php esc_html_e( 'Parents keep this household together: each signs in with their own account, checks the children in and out, and can change everything here.', 'checkmate-checkin' ); ?></p>
+	<ul class="chkm-adults chkm-parents">
+		<?php if ( $owner ) : ?>
+			<li>
+				<span>
+					<strong><?php echo esc_html( $owner->display_name ); ?></strong>
+					<?php echo esc_html( (int) $owner->ID === (int) $user->ID ? __( 'you, owner', 'checkmate-checkin' ) : __( 'owner', 'checkmate-checkin' ) ); ?>
+				</span>
+			</li>
+		<?php endif; ?>
+		<?php foreach ( $coparents as $row ) : ?>
+			<li>
+				<span>
+					<strong><?php echo esc_html( $row->name ); ?></strong>
+					<?php echo esc_html( (int) $row->user_id === (int) $user->ID ? __( 'you, parent', 'checkmate-checkin' ) : __( 'parent', 'checkmate-checkin' ) ); ?>
+				</span>
+				<?php if ( 'owner' === $role ) : ?>
+					<?php $form( 'remove_parent', 'chkm-inline' ); ?>
+						<input type="hidden" name="adult_id" value="<?php echo esc_attr( (string) $row->id ); ?>">
+						<button type="submit" class="chkm-link-button chkm-danger" onclick="return window.confirm(this.getAttribute('data-confirm'));" data-confirm="<?php esc_attr_e( 'Remove this parent? They will no longer see or edit your household, or check the children in and out from their account.', 'checkmate-checkin' ); ?>"><?php esc_html_e( 'Remove', 'checkmate-checkin' ); ?></button>
+					</form>
+				<?php endif; ?>
+			</li>
+		<?php endforeach; ?>
+		<?php foreach ( $invites as $invite ) : ?>
+			<li>
+				<span>
+					<strong><?php echo esc_html( $invite->email ); ?></strong>
+					<?php esc_html_e( 'invited, not joined yet', 'checkmate-checkin' ); ?>
+				</span>
+				<?php $form( 'cancel_invite', 'chkm-inline' ); ?>
+					<input type="hidden" name="invite_id" value="<?php echo esc_attr( (string) $invite->id ); ?>">
+					<button type="submit" class="chkm-link-button"><?php esc_html_e( 'Cancel invite', 'checkmate-checkin' ); ?></button>
+				</form>
+			</li>
+		<?php endforeach; ?>
+	</ul>
+	<details class="chkm-add">
+		<summary><?php esc_html_e( '+ Invite another parent', 'checkmate-checkin' ); ?></summary>
+		<?php $form( 'invite_parent' ); ?>
+			<label><span><?php esc_html_e( 'Their email address', 'checkmate-checkin' ); ?></span><input type="email" name="email" inputmode="email" required></label>
+			<p class="chkm-note"><?php esc_html_e( 'We email them a link. They join by signing in, or creating an account, with this address. Invite only someone you trust with your children: they can change who may pick up.', 'checkmate-checkin' ); ?></p>
+			<button type="submit" class="chkm-button"><?php esc_html_e( 'Send invite', 'checkmate-checkin' ); ?></button>
+		</form>
+	</details>
+	<?php if ( 'coparent' === $role || ( 'owner' === $role && $coparents ) ) : ?>
+		<?php $form( 'leave', 'chkm-inline' ); ?>
+			<button type="submit" class="chkm-link-button chkm-danger" onclick="return window.confirm(this.getAttribute('data-confirm'));" data-confirm="<?php echo esc_attr( 'owner' === $role ? __( 'Leave this household? The other parent becomes its owner, and you will no longer see or edit it.', 'checkmate-checkin' ) : __( 'Leave this household? You will no longer see or edit it, or check the children in and out from your account.', 'checkmate-checkin' ) ); ?>"><?php esc_html_e( 'Leave this household', 'checkmate-checkin' ); ?></button>
+		</form>
+	<?php endif; ?>
 	<?php
 }
 

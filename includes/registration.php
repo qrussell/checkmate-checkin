@@ -602,7 +602,8 @@ function chkm_get_household_members( $household_id ) {
 }
 
 /**
- * The household a user owns, if any.
+ * The household a user keeps, if any: the one they own, else one they are a
+ * co-parent of.
  *
  * @param int $user_id User id.
  * @return object|null
@@ -612,9 +613,11 @@ function chkm_get_household_for_user( $user_id ) {
 	if ( ! $user_id ) {
 		return null;
 	}
-	$table = chkm_table( 'households' );
-	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table().
-	return $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE owner_user_id = %d ORDER BY id ASC LIMIT 1", absint( $user_id ) ) );
+	$table  = chkm_table( 'households' );
+	$adults = chkm_table( 'authorized_adults' );
+	$uid    = absint( $user_id );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names from chkm_table().
+	return $wpdb->get_row( $wpdb->prepare( "SELECT h.* FROM {$table} h WHERE h.owner_user_id = %d OR h.id IN (SELECT household_id FROM {$adults} WHERE user_id = %d AND co_parent = 1 AND blocked = 0) ORDER BY IF(h.owner_user_id = %d, 0, 1), h.id ASC LIMIT 1", $uid, $uid, $uid ) );
 }
 
 /**

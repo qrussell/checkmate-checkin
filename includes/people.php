@@ -90,7 +90,7 @@ function chkm_household_workspace_ids( $user_id ) {
 /**
  * SQL condition (on households aliased h) for the households a user may see:
  * ones they added, and ones tied to their workspaces because the household's
- * owner or one of its people holds a role there, or it registered or checked
+ * owner, a co-parent or one of its people holds a role there, or it registered or checked
  * in to one of its activities.
  *
  * @param int[]  $workspace_ids Workspaces the user belongs to.
@@ -105,6 +105,7 @@ function chkm_household_scope_sql( array $workspace_ids, $user_id, $prefix ) {
 	$p   = preg_replace( '/[^A-Za-z0-9_]/', '', (string) $prefix );
 	return "(h.created_by = {$uid}"
 		. " OR h.owner_user_id IN (SELECT user_id FROM {$p}workspace_people WHERE workspace_id IN ({$in}))"
+		. " OR h.id IN (SELECT household_id FROM {$p}authorized_adults WHERE co_parent = 1 AND user_id IN (SELECT user_id FROM {$p}workspace_people WHERE workspace_id IN ({$in})))"
 		. " OR h.id IN (SELECT household_id FROM {$p}members WHERE user_id IN (SELECT user_id FROM {$p}workspace_people WHERE workspace_id IN ({$in})))"
 		. " OR h.id IN (SELECT household_id FROM {$p}registrations WHERE household_id IS NOT NULL AND workspace_id IN ({$in}))"
 		. " OR h.id IN (SELECT household_id FROM {$p}attendance WHERE household_id IS NOT NULL AND workspace_id IN ({$in})))";

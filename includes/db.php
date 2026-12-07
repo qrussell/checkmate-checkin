@@ -19,11 +19,17 @@
  * households         People who check in together. Has a household code for
  *                    check-in/out without logging in, an owner (the member
  *                    account that keeps the member list) and contact details.
+ *                    Co-parents (authorized_adults rows with co_parent set)
+ *                    keep it with the owner, with the same edit rights.
  * members            People in a household: children and adults. These fill the
  *                    logged-in member's list on the check-in page.
  * authorized_adults  People other than the owner who may check the household's
  *                    children out: a WordPress user (user_id) and/or a named
- *                    person with a phone number.
+ *                    person with a phone number. email holds an address typed
+ *                    for someone with no account yet: the row is linked when
+ *                    an account with that address confirms it. co_parent
+ *                    marks a parent who joined by invite and keeps the
+ *                    household with the owner.
  * events             An activity in a workspace: something people sign up for
  *                    or check in to, with its own secret URL and QR code. Its
  *                    preset decides how check-out works.
@@ -61,7 +67,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** Bump when the schema below changes; chkm_maybe_upgrade() then runs dbDelta. */
-define( 'CHKM_DB_VERSION', '8' );
+define( 'CHKM_DB_VERSION', '9' );
 
 /** Option that holds the id of the organization new events belong to by default. */
 define( 'CHKM_DEFAULT_ORG_OPTION', 'chkm_default_organization_id' );
@@ -224,6 +230,7 @@ function chkm_schema( $prefix, $collate ) {
   token_hash char(64) NOT NULL,
   email varchar(191) NOT NULL,
   workspace_id bigint(20) unsigned NOT NULL,
+  household_id bigint(20) unsigned DEFAULT NULL,
   role_key varchar(40) NOT NULL,
   invited_by bigint(20) unsigned DEFAULT NULL,
   created_at datetime NOT NULL,
@@ -232,7 +239,8 @@ function chkm_schema( $prefix, $collate ) {
   accepted_at datetime DEFAULT NULL,
   PRIMARY KEY  (id),
   UNIQUE KEY token_hash (token_hash),
-  KEY workspace_id (workspace_id)
+  KEY workspace_id (workspace_id),
+  KEY household_id (household_id)
 ) {$collate};",
 		"CREATE TABLE {$t}households (
   id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
@@ -272,9 +280,11 @@ function chkm_schema( $prefix, $collate ) {
   id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   household_id bigint(20) unsigned NOT NULL,
   user_id bigint(20) unsigned DEFAULT NULL,
+  email varchar(191) NOT NULL DEFAULT '',
   name varchar(191) NOT NULL DEFAULT '',
   phone varchar(32) NOT NULL DEFAULT '',
   relationship varchar(100) NOT NULL DEFAULT '',
+  co_parent tinyint(1) NOT NULL DEFAULT 0,
   blocked tinyint(1) NOT NULL DEFAULT 0,
   photo varchar(64) NOT NULL DEFAULT '',
   added_by bigint(20) unsigned DEFAULT NULL,

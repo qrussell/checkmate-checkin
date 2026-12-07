@@ -591,6 +591,9 @@ function chkm_create_account( array $data, $verified, $pending ) {
 		chkm_send_verification( get_userdata( $user_id ) );
 	}
 	chkm_log( 'account_created', null, 'user', $user_id, [ 'by' => $no_pass ? 'google' : 'password' ] );
+	if ( $verified ) {
+		chkm_link_pending_pickups( get_userdata( $user_id ) );
+	}
 	return (int) $user_id;
 }
 
@@ -634,6 +637,7 @@ function chkm_verify_email( $value ) {
 	}
 	delete_user_meta( $user->ID, 'chkm_unverified' );
 	chkm_log( 'email_verified', null, 'user', $user->ID );
+	chkm_link_pending_pickups( $user );
 	return $user;
 }
 
@@ -751,7 +755,8 @@ function chkm_create_invite( $workspace_id, $email, $role_key ) {
 }
 
 /**
- * A usable invite (not accepted, not expired, its workspace still there).
+ * A usable invite (not accepted, not expired, its workspace or household
+ * still there).
  *
  * @param string $token Token from the link.
  * @return object|null Invite row.
@@ -767,6 +772,9 @@ function chkm_get_invite( $token ) {
 	$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE token_hash = %s", hash( 'sha256', $token ) ) );
 	if ( ! $row || $row->accepted_at || strtotime( $row->expires_at . ' UTC' ) < time() ) {
 		return null;
+	}
+	if ( ! empty( $row->household_id ) ) {
+		return chkm_household_invite_usable( $row ) ? $row : null;
 	}
 	$ws = chkm_get_workspace( (int) $row->workspace_id );
 	return $ws && ! chkm_workspace_is_closed( $ws ) && isset( chkm_get_workspace_roles( $ws->id )[ $row->role_key ] ) ? $row : null;
