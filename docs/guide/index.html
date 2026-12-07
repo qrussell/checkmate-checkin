@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en" data-version="0.1.0">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CheckMate help guide – check-in, pickup and sign-up from phones</title>
+<meta name="description" content="How to use CheckMate, screen by screen: setting it up, running check-in, stations and kiosks, and a guide for families and members.">
+<link rel="canonical" href="https://__SITE__/guide/">
+<meta property="og:url" content="https://__SITE__/guide/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="CheckMate – check-in, pickup and sign-up from phones">
+<meta property="og:description" content="A WordPress plugin for check-in, secure children's pickup, event registration and volunteer schedules, on the phones people already carry.">
+<meta property="og:image" content="https://__SITE__/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232f6fde'/%3E%3Cpath d='M17 33l10 10 20-22' fill='none' stroke='%23fff' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<meta name="theme-color" id="themeColorMeta" content="#0f1628">
+<script>
+(function () {
+  var d = document.documentElement, K = 'ck-theme', ok = /^(light|dark|auto)$/;
+  var q = new URLSearchParams(location.search), u = (q.get('theme') || q.get('igp_scheme') || '').toLowerCase(), s;
+  try { s = localStorage.getItem(K); } catch (e) {}
+  var mq = matchMedia('(prefers-color-scheme: dark)'), mode = 'auto';
+  function apply(m) {
+    if (!ok.test(m)) return false; mode = m;
+    var t = m === 'auto' ? (mq.matches ? 'dark' : 'light') : m;
+    d.classList.remove('light', 'dark'); d.classList.add(t);
+    d.setAttribute('data-theme', t); d.style.colorScheme = t;
+    var mc = document.getElementById('themeColorMeta');
+    if (mc) mc.content = t === 'dark' ? '#0f1628' : '#e8edf7';
+    document.dispatchEvent(new CustomEvent('gp:theme', { detail: { mode: m, scheme: t } }));
+    return true;
+  }
+  apply(ok.test(u) ? u : (ok.test(s) ? s : 'auto'));
+  mq.addEventListener('change', function () { if (mode === 'auto') apply('auto'); });
+  window.gpTheme = { get: function () { return mode; },
+    set: function (m) { if (apply(m)) { try { localStorage.setItem(K, m); } catch (e) {} } } };
+  if (window.parent !== window) {
+    d.classList.add('embedded');
+    addEventListener('message', function (e) {
+      if (e.source === window.parent && e.data && e.data.type === 'igp:scheme') apply(e.data.scheme);
+    });
+  }
+  // Blended inline is not framed, so this listener sits outside the framed check.
+  addEventListener('igp:scheme', function (e) { if (e.detail) apply(e.detail.scheme); });
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Direction: a welcome desk on a Sunday morning. Warm, practical, reassuring.
+   Motif: the dashed pickup ticket and the name label, as in the app itself.
+   Palette: CheckMate app blue, a sunny label yellow, deep navy ink. Figtree + JetBrains Mono for codes. */
+:root{--ck-bg:#0f1628;--ck-band:#131c33;--ck-card:#18233f;--ck-ink:#eef2fb;--ck-mute:#a9b4cc;--ck-line:rgba(255,255,255,.10);
+  --ck-accent:var(--igp-accent,#6f9dff);--ck-blue:#2f6fde;--ck-sun:#ffd25a;--ck-sun-ink:#3b2a00;--ck-ok:#4cc38a;--ck-warn:#ff8a8a;
+  --ck-shadow:0 10px 30px rgba(0,0,0,.35);--ck-head:rgba(15,22,40,.82)}
+html.light,html[data-theme="light"]{--ck-bg:#e8edf7;--ck-band:#dde4f2;--ck-card:#fff;--ck-ink:#14213d;--ck-mute:#4a5878;--ck-line:rgba(20,24,40,.11);
+  --ck-accent:var(--igp-accent,#2257c9);--ck-ok:#1d7a4c;--ck-warn:#b3261e;--ck-shadow:0 8px 24px rgba(20,33,61,.10);--ck-head:rgba(232,237,247,.85)}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--ck-bg);color:var(--ck-ink);font:17px/1.6 Figtree,system-ui,sans-serif}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.skip-link{position:absolute;left:-999px;top:8px;background:var(--ck-sun);color:var(--ck-sun-ink);padding:8px 14px;border-radius:8px;z-index:99}
+.skip-link:focus{left:8px}
+main *,.site-header *,.ck-foot *{box-sizing:border-box;min-width:0}
+main :focus-visible,.site-header :focus-visible,.ck-foot :focus-visible{outline:3px solid var(--ck-sun);outline-offset:2px;border-radius:6px}
+
+/* Header: the behaviour block is shared with Quentin's other sites; the look is CheckMate's. */
+.site-header{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:10px max(4vw,16px);background:var(--ck-head);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--ck-line)}
+.brand{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:10px;color:var(--ck-ink);text-decoration:none;font:800 20px/1 Figtree,sans-serif}
+.brand svg{flex:none}
+.ck-badge{font:700 12px/1 'JetBrains Mono',monospace;padding:4px 7px;border-radius:6px;background:var(--ck-sun);color:var(--ck-sun-ink)}
+#site-nav{display:flex;gap:2px}
+#site-nav a{color:var(--ck-mute);text-decoration:none;font:600 15px/1 Figtree,sans-serif;padding:10px 11px;border-radius:8px}
+#site-nav a:hover{color:var(--ck-ink)}
+#site-nav a[aria-current]{color:var(--ck-ink);background:var(--ck-line)}
+.ck-actions{display:flex;gap:8px;align-items:center}
+.ck-icon{width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;border:1px solid var(--ck-line);background:var(--ck-card);color:var(--ck-ink);cursor:pointer;padding:0;text-decoration:none}
+.ck-icon svg{width:18px;height:18px}
+.site-header [aria-controls="site-nav"]{display:none;width:36px;height:36px}
+.site-header [aria-controls="site-nav"] .ck-x,.site-header [aria-expanded="true"] .ck-ham{display:none}
+.site-header [aria-expanded="true"] .ck-x{display:block}
+html.embedded .ck-theme,html.igp-embedded .ck-theme{display:none}
+main section{scroll-margin-top:80px}
+@media (max-width:860px){
+  .site-header{position:relative}
+  #site-nav{display:none;order:3;flex-basis:100%;flex-direction:column}
+  .site-header.nav-open #site-nav{display:flex}
+  #site-nav a{font-size:16px;min-height:44px;display:flex;align-items:center}
+  .site-header [aria-controls="site-nav"]{display:inline-flex}
+  main section{scroll-margin-top:16px}
+}
+
+/* Type */
+main h1,main h2,main h3,main p,main li,main a,main td,main th{font-family:Figtree,system-ui,sans-serif}
+main h1,main h2,main h3{color:var(--ck-ink);margin:0}
+main h2{font-size:clamp(28px,3.4vw,40px);line-height:1.1;font-weight:800;letter-spacing:-.01em}
+main h3{font-size:20px;line-height:1.25;font-weight:700}
+main p,main li{color:var(--ck-ink)}
+main a{color:var(--ck-accent)}
+.ck-lede{color:var(--ck-mute);font-size:19px;max-width:62ch;margin:12px 0 0}
+.ck-wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+.ck-band{padding:clamp(56px,7vw,96px) 0}
+.ck-alt{background:var(--ck-band)}
+.ck-card{background:var(--ck-card);border:1px solid var(--ck-line);border-radius:16px;box-shadow:var(--ck-shadow)}
+.ck-btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;border-radius:12px;font:700 16px/1 Figtree,sans-serif;text-decoration:none;border:2px solid transparent;cursor:pointer}
+.ck-btn-main{background:var(--ck-sun);color:var(--ck-sun-ink)}
+.ck-btn-ghost{border-color:var(--ck-line);color:var(--ck-ink);background:transparent}
+main a.ck-btn-main{color:var(--ck-sun-ink)}
+main a.ck-btn-ghost{color:var(--ck-ink)}
+
+/* Footer */
+.ck-foot{border-top:1px solid var(--ck-line);padding:36px 0 48px}
+.ck-foot-in{display:flex;flex-wrap:wrap;gap:24px;justify-content:space-between;align-items:flex-start}
+.ck-foot p,.ck-foot a,.ck-foot li{font:15px/1.6 Figtree,sans-serif;color:var(--ck-mute)}
+.ck-foot a:hover{color:var(--ck-ink)}
+.ck-foot ul{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px 18px}
+
+
+/* Guide page */
+.ck-ghead{padding:clamp(32px,5vw,56px) 0 8px}
+.ck-ghead .ck-wrap{max-width:860px}
+.ck-ghead h1{font-size:clamp(36px,5vw,56px);line-height:1.05;font-weight:800;letter-spacing:-.02em;margin:10px 0 0}
+.ck-doc{max-width:860px;margin:0 auto;padding:8px max(4vw,16px) 64px}
+.ck-doc h2{font-size:clamp(28px,3.4vw,38px);line-height:1.15;font-weight:800;margin:24px 0 12px;border:0;padding:0}
+.ck-doc h3{font-size:clamp(21px,2.3vw,25px);line-height:1.25;font-weight:700;margin:44px 0 10px;padding-top:14px;border-top:1px solid var(--ck-line);color:var(--ck-ink);font-family:Figtree,sans-serif}
+.ck-doc h4{font-size:18px;margin:28px 0 6px;color:var(--ck-ink);font-family:Figtree,sans-serif}
+.ck-doc p,.ck-doc li,.ck-doc td,.ck-doc th{font-size:17px}
+.ck-doc code{font:500 .9em 'JetBrains Mono',monospace;background:var(--ck-band);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+.ck-doc pre{background:#0b1020;color:#e6ecff;border-radius:12px;padding:14px;overflow-x:auto}
+.ck-doc pre code{background:none;color:#e6ecff;padding:0}
+.ck-doc .ck-scroll{overflow-x:auto;margin:14px 0}
+.ck-doc table{border-collapse:collapse;width:100%}
+.ck-doc th,.ck-doc td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--ck-line);color:var(--ck-ink);font-size:15.5px}
+.ck-doc th{background:var(--ck-band)}
+.ck-doc img{display:block;max-width:100%;height:auto;margin:20px auto;border:1px solid var(--ck-line);border-radius:12px;box-shadow:var(--ck-shadow)}
+.ck-doc img[width]{border-radius:26px;border:7px solid #0b1020}
+.ck-fig{margin:0}
+.ck-next{display:flex;flex-wrap:wrap;gap:10px;margin-top:44px}
+.ck-js .ck-part[hidden]{display:none}
+.ck-part+.ck-part{margin-top:56px;border-top:2px dashed var(--ck-line)}
+.ck-js .ck-part+.ck-part{margin-top:0;border-top:0}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#top">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="../" target="_top" aria-label="CheckMate home">
+    <svg width="32" height="32" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#2f6fde"/><path d="M17 33l10 10 20-22" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    CheckMate <span class="ck-badge">Help guide</span>
+  </a>
+  <nav id="site-nav" aria-label="Guide parts">
+    <a href="#overview">Overview</a>
+    <a href="#admins">Setting up</a>
+    <a href="#staff">Running check-in</a>
+    <a href="#stations">Stations and kiosks</a>
+    <a href="#families">Families and members</a>
+  </nav>
+  <div class="ck-actions">
+    <button class="ck-icon ck-theme" type="button" aria-label="Theme: Auto">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path class="ck-half" d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
+    </button>
+    <button class="ck-icon" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu">
+      <svg class="ck-ham" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <svg class="ck-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <a class="ck-icon" href="https://github.com/qrussell/checkmate-checkin" target="_top" aria-label="CheckMate on GitHub">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.4 1.1 2.9.8.1-.6.4-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5a3.9 3.9 0 0 1 1-2.7c-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7a3.9 3.9 0 0 1 1 2.7c0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></svg>
+    </a>
+  </div>
+</header>
+<main id="top">
+<section class="hero ck-ghead"><div class="ck-wrap">
+  <span class="ck-pill">CheckMate v<span class="js-version">0.1.0</span></span>
+  <h1>Help guide</h1>
+  <p class="ck-lede">How to use CheckMate day to day, screen by screen. Pick the part that fits what you do.</p>
+</div></section>
+<div class="ck-doc">
+<section id="overview" class="ck-part"><h2 id="overview--checkmate-help-guide">CheckMate help guide</h2>
+<p>This guide shows how to use CheckMate day to day, screen by screen. Pick the part that fits what you do:</p>
+<div class="ck-scroll"><table>
+<thead>
+<tr>
+<th>You are...</th>
+<th>Read</th>
+<th>It covers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The person who sets CheckMate up (site admin, CheckMate Manager, workspace admin)</td>
+<td><a href="#admins">Setting up and running CheckMate</a></td>
+<td>Settings, workspaces, people and roles, rooms, activities and QR codes, registration, volunteer schedules, the People directory, dashboards and reports, oversight</td>
+</tr>
+<tr>
+<td>A coordinator, staff member or check-in volunteer</td>
+<td><a href="#staff">Running check-in</a></td>
+<td>The app for staff, Who's here, checking children out, alerts and pickup warnings, answering your own volunteer shifts</td>
+</tr>
+<tr>
+<td>Setting up a tablet at the door</td>
+<td><a href="#stations">Check-in stations and kiosks</a></td>
+<td>Staff stations and self check-in kiosks, locking the tablet in the app with Guided Access (iPad) or app pinning (Android), leaving station mode</td>
+</tr>
+<tr>
+<td>A parent, member or visitor</td>
+<td><a href="#families">For families and members</a></td>
+<td>Signing in, adding the app to your phone, your household, My pass, checking in and picking up, registering for events, your volunteer schedule</td>
+</tr>
+</tbody>
+</table></div>
+<p>New to CheckMate? Install it first with <a href="https://github.com/qrussell/checkmate-checkin/blob/main/docs/INSTALL.md" target="_top">Installing CheckMate</a>, then come back to <a href="#admins">Setting up and running CheckMate</a>.</p>
+<h3 id="overview--the-words-checkmate-uses">The words CheckMate uses</h3>
+<div class="ck-scroll"><table>
+<thead>
+<tr>
+<th>Word</th>
+<th>What it means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Workspace</strong></td>
+<td>One program, such as Kids Church, a Christmas dinner or the greeter team. It has its own people, roles, activities and settings.</td>
+</tr>
+<tr>
+<td><strong>Activity</strong></td>
+<td>Something people check in to or sign up for: a weekly Sunday school, a one-off dinner, a volunteer shift. Each has its own QR code.</td>
+</tr>
+<tr>
+<td><strong>Household</strong></td>
+<td>A family: its people (children and adults), contact details, who may pick the children up and who may not.</td>
+</tr>
+<tr>
+<td><strong>Household code</strong></td>
+<td>A 6-character code (like <code>R7C8HJ</code>) that checks a household in without signing in.</td>
+</tr>
+<tr>
+<td><strong>Pickup code</strong></td>
+<td>A 4-character code (like <code>NFKR</code>) given at a kids' check-in. It is needed to check the children out.</td>
+</tr>
+<tr>
+<td><strong>Station</strong></td>
+<td>A shared tablet at the door that runs check-in without anyone's account staying signed in.</td>
+</tr>
+<tr>
+<td><strong>The app</strong></td>
+<td>CheckMate's phone page at <code>/checkmate/app/</code>. It adds to the home screen and shows each person only what their role allows.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="overview--about-the-screenshots">About the screenshots</h3>
+<p>The screenshots come from a test site for a church called "Grace Fellowship", with made-up families, taken on a Sunday morning during Sunday school. Your site shows your own organization's name, colors and activities. CheckMate's screens follow your site's language settings, so the words may differ slightly if your site is not in English.</p></section>
+<section id="admins" class="ck-part"><h2 id="admins--setting-up-and-running-checkmate">Setting up and running CheckMate</h2>
+<p>For site administrators, CheckMate Managers and workspace admins. Everything here is in wp-admin, under the <strong>CheckMate</strong> menu. If CheckMate is not installed yet, start with <a href="https://github.com/qrussell/checkmate-checkin/blob/main/docs/INSTALL.md" target="_top">Installing CheckMate</a>.</p>
+<p><strong>On this page:</strong> <a href="#admins--1-settings">Settings</a> · <a href="#admins--2-workspaces">Workspaces</a> · <a href="#admins--3-people-and-roles">People and roles</a> · <a href="#admins--4-rooms-kids-check-in">Rooms</a> · <a href="#admins--5-activities-and-qr-codes">Activities and QR codes</a> · <a href="#admins--6-registration">Registration</a> · <a href="#admins--7-volunteer-schedules">Volunteer schedules</a> · <a href="#admins--8-the-people-directory">The People directory</a> · <a href="#admins--9-dashboard-and-reports">Dashboard and reports</a> · <a href="#admins--10-the-log">The log</a> · <a href="#admins--11-oversight-site-admins">Oversight</a> · <a href="#admins--12-who-can-open-wp-admin">Who can open wp-admin</a></p>
+<h3 id="admins--1-settings">1. Settings</h3>
+<p>Go to <strong>CheckMate → Settings</strong>. Only WordPress Administrators and CheckMate Managers see it.</p>
+<figure class="ck-fig"><img loading="lazy" alt="CheckMate Settings: the front door QR code at the top" src="images/admin-settings.png" /></figure>
+<p>At the top is the <strong>front door QR code</strong>. It opens a page listing every open activity, so one printed sign at the entrance works for all of them. Use <strong>Download PNG</strong>, <strong>Download SVG</strong> or <strong>Print sign</strong>. The address contains a secret key: keep it off public web pages, and use <strong>Make a new secret URL</strong> if it was shared too widely (old printed codes then stop working).</p>
+<figure class="ck-fig"><img loading="lazy" alt="General settings: organization name, kind, app and sign-in addresses, and new accounts" src="images/admin-settings-options.png" /></figure>
+<p>Under <strong>General</strong>:</p>
+<ul>
+<li><strong>Main organization name</strong> and <strong>Kind of organization</strong> appear on check-in pages and printed signs.</li>
+<li><strong>App</strong> and <strong>Sign-in page</strong> show the addresses of the CheckMate app and the account page. Share these with your members.</li>
+<li><strong>New accounts</strong> decides who can create an account: <strong>Open</strong> (anyone, after confirming their email), <strong>Needs approval</strong> (a CheckMate Manager approves each one) or <strong>Invite only</strong>.</li>
+<li><strong>Continue with Google</strong> is optional: paste a Google client ID and secret to let people sign in with Google.</li>
+<li><strong>Text message confirmations</strong>: leave Off to use email only, or enter your Twilio details to send pickup codes and confirmations by text.</li>
+</ul>
+<figure class="ck-fig"><img loading="lazy" alt="More settings: offline check-in, what happens when the plugin is deleted, and site roles" src="images/admin-settings-more.png" /></figure>
+<p>Further down:</p>
+<ul>
+<li><strong>Organizations</strong>: leave off unless separate groups need separate admins.</li>
+<li><strong>Self-serve workspaces</strong>: lets any signed-in member start their own workspace (a potluck sheet, for example) as a draft that an admin approves. Off by default.</li>
+<li><strong>Emergency access second approval</strong>: makes an admin's emergency look inside a workspace wait for a second admin.</li>
+<li><strong>Offline check-in</strong>: lets stations keep working when the internet drops. Read the yellow warning first: the day's check-in list is then kept, encrypted, on stations and on the phones of people who run check-in. Members' phones never get it.</li>
+<li><strong>When the plugin is deleted</strong>: leave unticked so your records survive a reinstall.</li>
+<li><strong>Site roles</strong> at the bottom is a reminder of what each kind of admin can do.</li>
+</ul>
+<p>Click <strong>Save Changes</strong> when you are done.</p>
+<h3 id="admins--2-workspaces">2. Workspaces</h3>
+<p>A workspace is one program. Go to <strong>CheckMate → Workspaces</strong> to see yours. Each card shows the workspace's color, type, who can use its links, how many activities and people it has, and your role in it.</p>
+<figure class="ck-fig"><img loading="lazy" alt="The Workspaces list with three workspace cards" src="images/admin-workspaces.png" /></figure>
+<h4 id="admins--add-a-workspace">Add a workspace</h4>
+<p>Click <strong>Add workspace</strong>.</p>
+<figure class="ck-fig"><img loading="lazy" alt="Add workspace: name, owner and type" src="images/admin-workspace-new.png" /></figure>
+<ol>
+<li>Type a <strong>Name</strong>, such as "Kids Church".</li>
+<li><strong>Owner</strong>: leave empty to own it yourself, or type the username or email of the person who will run it. The owner is always its Workspace admin. They do not need to be a WordPress admin.</li>
+<li>Under <strong>Start from</strong>, pick the type closest to the program. The type only sets the starting modules and roles; you can change everything later.</li>
+</ol>
+<div class="ck-scroll"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Good for</th>
+<th>Starts with</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kids check-in</td>
+<td>Sunday school, nursery, youth night</td>
+<td>Check-in, secure pickup, rooms, labels</td>
+</tr>
+<tr>
+<td>Event registration</td>
+<td>VBS, retreat, banquet, class</td>
+<td>Registration, check-in</td>
+</tr>
+<tr>
+<td>Volunteer management</td>
+<td>Greeters, kitchen, kids team</td>
+<td>Check-in, volunteer shifts</td>
+</tr>
+<tr>
+<td>Sign-up sheet</td>
+<td>Potluck, carpool, meal train</td>
+<td>Registration</td>
+</tr>
+<tr>
+<td>Membership roster</td>
+<td>Daycare, school class, club</td>
+<td>Check-in, secure pickup, rooms</td>
+</tr>
+<tr>
+<td>General attendance</td>
+<td>Small groups, classes, meetings</td>
+<td>Check-in</td>
+</tr>
+</tbody>
+</table></div>
+<ol>
+<li>Click <strong>Create workspace</strong>.</li>
+</ol>
+<h4 id="admins--workspace-settings">Workspace settings</h4>
+<p>Open a workspace to see its tabs: <strong>Dashboard</strong>, <strong>Settings</strong>, <strong>People</strong>, <strong>Roles</strong>, <strong>Rooms</strong> (when the rooms module is on), <strong>Log</strong>, and <strong>Oversight</strong> for site admins.</p>
+<figure class="ck-fig"><img loading="lazy" alt="A workspace's Settings tab: name, color, icon, audience and modules" src="images/admin-ws-settings.png" /></figure>
+<ul>
+<li><strong>Color</strong> and <strong>Icon</strong> show on the workspace's tile in the app and on its activities.</li>
+<li><strong>Who can use its links</strong>: <strong>Anyone with the link</strong> (guests can check in and sign up), <strong>Signed-in site members</strong>, or <strong>Invited people only</strong> (only people with a role in this workspace).</li>
+<li><strong>Modules</strong> switch features on and off: Registration, Check-in, Secure pickup, Rooms and ratios, Volunteer shifts and Labels. Messaging is listed but not built yet. Switching Registration, Check-in or Secure pickup off turns it off on every activity in the workspace.</li>
+<li><strong>Save as a template</strong> keeps this workspace's modules, audience and roles, so new workspaces can start from it.</li>
+<li><strong>Check-in stations</strong> lists the tablets set up as stations for this workspace. Click <strong>Revoke</strong> to end one at once, for example when a tablet is lost.</li>
+<li><strong>Archive workspace</strong> stops its links but keeps everything. <strong>Delete workspace</strong> works only when it has no activities.</li>
+</ul>
+<h3 id="admins--3-people-and-roles">3. People and roles</h3>
+<h4 id="admins--add-people-to-a-workspace">Add people to a workspace</h4>
+<p>Open the workspace's <strong>People</strong> tab.</p>
+<figure class="ck-fig"><img loading="lazy" alt="The People tab: add a person, invite by email, and the people in this workspace" src="images/admin-ws-people.png" /></figure>
+<ul>
+<li><strong>Add a person</strong>: type the username or email of someone who already has an account, choose a role and click <strong>Add</strong>.</li>
+<li><strong>Invite by email</strong>: for someone without an account. They get a link to create one (even when new accounts are invite only), and land in the workspace with the role you chose. Invites expire after 14 days.</li>
+<li><strong>People in this workspace</strong>: change a role with the drop-down and <strong>Change</strong>, or <strong>Remove</strong> someone. The owner cannot be removed.</li>
+</ul>
+<p>You can only give out roles and permissions that you hold yourself.</p>
+<h4 id="admins--roles-and-what-they-allow">Roles and what they allow</h4>
+<p>The <strong>Roles</strong> tab shows each role's permissions. Tick or untick boxes and click <strong>Save roles</strong>.</p>
+<figure class="ck-fig"><img loading="lazy" alt="The Roles tab: permissions for Workspace admin, Coordinator, Staff, Volunteer and Member" src="images/admin-ws-roles.png" /></figure>
+<p>The default roles:</p>
+<div class="ck-scroll"><table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Typical person</th>
+<th>Can</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Workspace admin</strong></td>
+<td>The ministry or program leader</td>
+<td>Everything, including settings, roles and who has them</td>
+</tr>
+<tr>
+<td><strong>Coordinator</strong></td>
+<td>Sunday school coordinator</td>
+<td>Activities, registrations, volunteer schedules, contact details, reports, and everything Staff can</td>
+</tr>
+<tr>
+<td><strong>Staff</strong></td>
+<td>Classroom teacher, check-in desk</td>
+<td>Run a check-in station, see Who's here, check children out, see medical and custody notes</td>
+</tr>
+<tr>
+<td><strong>Volunteer</strong></td>
+<td>Greeter, kitchen helper</td>
+<td>See and answer their own shifts</td>
+</tr>
+<tr>
+<td><strong>Member</strong></td>
+<td>Parent, attendee</td>
+<td>Register and check in their own household</td>
+</tr>
+</tbody>
+</table></div>
+<p>To add a role such as "Nursery lead", use <strong>Add a role</strong> at the bottom: give it a name and start from an existing role's permissions.</p>
+<p>A person's role belongs to the workspace, so the same parent can be a Member in Kids Church and a Coordinator on the Greeter Team.</p>
+<h3 id="admins--4-rooms-kids-check-in">4. Rooms (kids check-in)</h3>
+<p>With the rooms module on, the <strong>Rooms</strong> tab lists the rooms children are placed in at check-in.</p>
+<figure class="ck-fig"><img loading="lazy" alt="The Rooms tab: Nursery, Preschool and Elementary with capacity, ages and grades" src="images/admin-ws-rooms.png" /></figure>
+<ol>
+<li>Add rooms from youngest to oldest. For each, set a <strong>Capacity</strong> (or leave it empty for no limit) and an age range in years and/or a grade range. "2 to 3" years means until the 4th birthday.</li>
+<li>Use <strong>Order</strong> to set which room is tried first.</li>
+<li>Click <strong>Save</strong> on each row, or <strong>Add room</strong> for a new one.</li>
+</ol>
+<p>At check-in each child goes to the first room that fits and has space. Guests are asked each child's age, or grade when your rooms go by grade, so their children are placed too; the age is used only to choose the room and is not kept. A household child whose age and grade are unknown, a child no room fits, or one whose rooms are all full is still checked in, and the screen tells the family to see a staff member. Families add a child's date of birth and grade under <strong>My household</strong>; you can also do it in the People directory.</p>
+<h3 id="admins--5-activities-and-qr-codes">5. Activities and QR codes</h3>
+<p>Go to <strong>CheckMate → Activities</strong>, or click <strong>Activities</strong> on a workspace.</p>
+<figure class="ck-fig"><img loading="lazy" alt="The Activities list" src="images/admin-activities.png" /></figure>
+<p>Click <strong>Add activity</strong>, or an activity's name to edit it.</p>
+<h4 id="admins--the-activitys-qr-code">The activity's QR code</h4>
+<p>The top of an activity's screen is its own <strong>Check-in QR code</strong>. Print it for the classroom door or the welcome desk, or show it on a screen. Scanning it opens the check-in page for this activity only.</p>
+<figure class="ck-fig"><img loading="lazy" alt="An activity's check-in QR code with Open, Download PNG, Download SVG and Print sign" src="images/admin-activity-qr.png" /></figure>
+<p>Below the code you can see how many people are here now, and links to <strong>Who's here</strong>, the attendance CSV and the workspace dashboard.</p>
+<h4 id="admins--details">Details</h4>
+<figure class="ck-fig"><img loading="lazy" alt="Activity details: name, type, times, weekly repeat, location, capacity, status and check-in rules" src="images/admin-activity-details.png" /></figure>
+<ul>
+<li><strong>Type</strong>: <strong>General event</strong> (check-out is optional and needs no code) or <strong>Kids' check-in</strong> (children are checked in by an adult, who gets a pickup code that is needed to check them out).</li>
+<li><strong>Starts</strong> and <strong>Ends</strong>, in the site's time zone.</li>
+<li><strong>Repeats: Every week</strong> makes a weekly activity, such as Sunday school, with one QR code for every week. Check-in opens on that weekday only, and Who's here and the counts show only today.</li>
+<li><strong>Capacity</strong>: leave empty for no limit.</li>
+<li><strong>Status</strong>: only <strong>Open</strong> activities take check-ins.</li>
+<li><strong>Check-in rules</strong>: whether people can check in and out with the QR code, whether guests can check in and register without an account, and whether check-out needs the pickup code (or a signed-in household adult) with <strong>Secure check-out</strong>.</li>
+</ul>
+<p>Click <strong>Save activity</strong>.</p>
+<h3 id="admins--6-registration">6. Registration</h3>
+<p>In a workspace with the registration module, an activity's screen has a <strong>Registration</strong> section.</p>
+<figure class="ck-fig"><img loading="lazy" alt="Registration settings: sign-up, opening and closing dates, questions and confirmation note" src="images/admin-activity-registration.png" /></figure>
+<ul>
+<li><strong>Sign-up</strong>: tick to let people register ahead of time, and tick the waitlist box so that people can join a waitlist when it is full. When a place frees up, people on the waitlist move up, oldest first.</li>
+<li><strong>Registration opens</strong> and <strong>Registration closes</strong>: leave empty to open now and close when the activity ends.</li>
+<li><strong>Questions</strong>: one per line, written as <code>Question | type | required | choices</code>. Types are text, textarea, email, phone, number, select and checkbox. For example:</li>
+</ul>
+<p><code>T-shirt size | select | required | S, M, L, XL
+  Dietary needs | textarea
+  Bringing a dessert? | checkbox</code></p>
+<ul>
+<li><strong>Confirmation note</strong>: added to the confirmation email and page, such as "Doors open at 5:15 PM."</li>
+</ul>
+<p>After saving, the <strong>Registrations</strong> section shows the sign-up link and everyone who registered.</p>
+<figure class="ck-fig"><img loading="lazy" alt="Registrations: the sign-up link and the list of registrations with their answers" src="images/admin-activity-registrations.png" /></figure>
+<ul>
+<li>Share the <strong>Sign-up link</strong> by email, in a bulletin or on social media. It never opens check-in. Or put the form on any page of your site with the shortcode shown, such as <code>[checkmate_register event="2"]</code>.</li>
+<li>Each registration shows the people, contact, status (Confirmed or Waitlist), the confirmation code and the answers. <strong>Cancel</strong> cancels one, and the first person on the waitlist moves up.</li>
+<li>People who registered can check in at the event with their confirmation code.</li>
+</ul>
+<h3 id="admins--7-volunteer-schedules">7. Volunteer schedules</h3>
+<p>In a workspace with the volunteer shifts module, an activity's screen has a <strong>Volunteers</strong> section. You need a role with "Schedule volunteers".</p>
+<figure class="ck-fig"><img loading="lazy" alt="Volunteers: positions and the schedule for a date" src="images/admin-activity-volunteers.png" /></figure>
+<ol>
+<li>Under <strong>Positions</strong>, add each job and how many people it needs, such as "Front door greeter, 2". Click <strong>Save</strong> on each row, or <strong>Add position</strong>.</li>
+<li>Under <strong>Schedule</strong>, pick a <strong>Date</strong>. Each position shows who is scheduled and whether they accepted.</li>
+<li>Choose a person in <strong>Add someone</strong> and click <strong>Schedule</strong>. The list shows anyone in the workspace whose role has "See own shifts", and warns you about days they said they cannot serve and other shifts the same day.</li>
+</ol>
+<p>The volunteer gets an email, answers in <strong>My schedule</strong> in their app, and gets a reminder the day before. If they ask for a swap, the shift stays theirs until someone else takes it. Reminders rely on WordPress' scheduler; on a quiet site set up a real server cron so they go out on time.</p>
+<h3 id="admins--8-the-people-directory">8. The People directory</h3>
+<p><strong>CheckMate → People</strong> lists households. You see the households of the workspaces you belong to, and the ones you added yourself.</p>
+<figure class="ck-fig"><img loading="lazy" alt="CheckMate → People: households with their code, people, owner and contact" src="images/admin-people.png" /></figure>
+<ul>
+<li><strong>Search</strong> by household or person name, code, email or phone.</li>
+<li>Click a household to edit its people, alerts, private notes and pickup lists.</li>
+<li><strong>Add a household</strong> at the bottom adds a family ahead of time.</li>
+<li><strong>Export CSV</strong> downloads the contact details.</li>
+</ul>
+<p>Families normally keep their own details up to date under My household in the app.</p>
+<h3 id="admins--9-dashboard-and-reports">9. Dashboard and reports</h3>
+<p>A workspace's <strong>Dashboard</strong> tab (for roles with "View reports") shows how the program is doing.</p>
+<figure class="ck-fig"><img loading="lazy" alt="A workspace dashboard: check-ins, people, first-time guests, average per session, and check-ins per week" src="images/admin-ws-dashboard.png" /></figure>
+<ul>
+<li>Pick the <strong>Dates</strong> (last 4 or 12 weeks, or your own range) and click <strong>Show</strong>.</li>
+<li>The top shows check-ins, people (each counted once), first-time guests and the average per session, then a chart of check-ins per week.</li>
+<li>Below: each activity's and each room's busiest session against its capacity, first-time guests by name, registrations, and how people checked in (household code, signed in, guest form).</li>
+<li><strong>Download</strong> gives the attendance as a CSV file. Phone and email columns are included only for roles with "See contact details". Each download is recorded in the Log.</li>
+</ul>
+<p><strong>CheckMate → Reports</strong> shows totals for every workspace you oversee or report on: activities, sessions, check-ins, people, first-time guests and registrations. It shows numbers only, never names, and links to each workspace's dashboard.</p>
+<figure class="ck-fig"><img loading="lazy" alt="CheckMate → Reports: totals per workspace" src="images/admin-reports.png" /></figure>
+<h3 id="admins--10-the-log">10. The log</h3>
+<p>The <strong>Log</strong> tab records every change to the workspace: settings, roles and who holds them, stations set up or revoked, offline lists downloaded, CSV downloads, and emergency access.</p>
+<figure class="ck-fig"><img loading="lazy" alt="A workspace's Log tab" src="images/admin-ws-log.png" /></figure>
+<h3 id="admins--11-oversight-site-admins">11. Oversight (site admins)</h3>
+<p>Workspaces are private to their members. A WordPress Administrator or CheckMate Manager who is not a member of a workspace sees only its name, owner and status. The <strong>Oversight</strong> tab is where they manage it from the outside.</p>
+<figure class="ck-fig"><img loading="lazy" alt="The Oversight tab: owner, status, transfer, suspend, stations, archive and emergency access" src="images/admin-ws-oversight.png" /></figure>
+<ul>
+<li><strong>Transfer ownership</strong>, for example when the owner leaves. The new owner becomes a Workspace admin and everyone else keeps their role.</li>
+<li><strong>Suspend</strong> closes the workspace's links and screens to everyone, the owner included, until a site admin lifts it. The reason is emailed to the owner.</li>
+<li><strong>Check-in stations</strong>: revoke any station.</li>
+<li><strong>Archive</strong> or <strong>Delete</strong> the workspace.</li>
+<li><strong>Emergency access</strong> is for a safeguarding concern or when the owner cannot be reached. Type the reason and click <strong>Open emergency access</strong>. You get one hour of view-only access, the owner and the workspace's admins are emailed your reason at once, and every page you open is kept in the Log.</li>
+</ul>
+<h3 id="admins--12-who-can-open-wp-admin">12. Who can open wp-admin</h3>
+<p>Members never need wp-admin: CheckMate sends people whose only roles are CheckMate roles to their account page and hides the admin bar. People with setup permissions in a workspace (Coordinator, Workspace admin) see the CheckMate menu, for their own workspaces only.</p>
+<p>To make someone a CheckMate Manager (they oversee CheckMate across the site without any power over the website), go to <strong>Users</strong>, edit the person, and set <strong>CheckMate access</strong> at the bottom of the page.</p>
+<figure class="ck-fig"><img loading="lazy" alt="Users → Edit user: the CheckMate access field" src="images/admin-user-access.png" /></figure>
+<p>This field sits beside the WordPress role and never changes it. Don't make people WordPress Administrators just so they can run CheckMate.</p></section>
+<section id="staff" class="ck-part"><h2 id="staff--running-check-in">Running check-in</h2>
+<p>For coordinators, staff and check-in volunteers. You use the CheckMate app on your phone or on a tablet; you never need wp-admin for check-in.</p>
+<p><strong>On this page:</strong> <a href="#staff--your-app">Your app</a> · <a href="#staff--the-coordinator-screen">The Coordinator screen</a> · <a href="#staff--checking-families-in">Checking families in</a> · <a href="#staff--whos-here">Who's here</a> · <a href="#staff--checking-children-out">Checking children out</a> · <a href="#staff--alerts-and-pickup-warnings">Alerts and pickup warnings</a> · <a href="#staff--your-own-shifts">Your own shifts</a> · <a href="#staff--quick-answers">Quick answers</a></p>
+<h3 id="staff--your-app">Your app</h3>
+<p>Open the app at <code>your-site/checkmate/app/</code> (your admin may have given it a shorter address) and sign in. Add it to your home screen so it opens like an app: see <a href="#families--add-the-app-to-your-phone">Add the app to your phone</a>.</p>
+<figure class="ck-fig"><img loading="lazy" src="images/staff-app-home.png" alt="The app's home screen for a coordinator, with three workspace tiles and the activities open for check-in" width="300"></figure>
+<p><strong>Home</strong> shows your workspaces with your role in each, and the activities you can check in to. The menu at the bottom shows only the screens your roles allow:</p>
+<div class="ck-scroll"><table>
+<thead>
+<tr>
+<th>Screen</th>
+<th>Who sees it</th>
+<th>What it is for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Home</td>
+<td>Everyone</td>
+<td>Your workspaces and what is open for check-in</td>
+</tr>
+<tr>
+<td>My pass, Household</td>
+<td>Anyone with a household</td>
+<td>Your own family (see <a href="#families">For families</a>)</td>
+</tr>
+<tr>
+<td>My schedule</td>
+<td>Volunteers</td>
+<td>Your shifts and days you cannot serve</td>
+</tr>
+<tr>
+<td>Sign up</td>
+<td>Members</td>
+<td>Events open for registration</td>
+</tr>
+<tr>
+<td>Station</td>
+<td>People who run check-in</td>
+<td>Who's here for each activity, and turning a tablet into a station</td>
+</tr>
+<tr>
+<td>Coordinator</td>
+<td>Coordinators and admins</td>
+<td>Counts, registrations and links for each activity</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="staff--the-coordinator-screen">The Coordinator screen</h3>
+<figure class="ck-fig"><img loading="lazy" src="images/staff-coordinator.png" alt="The Coordinator screen: each activity with here now, check-ins, registered and waitlist counts" width="300"></figure>
+<p>Each activity shows how many people are <strong>here now</strong>, how many <strong>check-ins</strong> there have been today, and for events with registration how many are <strong>registered</strong> and on the <strong>waitlist</strong>. The links open <strong>Who's here</strong>, the activity's screen in wp-admin (<strong>Edit and registrations</strong>) and the workspace <strong>Dashboard</strong>.</p>
+<h3 id="staff--checking-families-in">Checking families in</h3>
+<p>Most families check themselves in: they scan the activity's QR code and tap their names, type their household code, or fill in the guest form. See <a href="#families--checking-in-and-picking-up">Checking in</a> for what they see.</p>
+<p>At a welcome desk, use a <strong>staff station</strong> on a tablet instead of your own phone, so that your account is not left signed in on a shared device. See <a href="#stations">Check-in stations and kiosks</a>.</p>
+<p>On the <strong>Station</strong> screen of your own phone you can also open <strong>Who's here</strong> for each activity you run.</p>
+<figure class="ck-fig"><img loading="lazy" src="images/staff-station.png" alt="The Station screen: each activity with its Who's here link, and Make this device a station" width="300"></figure>
+<h3 id="staff--whos-here">Who's here</h3>
+<p><strong>Who's here</strong> lists everyone checked in to the activity today, grouped by room, with each room's count against its capacity.</p>
+<figure class="ck-fig"><img loading="lazy" alt="Who's here on a tablet: 11 here, room counts, and each child with who checked them in" src="images/staff-whos-here.png" /></figure>
+<p>For each person you see:</p>
+<ul>
+<li>their name, child or adult, their room and when they checked in;</li>
+<li><strong>Checked in by</strong>: the name typed or the account that checked them in;</li>
+<li><strong>May pick up</strong>: the household's authorized adults;</li>
+<li>alerts (in red) and, if your role allows it, private <strong>Notes</strong> for staff;</li>
+<li>a check-out form.</li>
+</ul>
+<h3 id="staff--checking-children-out">Checking children out</h3>
+<p>There are two ways to check a child out of a kids' activity.</p>
+<p><strong>With the pickup code (usual).</strong> The parent shows or tells you the 4-character pickup code they got at check-in. On a station, they type it in the code box on the check-in screen, or you type it for them. The children checked in with that code are listed. Tick who is going home, type who is picking up, and tap <strong>Check out</strong>.</p>
+<figure class="ck-fig"><img loading="lazy" alt="A staff station after typing a pickup code: Leo and Sofia ticked and Maria Diaz picking up" src="images/staff-checkout.png" /></figure>
+<p><strong>From Who's here.</strong> For each child, type who is picking up under <strong>Picked up by</strong> and the <strong>Pickup code</strong>, then tap <strong>Check out</strong>. If the parent lost the code, tick <strong>No code: I checked who is picking up another way</strong> only after you have checked who they are, for example against the <strong>May pick up</strong> list and a photo ID.</p>
+<p>Parents who are signed in, and the authorized adults they added who have an account, can also check their own children out from their phone without the code.</p>
+<p>A self check-in kiosk never checks anyone out; children leave through staff.</p>
+<h3 id="staff--alerts-and-pickup-warnings">Alerts and pickup warnings</h3>
+<figure class="ck-fig"><img loading="lazy" alt="Who's here for a child with an allergy alert, a not-allowed pickup warning and a custody note" src="images/staff-whos-here-alerts.png" /></figure>
+<ul>
+<li><strong>Alerts</strong> (such as "Peanut allergy (EpiPen in bag)") are shown in red to everyone who runs check-in, and printed on name labels.</li>
+<li><strong>Notes</strong> are private notes for staff, shown only to roles with "See medical, allergy and custody notes". They never print.</li>
+<li><strong>Not allowed to pick up</strong> names someone the family says must never collect their children, for example under a court order. For these children you must type who is picking up and tick <strong>The person picking up is not on the "not allowed" list (I checked their ID)</strong>. A check-out is refused when the name typed matches someone on the list.</li>
+</ul>
+<p>If you are worried about a pickup, don't release the child: find your coordinator.</p>
+<h3 id="staff--your-own-shifts">Your own shifts</h3>
+<p>If you are on a volunteer schedule, open <strong>My schedule</strong> to accept or decline shifts, ask for a swap, and add days you cannot serve. See <a href="#families--your-volunteer-schedule">Your volunteer schedule</a>.</p>
+<h3 id="staff--quick-answers">Quick answers</h3>
+<div class="ck-scroll"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A child was placed in "No room"</td>
+<td>No room's rules fit their age or grade (or these are not known for a household member), or every room that fits them is full. Take them to the right room; ask the family to add the child's date of birth or grade under My household next time.</td>
+</tr>
+<tr>
+<td>A family forgot their household code</td>
+<td>They can sign in instead, or check in with the guest form. The code is on their <strong>My pass</strong> and <strong>Household</strong> screens.</td>
+</tr>
+<tr>
+<td>A parent lost the pickup code</td>
+<td>Check who they are against <strong>May pick up</strong> and a photo ID, then use <strong>No code: I checked who is picking up another way</strong> in Who's here.</td>
+</tr>
+<tr>
+<td>I can't see Who's here or check-outs</td>
+<td>Your role in that workspace needs "Run a check-in station, see who's here". Ask the workspace admin.</td>
+</tr>
+<tr>
+<td>The activity isn't listed</td>
+<td>Check-in opens only while the activity is Open, and for weekly activities only on their day.</td>
+</tr>
+</tbody>
+</table></div></section>
+<section id="stations" class="ck-part"><h2 id="stations--check-in-stations-and-kiosks">Check-in stations and kiosks</h2>
+<p>A station is a shared tablet (or phone) at the door that runs check-in without anyone's account staying signed in on it. Anyone whose role lets them run check-in can set one up in a couple of minutes. For the background (labels, passes, offline use) see <a href="https://github.com/qrussell/checkmate-checkin/blob/main/docs/STATIONS.md" target="_top">Check-in stations</a>.</p>
+<p><strong>On this page:</strong> <a href="#stations--two-kinds-of-station">Two kinds of station</a> · <a href="#stations--set-up-a-station">Set up a station</a> · <a href="#stations--lock-the-tablet-in-the-app">Lock the tablet in the app</a> · <a href="#stations--using-a-station">Using a station</a> · <a href="#stations--leave-station-mode">Leave station mode</a> · <a href="#stations--if-a-tablet-is-lost">If a tablet is lost</a></p>
+<h3 id="stations--two-kinds-of-station">Two kinds of station</h3>
+<div class="ck-scroll"><table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>What it does</th>
+<th>Use it for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Staff station</strong></td>
+<td>Checks people in and out, shows Who's here, and alerts and notes for staff</td>
+<td>A volunteer at the welcome desk or a classroom door</td>
+</tr>
+<tr>
+<td><strong>Self check-in kiosk</strong></td>
+<td>Families check themselves in with their household code, their pass or the guest form. It never checks anyone out</td>
+<td>A tablet on a stand that families use on their own</td>
+</tr>
+</tbody>
+</table></div>
+<p>A station can serve one activity, or every open activity of its workspace (it then asks which one).</p>
+<h3 id="stations--set-up-a-station">Set up a station</h3>
+<p>You need: the tablet, its charger, and your own CheckMate sign-in.</p>
+<ol>
+<li>On the tablet, open the app (<code>your-site/checkmate/app/</code>) and sign in.</li>
+<li>Add the app to the home screen so it opens full screen. On iPad: tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>. On Android: tap <strong>Install app</strong> or <strong>Add to home screen</strong> in the browser menu. Open it from the new icon.</li>
+<li>Tap <strong>Station</strong> in the menu at the bottom, then <strong>Make this device a station</strong>.</li>
+<li>Fill in the form:</li>
+</ol>
+<figure class="ck-fig"><img loading="lazy" alt="Make this device a station: workspace, activity, kind of station, name and PIN" src="images/station-setup-form.png" /></figure>
+<ul>
+<li><strong>Workspace</strong> and <strong>Activity</strong> (or <strong>Any open activity of the workspace</strong>).</li>
+<li><strong>Kind of station</strong>: staff station or self check-in kiosk.</li>
+<li><strong>Name of this station</strong>, such as "Front door tablet". It shows at the top of the screen and in the workspace's list of stations.</li>
+<li>
+<p><strong>PIN to leave station mode</strong>: 4 to 8 digits that only staff know. Type it twice.</p>
+</li>
+<li>
+<p>Tap <strong>Make this device a station</strong>. You are signed out on the tablet, and it shows the station's check-in screen with "This device is a station now. Nobody is signed in on it."</p>
+</li>
+</ul>
+<h3 id="stations--lock-the-tablet-in-the-app">Lock the tablet in the app</h3>
+<p>While it is a station, the app keeps the tablet's screen on. A web page can't stop people from switching apps, though, so lock the tablet in the app as well. The app shows these steps for the tablet it is on, under <strong>Lock this tablet in the app (kiosk mode)</strong>, both on the setup form and right after the station starts.</p>
+<figure class="ck-fig"><img loading="lazy" alt="The lock-down steps shown in the app on an iPad" src="images/station-lockdown-steps.png" /></figure>
+<h4 id="stations--ipad-or-iphone-guided-access">iPad or iPhone: Guided Access</h4>
+<ol>
+<li>Open <strong>Settings → Accessibility → Guided Access</strong> and turn it on.</li>
+<li>Tap <strong>Passcode Settings</strong> and set a passcode that only staff know.</li>
+<li>In the same Guided Access screen, set <strong>Display Auto-Lock</strong> to <strong>Never</strong>.</li>
+<li>Come back to the CheckMate app, triple-click the top button (or the Home button) and tap <strong>Start</strong>.</li>
+<li>To leave: triple-click again, type the Guided Access passcode and tap <strong>End</strong>.</li>
+</ol>
+<h4 id="stations--android-app-pinning">Android: app pinning</h4>
+<ol>
+<li>Open <strong>Settings → Security</strong> (on some tablets <strong>Security and privacy → More security settings</strong>) and turn on <strong>App pinning</strong> (also called Screen pinning or Pin app).</li>
+<li>Turn on asking for the PIN, pattern or password before unpinning.</li>
+<li>In <strong>Settings → Display</strong>, set <strong>Screen timeout</strong> to the longest time.</li>
+<li>Come back to the CheckMate app, open the recent apps screen, tap the app's icon at the top of its card and tap <strong>Pin</strong>.</li>
+<li>To leave: touch and hold <strong>Back</strong> and <strong>Recent apps</strong> together (or swipe up and hold, with gesture navigation), then unlock the tablet.</li>
+</ol>
+<h4 id="stations--good-to-know">Good to know</h4>
+<ul>
+<li>Keep the tablet plugged in. A screen that stays on uses the battery quickly.</li>
+<li>For a self check-in kiosk, use a stand or case that covers the power button.</li>
+<li>The <strong>station PIN</strong> ends station mode in CheckMate. The <strong>Guided Access passcode or unpinning PIN</strong> lets someone leave the app on the tablet. They are different; you can use different numbers.</li>
+<li>Guided Access and app pinning end when the tablet restarts. For a tablet that always starts in CheckMate, use <strong>Single App Mode</strong> on iPad (with Apple Configurator or a device management service), or a kiosk app such as Fully Kiosk Browser on Android, pointed at the app's address.</li>
+</ul>
+<h3 id="stations--using-a-station">Using a station</h3>
+<figure class="ck-fig"><img loading="lazy" alt="A staff station's check-in screen: Have a code?, Scan a pass, and the guest form" src="images/station-checkin.png" /></figure>
+<p>The station's name shows at the top right. Families:</p>
+<ul>
+<li>type their <strong>household code</strong> (or a registration <strong>confirmation code</strong>) and tap <strong>Continue</strong>, then tick who is checking in and type their name;</li>
+<li>tap <strong>Scan a pass</strong> and hold up the QR code from their app's <strong>My pass</strong> (on tablets whose browser can read QR codes, such as Chrome on Android; on iPad they type the code under the QR code instead);</li>
+<li>or, if they are new, fill in <strong>New here? Check in as a guest</strong> with the children's names, their own name and mobile phone.</li>
+</ul>
+<p>A kids' check-in gives the family a <strong>pickup code</strong>. On a staff station, typing that pickup code in the same box starts the check-out (see <a href="#staff--checking-children-out">Checking children out</a>). A staff station also has a <strong>Who's here</strong> link at the bottom.</p>
+<p>A self check-in kiosk shows the same check-in screen but never checks anyone out.</p>
+<figure class="ck-fig"><img loading="lazy" alt="A self check-in kiosk named Lobby kiosk, just after it was set up" src="images/station-kiosk.png" /></figure>
+<p>If the workspace's labels module is on, a station shows <strong>Print labels</strong> after each check-in: a name label for each child with their room, alerts and pickup code, and a parent stub with the pickup code. Use 2.25 x 1.25 inch labels.</p>
+<h3 id="stations--leave-station-mode">Leave station mode</h3>
+<p>Tap the station's name at the top right, type the PIN and tap <strong>Leave station mode</strong>. Five wrong PINs lock it for 15 minutes.</p>
+<figure class="ck-fig"><img loading="lazy" alt="Leave station mode: type the PIN" src="images/station-exit.png" /></figure>
+<p>If Guided Access or app pinning is on, end that first (see above).</p>
+<h3 id="stations--if-a-tablet-is-lost">If a tablet is lost</h3>
+<p>A workspace admin can end any station at once from the workspace's <strong>Settings</strong> tab in wp-admin, under <strong>Check-in stations</strong>: click <strong>Revoke</strong>. A site admin can do the same from the <strong>Oversight</strong> tab. The tablet then stops working as a station. Setting up, ending and revoking stations are all kept in the workspace's Log.</p></section>
+<section id="families" class="ck-part"><h2 id="families--for-families-and-members">For families and members</h2>
+<p>For parents, members, attendees and volunteers. Everything here works on your phone. You don't need an account to check in as a guest or to register for an event, but an account saves you typing every time.</p>
+<p><strong>On this page:</strong> <a href="#families--sign-in-or-create-an-account">Sign in or create an account</a> · <a href="#families--add-the-app-to-your-phone">Add the app to your phone</a> · <a href="#families--your-household">Your household</a> · <a href="#families--my-pass">My pass</a> · <a href="#families--checking-in-and-picking-up">Checking in and picking up</a> · <a href="#families--registering-for-an-event">Registering for an event</a> · <a href="#families--your-volunteer-schedule">Your volunteer schedule</a> · <a href="#families--privacy">Privacy</a></p>
+<h3 id="families--sign-in-or-create-an-account">Sign in or create an account</h3>
+<p>Your organization's sign-in page is at <code>your-site/checkmate/account/</code>. Check-in and sign-up pages also have a <strong>Sign in</strong> link.</p>
+<figure class="ck-fig"><img loading="lazy" src="images/member-account-signin.png" alt="The Sign in page: email or username, password, keep me signed in, forgot your password and create an account" width="300"></figure>
+<ul>
+<li><strong>Sign in</strong> with your email or username and password. If you already have an account on the website, use it.</li>
+<li><strong>Create an account</strong> if you don't have one. You confirm your email address before you can sign in. Some organizations approve new accounts first, or let people join only from an invite.</li>
+<li><strong>Continue with Google</strong> appears if your organization turned it on.</li>
+<li>If someone invited you by email, open the link in the email: it creates your account and adds you to their program.</li>
+</ul>
+<p>Five wrong passwords lock the account for 15 minutes, and you get an email about it.</p>
+<h3 id="families--add-the-app-to-your-phone">Add the app to your phone</h3>
+<p>The CheckMate app is at <code>your-site/checkmate/app/</code>. Add it to your home screen so it opens full screen, like any other app:</p>
+<ul>
+<li><strong>iPhone or iPad (Safari):</strong> tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>.</li>
+<li><strong>Android (Chrome):</strong> tap <strong>Install app</strong>, or <strong>Add to home screen</strong> in the browser menu.</li>
+</ul>
+<p>The app reminds you the first time you open it.</p>
+<figure class="ck-fig"><img loading="lazy" src="images/member-app-home.png" alt="The app's home screen: My workspaces tiles, activities open for check-in, and the reminder to add the app to the home screen" width="300"></figure>
+<p><strong>Home</strong> shows the programs you belong to (with your role in each) and what is open for check-in. The menu at the bottom has <strong>My pass</strong>, <strong>My schedule</strong> (if you volunteer), <strong>Sign up</strong> and <strong>Household</strong>. <strong>Account</strong>, at the top right, is where you change your contact details and password, and link or unlink Google.</p>
+<h3 id="families--your-household">Your household</h3>
+<p>Open <strong>Household</strong> in the app. Your household is shared by every program at your organization, so you only enter your children's details once.</p>
+<figure class="ck-fig"><img loading="lazy" src="images/member-household.png" alt="My household: the household code and the people in the household" width="300"></figure>
+<ul>
+<li><strong>Household code</strong>: a 6-character code that checks your household in when you are not signed in. Share it only with people you trust to check your family in. <strong>Make a new code</strong> replaces it, for example if it was shared too widely.</li>
+<li><strong>People</strong>: tap a name to edit them, or <strong>+ Add a person</strong> for someone new.</li>
+</ul>
+<figure class="ck-fig"><img loading="lazy" src="images/member-household-person.png" alt="Editing a child: name, child or adult, date of birth, school grade, alerts and private notes for staff" width="300"></figure>
+<p>For each child you can add:</p>
+<ul>
+<li><strong>Date of birth</strong> and <strong>School grade</strong>, so they go to the right room at check-in;</li>
+<li><strong>Allergies or medical alerts</strong>, shown to staff and printed on name labels;</li>
+<li><strong>Private notes for staff</strong>, which only staff who need them can see, and which are never printed.</li>
+</ul>
+<p>Tap <strong>Save</strong> under each person.</p>
+<figure class="ck-fig"><img loading="lazy" src="images/member-household-pickup.png" alt="Who else may pick up the children, and Not allowed to pick up" width="300"></figure>
+<ul>
+<li><strong>Who else may pick up the children</strong>: grandparents, a babysitter, a carpool parent. Staff see this list at check-out. If you enter the email someone signs in with, they can also check your children in and out from their own phone.</li>
+<li><strong>Not allowed to pick up</strong>: anyone who must never collect your children, for example under a custody order. Staff see a warning, and must check the ID of whoever picks up.</li>
+<li><strong>Contact details</strong>: your household's name, email and mobile phone, and whether you want pickup codes and messages by <strong>Email</strong> or <strong>Text message</strong>. Tap <strong>Save</strong>.</li>
+</ul>
+<h3 id="families--my-pass">My pass</h3>
+<p><strong>My pass</strong> shows your household code as a QR code.</p>
+<figure class="ck-fig"><img loading="lazy" src="images/member-pass.png" alt="My pass: the household's QR code and code R7C8HJ" width="300"></figure>
+<p>At a check-in station, tap <strong>Scan a pass</strong> and hold your phone up to the tablet's camera, or type the code shown under the QR code. Anyone with your pass can check your household in, so share it only with people you trust.</p>
+<h3 id="families--checking-in-and-picking-up">Checking in and picking up</h3>
+<p>Scan the QR code on the sign at the door, or tap the activity on the app's <strong>Home</strong>.</p>
+<h4 id="families--when-you-are-signed-in">When you are signed in</h4>
+<figure class="ck-fig"><img loading="lazy" src="images/member-checkin-select.png" alt="The check-in page for a signed-in parent: tick Leo and Sofia, then Check in" width="300"></figure>
+<p>Tick who is checking in and tap <strong>Check in</strong>. (<strong>Check out</strong> works the same way when you leave.)</p>
+<figure class="ck-fig"><img loading="lazy" src="images/member-checkin-done.png" alt="Checked in: Leo to Elementary, Sofia to Preschool, and the pickup code S6DF" width="300"></figure>
+<p>At a kids' activity you see which room each child goes to, and a <strong>pickup code</strong>. You need the pickup code to collect your children, so keep it or take a screenshot. It is also sent to you by email or text, as you chose under Household.</p>
+<h4 id="families--with-your-household-code">With your household code</h4>
+<p>If you are not signed in (or are using a check-in station), type your <strong>household code</strong> under <strong>Have a code?</strong> and tap <strong>Continue</strong>. Tick who is checking in, type your name and tap <strong>Check in</strong>.</p>
+<figure class="ck-fig"><img loading="lazy" src="images/member-code-household.png" alt="After typing a household code: choose who is checking in, and your name" width="300"></figure>
+<p>The same box takes a <strong>confirmation code</strong> from an event registration, and a <strong>pickup code</strong> when you come to pick up.</p>
+<h4 id="families--as-a-guest">As a guest</h4>
+<p>First time here? Open <strong>New here? Check in as a guest</strong>, type each child's name and age, or school grade (tap <strong>+ Add another person</strong> for more), your name and your mobile phone, and tap <strong>Check in</strong>.</p>
+<figure class="ck-fig"><img loading="lazy" src="images/guest-checkin-form.png" alt="The guest check-in form: each child's name, age and school grade, then your name and mobile phone" width="300"></figure>
+<p>You get a pickup code by text, and the screen shows each child's room. We ask the age only to choose the room, and don't keep it. If no room fits, the screen asks you to see a staff member.</p>
+<figure class="ck-fig"><img loading="lazy" src="images/guest-checkin-done.png" alt="A guest's check-in: Olivia Hart checked in to Preschool, with pickup code JTP5" width="300"></figure>
+<h4 id="families--picking-up">Picking up</h4>
+<p>Show or tell the staff member your <strong>pickup code</strong>, or type it at a staff station, tick who is going home and tap <strong>Check out</strong>. If you are signed in, or someone you added under "Who else may pick up" is signed in, you can also check your children out from your own phone. Self check-in kiosks don't do check-outs: pick up through staff.</p>
+<h3 id="families--registering-for-an-event">Registering for an event</h3>
+<p>Open the sign-up link your organization shared, or <strong>Sign up</strong> in the app, which lists what is open for registration in your programs.</p>
+<figure class="ck-fig"><img loading="lazy" src="images/member-signup.png" alt="The app's Sign up screen listing Family Christmas Dinner" width="300"></figure>
+<figure class="ck-fig"><img loading="lazy" src="images/member-register-form.png" alt="The registration form: who is registering, your details, how to send the confirmation, and the event's questions" width="300"></figure>
+<ol>
+<li>Type the name of each person coming (tap <strong>+ Add another person</strong> for more). If you are signed in, you can tick people from your household instead.</li>
+<li>Fill in your name, email and mobile phone, and choose whether to get your confirmation by <strong>Email</strong> or <strong>Text message</strong>.</li>
+<li>Answer the event's questions, and tap <strong>Register</strong>.</li>
+</ol>
+<figure class="ck-fig"><img loading="lazy" src="images/member-register-done.png" alt="You're registered: confirmation code F448GS, the names, the event's note and Cancel registration" width="300"></figure>
+<p>You get a <strong>confirmation code</strong> and a link by email or text. Keep it: the link lets you see or <strong>cancel</strong> your registration, and the code checks you in at the event. If the event is full and has a waitlist, you are put on the waitlist and told when a place opens up.</p>
+<h3 id="families--your-volunteer-schedule">Your volunteer schedule</h3>
+<p>If you serve on a team, <strong>My schedule</strong> lists your shifts.</p>
+<figure class="ck-fig"><img loading="lazy" src="images/member-schedule.png" alt="My schedule: two Front door greeter shifts with Accept and Decline, and a day I cannot serve" width="300"></figure>
+<ul>
+<li>Tap <strong>Accept</strong> or <strong>Decline</strong> for each new shift. You get an email when you are scheduled and a reminder the day before.</li>
+<li>After accepting, if something comes up, tap <strong>I can't make it: ask for a swap</strong>. The shift stays yours until someone else on the team takes it, and you get an email when they do.</li>
+<li><strong>Shifts looking for a swap</strong> lists other people's shifts you could take: tap <strong>Take this shift</strong>.</li>
+<li>Under <strong>Days I cannot serve</strong>, add dates you are away (with an optional note). Schedulers see them and are warned before putting you on the schedule.</li>
+</ul>
+<h3 id="families--privacy">Privacy</h3>
+<ul>
+<li>You see only your own household. Nobody else's children, notes or contact details are shown to you.</li>
+<li>Alerts are shown to staff who run check-in and printed on name labels. Private notes are shown only to staff whose role needs them, and are never printed.</li>
+<li>Keep your household code and pass to yourself and people you trust. Make a new code under Household if it got out.</li>
+<li>When you sign out of the app on a phone that kept an offline check-in list (staff only), the list is deleted. Members' phones never keep one.</li>
+</ul></section>
+<div class="ck-next" id="ck-next"></div>
+</div>
+</main>
+<footer class="ck-foot">
+  <div class="ck-wrap ck-foot-in">
+    <p>CheckMate v<span class="js-version">0.1.0</span> · GPL v2 or later</p>
+    <ul>
+      <li><a href="https://github.com/qrussell/checkmate-checkin" target="_top">GitHub</a></li>
+      <li><a href="https://github.com/qrussell/checkmate-checkin/releases" target="_top">Releases</a></li>
+      <li><a href="../" target="_top">CheckMate home</a></li>
+      <li><a href="https://github.com/qrussell/checkmate-checkin/blob/main/docs/CONTRIBUTING.md" target="_top">Report an issue</a></li>
+    </ul>
+  </div>
+</footer>
+<script>(function(){var h=document.querySelector('.site-header'),b=h&&h.querySelector('[aria-controls="site-nav"]'),nav=document.getElementById('site-nav');if(!b||!nav)return;
+function set(o){h.classList.toggle('nav-open',o);b.setAttribute('aria-expanded',String(o));b.setAttribute('aria-label',o?'Close menu':'Menu')}
+b.addEventListener('click',function(){set(b.getAttribute('aria-expanded')!=='true')});
+nav.addEventListener('click',function(e){if(e.target.closest('a'))set(false)});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&h.classList.contains('nav-open')){set(false);b.focus()}});
+matchMedia('(min-width: 861px)').addEventListener('change',function(e){if(e.matches)set(false)});
+if('IntersectionObserver' in window){var links={};nav.querySelectorAll('a[href^="#"]').forEach(function(a){links[a.getAttribute('href').slice(1)]=a});
+var io=new IntersectionObserver(function(es){es.forEach(function(en){var a=links[en.target.id];if(a&&en.isIntersecting){nav.querySelectorAll('a').forEach(function(x){x.removeAttribute('aria-current')});a.setAttribute('aria-current','true')}})},{rootMargin:'-45% 0px -50% 0px'});
+Object.keys(links).forEach(function(id){var s=document.getElementById(id);if(s)io.observe(s)})}})();</script>
+<script>
+(function () {
+  var d = document.documentElement;
+  d.classList.add('ck-js');
+  var v = d.getAttribute('data-version');
+  document.querySelectorAll('.js-version').forEach(function (el) { el.textContent = v; });
+  var tb = document.querySelector('.ck-theme'), order = ['auto', 'light', 'dark'];
+  function paint() {
+    if (!tb || !window.gpTheme) return;
+    var m = gpTheme.get(), half = tb.querySelector('.ck-half');
+    tb.setAttribute('aria-label', 'Theme: ' + m.charAt(0).toUpperCase() + m.slice(1));
+    if (half) half.setAttribute('d', m === 'auto' ? 'M12 4a8 8 0 0 1 0 16z' : (m === 'dark' ? 'M12 4a8 8 0 0 1 0 16a8 8 0 0 1 0-16z' : 'M12 12z'));
+  }
+  if (tb && window.gpTheme) {
+    tb.addEventListener('click', function () { gpTheme.set(order[(order.indexOf(gpTheme.get()) + 1) % 3]); });
+    document.addEventListener('gp:theme', paint); paint();
+  }
+  // One part at a time, chosen by the address (#admins, #staff--who-s-here ...).
+  var parts = [].slice.call(document.querySelectorAll('.ck-part')), links = [].slice.call(document.querySelectorAll('#site-nav a')), next = document.getElementById('ck-next');
+  function show(scroll) {
+    var h = location.hash.slice(1), k = h.split('--')[0], cur = parts.filter(function (p) { return p.id === k; })[0] || parts[0];
+    parts.forEach(function (p) { p.hidden = p !== cur; });
+    links.forEach(function (a) { if (a.getAttribute('href') === '#' + cur.id) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    var i = parts.indexOf(cur), n = parts[i + 1];
+    next.innerHTML = '';
+    var a = document.createElement('a'); a.className = 'ck-btn ck-btn-main';
+    a.href = n ? '#' + n.id : '#' + parts[0].id; a.textContent = n ? 'Next: ' + links[i + 1].textContent + ' \u2192' : 'Back to the overview';
+    next.appendChild(a);
+    if (scroll) { var t = h.indexOf('--') > 0 && document.getElementById(h); if (t) t.scrollIntoView(); else document.getElementById('top').scrollIntoView(); }
+  }
+  addEventListener('hashchange', function () { show(true); });
+  show(location.hash.length > 1);
+})();
+</script>
+</body>
+</html>

@@ -74,3 +74,7 @@ Suggested labels: `bug`, `feature`, `security`, `docs`, `question`, `needs-info`
 6. Open a merge request into `main` on GitLab, describe what changed and why, and link the issue. CI runs the PHP syntax check (7.4 and 8.3), the tests and the coding standards.
 
 Only maintainers merge, and releases are tagged separately; see [RELEASING.md](RELEASING.md).
+
+## The website and the help guide
+
+The project website is `docs/index.html`, and its help guide page is `docs/guide/index.html`, both published with GitHub Pages from `main` (`/docs`). The guide page is generated from the Markdown files in `docs/guide/`: after changing one of them, run `pip install markdown` once, then `python3 bin/build-guide-page.py`, and commit the regenerated page with your change. Everything under `docs/` is public once Pages is on.

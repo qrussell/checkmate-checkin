@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en" data-version="0.1.0">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CheckMate help guide – check-in, pickup and sign-up from phones</title>
+<meta name="description" content="How to use CheckMate, screen by screen: setting it up, running check-in, stations and kiosks, and a guide for families and members.">
+<link rel="canonical" href="https://__SITE__/guide/">
+<meta property="og:url" content="https://__SITE__/guide/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="CheckMate – check-in, pickup and sign-up from phones">
+<meta property="og:description" content="A WordPress plugin for check-in, secure children's pickup, event registration and volunteer schedules, on the phones people already carry.">
+<meta property="og:image" content="https://__SITE__/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232f6fde'/%3E%3Cpath d='M17 33l10 10 20-22' fill='none' stroke='%23fff' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<meta name="theme-color" id="themeColorMeta" content="#0f1628">
+<script>
+(function () {
+  var d = document.documentElement, K = 'ck-theme', ok = /^(light|dark|auto)$/;
+  var q = new URLSearchParams(location.search), u = (q.get('theme') || q.get('igp_scheme') || '').toLowerCase(), s;
+  try { s = localStorage.getItem(K); } catch (e) {}
+  var mq = matchMedia('(prefers-color-scheme: dark)'), mode = 'auto';
+  function apply(m) {
+    if (!ok.test(m)) return false; mode = m;
+    var t = m === 'auto' ? (mq.matches ? 'dark' : 'light') : m;
+    d.classList.remove('light', 'dark'); d.classList.add(t);
+    d.setAttribute('data-theme', t); d.style.colorScheme = t;
+    var mc = document.getElementById('themeColorMeta');
+    if (mc) mc.content = t === 'dark' ? '#0f1628' : '#e8edf7';
+    document.dispatchEvent(new CustomEvent('gp:theme', { detail: { mode: m, scheme: t } }));
+    return true;
+  }
+  apply(ok.test(u) ? u : (ok.test(s) ? s : 'auto'));
+  mq.addEventListener('change', function () { if (mode === 'auto') apply('auto'); });
+  window.gpTheme = { get: function () { return mode; },
+    set: function (m) { if (apply(m)) { try { localStorage.setItem(K, m); } catch (e) {} } } };
+  if (window.parent !== window) {
+    d.classList.add('embedded');
+    addEventListener('message', function (e) {
+      if (e.source === window.parent && e.data && e.data.type === 'igp:scheme') apply(e.data.scheme);
+    });
+  }
+  // Blended inline is not framed, so this listener sits outside the framed check.
+  addEventListener('igp:scheme', function (e) { if (e.detail) apply(e.detail.scheme); });
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Direction: a welcome desk on a Sunday morning. Warm, practical, reassuring.
+   Motif: the dashed pickup ticket and the name label, as in the app itself.
+   Palette: CheckMate app blue, a sunny label yellow, deep navy ink. Figtree + JetBrains Mono for codes. */
+:root{--ck-bg:#0f1628;--ck-band:#131c33;--ck-card:#18233f;--ck-ink:#eef2fb;--ck-mute:#a9b4cc;--ck-line:rgba(255,255,255,.10);
+  --ck-accent:var(--igp-accent,#6f9dff);--ck-blue:#2f6fde;--ck-sun:#ffd25a;--ck-sun-ink:#3b2a00;--ck-ok:#4cc38a;--ck-warn:#ff8a8a;
+  --ck-shadow:0 10px 30px rgba(0,0,0,.35);--ck-head:rgba(15,22,40,.82)}
+html.light,html[data-theme="light"]{--ck-bg:#e8edf7;--ck-band:#dde4f2;--ck-card:#fff;--ck-ink:#14213d;--ck-mute:#4a5878;--ck-line:rgba(20,24,40,.11);
+  --ck-accent:var(--igp-accent,#2257c9);--ck-ok:#1d7a4c;--ck-warn:#b3261e;--ck-shadow:0 8px 24px rgba(20,33,61,.10);--ck-head:rgba(232,237,247,.85)}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--ck-bg);color:var(--ck-ink);font:17px/1.6 Figtree,system-ui,sans-serif}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.skip-link{position:absolute;left:-999px;top:8px;background:var(--ck-sun);color:var(--ck-sun-ink);padding:8px 14px;border-radius:8px;z-index:99}
+.skip-link:focus{left:8px}
+main *,.site-header *,.ck-foot *{box-sizing:border-box;min-width:0}
+main :focus-visible,.site-header :focus-visible,.ck-foot :focus-visible{outline:3px solid var(--ck-sun);outline-offset:2px;border-radius:6px}
+
+/* Header: the behaviour block is shared with Quentin's other sites; the look is CheckMate's. */
+.site-header{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:10px max(4vw,16px);background:var(--ck-head);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--ck-line)}
+.brand{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:10px;color:var(--ck-ink);text-decoration:none;font:800 20px/1 Figtree,sans-serif}
+.brand svg{flex:none}
+.ck-badge{font:700 12px/1 'JetBrains Mono',monospace;padding:4px 7px;border-radius:6px;background:var(--ck-sun);color:var(--ck-sun-ink)}
+#site-nav{display:flex;gap:2px}
+#site-nav a{color:var(--ck-mute);text-decoration:none;font:600 15px/1 Figtree,sans-serif;padding:10px 11px;border-radius:8px}
+#site-nav a:hover{color:var(--ck-ink)}
+#site-nav a[aria-current]{color:var(--ck-ink);background:var(--ck-line)}
+.ck-actions{display:flex;gap:8px;align-items:center}
+.ck-icon{width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;border:1px solid var(--ck-line);background:var(--ck-card);color:var(--ck-ink);cursor:pointer;padding:0;text-decoration:none}
+.ck-icon svg{width:18px;height:18px}
+.site-header [aria-controls="site-nav"]{display:none;width:36px;height:36px}
+.site-header [aria-controls="site-nav"] .ck-x,.site-header [aria-expanded="true"] .ck-ham{display:none}
+.site-header [aria-expanded="true"] .ck-x{display:block}
+html.embedded .ck-theme,html.igp-embedded .ck-theme{display:none}
+main section{scroll-margin-top:80px}
+@media (max-width:860px){
+  .site-header{position:relative}
+  #site-nav{display:none;order:3;flex-basis:100%;flex-direction:column}
+  .site-header.nav-open #site-nav{display:flex}
+  #site-nav a{font-size:16px;min-height:44px;display:flex;align-items:center}
+  .site-header [aria-controls="site-nav"]{display:inline-flex}
+  main section{scroll-margin-top:16px}
+}
+
+/* Type */
+main h1,main h2,main h3,main p,main li,main a,main td,main th{font-family:Figtree,system-ui,sans-serif}
+main h1,main h2,main h3{color:var(--ck-ink);margin:0}
+main h2{font-size:clamp(28px,3.4vw,40px);line-height:1.1;font-weight:800;letter-spacing:-.01em}
+main h3{font-size:20px;line-height:1.25;font-weight:700}
+main p,main li{color:var(--ck-ink)}
+main a{color:var(--ck-accent)}
+.ck-lede{color:var(--ck-mute);font-size:19px;max-width:62ch;margin:12px 0 0}
+.ck-wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+.ck-band{padding:clamp(56px,7vw,96px) 0}
+.ck-alt{background:var(--ck-band)}
+.ck-card{background:var(--ck-card);border:1px solid var(--ck-line);border-radius:16px;box-shadow:var(--ck-shadow)}
+.ck-btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;border-radius:12px;font:700 16px/1 Figtree,sans-serif;text-decoration:none;border:2px solid transparent;cursor:pointer}
+.ck-btn-main{background:var(--ck-sun);color:var(--ck-sun-ink)}
+.ck-btn-ghost{border-color:var(--ck-line);color:var(--ck-ink);background:transparent}
+main a.ck-btn-main{color:var(--ck-sun-ink)}
+main a.ck-btn-ghost{color:var(--ck-ink)}
+
+/* Footer */
+.ck-foot{border-top:1px solid var(--ck-line);padding:36px 0 48px}
+.ck-foot-in{display:flex;flex-wrap:wrap;gap:24px;justify-content:space-between;align-items:flex-start}
+.ck-foot p,.ck-foot a,.ck-foot li{font:15px/1.6 Figtree,sans-serif;color:var(--ck-mute)}
+.ck-foot a:hover{color:var(--ck-ink)}
+.ck-foot ul{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px 18px}
+
+
+/* Guide page */
+.ck-ghead{padding:clamp(32px,5vw,56px) 0 8px}
+.ck-ghead .ck-wrap{max-width:860px}
+.ck-ghead h1{font-size:clamp(36px,5vw,56px);line-height:1.05;font-weight:800;letter-spacing:-.02em;margin:10px 0 0}
+.ck-doc{max-width:860px;margin:0 auto;padding:8px max(4vw,16px) 64px}
+.ck-doc h2{font-size:clamp(28px,3.4vw,38px);line-height:1.15;font-weight:800;margin:24px 0 12px;border:0;padding:0}
+.ck-doc h3{font-size:clamp(21px,2.3vw,25px);line-height:1.25;font-weight:700;margin:44px 0 10px;padding-top:14px;border-top:1px solid var(--ck-line);color:var(--ck-ink);font-family:Figtree,sans-serif}
+.ck-doc h4{font-size:18px;margin:28px 0 6px;color:var(--ck-ink);font-family:Figtree,sans-serif}
+.ck-doc p,.ck-doc li,.ck-doc td,.ck-doc th{font-size:17px}
+.ck-doc code{font:500 .9em 'JetBrains Mono',monospace;background:var(--ck-band);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+.ck-doc pre{background:#0b1020;color:#e6ecff;border-radius:12px;padding:14px;overflow-x:auto}
+.ck-doc pre code{background:none;color:#e6ecff;padding:0}
+.ck-doc .ck-scroll{overflow-x:auto;margin:14px 0}
+.ck-doc table{border-collapse:collapse;width:100%}
+.ck-doc th,.ck-doc td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--ck-line);color:var(--ck-ink);font-size:15.5px}
+.ck-doc th{background:var(--ck-band)}
+.ck-doc img{display:block;max-width:100%;height:auto;margin:20px auto;border:1px solid var(--ck-line);border-radius:12px;box-shadow:var(--ck-shadow)}
+.ck-doc img[width]{border-radius:26px;border:7px solid #0b1020}
+.ck-fig{margin:0}
+.ck-next{display:flex;flex-wrap:wrap;gap:10px;margin-top:44px}
+.ck-js .ck-part[hidden]{display:none}
+.ck-part+.ck-part{margin-top:56px;border-top:2px dashed var(--ck-line)}
+.ck-js .ck-part+.ck-part{margin-top:0;border-top:0}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#top">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="../" target="_top" aria-label="CheckMate home">
+    <svg width="32" height="32" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#2f6fde"/><path d="M17 33l10 10 20-22" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    CheckMate <span class="ck-badge">Help guide</span>
+  </a>
+  <nav id="site-nav" aria-label="Guide parts">
+    {{NAV}}
+  </nav>
+  <div class="ck-actions">
+    <button class="ck-icon ck-theme" type="button" aria-label="Theme: Auto">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path class="ck-half" d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
+    </button>
+    <button class="ck-icon" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu">
+      <svg class="ck-ham" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <svg class="ck-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <a class="ck-icon" href="https://github.com/qrussell/checkmate-checkin" target="_top" aria-label="CheckMate on GitHub">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.4 1.1 2.9.8.1-.6.4-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5a3.9 3.9 0 0 1 1-2.7c-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7a3.9 3.9 0 0 1 1 2.7c0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></svg>
+    </a>
+  </div>
+</header>
+<main id="top">
+<section class="hero ck-ghead"><div class="ck-wrap">
+  <span class="ck-pill">CheckMate v<span class="js-version">0.1.0</span></span>
+  <h1>Help guide</h1>
+  <p class="ck-lede">How to use CheckMate day to day, screen by screen. Pick the part that fits what you do.</p>
+</div></section>
+<div class="ck-doc">
+{{BODY}}
+<div class="ck-next" id="ck-next"></div>
+</div>
+</main>
+<footer class="ck-foot">
+  <div class="ck-wrap ck-foot-in">
+    <p>CheckMate v<span class="js-version">0.1.0</span> · GPL v2 or later</p>
+    <ul>
+      <li><a href="https://github.com/qrussell/checkmate-checkin" target="_top">GitHub</a></li>
+      <li><a href="https://github.com/qrussell/checkmate-checkin/releases" target="_top">Releases</a></li>
+      <li><a href="../" target="_top">CheckMate home</a></li>
+      <li><a href="https://github.com/qrussell/checkmate-checkin/blob/main/docs/CONTRIBUTING.md" target="_top">Report an issue</a></li>
+    </ul>
+  </div>
+</footer>
+<script>(function(){var h=document.querySelector('.site-header'),b=h&&h.querySelector('[aria-controls="site-nav"]'),nav=document.getElementById('site-nav');if(!b||!nav)return;
+function set(o){h.classList.toggle('nav-open',o);b.setAttribute('aria-expanded',String(o));b.setAttribute('aria-label',o?'Close menu':'Menu')}
+b.addEventListener('click',function(){set(b.getAttribute('aria-expanded')!=='true')});
+nav.addEventListener('click',function(e){if(e.target.closest('a'))set(false)});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&h.classList.contains('nav-open')){set(false);b.focus()}});
+matchMedia('(min-width: 861px)').addEventListener('change',function(e){if(e.matches)set(false)});
+if('IntersectionObserver' in window){var links={};nav.querySelectorAll('a[href^="#"]').forEach(function(a){links[a.getAttribute('href').slice(1)]=a});
+var io=new IntersectionObserver(function(es){es.forEach(function(en){var a=links[en.target.id];if(a&&en.isIntersecting){nav.querySelectorAll('a').forEach(function(x){x.removeAttribute('aria-current')});a.setAttribute('aria-current','true')}})},{rootMargin:'-45% 0px -50% 0px'});
+Object.keys(links).forEach(function(id){var s=document.getElementById(id);if(s)io.observe(s)})}})();</script>
+<script>
+(function () {
+  var d = document.documentElement;
+  d.classList.add('ck-js');
+  var v = d.getAttribute('data-version');
+  document.querySelectorAll('.js-version').forEach(function (el) { el.textContent = v; });
+  var tb = document.querySelector('.ck-theme'), order = ['auto', 'light', 'dark'];
+  function paint() {
+    if (!tb || !window.gpTheme) return;
+    var m = gpTheme.get(), half = tb.querySelector('.ck-half');
+    tb.setAttribute('aria-label', 'Theme: ' + m.charAt(0).toUpperCase() + m.slice(1));
+    if (half) half.setAttribute('d', m === 'auto' ? 'M12 4a8 8 0 0 1 0 16z' : (m === 'dark' ? 'M12 4a8 8 0 0 1 0 16a8 8 0 0 1 0-16z' : 'M12 12z'));
+  }
+  if (tb && window.gpTheme) {
+    tb.addEventListener('click', function () { gpTheme.set(order[(order.indexOf(gpTheme.get()) + 1) % 3]); });
+    document.addEventListener('gp:theme', paint); paint();
+  }
+  // One part at a time, chosen by the address (#admins, #staff--who-s-here ...).
+  var parts = [].slice.call(document.querySelectorAll('.ck-part')), links = [].slice.call(document.querySelectorAll('#site-nav a')), next = document.getElementById('ck-next');
+  function show(scroll) {
+    var h = location.hash.slice(1), k = h.split('--')[0], cur = parts.filter(function (p) { return p.id === k; })[0] || parts[0];
+    parts.forEach(function (p) { p.hidden = p !== cur; });
+    links.forEach(function (a) { if (a.getAttribute('href') === '#' + cur.id) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    var i = parts.indexOf(cur), n = parts[i + 1];
+    next.innerHTML = '';
+    var a = document.createElement('a'); a.className = 'ck-btn ck-btn-main';
+    a.href = n ? '#' + n.id : '#' + parts[0].id; a.textContent = n ? 'Next: ' + links[i + 1].textContent + ' \u2192' : 'Back to the overview';
+    next.appendChild(a);
+    if (scroll) { var t = h.indexOf('--') > 0 && document.getElementById(h); if (t) t.scrollIntoView(); else document.getElementById('top').scrollIntoView(); }
+  }
+  addEventListener('hashchange', function () { show(true); });
+  show(location.hash.length > 1);
+})();
+</script>
+</body>
+</html>
