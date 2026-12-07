@@ -98,7 +98,8 @@ Then the app:
   - A setting, off by default. Turning it on warns that people's personal details may be stored on phones and tablets.
   - When on, a device keeps only the rosters of its own workspaces, encrypted.
   - Check-ins made offline are queued on the device and sent to the website when the network is back. Each one is deleted from the device as soon as the website confirms it received it.
-  - Everything stored is cleared on sign-out, and after a set number of days.
+  - The roster stays on the device for the whole check-in session, so check-in stays fast. Once the device has synced, the website holds everything and the device is no longer the only copy, so its cache can be cleared when the session ends. The next session syncs with the website and downloads the roster again.
+  - Everything stored is also cleared on sign-out, and after a set number of days.
   - Today (phase 3) the installed app stores only its own files and an offline notice, never pages with people's details.
 
 ## Phase 5: Dashboard and reports
@@ -136,6 +137,5 @@ Ranked roughly by value. Order can change with feedback.
 
 
 - Sign-up default: open, approval required, or invite-only?
-- Offline check-in: should the roster also be cleared after each sync (and downloaded again the next time a station is online), or kept until sign-out or the day limit?
 - Which label printers should be supported, if any?
 - Are payments needed for registrations, or out of scope?
