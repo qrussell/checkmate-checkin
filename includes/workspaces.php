@@ -248,7 +248,7 @@ function chkm_workspace_icons() {
  * self-serve and waits for approval; an archived workspace's links are off.
  */
 function chkm_workspace_statuses() {
-	return [ 'draft', 'active', 'archived' ];
+	return [ 'draft', 'active', 'archived', 'suspended' ];
 }
 
 // ---------------------------------------------------------------------------
@@ -943,14 +943,20 @@ function chkm_user_workspace_permissions( $user_id ) {
 	$people = chkm_table( 'workspace_people' );
 	$roles  = chkm_table( 'workspace_roles' );
 	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names from chkm_table().
-	$sql  = $wpdb->prepare( "SELECT p.workspace_id, p.role_key, r.permissions FROM {$people} p JOIN {$roles} r ON r.workspace_id = p.workspace_id AND r.role_key = p.role_key WHERE p.user_id = %d", $user_id );
+	$spaces = chkm_table( 'workspaces' );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names from chkm_table().
+	$sql  = $wpdb->prepare( "SELECT p.workspace_id, p.role_key, r.permissions FROM {$people} p JOIN {$roles} r ON r.workspace_id = p.workspace_id AND r.role_key = p.role_key JOIN {$spaces} w ON w.id = p.workspace_id WHERE p.user_id = %d AND w.status <> 'suspended'", $user_id );
 	$rows = (array) $wpdb->get_results( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- prepared above.
 	$out  = [];
 	foreach ( $rows as $row ) {
 		$perms = json_decode( (string) $row->permissions, true );
 		$out[ (int) $row->workspace_id ] = CHKM_WORKSPACE_ADMIN_ROLE === $row->role_key ? $all : chkm_sanitize_permissions( is_array( $perms ) ? $perms : [] );
 	}
+	$GLOBALS['chkm_grant_only'][ $user_id ] = [];
 	foreach ( chkm_active_grant_workspaces( $user_id ) as $workspace_id ) {
+		if ( ! isset( $out[ $workspace_id ] ) ) {
+			$GLOBALS['chkm_grant_only'][ $user_id ][] = (int) $workspace_id;
+		}
 		$out[ $workspace_id ] = $all;
 	}
 	$GLOBALS['chkm_permission_cache'][ $user_id ] = $out;
@@ -997,11 +1003,86 @@ function chkm_oversees_workspace( $workspace, $user_id = 0 ) {
 function chkm_can( $permission, $workspace_id, $user_id = 0 ) {
 	$user_id      = $user_id ? absint( $user_id ) : get_current_user_id();
 	$workspace_id = absint( $workspace_id );
-	if ( ! $user_id || ! $workspace_id || ! isset( chkm_workspace_permissions()[ $permission ] ) ) {
+	if ( ! $workspace_id || ! isset( chkm_workspace_permissions()[ $permission ] ) ) {
 		return false;
 	}
+	if ( ! $user_id ) {
+		// A shared tablet set up as a station acts with the station's permissions.
+		return function_exists( 'chkm_acting_station' ) && chkm_station_can( chkm_acting_station(), $permission, $workspace_id );
+	}
 	$all = chkm_user_workspace_permissions( $user_id );
-	return isset( $all[ $workspace_id ] ) && in_array( $permission, $all[ $workspace_id ], true );
+	if ( ! isset( $all[ $workspace_id ] ) || ! in_array( $permission, $all[ $workspace_id ], true ) ) {
+		return false;
+	}
+	if ( chkm_emergency_only( $workspace_id, $user_id ) ) {
+		// Emergency access is for looking, never for changing, and each look is logged.
+		if ( chkm_is_write_request() ) {
+			return false;
+		}
+		$GLOBALS['chkm_emergency_views'][ $workspace_id ] = $user_id;
+	}
+	return true;
+}
+
+/**
+ * Whether a user sees a workspace only through emergency access (they hold
+ * no role there).
+ *
+ * @param int $workspace_id Workspace id.
+ * @param int $user_id      User id; 0 for the current user.
+ * @return bool
+ */
+function chkm_emergency_only( $workspace_id, $user_id = 0 ) {
+	$user_id = $user_id ? absint( $user_id ) : get_current_user_id();
+	chkm_user_workspace_permissions( $user_id );
+	return in_array( absint( $workspace_id ), $GLOBALS['chkm_grant_only'][ $user_id ] ?? [], true );
+}
+
+/**
+ * Whether this request changes something (a form post, or an API call that
+ * is not a read).
+ *
+ * @return bool
+ */
+function chkm_is_write_request() {
+	$method = isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( sanitize_key( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) ) : 'GET';
+	return ! in_array( $method, [ 'GET', 'HEAD', 'OPTIONS' ], true );
+}
+
+add_action( 'shutdown', 'chkm_log_emergency_views' );
+/**
+ * Record every page a person opened inside a workspace through emergency
+ * access: one log entry per workspace and page, with its address.
+ */
+function chkm_log_emergency_views() {
+	if ( empty( $GLOBALS['chkm_emergency_views'] ) || ! function_exists( 'chkm_log' ) ) {
+		return;
+	}
+	$uri = isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
+	$uri = remove_query_arg( [ '_wpnonce', 'chkm_notice', 'chkm_msg' ], $uri );
+	foreach ( $GLOBALS['chkm_emergency_views'] as $workspace_id => $user_id ) {
+		chkm_log( 'emergency_view', (int) $workspace_id, 'user', (int) $user_id, [ 'page' => chkm_describe_viewed_page( $uri ) ] );
+	}
+	$GLOBALS['chkm_emergency_views'] = [];
+}
+
+/**
+ * A short description of a page address, for the emergency access log.
+ *
+ * @param string $uri Request path and query.
+ * @return string
+ */
+function chkm_describe_viewed_page( $uri ) {
+	$parts = wp_parse_url( (string) $uri );
+	$query = [];
+	parse_str( (string) ( $parts['query'] ?? '' ), $query );
+	$keep = [];
+	foreach ( [ 'page', 'tab', 'action', 'workspace', 'event', 'household', 'chkm_view', 'view' ] as $key ) {
+		if ( isset( $query[ $key ] ) && is_scalar( $query[ $key ] ) ) {
+			$keep[] = $key . '=' . sanitize_text_field( (string) $query[ $key ] );
+		}
+	}
+	return trim( (string) ( $parts['path'] ?? '' ) . ( $keep ? '?' . implode( '&', $keep ) : '' ) );
 }
 
 /**
@@ -1054,6 +1135,17 @@ function chkm_workspace_is_draft( $workspace ) {
 }
 
 /**
+ * Whether a workspace's links and screens are closed: archived by its admins,
+ * or suspended by a site admin.
+ *
+ * @param object|null $workspace Workspace row.
+ * @return bool
+ */
+function chkm_workspace_is_closed( $workspace ) {
+	return $workspace && in_array( $workspace->status, [ 'archived', 'suspended' ], true );
+}
+
+/**
  * Whether a user may do something in an activity's workspace.
  *
  * @param string $permission Key from chkm_workspace_permissions().
@@ -1098,8 +1190,13 @@ function chkm_event_access( $event ) {
 	if ( ! $ws ) {
 		return 'ok';
 	}
-	if ( 'archived' === $ws->status ) {
+	if ( chkm_workspace_is_closed( $ws ) ) {
 		return 'denied';
+	}
+	$station = function_exists( 'chkm_acting_station' ) ? chkm_acting_station() : null;
+	if ( $station ) {
+		// A station serves the activities it was set up for, whatever the audience.
+		return chkm_station_covers_event( $station, $event ) ? 'ok' : 'denied';
 	}
 	$signed_in = is_user_logged_in();
 	if ( chkm_workspace_is_draft( $ws ) && ! $signed_in ) {
@@ -1902,6 +1999,60 @@ function chkm_end_emergency_access( $workspace_id ) {
 	$wpdb->update( chkm_table( 'access_grants' ), [ 'ended_at' => current_time( 'mysql', true ) ], [ 'id' => (int) $grant->id ] );
 	chkm_log( 'emergency_access_ended', (int) $workspace_id, 'user', get_current_user_id() );
 	chkm_reset_permission_cache();
+	return true;
+}
+
+/**
+ * Suspend a workspace: its links and screens close to everyone, its owner
+ * included, until a site admin lifts it. Logged, and the owner is emailed.
+ *
+ * @param object $workspace Workspace row.
+ * @param string $reason    Optional reason for the owner.
+ * @return bool
+ */
+function chkm_suspend_workspace( $workspace, $reason = '' ) {
+	if ( ! $workspace || 'suspended' === $workspace->status ) {
+		return false;
+	}
+	chkm_update_workspace( (int) $workspace->id, [ 'status' => 'suspended' ] );
+	update_option( 'chkm_suspended_from_' . (int) $workspace->id, (string) $workspace->status, false );
+	chkm_log( 'workspace_suspended', (int) $workspace->id, 'workspace', (int) $workspace->id, [ 'reason' => $reason ] );
+	chkm_reset_permission_cache();
+	$owner = ! empty( $workspace->owner_id ) ? get_userdata( (int) $workspace->owner_id ) : null;
+	if ( $owner ) {
+		/* translators: %s: workspace */
+		$body = sprintf( __( 'A site admin suspended your workspace "%s". Its links and screens are closed until they lift it. Nothing was deleted.', 'checkmate-checkin' ), $workspace->name );
+		if ( '' !== $reason ) {
+			/* translators: %s: reason */
+			$body .= "\n\n" . sprintf( __( 'Reason: %s', 'checkmate-checkin' ), $reason );
+		}
+		/* translators: %s: workspace */
+		wp_mail( $owner->user_email, sprintf( __( 'Your workspace %s is suspended', 'checkmate-checkin' ), $workspace->name ), $body );
+	}
+	return true;
+}
+
+/**
+ * Lift a suspension: the workspace goes back to the status it had.
+ *
+ * @param object $workspace Workspace row.
+ * @return bool
+ */
+function chkm_unsuspend_workspace( $workspace ) {
+	if ( ! $workspace || 'suspended' !== $workspace->status ) {
+		return false;
+	}
+	$back = (string) get_option( 'chkm_suspended_from_' . (int) $workspace->id, 'active' );
+	$back = in_array( $back, [ 'draft', 'active', 'archived' ], true ) ? $back : 'active';
+	chkm_update_workspace( (int) $workspace->id, [ 'status' => $back ] );
+	delete_option( 'chkm_suspended_from_' . (int) $workspace->id );
+	chkm_log( 'workspace_unsuspended', (int) $workspace->id, 'workspace', (int) $workspace->id );
+	chkm_reset_permission_cache();
+	$owner = ! empty( $workspace->owner_id ) ? get_userdata( (int) $workspace->owner_id ) : null;
+	if ( $owner ) {
+		/* translators: %s: workspace */
+		wp_mail( $owner->user_email, sprintf( __( 'Your workspace %s works again', 'checkmate-checkin' ), $workspace->name ), sprintf( __( 'A site admin lifted the suspension of your workspace "%s".', 'checkmate-checkin' ), $workspace->name ) ); // phpcs:ignore WordPress.WP.I18n.MissingTranslatorsComment -- %s: workspace.
+	}
 	return true;
 }
 

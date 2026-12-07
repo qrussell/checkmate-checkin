@@ -83,6 +83,7 @@ Open the event (or Settings, for the front door code) and use "Make a new secret
 * Feature: editable workspace roles (permission grid), people per workspace, and a change log.
 * Feature: optional organizations with their own admins, and optional self-serve draft workspaces that go live when approved.
 * Feature: CheckMate Manager and CheckMate Member site roles, set beside the WordPress role, and a People directory limited to one's own workspaces, with CSV export.
-* Feature: private workspaces with owners; admins oversee them by name and status, with logged emergency access (optional second-admin approval).
+* Feature: private workspaces with owners; admins oversee them by name and status, with logged view-only emergency access (optional second-admin approval), and can suspend them.
+* Feature: the CheckMate app (`[checkmate_app]`), installable on phones, with screens by role, and check-in stations (staff or self check-in kiosk) left with a PIN and revocable from wp-admin.
 * Feature: member sign-in and sign-up page, invites, Continue with Google with account linking, and sign-in lockouts.
 * Feature: database tables for organizations, households, members, authorized adults, events and attendance.

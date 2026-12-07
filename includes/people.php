@@ -82,7 +82,9 @@ function chkm_search_households( $query, $limit = 50, $offset = 0, $user_id = nu
  * @return int[]
  */
 function chkm_household_workspace_ids( $user_id ) {
-	return array_map( 'intval', array_keys( chkm_user_workspace_permissions( $user_id ) ) );
+	$ids = array_map( 'intval', array_keys( chkm_user_workspace_permissions( $user_id ) ) );
+	// Emergency access opens a workspace's own screens, not the People directory.
+	return array_values( array_diff( $ids, $GLOBALS['chkm_grant_only'][ (int) $user_id ] ?? [] ) );
 }
 
 /**

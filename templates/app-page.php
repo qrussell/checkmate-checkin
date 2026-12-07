@@ -1,0 +1,61 @@
+<?php
+/**
+ * The CheckMate app page (see public/app.php): full screen, without the theme.
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+$chkm_state    = chkm_app_state();
+$chkm_org_name = chkm_organization_name();
+$chkm_icon     = get_site_icon_url( 180 );
+$chkm_css      = [ 'checkin.css', 'register.css', 'checkin-parts.css', 'account.css', 'app.css' ];
+?><!DOCTYPE html>
+<html <?php language_attributes(); ?>>
+<head>
+	<meta charset="<?php bloginfo( 'charset' ); ?>">
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+	<meta name="robots" content="noindex, nofollow">
+	<meta name="referrer" content="no-referrer">
+	<meta name="theme-color" content="#2f6fde">
+	<meta name="apple-mobile-web-app-capable" content="yes">
+	<meta name="mobile-web-app-capable" content="yes">
+	<meta name="apple-mobile-web-app-title" content="<?php echo esc_attr( $chkm_org_name ); ?>">
+	<title><?php echo esc_html( $chkm_org_name ); ?></title>
+	<link rel="manifest" href="<?php echo esc_url( chkm_app_asset_url( 'manifest' ) ); ?>">
+	<link rel="apple-touch-icon" href="<?php echo esc_url( '' !== $chkm_icon ? $chkm_icon : CHKM_URL . 'assets/app-icon-192.png' ); ?>">
+	<link rel="stylesheet" href="<?php echo esc_url( includes_url( 'css/dashicons.min.css' ) ); ?>">
+	<?php foreach ( $chkm_css as $chkm_file ) : ?>
+		<link rel="stylesheet" href="<?php echo esc_url( CHKM_URL . 'assets/' . $chkm_file . '?ver=' . CHKM_VERSION ); ?>">
+	<?php endforeach; ?>
+</head>
+<body class="chkm-checkin chkm-app chkm-app-<?php echo esc_attr( $chkm_state['screen'] ); ?><?php echo $chkm_state['station'] ? ' chkm-app-station-mode' : ''; ?>">
+	<header class="chkm-app-bar">
+		<a class="chkm-app-title" href="<?php echo esc_url( chkm_app_url() ); ?>"><?php echo esc_html( $chkm_org_name ); ?></a>
+		<?php if ( $chkm_state['station'] ) : ?>
+			<a class="chkm-app-exit" href="<?php echo esc_url( chkm_app_url( [ 's' => 'exit' ] ) ); ?>"><?php esc_html_e( 'Station', 'checkmate-checkin' ); ?>: <?php echo esc_html( $chkm_state['station']->label ); ?></a>
+		<?php elseif ( is_user_logged_in() ) : ?>
+			<a class="chkm-app-account" href="<?php echo esc_url( chkm_account_url() ); ?>"><?php esc_html_e( 'Account', 'checkmate-checkin' ); ?></a>
+		<?php endif; ?>
+	</header>
+	<main class="chkm-card chkm-app-main">
+		<?php chkm_render_app_screen( $chkm_state ); ?>
+	</main>
+	<?php if ( count( $chkm_state['menu'] ) > 1 ) : ?>
+		<nav class="chkm-app-nav" aria-label="<?php esc_attr_e( 'App', 'checkmate-checkin' ); ?>">
+			<?php foreach ( $chkm_state['menu'] as $chkm_key => $chkm_label ) : ?>
+				<a href="<?php echo esc_url( chkm_app_url( [ 's' => $chkm_key ] ) ); ?>"<?php echo $chkm_key === $chkm_state['screen'] ? ' aria-current="page"' : ''; ?>><?php echo esc_html( $chkm_label ); ?></a>
+			<?php endforeach; ?>
+		</nav>
+	<?php endif; ?>
+	<div class="chkm-app-install" hidden>
+		<p class="chkm-app-install-ios" hidden><?php esc_html_e( 'To add this app to your home screen, tap Share, then "Add to Home Screen".', 'checkmate-checkin' ); ?></p>
+		<button type="button" class="chkm-button chkm-app-install-button" hidden><?php esc_html_e( 'Add to home screen', 'checkmate-checkin' ); ?></button>
+		<button type="button" class="chkm-app-install-close" aria-label="<?php esc_attr_e( 'Close', 'checkmate-checkin' ); ?>">&times;</button>
+	</div>
+	<script>window.chkmApp = <?php echo wp_json_encode( [ 'sw' => chkm_app_asset_url( 'sw' ), 'scope' => chkm_app_scope() ], JSON_UNESCAPED_SLASHES ); ?>;</script>
+	<script src="<?php echo esc_url( CHKM_URL . 'assets/register.js?ver=' . CHKM_VERSION ); ?>"></script>
+	<script src="<?php echo esc_url( CHKM_URL . 'assets/app.js?ver=' . CHKM_VERSION ); ?>"></script>
+</body>
+</html>

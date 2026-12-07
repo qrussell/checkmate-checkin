@@ -103,13 +103,42 @@ function chkm_checkin_result_get( $event ) {
 // ---------------------------------------------------------------------------
 
 /**
+ * The address of an event's check-in screen: its secret page, or its screen
+ * in the app when the person is using the app (or a station).
+ *
+ * @param object $event Event row.
+ * @return string
+ */
+function chkm_checkin_page_url( $event ) {
+	if ( ! empty( $GLOBALS['chkm_in_app'] ) && function_exists( 'chkm_app_url' ) ) {
+		return chkm_app_url(
+			[
+				's'     => 'checkin',
+				'event' => (int) $event->id,
+			]
+		);
+	}
+	return chkm_event_url( $event );
+}
+
+/**
+ * Whether this device is a self check-in kiosk, which never checks anyone out.
+ *
+ * @return bool
+ */
+function chkm_checkin_only_kiosk() {
+	$station = function_exists( 'chkm_acting_station' ) ? chkm_acting_station() : null;
+	return $station && 'self' === $station->mode;
+}
+
+/**
  * Back to the event's check-in page.
  *
  * @param object $event Event row.
  * @param array  $args  Query args.
  */
 function chkm_checkin_redirect( $event, array $args = [] ) {
-	$url = chkm_event_url( $event );
+	$url = chkm_checkin_page_url( $event );
 	foreach ( $args as $key => $value ) {
 		$url = add_query_arg( $key, $value, $url );
 	}
@@ -141,6 +170,9 @@ function chkm_checkin_posted_event( array $post ) {
 	$event = chkm_get_event( absint( $post['event_id'] ?? 0 ) );
 	if ( ! $event ) {
 		wp_die( esc_html__( 'This event was not found.', 'checkmate-checkin' ), 404 );
+	}
+	if ( ! empty( $post['chkm_app'] ) ) {
+		$GLOBALS['chkm_in_app'] = true;
 	}
 	if ( is_user_logged_in() ) {
 		check_admin_referer( 'chkm_checkin_' . $event->id );
@@ -305,6 +337,9 @@ function chkm_handle_checkin_code() {
 			}
 		}
 	}
+	if ( $session && 'pickup' === $session['kind'] && chkm_checkin_only_kiosk() ) {
+		chkm_checkin_fail( $event, __( 'This kiosk only checks people in. Please ask a staff member to check out.', 'checkmate-checkin' ) );
+	}
 	if ( ! $session ) {
 		chkm_count_code_failure();
 		chkm_checkin_fail( $event, __( "We couldn't find that code for this event. Check it and try again.", 'checkmate-checkin' ) );
@@ -416,6 +451,9 @@ function chkm_handle_checkin_session() {
 		'pickup'       => 'pickup_code',
 	][ $session['kind'] ];
 	$user_id = get_current_user_id();
+	if ( 'check_out' === $do && chkm_checkin_only_kiosk() ) {
+		chkm_checkin_fail( $event, __( 'This kiosk only checks people in. Please ask a staff member to check out.', 'checkmate-checkin' ), [], $args );
+	}
 
 	if ( 'check_in' === $do ) {
 		$people = [];
@@ -603,6 +641,7 @@ function chkm_handle_checkin_guest() {
 }
 
 add_action( 'admin_post_chkm_checkin_staff', 'chkm_handle_checkin_staff' );
+add_action( 'admin_post_nopriv_chkm_checkin_staff', 'chkm_handle_checkin_staff' );
 /** Form handler: a coordinator checks someone out from "Who's here". */
 function chkm_handle_checkin_staff() {
 	$post  = wp_unslash( $_POST ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified in chkm_checkin_posted_event().
@@ -627,6 +666,14 @@ function chkm_handle_checkin_staff() {
 	}
 	$signature = mb_substr( trim( sanitize_text_field( (string) ( $post['signature'] ?? '' ) ) ), 0, 150 );
 	$staff     = wp_get_current_user();
+	$station   = chkm_acting_station();
+	if ( $station ) {
+		$staff = (object) [
+			'ID'           => 0,
+			/* translators: %s: station name */
+			'display_name' => sprintf( __( 'Station %s', 'checkmate-checkin' ), $station->label ),
+		];
+	}
 	$names     = chkm_check_out(
 		$event,
 		[ $checkin ],
@@ -654,6 +701,9 @@ function chkm_checkin_form_fields( $event, $action ) {
 	?>
 	<input type="hidden" name="action" value="<?php echo esc_attr( $action ); ?>">
 	<input type="hidden" name="event_id" value="<?php echo esc_attr( (string) $event->id ); ?>">
+	<?php if ( ! empty( $GLOBALS['chkm_in_app'] ) ) : ?>
+		<input type="hidden" name="chkm_app" value="1">
+	<?php endif; ?>
 	<?php
 	if ( is_user_logged_in() ) {
 		wp_nonce_field( 'chkm_checkin_' . $event->id );
@@ -673,7 +723,7 @@ function chkm_render_checkin( $event ) {
 	}
 	if ( 'sign_in' === $access ) {
 		echo '<p class="chkm-note">' . esc_html__( 'Please sign in to check in.', 'checkmate-checkin' ) . '</p>';
-		echo '<p><a class="chkm-button" href="' . esc_url( chkm_signin_url( chkm_event_url( $event ) ) ) . '">' . esc_html__( 'Sign in', 'checkmate-checkin' ) . '</a></p>';
+		echo '<p><a class="chkm-button" href="' . esc_url( chkm_signin_url( chkm_checkin_page_url( $event ) ) ) . '">' . esc_html__( 'Sign in', 'checkmate-checkin' ) . '</a></p>';
 		return;
 	}
 	if ( ! chkm_checkin_is_open( $event ) ) {
@@ -702,8 +752,8 @@ function chkm_render_checkin( $event ) {
 		return;
 	}
 	if ( 'household' === $view ) {
-		echo '<p><a href="' . esc_url( chkm_event_url( $event ) ) . '">&larr; ' . esc_html__( 'Back to check-in', 'checkmate-checkin' ) . '</a></p>';
-		chkm_render_household_manager( add_query_arg( 'chkm_view', 'household', chkm_event_url( $event ) ) );
+		echo '<p><a href="' . esc_url( chkm_checkin_page_url( $event ) ) . '">&larr; ' . esc_html__( 'Back to check-in', 'checkmate-checkin' ) . '</a></p>';
+		chkm_render_household_manager( add_query_arg( 'chkm_view', 'household', chkm_checkin_page_url( $event ) ) );
 		return;
 	}
 	$session = '' !== $tok ? chkm_checkin_session_get( $event, $tok ) : null;
@@ -764,7 +814,7 @@ function chkm_render_checkin_result( $event, array $result, $staff ) {
 				</p>
 			</div>
 		<?php endif; ?>
-		<a class="chkm-button" href="<?php echo esc_url( $staff ? add_query_arg( 'chkm_view', 'roster', chkm_event_url( $event ) ) : chkm_event_url( $event ) ); ?>"><?php esc_html_e( 'Done', 'checkmate-checkin' ); ?></a>
+		<a class="chkm-button" href="<?php echo esc_url( $staff ? add_query_arg( 'chkm_view', 'roster', chkm_checkin_page_url( $event ) ) : chkm_checkin_page_url( $event ) ); ?>"><?php esc_html_e( 'Done', 'checkmate-checkin' ); ?></a>
 	</div>
 	<?php
 }
@@ -836,10 +886,20 @@ function chkm_render_checkin_home( $event, array $old ) {
 
 	<p class="chkm-footer-links">
 		<?php if ( $user->exists() ) : ?>
-			<a href="<?php echo esc_url( add_query_arg( 'chkm_view', 'household', chkm_event_url( $event ) ) ); ?>"><?php esc_html_e( 'My household', 'checkmate-checkin' ); ?></a>
+			<a href="<?php echo esc_url( add_query_arg( 'chkm_view', 'household', chkm_checkin_page_url( $event ) ) ); ?>"><?php esc_html_e( 'My household', 'checkmate-checkin' ); ?></a>
 			<?php if ( chkm_can_in_event( 'run_station', $event ) ) : ?>
 				<?php $counts = chkm_event_attendance_counts( $event->id ); ?>
-				· <a href="<?php echo esc_url( add_query_arg( 'chkm_view', 'roster', chkm_event_url( $event ) ) ); ?>">
+				· <a href="<?php echo esc_url( add_query_arg( 'chkm_view', 'roster', chkm_checkin_page_url( $event ) ) ); ?>">
+				<?php
+				/* translators: %d: people checked in now */
+				echo esc_html( sprintf( __( "Who's here (%d)", 'checkmate-checkin' ), $counts['here'] ) );
+				?>
+				</a>
+			<?php endif; ?>
+		<?php elseif ( chkm_acting_station() ) : ?>
+			<?php if ( chkm_can_in_event( 'run_station', $event ) ) : ?>
+				<?php $counts = chkm_event_attendance_counts( $event->id ); ?>
+				<a href="<?php echo esc_url( add_query_arg( 'chkm_view', 'roster', chkm_checkin_page_url( $event ) ) ); ?>">
 				<?php
 				/* translators: %d: people checked in now */
 				echo esc_html( sprintf( __( "Who's here (%d)", 'checkmate-checkin' ), $counts['here'] ) );
@@ -847,7 +907,7 @@ function chkm_render_checkin_home( $event, array $old ) {
 				</a>
 			<?php endif; ?>
 		<?php else : ?>
-			<a href="<?php echo esc_url( chkm_signin_url( chkm_event_url( $event ) ) ); ?>"><?php esc_html_e( 'Sign in to check in your household', 'checkmate-checkin' ); ?></a>
+			<a href="<?php echo esc_url( chkm_signin_url( chkm_checkin_page_url( $event ) ) ); ?>"><?php esc_html_e( 'Sign in to check in your household', 'checkmate-checkin' ); ?></a>
 		<?php endif; ?>
 	</p>
 	<?php
@@ -902,7 +962,7 @@ function chkm_render_checkin_account( $event, $user ) {
 			</form>
 		<?php else : ?>
 			<p><?php esc_html_e( 'Add the people in your household once, then check them in with one tap.', 'checkmate-checkin' ); ?></p>
-			<a class="chkm-button chkm-button-secondary" href="<?php echo esc_url( add_query_arg( 'chkm_view', 'household', chkm_event_url( $event ) ) ); ?>"><?php esc_html_e( 'Set up my household', 'checkmate-checkin' ); ?></a>
+			<a class="chkm-button chkm-button-secondary" href="<?php echo esc_url( add_query_arg( 'chkm_view', 'household', chkm_checkin_page_url( $event ) ) ); ?>"><?php esc_html_e( 'Set up my household', 'checkmate-checkin' ); ?></a>
 		<?php endif; ?>
 	</div>
 	<?php
@@ -990,12 +1050,12 @@ function chkm_render_checkin_session( $event, array $session, array $scope, arra
 				<button type="submit" name="do" value="check_out" class="chkm-button"><?php esc_html_e( 'Check out', 'checkmate-checkin' ); ?></button>
 			<?php elseif ( $scope['people'] ) : ?>
 				<button type="submit" name="do" value="check_in" class="chkm-button"><?php esc_html_e( 'Check in', 'checkmate-checkin' ); ?></button>
-				<?php if ( $scope['open'] ) : ?>
+ 				<?php if ( $scope['open'] && ! chkm_checkin_only_kiosk() ) : ?>
 					<button type="submit" name="do" value="check_out" class="chkm-button chkm-button-secondary"><?php esc_html_e( 'Check out', 'checkmate-checkin' ); ?></button>
 				<?php endif; ?>
 			<?php endif; ?>
 		</div>
-		<p class="chkm-footer-links"><a href="<?php echo esc_url( add_query_arg( 'chkm_end', $session['token'], chkm_event_url( $event ) ) ); ?>"><?php esc_html_e( 'Not you? Start over', 'checkmate-checkin' ); ?></a></p>
+		<p class="chkm-footer-links"><a href="<?php echo esc_url( add_query_arg( 'chkm_end', $session['token'], chkm_checkin_page_url( $event ) ) ); ?>"><?php esc_html_e( 'Not you? Start over', 'checkmate-checkin' ); ?></a></p>
 	</form>
 	<?php
 }
@@ -1025,7 +1085,7 @@ function chkm_render_checkin_roster( $event ) {
 	}
 	?>
 	<div class="chkm-section">
-		<p><a href="<?php echo esc_url( chkm_event_url( $event ) ); ?>">&larr; <?php esc_html_e( 'Back to check-in', 'checkmate-checkin' ); ?></a></p>
+		<p><a href="<?php echo esc_url( chkm_checkin_page_url( $event ) ); ?>">&larr; <?php esc_html_e( 'Back to check-in', 'checkmate-checkin' ); ?></a></p>
 		<h2>
 			<?php
 			/* translators: %d: people here now */

@@ -45,6 +45,21 @@ function is_email( $email ) {
 function wp_json_encode( $data ) {
 	return json_encode( $data );
 }
+function sanitize_key( $key ) {
+	return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( (string) $key ) );
+}
+function sanitize_text_field( $s ) {
+	return trim( preg_replace( '/\s+/', ' ', strip_tags( (string) $s ) ) );
+}
+function wp_unslash( $value ) {
+	return is_string( $value ) ? stripslashes( $value ) : $value;
+}
+function wp_parse_url( $url, $component = -1 ) {
+	return parse_url( $url, $component );
+}
+function is_user_logged_in() {
+	return get_current_user_id() > 0;
+}
 function add_action() {}
 function add_filter() {}
 
@@ -89,3 +104,4 @@ require_once dirname( __DIR__ ) . '/includes/notify.php';
 require_once dirname( __DIR__ ) . '/includes/secret-url.php';
 require_once dirname( __DIR__ ) . '/includes/people.php';
 require_once dirname( __DIR__ ) . '/includes/accounts.php';
+require_once dirname( __DIR__ ) . '/includes/stations.php';

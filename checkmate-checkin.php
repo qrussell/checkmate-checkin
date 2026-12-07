@@ -33,9 +33,11 @@ require_once CHKM_DIR . 'includes/notify.php';
 require_once CHKM_DIR . 'includes/secret-url.php';
 require_once CHKM_DIR . 'includes/people.php';
 require_once CHKM_DIR . 'includes/accounts.php';
+require_once CHKM_DIR . 'includes/stations.php';
 require_once CHKM_DIR . 'public/registration.php';
 require_once CHKM_DIR . 'public/checkin.php';
 require_once CHKM_DIR . 'public/account.php';
+require_once CHKM_DIR . 'public/app.php';
 require_once CHKM_DIR . 'admin/settings.php';
 require_once CHKM_DIR . 'admin/workspaces.php';
 require_once CHKM_DIR . 'admin/organizations.php';
@@ -72,6 +74,7 @@ function chkm_activate() {
 	chkm_get_secret_key();
 	chkm_register_rewrite();
 	chkm_register_account_rewrite();
+	chkm_register_app_rewrite();
 	flush_rewrite_rules();
 }
 

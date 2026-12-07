@@ -47,7 +47,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** Bump when the schema below changes; chkm_maybe_upgrade() then runs dbDelta. */
-define( 'CHKM_DB_VERSION', '5' );
+define( 'CHKM_DB_VERSION', '6' );
 
 /** Option that holds the id of the organization new events belong to by default. */
 define( 'CHKM_DEFAULT_ORG_OPTION', 'chkm_default_organization_id' );
@@ -65,7 +65,7 @@ function chkm_table( $name ) {
 
 /** Table short names, in creation order. */
 function chkm_table_names() {
-	return [ 'organizations', 'organization_people', 'user_logins', 'invites', 'access_grants', 'workspaces', 'workspace_roles', 'workspace_people', 'audit_log', 'households', 'members', 'authorized_adults', 'events', 'attendance', 'registrations', 'registration_people' ];
+	return [ 'organizations', 'organization_people', 'user_logins', 'invites', 'access_grants', 'stations', 'workspaces', 'workspace_roles', 'workspace_people', 'audit_log', 'households', 'members', 'authorized_adults', 'events', 'attendance', 'registrations', 'registration_people' ];
 }
 
 /**
@@ -186,6 +186,23 @@ function chkm_schema( $prefix, $collate ) {
   ended_at datetime DEFAULT NULL,
   PRIMARY KEY  (id),
   KEY user_id (user_id),
+  KEY workspace_id (workspace_id)
+) {$collate};",
+		"CREATE TABLE {$t}stations (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  workspace_id bigint(20) unsigned NOT NULL,
+  event_id bigint(20) unsigned DEFAULT NULL,
+  label varchar(100) NOT NULL DEFAULT '',
+  mode varchar(10) NOT NULL DEFAULT 'self',
+  permissions text NOT NULL,
+  token_hash char(64) NOT NULL,
+  pin_hash varchar(255) NOT NULL,
+  created_by bigint(20) unsigned DEFAULT NULL,
+  created_at datetime NOT NULL,
+  last_seen_at datetime NOT NULL,
+  revoked_at datetime DEFAULT NULL,
+  PRIMARY KEY  (id),
+  UNIQUE KEY token_hash (token_hash),
   KEY workspace_id (workspace_id)
 ) {$collate};",
 		"CREATE TABLE {$t}invites (

@@ -1,0 +1,196 @@
+/* The CheckMate app (public/app.php): a bar on top, the screen, a tab bar below. */
+body.chkm-app {
+	display: block;
+	padding: 0 0 calc(72px + env(safe-area-inset-bottom));
+}
+
+.chkm-app-bar {
+	position: sticky;
+	top: 0;
+	z-index: 2;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+	background: var(--chkm-accent);
+	color: #fff;
+}
+
+.chkm-app-bar a {
+	color: inherit;
+	text-decoration: none;
+}
+
+.chkm-app-title {
+	font-weight: 600;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.chkm-app-account,
+.chkm-app-exit {
+	flex: none;
+	font-size: 0.9rem;
+	opacity: 0.9;
+}
+
+.chkm-app-main {
+	margin: 16px auto;
+	width: calc(100% - 24px);
+	max-width: 640px;
+	text-align: left;
+}
+
+.chkm-app-main h1 {
+	font-size: 1.4rem;
+}
+
+.chkm-app-main h2 {
+	margin: 24px 0 8px;
+	font-size: 1.05rem;
+}
+
+.chkm-app-tiles {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+	gap: 10px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.chkm-app-tile {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	padding: 14px;
+	border-radius: 12px;
+	background: var(--chkm-tile, #546e7a);
+	color: #fff;
+}
+
+.chkm-app-tile span:last-child {
+	font-size: 0.85rem;
+	opacity: 0.9;
+}
+
+.chkm-app-dot {
+	display: inline-block;
+	width: 10px;
+	height: 10px;
+	margin-right: 8px;
+	border-radius: 50%;
+	vertical-align: middle;
+}
+
+.chkm-app-events .chkm-app-sub {
+	display: inline-block;
+	margin: 6px 0 0 16px;
+	font-size: 0.9rem;
+	color: var(--chkm-accent);
+}
+
+.chkm-app-coord {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.chkm-app-coord h2 {
+	margin-top: 0;
+}
+
+.chkm-app-counts {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 16px;
+	margin: 8px 0;
+}
+
+.chkm-app-counts dt {
+	font-size: 0.8rem;
+	opacity: 0.75;
+}
+
+.chkm-app-counts dd {
+	margin: 0;
+	font-size: 1.4rem;
+	font-weight: 600;
+}
+
+.chkm-app-main .chkm-links {
+	text-align: left;
+}
+
+.chkm-links a + a {
+	margin-left: 16px;
+}
+
+.chkm-app-nav {
+	position: fixed;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	z-index: 2;
+	display: flex;
+	padding-bottom: env(safe-area-inset-bottom);
+	background: var(--chkm-card);
+	border-top: 1px solid color-mix(in srgb, var(--chkm-text) 15%, transparent);
+}
+
+.chkm-app-nav a {
+	flex: 1;
+	padding: 16px 4px;
+	text-align: center;
+	font-size: 0.85rem;
+	color: inherit;
+	text-decoration: none;
+}
+
+.chkm-app-nav a[aria-current="page"] {
+	color: var(--chkm-accent);
+	font-weight: 600;
+}
+
+.chkm-app-install {
+	position: fixed;
+	right: 12px;
+	bottom: calc(80px + env(safe-area-inset-bottom));
+	left: 12px;
+	z-index: 3;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	max-width: 480px;
+	margin: 0 auto;
+	padding: 12px 16px;
+	border-radius: 12px;
+	background: var(--chkm-card);
+	box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+}
+
+.chkm-app-install[hidden],
+.chkm-app-install [hidden] {
+	display: none;
+}
+
+.chkm-app-install p {
+	flex: 1;
+	margin: 0;
+	font-size: 0.9rem;
+}
+
+.chkm-app-install-close {
+	border: 0;
+	background: none;
+	color: inherit;
+	font-size: 1.4rem;
+	cursor: pointer;
+}
+
+.chkm-app-make-station .chkm-form label {
+	display: block;
+	margin-bottom: 12px;
+}
