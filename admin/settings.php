@@ -17,7 +17,7 @@ define( 'CHKM_SETTINGS_OPTION', 'chkm_settings' );
 /**
  * Saved settings merged over the defaults.
  *
- * @return array{delete_on_uninstall: bool, self_serve: bool, self_serve_limit: int}
+ * @return array{delete_on_uninstall: bool, self_serve: bool, self_serve_limit: int, offline: bool, offline_days: int}
  */
 function chkm_get_settings() {
 	$saved = get_option( CHKM_SETTINGS_OPTION, [] );
@@ -28,6 +28,8 @@ function chkm_get_settings() {
 			'organizations'       => false,
 			'self_serve_limit'    => 2,
 			'emergency_approval'  => false,
+			'offline'             => false,
+			'offline_days'        => 7,
 		],
 		is_array( $saved ) ? $saved : []
 	);
@@ -201,6 +203,8 @@ function chkm_sanitize_settings( $input ) {
 		'self_serve'          => ! empty( $input['self_serve'] ),
 		'self_serve_limit'    => max( 1, min( 20, absint( $input['self_serve_limit'] ?? 2 ) ) ),
 		'emergency_approval'  => ! empty( $input['emergency_approval'] ),
+		'offline'             => ! empty( $input['offline'] ),
+		'offline_days'        => max( 1, min( 30, absint( $input['offline_days'] ?? 7 ) ) ),
 	];
 }
 
@@ -457,6 +461,21 @@ function chkm_render_settings_page() {
 							<?php esc_html_e( 'A second admin must approve emergency access to a workspace', 'checkmate-checkin' ); ?>
 						</label>
 						<p class="description"><?php esc_html_e( 'Emergency access lets an Administrator, CheckMate Manager or organization admin look inside a workspace they do not belong to for one hour, with a reason that is emailed to its owner and logged. With this on, another of them must approve each request first, so the site needs at least two. Every Administrator and CheckMate Manager gets an email when this setting changes.', 'checkmate-checkin' ); ?></p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Offline check-in', 'checkmate-checkin' ); ?></th>
+					<td>
+						<label>
+							<input type="checkbox" name="<?php echo esc_attr( CHKM_SETTINGS_OPTION ); ?>[offline]" value="1" <?php checked( $settings['offline'] ); ?>>
+							<?php esc_html_e( 'Stations keep checking people in when the site cannot be reached', 'checkmate-checkin' ); ?>
+						</label>
+						<p class="chkm-warning"><strong><?php esc_html_e( 'Personal details will be kept on devices.', 'checkmate-checkin' ); ?></strong>
+						<?php esc_html_e( "With this on, stations and the phones of people who run check-in keep the day's check-in list: household names, first and last names, children's alerts and who may not pick up. It is encrypted on the device and deleted at the end of the day, when the device signs out, and after the number of days below. Members' phones never get it. Private notes, phone numbers and emails are never kept. Use it only on devices your organization controls.", 'checkmate-checkin' ); ?></p>
+						<p>
+							<label for="chkm-offline-days"><?php esc_html_e( 'Delete check-ins not yet sent after this many days', 'checkmate-checkin' ); ?></label>
+							<input type="number" min="1" max="30" id="chkm-offline-days" class="small-text" name="<?php echo esc_attr( CHKM_SETTINGS_OPTION ); ?>[offline_days]" value="<?php echo esc_attr( (string) $settings['offline_days'] ); ?>">
+						</p>
 					</td>
 				</tr>
 				<tr>

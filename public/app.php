@@ -170,14 +170,28 @@ function chkm_send_app_manifest() {
 	exit;
 }
 
+/**
+ * Address of one of the app's own files, versioned by the plugin version and
+ * the file's time, so a changed file is never served from an old cache. The
+ * page and the service worker use the same address, so the offline screen
+ * finds its files in the cache.
+ *
+ * @param string $file File name under assets/.
+ * @return string
+ */
+function chkm_app_file_url( $file ) {
+	$time = @filemtime( CHKM_DIR . 'assets/' . $file ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- a missing file just gets no time.
+	return CHKM_URL . 'assets/' . $file . '?ver=' . CHKM_VERSION . ( $time ? '.' . $time : '' );
+}
+
 /** The service worker: caches the app's own files and an offline notice. */
 function chkm_send_app_service_worker() {
 	$files = [];
-	foreach ( [ 'checkin.css', 'register.css', 'checkin-parts.css', 'account.css', 'app.css', 'app.js', 'register.js', 'app-icon-192.png' ] as $file ) {
-		$files[] = CHKM_URL . 'assets/' . $file . '?ver=' . CHKM_VERSION;
+	foreach ( [ 'checkin.css', 'register.css', 'checkin-parts.css', 'account.css', 'app.css', 'app.js', 'offline.js', 'register.js', 'app-icon-192.png' ] as $file ) {
+		$files[] = chkm_app_file_url( $file );
 	}
 	$config = [
-		'cache'   => 'chkm-app-' . CHKM_VERSION,
+		'cache'   => 'chkm-app-' . substr( md5( implode( ' ', $files ) ), 0, 12 ),
 		'files'   => $files,
 		'offline' => chkm_app_url( [ 's' => 'offline' ] ),
 		'assets'  => CHKM_URL . 'assets/',
@@ -200,16 +214,25 @@ function chkm_send_app_service_worker() {
  * @param bool $signed_in  Someone is signed in.
  * @param bool $runs       They may run a check-in station somewhere.
  * @param bool $coordinates They manage activities, registrations or reports somewhere.
+ * @param array $more      Also: pass (they have a household), schedule (they
+ *                         volunteer), signup (something is open for sign-up).
  * @return array<string, string>
  */
-function chkm_app_screens( $signed_in, $runs, $coordinates ) {
+function chkm_app_screens( $signed_in, $runs, $coordinates, array $more = [] ) {
 	if ( ! $signed_in ) {
 		return [];
 	}
-	$screens = [
-		'home'      => __( 'Home', 'checkmate-checkin' ),
-		'household' => __( 'Household', 'checkmate-checkin' ),
-	];
+	$screens = [ 'home' => __( 'Home', 'checkmate-checkin' ) ];
+	if ( in_array( 'pass', $more, true ) ) {
+		$screens['pass'] = __( 'My pass', 'checkmate-checkin' );
+	}
+	if ( in_array( 'schedule', $more, true ) ) {
+		$screens['schedule'] = __( 'My schedule', 'checkmate-checkin' );
+	}
+	if ( in_array( 'signup', $more, true ) ) {
+		$screens['signup'] = __( 'Sign up', 'checkmate-checkin' );
+	}
+	$screens['household'] = __( 'Household', 'checkmate-checkin' );
 	if ( $runs ) {
 		$screens['station'] = __( 'Station', 'checkmate-checkin' );
 	}
@@ -349,6 +372,14 @@ function chkm_app_messages() {
 		'station_mode'    => [ false, __( 'You can only set up a station with what you may do yourself.', 'checkmate-checkin' ) ],
 		'station_db'      => [ false, __( 'The station could not be saved. Please try again.', 'checkmate-checkin' ) ],
 		'not_found'       => [ false, __( 'That activity is not open to you here.', 'checkmate-checkin' ) ],
+		'shift_accepted'  => [ true, __( 'Thank you. You are on the schedule.', 'checkmate-checkin' ) ],
+		'shift_declined'  => [ true, __( 'Declined. The scheduler can see it.', 'checkmate-checkin' ) ],
+		'shift_swap'      => [ true, __( 'Others who serve here can now take your shift. It stays yours until someone does, and you will get an email.', 'checkmate-checkin' ) ],
+		'shift_taken'     => [ true, __( 'The shift is yours now. Thank you.', 'checkmate-checkin' ) ],
+		'shift_gone'      => [ false, __( 'That shift has changed. Here is the schedule as it is now.', 'checkmate-checkin' ) ],
+		'blockout_added'  => [ true, __( 'Saved. Schedulers will see you cannot serve then.', 'checkmate-checkin' ) ],
+		'blockout_removed' => [ true, __( 'Removed.', 'checkmate-checkin' ) ],
+		'blockout_date'   => [ false, __( 'Choose a date.', 'checkmate-checkin' ) ],
 	];
 }
 
@@ -380,10 +411,23 @@ function chkm_app_state() {
 	$screen  = isset( $_GET['s'] ) ? sanitize_key( wp_unslash( $_GET['s'] ) ) : '';
 	$station = chkm_acting_station();
 	$uid     = get_current_user_id();
-	$menu    = chkm_app_screens(
+	$more    = [];
+	if ( $uid && ! $station ) {
+		if ( chkm_get_household_for_user( $uid ) ) {
+			$more[] = 'pass';
+		}
+		if ( chkm_user_volunteers( $uid ) ) {
+			$more[] = 'schedule';
+		}
+		if ( chkm_app_signup_events() ) {
+			$more[] = 'signup';
+		}
+	}
+	$menu = chkm_app_screens(
 		(bool) $uid,
 		$uid && chkm_workspace_ids_where( 'run_station' ),
-		$uid && chkm_workspace_ids_where( chkm_coordinator_permissions() )
+		$uid && chkm_workspace_ids_where( chkm_coordinator_permissions() ),
+		$more
 	);
 	if ( 'offline' === $screen ) {
 		return [
@@ -420,8 +464,19 @@ function chkm_render_app_screen( array $state ) {
 	}
 	switch ( $state['screen'] ) {
 		case 'offline':
+			echo '<div id="chkm-offline-app">';
 			echo '<h1>' . esc_html__( 'You are offline', 'checkmate-checkin' ) . '</h1>';
 			echo '<p>' . esc_html__( 'Check-in and sign-up need a connection. This page will work again when you are back online.', 'checkmate-checkin' ) . '</p>';
+			echo '</div>';
+			break;
+		case 'pass':
+			chkm_render_app_pass();
+			break;
+		case 'schedule':
+			chkm_render_app_schedule();
+			break;
+		case 'signup':
+			chkm_render_app_signup();
 			break;
 		case 'signin':
 			echo '<div class="chkm-account">';

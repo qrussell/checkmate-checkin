@@ -3,7 +3,8 @@
  * Runs when the plugin is deleted from the Plugins screen. Roles, the site-wide
  * secret key, text message credentials and the Google client are always removed. Organizations,
  * workspaces (with their roles, people and templates), activities, households,
- * members, authorized adults, attendance, registrations and the change log are
+ * members, authorized adults, attendance, registrations, rooms, volunteer
+ * positions, shifts and blockout dates, and the change log are
  * removed only when "Delete all ..." is ticked under CheckMate → Settings.
  */
 
@@ -16,6 +17,7 @@ chkm_remove_roles();
 delete_option( 'chkm_secret_key' );
 delete_option( 'chkm_text_settings' ); // Holds the text message provider's credentials.
 delete_option( 'chkm_signin' ); // Holds the Google client secret.
+wp_clear_scheduled_hook( 'chkm_shift_reminders' );
 
 $chkm_opts = get_option( 'chkm_settings', [] );
 if ( empty( $chkm_opts['delete_on_uninstall'] ) ) {
@@ -23,7 +25,7 @@ if ( empty( $chkm_opts['delete_on_uninstall'] ) ) {
 }
 
 global $wpdb;
-foreach ( [ 'organizations', 'organization_people', 'user_logins', 'invites', 'access_grants', 'stations', 'workspaces', 'workspace_roles', 'workspace_people', 'audit_log', 'households', 'members', 'authorized_adults', 'events', 'attendance', 'registrations', 'registration_people' ] as $chkm_table ) {
+foreach ( [ 'organizations', 'organization_people', 'user_logins', 'invites', 'access_grants', 'stations', 'workspaces', 'workspace_roles', 'workspace_people', 'audit_log', 'households', 'members', 'authorized_adults', 'events', 'attendance', 'registrations', 'registration_people', 'rooms', 'positions', 'assignments', 'blockouts' ] as $chkm_table ) {
 	$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}chkm_{$chkm_table}" ); // phpcs:ignore WordPress.DB.PreparedSQL,WordPress.DB.DirectDatabaseQuery,WordPress.DB.DirectDatabaseQuery.SchemaChange
 }
 delete_option( 'chkm_settings' );

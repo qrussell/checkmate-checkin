@@ -114,8 +114,8 @@ function chkm_handle_admin_household() {
 					'member_type' => (string) ( $post['member_type'] ?? 'child' ),
 				]
 			);
-			if ( $member_id && '' !== trim( (string) ( $post['notes'] ?? '' ) ) ) {
-				chkm_update_household_member( $member_id, [ 'notes' => (string) $post['notes'] ] );
+			if ( $member_id ) {
+				chkm_update_household_member( $member_id, chkm_posted_member_details( $post ) );
 			}
 			$done( $id, 'member_added' );
 			break;
@@ -135,8 +135,7 @@ function chkm_handle_admin_household() {
 					'first_name'  => (string) ( $post['first_name'] ?? '' ),
 					'last_name'   => (string) ( $post['last_name'] ?? '' ),
 					'member_type' => (string) ( $post['member_type'] ?? '' ),
-					'notes'       => (string) ( $post['notes'] ?? '' ),
-				]
+				] + chkm_posted_member_details( $post )
 			);
 			$done( $id, 'saved' );
 			break;
@@ -149,7 +148,8 @@ function chkm_handle_admin_household() {
 					'name'         => (string) ( $post['name'] ?? '' ),
 					'phone'        => (string) ( $post['phone'] ?? '' ),
 					'relationship' => (string) ( $post['relationship'] ?? '' ),
-					'user_id'      => $account ? $account->ID : 0,
+					'user_id'      => $account && empty( $post['blocked'] ) ? $account->ID : 0,
+					'blocked'      => ! empty( $post['blocked'] ),
 				]
 			);
 			if ( ! $new ) {
@@ -175,20 +175,27 @@ function chkm_handle_export_households() {
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- verified above.
 	$query = isset( $_GET['q'] ) ? sanitize_text_field( wp_unslash( $_GET['q'] ) ) : '';
 	$found = chkm_search_households( $query, 100000, 0, get_current_user_id() );
-	$rows  = [ [ 'Household', 'Household code', 'Owner account', 'Email', 'Phone', 'Contact by', 'First name', 'Last name', 'Type', 'Notes', 'Authorized adults' ] ];
+	$rows  = [ [ 'Household', 'Household code', 'Owner account', 'Email', 'Phone', 'Contact by', 'First name', 'Last name', 'Type', 'Date of birth', 'Grade', 'Alerts', 'Notes', 'Authorized adults', 'Not allowed to pick up' ] ];
 	foreach ( $found['rows'] as $household ) {
 		$owner  = $household->owner_user_id ? get_userdata( (int) $household->owner_user_id ) : false;
-		$adults = [];
+		$adults  = [];
+		$blocked = [];
 		foreach ( chkm_get_authorized_adults( $household->id ) as $adult ) {
-			$adults[] = trim( $adult->name . ' ' . implode( ' ', array_filter( [ $adult->relationship ? '(' . $adult->relationship . ')' : '', $adult->phone ] ) ) );
+			$line = trim( $adult->name . ' ' . implode( ' ', array_filter( [ $adult->relationship ? '(' . $adult->relationship . ')' : '', $adult->phone ] ) ) );
+			if ( empty( $adult->blocked ) ) {
+				$adults[] = $line;
+			} else {
+				$blocked[] = $line;
+			}
 		}
+		$grades = chkm_grades();
 		$base    = [ $household->household_name, $household->household_code, $owner ? $owner->user_email : '', $household->email, $household->phone, $household->contact_method ];
 		$members = chkm_get_household_members( $household->id );
 		if ( ! $members ) {
-			$rows[] = array_merge( $base, [ '', '', '', '', implode( '; ', $adults ) ] );
+			$rows[] = array_merge( $base, [ '', '', '', '', '', '', '', implode( '; ', $adults ), implode( '; ', $blocked ) ] );
 		}
 		foreach ( $members as $member ) {
-			$rows[] = array_merge( $base, [ $member->first_name, $member->last_name, $member->member_type, (string) $member->notes, implode( '; ', $adults ) ] );
+			$rows[] = array_merge( $base, [ $member->first_name, $member->last_name, $member->member_type, (string) $member->birthdate, null !== $member->grade && '' !== $member->grade ? $grades[ (int) $member->grade ] ?? '' : '', (string) $member->alerts, (string) $member->notes, implode( '; ', $adults ), implode( '; ', $blocked ) ] );
 		}
 	}
 	nocache_headers();
@@ -429,7 +436,9 @@ function chkm_render_household_edit( $household, $notice ) {
 			<th><?php esc_html_e( 'First name', 'checkmate-checkin' ); ?></th>
 			<th><?php esc_html_e( 'Last name', 'checkmate-checkin' ); ?></th>
 			<th><?php esc_html_e( 'Type', 'checkmate-checkin' ); ?></th>
-			<th><?php esc_html_e( 'Notes for staff (allergies, medical)', 'checkmate-checkin' ); ?></th>
+			<th><?php esc_html_e( 'Date of birth and grade', 'checkmate-checkin' ); ?></th>
+			<th><?php esc_html_e( 'Alerts (printed on labels)', 'checkmate-checkin' ); ?></th>
+			<th><?php esc_html_e( 'Private notes for staff', 'checkmate-checkin' ); ?></th>
 			<th><span class="screen-reader-text"><?php esc_html_e( 'Actions', 'checkmate-checkin' ); ?></span></th>
 		</tr></thead>
 		<tbody>
@@ -444,6 +453,8 @@ function chkm_render_household_edit( $household, $notice ) {
 						<option value="adult" <?php selected( $member->member_type, 'adult' ); ?>><?php esc_html_e( 'Adult', 'checkmate-checkin' ); ?></option>
 					</select>
 				</td>
+				<td><?php chkm_admin_member_age_fields( $member, $form_id ); ?></td>
+				<td><input type="text" name="alerts" maxlength="255" form="<?php echo esc_attr( $form_id ); ?>" value="<?php echo esc_attr( (string) $member->alerts ); ?>"></td>
 				<td><textarea name="notes" rows="1" form="<?php echo esc_attr( $form_id ); ?>"><?php echo esc_textarea( (string) $member->notes ); ?></textarea></td>
 				<td class="chkm-row-actions">
 					<?php chkm_admin_household_form( 'update_member', $id, 'chkm-inline-form', $form_id ); ?>
@@ -467,6 +478,8 @@ function chkm_render_household_edit( $household, $notice ) {
 					<option value="adult"><?php esc_html_e( 'Adult', 'checkmate-checkin' ); ?></option>
 				</select>
 			</td>
+			<td><?php chkm_admin_member_age_fields( null, $add_id ); ?></td>
+			<td><input type="text" name="alerts" maxlength="255" form="<?php echo esc_attr( $add_id ); ?>" placeholder="<?php esc_attr_e( 'Peanut allergy', 'checkmate-checkin' ); ?>"></td>
 			<td><textarea name="notes" rows="1" form="<?php echo esc_attr( $add_id ); ?>"></textarea></td>
 			<td>
 				<?php chkm_admin_household_form( 'add_member', $id, 'chkm-inline-form', $add_id ); ?>
@@ -478,7 +491,7 @@ function chkm_render_household_edit( $household, $notice ) {
 	</table>
 
 	<h2><?php esc_html_e( 'Who may pick up the children', 'checkmate-checkin' ); ?></h2>
-	<p class="description"><?php esc_html_e( 'Staff see this list at check-out. Someone whose account email is entered can also check the children in and out from their own phone.', 'checkmate-checkin' ); ?></p>
+	<p class="description"><?php esc_html_e( 'Staff see this list at check-out. Someone whose account email is entered can also check the children in and out from their own phone. Tick "Not allowed to pick up" for someone who must never collect the children (a custody order): staff are warned at check-out.', 'checkmate-checkin' ); ?></p>
 	<table class="widefat striped chkm-report">
 		<thead><tr>
 			<th><?php esc_html_e( 'Name', 'checkmate-checkin' ); ?></th>
@@ -494,7 +507,7 @@ function chkm_render_household_edit( $household, $notice ) {
 				<td><?php echo esc_html( $adult->name ); ?></td>
 				<td><?php echo esc_html( $adult->relationship ); ?></td>
 				<td><?php echo esc_html( $adult->phone ); ?></td>
-				<td><?php echo $account ? esc_html( $account->user_email ) : '&mdash;'; ?></td>
+				<td><?php echo ! empty( $adult->blocked ) ? '<strong class="chkm-danger">' . esc_html__( 'Not allowed to pick up', 'checkmate-checkin' ) . '</strong>' : ( $account ? esc_html( $account->user_email ) : '&mdash;' ); ?></td>
 				<td>
 					<?php chkm_admin_household_form( 'remove_adult', $id, 'chkm-inline-form' ); ?>
 						<input type="hidden" name="adult_id" value="<?php echo esc_attr( (string) $adult->id ); ?>">
@@ -508,7 +521,8 @@ function chkm_render_household_edit( $household, $notice ) {
 			<td><input type="text" name="name" form="<?php echo esc_attr( $adult_id ); ?>" placeholder="<?php esc_attr_e( 'Name', 'checkmate-checkin' ); ?>"></td>
 			<td><input type="text" name="relationship" form="<?php echo esc_attr( $adult_id ); ?>" placeholder="<?php esc_attr_e( 'Grandparent', 'checkmate-checkin' ); ?>"></td>
 			<td><input type="tel" name="phone" form="<?php echo esc_attr( $adult_id ); ?>"></td>
-			<td><input type="email" name="email" form="<?php echo esc_attr( $adult_id ); ?>" placeholder="<?php esc_attr_e( 'Account email (optional)', 'checkmate-checkin' ); ?>"></td>
+			<td><input type="email" name="email" form="<?php echo esc_attr( $adult_id ); ?>" placeholder="<?php esc_attr_e( 'Account email (optional)', 'checkmate-checkin' ); ?>">
+				<label><input type="checkbox" name="blocked" value="1" form="<?php echo esc_attr( $adult_id ); ?>"> <?php esc_html_e( 'Not allowed to pick up', 'checkmate-checkin' ); ?></label></td>
 			<td>
 				<?php chkm_admin_household_form( 'add_adult', $id, 'chkm-inline-form', $adult_id ); ?>
 					<button type="submit" class="button button-small"><?php esc_html_e( 'Add', 'checkmate-checkin' ); ?></button>
@@ -549,5 +563,23 @@ function chkm_render_household_edit( $household, $notice ) {
 		<button type="submit" class="button button-link-delete" onclick="return window.confirm(this.getAttribute('data-confirm'));" data-confirm="<?php esc_attr_e( 'Make a new household code? The old code stops working.', 'checkmate-checkin' ); ?>"><?php esc_html_e( 'Make a new code', 'checkmate-checkin' ); ?></button>
 		<span class="description"><?php esc_html_e( 'Use this if the code was shared with someone who should not have it.', 'checkmate-checkin' ); ?></span>
 	</form>
+	<?php
+}
+
+/**
+ * Date of birth and grade inputs for a member row.
+ *
+ * @param object|null $member  Member row.
+ * @param string      $form_id Form the inputs belong to.
+ */
+function chkm_admin_member_age_fields( $member, $form_id ) {
+	?>
+	<input type="date" name="birthdate" form="<?php echo esc_attr( $form_id ); ?>" value="<?php echo esc_attr( $member ? (string) $member->birthdate : '' ); ?>" aria-label="<?php esc_attr_e( 'Date of birth', 'checkmate-checkin' ); ?>">
+	<select name="grade" form="<?php echo esc_attr( $form_id ); ?>" aria-label="<?php esc_attr_e( 'School grade', 'checkmate-checkin' ); ?>">
+		<option value=""><?php esc_html_e( 'No grade', 'checkmate-checkin' ); ?></option>
+		<?php foreach ( chkm_grades() as $value => $label ) : ?>
+			<option value="<?php echo esc_attr( (string) $value ); ?>" <?php selected( $member && null !== $member->grade && '' !== $member->grade ? (int) $member->grade : null, $value ); ?>><?php echo esc_html( $label ); ?></option>
+		<?php endforeach; ?>
+	</select>
 	<?php
 }

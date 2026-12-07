@@ -15,6 +15,8 @@ This document explains the structure. [Who sees what](AUDIENCES.md) shows each a
 - [People and households](#people-and-households)
 - [Sign-in and accounts](#sign-in-and-accounts)
 - [The phone app and station mode](#the-phone-app-and-station-mode)
+- [Kids and volunteers](#kids-and-volunteers)
+- [Offline check-in](#offline-check-in)
 - [Secret links and QR codes](#secret-links-and-qr-codes)
 - [Data model](#data-model)
 - [Code map](#code-map)
@@ -105,7 +107,7 @@ A workspace is created from a **type**, a starting template that switches module
 Each workspace has:
 
 - **Audience:** anyone with the link, signed-in site members, or invited people only.
-- **Modules:** registration, check-in, secure pickup, rooms and ratios, volunteer shifts, labels, messaging, and later payments. Modules that a later phase builds can already be switched on but do nothing yet.
+- **Modules:** registration, check-in, secure pickup, rooms and ratios, volunteer shifts, labels, messaging, and later payments. All of them work except messaging, which can already be switched on but does nothing yet.
 - **Custom fields:** person fields (allergies, grade, T-shirt size), registration questions and check-in questions. A field can be required, private to staff, or printed on labels.
 - **Rules:** who may check in or out, whether guests are allowed, age limits, capacity, waitlist, registration window, reminder timing.
 - **Branding:** a color and an icon on its tile and in the app header, and the text of its messages.
@@ -142,7 +144,7 @@ stateDiagram-v2
 
 ## Roles and permissions
 
-> **Status:** decided on 2026-12-06 and built in phase 2. Suspending a workspace, view-only emergency access and logging each record viewed are designed but not built yet; they open [phase 3](ROADMAP.md#phase-3-phone-app-next).
+> **Status:** decided on 2026-12-06 and built in phase 2. Suspending a workspace, view-only emergency access and logging each page viewed were added in phase 3.
 
 ### Two separate layers
 
@@ -186,8 +188,9 @@ flowchart LR
 - **Every workspace has one owner:** whoever created it, so the owner does not need to be a WordPress admin. The owner is always a Workspace admin of it and cannot be removed; ownership changes only by transfer. Workspaces from before phase 2 are owned by their Workspace admin, or else by the first site Administrator.
 - **The app is membership-based for everyone.** A person sees a workspace in the app only if they have a role in it. A WordPress Administrator who is not a member of someone's workspace does not see it in their dashboard.
 - **Oversight sees the outside, not the inside.** In wp-admin, site overseers (WordPress Administrators and CheckMate Managers), and organization admins for their own organization, see each workspace's name, type, organization, owner, status and dates. They can approve a draft, move a workspace to another organization, archive or restore it, transfer its ownership (for example when the owner leaves), or delete it. They cannot browse its people, registrations, check-ins, notes, reports or log.
-- **Archiving** stops a workspace's links for everyone but keeps its data, until an overseer restores it. (A separate "suspended" status comes at the start of phase 3.)
-- **Emergency access** is the only way for an overseer to look inside a workspace they are not a member of, for example in a safeguarding concern or when the owner can't be reached. They must give a reason of at least a few words and get **one hour** of access, which they can end early. The owner and the workspace's admins are emailed the reason at once, and the request, its approval or refusal, the access and any early end are kept in the workspace's Log. During that hour the access is currently as wide as a Workspace admin's; making it view-only and logging each record viewed come at the start of phase 3.
+- **Archiving** stops a workspace's links for everyone but keeps its data, until an overseer restores it.
+- **Suspending** also closes a workspace's links and screens to everyone, its owner included, and keeps its data. An overseer suspends it from the Oversight tab with an optional reason, which is emailed to the owner. Unlike archiving, only a site admin can lift it.
+- **Emergency access** is the only way for an overseer to look inside a workspace they are not a member of, for example in a safeguarding concern or when the owner can't be reached. They must give a reason of at least a few words and get **one hour** of access, which they can end early. The owner and the workspace's admins are emailed the reason at once, and the request, its approval or refusal, the access and any early end are kept in the workspace's Log. During that hour the access is view-only: they can read what a Workspace admin can, but nothing can be changed, and every page they open is kept in the Log.
 - **Second approval (optional).** A setting under CheckMate → Settings, off by default, makes emergency access wait until a different person who oversees the workspace approves it; they are asked by email, and a request not approved within a day lapses. Turning the setting on or off emails every Administrator and CheckMate Manager and is logged, so it cannot be quietly switched off before an access.
 - **The People directory follows membership too.** CheckMate → People shows an admin only the households of workspaces they belong to, and the ones they added themselves, not every household on the site.
 
@@ -312,13 +315,13 @@ sequenceDiagram
 
 ## The phone app and station mode
 
-One page with the `[checkmate_app]` shortcode is the whole app (planned for phase 3). It installs to the home screen on iPhone, Android and desktop, opens full screen without the theme around it, and shows each person only the screens their permissions allow. [Who sees what](AUDIENCES.md) lists the screens for each audience.
+One page with the `[checkmate_app]` shortcode (or `/checkmate/app/`) is the whole app. It installs to the home screen on iPhone, Android and desktop, opens full screen without the theme around it, and shows each person only the screens their permissions allow. [Who sees what](AUDIENCES.md) lists the screens for each audience.
 
-**Station mode** turns a shared tablet into a check-in station for one workspace or room. The device gets its own token instead of a personal sign-in, so nobody's account stays open on it. Self stations can check people in but never out. A PIN leaves station mode, and an admin can revoke any station from wp-admin.
+**Station mode** turns a shared tablet into a check-in station for one activity, or for every open activity of a workspace. [Check-in stations](STATIONS.md) is the setup guide. The device gets its own token instead of a personal sign-in, so nobody's account stays open on it. Self stations can check people in but never out. A PIN leaves station mode, and an admin can revoke any station from wp-admin.
 
 ```mermaid
 flowchart LR
-    C["Coordinator signs in on a tablet"] --> S["Starts station mode<br/>for a workspace or room"]
+    C["Coordinator signs in on a tablet"] --> S["Starts station mode<br/>for an activity or a workspace"]
     S --> T["Tablet holds a station token,<br/>coordinator is signed out"]
     T --> K{"Station kind"}
     K -- "Staffed station" --> SC["Check in and check out,<br/>pickup code check"]
@@ -333,11 +336,72 @@ What a browser app can and cannot do:
 |---|---|---|
 | Install to home screen | Web app manifest and service worker from the plugin | Needs HTTPS; on iPhone, install is manual (Share, Add to Home Screen) |
 | QR scanning | Phone camera in the browser | Needs camera permission |
-| Offline | App shell and today's rosters cached; check-ins queued and sent later | Sign-up and registration need a connection |
+| Offline | Optional (off by default): stations and staff phones keep today's check-in list, encrypted, and queue check-ins to send later. See [Offline check-in](#offline-check-in) | Sign-up, registration and new families need a connection |
 | Push notifications | Standard web push | On iPhone only after install, iOS 16.4 or later |
 | Text messages | Twilio, or the `chkm_send_text` filter | Costs per message |
 | Scheduled reminders | WordPress cron | Low-traffic sites need a real server cron |
-| Label printing | Browser print to a label printer | One print dialog per job |
+| QR scanning at a station | The browser's barcode reader (Chrome on Android) fills the code box from a member's pass | Where the browser has none (Safari), the code is typed |
+| Label printing | Browser print to a label printer, 2.25 x 1.25 inch labels | One print dialog per job |
+
+## Kids and volunteers
+
+Built in phase 4.
+
+**Recurring activities.** An activity can repeat every week on the weekday it starts (every Sunday). Each check-in is recorded with its session date, so Who's here, the counts and the station show only today's session, and a weekly activity takes check-ins only on its day.
+
+**Rooms and groups** (the rooms module). A workspace's **Rooms** tab lists rooms in order, each with an optional capacity, an age range (2 to 3 means until the 4th birthday) and a grade range. At check-in each child goes to the first room that fits and has space. A room with both rules takes a child who fits either. A child who fits no room, or whose rooms are all full, is still checked in, and the screen says so. Who's here groups people by room, with each room's count out of its capacity.
+
+**Alerts and private notes.** Each person in a household has a date of birth, a school grade, **alerts** (a short line such as "Peanut allergy") and **private notes**. Alerts show to people who run check-in and print on name labels. Private notes show only to roles with "See medical, allergy and custody notes" and never print.
+
+**Not allowed to pick up.** A household lists people who must never collect its children (for example under a custody order). Staff see the names on Who's here. A staff check-out is refused when the name typed for the person picking up matches one of them, and for those children staff must type who is picking up and tick that they checked it is not someone on the list.
+
+**Labels** (the labels module). After a check-in on a station, or by someone who runs check-in, **Print labels** prints a name label for each child, with their room, alerts and pickup code, and a parent stub with the pickup code. Members and guests never get labels.
+
+**My pass.** A member's app shows their household code as a QR code. A station's check-in screen has **Scan a pass** where the browser can read QR codes; elsewhere the code is typed.
+
+**Volunteer shifts** (the volunteers module).
+
+```mermaid
+flowchart LR
+    S["Scheduler<br/>(schedule volunteers)"] --> P["Positions on an activity<br/>Greeter x 2"]
+    P --> A["Schedules a person for a date<br/>warned about blockout days<br/>and double bookings"]
+    A --> E["Volunteer emailed"]
+    E --> M["My schedule in the app"]
+    M --> Y["Accept"]
+    M --> N["Decline"]
+    M --> W["Ask for a swap"]
+    W --> T["Another volunteer<br/>takes it"]
+    Y --> R["Reminder email<br/>the day before"]
+```
+
+- Positions are set on the activity's screen in wp-admin by people with "Schedule volunteers", who pick a date and a person for each position. Anyone in the workspace whose role has "See own shifts" can be scheduled.
+- Volunteers answer in **My schedule** in the app, and keep the days they cannot serve there (blockout dates). Schedulers see those days, and other shifts the same day, next to each name.
+- A swap stays the first volunteer's shift until someone else in the workspace takes it from their own My schedule; the first volunteer is then emailed.
+- A daily WordPress task emails a reminder the day before each accepted or unanswered shift, once.
+
+## Offline check-in
+
+Built in phase 4, from the rules decided on 2026-12-07. Off by default: an Administrator turns it on under **CheckMate → Settings**, where a warning says personal details will be kept on devices.
+
+```mermaid
+flowchart TD
+    ON["Online: the app on a station<br/>or a staff phone"] --> ASK{"May this device<br/>keep a list?"}
+    ASK -- "station for the activity,<br/>or runs check-in in the workspace" --> L["Downloads today's list<br/>for that activity, encrypted"]
+    ASK -- "member, or anyone else" --> NONE["Keeps nothing,<br/>and deletes any list it had"]
+    L --> OFF["Site unreachable:<br/>offline check-in screen"]
+    OFF --> Q["Check-ins and check-outs<br/>queued, encrypted"]
+    Q --> SYNC["Back online: sent to the site"]
+    SYNC --> DEL["Deleted from the device<br/>once the site confirms"]
+    L --> END["End of the day, sign-out,<br/>or after the set number of days:<br/>list deleted"]
+```
+
+- **The site decides** what a device may download, with the same permission checks as every page. A station gets its own activity (or its workspace's open activities). A person gets lists only for activities of workspaces where they run check-in. A member's phone gets nothing: never a list, never another family.
+- **The list holds only what check-in needs**: the households that came to the workspace's activities in the last year or registered for the activity, with a salted hash of their household codes (never the codes), first and last names, and child or adult. Staff lists also hold alerts, grade, age and who may not pick up, and who is here now with a hash of their pickup codes. A self check-in kiosk gets names only. Private notes, phone numbers and email addresses are never sent.
+- **Encrypted on the device**: kept in the browser's IndexedDB, encrypted with AES-GCM under a key the browser makes and will not export.
+- **Kept for the session**: the list stays all day so check-in is fast, and is deleted when the day ends (site time), when the device signs out, and after the set number of days (7 by default).
+- **Sent later, once**: each offline check-in carries its own reference, so sending it twice records it once. The site records it at the time it happened, keeps the pickup code the device gave when it is still free (and says so when it had to give another), and refuses a check-out whose pickup code is wrong, or that a kiosk made. What is sent is deleted from the device once the site confirms it. Check-ins not yet sent are deleted after the set number of days.
+- Every list downloaded, and every batch sent, is written to the workspace's Log.
+- What still needs a connection: new families and guests, sign-up and registration, labels, rooms (children get their room when the check-in reaches the site).
 
 ## Secret links and QR codes
 
@@ -438,4 +502,9 @@ The audit log records changes to each workspace, who granted which role, and who
 | `admin/events.php` | CheckMate → Activities: add and edit activities, their QR codes |
 | `admin/households.php` | CheckMate → People: the households directory and CSV export |
 | `admin/settings.php` | CheckMate → Settings and the menu |
+| `public/app.php`, `public/app-member.php`, `templates/app-page.php`, `assets/app.js`, `assets/app-sw.js` | The app: manifest, service worker, screens by permission (Home, My pass, My schedule, Sign up, Household, Station, Coordinator) |
+| `includes/stations.php` | Check-in stations: device token, PIN, revoke |
+| `includes/kids.php` | Grades and ages, rooms and room placement, the not-allowed-to-pick-up list |
+| `includes/volunteers.php`, `admin/volunteers.php` | Positions, shifts, swaps, blockout dates, shift emails and reminders, and scheduling on the activity's screen |
+| `includes/offline.php`, `assets/offline.js` | Offline check-in: what a device may keep, the list and sync endpoint, and the encrypted store and offline screen on the device |
 | `tests/` | PHPUnit tests for the pure helpers (`composer test`) |

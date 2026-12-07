@@ -303,6 +303,25 @@ function chkm_handle_workspace() {
 			chkm_workspace_redirect( $id, 'oversight', 'suspend' === $op ? 'suspended' : 'unsuspended' );
 			break;
 
+		case 'save_room':
+		case 'delete_room':
+			if ( ! chkm_can( 'edit_workspace', $id ) ) {
+				chkm_forbidden();
+			}
+			if ( 'delete_room' === $op ) {
+				chkm_delete_room( $id, absint( $post['room_id'] ?? 0 ) );
+				chkm_log( 'room_deleted', $id, 'room', absint( $post['room_id'] ?? 0 ) );
+				chkm_workspace_redirect( $id, 'rooms', 'room_deleted' );
+			}
+			$room = chkm_sanitize_room( $post );
+			if ( ! $room ) {
+				chkm_workspace_redirect( $id, 'rooms', 'no_name' );
+			}
+			$room_id = chkm_save_room( $id, $room, absint( $post['room_id'] ?? 0 ) );
+			chkm_log( 'room_saved', $id, 'room', (int) $room_id, [ 'name' => $room['name'] ] );
+			chkm_workspace_redirect( $id, 'rooms', $room_id ? 'room_saved' : 'error' );
+			break;
+
 		case 'revoke_station':
 			if ( ! chkm_oversees_workspace( $ws ) && ! chkm_can( 'edit_workspace', $id ) ) {
 				chkm_forbidden();
@@ -515,6 +534,8 @@ function chkm_workspaces_notice( $notice ) {
 		'emergency_open'   => [ 'warning', __( 'Emergency access is open for one hour. The owner was told why, and it is in the log.', 'checkmate-checkin' ) ],
 		'emergency_ended'  => [ 'success', __( 'Emergency access ended.', 'checkmate-checkin' ) ],
 		'suspended'        => [ 'warning', __( 'Workspace suspended. Its links and screens are closed to everyone until a site admin lifts it, and its owner was told.', 'checkmate-checkin' ) ],
+		'room_saved'       => [ 'success', __( 'Room saved.', 'checkmate-checkin' ) ],
+		'room_deleted'     => [ 'success', __( 'Room removed.', 'checkmate-checkin' ) ],
 		'station_revoked'  => [ 'success', __( 'Station revoked. That device is not a station any more.', 'checkmate-checkin' ) ],
 		'unsuspended'      => [ 'success', __( 'Suspension lifted. The workspace works again.', 'checkmate-checkin' ) ],
 		'emergency_requested' => [ 'warning', __( 'Request sent. Another admin must approve it before you can look inside; they were emailed.', 'checkmate-checkin' ) ],
@@ -905,6 +926,9 @@ function chkm_render_workspace_edit( $ws, $tab, $notice ) {
 	if ( chkm_can( 'edit_workspace', $ws->id ) ) {
 		$tabs['roles'] = __( 'Roles', 'checkmate-checkin' );
 	}
+	if ( chkm_can( 'edit_workspace', $ws->id ) && chkm_workspace_has_module( $ws, 'rooms' ) ) {
+		$tabs['rooms'] = __( 'Rooms', 'checkmate-checkin' );
+	}
 	if ( chkm_can( 'edit_workspace', $ws->id ) || chkm_can( 'assign_roles', $ws->id ) ) {
 		$tabs['log'] = __( 'Log', 'checkmate-checkin' );
 	}
@@ -978,6 +1002,9 @@ function chkm_render_workspace_edit( $ws, $tab, $notice ) {
 			break;
 		case 'log':
 			chkm_render_workspace_log_tab( $ws );
+			break;
+		case 'rooms':
+			chkm_render_workspace_rooms_tab( $ws );
 			break;
 		case 'oversight':
 			chkm_render_workspace_oversight_tab( $ws );
@@ -1074,6 +1101,85 @@ function chkm_render_workspace_settings_tab( $ws ) {
 		</form>
 	<?php endif; ?>
 	<?php chkm_render_workspace_delete_form( $ws ); ?>
+	<?php
+}
+
+/**
+ * Rooms tab: the workspace's rooms or groups. Children are placed in the
+ * first one (top to bottom) whose rules fit and that has space.
+ *
+ * @param object $ws Workspace row.
+ */
+function chkm_render_workspace_rooms_tab( $ws ) {
+	$rooms  = chkm_get_rooms( (int) $ws->id );
+	$grades = chkm_grades();
+	$fields = function ( $room, $form_id ) use ( $grades, $rooms ) {
+		$age = function ( $m ) {
+			return null === $m ? '' : rtrim( rtrim( number_format( (int) $m / 12, 1, '.', '' ), '0' ), '.' );
+		};
+		?>
+		<td><input form="<?php echo esc_attr( $form_id ); ?>" type="text" name="name" required class="regular-text" value="<?php echo esc_attr( $room ? $room->name : '' ); ?>"></td>
+		<td><input form="<?php echo esc_attr( $form_id ); ?>" type="number" name="capacity" min="0" class="small-text" value="<?php echo esc_attr( $room && $room->capacity ? (string) $room->capacity : '' ); ?>"></td>
+		<td class="chkm-room-range">
+			<input form="<?php echo esc_attr( $form_id ); ?>" type="number" name="min_age" min="0" step="0.5" class="small-text" value="<?php echo esc_attr( $room ? $age( $room->min_age_months ) : '' ); ?>" aria-label="<?php esc_attr_e( 'Youngest age', 'checkmate-checkin' ); ?>">
+			–
+			<input form="<?php echo esc_attr( $form_id ); ?>" type="number" name="max_age" min="0" step="0.5" class="small-text" value="<?php echo esc_attr( $room ? $age( $room->max_age_months ) : '' ); ?>" aria-label="<?php esc_attr_e( 'Oldest age', 'checkmate-checkin' ); ?>">
+		</td>
+		<td class="chkm-room-range">
+			<?php foreach ( [ 'min_grade', 'max_grade' ] as $i => $key ) : ?>
+				<?php echo $i ? '–' : ''; ?>
+				<select form="<?php echo esc_attr( $form_id ); ?>" name="<?php echo esc_attr( $key ); ?>" aria-label="<?php echo $i ? esc_attr__( 'Highest grade', 'checkmate-checkin' ) : esc_attr__( 'Lowest grade', 'checkmate-checkin' ); ?>">
+					<option value=""></option>
+					<?php foreach ( $grades as $value => $label ) : ?>
+						<option value="<?php echo esc_attr( (string) $value ); ?>" <?php selected( $room && null !== $room->$key ? (int) $room->$key : null, $value ); ?>><?php echo esc_html( $label ); ?></option>
+					<?php endforeach; ?>
+				</select>
+			<?php endforeach; ?>
+		</td>
+		<td><input form="<?php echo esc_attr( $form_id ); ?>" type="number" name="sort_order" class="small-text" value="<?php echo esc_attr( $room ? (string) $room->sort_order : (string) count( $rooms ) ); ?>"></td>
+		<?php
+	};
+	?>
+	<p class="description"><?php esc_html_e( 'At check-in, each child goes to the first room, from the top, whose ages or grades fit and that has space. Ages come from the child\'s date of birth, grades from their school grade, both kept in the household. A room with no rules takes anyone. A child who fits no room, or whose rooms are full, is still checked in, with a warning.', 'checkmate-checkin' ); ?></p>
+	<table class="widefat striped chkm-rooms">
+		<thead><tr>
+			<th scope="col"><?php esc_html_e( 'Room or group', 'checkmate-checkin' ); ?></th>
+			<th scope="col"><?php esc_html_e( 'Capacity', 'checkmate-checkin' ); ?></th>
+			<th scope="col"><?php esc_html_e( 'Ages (years)', 'checkmate-checkin' ); ?></th>
+			<th scope="col"><?php esc_html_e( 'Grades', 'checkmate-checkin' ); ?></th>
+			<th scope="col"><?php esc_html_e( 'Order', 'checkmate-checkin' ); ?></th>
+			<th scope="col"><span class="screen-reader-text"><?php esc_html_e( 'Actions', 'checkmate-checkin' ); ?></span></th>
+		</tr></thead>
+		<tbody>
+			<?php foreach ( $rooms as $room ) : ?>
+				<?php $form_id = 'chkm-room-' . (int) $room->id; ?>
+				<tr>
+					<?php $fields( $room, $form_id ); ?>
+					<td>
+						<form id="<?php echo esc_attr( $form_id ); ?>" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-inline-form chkm-room-form">
+							<?php chkm_workspace_form_fields( 'save_room', (int) $ws->id ); ?>
+							<input type="hidden" name="room_id" value="<?php echo esc_attr( (string) $room->id ); ?>">
+							<button type="submit" class="button"><?php esc_html_e( 'Save', 'checkmate-checkin' ); ?></button>
+						</form>
+						<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-inline-form">
+							<?php chkm_workspace_form_fields( 'delete_room', (int) $ws->id ); ?>
+							<input type="hidden" name="room_id" value="<?php echo esc_attr( (string) $room->id ); ?>">
+							<button type="submit" class="button-link button-link-delete"><?php esc_html_e( 'Remove', 'checkmate-checkin' ); ?></button>
+						</form>
+					</td>
+				</tr>
+			<?php endforeach; ?>
+			<tr class="chkm-room-new">
+				<?php $fields( null, 'chkm-room-new' ); ?>
+				<td>
+					<form id="chkm-room-new" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-inline-form chkm-room-form">
+						<?php chkm_workspace_form_fields( 'save_room', (int) $ws->id ); ?>
+						<button type="submit" class="button button-primary"><?php esc_html_e( 'Add room', 'checkmate-checkin' ); ?></button>
+					</form>
+				</td>
+			</tr>
+		</tbody>
+	</table>
 	<?php
 }
 
@@ -1606,6 +1712,11 @@ function chkm_describe_log_entry( $row, array $roles ) {
 			return '' !== (string) ( $d['reason'] ?? '' ) ? sprintf( __( 'Suspended by a site admin. Reason: %s', 'checkmate-checkin' ), $d['reason'] ) : __( 'Suspended by a site admin.', 'checkmate-checkin' );
 		case 'workspace_unsuspended':
 			return __( 'Suspension lifted.', 'checkmate-checkin' );
+		case 'room_saved':
+			/* translators: %s: room name */
+			return sprintf( __( 'Saved the room %s.', 'checkmate-checkin' ), $d['name'] ?? '' );
+		case 'room_deleted':
+			return __( 'Removed a room.', 'checkmate-checkin' );
 		case 'station_created':
 			/* translators: %s: station name */
 			return sprintf( __( 'Made a device the check-in station %s.', 'checkmate-checkin' ), $d['label'] ?? '' );

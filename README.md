@@ -11,6 +11,10 @@ WordPress plugin for check-in, check-out, registration and volunteer workspaces 
 * `public/checkin.php`: the check-in page (account, household code, confirmation code, guest, pickup code), Who's here for coordinators, My household and the `[checkmate_household]` shortcode
 * `public/app.php` and `templates/app-page.php`: the CheckMate app (`[checkmate_app]`, /checkmate/app/), its manifest and service worker (`assets/app-sw.js`), screens by permission, and station mode
 * `includes/stations.php`: check-in stations (device token cookie, PIN, revoke)
+* `public/app-member.php`: the app's My pass, My schedule and Sign up screens
+* `includes/kids.php`: grades and ages, rooms and room placement, the not-allowed-to-pick-up list
+* `includes/volunteers.php` and `admin/volunteers.php`: volunteer positions, shifts, swaps, blockout dates, reminders, and scheduling on an activity's screen
+* `includes/offline.php` and `assets/offline.js`: offline check-in (what a device may keep, the list and sync endpoint, the encrypted device store and offline screen)
 * `admin/settings.php`: CheckMate → Settings (organization, front door QR code, options) and the shared QR panel
 * `admin/workspaces.php`: CheckMate → Workspaces (list, add from a type or template, self-serve drafts and approval, Settings, People, Roles and Log tabs for members; Oversight tab with transfer and emergency access for admins)
 * `admin/organizations.php`: CheckMate → Organizations, only when the optional organization layer is on (organizations, their admins, drafts waiting for approval)

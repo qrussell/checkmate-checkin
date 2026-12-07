@@ -24,7 +24,10 @@ CheckMate gives every program its own workspace, and every activity in it a chec
 * **A front door code.** One site-wide QR code lists every open event, so a permanent sign never needs reprinting.
 * **Check-in and check-out from phones.** Members tap their household; anyone can use a household code or registration confirmation code; guests type names.
 * **Secure pickup for children.** Kids' check-in hands the adult a pickup code. Check-out needs that code, the parent or an authorized adult signed in, or a coordinator.
-* **Who's here** for staff, with notes for staff and who may pick up each child.
+* **Who's here** for staff, grouped by room, with alerts, notes for staff, who may pick up each child and who may not.
+* **Kids' ministry tools.** Weekly activities, rooms with age or grade rules and capacity, alerts that print on name labels, private notes that never print, and a not-allowed-to-pick-up list.
+* **Volunteer shifts.** Positions per activity, scheduling with blockout warnings, accept or decline, swaps and reminders, from the app's My schedule.
+* **The CheckMate app** at /checkmate/app/ or `[checkmate_app]`: installable, with My pass, My schedule, Sign up, check-in stations and optional offline check-in.
 * **My household** for members, also on any page with `[checkmate_household]`.
 * **Presets.** A general event lets anyone check in and out without codes; Kids' check-in uses pickup codes.
 * **Private workspaces.** The person who creates a workspace owns it. Site admins see other workspaces by name, owner and status only; looking inside takes logged emergency access with a reason the owner is told, optionally approved by a second admin.
@@ -85,5 +88,9 @@ Open the event (or Settings, for the front door code) and use "Make a new secret
 * Feature: CheckMate Manager and CheckMate Member site roles, set beside the WordPress role, and a People directory limited to one's own workspaces, with CSV export.
 * Feature: private workspaces with owners; admins oversee them by name and status, with logged view-only emergency access (optional second-admin approval), and can suspend them.
 * Feature: the CheckMate app (`[checkmate_app]`), installable on phones, with screens by role, and check-in stations (staff or self check-in kiosk) left with a PIN and revocable from wp-admin.
+* Feature: weekly activities, rooms with age and grade rules and capacity, alerts on stations and labels with private notes that never print, a not-allowed-to-pick-up list, and name labels.
+* Feature: My pass (household QR code) and Sign up in the app; Scan a pass on stations.
+* Feature: volunteer shifts with scheduling, accept or decline, swaps, blockout dates and reminders.
+* Feature: optional offline check-in for stations, encrypted on the device and sent when the connection is back.
 * Feature: member sign-in and sign-up page, invites, Continue with Google with account linking, and sign-in lockouts.
 * Feature: database tables for organizations, households, members, authorized adults, events and attendance.

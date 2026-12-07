@@ -41,7 +41,7 @@ define( 'CHKM_CHECKIN_SESSION_SECONDS', 15 * MINUTE_IN_SECONDS );
  * @return bool
  */
 function chkm_checkin_is_open( $event ) {
-	return 'open' === $event->status && ( ! isset( $event->checkin_enabled ) || ! empty( $event->checkin_enabled ) );
+	return 'open' === $event->status && ( ! isset( $event->checkin_enabled ) || ! empty( $event->checkin_enabled ) ) && chkm_event_meets_today( $event );
 }
 
 /**
@@ -173,10 +173,28 @@ function chkm_parse_people_rows( $rows ) {
  */
 function chkm_get_open_checkins( $event_id ) {
 	global $wpdb;
-	$table = chkm_table( 'attendance' );
-	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table().
-	$sql = $wpdb->prepare( "SELECT a.* FROM {$table} a LEFT JOIN {$table} o ON o.checkin_id = a.id AND o.action = 'check_out' WHERE a.event_id = %d AND a.action = 'check_in' AND o.id IS NULL ORDER BY a.created_at ASC, a.id ASC", absint( $event_id ) );
+	$table   = chkm_table( 'attendance' );
+	$session = chkm_session_filter_sql( $event_id, 'a.' );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table(); $session from prepare().
+	$sql = $wpdb->prepare( "SELECT a.* FROM {$table} a LEFT JOIN {$table} o ON o.checkin_id = a.id AND o.action = 'check_out' WHERE a.event_id = %d AND a.action = 'check_in' AND o.id IS NULL {$session} ORDER BY a.created_at ASC, a.id ASC", absint( $event_id ) );
 	return (array) $wpdb->get_results( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- prepared above.
+}
+
+/**
+ * SQL that limits attendance to today's session of a weekly activity, so
+ * last week's check-ins are not "here" today. Empty for one-off activities.
+ *
+ * @param int    $event_id Event id.
+ * @param string $alias    Table alias with its dot, or ''.
+ * @return string
+ */
+function chkm_session_filter_sql( $event_id, $alias = '' ) {
+	global $wpdb;
+	$event = chkm_get_event( $event_id );
+	if ( ! $event || empty( $event->repeat_weekly ) ) {
+		return '';
+	}
+	return $wpdb->prepare( "AND {$alias}session_date = %s", chkm_event_session_date( $event ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- alias is a fixed string.
 }
 
 /**
@@ -258,6 +276,7 @@ function chkm_check_in( $event, array $people, array $ctx ) {
 				}
 				$new[] = $person + [ 'name' => $name ];
 			}
+			$result['no_room'] = chkm_assign_rooms( $event, $new, $open );
 			if ( chkm_batch_needs_pickup_code( $event, $new ) ) {
 				$in_use = [];
 				foreach ( $open as $row ) {
@@ -265,7 +284,9 @@ function chkm_check_in( $event, array $people, array $ctx ) {
 						$in_use[] = (string) $row->pickup_code;
 					}
 				}
-				$result['pickup_code'] = chkm_unused_pickup_code( $in_use );
+				// A code given offline keeps working when it is still free.
+				$given                 = chkm_normalize_pickup_code( $ctx['pickup_code'] ?? '' );
+				$result['pickup_code'] = '' !== $given && ! in_array( $given, $in_use, true ) ? $given : chkm_unused_pickup_code( $in_use );
 			}
 			foreach ( $new as $person ) {
 				$child = 'child' === ( $person['member_type'] ?? '' );
@@ -284,6 +305,10 @@ function chkm_check_in( $event, array $people, array $ctx ) {
 						'signature'              => $ctx['signature'] ?? '',
 						'guest_phone'            => $ctx['guest_phone'] ?? '',
 						'pickup_code'            => $child ? $result['pickup_code'] : '',
+						'session_date'           => $ctx['session_date'] ?? chkm_event_session_date( $event ),
+						'room_id'                => $person['room_id'] ?? null,
+						'client_ref'             => $person['client_ref'] ?? null,
+						'created_at'             => $ctx['created_at'] ?? null,
 					]
 				);
 				if ( $id ) {
@@ -332,6 +357,10 @@ function chkm_check_out( $event, array $checkins, array $ctx ) {
 						'user_id'                => ! empty( $ctx['user_id'] ) ? $ctx['user_id'] : null,
 						'signature'              => $ctx['signature'] ?? '',
 						'checkin_id'             => $checkin->id,
+						'session_date'           => $checkin->session_date ?? chkm_event_session_date( $event ),
+						'room_id'                => $checkin->room_id ?? null,
+						'client_ref'             => $ctx['client_ref'] ?? null,
+						'created_at'             => $ctx['created_at'] ?? null,
 					]
 				);
 				if ( $ok ) {
@@ -354,7 +383,9 @@ function chkm_event_attendance_counts( $event_id ) {
 	global $wpdb;
 	$table = chkm_table( 'attendance' );
 	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table().
-	$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT action, COUNT(*) AS n FROM {$table} WHERE event_id = %d GROUP BY action", absint( $event_id ) ) );
+	$session = chkm_session_filter_sql( $event_id );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table(); $session from prepare().
+	$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT action, COUNT(*) AS n FROM {$table} WHERE event_id = %d {$session} GROUP BY action", absint( $event_id ) ) );
 	$out  = [
 		'check_in'  => 0,
 		'check_out' => 0,
@@ -475,7 +506,8 @@ function chkm_get_members_by_ids( array $ids ) {
  * Change a member's name, type and notes.
  *
  * @param int   $id   Member id.
- * @param array $data first_name, last_name, member_type, notes.
+ * @param array $data first_name, last_name, member_type, notes, alerts,
+ *                    birthdate (Y-m-d or ''), grade (or '').
  * @return bool
  */
 function chkm_update_household_member( $id, array $data ) {
@@ -492,6 +524,15 @@ function chkm_update_household_member( $id, array $data ) {
 	}
 	if ( isset( $data['notes'] ) ) {
 		$row['notes'] = mb_substr( sanitize_textarea_field( $data['notes'] ), 0, 1000 );
+	}
+	if ( isset( $data['alerts'] ) ) {
+		$row['alerts'] = mb_substr( sanitize_text_field( $data['alerts'] ), 0, 255 );
+	}
+	if ( array_key_exists( 'birthdate', $data ) ) {
+		$row['birthdate'] = chkm_sanitize_birthdate( $data['birthdate'], chkm_site_today() );
+	}
+	if ( array_key_exists( 'grade', $data ) ) {
+		$row['grade'] = chkm_sanitize_grade( $data['grade'] );
 	}
 	return false !== $wpdb->update( chkm_table( 'members' ), $row, [ 'id' => absint( $id ) ] );
 }
@@ -531,7 +572,8 @@ function chkm_get_authorized_adults( $household_id ) {
  * Authorize someone to pick up a household's children.
  *
  * @param int   $household_id Household id.
- * @param array $data         name, phone, relationship, optional user_id.
+ * @param array $data         name, phone, relationship, optional user_id, and
+ *                            blocked: someone who must NOT pick the children up.
  * @return int|false New id.
  */
 function chkm_add_authorized_adult( $household_id, array $data ) {
@@ -548,6 +590,7 @@ function chkm_add_authorized_adult( $household_id, array $data ) {
 			'name'         => $name,
 			'phone'        => chkm_normalize_phone( $data['phone'] ?? '' ),
 			'relationship' => mb_substr( sanitize_text_field( $data['relationship'] ?? '' ), 0, 100 ),
+			'blocked'      => empty( $data['blocked'] ) ? 0 : 1,
 			'added_by'     => get_current_user_id() ? get_current_user_id() : null,
 			'created_at'   => current_time( 'mysql', true ),
 		]
@@ -588,7 +631,7 @@ function chkm_get_households_for_user( $user_id ) {
 	$households = chkm_table( 'households' );
 	$adults     = chkm_table( 'authorized_adults' );
 	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names from chkm_table().
-	$sql  = $wpdb->prepare( "SELECT h.*, IF(h.owner_user_id = %d, 1, 0) AS is_owner FROM {$households} h WHERE h.owner_user_id = %d OR h.id IN (SELECT household_id FROM {$adults} WHERE user_id = %d) ORDER BY is_owner DESC, h.household_name ASC", absint( $user_id ), absint( $user_id ), absint( $user_id ) );
+	$sql  = $wpdb->prepare( "SELECT h.*, IF(h.owner_user_id = %d, 1, 0) AS is_owner FROM {$households} h WHERE h.owner_user_id = %d OR h.id IN (SELECT household_id FROM {$adults} WHERE user_id = %d AND blocked = 0) ORDER BY is_owner DESC, h.household_name ASC", absint( $user_id ), absint( $user_id ), absint( $user_id ) );
 	$rows = (array) $wpdb->get_results( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- prepared above.
 	foreach ( $rows as $row ) {
 		$row->is_owner = (bool) (int) $row->is_owner;

@@ -79,14 +79,25 @@ Households live in **CheckMate → People**, shared by every workspace. Administ
 
 Go to **CheckMate → Activities** and add an activity (an event) to the workspace: its time, place, capacity and status. Its screen shows the private check-in address and QR code: download it as PNG or SVG, or print a sign. Turn on registration to get a separate sign-up link, or put the form on any page with `[checkmate_register event="ID"]`.
 
-### 7. Test with a phone
+### 7. Kids and volunteers (optional)
+
+Switch modules on or off in the workspace's **Settings** tab.
+
+- **Weekly activities:** tick **Repeats: Every week** on an activity, so Sunday school is one activity with one QR code. Check-ins are counted per Sunday.
+- **Rooms:** in the workspace's **Rooms** tab, add rooms from youngest to oldest with their ages or grades and capacity. Families add each child's date of birth or grade under My household (or you do it in CheckMate → People).
+- **Alerts and pickup:** families add alerts such as allergies, and the people who must not pick their children up, under My household. Staff see both on Who's here.
+- **Labels:** with the labels module on, stations print a name label and parent stub after each check-in. Set the printer to 2.25 x 1.25 inch labels.
+- **Volunteers:** open an activity under **CheckMate → Activities**, add its positions under **Volunteers**, then pick a date and schedule people. Give volunteers a role that includes "See own shifts". WordPress sends reminders with its own scheduler, which on a quiet site only runs when someone visits: set up a real server cron if reminders must go out on time.
+- **Offline check-in:** under **CheckMate → Settings**, tick **Offline check-in** only if stations must keep working when the site cannot be reached, and read the warning first: the day's check-in list is then kept, encrypted, on stations and on the phones of people who run check-in.
+
+### 8. Test with a phone
 
 1. Scan the activity's QR code with a phone that is **not** signed in, and check in as a guest.
 2. Sign in as a test member, scan again, and check in their household.
 3. For a Kids check-in activity, check a child out with the pickup code, and confirm a wrong code is refused.
 4. As a coordinator, open **Who's here** from the check-in page.
 
-### 8. Give members a home page
+### 9. Give members a home page
 
 Members sign in at `/checkmate/account/`. Add it and a My family page (`[checkmate_household]`) to the site menu. Follow [Member access](MEMBER-ACCESS.md).
 
@@ -104,6 +115,8 @@ CheckMate updates itself like any plugin: when a new release is published, it ap
 | Texts are not sent | Check the Twilio SID, token and number, and the Twilio account balance; numbers must include the country code |
 | A page shows another person's data, or stale data | Exclude `/checkmate/` and pages with CheckMate shortcodes from page caching |
 | Staff cannot see the CheckMate menu | Give them a workspace role that includes setup permissions (Coordinator or Workspace admin) |
+| Shift reminders arrive late or not at all | WordPress' scheduler runs on visits: set up a real server cron that calls `wp-cron.php` |
+| A station shows "no check-in list saved" when offline | Offline check-in must be on in Settings, and the station must have opened the app online that day |
 
 Still stuck? See [Reporting issues](CONTRIBUTING.md#reporting-a-bug).
 

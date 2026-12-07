@@ -51,7 +51,8 @@ function chkm_event_statuses() {
  * for any rule the input leaves out.
  *
  * @param array         $data Raw values: workspace_id, organization_id, title, preset, status,
- *                            starts_at/ends_at (local "Y-m-d\TH:i"), location,
+ *                            starts_at/ends_at (local "Y-m-d\TH:i"), repeat_weekly
+ *                            (needs a start), location,
  *                            capacity, allow_guests, checkin_enabled, secure_checkout,
  *                            registration_enabled, registration_opens_at,
  *                            registration_closes_at (local), waitlist_enabled,
@@ -87,6 +88,7 @@ function chkm_sanitize_event( array $data, \DateTimeZone $tz ) {
 		'status'                 => $status,
 		'starts_at'              => '' !== $starts ? $starts : null,
 		'ends_at'                => '' !== $ends ? $ends : null,
+		'repeat_weekly'          => '' !== $starts && ! empty( $data['repeat_weekly'] ) ? 1 : 0,
 		'location'               => mb_substr( trim( wp_strip_all_tags( (string) ( $data['location'] ?? '' ) ) ), 0, 191 ),
 		'capacity'               => $cap > 0 ? $cap : null,
 		'allow_guests'           => array_key_exists( 'allow_guests', $data ) ? (int) ! empty( $data['allow_guests'] ) : (int) $presets[ $preset ]['allow_guests'],
@@ -313,6 +315,15 @@ function chkm_event_when( $event ) {
 	$tz    = chkm_site_timezone();
 	$start = new DateTime( $event->starts_at, new DateTimeZone( 'UTC' ) );
 	$start->setTimezone( $tz );
+	if ( ! empty( $event->repeat_weekly ) ) {
+		/* translators: 1: weekday, 2: time */
+		$out = sprintf( __( 'Every %1$s, %2$s', 'checkmate-checkin' ), wp_date( 'l', $start->getTimestamp(), $tz ), wp_date( $tf, $start->getTimestamp(), $tz ) );
+		if ( ! empty( $event->ends_at ) ) {
+			$end = new DateTime( $event->ends_at, new DateTimeZone( 'UTC' ) );
+			$out .= ' – ' . wp_date( $tf, $end->getTimestamp(), $tz );
+		}
+		return $out;
+	}
 	$out = wp_date( $df . ' ' . $tf, $start->getTimestamp(), $tz );
 	if ( ! empty( $event->ends_at ) ) {
 		$end = new DateTime( $event->ends_at, new DateTimeZone( 'UTC' ) );
@@ -332,4 +343,88 @@ function chkm_fill_missing_registration_keys() {
 	foreach ( $ids as $id ) {
 		chkm_regenerate_registration_key( (int) $id );
 	}
+}
+
+// ---------------------------------------------------------------------------
+// Weekly activities and their sessions
+// ---------------------------------------------------------------------------
+
+/**
+ * Today's date in the site's time zone, Y-m-d.
+ *
+ * @param int|null $now Unix time; now when null.
+ * @return string
+ */
+function chkm_site_today( $now = null ) {
+	return wp_date( 'Y-m-d', null === $now ? time() : (int) $now, chkm_site_timezone() );
+}
+
+/**
+ * The session a check-in belongs to: today's date (site time). A weekly
+ * activity's Who's here and counts cover only that session; a one-off
+ * activity's cover it all.
+ *
+ * @param object   $event Event row.
+ * @param int|null $now   Unix time; now when null.
+ * @return string Y-m-d.
+ */
+function chkm_event_session_date( $event, $now = null ) {
+	return chkm_site_today( $now );
+}
+
+/**
+ * Whether a weekly activity has a session today: the weekday it started on,
+ * from its first date on. One-off activities always say yes (their status
+ * decides).
+ *
+ * @param object   $event Event row.
+ * @param int|null $now   Unix time; now when null.
+ * @return bool
+ */
+function chkm_event_meets_today( $event, $now = null ) {
+	if ( empty( $event->repeat_weekly ) || empty( $event->starts_at ) ) {
+		return true;
+	}
+	$tz    = chkm_site_timezone();
+	$start = new DateTime( $event->starts_at, new DateTimeZone( 'UTC' ) );
+	$start->setTimezone( $tz );
+	$today = new DateTime( '@' . ( null === $now ? time() : (int) $now ) );
+	$today->setTimezone( $tz );
+	return $start->format( 'N' ) === $today->format( 'N' ) && $today->format( 'Y-m-d' ) >= $start->format( 'Y-m-d' );
+}
+
+/**
+ * The next session dates of an activity, from today: the start date of a
+ * one-off activity (if it is today or later), or the next weeks of a
+ * weekly one.
+ *
+ * @param object   $event Event row.
+ * @param int      $count How many weeks, for a weekly activity.
+ * @param int|null $now   Unix time; now when null.
+ * @return string[] Y-m-d dates.
+ */
+function chkm_event_upcoming_dates( $event, $count = 8, $now = null ) {
+	if ( empty( $event->starts_at ) ) {
+		return [];
+	}
+	$tz    = chkm_site_timezone();
+	$start = new DateTime( $event->starts_at, new DateTimeZone( 'UTC' ) );
+	$start->setTimezone( $tz );
+	$today = chkm_site_today( $now );
+	if ( empty( $event->repeat_weekly ) ) {
+		return $start->format( 'Y-m-d' ) >= $today ? [ $start->format( 'Y-m-d' ) ] : [];
+	}
+	$day = new DateTime( $today . ' 00:00:00', $tz );
+	if ( $start->format( 'Y-m-d' ) > $today ) {
+		$day = new DateTime( $start->format( 'Y-m-d' ) . ' 00:00:00', $tz );
+	}
+	while ( $day->format( 'N' ) !== $start->format( 'N' ) ) {
+		$day->modify( '+1 day' );
+	}
+	$out = [];
+	for ( $i = 0; $i < max( 1, (int) $count ); $i++ ) {
+		$out[] = $day->format( 'Y-m-d' );
+		$day->modify( '+7 days' );
+	}
+	return $out;
 }

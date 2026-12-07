@@ -40,6 +40,20 @@
  * registration_people
  *                    The people a registration signs up, which is what counts
  *                    against capacity. Linked to a member when one was chosen.
+ * rooms              A workspace's rooms or groups (Nursery, K-2), with
+ *                    capacity and age or grade rules. Children are placed in
+ *                    the first room that fits and has space.
+ * positions          Volunteer positions an activity needs (Greeter x 3).
+ * assignments        A volunteer scheduled to a position on a date, and
+ *                    whether they accepted, declined or asked for a swap.
+ * blockouts          Dates a volunteer cannot serve; schedulers are warned.
+ *
+ * A weekly activity (repeat_weekly) has a session each week on its start
+ * weekday; attendance rows carry the session's date (session_date), so each
+ * week's Who's here starts empty. Members carry alerts (allergy, medical:
+ * shown at stations and printed on labels) apart from notes (private to
+ * staff who may see medical notes, never printed). An authorized_adults row
+ * with blocked set is someone who must not pick the children up.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -47,7 +61,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** Bump when the schema below changes; chkm_maybe_upgrade() then runs dbDelta. */
-define( 'CHKM_DB_VERSION', '6' );
+define( 'CHKM_DB_VERSION', '7' );
 
 /** Option that holds the id of the organization new events belong to by default. */
 define( 'CHKM_DEFAULT_ORG_OPTION', 'chkm_default_organization_id' );
@@ -65,7 +79,7 @@ function chkm_table( $name ) {
 
 /** Table short names, in creation order. */
 function chkm_table_names() {
-	return [ 'organizations', 'organization_people', 'user_logins', 'invites', 'access_grants', 'stations', 'workspaces', 'workspace_roles', 'workspace_people', 'audit_log', 'households', 'members', 'authorized_adults', 'events', 'attendance', 'registrations', 'registration_people' ];
+	return [ 'organizations', 'organization_people', 'user_logins', 'invites', 'access_grants', 'stations', 'workspaces', 'workspace_roles', 'workspace_people', 'audit_log', 'households', 'members', 'authorized_adults', 'events', 'attendance', 'registrations', 'registration_people', 'rooms', 'positions', 'assignments', 'blockouts' ];
 }
 
 /**
@@ -243,6 +257,8 @@ function chkm_schema( $prefix, $collate ) {
   first_name varchar(100) NOT NULL,
   last_name varchar(100) NOT NULL DEFAULT '',
   birthdate date DEFAULT NULL,
+  grade tinyint(4) DEFAULT NULL,
+  alerts varchar(255) NOT NULL DEFAULT '',
   notes text NULL,
   active tinyint(1) NOT NULL DEFAULT 1,
   created_at datetime NOT NULL,
@@ -258,6 +274,7 @@ function chkm_schema( $prefix, $collate ) {
   name varchar(191) NOT NULL DEFAULT '',
   phone varchar(32) NOT NULL DEFAULT '',
   relationship varchar(100) NOT NULL DEFAULT '',
+  blocked tinyint(1) NOT NULL DEFAULT 0,
   added_by bigint(20) unsigned DEFAULT NULL,
   created_at datetime NOT NULL,
   PRIMARY KEY  (id),
@@ -273,6 +290,7 @@ function chkm_schema( $prefix, $collate ) {
   status varchar(10) NOT NULL DEFAULT 'open',
   starts_at datetime DEFAULT NULL,
   ends_at datetime DEFAULT NULL,
+  repeat_weekly tinyint(1) NOT NULL DEFAULT 0,
   location varchar(191) NOT NULL DEFAULT '',
   capacity int(10) unsigned DEFAULT NULL,
   allow_guests tinyint(1) NOT NULL DEFAULT 1,
@@ -312,8 +330,13 @@ function chkm_schema( $prefix, $collate ) {
   guest_phone varchar(32) NOT NULL DEFAULT '',
   pickup_code varchar(8) NOT NULL DEFAULT '',
   checkin_id bigint(20) unsigned DEFAULT NULL,
+  session_date date DEFAULT NULL,
+  room_id bigint(20) unsigned DEFAULT NULL,
+  client_ref varchar(40) DEFAULT NULL,
   created_at datetime NOT NULL,
   PRIMARY KEY  (id),
+  UNIQUE KEY client_ref (client_ref),
+  KEY event_session (event_id,session_date),
   KEY event_id (event_id),
   KEY workspace_id (workspace_id),
   KEY created_at (created_at),
@@ -359,6 +382,57 @@ function chkm_schema( $prefix, $collate ) {
   KEY event_id (event_id),
   KEY member_id (member_id)
 ) {$collate};",
+		"CREATE TABLE {$t}rooms (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  workspace_id bigint(20) unsigned NOT NULL,
+  name varchar(100) NOT NULL,
+  capacity int(10) unsigned DEFAULT NULL,
+  min_age_months int(10) unsigned DEFAULT NULL,
+  max_age_months int(10) unsigned DEFAULT NULL,
+  min_grade tinyint(4) DEFAULT NULL,
+  max_grade tinyint(4) DEFAULT NULL,
+  sort_order int(10) NOT NULL DEFAULT 0,
+  created_at datetime NOT NULL,
+  PRIMARY KEY  (id),
+  KEY workspace_id (workspace_id)
+) {$collate};",
+		"CREATE TABLE {$t}positions (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  event_id bigint(20) unsigned NOT NULL,
+  workspace_id bigint(20) unsigned NOT NULL,
+  name varchar(100) NOT NULL,
+  needed int(10) unsigned NOT NULL DEFAULT 1,
+  sort_order int(10) NOT NULL DEFAULT 0,
+  PRIMARY KEY  (id),
+  KEY event_id (event_id)
+) {$collate};",
+		"CREATE TABLE {$t}assignments (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  position_id bigint(20) unsigned NOT NULL,
+  event_id bigint(20) unsigned NOT NULL,
+  workspace_id bigint(20) unsigned NOT NULL,
+  user_id bigint(20) unsigned NOT NULL,
+  session_date date NOT NULL,
+  status varchar(10) NOT NULL DEFAULT 'pending',
+  assigned_by bigint(20) unsigned DEFAULT NULL,
+  created_at datetime NOT NULL,
+  responded_at datetime DEFAULT NULL,
+  reminded_at datetime DEFAULT NULL,
+  PRIMARY KEY  (id),
+  KEY position_session (position_id,session_date),
+  KEY user_session (user_id,session_date),
+  KEY workspace_id (workspace_id)
+) {$collate};",
+		"CREATE TABLE {$t}blockouts (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  user_id bigint(20) unsigned NOT NULL,
+  starts_on date NOT NULL,
+  ends_on date NOT NULL,
+  note varchar(191) NOT NULL DEFAULT '',
+  created_at datetime NOT NULL,
+  PRIMARY KEY  (id),
+  KEY user_id (user_id)
+) {$collate};",
 	];
 }
 
@@ -372,7 +446,7 @@ function chkm_attendance_actions() {
  * confirmation code, a pickup code (check-out), the guest form, or by staff.
  */
 function chkm_attendance_methods() {
-	return [ 'account', 'household_code', 'registration', 'pickup_code', 'guest', 'staff' ];
+	return [ 'account', 'household_code', 'registration', 'pickup_code', 'guest', 'staff', 'offline' ];
 }
 
 /** Create or update the tables. */
@@ -535,7 +609,10 @@ function chkm_get_household_by_code( $code ) {
  * @param array $entry event_id, action, method, member_name and optional
  *                     workspace_id, member_id, member_type, registration_person_id,
  *                     household_id, user_id, signature, guest_phone,
- *                     pickup_code, checkin_id.
+ *                     pickup_code, checkin_id, session_date (Y-m-d), room_id,
+ *                     client_ref (an offline check-in's own id, so a resent
+ *                     one is not recorded twice) and created_at (UTC, for
+ *                     check-ins made offline).
  * @return int|false New attendance id, or false on failure or invalid input.
  */
 function chkm_record_attendance( array $entry ) {
@@ -563,7 +640,10 @@ function chkm_record_attendance( array $entry ) {
 			'guest_phone'  => chkm_normalize_phone( $entry['guest_phone'] ?? '' ),
 			'pickup_code'  => chkm_normalize_pickup_code( $entry['pickup_code'] ?? '' ),
 			'checkin_id'   => isset( $entry['checkin_id'] ) ? absint( $entry['checkin_id'] ) : null,
-			'created_at'   => current_time( 'mysql', true ),
+			'session_date' => isset( $entry['session_date'] ) && preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) $entry['session_date'] ) ? $entry['session_date'] : null,
+			'room_id'      => ! empty( $entry['room_id'] ) ? absint( $entry['room_id'] ) : null,
+			'client_ref'   => ! empty( $entry['client_ref'] ) ? substr( preg_replace( '/[^A-Za-z0-9-]/', '', (string) $entry['client_ref'] ), 0, 40 ) : null,
+			'created_at'   => ! empty( $entry['created_at'] ) ? $entry['created_at'] : current_time( 'mysql', true ),
 		]
 	);
 	return $ok ? (int) $wpdb->insert_id : false;
