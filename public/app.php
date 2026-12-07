@@ -768,6 +768,9 @@ function chkm_render_app_coordinator() {
 						?>
 						"><?php esc_html_e( 'Edit and registrations', 'checkmate-checkin' ); ?></a>
 					<?php endif; ?>
+					<?php if ( chkm_can_in_event( 'view_reports', $event ) ) : ?>
+						<a href="<?php echo esc_url( chkm_workspaces_admin_url( [ 'action' => 'edit', 'workspace' => (int) $event->workspace_id, 'tab' => 'dashboard' ] ) ); ?>"><?php esc_html_e( 'Dashboard', 'checkmate-checkin' ); ?></a>
+					<?php endif; ?>
 				</p>
 			</li>
 		<?php endforeach; ?>

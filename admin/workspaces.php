@@ -60,7 +60,7 @@ add_action( 'admin_enqueue_scripts', 'chkm_workspaces_assets' );
  * @param string $hook Current admin page hook.
  */
 function chkm_workspaces_assets( $hook ) {
-	if ( chkm_admin_hook( 'workspaces' ) === $hook || chkm_admin_hook( 'events' ) === $hook ) {
+	if ( in_array( $hook, array_filter( [ chkm_admin_hook( 'workspaces' ), chkm_admin_hook( 'events' ), chkm_admin_hook( 'reports' ) ] ), true ) ) {
 		wp_enqueue_style( 'chkm-admin', CHKM_URL . 'assets/admin.css', [], CHKM_VERSION );
 	}
 }
@@ -917,6 +917,9 @@ function chkm_render_workspace_new() {
  */
 function chkm_render_workspace_edit( $ws, $tab, $notice ) {
 	$tabs = [];
+	if ( chkm_can( 'view_reports', $ws->id ) ) {
+		$tabs['dashboard'] = __( 'Dashboard', 'checkmate-checkin' );
+	}
 	if ( chkm_can( 'edit_workspace', $ws->id ) ) {
 		$tabs['settings'] = __( 'Settings', 'checkmate-checkin' );
 	}
@@ -991,6 +994,9 @@ function chkm_render_workspace_edit( $ws, $tab, $notice ) {
 	<?php endif; ?>
 	<?php
 	switch ( $tab ) {
+		case 'dashboard':
+			chkm_render_workspace_dashboard_tab( $ws );
+			break;
 		case 'settings':
 			chkm_render_workspace_settings_tab( $ws );
 			break;
@@ -1732,6 +1738,13 @@ function chkm_describe_log_entry( $row, array $roles ) {
 		case 'emergency_declined':
 			/* translators: %s: person */
 			return sprintf( __( 'Emergency access for %s was declined.', 'checkmate-checkin' ), $who );
+		case 'report_exported':
+			$kinds = [
+				'attendance'    => __( 'attendance', 'checkmate-checkin' ),
+				'registrations' => __( 'registrations', 'checkmate-checkin' ),
+			];
+			/* translators: 1: attendance or registrations, 2: what the file covers, 3: number of rows */
+			return sprintf( __( 'Exported %1$s as CSV (%2$s, %3$d rows).', 'checkmate-checkin' ), $kinds[ $d['kind'] ?? '' ] ?? '', $d['covers'] ?? '', (int) ( $d['rows'] ?? 0 ) );
 		case 'template_saved':
 			/* translators: %s: template name */
 			return sprintf( __( 'Saved as the template %s.', 'checkmate-checkin' ), $d['label'] ?? '' );

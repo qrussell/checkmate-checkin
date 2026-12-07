@@ -17,6 +17,7 @@ This document explains the structure. [Who sees what](AUDIENCES.md) shows each a
 - [The phone app and station mode](#the-phone-app-and-station-mode)
 - [Kids and volunteers](#kids-and-volunteers)
 - [Offline check-in](#offline-check-in)
+- [Dashboard and reports](#dashboard-and-reports)
 - [Secret links and QR codes](#secret-links-and-qr-codes)
 - [Data model](#data-model)
 - [Code map](#code-map)
@@ -187,7 +188,7 @@ flowchart LR
 
 - **Every workspace has one owner:** whoever created it, so the owner does not need to be a WordPress admin. The owner is always a Workspace admin of it and cannot be removed; ownership changes only by transfer. Workspaces from before phase 2 are owned by their Workspace admin, or else by the first site Administrator.
 - **The app is membership-based for everyone.** A person sees a workspace in the app only if they have a role in it. A WordPress Administrator who is not a member of someone's workspace does not see it in their dashboard.
-- **Oversight sees the outside, not the inside.** In wp-admin, site overseers (WordPress Administrators and CheckMate Managers), and organization admins for their own organization, see each workspace's name, type, organization, owner, status and dates. They can approve a draft, move a workspace to another organization, archive or restore it, transfer its ownership (for example when the owner leaves), or delete it. They cannot browse its people, registrations, check-ins, notes, reports or log.
+- **Oversight sees the outside, not the inside.** In wp-admin, site overseers (WordPress Administrators and CheckMate Managers), and organization admins for their own organization, see each workspace's name, type, organization, owner, status and dates. They can approve a draft, move a workspace to another organization, archive or restore it, transfer its ownership (for example when the owner leaves), or delete it. They cannot browse its people, registrations, check-ins, notes, reports or log. The one exception is CheckMate → Reports, which gives them each workspace's totals (activities, sessions, check-ins, people, first-time guests, registrations) as plain numbers, never names, so a site or an organization can see how its programs are doing.
 - **Archiving** stops a workspace's links for everyone but keeps its data, until an overseer restores it.
 - **Suspending** also closes a workspace's links and screens to everyone, its owner included, and keeps its data. An overseer suspends it from the Oversight tab with an optional reason, which is emailed to the owner. Unlike archiving, only a site admin can lift it.
 - **Emergency access** is the only way for an overseer to look inside a workspace they are not a member of, for example in a safeguarding concern or when the owner can't be reached. They must give a reason of at least a few words and get **one hour** of access, which they can end early. The owner and the workspace's admins are emailed the reason at once, and the request, its approval or refusal, the access and any early end are kept in the workspace's Log. During that hour the access is view-only: they can read what a Workspace admin can, but nothing can be changed, and every page they open is kept in the Log.
@@ -403,6 +404,14 @@ flowchart TD
 - Every list downloaded, and every batch sent, is written to the workspace's Log.
 - What still needs a connection: new families and guests, sign-up and registration, labels, rooms (children get their room when the check-in reaches the site).
 
+## Dashboard and reports
+
+Built in phase 5.
+
+- **Dashboard tab.** Each workspace's Dashboard, for roles with "View reports", covers a date range (last 4 or 12 weeks by default, up to two years): check-ins, people counted once, first-time guests (their first check-in in this workspace falls in the range), the average per session, check-ins per week, each activity's and each room's busiest session against its capacity, registrations and waitlist, and how people checked in. A person is their household member record, or else the name they typed, so a guest who comes back under the same name counts once.
+- **Downloads.** Attendance (one row per check-in, with the check-out, the room and a first-time mark) and registrations (one row per registered person, with the answers to the questions) as CSV, for the Dashboard's dates or one activity. Phone and email columns need "See contact details". Cells that a spreadsheet would run as a formula are made plain text. Emergency access never downloads, and each download is written to the Log with what it covered and how many rows.
+- **CheckMate → Reports.** Totals per workspace, never names. Overseers see the workspaces they oversee; members see the ones they report on, with a link to each Dashboard.
+
 ## Secret links and QR codes
 
 Check-in and sign-up pages live at secret addresses that cannot be found by browsing or guessing:
@@ -507,4 +516,5 @@ The audit log records changes to each workspace, who granted which role, and who
 | `includes/kids.php` | Grades and ages, rooms and room placement, the not-allowed-to-pick-up list |
 | `includes/volunteers.php`, `admin/volunteers.php` | Positions, shifts, swaps, blockout dates, shift emails and reminders, and scheduling on the activity's screen |
 | `includes/offline.php`, `assets/offline.js` | Offline check-in: what a device may keep, the list and sync endpoint, and the encrypted store and offline screen on the device |
+| `includes/reports.php`, `admin/reports.php` | The Dashboard tab, attendance and registration CSV downloads, and CheckMate → Reports |
 | `tests/` | PHPUnit tests for the pure helpers (`composer test`) |

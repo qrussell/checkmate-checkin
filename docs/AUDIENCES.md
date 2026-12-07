@@ -204,7 +204,8 @@ Guests cannot open workspaces whose audience is "signed-in members" or "invited 
 | Emergency access (logged, owner notified) | ✅ | own org | | | |
 | Workspace setup: settings, roles, people | member of it | member of it | workspace admin | own drafts | |
 | Activities and QR codes | member of it | member of it | coordinator | | |
-| Reports and CSV | member of it | member of it | coordinator | | |
+| Dashboard tab, attendance and registration CSV (with names) | member of it | member of it | coordinator | | |
+| CheckMate → Reports: totals per workspace, no names | ✅ | own org | own workspaces with reports | | |
 | Station and Who's here | member of it | member of it | staff | | |
 | My schedule (shifts, swaps, blockout dates) | member of it | member of it | volunteer | | |
 | Schedule volunteers (positions, who serves when) | member of it | member of it | coordinator | | |

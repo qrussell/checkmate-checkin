@@ -75,6 +75,14 @@ function chkm_admin_menu() {
 		'chkm-events',
 		'chkm_render_events_page'
 	);
+	$hooks['reports']    = add_submenu_page(
+		'chkm-workspaces',
+		__( 'Reports', 'checkmate-checkin' ),
+		__( 'Reports', 'checkmate-checkin' ),
+		'chkm_admin_area',
+		'chkm-reports',
+		'chkm_render_reports_page'
+	);
 	if ( chkm_organizations_enabled() ) {
 		$hooks['orgs'] = add_submenu_page(
 			'chkm-workspaces',

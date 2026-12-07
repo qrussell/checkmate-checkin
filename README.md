@@ -15,6 +15,7 @@ WordPress plugin for check-in, check-out, registration and volunteer workspaces 
 * `includes/kids.php`: grades and ages, rooms and room placement, the not-allowed-to-pick-up list
 * `includes/volunteers.php` and `admin/volunteers.php`: volunteer positions, shifts, swaps, blockout dates, reminders, and scheduling on an activity's screen
 * `includes/offline.php` and `assets/offline.js`: offline check-in (what a device may keep, the list and sync endpoint, the encrypted device store and offline screen)
+* `includes/reports.php` and `admin/reports.php`: each workspace's Dashboard, attendance and registration CSV downloads, and CheckMate → Reports
 * `admin/settings.php`: CheckMate → Settings (organization, front door QR code, options) and the shared QR panel
 * `admin/workspaces.php`: CheckMate → Workspaces (list, add from a type or template, self-serve drafts and approval, Settings, People, Roles and Log tabs for members; Oversight tab with transfer and emergency access for admins)
 * `admin/organizations.php`: CheckMate → Organizations, only when the optional organization layer is on (organizations, their admins, drafts waiting for approval)

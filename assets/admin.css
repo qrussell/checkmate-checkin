@@ -274,3 +274,162 @@
 	border-left: 4px solid #dba617;
 	background: #fcf9e8;
 }
+
+/* Reports: dashboard tab and CheckMate → Reports */
+.chkm-report-range {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin: 16px 0;
+}
+.chkm-report-range:has(#chkm-range option:checked:not([value="custom"])) .chkm-report-custom {
+	display: none;
+}
+.chkm-tiles {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+	gap: 12px;
+	margin: 16px 0;
+	max-width: 900px;
+}
+.chkm-tile {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	background: #fff;
+	border: 1px solid #dcdcde;
+	border-radius: 4px;
+	padding: 12px 16px;
+}
+.chkm-tile-n {
+	font-size: 28px;
+	font-weight: 600;
+	line-height: 1.2;
+	color: #1d2327;
+	font-variant-numeric: tabular-nums;
+}
+.chkm-tile-l {
+	font-weight: 600;
+	color: #1d2327;
+}
+.chkm-tile-s {
+	color: #646970;
+	font-size: 12px;
+}
+.chkm-chart {
+	margin: 16px 0 24px;
+	max-width: 900px;
+	background: #fff;
+	border: 1px solid #dcdcde;
+	border-radius: 4px;
+	padding: 12px 16px;
+}
+.chkm-chart figcaption {
+	font-weight: 600;
+	color: #1d2327;
+	margin-bottom: 8px;
+}
+.chkm-chart-plot {
+	position: relative;
+	display: flex;
+	align-items: flex-end;
+	gap: 2px;
+	height: 180px;
+	padding: 18px 0 22px;
+	border-bottom: 1px solid #c3c4c7;
+	background-image: linear-gradient(#f0f0f1 1px, transparent 1px);
+	background-size: 100% 50%;
+	background-position: 0 18px;
+	background-repeat: repeat-y;
+	background-clip: content-box;
+}
+.chkm-chart-max {
+	position: absolute;
+	top: 0;
+	left: 0;
+	font-size: 11px;
+	color: #646970;
+}
+.chkm-chart-col {
+	position: relative;
+	flex: 1 1 0;
+	height: 100%;
+	display: flex;
+	align-items: flex-end;
+	justify-content: center;
+	outline: none;
+}
+.chkm-chart-bar {
+	display: block;
+	width: 100%;
+	max-width: 24px;
+	min-height: 0;
+	background: #257de0;
+	border-radius: 4px 4px 0 0;
+}
+.chkm-chart-col:hover .chkm-chart-bar,
+.chkm-chart-col:focus .chkm-chart-bar {
+	background: #1a5fb0;
+}
+.chkm-chart-col:focus-visible {
+	box-shadow: 0 0 0 2px #2271b1;
+	border-radius: 2px;
+}
+.chkm-chart-tip {
+	display: none;
+	position: absolute;
+	bottom: calc(100% + 4px);
+	left: 50%;
+	transform: translateX(-50%);
+	z-index: 2;
+	white-space: nowrap;
+	background: #1d2327;
+	color: #fff;
+	font-size: 12px;
+	padding: 4px 8px;
+	border-radius: 3px;
+	pointer-events: none;
+}
+.chkm-chart-col:hover .chkm-chart-tip,
+.chkm-chart-col:focus .chkm-chart-tip {
+	display: block;
+}
+.chkm-chart-col:first-child .chkm-chart-tip {
+	left: 0;
+	transform: none;
+}
+.chkm-chart-col:last-child .chkm-chart-tip {
+	left: auto;
+	right: 0;
+	transform: none;
+}
+.chkm-chart-x {
+	position: absolute;
+	top: 100%;
+	left: 50%;
+	transform: translateX(-50%);
+	margin-top: 4px;
+	font-size: 11px;
+	color: #646970;
+	white-space: nowrap;
+}
+.chkm-chart-table {
+	margin-top: 8px;
+}
+.chkm-chart-table summary {
+	cursor: pointer;
+	color: #2271b1;
+}
+.chkm-report-table {
+	max-width: 1100px;
+}
+.chkm-report-table .num,
+.chkm-chart-table .num {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+.chkm-report-methods {
+	list-style: disc;
+	margin-left: 20px;
+}

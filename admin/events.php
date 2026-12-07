@@ -510,6 +510,9 @@ function chkm_render_event_form( $event, $ws_id = 0 ) {
 	<?php endif; ?>
 
 	<?php
+	if ( $event && function_exists( 'chkm_render_event_downloads' ) ) {
+		chkm_render_event_downloads( $event );
+	}
 	if ( ! $can_edit ) {
 		if ( ! empty( $event->registration_enabled ) && chkm_can_in_event( 'manage_registrations', $event ) ) {
 			chkm_render_event_registrations( $event );

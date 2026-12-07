@@ -1,6 +1,6 @@
 # CheckMate roadmap
 
-Last updated 2026-12-07 (phase 4 in review). Each phase ends with a merge request reviewed before merge. Nothing has been released yet: everything below ships first as part of 0.1.0 or a later version, decided at release time.
+Last updated 2026-12-07 (phase 5 in review). Each phase ends with a merge request reviewed before merge. Nothing has been released yet: everything below ships first as part of 0.1.0 or a later version, decided at release time.
 
 Want something on this list sooner, or something that is missing? See [Reporting issues](CONTRIBUTING.md#asking-for-a-feature).
 
@@ -14,8 +14,8 @@ flowchart LR
     P1["Phase 1<br/>workspaces, roles,<br/>organizations, drafts"]:::done
     P2["Phase 2<br/>sign-in, Google,<br/>ownership and privacy"]:::done
     P3["Phase 3<br/>phone app and<br/>station mode"]:::done
-    P4["Phase 4<br/>kids, volunteers,<br/>offline check-in"]:::now
-    P5["Phase 5<br/>dashboard and reports"]:::next
+    P4["Phase 4<br/>kids, volunteers,<br/>offline check-in"]:::done
+    P5["Phase 5<br/>dashboard and reports"]:::now
     P6["Phase 6<br/>later items"]:::later
     F --> R --> C --> P1 --> P2 --> P3 --> P4 --> P5 --> P6
 
@@ -37,6 +37,7 @@ Green is merged, yellow is in progress, blue is planned, grey is later.
 | Phase 1: workspaces and permissions (!5) | See below |
 | Phase 2: sign-in, ownership and privacy (!8) | See below |
 | Phase 3: phone app and station mode (!10) | See below |
+| Phase 4: kids, volunteers and offline check-in (!11) | See below |
 
 ## Phase 1: Workspaces and permissions (merged)
 
@@ -82,7 +83,9 @@ Merge request !10.
 - Check-in stations for shared tablets: staff stations and self check-in kiosks that never check out, left with a PIN, revoked from wp-admin, logged
 - Stations keep the screen on, and the app shows how to lock the tablet in it (Guided Access, app pinning); see [Check-in stations](STATIONS.md)
 
-## Phase 4: Kids, volunteers and offline check-in (in review)
+## Phase 4: Kids, volunteers and offline check-in (merged)
+
+Merge request !11.
 
 - Activities that repeat every week, with check-ins counted per session
 - Rooms and groups with age or grade rules and capacity; children placed at check-in; Who's here by room
@@ -101,13 +104,13 @@ Merge request !10.
   - The list stays on the device for the whole session for speed, and is deleted when the session's day ends, on sign-out, and after a set number of days (7 by default).
   - See [Offline check-in](DESIGN.md#offline-check-in).
 
-## Phase 5: Dashboard and reports
+## Phase 5: Dashboard and reports (in review)
 
-- Per-workspace dashboard: attendance trends, first-time guests, capacity
-- CSV export of attendance and registrations
-- Organization-wide and site-wide reports for their admins
+This replaces the earlier admin dashboard work (merge request !4), rebuilt on top of workspaces.
 
-This restarts the earlier admin dashboard work (merge request !4) on top of workspaces.
+- A Dashboard tab on each workspace, for roles with "View reports": check-ins, people, first-time guests and the average per session for a date range (last 4 or 12 weeks, 6 or 12 months, or chosen dates), check-ins per week as a chart (with a table view), each activity's sessions and busiest session against its capacity, registrations and waitlist, each room's busiest session against its capacity, the first-time guests by name, and how people checked in
+- CSV downloads of attendance and registrations, for the date range on the Dashboard or for one activity from its screen. Phone and email columns only for roles that may see contact details; not with emergency access; every download is written to the workspace's Log
+- CheckMate → Reports: totals per workspace (activities, sessions, check-ins, people, first-time, registered) with a CSV. Overseers (site admins, CheckMate Managers, organization admins) see these numbers for the workspaces they oversee, and never names; members see them for the workspaces they report on, with a link to each Dashboard
 
 ## Phase 6: Later, one at a time
 

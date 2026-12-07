@@ -119,3 +119,4 @@ require_once dirname( __DIR__ ) . '/includes/stations.php';
 require_once dirname( __DIR__ ) . '/includes/kids.php';
 require_once dirname( __DIR__ ) . '/includes/volunteers.php';
 require_once dirname( __DIR__ ) . '/includes/offline.php';
+require_once dirname( __DIR__ ) . '/includes/reports.php';

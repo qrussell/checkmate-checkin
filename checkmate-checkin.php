@@ -37,6 +37,7 @@ require_once CHKM_DIR . 'includes/stations.php';
 require_once CHKM_DIR . 'includes/kids.php';
 require_once CHKM_DIR . 'includes/volunteers.php';
 require_once CHKM_DIR . 'includes/offline.php';
+require_once CHKM_DIR . 'includes/reports.php';
 require_once CHKM_DIR . 'public/registration.php';
 require_once CHKM_DIR . 'public/checkin.php';
 require_once CHKM_DIR . 'public/account.php';
@@ -48,6 +49,7 @@ require_once CHKM_DIR . 'admin/organizations.php';
 require_once CHKM_DIR . 'admin/events.php';
 require_once CHKM_DIR . 'admin/volunteers.php';
 require_once CHKM_DIR . 'admin/households.php';
+require_once CHKM_DIR . 'admin/reports.php';
 require_once CHKM_DIR . 'admin/users.php';
 
 // 3. GITHUB UPDATE CHECKER

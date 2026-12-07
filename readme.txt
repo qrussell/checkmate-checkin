@@ -92,5 +92,6 @@ Open the event (or Settings, for the front door code) and use "Make a new secret
 * Feature: My pass (household QR code) and Sign up in the app; Scan a pass on stations.
 * Feature: volunteer shifts with scheduling, accept or decline, swaps, blockout dates and reminders.
 * Feature: optional offline check-in for stations, encrypted on the device and sent when the connection is back.
+* Feature: a Dashboard for each workspace (attendance by week, first-time guests, busiest sessions against capacity), attendance and registration CSV downloads, and CheckMate → Reports with totals per workspace.
 * Feature: member sign-in and sign-up page, invites, Continue with Google with account linking, and sign-in lockouts.
 * Feature: database tables for organizations, households, members, authorized adults, events and attendance.
