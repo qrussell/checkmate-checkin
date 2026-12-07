@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Build docs/guide/index.html, the website's help guide page, from docs/guide/*.md.
 
+Also refreshes the list of help topics on docs/index.html.
 Run after changing the guide:  pip install markdown && python3 bin/build-guide-page.py
 The Markdown files stay the source; the page is generated and committed.
 """
@@ -50,3 +51,17 @@ body = '\n'.join('<section id="%s" class="ck-part">%s</section>' % (k, part(k, f
 tpl = (ROOT / 'bin' / 'guide-page-template.html').read_text(encoding='utf-8')
 (G / 'index.html').write_text(tpl.replace('{{NAV}}', nav).replace('{{BODY}}', body), encoding='utf-8')
 print('wrote docs/guide/index.html')
+
+# The home page's searchable list of help topics, between its two markers.
+out = []
+for k, f, label in PARTS:
+    page = part(k, f)
+    for lvl, hid, title in re.findall(r'<h([34]) id="([^"]+)">(.*?)</h\1>', page):
+        title = re.sub(r'<[^>]+>', '', title)
+        title = re.sub(r'^\d+\.\s*', '', html.unescape(title))
+        out.append('<li><a href="guide/#%s" target="_top"><span>%s</span><small>%s</small></a></li>' % (hid, html.escape(title), html.escape(label)))
+home = ROOT / 'docs' / 'index.html'
+s = home.read_text(encoding='utf-8')
+s = re.sub(r'(<!-- guide-topics -->).*?(<!-- /guide-topics -->)', lambda m: m.group(1) + '\n' + '\n'.join(out) + '\n' + m.group(2), s, flags=re.S)
+home.write_text(s, encoding='utf-8')
+print('updated the help topics in docs/index.html (%d)' % len(out))
