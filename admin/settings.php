@@ -259,20 +259,28 @@ function chkm_enqueue_qr_assets( $url, $title, $filename ) {
 	wp_enqueue_style( 'chkm-admin', CHKM_URL . 'assets/admin.css', [], CHKM_VERSION );
 	wp_enqueue_script( 'chkm-qrcode', CHKM_URL . 'assets/vendor/qrcode.js', [], '1.4.4', true );
 	wp_enqueue_script( 'chkm-admin', CHKM_URL . 'assets/admin.js', [ 'chkm-qrcode' ], CHKM_VERSION, true );
-	wp_localize_script(
-		'chkm-admin',
-		'CHKM_ADMIN',
-		[
-			'url'      => $url,
-			'title'    => $title,
-			'filename' => $filename,
-			'i18n'     => [
-				'copied'  => __( 'Copied', 'checkmate-checkin' ),
-				'confirm' => __( 'Make a new secret URL? The current URL and every printed QR code will stop working right away.', 'checkmate-checkin' ),
-				'scan'    => __( 'Scan to check in', 'checkmate-checkin' ),
-			],
-		]
-	);
+	wp_localize_script( 'chkm-admin', 'CHKM_ADMIN', chkm_qr_script_data( $url, $title, $filename ) );
+}
+
+/**
+ * What the QR panel's script needs (window.CHKM_ADMIN).
+ *
+ * @param string $url      URL the QR code holds.
+ * @param string $title    Heading on the printed sign.
+ * @param string $filename Download file name, without extension.
+ * @return array
+ */
+function chkm_qr_script_data( $url, $title, $filename ) {
+	return [
+		'url'      => $url,
+		'title'    => $title,
+		'filename' => $filename,
+		'i18n'     => [
+			'copied'  => __( 'Copied', 'checkmate-checkin' ),
+			'confirm' => __( 'Make a new secret URL? The current URL and every printed QR code will stop working right away.', 'checkmate-checkin' ),
+			'scan'    => __( 'Scan to check in', 'checkmate-checkin' ),
+		],
+	];
 }
 
 add_action( 'admin_enqueue_scripts', 'chkm_settings_assets' );
@@ -322,6 +330,7 @@ function chkm_render_qr_panel( $url, $action, array $fields, $nonce, $regen = tr
 					<input type="hidden" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( $value ); ?>">
 				<?php endforeach; ?>
 				<?php wp_nonce_field( $nonce ); ?>
+				<?php chkm_in_app_field(); ?>
 				<button type="submit" class="button button-link-delete"><?php esc_html_e( 'Make a new secret URL', 'checkmate-checkin' ); ?></button>
 				<span class="description"><?php esc_html_e( 'Use this if the link was shared too widely. Old QR codes stop working.', 'checkmate-checkin' ); ?></span>
 			</form>

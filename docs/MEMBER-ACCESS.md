@@ -82,7 +82,7 @@ With self-serve on:
 - The member **owns** the new workspace and is its Workspace admin. It starts as a **draft**: only signed-in people can open its links, it stays off the front door page, and secure pickup, rooms and labels stay off.
 - An Administrator, a CheckMate Manager or an admin of its organization approves it. They see its name, owner and status, not its people. The owner gets an email, and it goes live for its audience.
 
-Owners and Workspace admins then run it from **Manage workspaces** on the app's Home: Settings, People (add, invite, change roles), Roles, Rooms and the Log, the same screens and checks as wp-admin. With self-serve off, a site admin can create the workspace and then transfer it to the member, who manages it the same way.
+Owners and Workspace admins then run it from **Manage workspaces** on the app's Home: Dashboard, Settings, People (add, invite, change roles), Roles, Rooms, the Log and its activities (QR codes, registrations, volunteer schedules, CSV downloads), with the same screens and checks as wp-admin. Approvers approve it from the phone too, under **Waiting for approval**. With self-serve off, a site admin can create the workspace and then transfer it to the member, who manages it the same way.
 
 ## 8. Privacy checklist
 

@@ -10,8 +10,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/** Admin URL of the events screen, with optional query args. */
+/**
+ * Address of the activities screen, with optional query args: in wp-admin,
+ * or in the app's Activities screen while that is showing (or handling a
+ * form posted from it, see chkm_manage_in_app()).
+ *
+ * @param array $args Query args (action, event, workspace, chkm_notice).
+ * @return string
+ */
 function chkm_events_admin_url( array $args = [] ) {
+	if ( chkm_manage_in_app() ) {
+		return chkm_app_url( array_merge( [ 's' => 'activities' ], $args ) );
+	}
 	return add_query_arg( array_merge( [ 'page' => 'chkm-events' ], $args ), admin_url( 'admin.php' ) );
 }
 
@@ -261,6 +271,7 @@ function chkm_render_event_registrations( $event ) {
 				<input type="hidden" name="action" value="chkm_regenerate_registration_key">
 				<input type="hidden" name="event_id" value="<?php echo esc_attr( (string) $event->id ); ?>">
 				<?php wp_nonce_field( 'chkm_regenerate_registration_key' ); ?>
+				<?php chkm_in_app_field(); ?>
 				<button type="submit" class="button button-link-delete" onclick="return window.confirm(this.getAttribute('data-confirm'));" data-confirm="<?php esc_attr_e( 'Make a new sign-up link? The old link and the links already sent to people who registered stop working.', 'checkmate-checkin' ); ?>"><?php esc_html_e( 'Make a new sign-up link', 'checkmate-checkin' ); ?></button>
 			</form>
 			<?php endif; ?>
@@ -317,6 +328,7 @@ function chkm_render_event_registrations( $event ) {
 							<input type="hidden" name="action" value="chkm_admin_cancel_registration">
 							<input type="hidden" name="registration_id" value="<?php echo esc_attr( (string) $reg->id ); ?>">
 							<?php wp_nonce_field( 'chkm_admin_cancel_registration' ); ?>
+				<?php chkm_in_app_field(); ?>
 							<button type="submit" class="button-link button-link-delete" onclick="return window.confirm(this.getAttribute('data-confirm'));" data-confirm="<?php esc_attr_e( 'Cancel this registration? The person will be told.', 'checkmate-checkin' ); ?>"><?php esc_html_e( 'Cancel', 'checkmate-checkin' ); ?></button>
 						</form>
 					<?php endif; ?>
@@ -532,6 +544,7 @@ function chkm_render_event_form( $event, $ws_id = 0 ) {
 			<input type="hidden" name="workspace_id" value="<?php echo esc_attr( (string) $event->workspace_id ); ?>">
 		<?php endif; ?>
 		<?php wp_nonce_field( 'chkm_save_event' ); ?>
+				<?php chkm_in_app_field(); ?>
 		<table class="form-table" role="presentation">
 			<tr>
 				<th scope="row"><label for="chkm-title"><?php esc_html_e( 'Name', 'checkmate-checkin' ); ?></label></th>
@@ -696,6 +709,7 @@ Has everyone been free of vomiting since yesterday? | no" ); ?>"><?php echo esc_
 			<input type="hidden" name="action" value="chkm_delete_event">
 			<input type="hidden" name="event_id" value="<?php echo esc_attr( (string) $event->id ); ?>">
 			<?php wp_nonce_field( 'chkm_delete_event' ); ?>
+				<?php chkm_in_app_field(); ?>
 			<button type="submit" class="button button-link-delete"><?php esc_html_e( 'Delete activity', 'checkmate-checkin' ); ?></button>
 			<span class="description"><?php esc_html_e( 'Only activities with no check-ins can be deleted.', 'checkmate-checkin' ); ?></span>
 		</form>

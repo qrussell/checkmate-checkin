@@ -31,7 +31,7 @@ This document explains the structure. [Who sees what](AUDIENCES.md) shows each a
 - **Workspaces belong to their owners.** Whoever creates a workspace owns it. Inside it, every person has a workspace role, a bundle of permissions the workspace admin can edit. One person can hold different roles in different workspaces.
 - **Private by membership.** A workspace's people, registrations, check-ins and notes are visible only to its members, as their roles allow, and that includes site administrators. Oversight sees a workspace's name, owner and status, and looking inside takes a logged, owner-notified emergency step.
 - **The server decides.** Every request checks the person's permissions on the server. The app hides what a person cannot use, but hiding is never the protection.
-- **One app page.** A single installable page shows each person only the screens their permissions allow. Workspace owners and admins manage their workspaces there too (Settings, People, Roles, Rooms, Log: the wp-admin screens and checks, shown in the app); activity setup, oversight and reports stay in wp-admin.
+- **One app page.** A single installable page shows each person only the screens their permissions allow. Workspace owners and admins never need wp-admin: the app shows the same screens and checks for their workspaces (Dashboard, Settings, People, Roles, Rooms, Log) and activities (setup, QR codes, registrations, volunteer schedule, CSV downloads), and overseers approve drafts there. Only site-level oversight (suspend, transfer, emergency access, templates, the site-wide Reports) stays in wp-admin.
 - **Children are protected by default.** Kids' check-out needs a pickup code, a signed-in parent or authorized adult, or staff. A household code alone never releases a child.
 
 ## How the parts nest
@@ -129,7 +129,7 @@ A self-serve workspace starts as a **draft**:
 - Secure pickup, rooms and labels stay off while it is a draft, so an unreviewed workspace never handles children's pickup. If its type uses them, they are switched on when it is approved.
 - Its creator, or an admin who oversees it, can delete it while it is unapproved.
 
-An Administrator, a CheckMate Manager, or an admin of the draft's organization approves it, from the workspace's own screen or from CheckMate → Organizations, where drafts waiting for approval are listed. It becomes active for the audience it is set to, the approval is logged, and the creator gets an email.
+An Administrator, a CheckMate Manager, or an admin of the draft's organization approves it, from the workspace's own screen, from CheckMate → Organizations, where drafts waiting for approval are listed, or on a phone from **Waiting for approval** in the app's Workspaces screen (Home shows how many are waiting). It becomes active for the audience it is set to, the approval is logged, and the creator gets an email.
 
 ```mermaid
 stateDiagram-v2

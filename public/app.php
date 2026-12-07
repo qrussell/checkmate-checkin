@@ -12,9 +12,9 @@
  * - Coordinator: today's and upcoming activities with counts and links.
  *
  * It lives at /checkmate/app/, or on any page holding the [checkmate_app]
- * shortcode, which then shows the app full screen without the theme. Setup
- * of activities stays in wp-admin; workspaces are managed in the app's
- * Workspaces screen (public/app-manage.php) or in wp-admin.
+ * shortcode, which then shows the app full screen without the theme.
+ * Workspaces and activities are managed in the app's Workspaces and
+ * Activities screens (public/app-manage.php) or in wp-admin.
  *
  * The service worker caches only the app's styles, scripts, icons and an
  * offline notice, never a page with someone's data.
@@ -471,6 +471,9 @@ function chkm_app_state() {
 	} elseif ( 'workspaces' === $screen && chkm_app_may_manage_workspaces() ) {
 		// Reached from Home, not the tab bar (see chkm_render_app_manage_links()).
 		$screen = 'workspaces';
+	} elseif ( 'activities' === $screen && chkm_app_may_manage_activities() ) {
+		// Reached from Coordinator and the Workspaces screen.
+		$screen = 'activities';
 	} elseif ( 'checkin' !== $screen && ! isset( $menu[ $screen ] ) ) {
 		$screen = 'home';
 	}
@@ -529,6 +532,9 @@ function chkm_render_app_screen( array $state ) {
 			break;
 		case 'workspaces':
 			chkm_render_app_workspaces();
+			break;
+		case 'activities':
+			chkm_render_app_activities();
 			break;
 		case 'station_home':
 			chkm_render_station_home( $state['station'] );
@@ -744,6 +750,9 @@ function chkm_render_app_coordinator() {
 	}
 	?>
 	<h1><?php esc_html_e( 'Coordinator', 'checkmate-checkin' ); ?></h1>
+	<?php if ( chkm_app_may_manage_activities() ) : ?>
+		<p class="chkm-app-manage-links"><a class="chkm-button chkm-button-secondary" href="<?php echo esc_url( chkm_app_url( [ 's' => 'activities' ] ) ); ?>"><?php esc_html_e( 'Manage activities', 'checkmate-checkin' ); ?></a></p>
+	<?php endif; ?>
 	<?php if ( ! $events ) : ?>
 		<p class="chkm-note"><?php esc_html_e( 'No open or upcoming activities.', 'checkmate-checkin' ); ?></p>
 	<?php endif; ?>
@@ -793,8 +802,9 @@ function chkm_render_app_coordinator() {
 						<a href="
 						<?php
 						echo esc_url(
-							chkm_events_admin_url(
+							chkm_app_url(
 								[
+									's'      => 'activities',
 									'action' => 'edit',
 									'event'  => (int) $event->id,
 								]
@@ -804,7 +814,7 @@ function chkm_render_app_coordinator() {
 						"><?php esc_html_e( 'Edit and registrations', 'checkmate-checkin' ); ?></a>
 					<?php endif; ?>
 					<?php if ( chkm_can_in_event( 'view_reports', $event ) ) : ?>
-						<a href="<?php echo esc_url( chkm_workspaces_admin_url( [ 'action' => 'edit', 'workspace' => (int) $event->workspace_id, 'tab' => 'dashboard' ] ) ); ?>"><?php esc_html_e( 'Dashboard', 'checkmate-checkin' ); ?></a>
+						<a href="<?php echo esc_url( chkm_app_url( [ 's' => 'workspaces', 'action' => 'edit', 'workspace' => (int) $event->workspace_id, 'tab' => 'dashboard' ] ) ); ?>"><?php esc_html_e( 'Dashboard', 'checkmate-checkin' ); ?></a>
 					<?php endif; ?>
 				</p>
 			</li>

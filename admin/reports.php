@@ -74,7 +74,19 @@ function chkm_report_export_url( $kind, $workspace_id, array $range, $event_id =
  */
 function chkm_render_report_range_form( array $keep, array $range ) {
 	?>
-	<form method="get" action="<?php echo esc_url( admin_url( 'admin.php' ) ); ?>" class="chkm-report-range">
+	<?php
+	$action = admin_url( 'admin.php' );
+	if ( chkm_manage_in_app() ) {
+		// In the app the same form reloads the app's screen (public/app-manage.php).
+		$action = chkm_app_url();
+		$query  = [];
+		wp_parse_str( (string) wp_parse_url( $action, PHP_URL_QUERY ), $query );
+		$screen = 'chkm-events' === ( $keep['page'] ?? '' ) ? 'activities' : 'workspaces';
+		unset( $keep['page'] );
+		$keep = array_merge( $query, [ 's' => $screen ], $keep );
+	}
+	?>
+	<form method="get" action="<?php echo esc_url( $action ); ?>" class="chkm-report-range">
 		<?php foreach ( $keep as $name => $value ) : ?>
 			<input type="hidden" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( (string) $value ); ?>">
 		<?php endforeach; ?>
