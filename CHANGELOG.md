@@ -2,7 +2,12 @@
 
 All notable changes to CheckMate. Each version's section is published word for word as the release notes on GitLab and GitHub.
 
-## Unreleased
+## 0.1.0-beta.3 (2026-12-07)
+
+**The third preview of CheckMate 0.1.0**: run your workspaces from the app, a one-tap Install the app card, a QR-codes-only mode with sign-in and sign-up QR codes for your website, a layout that fits every screen, and easier Google sign-in setup. Try it on a test or staging site before you rely on it. Install it from Plugins → Add New Plugin → Upload Plugin with the `checkmate-checkin.zip` below, or over an earlier preview the same way (WordPress offers to replace the installed version). Sites running a preview are offered 0.1.0 as an update when it is released.
+
+### Not yet tested on real devices
+Still to be tried on real phones, tablets and printers: **offline check-in**, **scanning QR codes with the camera**, **label printing**, and **screening questions on the offline screen**. Please [report what you find](https://github.com/qrussell/checkmate-checkin/issues).
 
 ### New
 * **Install the app in one tap.** An **Install the app** card now shows when people open the app, and a **Get the app** card when they scan a check-in or sign-up QR code. On Android it installs the app straight from the card with the browser's own install prompt. On iPhone and iPad it shows the Share, **Add to Home Screen** steps, and tells people who opened the link in another app (Facebook, Gmail, Chrome...) to open it in Safari, with a **Copy link** button. The card stays out of the way: never inside the installed app or on check-in stations, and closing it hides it for 30 days. In English and Spanish.

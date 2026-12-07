@@ -4,7 +4,7 @@ Tags: check-in, event registration, attendance, qr code, kids check-in
 Requires at least: 6.4
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 0.1.0-beta.2
+Stable tag: 0.1.0-beta.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -77,6 +77,15 @@ English and Spanish (Spain es_ES, and Mexico and Latin America es_MX). CheckMate
 Open the event (or Settings, for the front door code) and use "Make a new secret URL". The old URL and printed QR codes stop working at once; print the new code.
 
 == Changelog ==
+
+= 0.1.0-beta.3 =
+* Preview release of 0.1.0 for testing. Still not tried on real devices: offline check-in, camera QR scanning, label printing, screening on the offline screen.
+* Feature: an Install the app card on the app and on QR code pages.
+* Feature: QR codes only mode, `[checkmate_qr]` sign-in and sign-up QR codes, and optional Cloudflare Turnstile spam checks.
+* Feature: manage workspaces, activities and approvals from the app, without wp-admin.
+* Change: responsive layout for phones, tablets and computers.
+* Change: easier Google sign-in setup (copyable redirect URI and a link to the Google Cloud Console).
+* Change: creating an account no longer reveals whether an email already has one.
 
 = 0.1.0-beta.2 =
 * Preview release of 0.1.0 for testing. Still not tried on real devices: offline check-in, camera QR scanning, label printing, screening on the offline screen.
