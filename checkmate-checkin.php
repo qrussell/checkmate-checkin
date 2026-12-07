@@ -9,6 +9,7 @@
  * Author:      Quentin Russell
  * License:     GPL v2 or later
  * Text Domain: checkmate-checkin
+ * Domain Path: /languages
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -98,7 +99,19 @@ function chkm_deactivate() {
 	flush_rewrite_rules();
 }
 
-add_action( 'plugins_loaded', 'chkm_maybe_upgrade' );
+add_action( 'init', 'chkm_load_textdomain', 0 );
+/**
+ * Load CheckMate's own translations (languages/), so the plugin works in the
+ * site's language. Translations installed in wp-content/languages/plugins/
+ * win, so a translator can still replace one there.
+ */
+function chkm_load_textdomain() {
+	load_plugin_textdomain( 'checkmate-checkin', false, dirname( plugin_basename( CHKM_FILE ) ) . '/languages' );
+}
+
+// On init, right after the translations: default names the upgrade stores
+// (roles, the first organization) are then in the site's language.
+add_action( 'init', 'chkm_maybe_upgrade', 1 );
 /**
  * Bring tables and roles up to date after an update installed through the
  * updater. Version 4 moves events into workspaces and Coordinators onto

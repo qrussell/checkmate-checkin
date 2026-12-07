@@ -175,7 +175,7 @@ function chkm_handle_export_households() {
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- verified above.
 	$query = isset( $_GET['q'] ) ? sanitize_text_field( wp_unslash( $_GET['q'] ) ) : '';
 	$found = chkm_search_households( $query, 100000, 0, get_current_user_id() );
-	$rows  = [ [ 'Household', 'Household code', 'Owner account', 'Email', 'Phone', 'Contact by', 'First name', 'Last name', 'Type', 'Date of birth', 'Grade', 'Alerts', 'Notes', 'Authorized adults', 'Not allowed to pick up' ] ];
+	$rows  = [ [ __( 'Household', 'checkmate-checkin' ), __( 'Household code', 'checkmate-checkin' ), __( 'Owner account', 'checkmate-checkin' ), __( 'Email', 'checkmate-checkin' ), __( 'Phone', 'checkmate-checkin' ), __( 'Contact by', 'checkmate-checkin' ), __( 'First name', 'checkmate-checkin' ), __( 'Last name', 'checkmate-checkin' ), __( 'Type', 'checkmate-checkin' ), __( 'Date of birth', 'checkmate-checkin' ), __( 'Grade', 'checkmate-checkin' ), __( 'Alerts', 'checkmate-checkin' ), __( 'Notes', 'checkmate-checkin' ), __( 'Authorized adults', 'checkmate-checkin' ), __( 'Not allowed to pick up', 'checkmate-checkin' ) ] ];
 	foreach ( $found['rows'] as $household ) {
 		$owner  = $household->owner_user_id ? get_userdata( (int) $household->owner_user_id ) : false;
 		$adults  = [];

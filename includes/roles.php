@@ -52,11 +52,11 @@ function chkm_role_definitions() {
 			'caps'  => [ CHKM_CAP_MANAGE_SETTINGS, CHKM_CAP_MANAGE_WORKSPACES, CHKM_CAP_MANAGE_PEOPLE, CHKM_CAP_CHECK_IN ],
 		],
 		'chkm_manager'  => [
-			'label' => 'CheckMate Manager',
+			'label' => __( 'CheckMate Manager', 'checkmate-checkin' ),
 			'caps'  => [ CHKM_CAP_MANAGE_WORKSPACES, CHKM_CAP_MANAGE_PEOPLE, CHKM_CAP_CHECK_IN ],
 		],
 		'chkm_member'   => [
-			'label' => 'CheckMate Member',
+			'label' => __( 'CheckMate Member', 'checkmate-checkin' ),
 			'caps'  => [ CHKM_CAP_CHECK_IN ],
 		],
 	];

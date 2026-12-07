@@ -516,7 +516,9 @@ function chkm_offline_strings() {
 	return [
 		'title'       => __( 'Offline check-in', 'checkmate-checkin' ),
 		'none'        => __( 'This device has no check-in list saved, so it cannot check people in offline. When the site is back, open the app on a station to save today\'s list.', 'checkmate-checkin' ),
+		/* translators: %d: number of households */
 		'ready'       => __( 'Ready for offline check-in: %d households saved on this device until the end of today.', 'checkmate-checkin' ),
+		/* translators: %d: number of check-ins and check-outs */
 		'queued'      => __( '%d check-ins and check-outs are waiting to be sent to the site.', 'checkmate-checkin' ),
 		'send'        => __( 'Send now', 'checkmate-checkin' ),
 		'sent'        => __( 'Sent. The site has them all.', 'checkmate-checkin' ),
@@ -526,6 +528,7 @@ function chkm_offline_strings() {
 		'notfound'    => __( 'No household with that code is saved on this device. Check in by name when the site is back.', 'checkmate-checkin' ),
 		'checkin'     => __( 'Check in', 'checkmate-checkin' ),
 		'here'        => __( 'already here', 'checkmate-checkin' ),
+		/* translators: %s: names */
 		'done'        => __( 'Checked in: %s. It will be sent to the site when the connection is back.', 'checkmate-checkin' ),
 		'pickup'      => __( 'Pickup code', 'checkmate-checkin' ),
 		'pickupnote'  => __( 'Keep this code: it is needed to pick the children up.', 'checkmate-checkin' ),
@@ -534,7 +537,9 @@ function chkm_offline_strings() {
 		'signature'   => __( 'Picked up by (name)', 'checkmate-checkin' ),
 		'checkedinby' => __( 'Checked in by (name)', 'checkmate-checkin' ),
 		'nomatch'     => __( 'No one checked in with that code.', 'checkmate-checkin' ),
+		/* translators: %s: names */
 		'out'         => __( 'Checked out: %s.', 'checkmate-checkin' ),
+		/* translators: %s: names */
 		'blocked'     => __( 'Not allowed to pick up: %s', 'checkmate-checkin' ),
 		'yes'         => __( 'Yes', 'checkmate-checkin' ),
 		'no'          => __( 'No', 'checkmate-checkin' ),
@@ -545,7 +550,9 @@ function chkm_offline_strings() {
 		'needletin'   => __( 'A screening answer needs a staff decision. Tick that you have spoken with them and they may come in, or do not check them in.', 'checkmate-checkin' ),
 		'activity'    => __( 'Activity', 'checkmate-checkin' ),
 		'next'        => __( 'Next family', 'checkmate-checkin' ),
+		/* translators: 1: person's name, 2: pickup code */
 		'changed'     => __( 'The site gave a new pickup code to %1$s: %2$s. Tell the family.', 'checkmate-checkin' ),
+		/* translators: %d: number of check-ins */
 		'failed'      => __( '%d could not be recorded (the person or the check-in was no longer there).', 'checkmate-checkin' ),
 		'online'      => __( 'You are back online.', 'checkmate-checkin' ),
 		'open'        => __( 'Open the app', 'checkmate-checkin' ),

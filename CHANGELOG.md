@@ -2,6 +2,11 @@
 
 All notable changes to CheckMate. Each version's section is published word for word as the release notes on GitLab and GitHub.
 
+## Unreleased
+
+### New
+* **In Spanish.** CheckMate ships with Spanish for Spain (es_ES) and for Mexico and Latin America (es_MX): wp-admin, the app, check-in and sign-up pages, stations, emails and text messages all follow the site language under Settings → General. Every screen now goes through WordPress translation, so other languages can be added with a plugin such as Loco Translate or from `languages/checkmate-checkin.pot`.
+
 ## 0.1.0-beta.1 (2026-12-07)
 
 **This is a preview of CheckMate 0.1.0, for trying out on a test or staging site before you rely on it.** Install it from Plugins → Add New Plugin → Upload Plugin with the `checkmate-checkin.zip` below. Sites running this preview are offered 0.1.0 as an update when it is released.

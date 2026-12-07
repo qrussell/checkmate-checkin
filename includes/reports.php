@@ -328,9 +328,9 @@ function chkm_attendance_csv_rows( array $rows, array $opts, \DateTimeZone $tz )
 	$events   = (array) ( $opts['events'] ?? [] );
 	$rooms    = (array) ( $opts['rooms'] ?? [] );
 	$first    = array_fill_keys( (array) ( $opts['first_keys'] ?? [] ), true );
-	$header   = [ 'Session', 'Activity', 'Name', 'Type', 'Room', 'Checked in', 'Checked in by', 'Check-in method', 'Checked out', 'Picked up by', 'Check-out method', 'Household', 'First time' ];
+	$header   = [ __( 'Session', 'checkmate-checkin' ), __( 'Activity', 'checkmate-checkin' ), __( 'Name', 'checkmate-checkin' ), __( 'Type', 'checkmate-checkin' ), __( 'Room', 'checkmate-checkin' ), __( 'Checked in', 'checkmate-checkin' ), __( 'Checked in by', 'checkmate-checkin' ), __( 'Check-in method', 'checkmate-checkin' ), __( 'Checked out', 'checkmate-checkin' ), __( 'Picked up by', 'checkmate-checkin' ), __( 'Check-out method', 'checkmate-checkin' ), __( 'Household', 'checkmate-checkin' ), __( 'First time', 'checkmate-checkin' ) ];
 	if ( $contacts ) {
-		array_push( $header, 'Phone', 'Email' );
+		array_push( $header, __( 'Phone', 'checkmate-checkin' ), __( 'Email', 'checkmate-checkin' ) );
 	}
 	$out  = [ $header ];
 	$seen = [];
@@ -341,7 +341,7 @@ function chkm_attendance_csv_rows( array $rows, array $opts, \DateTimeZone $tz )
 			chkm_row_session_date( $row, $tz ),
 			(string) ( $events[ (int) $row->event_id ] ?? '' ),
 			(string) $row->member_name,
-			'child' === $row->member_type ? 'Child' : 'Adult',
+			'child' === $row->member_type ? __( 'Child', 'checkmate-checkin' ) : __( 'Adult', 'checkmate-checkin' ),
 			empty( $row->room_id ) ? '' : (string) ( $rooms[ (int) $row->room_id ] ?? '' ),
 			chkm_format_utc( $row->created_at, $tz ),
 			(string) $row->signature,
@@ -350,7 +350,7 @@ function chkm_attendance_csv_rows( array $rows, array $opts, \DateTimeZone $tz )
 			(string) ( $row->out_signature ?? '' ),
 			empty( $row->out_method ) ? '' : (string) ( $methods[ $row->out_method ] ?? $row->out_method ),
 			(string) ( $row->household_name ?? '' ),
-			$new ? 'Yes' : '',
+			$new ? __( 'Yes', 'checkmate-checkin' ) : '',
 		];
 		if ( $contacts ) {
 			$line[] = '' !== (string) ( $row->guest_phone ?? '' ) ? (string) $row->guest_phone : (string) ( $row->phone ?? '' );
@@ -374,13 +374,18 @@ function chkm_attendance_csv_rows( array $rows, array $opts, \DateTimeZone $tz )
  * @return array<int, string[]>
  */
 function chkm_registrations_csv_rows( array $regs, array $fields, $contacts, \DateTimeZone $tz ) {
-	$header = [ 'Activity', 'First name', 'Last name', 'Type', 'Status', 'Confirmation code', 'Registered by', 'Registered' ];
+	$header = [ __( 'Activity', 'checkmate-checkin' ), __( 'First name', 'checkmate-checkin' ), __( 'Last name', 'checkmate-checkin' ), __( 'Type', 'checkmate-checkin' ), __( 'Status', 'checkmate-checkin' ), __( 'Confirmation code', 'checkmate-checkin' ), __( 'Registered by', 'checkmate-checkin' ), __( 'Registered', 'checkmate-checkin' ) ];
 	if ( $contacts ) {
-		array_push( $header, 'Email', 'Phone' );
+		array_push( $header, __( 'Email', 'checkmate-checkin' ), __( 'Phone', 'checkmate-checkin' ) );
 	}
 	foreach ( $fields as $label ) {
 		$header[] = (string) $label;
 	}
+	$statuses = [
+		'confirmed'  => __( 'Confirmed', 'checkmate-checkin' ),
+		'waitlisted' => __( 'Waitlist', 'checkmate-checkin' ),
+		'cancelled'  => __( 'Cancelled', 'checkmate-checkin' ),
+	];
 	$out = [ $header ];
 	foreach ( $regs as $reg ) {
 		$answers = json_decode( (string) ( $reg->answers ?? '' ), true );
@@ -389,8 +394,8 @@ function chkm_registrations_csv_rows( array $regs, array $fields, $contacts, \Da
 				(string) ( $reg->event_title ?? '' ),
 				(string) $person->first_name,
 				(string) $person->last_name,
-				'child' === $person->member_type ? 'Child' : 'Adult',
-				(string) $reg->status,
+				'child' === $person->member_type ? __( 'Child', 'checkmate-checkin' ) : __( 'Adult', 'checkmate-checkin' ),
+				(string) ( $statuses[ $reg->status ] ?? $reg->status ),
 				(string) $reg->confirmation_code,
 				(string) $reg->contact_name,
 				chkm_format_utc( $reg->created_at, $tz ),
@@ -401,7 +406,7 @@ function chkm_registrations_csv_rows( array $regs, array $fields, $contacts, \Da
 			}
 			foreach ( array_keys( $fields ) as $key ) {
 				$value  = is_array( $answers ) && isset( $answers[ $key ] ) ? $answers[ $key ] : '';
-				$line[] = is_bool( $value ) ? ( $value ? 'Yes' : '' ) : ( is_scalar( $value ) ? (string) $value : '' );
+				$line[] = is_bool( $value ) ? ( $value ? __( 'Yes', 'checkmate-checkin' ) : '' ) : ( is_scalar( $value ) ? (string) $value : '' );
 			}
 			$out[] = $line;
 		}
@@ -416,7 +421,7 @@ function chkm_registrations_csv_rows( array $regs, array $fields, $contacts, \Da
  * @return array<int, string[]>
  */
 function chkm_overview_csv_rows( array $lines ) {
-	$out = [ [ 'Workspace', 'Organization', 'Type', 'Status', 'Activities', 'Sessions', 'Check-ins', 'People', 'First-time', 'Registered' ] ];
+	$out = [ [ __( 'Workspace', 'checkmate-checkin' ), __( 'Organization', 'checkmate-checkin' ), __( 'Type', 'checkmate-checkin' ), __( 'Status', 'checkmate-checkin' ), __( 'Activities', 'checkmate-checkin' ), __( 'Sessions', 'checkmate-checkin' ), __( 'Check-ins', 'checkmate-checkin' ), __( 'People', 'checkmate-checkin' ), __( 'First-time', 'checkmate-checkin' ), __( 'Registered', 'checkmate-checkin' ) ] ];
 	foreach ( $lines as $line ) {
 		$out[] = [
 			(string) $line['name'],

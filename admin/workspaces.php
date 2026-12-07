@@ -1661,10 +1661,8 @@ function chkm_describe_log_entry( $row, array $roles ) {
 			return __( 'Made a new workspace link.', 'checkmate-checkin' );
 		case 'role_granted':
 			return '' !== ( $d['from'] ?? '' )
-				/* translators: 1: person, 2: old role, 3: new role */
-				? sprintf( __( 'Changed %1$s from %2$s to %3$s.', 'checkmate-checkin' ), $who, $role( $d['from'] ), $role( $d['role'] ?? '' ) )
-				/* translators: 1: person, 2: role */
-				: sprintf( __( 'Gave %1$s the role %2$s.', 'checkmate-checkin' ), $who, $role( $d['role'] ?? '' ) );
+				? sprintf( /* translators: 1: person, 2: old role, 3: new role */ __( 'Changed %1$s from %2$s to %3$s.', 'checkmate-checkin' ), $who, $role( $d['from'] ), $role( $d['role'] ?? '' ) )
+				: sprintf( /* translators: 1: person, 2: role */ __( 'Gave %1$s the role %2$s.', 'checkmate-checkin' ), $who, $role( $d['role'] ?? '' ) );
 		case 'role_removed':
 			/* translators: %s: person */
 			return sprintf( __( 'Removed %s from the workspace.', 'checkmate-checkin' ), $who );

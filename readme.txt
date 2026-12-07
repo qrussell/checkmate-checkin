@@ -67,6 +67,10 @@ Yes. Put `[checkmate_register event="ID"]` on any page (the event's screen shows
 
 Add your Twilio Account SID, Auth Token and number under CheckMate → Settings. People can then choose a text instead of an email. Without Twilio, confirmations go by email.
 
+= Which languages does it support? =
+
+English and Spanish (Spain es_ES, and Mexico and Latin America es_MX). CheckMate uses the site language from Settings → General for wp-admin, the app, check-in and sign-up pages, emails and text messages. To add another language, translate `languages/checkmate-checkin.pot` with a plugin such as Loco Translate or with Poedit.
+
 = What if a link gets shared too widely? =
 
 Open the event (or Settings, for the front door code) and use "Make a new secret URL". The old URL and printed QR codes stop working at once; print the new code.

@@ -56,7 +56,7 @@
 			stop.type = 'button';
 			stop.className = 'chkm-button';
 			stop.textContent = '×';
-			stop.setAttribute( 'aria-label', 'Close' );
+			stop.setAttribute( 'aria-label', config.close || 'Close' );
 			overlay.appendChild( video );
 			overlay.appendChild( stop );
 			document.body.appendChild( overlay );

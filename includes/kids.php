@@ -235,10 +235,8 @@ function chkm_room_rules_text( $room ) {
 	if ( null !== $room->min_age_months || null !== $room->max_age_months ) {
 		$from    = null !== $room->min_age_months ? $age( (int) $room->min_age_months ) : '0';
 		$parts[] = null !== $room->max_age_months
-			/* translators: 1: youngest age, 2: oldest age */
-			? sprintf( __( 'Ages %1$s–%2$s', 'checkmate-checkin' ), $from, $age( (int) $room->max_age_months ) )
-			/* translators: %s: youngest age */
-			: sprintf( __( 'Ages %s and up', 'checkmate-checkin' ), $from );
+			? sprintf( /* translators: 1: youngest age, 2: oldest age */ __( 'Ages %1$s–%2$s', 'checkmate-checkin' ), $from, $age( (int) $room->max_age_months ) )
+			: sprintf( /* translators: %s: youngest age */ __( 'Ages %s and up', 'checkmate-checkin' ), $from );
 	}
 	if ( null !== $room->min_grade || null !== $room->max_grade ) {
 		$lo      = null !== $room->min_grade ? $grades[ (int) $room->min_grade ] : $grades[-2];
