@@ -12,7 +12,7 @@ Your organization's sign-in page is at `your-site/checkmate/account/`. Check-in 
 
 - **Sign in** with your email or username and password. If you already have an account on the website, use it.
 - **Create an account** if you don't have one. You confirm your email address before you can sign in. Some organizations approve new accounts first, or let people join only from an invite.
-- **Continue with Google** appears if your organization turned it on.
+- **Continue with Google** appears if your organization turned it on. If you already have an account with the same Gmail address, Google signs you straight into it. With another email address, CheckMate emails you a link the first time to make sure the account is yours; after that, Google signs you in directly.
 - If someone invited you by email, open the link in the email: it creates your account and adds you to their program.
 
 Five wrong passwords lock the account for 15 minutes, and you get an email about it.
