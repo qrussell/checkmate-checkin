@@ -87,3 +87,113 @@ body.chkm-checkin {
 	font-size: 0.9rem;
 	opacity: 0.75;
 }
+
+/* "Install the app" card (templates/install-banner.php, assets/install.js). */
+.chkm-install {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+	padding: 14px 12px 14px 16px;
+	border: 2px solid var(--chkm-accent);
+	border-radius: 14px;
+	background: var(--chkm-card);
+	color: var(--chkm-text);
+	text-align: left;
+	font-size: 0.95rem;
+	line-height: 1.4;
+}
+
+.chkm-install[hidden],
+.chkm-install [hidden] {
+	display: none;
+}
+
+/* In the app it floats above the menu, so it is the first thing seen. */
+.chkm-install-app {
+	position: fixed;
+	right: 12px;
+	bottom: calc(80px + env(safe-area-inset-bottom));
+	left: 12px;
+	z-index: 5;
+	max-width: 480px;
+	margin: 0 auto;
+	box-shadow: 0 10px 34px rgba(0, 0, 0, 0.25);
+}
+
+/* On a page a QR code opens it sits above the form, out of the way. */
+.chkm-install-link {
+	margin: -8px -8px 20px;
+}
+
+.chkm-install-icon {
+	flex: none;
+	width: 48px;
+	height: 48px;
+	border-radius: 11px;
+}
+
+.chkm-install-body {
+	flex: 1;
+	min-width: 0;
+}
+
+.chkm-install-body p {
+	margin: 0 0 8px;
+}
+
+.chkm-install .chkm-install-title {
+	margin: 0 0 2px;
+	font-weight: 700;
+	font-size: 1.05rem;
+}
+
+.chkm-install-go,
+.chkm-install-copy {
+	display: inline-block;
+	min-height: 44px;
+	margin-top: 2px;
+	padding: 10px 20px;
+	border: 0;
+	border-radius: 10px;
+	background: var(--chkm-accent);
+	color: #fff;
+	font: inherit;
+	font-weight: 600;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+@media (prefers-color-scheme: dark) {
+	.chkm-install-go,
+	.chkm-install-copy {
+		color: #0b1530;
+	}
+}
+
+.chkm-install-steps {
+	margin: 4px 0 0;
+	padding-left: 1.3em;
+}
+
+.chkm-install-steps li {
+	margin-bottom: 4px;
+}
+
+.chkm-install-share {
+	vertical-align: -3px;
+	color: var(--chkm-accent);
+}
+
+.chkm-install-close {
+	flex: none;
+	width: 36px;
+	height: 36px;
+	margin: -6px -2px 0 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font-size: 1.6rem;
+	line-height: 1;
+	cursor: pointer;
+	opacity: 0.7;
+}

@@ -30,6 +30,12 @@ $chkm_open     = $chkm_event ? [] : array_values( array_filter( chkm_get_events(
 </head>
 <body class="chkm-checkin<?php echo $chkm_event ? ' chkm-checkin-event' : ''; ?>">
 	<main class="chkm-card">
+		<?php
+		if ( ! chkm_acting_station() ) {
+			$chkm_install_mode = 'link';
+			include CHKM_DIR . 'templates/install-banner.php';
+		}
+		?>
 		<?php if ( $chkm_event ) : ?>
 			<p class="chkm-org"><?php echo esc_html( $chkm_org_name ); ?></p>
 			<h1><?php echo esc_html( $chkm_event->title ); ?></h1>

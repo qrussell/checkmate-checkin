@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: CheckMate 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/qrussell/checkmate-checkin/issues\n"
-"POT-Creation-Date: 2026-12-07T17:00:03+00:00\n"
+"POT-Creation-Date: 2026-12-07T18:42:23+00:00\n"
 "PO-Revision-Date: 2026-12-07 00:00+0000\n"
 "Last-Translator: CheckMate\n"
 "Language-Team: Spanish\n"
@@ -1130,7 +1130,7 @@ msgstr "Primera vez"
 msgid "%1$d on %2$s"
 msgstr "%1$d el %2$s"
 
-#. translators: 1: check-ins, 2: capacity, 3: percent, 4: date
+#. translators: 1: check-ins, 2: date
 #: admin/reports.php:163
 #, php-format
 msgid "%1$d of %2$d (%3$d%%) on %4$s"
@@ -2905,7 +2905,7 @@ msgstr "Creó un nuevo enlace del espacio de trabajo."
 msgid "Changed %1$s from %2$s to %3$s."
 msgstr "Cambió a %1$s de %2$s a %3$s."
 
-#. translators: 1: person, 2: role
+#. translators: 1: person, 2: old role, 3: new role
 #: admin/workspaces.php:1665
 #, php-format
 msgid "Gave %1$s the role %2$s."
@@ -3455,7 +3455,7 @@ msgstr "%dº grado"
 msgid "Ages %1$s–%2$s"
 msgstr "Edades %1$s–%2$s"
 
-#. translators: %s: youngest age
+#. translators: 1: youngest age, 2: oldest age
 #: includes/kids.php:239
 #, php-format
 msgid "Ages %s and up"
@@ -4884,6 +4884,7 @@ msgstr "Mi pase"
 msgid "Set up your household first. Your pass then shows here."
 msgstr "Configura primero tu familia. Después tu pase aparecerá aquí."
 
+#. translators: %s: person's name
 #: public/app-member.php:92 public/checkin.php:1054 public/checkin.php:1560
 msgid "Set up my household"
 msgstr "Configurar mi familia"
@@ -6065,41 +6066,71 @@ msgstr "¿Tienes una cuenta? Inicia sesión para usar tu familia."
 msgid "Your account"
 msgstr "Tu cuenta"
 
-#: templates/app-page.php:53
-msgid ""
-"To add this app to your home screen, tap Share, then \"Add to Home Screen\"."
-msgstr ""
-"Para agregar esta app a tu pantalla de inicio, toca Compartir y luego "
-"\"Agregar a pantalla de inicio\"."
-
-#: templates/app-page.php:54
-msgid "Add to home screen"
-msgstr "Agregar a la pantalla de inicio"
-
-#: templates/app-page.php:55 templates/app-page.php:57
+#: templates/app-page.php:52
 msgid "Close"
 msgstr "Cerrar"
 
-#: templates/checkin-page.php:44
+#: templates/checkin-page.php:50
 msgid "No events are open for check-in right now."
 msgstr "Ahora mismo no hay eventos abiertos para registrar la entrada."
 
-#: templates/checkin-page.php:46
+#: templates/checkin-page.php:52
 msgid "Choose your event to check in."
 msgstr "Elige tu evento para registrar la entrada."
 
-#~ msgid ""
-#~ "Authorized adult added, but no account uses that email, so they can only "
-#~ "pick up with the pickup code."
-#~ msgstr ""
-#~ "Adulto autorizado agregado, pero ninguna cuenta usa ese correo "
-#~ "electrónico, así que solo podrá recoger con el código de recogida."
+#: templates/install-banner.php:21 templates/install-banner.php:24
+msgid "Install the app"
+msgstr "Instala la app"
 
-#~ msgid ""
-#~ "Staff see this list at check-out. Someone with an account here (enter the "
-#~ "email they sign in with) can also check your children in and out from "
-#~ "their own phone."
-#~ msgstr ""
-#~ "El personal ve esta lista al registrar la salida. Alguien con cuenta aquí "
-#~ "(escribe el correo con el que inicia sesión) también puede registrar la "
-#~ "entrada y salida de tus hijos desde su propio teléfono."
+#: templates/install-banner.php:26
+msgid "Check in and sign up faster next time, right from your home screen."
+msgstr "La próxima vez, registra la entrada e inscríbete más rápido, desde tu pantalla de inicio."
+
+#: templates/install-banner.php:27
+msgid "Get the app"
+msgstr "Obtener la app"
+
+#: templates/install-banner.php:29
+msgid "Open it from your home screen, full screen, like any other app."
+msgstr "Ábrela desde tu pantalla de inicio, a pantalla completa, como cualquier otra app."
+
+#: templates/install-banner.php:30
+msgid "Install"
+msgstr "Instalar"
+
+#. translators: %s: the Share icon (a square with an arrow pointing up).
+#: templates/install-banner.php:35
+#, php-format
+msgid "Tap Share %s in the browser bar."
+msgstr "Toca Compartir %s en la barra del navegador."
+
+#: templates/install-banner.php:38
+msgid "Scroll down and tap \"Add to Home Screen\"."
+msgstr "Desliza hacia abajo y toca \"Agregar a pantalla de inicio\"."
+
+#: templates/install-banner.php:39
+msgid "Tap \"Add\". The app is on your home screen."
+msgstr "Toca \"Agregar\". La app ya está en tu pantalla de inicio."
+
+#: templates/install-banner.php:42
+msgid ""
+"To install the app, open this page in Safari, then tap Share and \"Add to "
+"Home Screen\"."
+msgstr "Para instalar la app, abre esta página en Safari y toca Compartir y \"Agregar a pantalla de inicio\"."
+
+#: templates/install-banner.php:43
+msgid "Link copied. Paste it in Safari."
+msgstr "Enlace copiado. Pégalo en Safari."
+
+#: templates/install-banner.php:43
+msgid "Copy link"
+msgstr "Copiar enlace"
+
+#: templates/install-banner.php:45
+msgid ""
+"Open your browser menu (⋮) and tap \"Install app\" or \"Add to Home screen\"."
+msgstr "Abre el menú del navegador (⋮) y toca \"Instalar app\" o \"Agregar a la pantalla principal\"."
+
+#: templates/install-banner.php:48
+msgid "Not now"
+msgstr "Ahora no"

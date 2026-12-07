@@ -157,42 +157,6 @@ body.chkm-app {
 	font-weight: 600;
 }
 
-.chkm-app-install {
-	position: fixed;
-	right: 12px;
-	bottom: calc(80px + env(safe-area-inset-bottom));
-	left: 12px;
-	z-index: 3;
-	display: flex;
-	align-items: center;
-	gap: 12px;
-	max-width: 480px;
-	margin: 0 auto;
-	padding: 12px 16px;
-	border-radius: 12px;
-	background: var(--chkm-card);
-	box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
-}
-
-.chkm-app-install[hidden],
-.chkm-app-install [hidden] {
-	display: none;
-}
-
-.chkm-app-install p {
-	flex: 1;
-	margin: 0;
-	font-size: 0.9rem;
-}
-
-.chkm-app-install-close {
-	border: 0;
-	background: none;
-	color: inherit;
-	font-size: 1.4rem;
-	cursor: pointer;
-}
-
 .chkm-app-make-station .chkm-form label {
 	display: block;
 	margin-bottom: 12px;

@@ -2,6 +2,11 @@
 
 All notable changes to CheckMate. Each version's section is published word for word as the release notes on GitLab and GitHub.
 
+## Unreleased
+
+### New
+* **Install the app in one tap.** An **Install the app** card now shows when people open the app, and a **Get the app** card when they scan a check-in or sign-up QR code. On Android it installs the app straight from the card with the browser's own install prompt. On iPhone and iPad it shows the Share, **Add to Home Screen** steps, and tells people who opened the link in another app (Facebook, Gmail, Chrome...) to open it in Safari, with a **Copy link** button. The card stays out of the way: never inside the installed app or on check-in stations, and closing it hides it for 30 days. In English and Spanish.
+
 ## 0.1.0-beta.2 (2026-12-07)
 
 **The second preview of CheckMate 0.1.0**, now in Spanish and with households shared between two parents. Like the first preview, try it on a test or staging site before you rely on it. Install it from Plugins → Add New Plugin → Upload Plugin with the `checkmate-checkin.zip` below, or over 0.1.0-beta.1 the same way (WordPress offers to replace the installed version). Sites running a preview are offered 0.1.0 as an update when it is released.

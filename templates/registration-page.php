@@ -23,6 +23,12 @@ $chkm_when = chkm_event_when( $chkm_event );
 </head>
 <body class="chkm-checkin chkm-register-page">
 	<main class="chkm-card">
+		<?php
+		if ( ! chkm_acting_station() ) {
+			$chkm_install_mode = 'link';
+			include CHKM_DIR . 'templates/install-banner.php';
+		}
+		?>
 		<p class="chkm-org"><?php echo esc_html( chkm_organization_name() ); ?></p>
 		<h1><?php echo esc_html( $chkm_event->title ); ?></h1>
 		<?php if ( '' !== $chkm_when || '' !== $chkm_event->location ) : ?>
