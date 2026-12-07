@@ -32,6 +32,7 @@ CheckMate gives every program its own workspace, and every activity in it a chec
 * **Presets.** A general event lets anyone check in and out without codes; Kids' check-in uses pickup codes.
 * **Private workspaces.** The person who creates a workspace owns it. Site admins see other workspaces by name, owner and status only; looking inside takes logged emergency access with a reason the owner is told, optionally approved by a second admin.
 * **Sign-in and sign-up** at /checkmate/account/ or with `[checkmate_account]`: existing WordPress users sign in as usual, new members sign up (open, with approval, or by invite), and Continue with Google links to the same account.
+* **QR codes only** (optional): hide the app and sign-in page from people who just browse to them; people get in with the sign-in and sign-up QR codes (`[checkmate_qr]`), an activity's QR code or an invite. Optional Cloudflare Turnstile spam check on sign-ups.
 * **Site roles:** Administrator, CheckMate Manager (oversees every workspace, keeps the People directory of their own workspaces), CheckMate Member (parents and members), and Guest (no account). CheckMate access sits beside the WordPress role and never adds WordPress admin rights.
 * **People directory** for Administrators and Managers, limited to the households of their own workspaces, with CSV export.
 * **Households** with a household code, contact details (email or phone), members (children and adults) and authorized adults.

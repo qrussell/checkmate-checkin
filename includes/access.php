@@ -1,0 +1,444 @@
+<?php
+/**
+ * "QR codes only": hide the app and the account page from people who just
+ * browse to them, and protect website sign-ups.
+ *
+ * When the setting is on, /checkmate/app/, /checkmate/account/, a page
+ * holding [checkmate_app] and the [checkmate_account] shortcode answer with
+ * the site's normal 404, unless the visitor:
+ *
+ * - is signed in, or this device is a check-in station;
+ * - came through a sign-in or sign-up link (/checkmate/go/<key>/, the link
+ *   in the QR codes), a check-in or sign-up link of an activity, or a link
+ *   that carries the pass (emails, the installed app's start address); or
+ * - opens a link from an email that carries its own token: a workspace or
+ *   co-parent invite, an email confirmation, a Google link confirmation.
+ *
+ * Any of those leaves a "pass" cookie on the device for a year, so later
+ * visits, and signing in again after signing out, keep working. The pass is
+ * derived from the access key, so making a new key retires every printed QR
+ * code and every pass at once. Signed-in people get their pass renewed.
+ *
+ * Website sign-ups (account sign-up and guest registration) can also ask for
+ * a Cloudflare Turnstile check. They already have a hidden bot field, a limit
+ * per visitor, email confirmation and the "needs approval" sign-up mode.
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/** Option holding the access settings. */
+define( 'CHKM_ACCESS_OPTION', 'chkm_access' );
+
+/** Option holding the key of the sign-in and sign-up links. */
+define( 'CHKM_ACCESS_KEY_OPTION', 'chkm_access_key' );
+
+/** Cookie that lets this device open the app and account page. */
+define( 'CHKM_PASS_COOKIE', 'chkm_pass' );
+
+/** How long the pass cookie lasts. */
+define( 'CHKM_PASS_TTL', 365 * DAY_IN_SECONDS );
+
+/** Cloudflare Turnstile endpoints. */
+define( 'CHKM_TURNSTILE_SCRIPT', 'https://challenges.cloudflare.com/turnstile/v0/api.js' );
+define( 'CHKM_TURNSTILE_VERIFY', 'https://challenges.cloudflare.com/turnstile/v0/siteverify' );
+
+// ---------------------------------------------------------------------------
+// Settings and pure helpers
+// ---------------------------------------------------------------------------
+
+/**
+ * Access settings with defaults.
+ *
+ * @return array{qr_only: bool, turnstile_site_key: string, turnstile_secret: string}
+ */
+function chkm_get_access_settings() {
+	$saved = get_option( CHKM_ACCESS_OPTION, [] );
+	$saved = is_array( $saved ) ? $saved : [];
+	return [
+		'qr_only'            => ! empty( $saved['qr_only'] ),
+		'turnstile_site_key' => (string) ( $saved['turnstile_site_key'] ?? '' ),
+		'turnstile_secret'   => (string) ( $saved['turnstile_secret'] ?? '' ),
+	];
+}
+
+/**
+ * Clean submitted access settings. A blank Turnstile secret keeps the saved one.
+ *
+ * @param mixed $input Raw form values.
+ * @param array $saved Current settings.
+ * @return array
+ */
+function chkm_clean_access_settings( $input, array $saved ) {
+	$input  = is_array( $input ) ? $input : [];
+	$secret = trim( (string) ( $input['turnstile_secret'] ?? '' ) );
+	return [
+		'qr_only'            => ! empty( $input['qr_only'] ),
+		'turnstile_site_key' => preg_replace( '/[^A-Za-z0-9_\-]/', '', (string) ( $input['turnstile_site_key'] ?? '' ) ),
+		'turnstile_secret'   => '' !== $secret ? preg_replace( '/[^A-Za-z0-9_\-]/', '', $secret ) : (string) ( $saved['turnstile_secret'] ?? '' ),
+	];
+}
+
+/**
+ * Whether "QR codes only" is on.
+ *
+ * @return bool
+ */
+function chkm_qr_only() {
+	return chkm_get_access_settings()['qr_only'];
+}
+
+/**
+ * Whether the Turnstile check is set up.
+ *
+ * @return bool
+ */
+function chkm_turnstile_ready() {
+	$s = chkm_get_access_settings();
+	return '' !== $s['turnstile_site_key'] && '' !== $s['turnstile_secret'];
+}
+
+/**
+ * The key in the sign-in and sign-up links, created on first use.
+ *
+ * @return string
+ */
+function chkm_get_access_key() {
+	$key = get_option( CHKM_ACCESS_KEY_OPTION );
+	if ( ! chkm_is_well_formed_key( $key ) ) {
+		$key = chkm_generate_secret_key();
+		update_option( CHKM_ACCESS_KEY_OPTION, $key, false );
+	}
+	return $key;
+}
+
+/**
+ * Replace the access key: printed sign-in and sign-up QR codes, and every
+ * pass on people's devices, stop working. Signed-in people are not affected.
+ *
+ * @return string The new key.
+ */
+function chkm_regenerate_access_key() {
+	$key = chkm_generate_secret_key();
+	update_option( CHKM_ACCESS_KEY_OPTION, $key, false );
+	return $key;
+}
+
+/**
+ * The pass for a key: what the cookie and pass links hold. Never the key
+ * itself, so a pass can't be turned back into a sign-up link.
+ *
+ * @param string $key  Access key.
+ * @param string $salt Site secret.
+ * @return string
+ */
+function chkm_pass_for_key( $key, $salt ) {
+	return substr( hash_hmac( 'sha256', 'chkm_pass|' . $key, $salt ), 0, 40 );
+}
+
+/**
+ * This site's current pass.
+ *
+ * @return string
+ */
+function chkm_current_pass() {
+	return chkm_pass_for_key( chkm_get_access_key(), wp_salt( 'auth' ) );
+}
+
+/**
+ * Whether a value is this site's current pass (timing-safe).
+ *
+ * @param mixed $value Value from a cookie or link.
+ * @return bool
+ */
+function chkm_pass_matches( $value ) {
+	return is_string( $value ) && 40 === strlen( $value ) && hash_equals( chkm_current_pass(), $value );
+}
+
+/**
+ * The sign-in or sign-up link that QR codes carry. With "QR codes only" off,
+ * the plain app or sign-up address.
+ *
+ * @param string $which signin or signup.
+ * @param bool   $qr_only Whether "QR codes only" is on.
+ * @param string $key     Access key.
+ * @return string
+ */
+function chkm_access_link( $which, $qr_only = null, $key = null ) {
+	$qr_only = null === $qr_only ? chkm_qr_only() : $qr_only;
+	if ( ! $qr_only ) {
+		return 'signup' === $which ? chkm_account_url( [ 'view' => 'signup' ] ) : chkm_app_url();
+	}
+	$key = null === $key ? chkm_get_access_key() : $key;
+	if ( get_option( 'permalink_structure' ) ) {
+		return home_url( user_trailingslashit( CHKM_URL_BASE . '/go/' . $key . ( 'signup' === $which ? '/signup' : '' ) ) );
+	}
+	$url = add_query_arg( 'chkm_go', $key, home_url( '/' ) );
+	return 'signup' === $which ? add_query_arg( 'chkm_to', 'signup', $url ) : $url;
+}
+
+/**
+ * A link that also carries the pass, for emails sent to one person, so it
+ * opens on any of their devices.
+ *
+ * @param string $url Link.
+ * @return string
+ */
+function chkm_with_pass( $url ) {
+	return chkm_qr_only() ? add_query_arg( 'chkm_pass', chkm_current_pass(), $url ) : $url;
+}
+
+// ---------------------------------------------------------------------------
+// Who may see the app and the account page
+// ---------------------------------------------------------------------------
+
+/**
+ * Leave the pass on this device (once per request).
+ */
+function chkm_grant_pass() {
+	$GLOBALS['chkm_pass_granted'] = true;
+	if ( ! chkm_qr_only() || ! empty( $GLOBALS['chkm_pass_cookie_sent'] ) || headers_sent() ) {
+		return;
+	}
+	$GLOBALS['chkm_pass_cookie_sent'] = true;
+	setcookie(
+		CHKM_PASS_COOKIE,
+		chkm_current_pass(),
+		[
+			'expires'  => time() + CHKM_PASS_TTL,
+			'path'     => COOKIEPATH ? COOKIEPATH : '/',
+			'domain'   => COOKIE_DOMAIN ? COOKIE_DOMAIN : '',
+			'secure'   => is_ssl(),
+			'httponly' => true,
+			'samesite' => 'Lax',
+		]
+	);
+}
+
+/**
+ * Whether this visitor may see the app and the account page.
+ *
+ * @return bool
+ */
+function chkm_visitor_has_access() {
+	if ( ! chkm_qr_only() || is_user_logged_in() || ! empty( $GLOBALS['chkm_pass_granted'] ) ) {
+		return true;
+	}
+	$cookie = isset( $_COOKIE[ CHKM_PASS_COOKIE ] ) ? preg_replace( '/[^a-f0-9]/', '', (string) wp_unslash( $_COOKIE[ CHKM_PASS_COOKIE ] ) ) : '';
+	if ( chkm_pass_matches( $cookie ) ) {
+		return true;
+	}
+	return function_exists( 'chkm_current_station' ) && (bool) chkm_current_station();
+}
+
+/**
+ * Whether the account page request carries an email link's own token, which
+ * its handler checks: an email confirmation, a Google link confirmation, a
+ * workspace or household invite, or a Google link waiting for a password.
+ *
+ * @return bool
+ */
+function chkm_account_request_has_token() {
+	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- these links carry their own single-use tokens.
+	if ( isset( $_GET['chkm_verify'] ) || isset( $_GET['chkm_link_ok'] ) ) {
+		return true;
+	}
+	if ( isset( $_GET['chkm_invite'] ) && chkm_get_invite( sanitize_text_field( wp_unslash( $_GET['chkm_invite'] ) ) ) ) {
+		return true;
+	}
+	if ( isset( $_GET['chkm_link'] ) ) {
+		$token = preg_replace( '/[^A-Za-z0-9]/', '', (string) wp_unslash( $_GET['chkm_link'] ) );
+		return '' !== $token && false !== get_transient( 'chkm_gl_' . hash( 'sha256', $token ) );
+	}
+	// phpcs:enable WordPress.Security.NonceVerification.Recommended
+	return false;
+}
+
+/**
+ * Gate for the app and the account page: true to go on, false after
+ * answering with the site's 404.
+ *
+ * @param bool $account This is the account page (email links may open it).
+ * @return bool
+ */
+function chkm_access_gate( $account = false ) {
+	if ( ! chkm_qr_only() ) {
+		return true;
+	}
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- the pass is a secret of its own.
+	$pass = isset( $_GET['chkm_pass'] ) ? preg_replace( '/[^a-f0-9]/', '', (string) wp_unslash( $_GET['chkm_pass'] ) ) : '';
+	if ( '' !== $pass && chkm_pass_matches( $pass ) ) {
+		chkm_grant_pass();
+		$url = remove_query_arg( 'chkm_pass' );
+		wp_safe_redirect( $url );
+		exit;
+	}
+	if ( is_user_logged_in() ) {
+		chkm_grant_pass();
+		return true;
+	}
+	if ( chkm_visitor_has_access() ) {
+		return true;
+	}
+	if ( $account && chkm_account_request_has_token() ) {
+		chkm_grant_pass();
+		return true;
+	}
+	chkm_not_found();
+	return false;
+}
+
+// ---------------------------------------------------------------------------
+// The sign-in and sign-up links: /checkmate/go/<key>/ and /checkmate/go/<key>/signup/
+// ---------------------------------------------------------------------------
+
+add_action( 'init', 'chkm_register_access_rewrite' );
+/** Route the sign-in and sign-up links. */
+function chkm_register_access_rewrite() {
+	add_rewrite_rule( '^' . CHKM_URL_BASE . '/go/([A-Za-z0-9]{' . CHKM_KEY_LENGTH . '})/signup/?$', 'index.php?chkm_go=$matches[1]&chkm_to=signup', 'top' );
+	add_rewrite_rule( '^' . CHKM_URL_BASE . '/go/([A-Za-z0-9]{' . CHKM_KEY_LENGTH . '})/?$', 'index.php?chkm_go=$matches[1]', 'top' );
+}
+
+add_action( 'init', 'chkm_access_check_rewrite', 98 );
+/** Sites updated from an earlier version don't know the sign-in links yet: rebuild the rules once. */
+function chkm_access_check_rewrite() {
+	$rules = get_option( 'rewrite_rules' );
+	if ( is_array( $rules ) && $rules && ! isset( $rules[ '^' . CHKM_URL_BASE . '/go/([A-Za-z0-9]{' . CHKM_KEY_LENGTH . '})/?$' ] ) ) {
+		update_option( 'chkm_flush_rewrites', 1 );
+	}
+}
+
+add_filter( 'query_vars', 'chkm_access_query_vars' );
+/**
+ * Let WordPress read chkm_go and chkm_to.
+ *
+ * @param string[] $vars Public query vars.
+ * @return string[]
+ */
+function chkm_access_query_vars( $vars ) {
+	$vars[] = 'chkm_go';
+	$vars[] = 'chkm_to';
+	return $vars;
+}
+
+add_action( 'template_redirect', 'chkm_maybe_follow_access_link', -1 );
+/** A sign-in or sign-up link: leave the pass and go on; a wrong key gets a 404. */
+function chkm_maybe_follow_access_link() {
+	$key = (string) get_query_var( 'chkm_go' );
+	if ( '' === $key ) {
+		return;
+	}
+	if ( ! chkm_is_well_formed_key( $key ) || ! hash_equals( chkm_get_access_key(), $key ) ) {
+		chkm_not_found();
+		return;
+	}
+	nocache_headers();
+	chkm_grant_pass();
+	$signup = 'signup' === get_query_var( 'chkm_to' );
+	if ( $signup && ! is_user_logged_in() ) {
+		wp_safe_redirect( chkm_account_url( [ 'view' => 'signup' ] ) );
+	} else {
+		wp_safe_redirect( chkm_app_url() );
+	}
+	exit;
+}
+
+// ---------------------------------------------------------------------------
+// [checkmate_qr]: a sign-in or sign-up QR code for a website page
+// ---------------------------------------------------------------------------
+
+add_shortcode( 'checkmate_qr', 'chkm_qr_shortcode' );
+/**
+ * [checkmate_qr link="signin|signup" size="200" title="..."]: a QR code for
+ * the sign-in or sign-up link, with the link under it for people reading on
+ * their phone.
+ *
+ * @param array|string $atts Shortcode attributes.
+ * @return string
+ */
+function chkm_qr_shortcode( $atts ) {
+	$atts  = shortcode_atts(
+		[
+			'link'  => 'signin',
+			'size'  => 200,
+			'title' => '',
+		],
+		$atts,
+		'checkmate_qr'
+	);
+	$which = 'signup' === $atts['link'] ? 'signup' : 'signin';
+	$size  = max( 120, min( 600, absint( $atts['size'] ) ) );
+	$url   = chkm_access_link( $which );
+	$title = '' !== $atts['title'] ? $atts['title'] : ( 'signup' === $which ? __( 'Create your account', 'checkmate-checkin' ) : __( 'Sign in to the app', 'checkmate-checkin' ) );
+	if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+		define( 'DONOTCACHEPAGE', true ); // A new key must show up at once.
+	}
+	chkm_enqueue_access_qr();
+	ob_start();
+	?>
+	<figure class="chkm-access-qr" style="text-align:center;margin:1.5em auto;max-width:<?php echo esc_attr( (string) ( $size + 40 ) ); ?>px">
+		<figcaption style="font-weight:600;margin-bottom:.5em"><?php echo esc_html( $title ); ?></figcaption>
+		<div class="chkm-qr" data-url="<?php echo esc_attr( $url ); ?>" data-size="<?php echo esc_attr( (string) $size ); ?>" role="img" aria-label="<?php echo esc_attr( $title ); ?>" style="display:inline-block;background:#fff;padding:8px;line-height:0"></div>
+		<p style="margin:.5em 0 0;font-size:.9em">
+			<?php esc_html_e( 'On this phone? Tap here instead:', 'checkmate-checkin' ); ?><br>
+			<a href="<?php echo esc_url( $url ); ?>" rel="nofollow"><?php echo esc_html( 'signup' === $which ? __( 'Create an account', 'checkmate-checkin' ) : __( 'Open the app', 'checkmate-checkin' ) ); ?></a>
+		</p>
+	</figure>
+	<?php
+	return (string) ob_get_clean();
+}
+
+/** Load the QR code drawing for [checkmate_qr] and the settings page. */
+function chkm_enqueue_access_qr() {
+	wp_enqueue_script( 'chkm-qrcode', CHKM_URL . 'assets/vendor/qrcode.js', [], '1.4.4', true );
+	wp_enqueue_script( 'chkm-access-qr', CHKM_URL . 'assets/access-qr.js', [ 'chkm-qrcode' ], CHKM_VERSION, true );
+}
+
+// ---------------------------------------------------------------------------
+// Cloudflare Turnstile on website sign-ups
+// ---------------------------------------------------------------------------
+
+/** The Turnstile box for a sign-up form, when it is set up. */
+function chkm_render_turnstile() {
+	if ( ! chkm_turnstile_ready() ) {
+		return;
+	}
+	// phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedScript -- the account page has no wp_head(); Cloudflare's script must load from Cloudflare.
+	echo '<script src="' . esc_url( CHKM_TURNSTILE_SCRIPT ) . '" async defer></script>';
+	echo '<div class="cf-turnstile" data-sitekey="' . esc_attr( chkm_get_access_settings()['turnstile_site_key'] ) . '" style="margin:12px 0"></div>';
+}
+
+/**
+ * Whether the posted form passed the Turnstile check. Always true when it is
+ * not set up. When Cloudflare can't be reached the form is refused, so a bot
+ * can't get through by waiting for an outage.
+ *
+ * @param array $post Posted values.
+ * @return bool
+ */
+function chkm_turnstile_passed( array $post ) {
+	if ( ! chkm_turnstile_ready() ) {
+		return true;
+	}
+	$token = (string) ( $post['cf-turnstile-response'] ?? '' );
+	if ( '' === $token || strlen( $token ) > 2048 ) {
+		return false;
+	}
+	$res = wp_remote_post(
+		CHKM_TURNSTILE_VERIFY,
+		[
+			'timeout' => 10,
+			'body'    => [
+				'secret'   => chkm_get_access_settings()['turnstile_secret'],
+				'response' => $token,
+				'remoteip' => chkm_client_ip(),
+			],
+		]
+	);
+	if ( is_wp_error( $res ) ) {
+		return false;
+	}
+	$body = json_decode( (string) wp_remote_retrieve_body( $res ), true );
+	return is_array( $body ) && ! empty( $body['success'] );
+}

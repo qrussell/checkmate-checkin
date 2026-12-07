@@ -53,6 +53,7 @@ A visitor who is not signed in sees a **Sign in** button that brings them back t
 
 - Add **My account** (`/checkmate/account/`) and **My family** to the site's menu.
 - Print or share the account address with your QR code signs: "Sign in or create your family's account at your-site/checkmate/account".
+- Or keep CheckMate off the public site: turn on **QR codes only** under CheckMate → Settings, and hand out the sign-in and sign-up QR codes (printed, or with `[checkmate_qr link="signin"]` / `[checkmate_qr link="signup"]` on a members' page) instead of the plain addresses. See the [admin guide](guide/admins.md).
 - Point members to the app (`/checkmate/app/`): an **Install the app** card in the app and on the QR code pages installs it on Android with one tap and shows iPhone users the Share → Add to Home Screen steps; it then opens full screen like an app.
 
 ## 5. wp-admin stays closed to members

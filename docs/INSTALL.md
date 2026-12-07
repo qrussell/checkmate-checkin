@@ -99,7 +99,7 @@ Switch modules on or off in the workspace's **Settings** tab.
 
 ### 9. Give members a home page
 
-Members sign in at `/checkmate/account/`. Add it and a My family page (`[checkmate_household]`) to the site menu. Follow [Member access](MEMBER-ACCESS.md).
+Members sign in at `/checkmate/account/`. Add it and a My family page (`[checkmate_household]`) to the site menu, or, to keep CheckMate off the public site, turn on **QR codes only** and hand out the sign-in and sign-up QR codes instead (`[checkmate_qr]`). Follow [Member access](MEMBER-ACCESS.md).
 
 ## Updates
 

@@ -265,6 +265,8 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <li><strong>Main organization name</strong> and <strong>Kind of organization</strong> appear on check-in pages and printed signs.</li>
 <li><strong>App</strong> and <strong>Sign-in page</strong> show the addresses of the CheckMate app and the account page. Share these with your members.</li>
 <li><strong>New accounts</strong> decides who can create an account: <strong>Open</strong> (anyone, after confirming their email), <strong>Needs approval</strong> (a CheckMate Manager approves each one) or <strong>Invite only</strong>.</li>
+<li><strong>QR codes only</strong> hides the app and the sign-in page from people who just browse to them (see below). Off by default.</li>
+<li><strong>Spam check on sign-ups</strong> is optional: paste a Cloudflare Turnstile site key and secret key (free, from dash.cloudflare.com under Turnstile) and new accounts and guest sign-ups for activities ask for an "I am human" check. Sign-ups always have a hidden bot trap, a limit on tries per visitor and an email confirmation; choose <strong>Needs approval</strong> under New accounts to approve every new account yourself.</li>
 <li><strong>Continue with Google</strong> is optional: paste a Google client ID and secret to let people sign in with Google.</li>
 <li><strong>Text message confirmations</strong>: leave Off to use email only, or enter your Twilio details to send pickup codes and confirmations by text.</li>
 </ul>
@@ -279,6 +281,18 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <li><strong>Site roles</strong> at the bottom is a reminder of what each kind of admin can do.</li>
 </ul>
 <p>Click <strong>Save Changes</strong> when you are done.</p>
+<h4 id="admins--sign-in-and-sign-up-qr-codes-and-qr-codes-only">Sign-in and sign-up QR codes, and "QR codes only"</h4>
+<figure class="ck-fig"><img loading="lazy" alt="Sign-in and sign-up QR codes on the Settings page, with their shortcodes" src="images/admin-settings-access.png" /></figure>
+<p>Under the front door QR code are two more: <strong>Sign in</strong> (opens the app) and <strong>Create an account</strong>. Print them, or put them on a page of your website with the shortcodes <code>[checkmate_qr link="signin"]</code> and <code>[checkmate_qr link="signup"]</code>. The shortcode shows the QR code with a tap-here link under it, for people who are reading the page on their phone.</p>
+<figure class="ck-fig"><img loading="lazy" alt="The sign-up QR code on a website page, with a link to tap on a phone" src="images/website-qr-shortcode.png" /></figure>
+<p>To keep the app off your public website, tick <strong>QR codes only</strong> under General:</p>
+<ul>
+<li>The plain addresses of the app (<code>/checkmate/app/</code>) and the sign-in page (<code>/checkmate/account/</code>) show your site's normal "page not found", and the <code>[checkmate_app]</code> and <code>[checkmate_account]</code> shortcodes show nothing.</li>
+<li>People get in by scanning the sign-in or sign-up QR code, an activity's check-in or sign-up QR code, or by opening a workspace or co-parent invite or a link in an email from CheckMate. Their phone then keeps a pass for a year, so they don't need to scan again. People who are signed in, apps added to the home screen, and check-in stations keep working.</li>
+<li>With it on, the sign-in and sign-up QR codes carry a secret key. Anyone who can see a page with <code>[checkmate_qr]</code> can use it, so put the shortcode on a members-only or password-protected page, or print the codes, if they should stay with your own people. <strong>Make new sign-in and sign-up links</strong> retires the old codes (and phones' passes) at once; people who are signed in stay signed in.</li>
+<li>A sign-up form on an ordinary website page (<code>[checkmate_register]</code>) still works for guests. Instead of a "Sign in" link it asks people with an account to sign in with the QR code or link first.</li>
+<li>WordPress's own login page (<code>wp-login.php</code>) is not hidden: existing WordPress users can still sign in there.</li>
+</ul>
 <h3 id="admins--2-workspaces">2. Workspaces</h3>
 <p>A workspace is one program. Go to <strong>CheckMate → Workspaces</strong> to see yours. Each card shows the workspace's color, type, who can use its links, how many activities and people it has, and your role in it.</p>
 <figure class="ck-fig"><img loading="lazy" alt="The Workspaces list with three workspace cards" src="images/admin-workspaces.png" /></figure>

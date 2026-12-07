@@ -17,6 +17,8 @@ chkm_remove_roles();
 delete_option( 'chkm_secret_key' );
 delete_option( 'chkm_text_settings' ); // Holds the text message provider's credentials.
 delete_option( 'chkm_signin' ); // Holds the Google client secret.
+delete_option( 'chkm_access' ); // Holds the Turnstile secret.
+delete_option( 'chkm_access_key' );
 wp_clear_scheduled_hook( 'chkm_shift_reminders' );
 wp_clear_scheduled_hook( 'chkm_registration_reminders' );
 wp_clear_scheduled_hook( 'chkm_screening_cleanup' );

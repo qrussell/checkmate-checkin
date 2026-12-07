@@ -107,6 +107,23 @@ function chkm_registration_return_url( $event, $return ) {
 	return remove_query_arg( [ 'chkm_form', 'chkm_manage', 'chkm_done' ], $url );
 }
 
+/**
+ * A "Sign in" link on a sign-up form. With "QR codes only" and a visitor
+ * who can't open the account page (a sign-up on an ordinary website page),
+ * a note to use the sign-in QR code or link instead.
+ *
+ * @param string $return Where to come back to.
+ * @param string $label  Link text.
+ * @param bool   $button Show it as a button.
+ */
+function chkm_registration_signin_link( $return, $label, $button = false ) {
+	if ( ! chkm_visitor_has_access() ) {
+		echo '<p class="chkm-note">' . esc_html__( 'Sign in first with the sign-in QR code or link from the people who run this event, then come back to this page.', 'checkmate-checkin' ) . '</p>';
+		return;
+	}
+	echo '<p><a' . ( $button ? ' class="chkm-button"' : '' ) . ' href="' . esc_url( chkm_signin_url( $return ) ) . '">' . esc_html( $label ) . '</a></p>';
+}
+
 add_action( 'admin_post_chkm_register', 'chkm_handle_register' );
 add_action( 'admin_post_nopriv_chkm_register', 'chkm_handle_register' );
 /** Form handler: register for an event. */
@@ -136,6 +153,9 @@ function chkm_handle_register() {
 	}
 	if ( chkm_registration_rate_limited() ) {
 		$back( [ 'form' => __( 'Too many sign-ups from this device. Please wait a few minutes and try again.', 'checkmate-checkin' ) ] );
+	}
+	if ( ! $account['user'] && ! chkm_turnstile_passed( $post ) ) {
+		$back( [ 'form' => __( 'Please complete the "I am human" check, then try again.', 'checkmate-checkin' ) ] );
 	}
 	if ( 'open' !== chkm_registration_state( $event, current_time( 'mysql', true ) ) ) {
 		$back( [ 'form' => __( 'Registration for this event is not open.', 'checkmate-checkin' ) ] );
@@ -297,7 +317,7 @@ function chkm_render_registration( $event, $return ) {
 	}
 	if ( 'sign_in' === $access ) {
 		echo '<p class="chkm-note">' . esc_html__( 'Please sign in to register.', 'checkmate-checkin' ) . '</p>';
-		echo '<p><a class="chkm-button" href="' . esc_url( chkm_signin_url( $return ) ) . '">' . esc_html__( 'Sign in', 'checkmate-checkin' ) . '</a></p>';
+		chkm_registration_signin_link( $return, __( 'Sign in', 'checkmate-checkin' ), true );
 		return;
 	}
 	$state = chkm_registration_state( $event, current_time( 'mysql', true ) );
@@ -435,7 +455,7 @@ function chkm_render_registration_form( $event, $return ) {
 		<?php endif; ?>
 
 		<?php if ( ! $user && empty( $event->allow_guests ) ) : ?>
-			<p><a class="chkm-button" href="<?php echo esc_url( chkm_signin_url( $return ) ); ?>"><?php esc_html_e( 'Sign in to register', 'checkmate-checkin' ); ?></a></p>
+			<?php chkm_registration_signin_link( $return, __( 'Sign in to register', 'checkmate-checkin' ), true ); ?>
 		</form>
 			<?php
 			return;
@@ -534,8 +554,13 @@ function chkm_render_registration_form( $event, $return ) {
 			</fieldset>
 		<?php endif; ?>
 
+		<?php
+		if ( ! $user ) {
+			chkm_render_turnstile();
+		}
+		?>
 		<button type="submit" class="chkm-button"><?php esc_html_e( 'Register', 'checkmate-checkin' ); ?></button>
-		<?php if ( ! $user ) : ?>
+		<?php if ( ! $user && chkm_visitor_has_access() ) : ?>
 			<p class="chkm-note"><a href="<?php echo esc_url( chkm_signin_url( $return ) ); ?>"><?php esc_html_e( 'Have an account? Sign in to use your household.', 'checkmate-checkin' ); ?></a></p>
 		<?php endif; ?>
 	</form>

@@ -6,6 +6,12 @@ All notable changes to CheckMate. Each version's section is published word for w
 
 ### New
 * **Install the app in one tap.** An **Install the app** card now shows when people open the app, and a **Get the app** card when they scan a check-in or sign-up QR code. On Android it installs the app straight from the card with the browser's own install prompt. On iPhone and iPad it shows the Share, **Add to Home Screen** steps, and tells people who opened the link in another app (Facebook, Gmail, Chrome...) to open it in Safari, with a **Copy link** button. The card stays out of the way: never inside the installed app or on check-in stations, and closing it hides it for 30 days. In English and Spanish.
+* **QR codes only.** A new setting under **CheckMate → Settings → General** hides the app and the sign-in page from people who just browse to them: `/checkmate/app/` and `/checkmate/account/` show your site's normal "page not found". People get in by scanning the new **sign-in** or **sign-up QR code**, an activity's check-in or sign-up QR code, a workspace or co-parent invite, or a link in an email from CheckMate. The phone then keeps a pass for a year, so nobody scans twice, and people who are signed in, installed apps and check-in stations keep working. **Make new sign-in and sign-up links** retires the old codes at once. Off by default.
+* **Sign-in and sign-up QR codes for your website.** `[checkmate_qr link="signin"]` and `[checkmate_qr link="signup"]` show the QR code with a tap-here link under it for people reading on their phone. Both codes are also on the Settings page.
+* **Spam check on sign-ups (optional).** Add a free Cloudflare Turnstile site key and secret key under Settings, and new accounts and guest sign-ups for activities ask for Cloudflare's "I am human" check.
+
+### Changed
+* **Creating an account no longer says whether an email already has one.** The visitor sees the usual "check your email", and the owner of that email gets a message with a sign-in and a password reset link instead.
 
 ## 0.1.0-beta.2 (2026-12-07)
 

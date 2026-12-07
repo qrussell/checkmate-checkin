@@ -176,6 +176,7 @@ function chkm_maybe_render_checkin_page() {
 			return;
 		}
 		chkm_secret_page_headers();
+		chkm_grant_pass(); // Its "Sign in" links open the account page, even with "QR codes only".
 		include CHKM_DIR . 'templates/registration-page.php';
 		exit;
 	}
@@ -196,6 +197,7 @@ function chkm_maybe_render_checkin_page() {
 	// Different for every visitor, and the URL is a secret: no caching, no
 	// search engines, and never send the URL to other sites as a referrer.
 	chkm_secret_page_headers();
+	chkm_grant_pass(); // Its "Sign in" links open the account page, even with "QR codes only".
 
 	include CHKM_DIR . 'templates/checkin-page.php';
 	exit;

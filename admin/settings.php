@@ -147,6 +147,15 @@ function chkm_register_settings() {
 	);
 	register_setting(
 		'chkm_settings_group',
+		CHKM_ACCESS_OPTION,
+		[
+			'type'              => 'array',
+			'sanitize_callback' => 'chkm_sanitize_access_settings',
+			'default'           => [],
+		]
+	);
+	register_setting(
+		'chkm_settings_group',
 		CHKM_TEXT_OPTION,
 		[
 			'type'              => 'array',
@@ -164,6 +173,16 @@ function chkm_register_settings() {
  */
 function chkm_sanitize_signin_settings( $input ) {
 	return chkm_clean_signin_settings( $input, chkm_get_signin_settings() );
+}
+
+/**
+ * Clean submitted access settings ("QR codes only", Turnstile).
+ *
+ * @param mixed $input Raw form values.
+ * @return array
+ */
+function chkm_sanitize_access_settings( $input ) {
+	return chkm_clean_access_settings( $input, chkm_get_access_settings() );
 }
 
 /**
@@ -267,6 +286,7 @@ function chkm_settings_assets( $hook ) {
 		return;
 	}
 	chkm_enqueue_qr_assets( chkm_checkin_url(), chkm_organization_name(), 'checkmate-qr' );
+	chkm_enqueue_access_qr();
 }
 
 /**
@@ -326,6 +346,65 @@ function chkm_handle_regenerate_key() {
 	exit;
 }
 
+add_action( 'admin_post_chkm_regenerate_access_key', 'chkm_handle_regenerate_access_key' );
+/** Form handler: new sign-in and sign-up links; old QR codes and passes stop working. */
+function chkm_handle_regenerate_access_key() {
+	if ( ! current_user_can( CHKM_CAP_MANAGE_SETTINGS ) ) {
+		wp_die( esc_html__( 'You are not allowed to do that.', 'checkmate-checkin' ), 403 );
+	}
+	check_admin_referer( 'chkm_regenerate_access_key' );
+	chkm_regenerate_access_key();
+	wp_safe_redirect( add_query_arg( 'chkm_notice', 'access_regenerated', admin_url( 'admin.php?page=chkm-settings' ) . '#chkm-access-links' ) );
+	exit;
+}
+
+/** The sign-in and sign-up QR codes, their links and shortcodes, and a new-key button. */
+function chkm_render_access_links() {
+	$qr_only = chkm_qr_only();
+	?>
+	<h2 id="chkm-access-links"><?php esc_html_e( 'Sign-in and sign-up QR codes', 'checkmate-checkin' ); ?></h2>
+	<p class="description">
+		<?php
+		echo esc_html(
+			$qr_only
+				? __( '"QR codes only" is on: the app and the sign-in page open only through these links (or a check-in, sign-up or invite link). Scanning one leaves a pass on the phone for a year, so people do not need to scan again.', 'checkmate-checkin' )
+				: __( 'These open the app and the sign-up page. Turn on "QR codes only" below to hide both from people who just browse to them; these codes then carry a secret key.', 'checkmate-checkin' )
+		);
+		?>
+	</p>
+	<div style="display:flex;flex-wrap:wrap;gap:32px;margin:16px 0">
+		<?php
+		foreach (
+			[
+				'signin' => __( 'Sign in (opens the app)', 'checkmate-checkin' ),
+				'signup' => __( 'Create an account', 'checkmate-checkin' ),
+			] as $which => $label
+		) :
+			$url = chkm_access_link( $which );
+			?>
+			<div style="max-width:320px">
+				<p><strong><?php echo esc_html( $label ); ?></strong></p>
+				<div class="chkm-qr" data-url="<?php echo esc_attr( $url ); ?>" data-size="180" style="background:#fff;display:inline-block;padding:6px;line-height:0"></div>
+				<p><input type="text" class="large-text code" readonly value="<?php echo esc_attr( $url ); ?>" onfocus="this.select()"></p>
+				<p class="description">
+					<?php esc_html_e( 'Shortcode for a website page:', 'checkmate-checkin' ); ?>
+					<code>[checkmate_qr link="<?php echo esc_html( $which ); ?>"]</code>
+				</p>
+			</div>
+		<?php endforeach; ?>
+	</div>
+	<?php if ( $qr_only ) : ?>
+		<p class="description"><?php esc_html_e( 'Anyone who can see a page with one of these shortcodes can use it. Put it on a members-only or password-protected page, or print it, if the codes should stay with your own people.', 'checkmate-checkin' ); ?></p>
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+			<input type="hidden" name="action" value="chkm_regenerate_access_key">
+			<?php wp_nonce_field( 'chkm_regenerate_access_key' ); ?>
+			<button type="submit" class="button button-link-delete"><?php esc_html_e( 'Make new sign-in and sign-up links', 'checkmate-checkin' ); ?></button>
+			<span class="description"><?php esc_html_e( 'Old QR codes stop working, and phones that scanned them need a new one. People who are signed in stay signed in.', 'checkmate-checkin' ); ?></span>
+		</form>
+	<?php endif; ?>
+	<?php
+}
+
 /** The settings screen. */
 function chkm_render_settings_page() {
 	if ( ! current_user_can( CHKM_CAP_MANAGE_SETTINGS ) ) {
@@ -334,6 +413,7 @@ function chkm_render_settings_page() {
 	$settings = chkm_get_settings();
 	$text     = chkm_get_text_settings();
 	$signin   = chkm_get_signin_settings();
+	$access   = chkm_get_access_settings();
 	$org      = chkm_get_organization( chkm_default_organization_id() );
 	$org_name = $org ? $org->name : chkm_organization_name();
 	$org_type = $org ? $org->org_type : 'other';
@@ -348,12 +428,19 @@ function chkm_render_settings_page() {
 				<?php esc_html_e( 'A new secret URL was made. Print or download the new QR code: the old one no longer works.', 'checkmate-checkin' ); ?>
 			</p></div>
 		<?php endif; ?>
+		<?php if ( 'access_regenerated' === $notice ) : ?>
+			<div class="notice notice-success is-dismissible"><p>
+				<?php esc_html_e( 'New sign-in and sign-up links were made. Print or share the new QR codes: the old ones no longer work.', 'checkmate-checkin' ); ?>
+			</p></div>
+		<?php endif; ?>
 
 		<h2><?php esc_html_e( 'Front door QR code', 'checkmate-checkin' ); ?></h2>
 		<p class="description">
 			<?php esc_html_e( 'This code opens a page listing every open event, so one printed sign works for all of them. Each event also has its own QR code under CheckMate → Events. The address contains a secret key, so keep it off public web pages.', 'checkmate-checkin' ); ?>
 		</p>
 		<?php chkm_render_qr_panel( chkm_checkin_url(), 'chkm_regenerate_key', [], 'chkm_regenerate_key' ); ?>
+
+		<?php chkm_render_access_links(); ?>
 
 		<h2><?php esc_html_e( 'General', 'checkmate-checkin' ); ?></h2>
 		<form method="post" action="options.php">
@@ -399,6 +486,27 @@ function chkm_render_settings_page() {
 							<?php endforeach; ?>
 						</fieldset>
 						<p class="description"><?php esc_html_e( 'New accounts get the CheckMate Member role and nothing else. Someone invited to a workspace by email can always create an account from the invite.', 'checkmate-checkin' ); ?></p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'QR codes only', 'checkmate-checkin' ); ?></th>
+					<td>
+						<label><input type="checkbox" name="<?php echo esc_attr( CHKM_ACCESS_OPTION ); ?>[qr_only]" value="1" <?php checked( $access['qr_only'] ); ?>> <?php esc_html_e( 'Hide the app and the sign-in page from people who just browse to them', 'checkmate-checkin' ); ?></label>
+						<p class="description"><?php esc_html_e( 'Their plain addresses then show your site\'s "page not found". People get in through the sign-in and sign-up QR codes above, a check-in or sign-up QR code of an activity, an invite, or a link in an email from CheckMate. People who are signed in, and check-in stations, keep working. The [checkmate_app] and [checkmate_account] shortcodes show nothing to other visitors.', 'checkmate-checkin' ); ?></p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><label for="chkm-turnstile-key"><?php esc_html_e( 'Spam check on sign-ups', 'checkmate-checkin' ); ?></label></th>
+					<td>
+						<p>
+							<label for="chkm-turnstile-key"><?php esc_html_e( 'Cloudflare Turnstile site key', 'checkmate-checkin' ); ?></label><br>
+							<input type="text" id="chkm-turnstile-key" class="regular-text code" autocomplete="off" name="<?php echo esc_attr( CHKM_ACCESS_OPTION ); ?>[turnstile_site_key]" value="<?php echo esc_attr( $access['turnstile_site_key'] ); ?>">
+						</p>
+						<p>
+							<label for="chkm-turnstile-secret"><?php esc_html_e( 'Cloudflare Turnstile secret key', 'checkmate-checkin' ); ?></label><br>
+							<input type="password" id="chkm-turnstile-secret" class="regular-text code" autocomplete="new-password" name="<?php echo esc_attr( CHKM_ACCESS_OPTION ); ?>[turnstile_secret]" value="" placeholder="<?php echo '' !== $access['turnstile_secret'] ? esc_attr__( 'Saved. Leave empty to keep it.', 'checkmate-checkin' ) : ''; ?>">
+						</p>
+						<p class="description"><?php esc_html_e( 'Optional. With both keys, new accounts and guest sign-ups for activities show Cloudflare\'s "I am human" check, which is free. Get the keys at dash.cloudflare.com under Turnstile. Sign-ups also always have a hidden bot trap and a limit on tries per visitor, and new accounts confirm their email; choose "Needs approval" above to approve every new account yourself.', 'checkmate-checkin' ); ?></p>
 					</td>
 				</tr>
 				<tr>

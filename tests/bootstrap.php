@@ -62,6 +62,7 @@ function is_user_logged_in() {
 }
 function add_action() {}
 function add_filter() {}
+function add_shortcode() {}
 function wp_timezone() {
 	return new DateTimeZone( $GLOBALS['chkm_test_tz'] ?? 'UTC' );
 }
@@ -113,6 +114,7 @@ require_once dirname( __DIR__ ) . '/includes/registration.php';
 require_once dirname( __DIR__ ) . '/includes/checkin.php';
 require_once dirname( __DIR__ ) . '/includes/notify.php';
 require_once dirname( __DIR__ ) . '/includes/secret-url.php';
+require_once dirname( __DIR__ ) . '/includes/access.php';
 require_once dirname( __DIR__ ) . '/includes/people.php';
 require_once dirname( __DIR__ ) . '/includes/accounts.php';
 require_once dirname( __DIR__ ) . '/includes/coparents.php';
