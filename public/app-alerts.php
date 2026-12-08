@@ -87,7 +87,7 @@ function chkm_render_alert_start() {
 	<?php chkm_hint( [ __( 'Reach the families of everyone checked in right now, by email, by text when texts are set up, and with a banner in their app.', 'checkmate-checkin' ), __( 'Choose the activity first. You can then choose one room, or everyone checked in across the workspace.', 'checkmate-checkin' ) ] ); ?>
 	<?php
 	$any = false;
-	foreach ( chkm_get_workspaces( [ 'ids' => $ids ] ) as $ws ) {
+	foreach ( chkm_get_workspaces( [ 'ids' => $ids, 'practice' => 'any' ] ) as $ws ) {
 		if ( chkm_workspace_is_closed( $ws ) || ! chkm_may_send_alerts( (int) $ws->id ) ) {
 			continue;
 		}
