@@ -502,8 +502,8 @@ function chkm_render_event_form( $event, $ws_id = 0 ) {
 
 	<?php if ( ! $is_new && $has_checkin ) : ?>
 		<h2><?php esc_html_e( 'Check-in QR code', 'checkmate-checkin' ); ?></h2>
-		<p class="description"><?php esc_html_e( 'People scan this code to check in to this activity only. Print it for the door or show it on a screen.', 'checkmate-checkin' ); ?></p>
-		<?php chkm_render_qr_panel( chkm_event_url( $event ), 'chkm_regenerate_event_key', [ 'event_id' => (string) $event->id ], 'chkm_regenerate_event_key', $can_edit ); ?>
+		<p class="description"><?php esc_html_e( 'People scan this code to check in to this activity only. Print poster makes a sign in your colors, with your logo and pictures that fit the activity, to print or save as PDF.', 'checkmate-checkin' ); ?></p>
+		<?php chkm_render_qr_panel( chkm_event_url( $event ), 'chkm_regenerate_event_key', [ 'event_id' => (string) $event->id ], 'chkm_regenerate_event_key', $can_edit, chkm_poster_url( $event ) ); ?>
 		<?php $chkm_counts = chkm_event_attendance_counts( $event->id ); ?>
 		<p>
 			<?php

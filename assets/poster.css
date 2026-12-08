@@ -1,0 +1,63 @@
+/* CheckMate: the QR poster page (toolbar on screen, only the poster on paper). */
+html, body { margin: 0; }
+body.chkm-poster-page {
+	background: #e9ebf0;
+	color: #1d2230;
+	font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+.chkm-poster-tools {
+	max-width: 8.5in;
+	margin: 0 auto;
+	padding: 20px 16px 8px;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px 16px;
+	align-items: end;
+}
+.chkm-poster-tools h1 { flex-basis: 100%; margin: 0; font-size: 24px; }
+.chkm-poster-help { flex-basis: 100%; margin: 0; color: #4a5068; font-size: 14px; }
+.chkm-poster-tools label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: 14px; }
+.chkm-poster-tools select,
+.chkm-poster-tools input[type="text"] {
+	font: inherit;
+	font-weight: 400;
+	padding: 8px 10px;
+	border: 1px solid #b5bacb;
+	border-radius: 8px;
+	background: #fff;
+	min-height: 44px;
+	box-sizing: border-box;
+}
+.chkm-poster-edit { flex-basis: 100%; background: #fff; border-radius: 10px; padding: 10px 14px; }
+.chkm-poster-edit summary { cursor: pointer; font-weight: 600; min-height: 32px; line-height: 32px; }
+.chkm-poster-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin: 10px 0; }
+.chkm-poster-buttons { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 8px; }
+.chkm-poster-buttons button,
+.chkm-poster-tools noscript button {
+	font: inherit;
+	font-weight: 600;
+	min-height: 44px;
+	padding: 8px 18px;
+	border-radius: 10px;
+	border: 1px solid #2f6fde;
+	background: #fff;
+	color: #1f55b8;
+	cursor: pointer;
+}
+.chkm-poster-buttons .chkm-poster-primary { background: #2f6fde; color: #fff; }
+.chkm-poster-status { flex-basis: 100%; margin: 0; min-height: 1.4em; font-size: 14px; }
+.chkm-poster-sheet { padding: 8px 16px 40px; display: flex; justify-content: center; }
+.chkm-poster-sheet svg {
+	width: 100%;
+	max-width: 8.5in;
+	height: auto;
+	background: #fff;
+	box-shadow: 0 6px 24px rgba(20, 30, 60, .18);
+}
+@media print {
+	body.chkm-poster-page { background: #fff; }
+	.chkm-poster-tools { display: none; }
+	.chkm-poster-sheet { padding: 0; display: block; }
+	.chkm-poster-sheet svg { width: 100vw; height: 100vh; max-width: none; box-shadow: none; display: block; }
+	* { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

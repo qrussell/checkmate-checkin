@@ -1,0 +1,76 @@
+<?php
+/**
+ * QR posters: themes, colors from a logo, text fitting, drawings.
+ */
+
+use PHPUnit\Framework\TestCase;
+
+final class PostersTest extends TestCase {
+
+	private function event( $title, $preset = 'general' ) {
+		return (object) [
+			'id'              => 7,
+			'title'           => $title,
+			'preset'          => $preset,
+			'workspace_id'    => 0,
+			'organization_id' => 0,
+		];
+	}
+
+	public function test_auto_theme_from_name_and_kind() {
+		$this->assertSame( 'vbs', chkm_poster_auto_theme( $this->event( 'VBS 2027: Ocean Quest', 'kids' ) ) );
+		$this->assertSame( 'youth', chkm_poster_auto_theme( $this->event( 'Youth Night' ) ) );
+		$this->assertSame( 'volunteers', chkm_poster_auto_theme( $this->event( 'Sunday serving' ) ) );
+		$this->assertSame( 'small_groups', chkm_poster_auto_theme( $this->event( 'Wednesday Small Group' ) ) );
+		$this->assertSame( 'celebration', chkm_poster_auto_theme( $this->event( 'Fall Festival' ) ) );
+		$this->assertSame( 'kids_church', chkm_poster_auto_theme( $this->event( "Kid's Kingdom", 'kids' ) ) );
+		// Not a ready-made program: the simple poster.
+		$this->assertSame( 'simple', chkm_poster_auto_theme( $this->event( 'Board Meeting' ) ) );
+	}
+
+	public function test_every_theme_drawing_exists() {
+		foreach ( chkm_poster_themes() as $key => $theme ) {
+			foreach ( array_merge( $theme['sides'], $theme['title'] ) as $p ) {
+				$this->assertNotSame( '', chkm_art_motif( $p[0] ), "$key: {$p[0]}" );
+			}
+		}
+		foreach ( [ 'crown', 'camera', 'i_phone', 'i_qr', 'i_form', 'i_done' ] as $name ) {
+			$this->assertNotSame( '', chkm_art_motif( $name ), $name );
+		}
+	}
+
+	public function test_hsl_round_trip_and_mix() {
+		$hsl = chkm_hex_hsl( '#2f6fde' );
+		$this->assertSame( '#2f6fde', chkm_hsl_hex( $hsl[0], $hsl[1], $hsl[2] ) );
+		$this->assertSame( '#808080', chkm_mix_hex( '#ffffff', '#000000', 0.5 ) );
+		$this->assertSame( '#ffffff', chkm_mix_hex( '#ffffff', '#000000', 1 ) );
+	}
+
+	public function test_colors_fill_up_to_three_distinct() {
+		$brand = [
+			'source'  => 'custom',
+			'primary' => '#5c2d78',
+			'header'  => '#5c2d78',
+		];
+		$c     = chkm_poster_colors( $brand, '' );
+		$this->assertSame( '#5c2d78', $c['c1'] );
+		$this->assertNotSame( $c['c1'], $c['c2'] );
+		$this->assertNotSame( $c['c2'], $c['c3'] );
+		$this->assertMatchesRegularExpression( '/^#[0-9a-f]{6}$/', $c['dark'] );
+	}
+
+	public function test_fit_shrinks_long_titles_to_two_lines() {
+		list( $size, $lines ) = chkm_poster_fit( 'Kids Club', [ 92, 72, 56 ], 600, 2, 0.62, 72 );
+		$this->assertSame( 92, $size );
+		$this->assertCount( 1, $lines );
+		list( $size, $lines ) = chkm_poster_fit( 'Wednesday Night Bible Study and Dinner', [ 92, 72, 56, 42 ], 600, 2, 0.62, 72 );
+		$this->assertLessThanOrEqual( 72, $size );
+		$this->assertLessThanOrEqual( 2, count( $lines ) );
+	}
+
+	public function test_finish_replaces_color_names() {
+		$col = chkm_poster_colors( [ 'source' => 'default', 'primary' => '#2f6fde', 'header' => '#2f6fde' ], '' );
+		$svg = chkm_poster_finish( '<svg>' . chkm_art_motif( 'church' ) . chkm_art_motif( 'camera', 'dark' ) . '</svg>', $col );
+		$this->assertStringNotContainsString( 'var(--', $svg );
+	}
+}
