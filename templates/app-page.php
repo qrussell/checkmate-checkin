@@ -52,6 +52,11 @@ if ( in_array( $chkm_state['screen'], [ 'workspaces', 'activities' ], true ) ) {
 	</header>
 	<?php chkm_render_practice_banner( chkm_practice_page_workspace() ); ?>
 	<main class="chkm-card chkm-app-main">
+		<?php
+		if ( ! $chkm_state['station'] && 'offline' !== $chkm_state['screen'] ) {
+			chkm_render_alert_banners();
+		}
+		?>
 		<?php chkm_render_app_screen( $chkm_state ); ?>
 	</main>
 	<?php if ( count( $chkm_state['menu'] ) > 1 ) : ?>

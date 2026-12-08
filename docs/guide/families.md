@@ -132,6 +132,12 @@ You get a pickup code by text (and by email, if you typed one), and the screen s
 
 Show or tell the staff member your **pickup code**, or type it at a staff station, tick who is going home and tap **Check out**. If you are signed in, or someone you added under "Who else may pick up" is signed in, you can also check your children out from your own phone. Self check-in kiosks don't do check-outs: pick up through staff.
 
+### Urgent messages
+
+If something happens while your children are checked in (a lockdown, severe weather, or you need to come now), staff can message every family at once. You get an email, a text if the church has texts set up, and a red banner at the top of the app. Tap **Got it** so staff can see you read it.
+
+<img src="images/member-alert-banner.png" alt="A red banner at the top of the app: Urgent from Kids Church, a lockdown message about Leo and Sofia, and a Got it button" width="300">
+
 ## Registering for an event
 
 Open the sign-up link your organization shared, or **Sign up** in the app, which lists what is open for registration in your programs.

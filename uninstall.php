@@ -29,7 +29,7 @@ if ( empty( $chkm_opts['delete_on_uninstall'] ) ) {
 }
 
 global $wpdb;
-foreach ( [ 'organizations', 'organization_people', 'user_logins', 'invites', 'access_grants', 'stations', 'workspaces', 'workspace_roles', 'workspace_people', 'audit_log', 'households', 'members', 'authorized_adults', 'events', 'attendance', 'registrations', 'registration_people', 'rooms', 'positions', 'assignments', 'blockouts' ] as $chkm_table ) {
+foreach ( [ 'organizations', 'organization_people', 'user_logins', 'invites', 'access_grants', 'stations', 'workspaces', 'workspace_roles', 'workspace_people', 'audit_log', 'households', 'members', 'authorized_adults', 'events', 'attendance', 'registrations', 'registration_people', 'rooms', 'positions', 'assignments', 'blockouts', 'alerts', 'alert_recipients' ] as $chkm_table ) {
 	$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}chkm_{$chkm_table}" ); // phpcs:ignore WordPress.DB.PreparedSQL,WordPress.DB.DirectDatabaseQuery,WordPress.DB.DirectDatabaseQuery.SchemaChange
 }
 $chkm_up  = wp_upload_dir( null, false );
@@ -49,6 +49,7 @@ delete_option( 'chkm_workspace_templates' );
 delete_option( 'chkm_branding' );
 delete_option( 'chkm_org_branding' );
 delete_option( 'chkm_app_page' );
+delete_option( 'chkm_send_alerts_granted' );
 $wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE 'chkm\_suspended\_from\_%'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 foreach ( [ 'chkm_unverified', 'chkm_pending', 'chkm_no_password', 'chkm_phone', 'chkm_contact_pref' ] as $chkm_meta ) {
 	delete_metadata( 'user', 0, $chkm_meta, '', true );
