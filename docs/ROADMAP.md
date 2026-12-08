@@ -1,6 +1,6 @@
 # CheckMate roadmap
 
-Last updated 2026-12-07 (phase 6: asking a guest child's age in review). Each phase ends with a merge request reviewed before merge. The previews 0.1.0-beta.1 to 0.1.0-beta.5 were released on 2026-12-07 and 2026-12-08; 0.1.0 follows once it has been tried on real devices.
+Last updated 2026-12-08 (an easy first Sunday: the plan toward 0.1.0 and after, from the comparison with KidCheck and Safehold). Each phase ends with a merge request reviewed before merge. The previews 0.1.0-beta.1 to 0.1.0-beta.5 were released on 2026-12-07 and 2026-12-08; 0.1.0 follows once it has been tried on real devices.
 
 Want something on this list sooner, or something that is missing? See [Reporting issues](CONTRIBUTING.md#asking-for-a-feature).
 
@@ -16,8 +16,11 @@ flowchart LR
     P3["Phase 3<br/>phone app and<br/>station mode"]:::done
     P4["Phase 4<br/>kids, volunteers,<br/>offline check-in"]:::done
     P5["Phase 5<br/>dashboard and reports"]:::done
-    P6["Phase 6<br/>reminders, photos,<br/>screening, then later items"]:::now
-    F --> R --> C --> P1 --> P2 --> P3 --> P4 --> P5 --> P6
+    P6["Phase 6<br/>reminders, photos,<br/>screening"]:::done
+    E["Easy start<br/>setup wizard, templates,<br/>practice mode, emergency message"]:::now
+    N["Next<br/>try in the browser, permission slips,<br/>import, ratios, WordPress.org"]:::next
+    L["Later<br/>one at a time"]:::later
+    F --> R --> C --> P1 --> P2 --> P3 --> P4 --> P5 --> P6 --> E --> N --> L
 
     classDef done fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
     classDef now fill:#fff3c4,stroke:#f9a825,color:#5d4037
@@ -134,30 +137,60 @@ Asked for on 2026-12-07: a first-time guest's child used to get "No room" becaus
 - The age is turned into a stand-in date of birth halfway through that year of age (so 3 fits rooms for 2 to 3 and for 3 to 5), used to choose the room and then dropped: it is not stored.
 - A child no room fits is still checked in with the warning, as before.
 
-## Phase 6: Later, one at a time
+## Direction: an easy first Sunday
+
+Decided 2026-12-08, after comparing CheckMate with two hosted check-in services, KidCheck and Safehold:
+
+- **CheckMate is paperless on purpose.** The pickup code lives on the parent's phone (and in their email), and staff match children by photo on Who's here. Label printing stays an option for churches that want it, never a requirement, and printers are no longer on the list of things to test before 0.1.0.
+- **The value is a church managing its own events, safely, on its own WordPress site,** with no per-device or per-room fees.
+- **Installing is free and quick, so the real cost is the learning curve** for staff and families. Work that shortens it comes first.
+
+Today, activating CheckMate creates no workspace, activity or rooms, so a new admin starts on empty screens. The items below start there.
+
+## Now: toward 0.1.0
+
+| Item | Why |
+|---|---|
+| First-run setup wizard: church name and logo, a starter program, rooms from age presets, invite staff by email, then share or print the QR code; ends on a "You're ready" checklist on the app's Home | A working check-in in minutes, without reading the guide |
+| Starter templates for church programs: Sunday kids (nursery, preschool, elementary rooms, pickup codes, alerts), VBS (registration, grade rooms, permission questions), youth group, volunteer team, small-group attendance | Built on the existing workspace templates; nobody has to design a workspace from scratch |
+| Practice mode: one tap adds a practice workspace with sample families and a live session; nothing there emails or texts anyone; one tap removes it | Staff rehearse on Saturday instead of learning on Sunday |
+| Emergency message to everyone checked in, by email and text, from Who's here | Expected by churches; KidCheck includes it on its cheapest plan |
+| Field test on real phones and tablets: the installed app on iPhone and Android, offline check-in on a tablet, camera pass scanning, screening questions offline | 0.1.0 follows once these are tried |
+
+## Next
+
+| Item | Why |
+|---|---|
+| Try it in the browser: a WordPress Playground demo on the website, a ready church with sample data, opened from one link | Lets a church try CheckMate before installing anything |
+| Signed permission slips: forms on an activity or registration, signed on the parent's phone with name and time, signed or pending shown on Who's here, with reminders | Paperless consent; Safehold's main feature |
+| Import families from a spreadsheet: CSV with column mapping, and ready-made mappings for KidCheck and Planning Center exports | Switching should not mean retyping every family |
+| Notify a parent from Who's here: push notification to the installed app, text as fallback (replaces the earlier "Text a parent from the station" and "Push notifications" items) | The paperless pager |
+| Staff-to-child ratios per room, with an out-of-ratio warning on Who's here | Most church safety policies ask for it |
+| Short how-to videos (about 30 seconds per job) in the guide and behind the ? hints, and an in-app quick card for volunteers | Training a team in 15 minutes |
+| WordPress.org listing: pass Plugin Check, a directory build without the GitHub updater (the directory does not allow one), screenshots and FAQ | Found from Plugins → Add New; the strongest trust signal for a church |
+| Limit a role to certain rooms (a nursery volunteer sees only the nursery) | Kids; Safehold already does this |
+
+## Later, one at a time
 
 Ranked roughly by value. Order can change with feedback.
 
 | Item | Helps |
 |---|---|
-| Text a parent from the station | Kids |
-| Staff-to-child ratios per room, with an out-of-ratio alert | Rosters, kids |
-| Limit a role to certain rooms (a nursery volunteer sees only the nursery) | Kids |
+| Lesson and activity logging per child per session, growing into daily notes and photos for parents | Kids, rosters |
+| Leader reports: first-time guests who came back, a PDF summary, a view-only link for a pastor or board | Attendance |
+| Background check and training dates on roles, with expiry warnings | Volunteers, kids |
+| Planning Center sync, after the CSV import | All |
+| Payments for registrations (Stripe) | Registration |
 | Automatic scheduling (fill a month of shifts from availability) | Volunteers |
-| Push notifications for pickup and shift reminders | All |
 | Sign-up sheets with item slots (potluck, carpool) | Sign-up sheets |
 | Follow-up steps for first-time guests | Attendance |
-| Payments for registrations (Stripe) | Registration |
 | Room and resource booking with clash warnings | All |
-| Daily activity notes and photos for parents | Rosters |
-| Background check and training dates on roles | Volunteers, kids |
-| Emergency message to everyone checked in | Kids, attendance |
+| Bulk check-out of a room at the end of a service | Kids |
+| Optional thermal label printing (Brother QL, DYMO) for churches that want stickers | Kids |
 | Hosted, subscription-based portal where each customer is an organization | Organizations that do not run WordPress |
 
 ## Open questions
 
-
-
 - Sign-up default: open, approval required, or invite-only?
-- Which label printers should be supported beyond browser printing on 2.25 x 1.25 inch labels?
+- Which label printers, if any, should be supported beyond browser printing on 2.25 x 1.25 inch labels? (Labels are optional: see the direction above.)
 - Are payments needed for registrations, or out of scope?
