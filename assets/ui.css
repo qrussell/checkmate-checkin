@@ -753,3 +753,14 @@ details.chkm-section[open] > summary {
 .chkm-roster-out-toggle[open] > summary {
 	display: none;
 }
+
+/* An outlined button that removes or locks something: red outline. */
+.chkm-button.chkm-button-secondary.chkm-danger {
+	color: var(--chkm-danger);
+	box-shadow: inset 0 0 0 2px var(--chkm-danger);
+}
+
+/* Filters on the Users screen: chips. */
+.chkm-user-filters a {
+	border-radius: 999px;
+}
