@@ -15,6 +15,10 @@ Every QR code (check-in, sign-up and sign-in) opens a page with two tabs at the 
 <img src="images/member-email-code.png" alt="Check your email: type the 6-digit code we sent, or tap the link in the email" width="300">
 
 - Later, under **Account**, you can **set a password** or **link Google**, so you can sign in either way.
+- Once you are signed in, the account page starts with a big green **Open the app to check in** button and the activities open right now, so you are one tap from checking in. While your children are checked in, their pickup code shows there too.
+
+<img src="images/member-account-start.png" alt="The account page: Open the app to check in, the activities open now, and today's pickup code" width="300">
+
 - If someone invited you by email, open the link in the email: it creates your account (or signs you in) and adds you to their program.
 
 The code works for 15 minutes, and stops after 5 wrong tries: type your email again for a new one. Accounts that can change the website (editors and administrators) always sign in with their password. Five wrong passwords lock an account for 15 minutes, and you get an email about it.
@@ -34,9 +38,11 @@ The CheckMate app is at `your-site/checkmate/app/`. Install it on your home scre
 
 Not now? Tap **×** on the card and it stays away for 30 days. Scan a QR code and tap **Get the app** whenever you want it back. The card never shows inside the installed app, or on a check-in station.
 
-<img src="images/member-app-home.png" alt="The app's home screen: My workspaces tiles, activities open for check-in, and the card for installing the app" width="300">
+<img src="images/member-app-home.png" alt="The app's home screen: today's pickup code with Share code, My workspaces tiles and activities open for check-in" width="300">
 
-**Home** shows the programs you belong to (with your role in each) and what is open for check-in. The menu at the bottom has **My pass**, **My schedule** (if you volunteer), **Sign up** and **Household**. **Account**, at the top right, is where you change your contact details and password, and link or unlink Google. If you run a workspace, **Manage workspaces** on Home opens its settings, people and roles; if your organization lets members start their own (a potluck sheet, say), **New workspace** is there too.
+**Home** shows the programs you belong to (with your role in each) and what is open for check-in. The menu at the bottom has **My pass**, **My schedule** (if you volunteer), **Sign up** and **Household**. **Account**, at the top right, is where you change your contact details and password, and link or unlink Google. The half-filled circle next to **Account** switches the app between **Light**, **Dark** and **System** (follows your phone); **Account → Appearance** has the same choice. If you run a workspace, **Manage workspaces** on Home opens its settings, people and roles; if your organization lets members start their own (a potluck sheet, say), **New workspace** is there too.
+
+![The app in light and dark mode, and the Light, Dark and System choice](images/theme-switch.png)
 
 ## Notifications on your phone
 
@@ -65,7 +71,7 @@ Open **Household** in the app. Your household is shared by every program at your
 
 For each child you can add:
 
-- **Date of birth** and **School grade**, so they go to the right room at check-in;
+- **Date of birth** (pick the month, day and year from three lists, which is easy on any phone) and **School grade**, so they go to the right room at check-in;
 - **Allergies or medical alerts**, shown to staff and printed on name labels;
 - **Private notes for staff**, which only staff who need them can see, and which are never printed.
 
@@ -97,7 +103,7 @@ Until they join, the invite shows as "invited, not joined yet" with **Cancel inv
 
 **My pass** shows your household code as a QR code.
 
-<img src="images/member-pass.png" alt="My pass: the household's QR code and code R7C8HJ" width="300">
+<img src="images/member-pass.png" alt="My pass: the household's QR code and code CGWXJS" width="300">
 
 At a check-in station, tap **Scan a pass** and hold your phone up to the tablet's camera, or type the code shown under the QR code. Anyone with your pass can check your household in, so share it only with people you trust.
 
@@ -119,7 +125,7 @@ Everyone you type is saved to your household, so next time you only tick their n
 
 Tick who is checking in and tap **Check in**. (**Check out** works the same way when you leave.)
 
-<img src="images/member-checkin-done.png" alt="Checked in: Leo to Elementary, Sofia to Preschool, and the pickup code S6DF" width="300">
+<img src="images/member-checkin-done.png" alt="Checked in: Leo to Elementary, Sofia to Preschool, and the pickup code UCT9" width="300">
 
 At a kids' activity you see which room each child goes to, and a **pickup code**. You need the pickup code to collect your children. With notifications on, it arrives on your phone as a notification. Without them, we email it to you, so you can find it again later, and text it too if you chose text messages under Household. While your children are checked in, the code also shows at the top of **Home** and **My pass** in the app, and on your account page. Tap **Share code** to send it to whoever picks them up.
 
@@ -139,7 +145,7 @@ Don't want an account? Open **Check in as a guest, without an account** (on a ch
 
 You get a pickup code by text (and by email, if you typed one), and the screen shows each child's room. We ask the age only to choose the room, and don't keep it. Nothing is saved, so you type everyone again next time: choose **I'm new** instead to be remembered. If no room fits, the screen asks you to see a staff member.
 
-<img src="images/guest-checkin-done.png" alt="A guest's check-in: Olivia Hart checked in to Preschool, with pickup code JTP5" width="300">
+<img src="images/guest-checkin-done.png" alt="A guest's check-in: Olivia Hart checked in to Preschool, with pickup code 4BAQ" width="300">
 
 ### Picking up
 
@@ -163,7 +169,7 @@ Open the sign-up link your organization shared, or **Sign up** in the app, which
 2. Fill in your name, email and mobile phone, and choose whether to get your confirmation by **Email** or **Text message**.
 3. Answer the event's questions, and tap **Register**.
 
-<img src="images/member-register-done.png" alt="You're registered: confirmation code F448GS, the names, the event's note and Cancel registration" width="300">
+<img src="images/member-register-done.png" alt="You're registered: confirmation code ZKSJVS, the names, the event's note and Cancel registration" width="300">
 
 You get a **confirmation code** and a link by email or text. Keep it: the link lets you see or **cancel** your registration, and the code checks you in at the event. If the event is full and has a waitlist, you are put on the waitlist and told when a place opens up.
 

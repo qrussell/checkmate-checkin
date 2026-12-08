@@ -12,7 +12,7 @@ This guide takes a WordPress site from no CheckMate to a working check-in QR cod
 | HTTPS on the site | Phones need it to use the camera, install the app and keep sign-ins safe |
 | Pretty permalinks (anything but "Plain") | For short check-in addresses like `/checkmate/<key>/`. With Plain, CheckMate falls back to `?chkm_key=<key>` |
 | Working email from the site | Registration confirmations and, later, sign-up verification. An SMTP plugin is recommended on most hosts |
-| Optional: a Twilio account | To send confirmations and pickup codes by text message |
+| Optional: a Twilio or Telnyx account | To send confirmations and pickup codes by text message to people without app notifications |
 
 Take a backup of the site first, as with any plugin.
 
@@ -60,7 +60,7 @@ Go to **CheckMate → Settings**:
 - **Sign-up**: Open (default; people confirm their email with a 6-digit code), Needs approval, or Invite only. The account page is at `/checkmate/account/`.
 - **Google sign-in** (optional): in Google Cloud Console, under **APIs & Services → [Credentials](https://console.cloud.google.com/apis/credentials)** (the settings box links there), create an OAuth client ID of type **Web application**. Copy the redirect URI shown under **Continue with Google** (with the **Copy** button) into **Authorized redirect URIs** exactly as shown, including https, www or no www, and the slash at the end, then paste the client ID and secret into CheckMate. Google only accepts https addresses on a public domain, and CheckMate warns you when the site's address won't work. If Google shows **Error 400: redirect_uri_mismatch**, the two addresses differ; Google can also take a few minutes to apply a change.
 - **Emergency access second approval** (optional, off by default): makes an admin's emergency access to a workspace wait for a second admin. Changing it emails every Administrator and CheckMate Manager.
-- **Text message confirmations**: leave Off to use email only, or choose Twilio and enter the Account SID, Auth Token and the Twilio number to send from.
+- **Text messages**: leave Off to use app notifications and email only, or choose Twilio (Account SID, Auth Token and number) or Telnyx (API key and number) to send from.
 - **When the plugin is deleted**: leave unticked so records survive a reinstall.
 - **Front door QR code**: one code that lists every open activity. Print it for a permanent sign. Keep the address off public web pages, since it contains a secret key.
 
@@ -114,7 +114,7 @@ CheckMate updates itself like any plugin: when a new release is published, it ap
 | QR code opens "Page not found" | Settings → Permalinks → Save Changes. Check a security plugin is not blocking `/checkmate/` addresses |
 | Camera or install prompts do not appear on phones | The site must use HTTPS |
 | Confirmation emails never arrive | Install an SMTP plugin and send a test email; check spam folders |
-| Texts are not sent | Check the Twilio SID, token and number, and the Twilio account balance; numbers must include the country code |
+| Texts are not sent | Check the Twilio or Telnyx details and account balance, and that your number is registered (10DLC or toll-free in the US); numbers must include the country code |
 | A page shows another person's data, or stale data | Exclude `/checkmate/` and pages with CheckMate shortcodes from page caching |
 | Staff cannot see the CheckMate menu | Give them a workspace role that includes setup permissions (Coordinator or Workspace admin) |
 | Shift reminders arrive late or not at all | WordPress' scheduler runs on visits: set up a real server cron that calls `wp-cron.php` |

@@ -11,7 +11,7 @@ import markdown
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 G = ROOT / 'docs' / 'guide'
 REPO = 'https://github.com/qrussell/checkmate-checkin/blob/main/docs/'
-PARTS = [('overview', 'README.md', 'Overview'), ('admins', 'admins.md', 'Setting up'),
+PARTS = [('overview', 'README.md', 'Overview'), ('programs', 'scenarios.md', 'Setups by program'), ('admins', 'admins.md', 'Setting up'),
          ('staff', 'staff.md', 'Running check-in'), ('stations', 'stations.md', 'Stations and kiosks'),
          ('families', 'families.md', 'Families and members')]
 FMAP = {f: k for k, f, _ in PARTS}
