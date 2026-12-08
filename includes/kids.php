@@ -317,6 +317,71 @@ function chkm_save_room( $workspace_id, array $data, $id = 0 ) {
 }
 
 /**
+ * Save the whole Rooms table in one go: change the rooms that changed,
+ * remove the ones marked for removal, and add the new rows that have a name.
+ * A new row left blank is skipped; an existing room whose name was cleared
+ * keeps its old values.
+ *
+ * @param int   $workspace_id Workspace id.
+ * @param array $rows         Posted rows (unslashed), keyed by room id, or by "new…" for new rows.
+ * @return string Notice key: rooms_saved, or rooms_no_name when a row needs a name.
+ */
+function chkm_save_rooms_table( $workspace_id, array $rows ) {
+	$workspace_id = absint( $workspace_id );
+	$existing     = [];
+	foreach ( chkm_get_rooms( $workspace_id ) as $room ) {
+		$existing[ (int) $room->id ] = $room;
+	}
+	$notice = 'rooms_saved';
+	foreach ( $rows as $key => $data ) {
+		if ( ! is_array( $data ) ) {
+			continue;
+		}
+		$is_new = 0 === strpos( (string) $key, 'new' );
+		$id     = $is_new ? 0 : absint( $key );
+		if ( ! $is_new && ! isset( $existing[ $id ] ) ) {
+			continue; // Not a room of this workspace (or already gone).
+		}
+		if ( ! $is_new && ! empty( $data['remove'] ) ) {
+			chkm_delete_room( $workspace_id, $id );
+			chkm_log( 'room_deleted', $workspace_id, 'room', $id );
+			continue;
+		}
+		$room = chkm_sanitize_room( $data );
+		if ( ! $room ) {
+			$filled = array_filter(
+				array_intersect_key( $data, array_flip( [ 'name', 'capacity', 'min_age', 'max_age', 'min_grade', 'max_grade' ] ) ),
+				function ( $v ) {
+					return '' !== trim( (string) $v );
+				}
+			);
+			if ( ! $is_new || $filled ) {
+				$notice = 'rooms_no_name';
+			}
+			continue;
+		}
+		if ( ! $is_new ) {
+			$old = $existing[ $id ];
+			$same = true;
+			foreach ( $room as $field => $value ) {
+				if ( ( null === $value ? null : (string) $value ) !== ( null === $old->$field ? null : (string) $old->$field ) ) {
+					$same = false;
+					break;
+				}
+			}
+			if ( $same ) {
+				continue;
+			}
+		}
+		$saved = chkm_save_room( $workspace_id, $room, $id );
+		if ( $saved ) {
+			chkm_log( 'room_saved', $workspace_id, 'room', (int) $saved, [ 'name' => $room['name'] ] );
+		}
+	}
+	return $notice;
+}
+
+/**
  * Remove a room. Past check-ins keep its id, and show no room.
  *
  * @param int $workspace_id Workspace id.

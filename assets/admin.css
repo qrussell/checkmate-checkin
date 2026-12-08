@@ -452,6 +452,33 @@
 	max-width: 100%;
 }
 
+/* Tables saved with one button (Rooms): rows marked for removal, and the Save bar. */
+.chkm-row-removed td > *:not(.chkm-row-remove-button):not(.chkm-row-removed-note) {
+	opacity: 0.45;
+}
+
+.chkm-row-removed input[type="text"] {
+	text-decoration: line-through;
+}
+
+.chkm-row-removed-note:not([hidden]) {
+	display: block;
+	font-size: 0.9em;
+	color: #b32d2e;
+}
+
+.chkm-rows-form .chkm-row-actions {
+	vertical-align: middle;
+}
+
+.chkm-rows-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5em;
+	align-items: center;
+	justify-content: space-between;
+}
+
 /* Rooms: let the fields shrink so the table fits beside the admin menu on a tablet. */
 .chkm-rooms input.regular-text {
 	width: 100%;

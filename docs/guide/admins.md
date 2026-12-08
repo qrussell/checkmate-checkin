@@ -148,11 +148,11 @@ A person's role belongs to the workspace, so the same parent can be a Member in 
 
 With the rooms module on, the **Rooms** tab lists the rooms children are placed in at check-in.
 
-![The Rooms tab: Nursery, Preschool and Elementary with capacity, ages and grades](images/admin-ws-rooms.png)
+![The Rooms tab: Nursery, Preschool and Elementary with capacity, ages and grades, and one Save rooms button](images/admin-ws-rooms.png)
 
 1. Add rooms from youngest to oldest. For each, set a **Capacity** (or leave it empty for no limit) and an age range in years and/or a grade range. "2 to 3" years means until the 4th birthday.
 2. Use **Order** to set which room is tried first.
-3. Click **Save** on each row, or **Add room** for a new one.
+3. Type a new room in the empty row at the bottom (**+ Add another room** gives you more rows), and click **Remove** on a room to take it away (**Undo** brings it back). Then click **Save rooms** once: it saves every row together. If you try to leave with changes not saved, you are asked first.
 
 At check-in each child goes to the first room that fits and has space. Guests are asked each child's age, or grade when your rooms go by grade, so their children are placed too; the age is used only to choose the room and is not kept. A household child whose age and grade are unknown, a child no room fits, or one whose rooms are all full is still checked in, and the screen tells the family to see a staff member. Families add a child's date of birth and grade under **My household**; you can also do it in the People directory.
 
