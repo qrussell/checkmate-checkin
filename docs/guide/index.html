@@ -425,11 +425,11 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <p>A person's role belongs to the workspace, so the same parent can be a Member in Kids Church and a Coordinator on the Greeter Team.</p>
 <h3 id="admins--4-rooms-kids-check-in">4. Rooms (kids check-in)</h3>
 <p>With the rooms module on, the <strong>Rooms</strong> tab lists the rooms children are placed in at check-in.</p>
-<figure class="ck-fig"><img loading="lazy" alt="The Rooms tab: Nursery, Preschool and Elementary with capacity, ages and grades" src="images/admin-ws-rooms.png" /></figure>
+<figure class="ck-fig"><img loading="lazy" alt="The Rooms tab: Nursery, Preschool and Elementary with capacity, ages and grades, and one Save rooms button" src="images/admin-ws-rooms.png" /></figure>
 <ol>
 <li>Add rooms from youngest to oldest. For each, set a <strong>Capacity</strong> (or leave it empty for no limit) and an age range in years and/or a grade range. "2 to 3" years means until the 4th birthday.</li>
 <li>Use <strong>Order</strong> to set which room is tried first.</li>
-<li>Click <strong>Save</strong> on each row, or <strong>Add room</strong> for a new one.</li>
+<li>Type a new room in the empty row at the bottom (<strong>+ Add another room</strong> gives you more rows), and click <strong>Remove</strong> on a room to take it away (<strong>Undo</strong> brings it back). Then click <strong>Save rooms</strong> once: it saves every row together. If you try to leave with changes not saved, you are asked first.</li>
 </ol>
 <p>At check-in each child goes to the first room that fits and has space. Guests are asked each child's age, or grade when your rooms go by grade, so their children are placed too; the age is used only to choose the room and is not kept. A household child whose age and grade are unknown, a child no room fits, or one whose rooms are all full is still checked in, and the screen tells the family to see a staff member. Families add a child's date of birth and grade under <strong>My household</strong>; you can also do it in the People directory.</p>
 <h3 id="admins--5-activities-and-qr-codes">5. Activities and QR codes</h3>
@@ -491,6 +491,19 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <li><strong>Export CSV</strong> downloads the contact details.</li>
 </ul>
 <p>Families normally keep their own details up to date under My household in the app.</p>
+<h4 id="admins--accounts-the-users-screen-in-the-app">Accounts: the Users screen in the app</h4>
+<p>Administrators and CheckMate Managers manage every account from a phone, without wp-admin. On the app's <strong>Home</strong>, tap <strong>Manage users</strong>. Home also says how many new accounts are waiting for approval, and the "waiting for approval" email links straight there.</p>
+<figure class="ck-fig"><img loading="lazy" alt="The Users screen: search, filters and every account with its access and workspaces" src="images/app-users.png" /></figure>
+<ul>
+<li><strong>Search</strong> by name, username or email, and filter: <strong>Waiting for approval</strong>, <strong>Email not confirmed</strong>, <strong>Locked</strong>, <strong>Managers and admins</strong>, <strong>Members</strong>.</li>
+<li>Tap a person to see their email, phone, CheckMate access, how they sign in, their household, the <strong>workspaces</strong> they belong to with their role in each, and the account's <strong>history</strong>. You see which workspaces someone is in, never what is inside them.</li>
+<li><strong>Approve account</strong> or <strong>Decline and delete</strong> a new account, or <strong>Send the confirmation email again</strong> when someone never got it.</li>
+<li><strong>Email a password reset link</strong> when someone is stuck.</li>
+<li><strong>Lock account</strong> (with a reason) stops someone signing in any way, password, Google or email link, and signs them out on every device. Their household and history stay. <strong>Unlock account</strong> undoes it.</li>
+<li><strong>CheckMate access</strong> (Administrators only) makes someone a CheckMate Manager or a Member. It sits beside their WordPress role and never changes it.</li>
+</ul>
+<figure class="ck-fig"><img loading="lazy" alt="One account: details, workspaces and roles, actions and history" src="images/app-user-detail.png" /></figure>
+<p>Nobody can change their own account here or a WordPress Administrator's. A CheckMate Manager acts only on accounts that hold nothing but CheckMate access, so a Manager can never lock out or reset someone with WordPress rights such as an Editor. Every action is kept in the account's history.</p>
 <h3 id="admins--9-dashboard-and-reports">9. Dashboard and reports</h3>
 <p>A workspace's <strong>Dashboard</strong> tab (for roles with "View reports") shows how the program is doing.</p>
 <figure class="ck-fig"><img loading="lazy" alt="A workspace dashboard: check-ins, people, first-time guests, average per session, and check-ins per week" src="images/admin-ws-dashboard.png" /></figure>
@@ -517,7 +530,7 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 </ul>
 <h3 id="admins--12-who-can-open-wp-admin">12. Who can open wp-admin</h3>
 <p>Members never need wp-admin: CheckMate sends people whose only roles are CheckMate roles to their account page and hides the admin bar. People with setup permissions in a workspace (Coordinator, Workspace admin) see the CheckMate menu, for their own workspaces only, and can manage their workspaces from the app instead. Self-serve workspaces don't open wp-admin: members start them from the app.</p>
-<p>To make someone a CheckMate Manager (they oversee CheckMate across the site without any power over the website), go to <strong>Users</strong>, edit the person, and set <strong>CheckMate access</strong> at the bottom of the page.</p>
+<p>To make someone a CheckMate Manager (they oversee CheckMate across the site without any power over the website), open them on the app's <strong>Users</strong> screen and set <strong>CheckMate access</strong>, or in wp-admin go to <strong>Users</strong>, edit the person, and set <strong>CheckMate access</strong> at the bottom of the page.</p>
 <figure class="ck-fig"><img loading="lazy" alt="Users → Edit user: the CheckMate access field" src="images/admin-user-access.png" /></figure>
 <p>This field sits beside the WordPress role and never changes it. Don't make people WordPress Administrators just so they can run CheckMate.</p></section>
 <section id="staff" class="ck-part"><h2 id="staff--running-check-in">Running check-in</h2>
@@ -806,7 +819,7 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <figure class="ck-fig"><img loading="lazy" src="images/member-checkin-select.png" alt="The check-in page for a signed-in parent: tick Leo and Sofia, then Check in" width="300"></figure>
 <p>Tick who is checking in and tap <strong>Check in</strong>. (<strong>Check out</strong> works the same way when you leave.)</p>
 <figure class="ck-fig"><img loading="lazy" src="images/member-checkin-done.png" alt="Checked in: Leo to Elementary, Sofia to Preschool, and the pickup code S6DF" width="300"></figure>
-<p>At a kids' activity you see which room each child goes to, and a <strong>pickup code</strong>. You need the pickup code to collect your children. We email it to you every time, so you can find it again later, and text it too if you chose text messages under Household.</p>
+<p>At a kids' activity you see which room each child goes to, and a <strong>pickup code</strong>. You need the pickup code to collect your children. We email it to you every time, so you can find it again later, and text it too if you chose text messages under Household. While your children are checked in, the code also shows at the top of <strong>Home</strong> and <strong>My pass</strong> in the app, and on your account page. Tap <strong>Share code</strong> to send it to whoever picks them up.</p>
 <h4 id="families--with-your-household-code">With your household code</h4>
 <p>If you are not signed in (or are using a check-in station), type your <strong>household code</strong> under <strong>Have a code?</strong> and tap <strong>Continue</strong>. Tick who is checking in, type your name and tap <strong>Check in</strong>.</p>
 <figure class="ck-fig"><img loading="lazy" src="images/member-code-household.png" alt="After typing a household code: choose who is checking in, and your name" width="300"></figure>
