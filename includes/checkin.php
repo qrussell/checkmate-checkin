@@ -194,10 +194,14 @@ function chkm_parse_family_rows( $rows, $today ) {
 			$error = __( 'Enter a first name for each person.', 'checkmate-checkin' );
 			continue;
 		}
+		if ( chkm_birthdate_problem( $row['birthdate'] ?? '', $today ) ) {
+			/* translators: %s: first name */
+			$error = sprintf( __( "Check %s's date of birth: choose the month, day and year.", 'checkmate-checkin' ), $first );
+		}
 		$people[] = [
 			'first_name' => $first,
 			'last_name'  => $last,
-			'birthdate'  => chkm_sanitize_birthdate( (string) ( $row['birthdate'] ?? '' ), $today ),
+			'birthdate'  => chkm_sanitize_birthdate( $row['birthdate'] ?? '', $today ),
 			'grade'      => chkm_sanitize_grade( $row['grade'] ?? '' ),
 			'alerts'     => mb_substr( trim( wp_strip_all_tags( (string) ( $row['alerts'] ?? '' ) ) ), 0, 255 ),
 		];

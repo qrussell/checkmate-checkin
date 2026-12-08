@@ -1473,8 +1473,7 @@ function chkm_render_checkin_first( $event, $user, array $old ) {
 						<?php if ( $kids ) : ?>
 							<div class="chkm-person">
 								<?php if ( $ask['age'] || ! $ask['grade'] ) : ?>
-									<label><span><?php esc_html_e( 'Date of birth', 'checkmate-checkin' ); ?></span>
-										<input type="date" name="people[<?php echo (int) $i; ?>][birthdate]" max="<?php echo esc_attr( chkm_site_today() ); ?>" value="<?php echo esc_attr( $value( $i, 'birthdate' ) ); ?>"></label>
+									<?php chkm_birthdate_field( 'people[' . (int) $i . '][birthdate]', $rows[ $i ]['birthdate'] ?? '' ); ?>
 								<?php endif; ?>
 								<label><span><?php echo $ask['age'] ? esc_html__( 'School grade (if in school)', 'checkmate-checkin' ) : esc_html__( 'School grade', 'checkmate-checkin' ); ?></span>
 									<select name="people[<?php echo (int) $i; ?>][grade]">
@@ -1959,6 +1958,9 @@ function chkm_handle_household() {
 			if ( '' === $first ) {
 				$done( 'need_name' );
 			}
+			if ( chkm_birthdate_problem( $post['birthdate'] ?? '', chkm_site_today() ) ) {
+				$done( 'bad_birthdate' );
+			}
 			$id = chkm_add_household_member(
 				$household->id,
 				[
@@ -1981,6 +1983,9 @@ function chkm_handle_household() {
 			if ( 'remove_member' === $op ) {
 				chkm_remove_household_member( $member->id );
 				$done( 'member_removed' );
+			}
+			if ( chkm_birthdate_problem( $post['birthdate'] ?? '', chkm_site_today() ) ) {
+				$done( 'bad_birthdate' );
 			}
 			chkm_update_household_member(
 				$member->id,
@@ -2094,6 +2099,7 @@ function chkm_render_household_manager( $return ) {
 		'adult_added'    => __( 'Added. Staff will see this person as allowed to pick up your children.', 'checkmate-checkin' ),
 		'adult_removed'  => __( 'Removed.', 'checkmate-checkin' ),
 		'need_name'      => __( 'Enter a name.', 'checkmate-checkin' ),
+		'bad_birthdate'  => __( 'Nothing was saved: choose the month, day and year of the date of birth (a date that has passed), or leave all three empty.', 'checkmate-checkin' ),
 		'photo_saved'    => __( 'Photo saved.', 'checkmate-checkin' ),
 		'photo_removed'  => __( 'Photo removed.', 'checkmate-checkin' ),
 		'photo_failed'   => __( 'That photo could not be used. Choose a JPEG, PNG or WebP photo of 10 MB or less.', 'checkmate-checkin' ),
@@ -2106,7 +2112,7 @@ function chkm_render_household_manager( $return ) {
 		'only_parent'    => __( 'You are the only parent keeping this household, so you can\'t leave it. Invite another parent first.', 'checkmate-checkin' ),
 	];
 	if ( isset( $notices[ $notice ] ) ) {
-		$class = in_array( $notice, [ 'need_name', 'photo_failed', 'invite_self', 'bad_email', 'only_parent' ], true ) ? 'chkm-alert' : 'chkm-ok';
+		$class = in_array( $notice, [ 'need_name', 'bad_birthdate', 'photo_failed', 'invite_self', 'bad_email', 'only_parent' ], true ) ? 'chkm-alert' : 'chkm-ok';
 		echo '<p class="' . esc_attr( $class ) . '" role="status">' . esc_html( $notices[ $notice ] ) . '</p>';
 	}
 	$household = chkm_get_household_for_user( $user->ID );
@@ -2378,7 +2384,7 @@ function chkm_posted_member_details( array $post ) {
 		'alerts' => (string) ( $post['alerts'] ?? '' ),
 	];
 	if ( array_key_exists( 'birthdate', $post ) ) {
-		$out['birthdate'] = (string) $post['birthdate'];
+		$out['birthdate'] = chkm_birthdate_from_input( $post['birthdate'] );
 	}
 	if ( array_key_exists( 'grade', $post ) ) {
 		$out['grade'] = (string) $post['grade'];
@@ -2394,8 +2400,7 @@ function chkm_posted_member_details( array $post ) {
 function chkm_render_member_details_fields( $member ) {
 	?>
 	<div class="chkm-person">
-		<label><span><?php esc_html_e( 'Date of birth', 'checkmate-checkin' ); ?></span>
-			<input type="date" name="birthdate" max="<?php echo esc_attr( chkm_site_today() ); ?>" value="<?php echo esc_attr( $member ? (string) $member->birthdate : '' ); ?>"></label>
+		<?php chkm_birthdate_field( 'birthdate', $member ? (string) $member->birthdate : '' ); ?>
 		<label><span><?php esc_html_e( 'School grade', 'checkmate-checkin' ); ?></span>
 			<select name="grade">
 				<option value=""><?php esc_html_e( 'None', 'checkmate-checkin' ); ?></option>
