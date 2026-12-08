@@ -75,6 +75,11 @@ function chkm_email_body_html( $text, $color, $ink ) {
 				. '<p style="margin:-12px 0 20px;text-align:center;font-size:12px;color:#6b7280;word-break:break-all;">' . esc_html( $para ) . '</p>';
 			continue;
 		}
+		if ( preg_match( '/^[A-Z0-9]{4,8}$/', $para ) ) {
+			// A code on a line of its own (sign-in code, pickup code): big and easy to read.
+			$out .= '<p style="margin:18px 0 22px;text-align:center;"><span style="display:inline-block;padding:12px 22px;border-radius:12px;border:2px dashed ' . esc_attr( $color ) . ';font-family:Menlo,Consolas,\'Courier New\',monospace;font-size:30px;font-weight:700;letter-spacing:6px;color:#1d2333;">' . esc_html( $para ) . '</span></p>';
+			continue;
+		}
 		$html = esc_html( $para );
 		$html = preg_replace_callback(
 			'#https?://[^\s<]+#',
