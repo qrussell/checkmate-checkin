@@ -10,7 +10,7 @@ Where things live in the plugin, for people changing the code. To report a bug o
 * `admin/users.php`: CheckMate access on Users → Edit user
 * `includes/access.php`: "QR codes only" (the access key, sign-in and sign-up links at /checkmate/go/<key>/, the pass cookie, the gate on the app and account page), the `[checkmate_qr]` shortcode (`assets/access-qr.js`), and the optional Cloudflare Turnstile check on sign-ups
 * `public/checkin.php`: the check-in page (account, household code, confirmation code, guest, pickup code), Who's here for coordinators, My household and the `[checkmate_household]` shortcode
-* `public/app.php` and `templates/app-page.php`: the CheckMate app (`[checkmate_app]`, /checkmate/app/), its manifest and service worker (`assets/app-sw.js`), screens by permission, and station mode
+* `public/app.php` and `templates/app-page.php`: the CheckMate app (`[checkmate_app]`, /checkmate/app/), its manifest and service worker (`assets/app-sw.js`), screens by permission, and station mode; `assets/app.js` scans passes and pickup codes with the camera (BarcodeDetector, or `assets/vendor/jsQR.js` where the browser has none)
 * `includes/stations.php`: check-in stations (device token cookie, PIN, revoke)
 * `public/app-member.php`: the app's My pass, My schedule and Sign up screens
 * `includes/kids.php`: grades and ages, rooms and room placement, the not-allowed-to-pick-up list

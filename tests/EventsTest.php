@@ -37,6 +37,16 @@ final class EventsTest extends TestCase {
 		$this->assertSame( 0, $event['secure_checkout'] );
 	}
 
+	public function test_checkin_mode_is_kept_only_when_given() {
+		$this->assertArrayNotHasKey( 'checkin_mode', chkm_sanitize_event( [ 'title' => 'Kids' ], $this->tz() ) );
+		$this->assertSame( 'attendant', chkm_sanitize_event( [ 'title' => 'Kids', 'checkin_mode' => 'attendant' ], $this->tz() )['checkin_mode'] );
+		$this->assertSame( 'family', chkm_sanitize_event( [ 'title' => 'Kids', 'checkin_mode' => 'family' ], $this->tz() )['checkin_mode'] );
+		$this->assertSame( 'both', chkm_sanitize_event( [ 'title' => 'Kids', 'checkin_mode' => 'nonsense' ], $this->tz() )['checkin_mode'] );
+		$this->assertSame( 'attendant', chkm_event_checkin_mode( (object) [ 'checkin_mode' => 'attendant' ] ) );
+		$this->assertSame( 'both', chkm_event_checkin_mode( (object) [] ) );
+		$this->assertSame( [ 'both', 'attendant', 'family' ], array_keys( chkm_checkin_modes() ) );
+	}
+
 	public function test_event_fields_are_cleaned() {
 		$event = chkm_sanitize_event(
 			[

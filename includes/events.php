@@ -57,6 +57,8 @@ function chkm_event_statuses() {
  *                            registration_enabled, registration_opens_at,
  *                            registration_closes_at (local), waitlist_enabled,
  *                            form_fields (typed text, see chkm_parse_form_fields()),
+ *                            checkin_mode (see chkm_checkin_modes(); left as it
+ *                            is when missing),
  *                            confirmation_message, reminder_hours (one of
  *                            chkm_reminder_choices()), screening_questions (typed
  *                            text, see chkm_parse_screening_questions()).
@@ -82,7 +84,7 @@ function chkm_sanitize_event( array $data, \DateTimeZone $tz ) {
 	if ( '' !== $reg_opens && '' !== $reg_closes && $reg_closes < $reg_opens ) {
 		$reg_closes = '';
 	}
-	return [
+	$clean = [
 		'workspace_id'           => absint( $data['workspace_id'] ?? 0 ),
 		'organization_id'        => absint( $data['organization_id'] ?? 0 ),
 		'title'                  => mb_substr( $title, 0, 191 ),
@@ -105,6 +107,11 @@ function chkm_sanitize_event( array $data, \DateTimeZone $tz ) {
 		'reminder_hours'         => isset( chkm_reminder_choices()[ (int) ( $data['reminder_hours'] ?? 0 ) ] ) ? (int) ( $data['reminder_hours'] ?? 0 ) : 0,
 		'screening_questions'    => wp_json_encode( chkm_parse_screening_questions( (string) ( $data['screening_questions'] ?? '' ) ) ),
 	];
+	if ( array_key_exists( 'checkin_mode', $data ) ) {
+		$mode                  = (string) $data['checkin_mode'];
+		$clean['checkin_mode'] = in_array( $mode, [ 'both', 'attendant', 'family' ], true ) ? $mode : 'both';
+	}
+	return $clean;
 }
 
 /**
