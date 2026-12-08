@@ -45,7 +45,7 @@
 	}
 
 	// My pass: draw the household code as a QR code (assets/vendor/qrcode.js).
-	var pass = document.querySelector( '.chkm-pass-qr' );
+	var pass = document.querySelector( '.chkm-pass-qr:not(.chkm-pass-qr-ready)' );
 	if ( pass && window.qrcode ) {
 		var qr = window.qrcode( 0, 'M' );
 		qr.addData( pass.getAttribute( 'data-code' ) );
@@ -53,14 +53,72 @@
 		pass.innerHTML = qr.createSvgTag( { cellSize: 8, margin: 32, scalable: true } );
 	}
 
-	// Stations: scan a pass with the camera, where the browser can read QR codes.
-	var scan = document.querySelector( '.chkm-scan-pass' );
-	if ( scan && 'BarcodeDetector' in window && navigator.mediaDevices && navigator.mediaDevices.getUserMedia ) {
+	// Staff: scan a pass or pickup code with the camera. Browsers that read
+	// QR codes themselves (BarcodeDetector) do; others (iPhone, iPad, Firefox)
+	// load the bundled reader (assets/vendor/jsQR.js) the first time.
+	var reader = null;
+	var loadReader = function () {
+		if ( reader ) {
+			return reader;
+		}
+		reader = new Promise( function ( resolve, reject ) {
+			if ( 'BarcodeDetector' in window ) {
+				try {
+					var detector = new window.BarcodeDetector( { formats: [ 'qr_code' ] } );
+					resolve( function ( video ) {
+						return detector.detect( video ).then( function ( codes ) {
+							return codes.length ? String( codes[ 0 ].rawValue || '' ) : '';
+						} );
+					} );
+					return;
+				} catch ( e ) {}
+			}
+			var canvas = document.createElement( 'canvas' );
+			var context = canvas.getContext( '2d', { willReadFrequently: true } );
+			var read = function ( video ) {
+				var w = video.videoWidth;
+				var h = video.videoHeight;
+				if ( ! w || ! h ) {
+					return Promise.resolve( '' );
+				}
+				var scale = Math.min( 1, 640 / Math.max( w, h ) );
+				canvas.width = Math.round( w * scale );
+				canvas.height = Math.round( h * scale );
+				context.drawImage( video, 0, 0, canvas.width, canvas.height );
+				var image = context.getImageData( 0, 0, canvas.width, canvas.height );
+				var found = window.jsQR( image.data, image.width, image.height, { inversionAttempts: 'dontInvert' } );
+				return Promise.resolve( found ? String( found.data || '' ) : '' );
+			};
+			if ( window.jsQR ) {
+				resolve( read );
+				return;
+			}
+			var script = document.createElement( 'script' );
+			script.src = config.jsqr || '';
+			script.onload = function () {
+				if ( window.jsQR ) {
+					resolve( read );
+				} else {
+					reject();
+				}
+			};
+			script.onerror = reject;
+			document.head.appendChild( script );
+		} );
+		reader.catch( function () {
+			reader = null;
+		} );
+		return reader;
+	};
+	var canScan = !! ( navigator.mediaDevices && navigator.mediaDevices.getUserMedia ) && ( 'BarcodeDetector' in window || !! config.jsqr );
+	document.querySelectorAll( '.chkm-scan-pass' ).forEach( function ( scan ) {
+		if ( ! canScan ) {
+			return;
+		}
 		scan.hidden = false;
 		scan.addEventListener( 'click', function () {
 			var form = scan.form;
 			var input = form.querySelector( 'input[name="code"]' );
-			var detector = new window.BarcodeDetector( { formats: [ 'qr_code' ] } );
 			var video = document.createElement( 'video' );
 			var overlay = document.createElement( 'div' );
 			var stop = document.createElement( 'button' );
@@ -86,30 +144,42 @@
 				overlay.remove();
 			};
 			stop.addEventListener( 'click', close );
-			var look = function () {
-				if ( done ) {
-					return;
-				}
-				detector.detect( video ).then( function ( codes ) {
-					var value = codes.length ? String( codes[ 0 ].rawValue || '' ).replace( /[^A-Za-z0-9]/g, '' ).toUpperCase() : '';
-					if ( value && value.length <= 10 ) {
-						close();
-						input.value = value;
-						form.submit();
+			var start = function ( read ) {
+				var look = function () {
+					if ( done ) {
 						return;
 					}
-					window.setTimeout( look, 250 );
-				} ).catch( function () {
-					window.setTimeout( look, 500 );
-				} );
+					read( video ).then( function ( raw ) {
+						var value = String( raw || '' ).replace( /[^A-Za-z0-9]/g, '' ).toUpperCase();
+						if ( value && value.length <= 10 ) {
+							close();
+							input.value = value;
+							form.submit();
+							return;
+						}
+						window.setTimeout( look, 200 );
+					} ).catch( function () {
+						window.setTimeout( look, 500 );
+					} );
+				};
+				look();
 			};
-			navigator.mediaDevices.getUserMedia( { video: { facingMode: 'environment' } } ).then( function ( s ) {
-				stream = s;
-				video.srcObject = s;
-				return video.play();
-			} ).then( look ).catch( close );
+			Promise.all( [
+				loadReader(),
+				navigator.mediaDevices.getUserMedia( { video: { facingMode: 'environment' } } ).then( function ( s ) {
+					stream = s;
+					if ( done ) {
+						close();
+						return;
+					}
+					video.srcObject = s;
+					return video.play();
+				} ),
+			] ).then( function ( got ) {
+				start( got[ 0 ] );
+			} ).catch( close );
 		} );
-	}
+	} );
 
 	// Buttons that ask before they act (Users screen: decline, lock).
 	document.querySelectorAll( '[data-chkm-confirm]' ).forEach( function ( button ) {

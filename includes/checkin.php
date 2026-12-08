@@ -794,3 +794,126 @@ function chkm_count_code_failure() {
 	$key = chkm_code_failure_key();
 	set_transient( $key, (int) get_transient( $key ) + 1, 10 * MINUTE_IN_SECONDS );
 }
+
+/**
+ * Who checks people in at an activity.
+ *
+ * @return array<string, string> Mode => label.
+ */
+function chkm_checkin_modes() {
+	return [
+		'both'      => __( 'Families on their phones, or an attendant', 'checkmate-checkin' ),
+		'attendant' => __( 'An attendant: families show their pass', 'checkmate-checkin' ),
+		'family'    => __( 'Families on their phones (no attendant)', 'checkmate-checkin' ),
+	];
+}
+
+/**
+ * An activity's check-in mode: both, attendant or family.
+ *
+ * @param object $event Event row.
+ * @return string
+ */
+function chkm_event_checkin_mode( $event ) {
+	$mode = (string) ( $event->checkin_mode ?? 'both' );
+	return isset( chkm_checkin_modes()[ $mode ] ) ? $mode : 'both';
+}
+
+/**
+ * Whether the person (or staff station) using this device checks others in
+ * and out at an activity: staff who run check-in or check people out.
+ *
+ * @param object $event Event row.
+ * @return bool
+ */
+function chkm_is_attendant( $event ) {
+	return chkm_can_in_event( 'run_station', $event ) || chkm_can_in_event( 'check_out', $event );
+}
+
+/**
+ * Whether families may check in and out themselves on this device: always,
+ * except at an activity where an attendant checks everyone in.
+ *
+ * @param object $event Event row.
+ * @return bool
+ */
+function chkm_self_checkin_allowed( $event ) {
+	return 'attendant' !== chkm_event_checkin_mode( $event ) || chkm_is_attendant( $event );
+}
+
+/**
+ * The adults a staff member hands children over to: the household's parents
+ * (the account that keeps it, co-parents and adults in it), the people it
+ * allows to pick up, and the people it says must not.
+ *
+ * @param int $household_id Household id.
+ * @return array{parents: object[], pickup: object[], blocked: object[]} Each
+ *         item has name, relationship, and is an authorized_adults row when
+ *         it has an id (for its photo).
+ */
+function chkm_household_handover_adults( $household_id ) {
+	$out       = [
+		'parents' => [],
+		'pickup'  => [],
+		'blocked' => [],
+	];
+	$household = $household_id ? chkm_get_household( (int) $household_id ) : null;
+	if ( ! $household ) {
+		return $out;
+	}
+	$seen = [];
+	$add  = function ( $list, $row ) use ( &$out, &$seen ) {
+		$key = strtolower( trim( (string) $row->name ) );
+		if ( '' === $key || isset( $seen[ $key ] ) ) {
+			return;
+		}
+		$seen[ $key ]   = true;
+		$out[ $list ][] = $row;
+	};
+	$adults = chkm_get_authorized_adults( (int) $household->id );
+	foreach ( $adults as $adult ) {
+		if ( ! empty( $adult->blocked ) ) {
+			$add( 'blocked', $adult );
+		}
+	}
+	$owner = ! empty( $household->owner_user_id ) ? get_userdata( (int) $household->owner_user_id ) : false;
+	if ( $owner ) {
+		$add(
+			'parents',
+			(object) [
+				'id'           => 0,
+				'name'         => (string) $owner->display_name,
+				'relationship' => '',
+				'photo'        => '',
+			]
+		);
+	}
+	foreach ( $adults as $adult ) {
+		if ( empty( $adult->blocked ) && ! empty( $adult->co_parent ) ) {
+			if ( '' === trim( (string) $adult->name ) && ! empty( $adult->user_id ) ) {
+				$user        = get_userdata( (int) $adult->user_id );
+				$adult->name = $user ? (string) $user->display_name : '';
+			}
+			$add( 'parents', $adult );
+		}
+	}
+	foreach ( chkm_get_household_members( (int) $household->id ) as $member ) {
+		if ( 'child' !== $member->member_type ) {
+			$add(
+				'parents',
+				(object) [
+					'id'           => 0,
+					'name'         => chkm_person_name( $member->first_name, $member->last_name ),
+					'relationship' => '',
+					'photo'        => '',
+				]
+			);
+		}
+	}
+	foreach ( $adults as $adult ) {
+		if ( empty( $adult->blocked ) && empty( $adult->co_parent ) ) {
+			$add( 'pickup', $adult );
+		}
+	}
+	return $out;
+}

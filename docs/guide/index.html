@@ -794,7 +794,7 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <li><strong>Repeats: Every week</strong> makes a weekly activity, such as Sunday school, with one QR code for every week. Check-in opens on that weekday only, and Who's here and the counts show only today.</li>
 <li><strong>Capacity</strong>: leave empty for no limit.</li>
 <li><strong>Status</strong>: only <strong>Open</strong> activities take check-ins.</li>
-<li><strong>Check-in rules</strong>: whether people can check in and out with the QR code, whether guests can check in and register without an account, and whether check-out needs the pickup code (or a signed-in household adult) with <strong>Secure check-out</strong>.</li>
+<li><strong>Check-in rules</strong>: whether people can check in and out with the QR code, whether guests can check in and register without an account, whether check-out needs the pickup code (or a signed-in household adult) with <strong>Secure check-out</strong>, and <strong>Who checks people in</strong>: <strong>Families on their phones, or an attendant</strong> (the default), <strong>An attendant: families show their pass</strong> (families' phones show their pass; only staff and staff stations check people in and out), or <strong>Families on their phones (no attendant)</strong>.</li>
 </ul>
 <p>Click <strong>Save activity</strong>.</p>
 <h3 id="admins--6-registration">6. Registration</h3>
@@ -933,6 +933,9 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <h3 id="staff--checking-families-in">Checking families in</h3>
 <p>Most families check themselves in: they scan the activity's QR code and tap their names, type their household code, or fill in the guest form. See <a href="#families--checking-in-and-picking-up">Checking in</a> for what they see.</p>
 <p>At a welcome desk, use a <strong>staff station</strong> on a tablet instead of your own phone, so that your account is not left signed in on a shared device. See <a href="#stations">Check-in stations and kiosks</a>.</p>
+<p><strong>Scanning a family's pass.</strong> Open the activity in the app and tap <strong>Scan a pass</strong>, then point the camera at the QR code on the parent's <strong>My pass</strong>. You see the household: each child with their photo and allergy alerts (and their notes, if you may see medical notes), the ones already here, and under <strong>Who is dropping off?</strong> the parents and the people allowed to pick up, with anyone who must not pick up shown in red. Tick the children who are here, tap the adult who brought them (or type another name), and tap <strong>Check in</strong>.</p>
+<figure class="ck-fig"><img loading="lazy" src="images/staff-pass-household.png" alt="After scanning the Diaz family pass: Leo ticked with his peanut allergy shown, Sofia already here, Maria Diaz chosen under Who is dropping off, and a red warning that Carlos Ramirez may not pick up" width="300"></figure>
+<p><strong>Attendant-only activities.</strong> Under the activity's <strong>Check-in rules</strong>, <strong>Who checks people in</strong> can be set to <strong>An attendant: families show their pass</strong>. Families' phones then show their pass instead of check-in buttons, and only staff and staff stations can check people in and out.</p>
 <p>On the <strong>Station</strong> screen of your own phone you can also open <strong>Who's here</strong> for each activity you run.</p>
 <figure class="ck-fig"><img loading="lazy" src="images/staff-station.png" alt="The Station screen: each activity with its Who's here link, and Make this device a station" width="300"></figure>
 <h3 id="staff--whos-here">Who's here</h3>
@@ -948,7 +951,8 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 </ul>
 <h3 id="staff--checking-children-out">Checking children out</h3>
 <p>There are two ways to check a child out of a kids' activity.</p>
-<p><strong>With the pickup code (usual).</strong> The parent shows or tells you the 4-character pickup code they got at check-in. On a station, they type it in the code box on the check-in screen, or you type it for them. The children checked in with that code are listed. Tick who is going home, type who is picking up, and tap <strong>Check out</strong>.</p>
+<p><strong>With the pickup code (usual).</strong> The parent shows the yellow pickup code card on their <strong>My pass</strong> (or tells you the 4-character code). In <strong>Who's here</strong>, tap <strong>Scan pickup code</strong> and point the camera at it, or type the code and tap <strong>Find and check out</strong>. The children checked in with that code are listed with their photos and alerts. Tick who is going home, tap who is picking up (a parent or someone on the family's pickup list, or type another name), and tap <strong>Check out</strong>. If a parent shows the household pass instead, ask for the yellow pickup code: the household pass checks children in only.</p>
+<figure class="ck-fig"><img loading="lazy" src="images/staff-pass-pickup.png" alt="After scanning a pickup code: Leo and Sofia ticked, Rosa Diaz (Grandmother) chosen under Who is picking up, and Check out" width="300"></figure>
 <figure class="ck-fig"><img loading="lazy" alt="A staff station after typing a pickup code: Leo and Sofia ticked, then who is picking up and Check out" src="images/staff-checkout.png" /></figure>
 <p><strong>From Who's here.</strong> For each child, type who is picking up under <strong>Picked up by</strong> and the <strong>Pickup code</strong>, then tap <strong>Check out</strong>. If the parent lost the code, tick <strong>No code: I checked who is picking up another way</strong> only after you have checked who they are, for example against the <strong>May pick up</strong> list and a photo ID.</p>
 <p><strong>With a card number.</strong> When your workspace hands out numbered cards (the <strong>Card numbers</strong> module), each child's card shows in Who's here as a yellow <strong>Card 7</strong> tag, and on their label. When a parent hands the card back, type its number in <strong>Check out by card</strong> at the top of Who's here and tap <strong>Find</strong>: only the children holding that card are listed, with the card number already filled in. Type who is picking up and tap <strong>Check out</strong> for each child. Brothers and sisters can share a card, so after the first one you come back to the same card for the next. If a family checked in before they got a card, open <strong>Add card number</strong> under the child to give them one. Families cannot check out with a card from their own phone.</p>
@@ -1098,7 +1102,7 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <p>The station's name shows at the top right. Families:</p>
 <ul>
 <li>type their <strong>household code</strong> (or a registration <strong>confirmation code</strong>) and tap <strong>Continue</strong>, then tick who is checking in and type their name;</li>
-<li>tap <strong>Scan a pass</strong> and hold up the QR code from their app's <strong>My pass</strong> (on tablets whose browser can read QR codes, such as Chrome on Android; on iPad they type the code under the QR code instead);</li>
+<li>tap <strong>Scan a pass</strong> and hold up the QR code from their app's <strong>My pass</strong> (works on Android, iPhone, iPad and Firefox; the tablet asks once for permission to use its camera);</li>
 <li>or, if they are new, fill in <strong>New here? Check in as a guest</strong> with the children's names, their own name and mobile phone.</li>
 </ul>
 <p>A kids' check-in gives the family a <strong>pickup code</strong>. On a staff station, typing that pickup code in the same box starts the check-out (see <a href="#staff--checking-children-out">Checking children out</a>). A staff station also has a <strong>Who's here</strong> link at the bottom.</p>
@@ -1195,9 +1199,12 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <li>Someone who should only pick up, such as a grandparent, belongs under <strong>Who else may pick up the children</strong> instead.</li>
 </ul>
 <h3 id="families--my-pass">My pass</h3>
-<p><strong>My pass</strong> shows your household code as a QR code.</p>
+<p><strong>My pass</strong> shows your household code as a QR code. While your children are checked in, a yellow <strong>pickup code</strong> card with its own QR code shows above it.</p>
 <figure class="ck-fig"><img loading="lazy" src="images/member-pass.png" alt="My pass: the household's QR code and code CGWXJS" width="300"></figure>
-<p>At a check-in station, tap <strong>Scan a pass</strong> and hold your phone up to the tablet's camera, or type the code shown under the QR code. Anyone with your pass can check your household in, so share it only with people you trust.</p>
+<p><strong>To check in</strong>, show the household QR code to the attendant. They scan it, see your children, tick who is here and tap <strong>Check in</strong>. At a station without an attendant, tap <strong>Scan a pass</strong> and hold your phone up to the tablet's camera, or type the code shown under the QR code.</p>
+<p><strong>To pick up</strong>, show the yellow pickup code card. The attendant scans it, sees the children checked in with it and checks them out. The household QR code only checks children in: it never checks them out, so a copy of it can't be used to take your children.</p>
+<p>Anyone with your pass can check your household in, so share it only with people you trust.</p>
+<p>Some activities are run by an attendant only. There, the activity's page shows your pass instead of check-in buttons. If you haven't added your children yet, it takes you to your household first.</p>
 <h3 id="families--checking-in-and-picking-up">Checking in and picking up</h3>
 <p>Scan the QR code on the sign at the door, or tap the activity on the app's <strong>Home</strong>.</p>
 <h4 id="families--the-first-time">The first time</h4>

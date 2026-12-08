@@ -106,7 +106,7 @@ function chkm_render_app_pass() {
 			<p class="chkm-meta"><?php echo esc_html( implode( ', ', $names ) ); ?></p>
 		<?php endif; ?>
 	</div>
-	<?php chkm_hint( __( 'Show this at a check-in station to scan, or type the code. Anyone with it can check your household in, so share it only with people you trust.', 'checkmate-checkin' ) ); ?>
+	<?php chkm_hint( __( 'Show this to the attendant to scan when you check in, or type the code at a station. It checks children in only: at pickup, show the yellow pickup code above. Share it only with people you trust.', 'checkmate-checkin' ) ); ?>
 	<?php
 }
 
@@ -297,9 +297,10 @@ function chkm_render_pickup_code_cards() {
 		<section class="chkm-pickup-card">
 			<p class="chkm-pickup-card-label"><?php esc_html_e( 'Pickup code', 'checkmate-checkin' ); ?></p>
 			<p class="chkm-code"><?php echo esc_html( $item['code'] ); ?></p>
+			<div class="chkm-pickup-qr"><?php echo chkm_qr_svg( $item['code'], 168, __( 'QR code of your pickup code', 'checkmate-checkin' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- SVG built from escaped parts. ?></div>
 			<p class="chkm-pickup-card-who"><strong><?php echo esc_html( $names ); ?></strong><br><?php echo esc_html( $item['event']->title ); ?></p>
 			<button type="button" class="chkm-button chkm-button-out" data-chkm-share="<?php echo esc_attr( $share ); ?>" data-chkm-copied="<?php esc_attr_e( 'Copied. Paste it in a message.', 'checkmate-checkin' ); ?>"><?php esc_html_e( 'Share code', 'checkmate-checkin' ); ?></button>
-			<?php chkm_hint( __( 'The person picking up gives this code at check-out. Share it only with someone you trust to pick up.', 'checkmate-checkin' ) ); ?>
+			<?php chkm_hint( __( 'At pickup, show this to the attendant to scan, or give the code. Share it only with someone you trust to pick up.', 'checkmate-checkin' ) ); ?>
 		</section>
 		<?php
 	}

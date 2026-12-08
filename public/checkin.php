@@ -390,6 +390,18 @@ function chkm_checkout_chosen( $event, array $chosen, array $post, array $ctx, a
 	);
 }
 
+/**
+ * At an activity where an attendant checks everyone in, stop a family checking
+ * in or out on their own device.
+ *
+ * @param object $event Event row.
+ */
+function chkm_checkin_fail_unless_self_allowed( $event ) {
+	if ( ! chkm_self_checkin_allowed( $event ) ) {
+		chkm_checkin_fail( $event, __( 'Here an attendant checks everyone in and out. Show your pass to the attendant.', 'checkmate-checkin' ) );
+	}
+}
+
 add_action( 'admin_post_chkm_checkin_code', 'chkm_handle_checkin_code' );
 add_action( 'admin_post_nopriv_chkm_checkin_code', 'chkm_handle_checkin_code' );
 /** Form handler: a household, confirmation or pickup code was typed. */
@@ -397,6 +409,7 @@ function chkm_handle_checkin_code() {
 	// phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified in chkm_checkin_posted_event() for signed-in people.
 	$post  = wp_unslash( $_POST );
 	$event = chkm_checkin_posted_event( $post );
+	chkm_checkin_fail_unless_self_allowed( $event );
 	if ( chkm_code_failures_exceeded() ) {
 		chkm_checkin_fail( $event, __( 'Too many codes that didn\'t match. Please wait a few minutes, or ask a staff member.', 'checkmate-checkin' ) );
 	}
@@ -536,12 +549,17 @@ function chkm_handle_checkin_session() {
 	// phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified in chkm_checkin_posted_event() for signed-in people.
 	$post    = wp_unslash( $_POST );
 	$event   = chkm_checkin_posted_event( $post );
+	chkm_checkin_fail_unless_self_allowed( $event );
 	$session = chkm_checkin_session_get( $event, (string) ( $post['session'] ?? '' ) );
 	$scope   = $session ? chkm_checkin_session_scope( $event, $session ) : null;
 	if ( ! $scope ) {
 		chkm_checkin_fail( $event, __( 'That code has timed out. Please type it again.', 'checkmate-checkin' ) );
 	}
 	$args   = [ 'chkm_s' => $session['token'] ];
+	if ( '' === trim( (string) ( $post['signature'] ?? '' ) ) && isset( $post['signature_pick'] ) && is_scalar( $post['signature_pick'] ) ) {
+		// Staff tapped a parent or pickup person instead of typing a name.
+		$post['signature'] = (string) $post['signature_pick'];
+	}
 	$chosen = isset( $post['ids'] ) && is_array( $post['ids'] ) ? array_map( 'absint', $post['ids'] ) : [];
 	$do     = 'check_out' === ( $post['do'] ?? '' ) || 'pickup' === $session['kind'] ? 'check_out' : 'check_in';
 	$method = [
@@ -618,6 +636,7 @@ add_action( 'admin_post_chkm_checkin_account', 'chkm_handle_checkin_account' );
 function chkm_handle_checkin_account() {
 	$post   = wp_unslash( $_POST ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified in chkm_checkin_posted_event().
 	$event  = chkm_checkin_posted_event( $post );
+	chkm_checkin_fail_unless_self_allowed( $event );
 	$user   = wp_get_current_user();
 	$chosen = isset( $post['ids'] ) && is_array( $post['ids'] ) ? array_map( 'absint', $post['ids'] ) : [];
 	$do     = 'check_out' === ( $post['do'] ?? '' ) ? 'check_out' : 'check_in';
@@ -696,6 +715,7 @@ add_action( 'admin_post_chkm_checkin_first', 'chkm_handle_checkin_first' );
 function chkm_handle_checkin_first() {
 	$post  = wp_unslash( $_POST ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified in chkm_checkin_posted_event().
 	$event = chkm_checkin_posted_event( $post );
+	chkm_checkin_fail_unless_self_allowed( $event );
 	$user  = wp_get_current_user();
 	if ( ! $user->exists() ) {
 		chkm_checkin_fail( $event, __( 'Please sign in to check in.', 'checkmate-checkin' ) );
@@ -833,6 +853,7 @@ function chkm_handle_checkin_guest() {
 	// phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified in chkm_checkin_posted_event() for signed-in people.
 	$post  = wp_unslash( $_POST );
 	$event = chkm_checkin_posted_event( $post );
+	chkm_checkin_fail_unless_self_allowed( $event );
 	if ( empty( $event->allow_guests ) ) {
 		chkm_checkin_fail( $event, __( 'Please sign in or use your household code to check in.', 'checkmate-checkin' ) );
 	}
@@ -1219,11 +1240,18 @@ function chkm_render_checkin_home( $event, array $old ) {
 	$station = (bool) chkm_acting_station();
 	$practice = chkm_event_is_practice( $event );
 	chkm_render_staff_checkout_entry( $event );
+	if ( ! $practice && ! chkm_self_checkin_allowed( $event ) ) {
+		chkm_render_attendant_only( $event, $user, $station );
+		return;
+	}
 	if ( $practice ) {
 		// Your own family is real: in practice, check in the sample families by their codes.
 		echo '<p class="chkm-note">' . esc_html__( 'Practice: type a sample family\'s household code below, or check in a made-up family as guests.', 'checkmate-checkin' ) . '</p>';
 	} elseif ( $user->exists() ) {
 		chkm_render_checkin_account( $event, $user, $old );
+		if ( 'both' === chkm_event_checkin_mode( $event ) && ! $station && chkm_get_household_for_user( $user->ID ) ) {
+			echo '<p class="chkm-footer-links"><a href="' . esc_url( chkm_app_url( [ 's' => 'pass' ] ) ) . '">' . esc_html__( 'Or show your pass to an attendant', 'checkmate-checkin' ) . '</a></p>';
+		}
 	} elseif ( ! $station ) {
 		echo '<div class="chkm-section chkm-account">';
 		chkm_render_start( chkm_checkin_page_url( $event ), '', 'new' );
@@ -1425,6 +1453,53 @@ function chkm_render_checkin_account( $event, $user, array $old = [] ) {
 }
 
 /**
+ * Check-in page at an activity where an attendant checks everyone in: the
+ * family's pass to show (and today's pickup code, for check-out), a way to
+ * set up the household first, or sign-up for someone new.
+ *
+ * @param object  $event   Event row.
+ * @param WP_User $user    Current user.
+ * @param bool    $station This device is a station.
+ */
+function chkm_render_attendant_only( $event, $user, $station ) {
+	echo '<div class="chkm-section">';
+	echo '<p class="chkm-note">' . esc_html__( 'Here an attendant checks everyone in and out.', 'checkmate-checkin' ) . '</p>';
+	if ( $station ) {
+		echo '<p>' . esc_html__( 'Please ask the attendant to check you in.', 'checkmate-checkin' ) . '</p></div>';
+		return;
+	}
+	if ( ! $user->exists() ) {
+		echo '<p>' . esc_html__( 'Sign in, or sign up if you are new, to get your family pass. First visit? The attendant can also check you in as a guest.', 'checkmate-checkin' ) . '</p>';
+		echo '<div class="chkm-account">';
+		chkm_render_start( chkm_checkin_page_url( $event ), '', 'new' );
+		echo '</div></div>';
+		return;
+	}
+	$household = chkm_get_household_for_user( $user->ID );
+	$members   = $household ? chkm_get_household_members( $household->id ) : [];
+	if ( ! $household || ! $members ) {
+		echo '<p>' . esc_html__( 'Add your children to your household first. Your pass then shows here for the attendant to scan.', 'checkmate-checkin' ) . '</p>';
+		echo '<p><a class="chkm-button" href="' . esc_url( add_query_arg( 'chkm_view', 'household', chkm_checkin_page_url( $event ) ) ) . '">' . esc_html__( 'Set up my household', 'checkmate-checkin' ) . '</a></p></div>';
+		return;
+	}
+	chkm_render_pickup_code_cards();
+	$names = [];
+	foreach ( $members as $member ) {
+		$names[] = $member->first_name;
+	}
+	?>
+	<div class="chkm-pass">
+		<p class="chkm-pass-name"><?php echo esc_html( '' !== $household->household_name ? $household->household_name : __( 'My household', 'checkmate-checkin' ) ); ?></p>
+		<div class="chkm-pass-qr chkm-pass-qr-ready"><?php echo chkm_qr_svg( $household->household_code, 240, __( 'QR code of your household code', 'checkmate-checkin' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- SVG built from escaped parts. ?></div>
+		<p class="chkm-code"><?php echo esc_html( $household->household_code ); ?></p>
+		<p class="chkm-meta"><?php echo esc_html( implode( ', ', $names ) ); ?></p>
+	</div>
+	<?php
+	chkm_hint( __( 'Show this to the attendant. They scan it, choose who is here and check them in. At pickup, show the yellow pickup code.', 'checkmate-checkin' ) );
+	echo '</div>';
+}
+
+/**
  * "Who's checking in today?": the first check-in of a signed-in person with
  * an empty household. What they type is saved to their household, so next
  * time they just tick names.
@@ -1514,7 +1589,7 @@ function chkm_render_checkin_first( $event, $user, array $old ) {
  * @param array|null $cards  Card settings, or null for no card boxes.
  * @param array      $old    Card numbers typed before an error, keyed by id.
  */
-function chkm_render_people_choices( array $people, array $open, $kind, $cards = null, array $old = [] ) {
+function chkm_render_people_choices( array $people, array $open, $kind, $cards = null, array $old = [], array $details = [], $medical = false ) {
 	echo '<div class="chkm-members">';
 	foreach ( $people as $key => $person ) {
 		$person = (object) $person;
@@ -1527,7 +1602,14 @@ function chkm_render_people_choices( array $people, array $open, $kind, $cards =
 		?>
 		<label class="chkm-check chkm-person-choice<?php echo $here ? ' is-here' : ''; ?>">
 			<input type="checkbox" name="ids[]" value="<?php echo esc_attr( (string) $id ); ?>">
+			<?php
+			$info = isset( $details[ $key ] ) ? $details[ $key ] : null;
+			if ( $info && chkm_photos_enabled() ) {
+				chkm_render_photo( 'member', $info, chkm_person_name( $person->first_name, $person->last_name ) );
+			}
+			?>
 			<span class="chkm-name"><?php echo esc_html( chkm_person_name( $person->first_name, $person->last_name ) ); ?></span>
+			<?php chkm_render_member_staff_info( $info, $medical ); ?>
 			<?php if ( $here ) : ?>
 				<span class="chkm-tag chkm-tag-here"><?php esc_html_e( 'Here', 'checkmate-checkin' ); ?></span>
 				<?php if ( '' !== (string) ( $here->card_number ?? '' ) ) : ?>
@@ -1543,6 +1625,90 @@ function chkm_render_people_choices( array $people, array $open, $kind, $cards =
 		}
 	}
 	echo '</div>';
+}
+
+/**
+ * For staff, under a name: the person's allergy or medical alert, and their
+ * private notes when the viewer may see medical notes.
+ *
+ * @param object|null $member  Member row, or null.
+ * @param bool        $medical The viewer may see medical notes.
+ */
+function chkm_render_member_staff_info( $member, $medical ) {
+	if ( ! $member ) {
+		return;
+	}
+	if ( '' !== (string) ( $member->alerts ?? '' ) ) {
+		echo '<span class="chkm-alert-tag">' . esc_html( $member->alerts ) . '</span>';
+	}
+	if ( $medical && '' !== (string) ( $member->notes ?? '' ) ) {
+		echo '<span class="chkm-note chkm-notes">' . esc_html( $member->notes ) . '</span>';
+	}
+}
+
+/**
+ * For staff checking a household in or out: who is handing the children over
+ * or taking them, chosen with one tap from the household's parents and the
+ * people it allows to pick up, or typed. People it says must not pick up are
+ * shown in red.
+ *
+ * @param int    $household_id Household id.
+ * @param bool   $pickup       Checking out (picking up) rather than in.
+ * @param string $typed        Name typed before an error.
+ * @param bool   $required     A name must be given.
+ */
+function chkm_render_handover_choice( $household_id, $pickup, $typed, $required ) {
+	$adults = chkm_household_handover_adults( $household_id );
+	$photos = chkm_photos_enabled();
+	?>
+	<fieldset class="chkm-fieldset chkm-handover">
+		<legend><?php echo $pickup ? esc_html__( 'Who is picking up?', 'checkmate-checkin' ) : esc_html__( 'Who is dropping off?', 'checkmate-checkin' ); ?></legend>
+		<?php if ( $adults['blocked'] ) : ?>
+			<?php if ( $photos ) : ?>
+				<div class="chkm-photo-row">
+					<?php
+					foreach ( $adults['blocked'] as $adult ) {
+						chkm_render_photo( 'adult', $adult, $adult->name );
+					}
+					?>
+				</div>
+			<?php endif; ?>
+			<p class="chkm-alert" role="alert">
+				<?php
+				$names = [];
+				foreach ( $adults['blocked'] as $adult ) {
+					$names[] = $adult->name . ( '' !== (string) $adult->relationship ? ' (' . $adult->relationship . ')' : '' );
+				}
+				/* translators: %s: names */
+				echo esc_html( sprintf( __( 'Not allowed to pick up: %s', 'checkmate-checkin' ), implode( ', ', $names ) ) );
+				?>
+			</p>
+		<?php endif; ?>
+		<div class="chkm-members chkm-handover-adults">
+			<?php foreach ( [ 'parents', 'pickup' ] as $list ) : ?>
+				<?php foreach ( $adults[ $list ] as $adult ) : ?>
+					<label class="chkm-check chkm-person-choice chkm-adult-choice">
+						<input type="radio" name="signature_pick" value="<?php echo esc_attr( $adult->name ); ?>">
+						<?php
+						if ( $photos && ! empty( $adult->id ) ) {
+							chkm_render_photo( 'adult', $adult, $adult->name );
+						}
+						?>
+						<span class="chkm-name"><?php echo esc_html( $adult->name ); ?></span>
+						<span class="chkm-tag"><?php echo esc_html( 'parents' === $list ? __( 'parent', 'checkmate-checkin' ) : ( '' !== (string) $adult->relationship ? $adult->relationship : __( 'may pick up', 'checkmate-checkin' ) ) ); ?></span>
+					</label>
+				<?php endforeach; ?>
+			<?php endforeach; ?>
+		</div>
+		<label><span><?php echo ( $adults['parents'] || $adults['pickup'] ) ? esc_html__( 'Someone else (name)', 'checkmate-checkin' ) : esc_html__( 'Name', 'checkmate-checkin' ); ?></span>
+			<input type="text" name="signature" autocomplete="off" value="<?php echo esc_attr( $typed ); ?>"<?php echo $required && ! $adults['parents'] && ! $adults['pickup'] ? ' required' : ''; ?>></label>
+		<?php
+		if ( $pickup && $adults['pickup'] ) {
+			chkm_hint( __( 'Only hand children to a parent or someone on this list, unless a parent tells you otherwise.', 'checkmate-checkin' ) );
+		}
+		?>
+	</fieldset>
+	<?php
 }
 
 /**
@@ -1587,6 +1753,41 @@ function chkm_render_checkin_session( $event, array $session, array $scope, arra
 	}
 	$secure    = ! empty( $event->secure_checkout ) && ( $any_child || $need_code );
 	$signature = isset( $old['signature'] ) && is_scalar( $old['signature'] ) ? (string) $old['signature'] : '';
+	// Staff see each child's photo and alerts, and tap who hands them over.
+	$staff   = chkm_is_attendant( $event );
+	$medical = $staff && chkm_can_in_event( 'see_medical', $event );
+	$hid     = 0;
+	$details = [];
+	if ( 'household' === $session['kind'] ) {
+		$hid = (int) ( $session['household_id'] ?? 0 );
+	} else {
+		foreach ( $scope['people'] as $person ) {
+			$hid = $hid ? $hid : (int) ( $person['household_id'] ?? 0 );
+		}
+		foreach ( $scope['open'] as $row ) {
+			$hid = $hid ? $hid : (int) $row->household_id;
+		}
+	}
+	if ( $staff ) {
+		$ids = [];
+		foreach ( $scope['people'] as $person ) {
+			$ids[] = (int) ( $person['member_id'] ?? 0 );
+		}
+		foreach ( $scope['open'] as $row ) {
+			$ids[] = (int) $row->member_id;
+		}
+		$found = chkm_get_members_by_ids( array_values( array_filter( $ids ) ) );
+		foreach ( $scope['people'] as $key => $person ) {
+			if ( ! empty( $person['member_id'] ) && isset( $found[ (int) $person['member_id'] ] ) ) {
+				$details[ $key ] = $found[ (int) $person['member_id'] ];
+			}
+		}
+		foreach ( $scope['open'] as $key => $row ) {
+			if ( ! isset( $details[ $key ] ) && ! empty( $row->member_id ) && isset( $found[ (int) $row->member_id ] ) && $pickup ) {
+				$details[ $key ] = $found[ (int) $row->member_id ];
+			}
+		}
+	}
 	?>
 	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-form chkm-section">
 		<?php chkm_checkin_form_fields( $event, 'chkm_checkin_session' ); ?>
@@ -1598,7 +1799,16 @@ function chkm_render_checkin_session( $event, array $session, array $scope, arra
 				<?php foreach ( $scope['open'] as $id => $row ) : ?>
 					<label class="chkm-check chkm-person-choice is-here">
 						<input type="checkbox" name="ids[]" value="<?php echo esc_attr( (string) $id ); ?>" checked>
+						<?php
+						if ( isset( $details[ $id ] ) && chkm_photos_enabled() ) {
+							chkm_render_photo( 'member', $details[ $id ], $row->member_name );
+						}
+						?>
 						<span class="chkm-name"><?php echo esc_html( $row->member_name ); ?></span>
+						<?php chkm_render_member_staff_info( $details[ $id ] ?? null, $medical ); ?>
+						<?php if ( '' !== (string) ( $row->card_number ?? '' ) ) : ?>
+							<span class="chkm-tag chkm-card-tag"><?php echo esc_html( chkm_card_label( $row->card_number ) ); ?></span>
+						<?php endif; ?>
 					</label>
 				<?php endforeach; ?>
 			</div>
@@ -1612,12 +1822,14 @@ function chkm_render_checkin_session( $event, array $session, array $scope, arra
 			foreach ( $scope['people'] as $id => $person ) {
 				$any_card = $any_card || ( 'child' === $person['member_type'] && ! isset( $scope['open'][ $id ] ) );
 			}
-			chkm_render_people_choices( $scope['people'], $scope['open'], 'session', $cards, chkm_posted_cards( $old ) );
+			chkm_render_people_choices( $scope['people'], $scope['open'], 'session', $cards, chkm_posted_cards( $old ), $details, $medical );
 			chkm_render_card_note( $any_card ? $cards : null );
 			?>
 		<?php endif; ?>
 
-		<?php if ( $secure || $pickup ) : ?>
+		<?php if ( $staff && $hid && ( $scope['people'] || $pickup ) ) : ?>
+			<?php chkm_render_handover_choice( $hid, $pickup, $signature, $secure || $pickup ); ?>
+		<?php elseif ( $secure || $pickup ) : ?>
 			<label><span><?php echo $pickup ? esc_html__( 'Who is picking up?', 'checkmate-checkin' ) : esc_html__( 'Your name', 'checkmate-checkin' ); ?></span>
 				<input type="text" name="signature" autocomplete="name" value="<?php echo esc_attr( $signature ); ?>" <?php echo $pickup ? 'required' : ''; ?>></label>
 		<?php endif; ?>
@@ -1627,6 +1839,11 @@ function chkm_render_checkin_session( $event, array $session, array $scope, arra
 		<?php if ( $need_code && ! $pickup ) : ?>
 			<label><span><?php esc_html_e( 'Pickup code (to check children out)', 'checkmate-checkin' ); ?></span>
 				<input type="text" name="pickup_code" class="chkm-code-input" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="6"></label>
+			<?php
+			if ( $staff ) {
+				chkm_hint( __( 'This is the family\'s household pass, which checks children in only. To check out, scan the yellow pickup code on their My pass, or type it here.', 'checkmate-checkin' ) );
+			}
+			?>
 		<?php endif; ?>
 
 		<div class="chkm-actions">
@@ -2615,7 +2832,10 @@ function chkm_render_checkout_code_box( $event, $can_out ) {
 		<label><span><?php echo ! empty( $event->secure_checkout ) ? esc_html__( 'Pickup code or household code', 'checkmate-checkin' ) : esc_html__( 'Household code or confirmation code', 'checkmate-checkin' ); ?></span>
 			<input type="text" name="code" class="chkm-code-input" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="10" required></label>
 		<button type="submit" class="chkm-button chkm-button-out"><?php esc_html_e( 'Find and check out', 'checkmate-checkin' ); ?></button>
-		<?php chkm_hint( __( 'Type the code from the family\'s phone, email or label. Or find the child in the list below and tap Check out beside their name.', 'checkmate-checkin' ) ); ?>
+		<?php if ( ! empty( $GLOBALS['chkm_in_app'] ) ) : ?>
+			<button type="button" class="chkm-button chkm-button-secondary chkm-scan-pass" hidden><?php esc_html_e( 'Scan pickup code', 'checkmate-checkin' ); ?></button>
+		<?php endif; ?>
+		<?php chkm_hint( __( 'Scan the yellow pickup code on the family\'s phone, or type the code from their phone, email or label. Or find the child in the list below and tap Check out beside their name.', 'checkmate-checkin' ) ); ?>
 	</form>
 	<?php
 }

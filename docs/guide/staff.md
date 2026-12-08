@@ -33,6 +33,12 @@ Most families check themselves in: they scan the activity's QR code and tap thei
 
 At a welcome desk, use a **staff station** on a tablet instead of your own phone, so that your account is not left signed in on a shared device. See [Check-in stations and kiosks](stations.md).
 
+**Scanning a family's pass.** Open the activity in the app and tap **Scan a pass**, then point the camera at the QR code on the parent's **My pass**. You see the household: each child with their photo and allergy alerts (and their notes, if you may see medical notes), the ones already here, and under **Who is dropping off?** the parents and the people allowed to pick up, with anyone who must not pick up shown in red. Tick the children who are here, tap the adult who brought them (or type another name), and tap **Check in**.
+
+<img src="images/staff-pass-household.png" alt="After scanning the Diaz family pass: Leo ticked with his peanut allergy shown, Sofia already here, Maria Diaz chosen under Who is dropping off, and a red warning that Carlos Ramirez may not pick up" width="300">
+
+**Attendant-only activities.** Under the activity's **Check-in rules**, **Who checks people in** can be set to **An attendant: families show their pass**. Families' phones then show their pass instead of check-in buttons, and only staff and staff stations can check people in and out.
+
 On the **Station** screen of your own phone you can also open **Who's here** for each activity you run.
 
 <img src="images/staff-station.png" alt="The Station screen: each activity with its Who's here link, and Make this device a station" width="300">
@@ -55,7 +61,9 @@ For each person you see:
 
 There are two ways to check a child out of a kids' activity.
 
-**With the pickup code (usual).** The parent shows or tells you the 4-character pickup code they got at check-in. On a station, they type it in the code box on the check-in screen, or you type it for them. The children checked in with that code are listed. Tick who is going home, type who is picking up, and tap **Check out**.
+**With the pickup code (usual).** The parent shows the yellow pickup code card on their **My pass** (or tells you the 4-character code). In **Who's here**, tap **Scan pickup code** and point the camera at it, or type the code and tap **Find and check out**. The children checked in with that code are listed with their photos and alerts. Tick who is going home, tap who is picking up (a parent or someone on the family's pickup list, or type another name), and tap **Check out**. If a parent shows the household pass instead, ask for the yellow pickup code: the household pass checks children in only.
+
+<img src="images/staff-pass-pickup.png" alt="After scanning a pickup code: Leo and Sofia ticked, Rosa Diaz (Grandmother) chosen under Who is picking up, and Check out" width="300">
 
 ![A staff station after typing a pickup code: Leo and Sofia ticked, then who is picking up and Check out](images/staff-checkout.png)
 

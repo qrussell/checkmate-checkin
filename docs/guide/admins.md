@@ -238,7 +238,7 @@ Below the code you can see how many people are here now, and links to **Who's he
 - **Repeats: Every week** makes a weekly activity, such as Sunday school, with one QR code for every week. Check-in opens on that weekday only, and Who's here and the counts show only today.
 - **Capacity**: leave empty for no limit.
 - **Status**: only **Open** activities take check-ins.
-- **Check-in rules**: whether people can check in and out with the QR code, whether guests can check in and register without an account, and whether check-out needs the pickup code (or a signed-in household adult) with **Secure check-out**.
+- **Check-in rules**: whether people can check in and out with the QR code, whether guests can check in and register without an account, whether check-out needs the pickup code (or a signed-in household adult) with **Secure check-out**, and **Who checks people in**: **Families on their phones, or an attendant** (the default), **An attendant: families show their pass** (families' phones show their pass; only staff and staff stations check people in and out), or **Families on their phones (no attendant)**.
 
 Click **Save activity**.
 

@@ -1015,6 +1015,36 @@ details.chkm-section[open] > summary {
 	margin: 0 0 12px;
 }
 
+.chkm-pickup-qr {
+	display: flex;
+	justify-content: center;
+	margin: 4px 0 10px;
+}
+
+.chkm-pickup-qr svg {
+	width: 168px;
+	border-radius: 8px;
+}
+
+/* Staff household screen: alerts and notes under a name, who hands over. */
+.chkm-person-choice {
+	flex-wrap: wrap;
+}
+
+.chkm-person-choice .chkm-alert-tag,
+.chkm-person-choice .chkm-notes {
+	flex-basis: 100%;
+	margin: 2px 0 0 34px;
+}
+
+.chkm-handover {
+	margin-top: 14px;
+}
+
+.chkm-adult-choice .chkm-tag {
+	margin-left: auto;
+}
+
 .chkm-share-note {
 	margin: 8px 0 0;
 	font-size: 0.95rem;

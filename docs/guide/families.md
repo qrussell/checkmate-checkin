@@ -101,11 +101,17 @@ Until they join, the invite shows as "invited, not joined yet" with **Cancel inv
 
 ## My pass
 
-**My pass** shows your household code as a QR code.
+**My pass** shows your household code as a QR code. While your children are checked in, a yellow **pickup code** card with its own QR code shows above it.
 
 <img src="images/member-pass.png" alt="My pass: the household's QR code and code CGWXJS" width="300">
 
-At a check-in station, tap **Scan a pass** and hold your phone up to the tablet's camera, or type the code shown under the QR code. Anyone with your pass can check your household in, so share it only with people you trust.
+**To check in**, show the household QR code to the attendant. They scan it, see your children, tick who is here and tap **Check in**. At a station without an attendant, tap **Scan a pass** and hold your phone up to the tablet's camera, or type the code shown under the QR code.
+
+**To pick up**, show the yellow pickup code card. The attendant scans it, sees the children checked in with it and checks them out. The household QR code only checks children in: it never checks them out, so a copy of it can't be used to take your children.
+
+Anyone with your pass can check your household in, so share it only with people you trust.
+
+Some activities are run by an attendant only. There, the activity's page shows your pass instead of check-in buttons. If you haven't added your children yet, it takes you to your household first.
 
 ## Checking in and picking up
 

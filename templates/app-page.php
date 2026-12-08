@@ -69,7 +69,7 @@ if ( in_array( $chkm_state['screen'], [ 'workspaces', 'activities' ], true ) ) {
 			<?php endforeach; ?>
 		</nav>
 	<?php endif; ?>
-	<script>window.chkmApp = <?php echo wp_json_encode( [ 'sw' => chkm_app_asset_url( 'sw' ), 'scope' => chkm_app_scope(), 'close' => __( 'Close', 'checkmate-checkin' ) ], JSON_UNESCAPED_SLASHES ); ?>;</script>
+	<script>window.chkmApp = <?php echo wp_json_encode( [ 'sw' => chkm_app_asset_url( 'sw' ), 'scope' => chkm_app_scope(), 'close' => __( 'Close', 'checkmate-checkin' ), 'jsqr' => CHKM_URL . 'assets/vendor/jsQR.js?ver=1.4.0' ], JSON_UNESCAPED_SLASHES ); ?>;</script>
 	<?php if ( 'offline' !== $chkm_state['screen'] ) : ?>
 		<script>window.chkmOffline = <?php echo wp_json_encode( chkm_offline_client_config(), JSON_UNESCAPED_SLASHES ); ?>;</script>
 	<?php else : ?>

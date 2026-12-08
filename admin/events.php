@@ -115,6 +115,9 @@ function chkm_handle_save_event() {
 		$raw['allow_guests']    = ! empty( $post['allow_guests'] );
 		$raw['secure_checkout'] = ! empty( $post['secure_checkout'] );
 		$raw['checkin_enabled'] = ! empty( $post['checkin_enabled'] );
+		if ( isset( $post['checkin_mode'] ) ) {
+			$raw['checkin_mode'] = sanitize_key( (string) $post['checkin_mode'] );
+		}
 	}
 	$data = chkm_sanitize_event( $raw, chkm_site_timezone() );
 	if ( false === $data ) {
@@ -620,6 +623,15 @@ function chkm_render_event_form( $event, $ws_id = 0 ) {
 					<label><input type="checkbox" name="allow_guests" value="1" <?php checked( (int) $event->allow_guests, 1 ); ?>> <?php esc_html_e( 'Guests can check in and register without an account', 'checkmate-checkin' ); ?></label><br>
 					<?php if ( $has_pickup ) : ?>
 						<label><input type="checkbox" name="secure_checkout" value="1" <?php checked( (int) $event->secure_checkout, 1 ); ?>> <?php esc_html_e( 'Secure check-out: hand out a pickup code at check-in and require it (or a signed-in household adult) at check-out', 'checkmate-checkin' ); ?></label>
+					<?php endif; ?>
+					<?php if ( $has_checkin ) : ?>
+						<p><label for="chkm-checkin-mode"><?php esc_html_e( 'Who checks people in', 'checkmate-checkin' ); ?></label><br>
+							<select id="chkm-checkin-mode" name="checkin_mode">
+								<?php foreach ( chkm_checkin_modes() as $mode => $label ) : ?>
+									<option value="<?php echo esc_attr( $mode ); ?>" <?php selected( chkm_event_checkin_mode( $event ), $mode ); ?>><?php echo esc_html( $label ); ?></option>
+								<?php endforeach; ?>
+							</select></p>
+						<p class="description"><?php esc_html_e( 'With an attendant, families\' phones show their pass instead of check-in buttons, and the attendant scans it, chooses who is here and checks them in. At pickup the attendant scans the family\'s pickup code. Families on their phones: families check themselves in and out with the app.', 'checkmate-checkin' ); ?></p>
 					<?php endif; ?>
 					<?php if ( ! $has_checkin || ! $has_pickup ) : ?>
 						<p class="description"><?php esc_html_e( 'Rules for modules this workspace has switched off are hidden.', 'checkmate-checkin' ); ?></p>
