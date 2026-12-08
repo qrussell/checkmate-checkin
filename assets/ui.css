@@ -1,0 +1,821 @@
+/*
+ * CheckMate design system: colors, buttons and hint boxes shared by every
+ * page a phone sees (app, check-in, sign-up, account, stations).
+ * Loaded after the page's own styles, so it decides how controls look.
+ *
+ * Color meaning, the same everywhere:
+ *   blue   (--chkm-primary) the next step: Continue, Save, Add, Open
+ *   green  (--chkm-in)      check in, and "here now"
+ *   yellow (--chkm-out)     check out, pickup codes
+ *   red    (--chkm-danger)  remove, leave, cancel for good
+ *   outline                 anything else (secondary choices)
+ */
+:root {
+	--chkm-primary: #2f6fde;
+	--chkm-primary-ink: #ffffff;
+	--chkm-primary-soft: #e8f0fd;
+	--chkm-in: #1a7f37;
+	--chkm-in-ink: #ffffff;
+	--chkm-in-soft: #e4f4e8;
+	--chkm-out: #ffd25a;
+	--chkm-out-ink: #3a2c00;
+	--chkm-out-soft: #fff6d9;
+	--chkm-danger: #c62828;
+	--chkm-danger-ink: #ffffff;
+	--chkm-danger-soft: #fdecec;
+	--chkm-muted: color-mix(in srgb, currentColor 66%, transparent);
+	--chkm-line: color-mix(in srgb, currentColor 16%, transparent);
+	--chkm-radius: 12px;
+	--chkm-tap: 48px;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root {
+		--chkm-primary: #7aa5ff;
+		--chkm-primary-ink: #0b1530;
+		--chkm-primary-soft: #1d2b4a;
+		--chkm-in: #4cc26b;
+		--chkm-in-ink: #06210f;
+		--chkm-in-soft: #15301e;
+		--chkm-out: #ffd25a;
+		--chkm-out-ink: #2e2300;
+		--chkm-out-soft: #3a3115;
+		--chkm-danger: #ff7b72;
+		--chkm-danger-ink: #2b0606;
+		--chkm-danger-soft: #3a1c1c;
+	}
+}
+
+/* ---------- Buttons ---------- */
+
+.chkm-button {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	width: 100%;
+	min-height: var(--chkm-tap);
+	padding: 12px 16px;
+	border: 0;
+	border-radius: var(--chkm-radius);
+	background: var(--chkm-primary);
+	color: var(--chkm-primary-ink);
+	font: inherit;
+	font-size: 1.05rem;
+	font-weight: 700;
+	line-height: 1.2;
+	text-align: center;
+	text-decoration: none;
+	cursor: pointer;
+	box-shadow: 0 2px 0 color-mix(in srgb, #000 18%, transparent);
+	transition: filter 0.15s, transform 0.05s;
+}
+
+.chkm-button:hover {
+	filter: brightness(1.06);
+}
+
+.chkm-button:active {
+	transform: translateY(1px);
+	box-shadow: none;
+}
+
+.chkm-button:focus-visible,
+.chkm-chip:focus-visible,
+.chkm-small-button:focus-visible,
+.chkm-hint > summary:focus-visible,
+.chkm-add > summary:focus-visible {
+	outline: 3px solid color-mix(in srgb, var(--chkm-primary) 55%, transparent);
+	outline-offset: 2px;
+}
+
+.chkm-button-secondary,
+.chkm-button.chkm-button-secondary {
+	background: transparent;
+	color: var(--chkm-primary);
+	box-shadow: inset 0 0 0 2px var(--chkm-primary);
+}
+
+/* Check in is always green, check out always yellow, wherever they are. */
+.chkm-button-in,
+.chkm-button[value="check_in"] {
+	background: var(--chkm-in);
+	color: var(--chkm-in-ink);
+	box-shadow: 0 2px 0 color-mix(in srgb, #000 18%, transparent);
+}
+
+.chkm-button-out,
+.chkm-button[value="check_out"] {
+	background: var(--chkm-out);
+	color: var(--chkm-out-ink);
+	box-shadow: 0 2px 0 color-mix(in srgb, #000 14%, transparent);
+}
+
+.chkm-button-danger {
+	background: var(--chkm-danger);
+	color: var(--chkm-danger-ink);
+}
+
+/* An icon before a button's text: ✓ for check in, ↩ for check out. */
+.chkm-button[value="check_in"]::before,
+.chkm-button-in::before {
+	content: "\2713" / "";
+	font-weight: 800;
+}
+
+.chkm-button[value="check_out"]::before,
+.chkm-button-out::before {
+	content: "\21A9" / "";
+	font-weight: 800;
+}
+
+/* Small buttons beside a row: Remove, Cancel invite, Make a new code. */
+.chkm-small-button,
+.chkm-link-button.chkm-danger,
+.chkm-household-code .chkm-link-button,
+.chkm-adults .chkm-link-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 36px;
+	margin: 4px 0;
+	padding: 6px 14px;
+	border: 0;
+	border-radius: 999px;
+	background: var(--chkm-primary-soft);
+	color: var(--chkm-primary);
+	font: inherit;
+	font-size: 0.9rem;
+	font-weight: 600;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.chkm-small-button.chkm-danger,
+.chkm-link-button.chkm-danger {
+	background: var(--chkm-danger-soft);
+	color: var(--chkm-danger);
+}
+
+/* A row of buttons. */
+.chkm-button-row,
+.chkm-actions {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 10px;
+	margin-top: 14px;
+}
+
+.chkm-button-row > :only-child,
+.chkm-actions > :only-child {
+	grid-column: 1 / -1;
+}
+
+.chkm-button-row .chkm-button,
+.chkm-actions .chkm-button {
+	margin: 0;
+}
+
+/* Chips: short links under a card (Who's here, Dashboard) look tappable. */
+.chkm-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 10px 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.chkm-chip,
+.chkm-chips a {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 40px;
+	padding: 8px 14px;
+	border-radius: 999px;
+	background: var(--chkm-primary-soft);
+	color: var(--chkm-primary);
+	font-size: 0.95rem;
+	font-weight: 600;
+	text-decoration: none;
+}
+
+/* ---------- "+ Add …" sections that open a form ---------- */
+
+.chkm-add {
+	margin: 10px 0;
+}
+
+.chkm-add > summary {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	min-height: var(--chkm-tap);
+	padding: 10px 16px;
+	border: 2px dashed color-mix(in srgb, var(--chkm-primary) 55%, transparent);
+	border-radius: var(--chkm-radius);
+	color: var(--chkm-primary);
+	font-weight: 700;
+	text-align: center;
+	list-style: none;
+	cursor: pointer;
+}
+
+.chkm-add > summary::-webkit-details-marker {
+	display: none;
+}
+
+.chkm-add[open] > summary {
+	border-style: solid;
+	border-color: transparent;
+	background: var(--chkm-primary-soft);
+	border-radius: var(--chkm-radius) var(--chkm-radius) 0 0;
+}
+
+.chkm-add[open] {
+	padding: 0 0 14px;
+	border: 1px solid var(--chkm-line);
+	border-radius: var(--chkm-radius);
+}
+
+.chkm-add[open] > :not(summary) {
+	margin-right: 14px;
+	margin-left: 14px;
+}
+
+/* ---------- Hint boxes: "How this works", closed until tapped ---------- */
+
+.chkm-hint {
+	margin: 6px 0 12px;
+	font-size: 0.95rem;
+	text-align: left;
+}
+
+.chkm-hint > summary {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 36px;
+	padding: 4px 12px 4px 4px;
+	border-radius: 999px;
+	color: var(--chkm-primary);
+	font-weight: 600;
+	list-style: none;
+	cursor: pointer;
+}
+
+.chkm-hint > summary::-webkit-details-marker {
+	display: none;
+}
+
+.chkm-hint > summary::before {
+	content: "?";
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: none;
+	width: 26px;
+	height: 26px;
+	border-radius: 50%;
+	background: var(--chkm-primary);
+	color: var(--chkm-primary-ink);
+	font-weight: 800;
+	font-size: 0.9rem;
+}
+
+.chkm-hint > summary::after {
+	content: "";
+	width: 7px;
+	height: 7px;
+	margin-left: 2px;
+	border-right: 2px solid currentColor;
+	border-bottom: 2px solid currentColor;
+	transform: rotate(45deg) translateY(-2px);
+	transition: transform 0.15s;
+}
+
+.chkm-hint[open] > summary::after {
+	transform: rotate(-135deg) translate(-2px, 0);
+}
+
+.chkm-hint-body {
+	margin-top: 6px;
+	padding: 12px 14px;
+	border-left: 4px solid var(--chkm-primary);
+	border-radius: 0 10px 10px 0;
+	background: var(--chkm-primary-soft);
+}
+
+.chkm-hint-body > :first-child {
+	margin-top: 0;
+}
+
+.chkm-hint-body > :last-child {
+	margin-bottom: 0;
+}
+
+/* A hint beside a heading: the "?" only, the text opens below. */
+.chkm-title-row {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	column-gap: 8px;
+	margin: 22px 0 6px;
+}
+
+.chkm-title-row > h2,
+.chkm-title-row > h3,
+.chkm-app-main .chkm-title-row > h2 {
+	flex: 1;
+	margin: 0;
+}
+
+.chkm-title-row > .chkm-hint {
+	display: contents;
+}
+
+.chkm-title-row > .chkm-hint > summary {
+	order: 0;
+	padding: 4px;
+}
+
+.chkm-title-row > .chkm-hint > summary::after {
+	display: none;
+}
+
+.chkm-title-row > .chkm-hint > .chkm-hint-body {
+	order: 1;
+	flex-basis: 100%;
+	margin-top: 8px;
+}
+
+/* ---------- Panels: one card per part of a long screen ---------- */
+
+.chkm-panel {
+	margin: 14px 0;
+	padding: 14px 16px 16px;
+	border: 1px solid var(--chkm-line);
+	border-radius: 14px;
+	background: color-mix(in srgb, var(--chkm-card, #fff) 92%, var(--chkm-bg, #f4f6fb));
+}
+
+.chkm-panel > h2:first-child,
+.chkm-panel > h3:first-child,
+.chkm-panel > .chkm-title-row:first-child > h2,
+.chkm-panel > .chkm-title-row:first-child > h3 {
+	margin-top: 0;
+}
+
+@media (max-width: 480px) {
+	.chkm-app-main.chkm-card {
+		padding: 20px 14px;
+	}
+
+	.chkm-panel {
+		margin-right: -8px;
+		margin-left: -8px;
+		padding: 12px 12px 14px;
+	}
+}
+
+.chkm-panel-warn {
+	border-color: color-mix(in srgb, var(--chkm-danger) 35%, transparent);
+}
+
+/* ---------- Plain text that is not the point of the screen ---------- */
+
+.chkm-note {
+	color: var(--chkm-muted);
+	opacity: 1;
+}
+
+.chkm-tag-here {
+	background: var(--chkm-in);
+	color: var(--chkm-in-ink);
+}
+
+.chkm-person-choice.is-here {
+	border-color: var(--chkm-in);
+	background: var(--chkm-in-soft);
+}
+
+.chkm-pickup {
+	border-color: color-mix(in srgb, var(--chkm-out-ink) 40%, var(--chkm-out));
+	background: var(--chkm-out-soft);
+}
+
+.chkm-big-check {
+	color: var(--chkm-in);
+}
+
+.chkm-sr {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+/* ---------- Rows you tap to open (people in a household) ---------- */
+
+.chkm-member-edit {
+	padding: 0;
+	border-bottom: 1px solid var(--chkm-line);
+}
+
+.chkm-member-edit > summary {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-height: var(--chkm-tap);
+	padding: 6px 2px;
+	font-weight: 600;
+	list-style: none;
+}
+
+.chkm-member-edit > summary::-webkit-details-marker {
+	display: none;
+}
+
+.chkm-member-edit > summary::after {
+	content: "";
+	width: 8px;
+	height: 8px;
+	margin-left: auto;
+	border-right: 2px solid var(--chkm-muted);
+	border-bottom: 2px solid var(--chkm-muted);
+	transform: rotate(-45deg);
+	transition: transform 0.15s;
+}
+
+.chkm-member-edit[open] > summary::after {
+	transform: rotate(45deg);
+}
+
+.chkm-member-edit[open] {
+	padding-bottom: 12px;
+}
+
+.chkm-adults li {
+	border-bottom-color: var(--chkm-line);
+}
+
+.chkm-adults li > span {
+	flex: 1;
+	min-width: 0;
+	color: var(--chkm-muted);
+	font-size: 0.95rem;
+}
+
+.chkm-adults li > span strong {
+	color: var(--chkm-text, inherit);
+	font-size: 1rem;
+}
+
+/* "Check in someone else" / "New here?": a toggle, not a heading with a triangle. */
+details.chkm-section > summary {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: var(--chkm-tap);
+	padding: 10px 16px;
+	border-radius: var(--chkm-radius);
+	box-shadow: inset 0 0 0 2px var(--chkm-primary);
+	color: var(--chkm-primary);
+	list-style: none;
+}
+
+details.chkm-section > summary::-webkit-details-marker {
+	display: none;
+}
+
+details.chkm-section > summary h2 {
+	margin: 0;
+	font-size: 1.05rem;
+	color: inherit;
+}
+
+details.chkm-section[open] > summary {
+	margin-bottom: 12px;
+	box-shadow: none;
+	background: var(--chkm-primary-soft);
+}
+
+/* Links under a form (My household, Not you?) become chips. */
+.chkm-footer-links a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 40px;
+	margin: 4px 2px;
+	padding: 8px 14px;
+	border-radius: 999px;
+	background: var(--chkm-primary-soft);
+	color: var(--chkm-primary);
+	font-weight: 600;
+	text-decoration: none;
+}
+
+/* ---------- App screens ---------- */
+
+.chkm-links.chkm-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.chkm-links.chkm-chips a,
+.chkm-app-main .chkm-links.chkm-chips a {
+	margin: 0;
+	padding: 8px 12px;
+	font-size: 0.9rem;
+}
+
+/* "Who's here (3)" under an activity on the staff Station screen. */
+.chkm-app-main .chkm-app-sub {
+	display: inline-flex;
+	align-items: center;
+	min-height: 40px;
+	margin: 8px 0 4px 12px;
+	padding: 8px 14px;
+	border: 0;
+	border-radius: 999px;
+	background: var(--chkm-in-soft);
+	color: var(--chkm-in);
+	font-weight: 700;
+	text-decoration: none;
+}
+
+/* Coordinator: each activity is a card with its numbers as tiles. */
+.chkm-app-coord > li.chkm-section {
+	margin: 14px 0;
+	padding: 14px 16px;
+	border: 1px solid var(--chkm-line);
+	border-radius: 14px;
+}
+
+.chkm-app-coord .chkm-meta {
+	color: var(--chkm-muted);
+	font-size: 0.95rem;
+	opacity: 1;
+}
+
+.chkm-app-counts {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
+	gap: 8px;
+}
+
+.chkm-app-counts > div {
+	padding: 8px 10px;
+	border-radius: 10px;
+	background: var(--chkm-primary-soft);
+}
+
+.chkm-app-counts > div:first-child {
+	background: var(--chkm-in-soft);
+}
+
+.chkm-app-counts > div:first-child dd {
+	color: var(--chkm-in);
+}
+
+.chkm-app-manage-links .chkm-button {
+	min-height: 44px;
+}
+
+/* My schedule: a shift's status as a colored tag, its answers as buttons. */
+.chkm-shifts > li.chkm-section {
+	padding: 14px 16px;
+	border: 1px solid var(--chkm-line);
+	border-radius: 14px;
+}
+
+.chkm-shift-status {
+	display: inline-block;
+	width: max-content;
+	margin-top: 6px;
+	padding: 2px 10px;
+	border-radius: 999px;
+	background: color-mix(in srgb, currentColor 14%, transparent);
+	font-weight: 600;
+}
+
+.chkm-shift-pending .chkm-shift-status,
+.chkm-shift-swap .chkm-shift-status {
+	color: #8a4d00;
+	background: var(--chkm-out-soft);
+}
+
+.chkm-shift-accepted .chkm-shift-status {
+	color: var(--chkm-in);
+	background: var(--chkm-in-soft);
+}
+
+.chkm-shift-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin: 12px 0 0;
+}
+
+.chkm-shift-actions .chkm-inline,
+.chkm-shift .chkm-shift-actions .chkm-inline {
+	margin: 0;
+}
+
+.chkm-shift-actions .chkm-button {
+	width: auto;
+	min-height: 40px;
+	padding: 8px 18px;
+	background: var(--chkm-in);
+	color: var(--chkm-in-ink);
+}
+
+.chkm-blockouts {
+	padding: 0;
+	list-style: none;
+}
+
+.chkm-blockouts li {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 10px;
+	padding: 8px 0;
+	border-bottom: 1px solid var(--chkm-line);
+}
+
+.chkm-blockouts li .chkm-inline {
+	margin-left: auto;
+}
+
+/* Account page: Sign out and Open the app sit apart from the forms. */
+.chkm-account .chkm-panel h4 {
+	margin: 14px 0 6px;
+}
+
+/* Lists of activities: an arrow says "tap to open". */
+.chkm-event-list li > a {
+	position: relative;
+	padding-right: 40px;
+}
+
+.chkm-event-list li > a::after {
+	content: "";
+	position: absolute;
+	top: 50%;
+	right: 18px;
+	width: 9px;
+	height: 9px;
+	border-top: 2px solid var(--chkm-primary);
+	border-right: 2px solid var(--chkm-primary);
+	transform: translateY(-50%) rotate(45deg);
+}
+
+/* ---------- Check-out for staff ---------- */
+
+.chkm-staff-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px;
+	margin: 16px 0;
+	padding: 12px;
+	border-radius: 14px;
+	background: var(--chkm-out-soft);
+}
+
+.chkm-staff-bar .chkm-button {
+	flex: 1 1 160px;
+	width: auto;
+}
+
+.chkm-chip-here,
+.chkm-app-main .chkm-chip-here {
+	background: var(--chkm-in-soft);
+	color: var(--chkm-in);
+}
+
+.chkm-chip-out,
+.chkm-app-main .chkm-chip-out {
+	background: var(--chkm-out);
+	color: var(--chkm-out-ink);
+	font-weight: 700;
+}
+
+.chkm-chip-out::before {
+	content: "\21A9" / "";
+}
+
+.chkm-app-staff-links {
+	margin: 8px 0 4px 12px;
+}
+
+.chkm-app-staff-links .chkm-app-sub,
+.chkm-app-main .chkm-app-staff-links .chkm-app-sub {
+	margin: 0;
+}
+
+.chkm-coord-out {
+	margin: 12px 0 4px;
+}
+
+.chkm-checkout-box {
+	margin: 12px 0 18px;
+	background: var(--chkm-out-soft);
+	border-color: color-mix(in srgb, var(--chkm-out-ink) 25%, var(--chkm-out));
+}
+
+.chkm-checkout-box h2 {
+	margin: 0 0 4px;
+}
+
+/* "Check out" beside a name in Who's here opens the pickup questions. */
+.chkm-roster-out-toggle {
+	margin-top: 10px;
+}
+
+.chkm-roster-out-toggle > summary {
+	list-style: none;
+}
+
+.chkm-roster-out-toggle > summary::-webkit-details-marker {
+	display: none;
+}
+
+.chkm-roster-out-toggle[open] > summary {
+	display: none;
+}
+
+/* An outlined button that removes or locks something: red outline. */
+.chkm-button.chkm-button-secondary.chkm-danger {
+	color: var(--chkm-danger);
+	box-shadow: inset 0 0 0 2px var(--chkm-danger);
+}
+
+/* Filters on the Users screen: chips. */
+.chkm-user-filters a {
+	border-radius: 999px;
+/* ---------- Branding (includes/branding.php) ---------- */
+
+.chkm-app-bar {
+	background: var(--chkm-header, var(--chkm-accent));
+	color: var(--chkm-header-ink, #fff);
+}
+
+.chkm-app-bar .chkm-app-title-logo {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	line-height: 1.2;
+}
+
+.chkm-app-title-logo span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.chkm-app-bar .chkm-brand-logo {
+	flex: none;
+	max-width: 140px;
+	max-height: 34px;
+	object-fit: contain;
+}
+
+.chkm-org.chkm-org-logo {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 6px;
+	opacity: 1;
+}
+
+.chkm-org .chkm-brand-logo {
+	max-width: 180px;
+	max-height: 56px;
+	object-fit: contain;
+}
+
+.chkm-org .chkm-brand-logo-big {
+	max-width: 240px;
+	max-height: 96px;
+}
+
+.chkm-org.chkm-org-logo span {
+	opacity: 0.75;
+}
+
+/* A logo on a dark or colored top bar sits on a white plate, so it reads. */
+.chkm-app-bar .chkm-brand-logo.chkm-logo-plate {
+	max-height: 36px;
+	padding: 3px 8px;
+	border-radius: 8px;
+	background: #fff;
+}

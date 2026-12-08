@@ -205,7 +205,7 @@ function chkm_render_app_user_list() {
 	$pending = count( chkm_pending_accounts() );
 	?>
 	<h1><?php esc_html_e( 'Users', 'checkmate-checkin' ); ?></h1>
-	<p class="chkm-note"><?php esc_html_e( 'Everyone with an account on this site. You see which workspaces each person belongs to, not what is inside them.', 'checkmate-checkin' ); ?></p>
+	<?php chkm_hint( __( 'Everyone with an account on this site. You see which workspaces each person belongs to, not what is inside them.', 'checkmate-checkin' ) ); ?>
 	<form method="get" action="<?php echo esc_url( chkm_app_url() ); ?>" class="chkm-form chkm-user-search" role="search">
 		<?php chkm_app_users_get_fields(); ?>
 		<?php if ( 'all' !== $filter ) : ?>
@@ -371,7 +371,7 @@ function chkm_render_app_user( $user ) {
 				</li>
 			<?php endforeach; ?>
 		</ul>
-		<p class="chkm-note"><?php esc_html_e( 'Roles are given in each workspace, under Manage workspaces → People.', 'checkmate-checkin' ); ?></p>
+		<?php chkm_hint( __( 'Roles are given in each workspace, under Manage workspaces → People.', 'checkmate-checkin' ) ); ?>
 	<?php endif; ?>
 
 	<?php if ( $ops ) : ?>
@@ -406,7 +406,7 @@ function chkm_render_app_user( $user ) {
 							<?php endforeach; ?>
 						</select>
 					</label>
-					<p class="chkm-note"><?php esc_html_e( 'A CheckMate Manager oversees every workspace (name, owner and status) and approves accounts. It never gives WordPress admin rights.', 'checkmate-checkin' ); ?></p>
+					<?php chkm_hint( __( 'A CheckMate Manager oversees every workspace (name, owner and status) and approves accounts. It never gives WordPress admin rights.', 'checkmate-checkin' ) ); ?>
 					<button type="submit" class="chkm-button chkm-button-secondary"><?php esc_html_e( 'Save access', 'checkmate-checkin' ); ?></button>
 				</form>
 			<?php endif; ?>

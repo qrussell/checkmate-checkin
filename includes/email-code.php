@@ -190,7 +190,7 @@ function chkm_email_code_start( array $data ) {
 	$site = get_bloginfo( 'name' );
 	if ( $user && ! chkm_code_signin_allowed( $user ) ) {
 		$flow['code_hash'] = '';
-		wp_mail(
+		chkm_mail(
 			$email,
 			/* translators: %s: site name */
 			sprintf( __( '[%s] Sign in with your password', 'checkmate-checkin' ), $site ),
@@ -206,7 +206,7 @@ function chkm_email_code_start( array $data ) {
 				]
 			)
 		);
-		wp_mail(
+		chkm_mail(
 			$email,
 			/* translators: 1: code, 2: site name */
 			sprintf( __( '%1$s is your %2$s code', 'checkmate-checkin' ), $code, $site ),

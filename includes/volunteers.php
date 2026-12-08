@@ -654,7 +654,7 @@ function chkm_notify_shift( $shift, $kind ) {
 		return false;
 	}
 	$msg = chkm_shift_message( $shift, $kind );
-	return (bool) wp_mail( $shift->user_email, $msg['subject'], $msg['body'] );
+	return (bool) chkm_mail( $shift->user_email, $msg['subject'], $msg['body'] );
 }
 
 add_action( 'init', 'chkm_schedule_shift_reminders' );

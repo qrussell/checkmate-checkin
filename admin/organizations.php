@@ -31,6 +31,7 @@ add_action( 'admin_enqueue_scripts', 'chkm_orgs_assets' );
 function chkm_orgs_assets( $hook ) {
 	if ( '' !== chkm_admin_hook( 'orgs' ) && chkm_admin_hook( 'orgs' ) === $hook ) {
 		wp_enqueue_style( 'chkm-admin', CHKM_URL . 'assets/admin.css', [], CHKM_VERSION );
+		chkm_enqueue_branding_admin();
 	}
 }
 
@@ -108,6 +109,9 @@ function chkm_handle_org() {
 					'org_type' => sanitize_key( $post['org_type'] ?? '' ),
 				]
 			);
+			if ( isset( $post['branding'] ) ) {
+				chkm_save_org_branding_settings( $org_id, $post['branding'] );
+			}
 			chkm_org_redirect( $org_id, 'saved' );
 			break;
 
@@ -313,6 +317,7 @@ function chkm_render_org_edit( $org, $notice ) {
 				<th scope="row"><label for="chkm-org-type"><?php esc_html_e( 'Type', 'checkmate-checkin' ); ?></label></th>
 				<td><?php chkm_render_org_type_select( $org->org_type ); ?></td>
 			</tr>
+			<?php chkm_render_branding_fields( 'branding', chkm_get_org_branding_settings( (int) $org->id ), true ); ?>
 		</table>
 		<?php submit_button( __( 'Save organization', 'checkmate-checkin' ) ); ?>
 	</form>

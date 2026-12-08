@@ -230,7 +230,7 @@ function chkm_notify_registration( $reg, $event, $kind, $start = null ) {
 	}
 	if ( '' !== $reg->email ) {
 		$msg = chkm_registration_message( $kind, $vars );
-		return (bool) wp_mail( $reg->email, $msg['subject'], $msg['body'] );
+		return (bool) chkm_mail( $reg->email, $msg['subject'], $msg['body'], '', [], chkm_mail_org_for_event( $event ) );
 	}
 	return false;
 }

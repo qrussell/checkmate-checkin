@@ -7,6 +7,7 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
+$chkm_brand = chkm_branding();
 ?><!DOCTYPE html>
 <html <?php language_attributes(); ?>>
 <head>
@@ -17,10 +18,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<link rel="stylesheet" href="<?php echo esc_url( CHKM_URL . 'assets/checkin.css?ver=' . CHKM_VERSION ); ?>">
 	<link rel="stylesheet" href="<?php echo esc_url( CHKM_URL . 'assets/register.css?ver=' . CHKM_VERSION ); ?>">
 	<link rel="stylesheet" href="<?php echo esc_url( CHKM_URL . 'assets/account.css?ver=' . CHKM_VERSION ); ?>">
+	<link rel="stylesheet" href="<?php echo esc_url( chkm_ui_css_url() ); ?>">
+	<?php chkm_brand_head( $chkm_brand ); ?>
 </head>
 <body class="chkm-checkin chkm-account-page">
 	<main class="chkm-card">
-		<p class="chkm-org"><?php echo esc_html( chkm_organization_name() ); ?></p>
+		<?php chkm_brand_masthead( $chkm_brand ); ?>
 		<?php chkm_render_account(); ?>
 	</main>
 </body>

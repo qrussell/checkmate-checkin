@@ -11,7 +11,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$chkm_org_name = chkm_organization_name();
+$chkm_brand    = chkm_branding( $chkm_event ? chkm_branding_org_id( $chkm_event ) : 0 );
+$chkm_org_name = $chkm_brand['name'];
 $chkm_title    = $chkm_event ? $chkm_event->title : $chkm_org_name;
 $chkm_open     = $chkm_event ? [] : array_values( array_filter( chkm_get_events( [ 'status' => 'open' ] ), 'chkm_event_listed' ) );
 ?><!DOCTYPE html>
@@ -28,6 +29,8 @@ $chkm_open     = $chkm_event ? [] : array_values( array_filter( chkm_get_events(
 		<link rel="stylesheet" href="<?php echo esc_url( CHKM_URL . 'assets/checkin-parts.css?ver=' . CHKM_VERSION ); ?>">
 		<link rel="stylesheet" href="<?php echo esc_url( CHKM_URL . 'assets/account.css?ver=' . CHKM_VERSION ); ?>">
 	<?php endif; ?>
+	<link rel="stylesheet" href="<?php echo esc_url( chkm_ui_css_url() ); ?>">
+	<?php chkm_brand_head( $chkm_brand ); ?>
 </head>
 <body class="chkm-checkin<?php echo $chkm_event ? ' chkm-checkin-event' : ''; ?>">
 	<main class="chkm-card">
@@ -38,7 +41,7 @@ $chkm_open     = $chkm_event ? [] : array_values( array_filter( chkm_get_events(
 		}
 		?>
 		<?php if ( $chkm_event ) : ?>
-			<p class="chkm-org"><?php echo esc_html( $chkm_org_name ); ?></p>
+			<?php chkm_brand_masthead( $chkm_brand ); ?>
 			<h1><?php echo esc_html( $chkm_event->title ); ?></h1>
 			<?php $chkm_when = chkm_event_when( $chkm_event ); ?>
 			<?php if ( '' !== $chkm_when || '' !== $chkm_event->location ) : ?>
@@ -46,6 +49,9 @@ $chkm_open     = $chkm_event ? [] : array_values( array_filter( chkm_get_events(
 			<?php endif; ?>
 			<?php chkm_render_checkin( $chkm_event ); ?>
 		<?php else : ?>
+			<?php if ( '' !== $chkm_brand['logo'] ) : ?>
+				<p class="chkm-org chkm-org-logo"><?php chkm_brand_logo( $chkm_brand, 'chkm-brand-logo-big' ); ?></p>
+			<?php endif; ?>
 			<h1><?php echo esc_html( $chkm_org_name ); ?></h1>
 			<?php if ( ! $chkm_open ) : ?>
 				<p><?php esc_html_e( 'No events are open for check-in right now.', 'checkmate-checkin' ); ?></p>

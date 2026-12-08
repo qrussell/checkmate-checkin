@@ -24,6 +24,9 @@ define( 'CHKM_URL', plugin_dir_url( __FILE__ ) );
 
 // 2. FILES
 require_once CHKM_DIR . 'includes/helpers.php';
+require_once CHKM_DIR . 'includes/ui.php';
+require_once CHKM_DIR . 'includes/branding.php';
+require_once CHKM_DIR . 'includes/mail.php';
 require_once CHKM_DIR . 'includes/roles.php';
 require_once CHKM_DIR . 'includes/db.php';
 require_once CHKM_DIR . 'includes/workspaces.php';
