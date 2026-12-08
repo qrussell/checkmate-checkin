@@ -34,11 +34,27 @@
 			var list = fields( row );
 			var filled = false;
 			for ( var i = 0; i < list.length; i++ ) {
-				if ( list[ i ].name.indexOf( '[sort_order]' ) === -1 && list[ i ].value.trim() !== '' ) {
+				if ( changed( list[ i ] ) ) {
 					filled = true;
 				}
 			}
 			list[ 0 ].required = filled;
+		}
+
+		// Whether a field differs from what the row started with (Order, a
+		// preset number or a first option do not count as typing something).
+		function changed( field ) {
+			if ( field.tagName === 'SELECT' ) {
+				var start = 0;
+				for ( var i = 0; i < field.options.length; i++ ) {
+					if ( field.options[ i ].defaultSelected ) {
+						start = i;
+						break;
+					}
+				}
+				return field.selectedIndex !== start;
+			}
+			return field.value.trim() !== '' && field.value !== field.defaultValue;
 		}
 
 		function nextOrder() {
@@ -127,7 +143,7 @@
 				var row = holder.querySelector( 'tr' );
 				var order = row.querySelector( 'input[name$="[sort_order]"]' );
 				if ( order ) {
-					order.value = String( nextOrder() );
+					order.defaultValue = String( nextOrder() );
 				}
 				var discard = row.querySelector( '.chkm-row-discard' );
 				if ( discard ) {

@@ -127,3 +127,18 @@ function chkm_theme_switch( $compact = false ) {
 function chkm_theme_script() {
 	echo '<script src="' . esc_url( chkm_app_file_url( 'theme.js' ) ) . '"></script>' . "\n";
 }
+
+/**
+ * The script for tables saved with one button (form[data-chkm-rows-form]):
+ * add and remove rows, and a warning on leaving with changes not saved.
+ * Printed in place, after the form, because the app prints no footer scripts.
+ */
+function chkm_rows_form_script() {
+	static $done = false;
+	if ( $done ) {
+		return;
+	}
+	$done = true;
+	// phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedScript -- shared by wp-admin and the app, which prints no footer scripts.
+	echo '<script src="' . esc_url( CHKM_URL . 'assets/rows-form.js?ver=' . CHKM_VERSION ) . '"></script>' . "\n";
+}

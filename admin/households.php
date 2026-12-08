@@ -101,43 +101,8 @@ function chkm_handle_admin_household() {
 			chkm_regenerate_household_code( $id );
 			$done( $id, 'new_code' );
 			break;
-		case 'add_member':
-			$first = trim( sanitize_text_field( (string) ( $post['first_name'] ?? '' ) ) );
-			if ( '' === $first ) {
-				$done( $id, 'need_name' );
-			}
-			$member_id = chkm_add_household_member(
-				$id,
-				[
-					'first_name'  => mb_substr( $first, 0, 100 ),
-					'last_name'   => mb_substr( trim( sanitize_text_field( (string) ( $post['last_name'] ?? '' ) ) ), 0, 100 ),
-					'member_type' => (string) ( $post['member_type'] ?? 'child' ),
-				]
-			);
-			if ( $member_id ) {
-				chkm_update_household_member( $member_id, chkm_posted_member_details( $post ) );
-			}
-			$done( $id, 'member_added' );
-			break;
-		case 'update_member':
-		case 'remove_member':
-			$member = chkm_get_member( absint( $post['member_id'] ?? 0 ) );
-			if ( ! $member || (int) $member->household_id !== $id ) {
-				$done( $id, 'error' );
-			}
-			if ( 'remove_member' === $op ) {
-				chkm_remove_household_member( $member->id );
-				$done( $id, 'member_removed' );
-			}
-			chkm_update_household_member(
-				$member->id,
-				[
-					'first_name'  => (string) ( $post['first_name'] ?? '' ),
-					'last_name'   => (string) ( $post['last_name'] ?? '' ),
-					'member_type' => (string) ( $post['member_type'] ?? '' ),
-				] + chkm_posted_member_details( $post )
-			);
-			$done( $id, 'saved' );
+		case 'save_members':
+			$done( $id, chkm_admin_save_members_table( $id, is_array( $post['members'] ?? null ) ? $post['members'] : [] ) );
 			break;
 		case 'add_adult':
 			$email   = sanitize_email( (string) ( $post['email'] ?? '' ) );
@@ -279,8 +244,8 @@ function chkm_households_notice( $notice ) {
 		'no_user'          => [ 'error', __( 'No account uses that email address.', 'checkmate-checkin' ) ],
 		'owner_taken'      => [ 'error', __( 'That account already owns another household. Add them as an authorized adult instead, or clear the other household\'s owner first.', 'checkmate-checkin' ) ],
 		'new_code'         => [ 'success', __( 'New household code made. The old code no longer works.', 'checkmate-checkin' ) ],
-		'member_added'     => [ 'success', __( 'Person added.', 'checkmate-checkin' ) ],
-		'member_removed'   => [ 'success', __( 'Person removed. Their past attendance is kept.', 'checkmate-checkin' ) ],
+		'members_saved'    => [ 'success', __( 'People saved.', 'checkmate-checkin' ) ],
+		'members_name'     => [ 'error', __( 'People saved, except a row with no first name: give it a name and save again.', 'checkmate-checkin' ) ],
 		'adult_added'      => [ 'success', __( 'Authorized adult added.', 'checkmate-checkin' ) ],
 		'adult_no_account' => [ 'warning', __( 'Authorized adult added. No account uses that email yet: they are linked when they create one with it and confirm the address.', 'checkmate-checkin' ) ],
 		'adult_removed'    => [ 'success', __( 'Authorized adult removed.', 'checkmate-checkin' ) ],
@@ -303,7 +268,13 @@ function chkm_households_notice( $notice ) {
  * @param string $form_id      Form id, for inputs elsewhere in a table row that join it with form="".
  */
 function chkm_admin_household_form( $op, $household_id, $class = '', $form_id = '' ) {
-	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="' . esc_attr( $class ) . '"' . ( '' !== $form_id ? ' id="' . esc_attr( $form_id ) . '"' : '' ) . '>';
+	$rows = 'chkm-rows-form' === $class ? sprintf(
+		' data-chkm-rows-form data-unsaved="%s" data-removed="%s" data-undo="%s"',
+		esc_attr__( 'You have changes to this household that are not saved yet.', 'checkmate-checkin' ),
+		esc_attr__( 'Removed when you save.', 'checkmate-checkin' ),
+		esc_attr__( 'Undo', 'checkmate-checkin' )
+	) : '';
+	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="' . esc_attr( $class ) . '"' . ( '' !== $form_id ? ' id="' . esc_attr( $form_id ) . '"' : '' ) . $rows . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $rows is escaped above.
 	echo '<input type="hidden" name="action" value="chkm_admin_household">';
 	echo '<input type="hidden" name="op" value="' . esc_attr( $op ) . '">';
 	echo '<input type="hidden" name="household_id" value="' . esc_attr( (string) $household_id ) . '">';
@@ -431,64 +402,62 @@ function chkm_render_household_edit( $household, $notice ) {
 	<?php chkm_households_notice( $notice ); ?>
 
 	<h2><?php esc_html_e( 'People', 'checkmate-checkin' ); ?></h2>
-	<table class="widefat striped chkm-report chkm-members-table">
-		<thead><tr>
-			<th><?php esc_html_e( 'First name', 'checkmate-checkin' ); ?></th>
-			<th><?php esc_html_e( 'Last name', 'checkmate-checkin' ); ?></th>
-			<th><?php esc_html_e( 'Type', 'checkmate-checkin' ); ?></th>
-			<th><?php esc_html_e( 'Date of birth and grade', 'checkmate-checkin' ); ?></th>
-			<th><?php esc_html_e( 'Alerts (printed on labels)', 'checkmate-checkin' ); ?></th>
-			<th><?php esc_html_e( 'Private notes for staff', 'checkmate-checkin' ); ?></th>
-			<th><span class="screen-reader-text"><?php esc_html_e( 'Actions', 'checkmate-checkin' ); ?></span></th>
-		</tr></thead>
-		<tbody>
-		<?php foreach ( $members as $member ) : ?>
-			<tr>
-				<?php $form_id = 'chkm-member-' . (int) $member->id; ?>
-				<td><input type="text" name="first_name" form="<?php echo esc_attr( $form_id ); ?>" value="<?php echo esc_attr( $member->first_name ); ?>" required></td>
-				<td><input type="text" name="last_name" form="<?php echo esc_attr( $form_id ); ?>" value="<?php echo esc_attr( $member->last_name ); ?>"></td>
-				<td>
-					<select name="member_type" form="<?php echo esc_attr( $form_id ); ?>">
-						<option value="child" <?php selected( $member->member_type, 'child' ); ?>><?php esc_html_e( 'Child', 'checkmate-checkin' ); ?></option>
-						<option value="adult" <?php selected( $member->member_type, 'adult' ); ?>><?php esc_html_e( 'Adult', 'checkmate-checkin' ); ?></option>
-					</select>
-				</td>
-				<td><?php chkm_admin_member_age_fields( $member, $form_id ); ?></td>
-				<td><input type="text" name="alerts" maxlength="255" form="<?php echo esc_attr( $form_id ); ?>" value="<?php echo esc_attr( (string) $member->alerts ); ?>"></td>
-				<td><textarea name="notes" rows="1" form="<?php echo esc_attr( $form_id ); ?>"><?php echo esc_textarea( (string) $member->notes ); ?></textarea></td>
-				<td class="chkm-row-actions">
-					<?php chkm_admin_household_form( 'update_member', $id, 'chkm-inline-form', $form_id ); ?>
-						<input type="hidden" name="member_id" value="<?php echo esc_attr( (string) $member->id ); ?>">
-						<button type="submit" class="button button-small"><?php esc_html_e( 'Save', 'checkmate-checkin' ); ?></button>
-					</form>
-					<?php chkm_admin_household_form( 'remove_member', $id, 'chkm-inline-form' ); ?>
-						<input type="hidden" name="member_id" value="<?php echo esc_attr( (string) $member->id ); ?>">
-						<button type="submit" class="button-link button-link-delete" onclick="return window.confirm(this.getAttribute('data-confirm'));" data-confirm="<?php esc_attr_e( 'Remove this person from the household? Their past attendance is kept.', 'checkmate-checkin' ); ?>"><?php esc_html_e( 'Remove', 'checkmate-checkin' ); ?></button>
-					</form>
-				</td>
-			</tr>
-		<?php endforeach; ?>
-		<tr class="chkm-add-row">
-			<?php $add_id = 'chkm-member-new'; ?>
-			<td><input type="text" name="first_name" form="<?php echo esc_attr( $add_id ); ?>" placeholder="<?php esc_attr_e( 'First name', 'checkmate-checkin' ); ?>"></td>
-			<td><input type="text" name="last_name" form="<?php echo esc_attr( $add_id ); ?>" placeholder="<?php esc_attr_e( 'Last name', 'checkmate-checkin' ); ?>"></td>
+	<?php
+	// One table row. $key is the member id, or "new…" for a person to add.
+	$row = function ( $member, $key ) {
+		$name = function ( $field ) use ( $key ) {
+			return 'members[' . $key . '][' . $field . ']';
+		};
+		?>
+		<tr class="<?php echo $member ? 'chkm-member-row' : 'chkm-member-row chkm-add-row chkm-row-new'; ?>" data-chkm-row>
+			<td><input type="text" name="<?php echo esc_attr( $name( 'first_name' ) ); ?>" maxlength="100" value="<?php echo esc_attr( $member ? $member->first_name : '' ); ?>" <?php echo $member ? 'required' : 'placeholder="' . esc_attr__( 'First name', 'checkmate-checkin' ) . '"'; ?> aria-label="<?php esc_attr_e( 'First name', 'checkmate-checkin' ); ?>"></td>
+			<td><input type="text" name="<?php echo esc_attr( $name( 'last_name' ) ); ?>" maxlength="100" value="<?php echo esc_attr( $member ? $member->last_name : '' ); ?>" <?php echo $member ? '' : 'placeholder="' . esc_attr__( 'Last name', 'checkmate-checkin' ) . '"'; ?> aria-label="<?php esc_attr_e( 'Last name', 'checkmate-checkin' ); ?>"></td>
 			<td>
-				<select name="member_type" form="<?php echo esc_attr( $add_id ); ?>">
-					<option value="child"><?php esc_html_e( 'Child', 'checkmate-checkin' ); ?></option>
-					<option value="adult"><?php esc_html_e( 'Adult', 'checkmate-checkin' ); ?></option>
+				<select name="<?php echo esc_attr( $name( 'member_type' ) ); ?>" aria-label="<?php esc_attr_e( 'Type', 'checkmate-checkin' ); ?>">
+					<option value="child" <?php selected( $member ? $member->member_type : 'child', 'child' ); ?>><?php esc_html_e( 'Child', 'checkmate-checkin' ); ?></option>
+					<option value="adult" <?php selected( $member ? $member->member_type : 'child', 'adult' ); ?>><?php esc_html_e( 'Adult', 'checkmate-checkin' ); ?></option>
 				</select>
 			</td>
-			<td><?php chkm_admin_member_age_fields( null, $add_id ); ?></td>
-			<td><input type="text" name="alerts" maxlength="255" form="<?php echo esc_attr( $add_id ); ?>" placeholder="<?php esc_attr_e( 'Peanut allergy', 'checkmate-checkin' ); ?>"></td>
-			<td><textarea name="notes" rows="1" form="<?php echo esc_attr( $add_id ); ?>"></textarea></td>
-			<td>
-				<?php chkm_admin_household_form( 'add_member', $id, 'chkm-inline-form', $add_id ); ?>
-					<button type="submit" class="button button-small"><?php esc_html_e( 'Add person', 'checkmate-checkin' ); ?></button>
-				</form>
+			<td><?php chkm_admin_member_age_fields( $member, 'members[' . $key . ']' ); ?></td>
+			<td><input type="text" name="<?php echo esc_attr( $name( 'alerts' ) ); ?>" maxlength="255" value="<?php echo esc_attr( $member ? (string) $member->alerts : '' ); ?>" <?php echo $member ? '' : 'placeholder="' . esc_attr__( 'Peanut allergy', 'checkmate-checkin' ) . '"'; ?> aria-label="<?php esc_attr_e( 'Alerts (printed on labels)', 'checkmate-checkin' ); ?>"></td>
+			<td><textarea name="<?php echo esc_attr( $name( 'notes' ) ); ?>" rows="1" aria-label="<?php esc_attr_e( 'Private notes for staff', 'checkmate-checkin' ); ?>"><?php echo esc_textarea( $member ? (string) $member->notes : '' ); ?></textarea></td>
+			<td class="chkm-row-actions">
+				<?php if ( $member ) : ?>
+					<label class="chkm-row-remove"><input type="checkbox" name="<?php echo esc_attr( $name( 'remove' ) ); ?>" value="1"> <?php esc_html_e( 'Remove', 'checkmate-checkin' ); ?></label>
+				<?php else : ?>
+					<button type="button" class="button-link button-link-delete chkm-row-discard" hidden><?php esc_html_e( 'Remove', 'checkmate-checkin' ); ?></button>
+				<?php endif; ?>
 			</td>
 		</tr>
-		</tbody>
-	</table>
+		<?php
+	};
+	?>
+	<?php chkm_admin_household_form( 'save_members', $id, 'chkm-rows-form' ); ?>
+		<table class="widefat striped chkm-report chkm-members-table">
+			<thead><tr>
+				<th><?php esc_html_e( 'First name', 'checkmate-checkin' ); ?></th>
+				<th><?php esc_html_e( 'Last name', 'checkmate-checkin' ); ?></th>
+				<th><?php esc_html_e( 'Type', 'checkmate-checkin' ); ?></th>
+				<th><?php esc_html_e( 'Date of birth and grade', 'checkmate-checkin' ); ?></th>
+				<th><?php esc_html_e( 'Alerts (printed on labels)', 'checkmate-checkin' ); ?></th>
+				<th><?php esc_html_e( 'Private notes for staff', 'checkmate-checkin' ); ?></th>
+				<th><span class="screen-reader-text"><?php esc_html_e( 'Actions', 'checkmate-checkin' ); ?></span></th>
+			</tr></thead>
+			<tbody>
+				<?php foreach ( $members as $member ) : ?>
+					<?php $row( $member, (int) $member->id ); ?>
+				<?php endforeach; ?>
+				<?php $row( null, 'new0' ); ?>
+			</tbody>
+		</table>
+		<template class="chkm-row-template"><?php $row( null, 'new__N__' ); ?></template>
+		<p class="chkm-rows-actions">
+			<button type="button" class="button chkm-row-add" hidden><?php esc_html_e( '+ Add another person', 'checkmate-checkin' ); ?></button>
+			<button type="submit" class="button button-primary"><?php esc_html_e( 'Save people', 'checkmate-checkin' ); ?></button>
+		</p>
+		<p class="description"><?php esc_html_e( 'Type a new person in the empty row at the bottom. Nothing changes until you press Save people. A person you remove keeps their past attendance.', 'checkmate-checkin' ); ?></p>
+	</form>
+	<?php chkm_rows_form_script(); ?>
 
 	<h2><?php esc_html_e( 'Who may pick up the children', 'checkmate-checkin' ); ?></h2>
 	<p class="description"><?php esc_html_e( 'Staff see this list at check-out. Someone whose account email is entered can also check the children in and out from their own phone. Tick "Not allowed to pick up" for someone who must never collect the children (a custody order): staff are warned at check-out.', 'checkmate-checkin' ); ?></p>
@@ -588,14 +557,106 @@ function chkm_render_household_edit( $household, $notice ) {
  * @param object|null $member  Member row.
  * @param string      $form_id Form the inputs belong to.
  */
-function chkm_admin_member_age_fields( $member, $form_id ) {
+function chkm_admin_member_age_fields( $member, $prefix ) {
 	?>
-	<input type="date" name="birthdate" form="<?php echo esc_attr( $form_id ); ?>" value="<?php echo esc_attr( $member ? (string) $member->birthdate : '' ); ?>" aria-label="<?php esc_attr_e( 'Date of birth', 'checkmate-checkin' ); ?>">
-	<select name="grade" form="<?php echo esc_attr( $form_id ); ?>" aria-label="<?php esc_attr_e( 'School grade', 'checkmate-checkin' ); ?>">
+	<input type="date" name="<?php echo esc_attr( $prefix . '[birthdate]' ); ?>" value="<?php echo esc_attr( $member ? (string) $member->birthdate : '' ); ?>" aria-label="<?php esc_attr_e( 'Date of birth', 'checkmate-checkin' ); ?>">
+	<select name="<?php echo esc_attr( $prefix . '[grade]' ); ?>" aria-label="<?php esc_attr_e( 'School grade', 'checkmate-checkin' ); ?>">
 		<option value=""><?php esc_html_e( 'No grade', 'checkmate-checkin' ); ?></option>
 		<?php foreach ( chkm_grades() as $value => $label ) : ?>
 			<option value="<?php echo esc_attr( (string) $value ); ?>" <?php selected( $member && null !== $member->grade && '' !== $member->grade ? (int) $member->grade : null, $value ); ?>><?php echo esc_html( $label ); ?></option>
 		<?php endforeach; ?>
 	</select>
 	<?php
+}
+
+/**
+ * Save a household's whole People table in one go: change the people who
+ * changed, take off the ones marked (their attendance stays), and add the
+ * new rows with a first name. Blank new rows are skipped.
+ *
+ * @param int   $household_id Household id.
+ * @param array $rows         Posted rows (unslashed), keyed by member id, or by "new…".
+ * @return string Notice key: members_saved, or members_name when a row needs a name.
+ */
+function chkm_admin_save_members_table( $household_id, array $rows ) {
+	$existing = [];
+	foreach ( chkm_get_household_members( $household_id ) as $member ) {
+		$existing[ (int) $member->id ] = $member;
+	}
+	$notice = 'members_saved';
+	foreach ( $rows as $key => $data ) {
+		if ( ! is_array( $data ) ) {
+			continue;
+		}
+		$is_new = 0 === strpos( (string) $key, 'new' );
+		$id     = $is_new ? 0 : absint( $key );
+		if ( ! $is_new && ! isset( $existing[ $id ] ) ) {
+			continue;
+		}
+		if ( ! $is_new && ! empty( $data['remove'] ) ) {
+			chkm_remove_household_member( $id );
+			continue;
+		}
+		$first = mb_substr( trim( sanitize_text_field( (string) ( $data['first_name'] ?? '' ) ) ), 0, 100 );
+		if ( '' === $first ) {
+			$typed = array_filter(
+				array_intersect_key( $data, array_flip( [ 'last_name', 'birthdate', 'grade', 'alerts', 'notes' ] ) ),
+				function ( $v ) {
+					return '' !== trim( (string) $v );
+				}
+			);
+			if ( ! $is_new || $typed ) {
+				$notice = 'members_name';
+			}
+			continue;
+		}
+		$fields = [
+			'first_name'  => $first,
+			'last_name'   => (string) ( $data['last_name'] ?? '' ),
+			'member_type' => (string) ( $data['member_type'] ?? 'child' ),
+		];
+		if ( $is_new ) {
+			$member_id = chkm_add_household_member( $household_id, $fields );
+			if ( $member_id ) {
+				chkm_update_household_member( $member_id, chkm_posted_member_details( $data ) );
+			}
+			continue;
+		}
+		$update = $fields + chkm_posted_member_details( $data );
+		if ( chkm_admin_member_changed( $existing[ $id ], $update ) ) {
+			chkm_update_household_member( $id, $update );
+		}
+	}
+	return $notice;
+}
+
+/**
+ * Whether saving these fields would change a member (so untouched rows keep
+ * their updated time, which offline rosters use).
+ *
+ * @param object $member Member row.
+ * @param array  $data   Fields for chkm_update_household_member().
+ * @return bool
+ */
+function chkm_admin_member_changed( $member, array $data ) {
+	$new = [
+		'first_name'  => mb_substr( sanitize_text_field( $data['first_name'] ), 0, 100 ),
+		'last_name'   => mb_substr( sanitize_text_field( $data['last_name'] ), 0, 100 ),
+		'member_type' => in_array( $data['member_type'], chkm_member_types(), true ) ? $data['member_type'] : $member->member_type,
+		'notes'       => mb_substr( sanitize_textarea_field( $data['notes'] ), 0, 1000 ),
+		'alerts'      => mb_substr( sanitize_text_field( $data['alerts'] ), 0, 255 ),
+	];
+	if ( array_key_exists( 'birthdate', $data ) ) {
+		$new['birthdate'] = chkm_sanitize_birthdate( $data['birthdate'], chkm_site_today() );
+	}
+	if ( array_key_exists( 'grade', $data ) ) {
+		$new['grade'] = chkm_sanitize_grade( $data['grade'] );
+	}
+	foreach ( $new as $field => $value ) {
+		$old = $member->$field;
+		if ( ( null === $value || '' === $value ? '' : (string) $value ) !== ( null === $old || '' === $old ? '' : (string) $old ) ) {
+			return true;
+		}
+	}
+	return false;
 }

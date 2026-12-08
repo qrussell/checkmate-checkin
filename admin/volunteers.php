@@ -60,19 +60,8 @@ function chkm_handle_volunteers() {
 		exit;
 	};
 	switch ( $op ) {
-		case 'save_position':
-			$id = chkm_save_position( $event, $post, absint( $post['position_id'] ?? 0 ) );
-			if ( $id ) {
-				chkm_log( 'position_saved', (int) $event->workspace_id, 'position', $id, [ 'name' => sanitize_text_field( (string) ( $post['name'] ?? '' ) ) ] );
-			}
-			$back( $id ? 'position_saved' : 'position_name' );
-			break;
-		case 'delete_position':
-			$id = absint( $post['position_id'] ?? 0 );
-			if ( chkm_delete_position( $event, $id ) ) {
-				chkm_log( 'position_deleted', (int) $event->workspace_id, 'position', $id );
-			}
-			$back( 'position_deleted' );
+		case 'save_positions':
+			$back( chkm_save_positions_table( $event, is_array( $post['positions'] ?? null ) ? $post['positions'] : [] ) );
 			break;
 		case 'assign':
 			$position = chkm_get_position( absint( $post['position_id'] ?? 0 ) );
@@ -100,9 +89,8 @@ function chkm_handle_volunteers() {
  */
 function chkm_volunteer_notices() {
 	return [
-		'position_saved'   => [ 'success', __( 'Position saved.', 'checkmate-checkin' ) ],
-		'position_deleted' => [ 'success', __( 'Position deleted, with its shifts.', 'checkmate-checkin' ) ],
-		'position_name'    => [ 'error', __( 'Give the position a name.', 'checkmate-checkin' ) ],
+		'positions_saved'  => [ 'success', __( 'Positions saved.', 'checkmate-checkin' ) ],
+		'positions_name'   => [ 'error', __( 'Positions saved, except a row with no name: give it a name and save again.', 'checkmate-checkin' ) ],
 		'shift_assigned'   => [ 'success', __( 'Scheduled. They were emailed to accept or decline.', 'checkmate-checkin' ) ],
 		'shift_removed'    => [ 'success', __( 'Taken off the schedule. They were told.', 'checkmate-checkin' ) ],
 		'shift_date'       => [ 'error', __( 'The activity does not meet that day.', 'checkmate-checkin' ) ],
@@ -147,47 +135,52 @@ function chkm_render_event_volunteers( $event ) {
 	<?php endif; ?>
 	<h3><?php esc_html_e( 'Positions', 'checkmate-checkin' ); ?></h3>
 	<p class="description"><?php esc_html_e( 'What this activity needs each time it meets, for example Greeter x 2.', 'checkmate-checkin' ); ?></p>
-	<table class="widefat striped chkm-positions">
-		<thead><tr>
-			<th><?php esc_html_e( 'Position', 'checkmate-checkin' ); ?></th>
-			<th><?php esc_html_e( 'People needed', 'checkmate-checkin' ); ?></th>
-			<th><?php esc_html_e( 'Order', 'checkmate-checkin' ); ?></th>
-			<th></th>
-		</tr></thead>
-		<tbody>
-		<?php foreach ( $positions as $position ) : ?>
-			<?php $form_id = 'chkm-position-' . (int) $position->id; ?>
-			<tr>
-				<td><input type="text" name="name" maxlength="100" required form="<?php echo esc_attr( $form_id ); ?>" value="<?php echo esc_attr( $position->name ); ?>" aria-label="<?php esc_attr_e( 'Position', 'checkmate-checkin' ); ?>"></td>
-				<td><input type="number" name="needed" min="1" max="99" class="small-text" form="<?php echo esc_attr( $form_id ); ?>" value="<?php echo esc_attr( (string) $position->needed ); ?>" aria-label="<?php esc_attr_e( 'People needed', 'checkmate-checkin' ); ?>"></td>
-				<td><input type="number" name="sort_order" class="small-text" form="<?php echo esc_attr( $form_id ); ?>" value="<?php echo esc_attr( (string) $position->sort_order ); ?>" aria-label="<?php esc_attr_e( 'Order', 'checkmate-checkin' ); ?>"></td>
-				<td>
-					<form id="<?php echo esc_attr( $form_id ); ?>" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display:inline">
-						<?php $hidden( 'save_position' ); ?>
-						<input type="hidden" name="position_id" value="<?php echo esc_attr( (string) $position->id ); ?>">
-						<button type="submit" class="button"><?php esc_html_e( 'Save', 'checkmate-checkin' ); ?></button>
-					</form>
-					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display:inline">
-						<?php $hidden( 'delete_position' ); ?>
-						<input type="hidden" name="position_id" value="<?php echo esc_attr( (string) $position->id ); ?>">
-						<button type="submit" class="button-link button-link-delete"><?php esc_html_e( 'Delete', 'checkmate-checkin' ); ?></button>
-					</form>
-				</td>
-			</tr>
-		<?php endforeach; ?>
-			<tr>
-				<td><input type="text" name="name" maxlength="100" form="chkm-position-new" placeholder="<?php esc_attr_e( 'Greeter', 'checkmate-checkin' ); ?>" aria-label="<?php esc_attr_e( 'New position', 'checkmate-checkin' ); ?>"></td>
-				<td><input type="number" name="needed" min="1" max="99" class="small-text" form="chkm-position-new" value="1" aria-label="<?php esc_attr_e( 'People needed', 'checkmate-checkin' ); ?>"></td>
-				<td><input type="number" name="sort_order" class="small-text" form="chkm-position-new" value="<?php echo esc_attr( (string) count( $positions ) ); ?>" aria-label="<?php esc_attr_e( 'Order', 'checkmate-checkin' ); ?>"></td>
-				<td>
-					<form id="chkm-position-new" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-						<?php $hidden( 'save_position' ); ?>
-						<button type="submit" class="button"><?php esc_html_e( 'Add position', 'checkmate-checkin' ); ?></button>
-					</form>
-				</td>
-			</tr>
-		</tbody>
-	</table>
+	<?php
+	// One table row. $key is the position id, or "new…" for a row to add.
+	$row = function ( $position, $key ) use ( $positions ) {
+		$name = function ( $field ) use ( $key ) {
+			return 'positions[' . $key . '][' . $field . ']';
+		};
+		?>
+		<tr class="<?php echo $position ? 'chkm-position-row' : 'chkm-position-row chkm-row-new'; ?>" data-chkm-row>
+			<td><input type="text" name="<?php echo esc_attr( $name( 'name' ) ); ?>" maxlength="100" <?php echo $position ? 'required' : ''; ?> value="<?php echo esc_attr( $position ? $position->name : '' ); ?>" <?php echo $position ? '' : 'placeholder="' . esc_attr__( 'Greeter', 'checkmate-checkin' ) . '"'; ?> aria-label="<?php echo $position ? esc_attr__( 'Position', 'checkmate-checkin' ) : esc_attr__( 'New position', 'checkmate-checkin' ); ?>"></td>
+			<td><input type="number" name="<?php echo esc_attr( $name( 'needed' ) ); ?>" min="1" max="99" class="small-text" value="<?php echo esc_attr( $position ? (string) $position->needed : '1' ); ?>" aria-label="<?php esc_attr_e( 'People needed', 'checkmate-checkin' ); ?>"></td>
+			<td><input type="number" name="<?php echo esc_attr( $name( 'sort_order' ) ); ?>" class="small-text" value="<?php echo esc_attr( $position ? (string) $position->sort_order : (string) count( $positions ) ); ?>" aria-label="<?php esc_attr_e( 'Order', 'checkmate-checkin' ); ?>"></td>
+			<td class="chkm-row-actions">
+				<?php if ( $position ) : ?>
+					<label class="chkm-row-remove"><input type="checkbox" name="<?php echo esc_attr( $name( 'remove' ) ); ?>" value="1"> <?php esc_html_e( 'Delete', 'checkmate-checkin' ); ?></label>
+				<?php else : ?>
+					<button type="button" class="button-link button-link-delete chkm-row-discard" hidden><?php esc_html_e( 'Remove', 'checkmate-checkin' ); ?></button>
+				<?php endif; ?>
+			</td>
+		</tr>
+		<?php
+	};
+	?>
+	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-rows-form" data-chkm-rows-form data-unsaved="<?php esc_attr_e( 'You have changes to the positions that are not saved yet.', 'checkmate-checkin' ); ?>" data-removed="<?php esc_attr_e( 'Deleted, with its shifts, when you save.', 'checkmate-checkin' ); ?>" data-undo="<?php esc_attr_e( 'Undo', 'checkmate-checkin' ); ?>">
+		<?php $hidden( 'save_positions' ); ?>
+		<table class="widefat striped chkm-positions">
+			<thead><tr>
+				<th><?php esc_html_e( 'Position', 'checkmate-checkin' ); ?></th>
+				<th><?php esc_html_e( 'People needed', 'checkmate-checkin' ); ?></th>
+				<th><?php esc_html_e( 'Order', 'checkmate-checkin' ); ?></th>
+				<th><span class="screen-reader-text"><?php esc_html_e( 'Actions', 'checkmate-checkin' ); ?></span></th>
+			</tr></thead>
+			<tbody>
+				<?php foreach ( $positions as $position ) : ?>
+					<?php $row( $position, (int) $position->id ); ?>
+				<?php endforeach; ?>
+				<?php $row( null, 'new0' ); ?>
+			</tbody>
+		</table>
+		<template class="chkm-row-template"><?php $row( null, 'new__N__' ); ?></template>
+		<p class="chkm-rows-actions">
+			<button type="button" class="button chkm-row-add" hidden><?php esc_html_e( '+ Add another position', 'checkmate-checkin' ); ?></button>
+			<button type="submit" class="button button-primary"><?php esc_html_e( 'Save positions', 'checkmate-checkin' ); ?></button>
+		</p>
+		<p class="description"><?php esc_html_e( 'Type a new position in the empty row at the bottom. Nothing changes until you press Save positions.', 'checkmate-checkin' ); ?></p>
+	</form>
+	<?php chkm_rows_form_script(); ?>
 
 	<?php if ( ! $positions ) : ?>
 		<?php return; ?>

@@ -192,6 +192,57 @@ function chkm_save_position( $event, array $data, $id = 0 ) {
 }
 
 /**
+ * Save an activity's whole Positions table in one go: change the positions
+ * that changed, delete the ones marked (with their shifts), and add the new
+ * rows that have a name. Blank new rows are skipped.
+ *
+ * @param object $event Event row.
+ * @param array  $rows  Posted rows (unslashed), keyed by position id, or by "new…".
+ * @return string Notice key: positions_saved, or positions_name when a row needs a name.
+ */
+function chkm_save_positions_table( $event, array $rows ) {
+	$existing = [];
+	foreach ( chkm_get_positions( (int) $event->id ) as $position ) {
+		$existing[ (int) $position->id ] = $position;
+	}
+	$notice = 'positions_saved';
+	foreach ( $rows as $key => $data ) {
+		if ( ! is_array( $data ) ) {
+			continue;
+		}
+		$is_new = 0 === strpos( (string) $key, 'new' );
+		$id     = $is_new ? 0 : absint( $key );
+		if ( ! $is_new && ! isset( $existing[ $id ] ) ) {
+			continue;
+		}
+		if ( ! $is_new && ! empty( $data['remove'] ) ) {
+			if ( chkm_delete_position( $event, $id ) ) {
+				chkm_log( 'position_deleted', (int) $event->workspace_id, 'position', $id );
+			}
+			continue;
+		}
+		$clean = chkm_sanitize_position( $data );
+		if ( false === $clean ) {
+			if ( ! $is_new ) {
+				$notice = 'positions_name';
+			}
+			continue;
+		}
+		if ( ! $is_new ) {
+			$old = $existing[ $id ];
+			if ( $clean['name'] === $old->name && (int) $clean['needed'] === (int) $old->needed && (int) $clean['sort_order'] === (int) $old->sort_order ) {
+				continue;
+			}
+		}
+		$saved = chkm_save_position( $event, $data, $id );
+		if ( $saved ) {
+			chkm_log( 'position_saved', (int) $event->workspace_id, 'position', $saved, [ 'name' => $clean['name'] ] );
+		}
+	}
+	return $notice;
+}
+
+/**
  * Delete a position and its shifts.
  *
  * @param object $event Event row.

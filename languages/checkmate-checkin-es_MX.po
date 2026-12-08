@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: CheckMate 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/qrussell/checkmate-checkin/issues\n"
-"POT-Creation-Date: 2026-12-08T01:29:22+00:00\n"
+"POT-Creation-Date: 2026-12-08T01:32:54+00:00\n"
 "PO-Revision-Date: 2026-12-07 00:00+0000\n"
 "Last-Translator: CheckMate\n"
 "Language-Team: Spanish\n"
@@ -58,7 +58,7 @@ msgid "Closed"
 msgstr "Cerrada"
 
 #: admin/events.php:58 admin/events.php:91 admin/households.php:36
-#: admin/households.php:173 admin/households.php:222 admin/settings.php:360
+#: admin/households.php:138 admin/households.php:187 admin/settings.php:360
 #: admin/settings.php:372 admin/volunteers.php:54 admin/workspaces.php:113
 #: public/app-member.php:46 public/app-users.php:36 public/app.php:383
 #: public/checkin.php:882 public/checkin.php:948
@@ -163,14 +163,14 @@ msgstr "Crear un nuevo enlace de inscripción"
 msgid "No registrations yet."
 msgstr "Aún no hay inscripciones."
 
-#: admin/events.php:287 admin/households.php:345 admin/households.php:367
-#: admin/households.php:433 admin/reports.php:229 admin/reports.php:251
+#: admin/events.php:287 admin/households.php:316 admin/households.php:338
+#: admin/households.php:404 admin/reports.php:229 admin/reports.php:251
 #: admin/reports.php:574 admin/settings.php:100 admin/settings.php:101
 #: admin/workspaces.php:1034 includes/reports.php:425 public/checkin.php:2115
 msgid "People"
 msgstr "Personas"
 
-#: admin/events.php:288 admin/households.php:369
+#: admin/events.php:288 admin/households.php:340
 msgid "Contact"
 msgstr "Contacto"
 
@@ -180,7 +180,7 @@ msgstr "Contacto"
 msgid "Status"
 msgstr "Estado"
 
-#: admin/events.php:290 admin/households.php:366 public/account.php:1033
+#: admin/events.php:290 admin/households.php:337 public/account.php:1033
 msgid "Code"
 msgstr "Código"
 
@@ -189,10 +189,10 @@ msgstr "Código"
 msgid "Registered"
 msgstr "Inscrito"
 
-#: admin/events.php:295 admin/households.php:442 admin/households.php:501
-#: admin/organizations.php:334 admin/workspaces.php:756
-#: admin/workspaces.php:816 admin/workspaces.php:1310 admin/workspaces.php:1606
-#: admin/workspaces.php:1635 public/app-users.php:378
+#: admin/events.php:295 admin/households.php:444 admin/households.php:470
+#: admin/organizations.php:334 admin/volunteers.php:167
+#: admin/workspaces.php:756 admin/workspaces.php:816 admin/workspaces.php:1310
+#: admin/workspaces.php:1606 admin/workspaces.php:1635 public/app-users.php:378
 msgid "Actions"
 msgstr "Acciones"
 
@@ -262,11 +262,11 @@ msgstr "Espacio de trabajo"
 msgid "When"
 msgstr "Cuándo"
 
-#: admin/events.php:430 admin/events.php:566 admin/households.php:179
-#: admin/households.php:438 admin/organizations.php:286
-#: admin/organizations.php:317 admin/workspaces.php:1153
-#: admin/workspaces.php:1424 includes/reports.php:331 includes/reports.php:378
-#: includes/reports.php:425
+#: admin/events.php:430 admin/events.php:566 admin/households.php:144
+#: admin/households.php:416 admin/households.php:440
+#: admin/organizations.php:286 admin/organizations.php:317
+#: admin/workspaces.php:1153 admin/workspaces.php:1424 includes/reports.php:331
+#: includes/reports.php:378 includes/reports.php:425
 msgid "Type"
 msgstr "Tipo"
 
@@ -301,11 +301,11 @@ msgstr "Aquí ahora: %1$d. Entradas: %2$d. Salidas: %3$d."
 msgid "Open Who's here (check people out from a phone or tablet)"
 msgstr "Abrir Quién está aquí (registrar salidas desde un teléfono o tableta)"
 
-#: admin/events.php:539 admin/households.php:551
+#: admin/events.php:539 admin/households.php:520
 msgid "Details"
 msgstr "Detalles"
 
-#: admin/events.php:550 admin/households.php:497 admin/households.php:537
+#: admin/events.php:550 admin/households.php:466 admin/households.php:506
 #: admin/organizations.php:284 admin/organizations.php:313
 #: admin/reports.php:314 admin/workspaces.php:942 admin/workspaces.php:1149
 #: admin/workspaces.php:1734 includes/reports.php:331 public/checkin.php:2179
@@ -501,22 +501,22 @@ msgstr "Eliminar actividad"
 msgid "Only activities with no check-ins can be deleted."
 msgstr "Solo se pueden eliminar las actividades sin entradas registradas."
 
-#: admin/households.php:179 admin/households.php:365 admin/households.php:429
+#: admin/households.php:144 admin/households.php:336 admin/households.php:400
 #: includes/reports.php:331 public/app-users.php:328 public/app.php:265
 msgid "Household"
 msgstr "Familia"
 
-#: admin/households.php:179 admin/households.php:576 includes/offline.php:534
+#: admin/households.php:144 admin/households.php:545 includes/offline.php:534
 #: includes/reports.php:289 public/checkin.php:2102
 msgid "Household code"
 msgstr "Código familiar"
 
-#: admin/households.php:179 admin/households.php:569
+#: admin/households.php:144 admin/households.php:538
 msgid "Owner account"
 msgstr "Cuenta titular"
 
-#: admin/households.php:179 admin/households.php:407 admin/households.php:556
-#: admin/households.php:562 admin/workspaces.php:1594 includes/reports.php:333
+#: admin/households.php:144 admin/households.php:378 admin/households.php:525
+#: admin/households.php:531 admin/workspaces.php:1594 includes/reports.php:333
 #: includes/reports.php:380 public/account.php:938 public/account.php:953
 #: public/account.php:1192 public/app-users.php:303 public/checkin.php:2223
 #: public/checkin.php:2228 public/registration.php:501
@@ -524,90 +524,90 @@ msgstr "Cuenta titular"
 msgid "Email"
 msgstr "Correo electrónico"
 
-#: admin/households.php:179 admin/households.php:409 admin/households.php:499
-#: admin/households.php:558 includes/reports.php:333 includes/reports.php:380
+#: admin/households.php:144 admin/households.php:380 admin/households.php:468
+#: admin/households.php:527 includes/reports.php:333 includes/reports.php:380
 #: public/app-users.php:306 public/checkin.php:1757
 msgid "Phone"
 msgstr "Teléfono"
 
-#: admin/households.php:179 admin/households.php:560
+#: admin/households.php:144 admin/households.php:529
 msgid "Contact by"
 msgstr "Contactar por"
 
-#: admin/households.php:179 admin/households.php:436 admin/households.php:473
+#: admin/households.php:144 admin/households.php:413 admin/households.php:438
 #: includes/reports.php:378 public/account.php:933 public/account.php:1013
 #: public/account.php:1182 public/checkin.php:1235 public/checkin.php:1422
 #: public/checkin.php:2128 public/checkin.php:2146 public/registration.php:483
 msgid "First name"
 msgstr "Nombre"
 
-#: admin/households.php:179 admin/households.php:437 admin/households.php:474
+#: admin/households.php:144 admin/households.php:414 admin/households.php:439
 #: includes/reports.php:378 public/account.php:935 public/account.php:1015
 #: public/account.php:1184 public/checkin.php:1237 public/checkin.php:1424
 #: public/checkin.php:2129 public/checkin.php:2147 public/registration.php:485
 msgid "Last name"
 msgstr "Apellidos"
 
-#: admin/households.php:179 admin/households.php:593 public/checkin.php:1430
+#: admin/households.php:144 admin/households.php:562 public/checkin.php:1430
 #: public/checkin.php:2348
 msgid "Date of birth"
 msgstr "Fecha de nacimiento"
 
-#: admin/households.php:179
+#: admin/households.php:144
 msgid "Grade"
 msgstr "Grado"
 
-#: admin/households.php:179
+#: admin/households.php:144
 msgid "Alerts"
 msgstr "Alertas"
 
-#: admin/households.php:179 public/checkin.php:1761
+#: admin/households.php:144 public/checkin.php:1761
 msgid "Notes"
 msgstr "Notas"
 
-#: admin/households.php:179
+#: admin/households.php:144
 msgid "Authorized adults"
 msgstr "Adultos autorizados"
 
-#: admin/households.php:179 admin/households.php:513 admin/households.php:541
+#: admin/households.php:144 admin/households.php:482 admin/households.php:510
 #: public/checkin.php:2190
 msgid "Not allowed to pick up"
 msgstr "No autorizado para recoger"
 
-#: admin/households.php:246
+#: admin/households.php:211
 msgid "New accounts waiting for approval"
 msgstr "Cuentas nuevas pendientes de aprobación"
 
-#: admin/households.php:247
+#: admin/households.php:212
 msgid "Manage all accounts in the CheckMate app (Users)"
 msgstr "Administrar todas las cuentas en la app de CheckMate (Usuarios)"
 
-#: admin/households.php:253
+#: admin/households.php:218
 msgid "Email not confirmed yet"
 msgstr "Correo electrónico aún sin confirmar"
 
-#: admin/households.php:253
+#: admin/households.php:218
 msgid "Email confirmed"
 msgstr "Correo electrónico confirmado"
 
-#: admin/households.php:255 admin/organizations.php:365
+#: admin/households.php:220 admin/organizations.php:365
 #: admin/workspaces.php:827 admin/workspaces.php:1505
 msgid "Approve"
 msgstr "Aprobar"
 
-#: admin/households.php:255 public/app-users.php:387
+#: admin/households.php:220 public/app-users.php:387
 msgid "Decline and delete"
 msgstr "Rechazar y eliminar"
 
-#: admin/households.php:275
+#: admin/households.php:240
 msgid "Household added. Add its people below."
 msgstr "Familia agregada. Agrega abajo a sus miembros."
 
-#: admin/households.php:276 public/account.php:119 public/checkin.php:2041
+#: admin/households.php:241 public/account.php:119 public/checkin.php:2041
 msgid "Saved."
 msgstr "Guardado."
 
-#: admin/households.php:277
+#: admin/households.php:242
 msgid ""
 "Owner set. They can now keep this household and check it in from their "
 "account."
@@ -615,15 +615,15 @@ msgstr ""
 "Titular asignado. Ahora puede gestionar esta familia y registrar su entrada "
 "desde su cuenta."
 
-#: admin/households.php:278
+#: admin/households.php:243
 msgid "This household no longer has an owner account."
 msgstr "Esta familia ya no tiene cuenta titular."
 
-#: admin/households.php:279
+#: admin/households.php:244
 msgid "No account uses that email address."
 msgstr "Ninguna cuenta usa ese correo electrónico."
 
-#: admin/households.php:280
+#: admin/households.php:245
 msgid ""
 "That account already owns another household. Add them as an authorized adult "
 "instead, or clear the other household's owner first."
@@ -631,23 +631,26 @@ msgstr ""
 "Esa cuenta ya es titular de otra familia. Añádela como adulto autorizado, o "
 "quita primero el titular de la otra familia."
 
-#: admin/households.php:281
+#: admin/households.php:246
 msgid "New household code made. The old code no longer works."
 msgstr "Nuevo código familiar creado. El código anterior ya no funciona."
 
-#: admin/households.php:282 admin/workspaces.php:590
-msgid "Person added."
-msgstr "Persona agregada."
+#: admin/households.php:247
+msgid "People saved."
+msgstr "Personas guardadas."
 
-#: admin/households.php:283
-msgid "Person removed. Their past attendance is kept."
-msgstr "Persona quitada. Se conserva su asistencia anterior."
+#: admin/households.php:248
+msgid ""
+"People saved, except a row with no first name: give it a name and save again."
+msgstr ""
+"Personas guardadas, salvo una fila sin nombre: ponle un nombre y vuelve a "
+"guardar."
 
-#: admin/households.php:284
+#: admin/households.php:249
 msgid "Authorized adult added."
 msgstr "Adulto autorizado agregado."
 
-#: admin/households.php:285
+#: admin/households.php:250
 msgid ""
 "Authorized adult added. No account uses that email yet: they are linked when "
 "they create one with it and confirm the address."
@@ -655,32 +658,44 @@ msgstr ""
 "Adulto autorizado agregado. Ninguna cuenta usa ese correo todavía: se "
 "vinculará cuando cree una con él y confirme la dirección."
 
-#: admin/households.php:286
+#: admin/households.php:251
 msgid "Authorized adult removed."
 msgstr "Adulto autorizado quitado."
 
-#: admin/households.php:287 public/checkin.php:2047
+#: admin/households.php:252 public/checkin.php:2047
 msgid "Enter a name."
 msgstr "Escribe un nombre."
 
-#: admin/households.php:288 public/app-users.php:97
+#: admin/households.php:253 public/app-users.php:97
 msgid "Account approved. They got an email and can sign in now."
 msgstr ""
 "Cuenta aprobada. Ha recibido un correo electrónico y ya puede iniciar sesión."
 
-#: admin/households.php:289 public/app-users.php:98
+#: admin/households.php:254 public/app-users.php:98
 msgid "Account declined and deleted."
 msgstr "Cuenta rechazada y eliminada."
 
-#: admin/households.php:290 public/app-users.php:106
+#: admin/households.php:255 public/app-users.php:106
 msgid "That could not be done."
 msgstr "No se pudo hacer."
 
-#: admin/households.php:346
+#: admin/households.php:273
+msgid "You have changes to this household that are not saved yet."
+msgstr "Tienes cambios en esta familia que aún no están guardados."
+
+#: admin/households.php:274 admin/workspaces.php:1301
+msgid "Removed when you save."
+msgstr "Se quitará al guardar."
+
+#: admin/households.php:275 admin/volunteers.php:160 admin/workspaces.php:1301
+msgid "Undo"
+msgstr "Deshacer"
+
+#: admin/households.php:317
 msgid "Export CSV"
 msgstr "Exportar CSV"
 
-#: admin/households.php:348
+#: admin/households.php:319
 msgid ""
 "You see the households of the workspaces you belong to (their owner or one "
 "of their people has a role there, or they signed up or checked in there), "
@@ -690,23 +705,23 @@ msgstr ""
 "o uno de sus miembros tiene un rol allí, o se inscribieron o registraron su "
 "entrada allí), y las que agregaste tú."
 
-#: admin/households.php:353 admin/households.php:354 public/app-users.php:216
+#: admin/households.php:324 admin/households.php:325 public/app-users.php:216
 msgid "Search"
 msgstr "Buscar"
 
-#: admin/households.php:353
+#: admin/households.php:324
 msgid "Name, person, code, email, phone"
 msgstr "Nombre, persona, código, correo, teléfono"
 
-#: admin/households.php:356
+#: admin/households.php:327
 msgid "Clear"
 msgstr "Vaciar"
 
-#: admin/households.php:361
+#: admin/households.php:332
 msgid "No households match."
 msgstr "Ninguna familia coincide."
 
-#: admin/households.php:361
+#: admin/households.php:332
 msgid ""
 "No households in your workspaces yet. Members add theirs from the check-in "
 "page, or add one below."
@@ -714,86 +729,90 @@ msgstr ""
 "Aún no hay familias en tus espacios de trabajo. Los miembros agregan la suya "
 "desde la página de entrada, o agrega una abajo."
 
-#: admin/households.php:368 admin/organizations.php:332
+#: admin/households.php:339 admin/organizations.php:332
 #: admin/workspaces.php:815 admin/workspaces.php:851 admin/workspaces.php:947
 #: admin/workspaces.php:1414 public/app-users.php:363
 msgid "Owner"
 msgstr "Titular"
 
-#: admin/households.php:375
+#: admin/households.php:346
 msgid "(no name)"
 msgstr "(sin nombre)"
 
-#: admin/households.php:402
+#: admin/households.php:373
 msgid "Add a household"
 msgstr "Agregar una familia"
 
-#: admin/households.php:405 admin/households.php:554 public/checkin.php:2076
+#: admin/households.php:376 admin/households.php:523 public/checkin.php:2076
 #: public/checkin.php:2222
 msgid "Household name"
 msgstr "Nombre de la familia"
 
-#: admin/households.php:412
+#: admin/households.php:383
 msgid "Add household"
 msgstr "Agregar familia"
 
-#: admin/households.php:430
+#: admin/households.php:401
 msgid "All households"
 msgstr "Todas las familias"
 
-#: admin/households.php:439
-msgid "Date of birth and grade"
-msgstr "Fecha de nacimiento y grado"
-
-#: admin/households.php:440
-msgid "Alerts (printed on labels)"
-msgstr "Alertas (se imprimen en las etiquetas)"
-
-#: admin/households.php:441
-msgid "Private notes for staff"
-msgstr "Notas privadas para el personal"
-
-#: admin/households.php:452 admin/households.php:477 includes/reports.php:344
-#: includes/reports.php:398 public/checkin.php:2314
+#: admin/households.php:417 includes/reports.php:344 includes/reports.php:398
+#: public/checkin.php:2314
 msgid "Child"
 msgstr "Niño"
 
-#: admin/households.php:453 admin/households.php:478 includes/reports.php:344
-#: includes/reports.php:398 public/checkin.php:2315
+#: admin/households.php:418 includes/reports.php:344 includes/reports.php:398
+#: public/checkin.php:2315
 msgid "Adult"
 msgstr "Adulto"
 
-#: admin/households.php:462 admin/volunteers.php:168 public/account.php:1195
-#: public/checkin.php:2133 public/checkin.php:2232
-msgid "Save"
-msgstr "Guardar"
+#: admin/households.php:422
+msgid "Peanut allergy"
+msgstr "Alergia al cacahuate"
 
-#: admin/households.php:466
-msgid "Remove this person from the household? Their past attendance is kept."
-msgstr ""
-"¿Quitar a esta persona de la familia? Se conserva su asistencia anterior."
+#: admin/households.php:422 admin/households.php:442
+msgid "Alerts (printed on labels)"
+msgstr "Alertas (se imprimen en las etiquetas)"
 
-#: admin/households.php:466 admin/households.php:530
-#: admin/organizations.php:388 admin/volunteers.php:268
-#: admin/workspaces.php:1291 admin/workspaces.php:1293
+#: admin/households.php:423 admin/households.php:443
+msgid "Private notes for staff"
+msgstr "Notas privadas para el personal"
+
+#: admin/households.php:426 admin/households.php:428 admin/households.php:499
+#: admin/organizations.php:388 admin/volunteers.php:153
+#: admin/volunteers.php:261 admin/workspaces.php:1291 admin/workspaces.php:1293
 #: admin/workspaces.php:1664 public/app-member.php:196 public/checkin.php:2137
 #: public/checkin.php:2169 public/checkin.php:2201 public/checkin.php:2272
 msgid "Remove"
 msgstr "Quitar"
 
-#: admin/households.php:482
-msgid "Peanut allergy"
-msgstr "Alergia al cacahuate"
+#: admin/households.php:441
+msgid "Date of birth and grade"
+msgstr "Fecha de nacimiento y grado"
 
-#: admin/households.php:486
-msgid "Add person"
-msgstr "Agregar persona"
+#: admin/households.php:455 public/checkin.php:1268 public/checkin.php:1447
+#: public/registration.php:490
+msgid "+ Add another person"
+msgstr "+ Agregar otra persona"
 
-#: admin/households.php:493
+#: admin/households.php:456
+msgid "Save people"
+msgstr "Guardar personas"
+
+#: admin/households.php:458
+msgid ""
+"Type a new person in the empty row at the bottom. Nothing changes until you "
+"press Save people. A person you remove keeps their past attendance."
+msgstr ""
+"Escribe una persona nueva en la fila vacía de abajo. Nada cambia hasta que "
+"pulses Guardar personas. Una persona que quites conserva su asistencia "
+"anterior."
+
+#: admin/households.php:462
 msgid "Who may pick up the children"
 msgstr "Quién puede recoger a los niños"
 
-#: admin/households.php:494
+#: admin/households.php:463
 msgid ""
 "Staff see this list at check-out. Someone whose account email is entered can "
 "also check the children in and out from their own phone. Tick \"Not allowed "
@@ -806,47 +825,47 @@ msgstr ""
 "alguien que nunca debe recoger a los niños (una orden de custodia): se avisa "
 "al personal al registrar la salida."
 
-#: admin/households.php:498 public/checkin.php:2180
+#: admin/households.php:467 public/checkin.php:2180
 msgid "Relationship"
 msgstr "Parentesco"
 
-#: admin/households.php:500 templates/app-page.php:49
+#: admin/households.php:469 templates/app-page.php:49
 msgid "Account"
 msgstr "Cuenta"
 
-#: admin/households.php:517
+#: admin/households.php:486
 msgid "Co-parent: keeps the household"
 msgstr "Co-padre/madre: lleva la familia"
 
 #. translators: %s: email address
-#: admin/households.php:521
+#: admin/households.php:490
 #, php-format
 msgid "%s (linked when they confirm this email)"
 msgstr "%s (se vincula cuando confirme este correo)"
 
-#: admin/households.php:538
+#: admin/households.php:507
 msgid "Grandparent"
 msgstr "Abuelo/a"
 
-#: admin/households.php:540
+#: admin/households.php:509
 msgid "Account email (optional)"
 msgstr "Correo de la cuenta (opcional)"
 
-#: admin/households.php:544 admin/workspaces.php:1584 public/app-member.php:211
+#: admin/households.php:513 admin/workspaces.php:1584 public/app-member.php:211
 #: public/checkin.php:2151 public/checkin.php:2183 public/checkin.php:2213
 msgid "Add"
 msgstr "Agregar"
 
-#: admin/households.php:563 public/account.php:1193 public/checkin.php:2229
+#: admin/households.php:532 public/account.php:1193 public/checkin.php:2229
 #: public/registration.php:511
 msgid "Text message"
 msgstr "Mensaje de texto"
 
-#: admin/households.php:566
+#: admin/households.php:535
 msgid "Save details"
 msgstr "Guardar datos"
 
-#: admin/households.php:570
+#: admin/households.php:539
 msgid ""
 "The account that keeps this household under My household and checks it in by "
 "signing in. Leave empty for none."
@@ -854,33 +873,33 @@ msgstr ""
 "La cuenta que gestiona esta familia en Mi familia y registra su entrada al "
 "iniciar sesión. Déjalo vacío para ninguna."
 
-#: admin/households.php:572
+#: admin/households.php:541
 msgid "Account email"
 msgstr "Correo de la cuenta"
 
-#: admin/households.php:573
+#: admin/households.php:542
 msgid "Set owner"
 msgstr "Asignar titular"
 
-#: admin/households.php:579
+#: admin/households.php:548
 msgid "Make a new household code? The old code stops working."
 msgstr ""
 "¿Crear un nuevo código familiar? El código anterior dejará de funcionar."
 
-#: admin/households.php:579 public/checkin.php:2106
+#: admin/households.php:548 public/checkin.php:2106
 msgid "Make a new code"
 msgstr "Crear un nuevo código"
 
-#: admin/households.php:580
+#: admin/households.php:549
 msgid "Use this if the code was shared with someone who should not have it."
 msgstr "Úsalo si el código se compartió con alguien que no debería tenerlo."
 
-#: admin/households.php:594 public/checkin.php:1251 public/checkin.php:1433
+#: admin/households.php:563 public/checkin.php:1251 public/checkin.php:1433
 #: public/checkin.php:2350
 msgid "School grade"
 msgstr "Grado escolar"
 
-#: admin/households.php:595
+#: admin/households.php:564
 msgid "No grade"
 msgstr "Sin grado"
 
@@ -1068,7 +1087,7 @@ msgstr "Nombre de usuario o correo electrónico"
 msgid "Add admin"
 msgstr "Agregar administrador"
 
-#: admin/organizations.php:408 admin/volunteers.php:173
+#: admin/organizations.php:408 admin/volunteers.php:151
 #: admin/workspaces.php:768
 msgid "Delete"
 msgstr "Eliminar"
@@ -1097,7 +1116,7 @@ msgstr "Desde"
 msgid "To"
 msgstr "Hasta"
 
-#: admin/reports.php:103 admin/volunteers.php:210 public/app-users.php:218
+#: admin/reports.php:103 admin/volunteers.php:203 public/app-users.php:218
 msgid "Show"
 msgstr "Mostrar"
 
@@ -2084,90 +2103,109 @@ msgstr "Bloqueada"
 msgid "Email not confirmed"
 msgstr "Correo electrónico sin confirmar"
 
-#: admin/volunteers.php:103
-msgid "Position saved."
-msgstr "Puesto guardado."
+#: admin/volunteers.php:92
+msgid "Positions saved."
+msgstr "Puestos guardados."
 
-#: admin/volunteers.php:104
-msgid "Position deleted, with its shifts."
-msgstr "Puesto eliminado, con sus turnos."
+#: admin/volunteers.php:93
+msgid ""
+"Positions saved, except a row with no name: give it a name and save again."
+msgstr ""
+"Puestos guardados, salvo una fila sin nombre: ponle un nombre y vuelve a "
+"guardar."
 
-#: admin/volunteers.php:105
-msgid "Give the position a name."
-msgstr "Ponle un nombre al puesto."
-
-#: admin/volunteers.php:106
+#: admin/volunteers.php:94
 msgid "Scheduled. They were emailed to accept or decline."
 msgstr "Programado. Se le envió un correo para que acepte o rechace."
 
-#: admin/volunteers.php:107
+#: admin/volunteers.php:95
 msgid "Taken off the schedule. They were told."
 msgstr "Quitado del calendario. Se le avisó."
 
-#: admin/volunteers.php:108 includes/volunteers.php:403
+#: admin/volunteers.php:96 includes/volunteers.php:454
 msgid "The activity does not meet that day."
 msgstr "La actividad no se reúne ese día."
 
-#: admin/volunteers.php:109 includes/volunteers.php:406
+#: admin/volunteers.php:97 includes/volunteers.php:457
 msgid "That person does not volunteer in this workspace."
 msgstr "Esa persona no es voluntaria en este espacio de trabajo."
 
-#: admin/volunteers.php:110 includes/volunteers.php:416
+#: admin/volunteers.php:98 includes/volunteers.php:467
 msgid "That person is already on this position that day."
 msgstr "Esa persona ya está en este puesto ese día."
 
-#: admin/volunteers.php:111 includes/volunteers.php:433
+#: admin/volunteers.php:99 includes/volunteers.php:484
 msgid "The shift could not be saved."
 msgstr "No se pudo guardar el turno."
 
-#: admin/volunteers.php:112
+#: admin/volunteers.php:100
 msgid "That position is not part of this activity."
 msgstr "Ese puesto no forma parte de esta actividad."
 
-#: admin/volunteers.php:144
+#: admin/volunteers.php:132
 msgid "Volunteers"
 msgstr "Voluntarios"
 
-#: admin/volunteers.php:148
+#: admin/volunteers.php:136
 msgid "Positions"
 msgstr "Puestos"
 
-#: admin/volunteers.php:149
+#: admin/volunteers.php:137
 msgid "What this activity needs each time it meets, for example Greeter x 2."
 msgstr ""
 "Lo que necesita esta actividad cada vez que se reúne, por ejemplo Recepción "
 "x 2."
 
-#: admin/volunteers.php:152 admin/volunteers.php:161 admin/volunteers.php:224
-msgid "Position"
-msgstr "Puesto"
-
-#: admin/volunteers.php:153 admin/volunteers.php:162 admin/volunteers.php:180
-msgid "People needed"
-msgstr "Personas necesarias"
-
-#: admin/volunteers.php:154 admin/volunteers.php:163 admin/volunteers.php:181
-#: admin/workspaces.php:1288 admin/workspaces.php:1309
-msgid "Order"
-msgstr "Orden"
-
-#: admin/volunteers.php:179
+#: admin/volunteers.php:146
 msgid "Greeter"
 msgstr "Recepción"
 
-#: admin/volunteers.php:179
+#: admin/volunteers.php:146 admin/volunteers.php:164 admin/volunteers.php:217
+msgid "Position"
+msgstr "Puesto"
+
+#: admin/volunteers.php:146
 msgid "New position"
 msgstr "Nuevo puesto"
 
-#: admin/volunteers.php:185
-msgid "Add position"
-msgstr "Agregar puesto"
+#: admin/volunteers.php:147 admin/volunteers.php:165
+msgid "People needed"
+msgstr "Personas necesarias"
 
-#: admin/volunteers.php:195 admin/volunteers.php:287
+#: admin/volunteers.php:148 admin/volunteers.php:166 admin/workspaces.php:1288
+#: admin/workspaces.php:1309
+msgid "Order"
+msgstr "Orden"
+
+#: admin/volunteers.php:160
+msgid "You have changes to the positions that are not saved yet."
+msgstr "Tienes cambios en los puestos que aún no están guardados."
+
+#: admin/volunteers.php:160
+msgid "Deleted, with its shifts, when you save."
+msgstr "Se eliminará, con sus turnos, al guardar."
+
+#: admin/volunteers.php:178
+msgid "+ Add another position"
+msgstr "+ Agregar otro puesto"
+
+#: admin/volunteers.php:179
+msgid "Save positions"
+msgstr "Guardar puestos"
+
+#: admin/volunteers.php:181
+msgid ""
+"Type a new position in the empty row at the bottom. Nothing changes until "
+"you press Save positions."
+msgstr ""
+"Escribe un puesto nuevo en la fila vacía de abajo. Nada cambia hasta que "
+"pulses Guardar puestos."
+
+#: admin/volunteers.php:188 admin/volunteers.php:280
 msgid "Schedule"
 msgstr "Calendario"
 
-#: admin/volunteers.php:197
+#: admin/volunteers.php:190
 msgid ""
 "This activity has no dates coming up. Give it a start date, or make it "
 "repeat weekly."
@@ -2175,38 +2213,38 @@ msgstr ""
 "Esta actividad no tiene próximas fechas. Ponle una fecha de inicio o haz que "
 "se repita cada semana."
 
-#: admin/volunteers.php:204
+#: admin/volunteers.php:197
 msgid "Date"
 msgstr "Fecha"
 
-#: admin/volunteers.php:225
+#: admin/volunteers.php:218
 msgid "Scheduled"
 msgstr "Programados"
 
-#: admin/volunteers.php:226
+#: admin/volunteers.php:219
 msgid "Add someone"
 msgstr "Agregar a alguien"
 
 #. translators: 1: people scheduled, 2: people needed
-#: admin/volunteers.php:252
+#: admin/volunteers.php:245
 #, php-format
 msgid "%1$d of %2$d"
 msgstr "%1$d de %2$d"
 
-#: admin/volunteers.php:258
+#: admin/volunteers.php:251
 msgid "Nobody yet."
 msgstr "Nadie todavía."
 
-#: admin/volunteers.php:276
+#: admin/volunteers.php:269
 msgid "Nobody in this workspace has a role that sees their own shifts."
 msgstr ""
 "Nadie en este espacio de trabajo tiene un rol que vea sus propios turnos."
 
-#: admin/volunteers.php:281 admin/workspaces.php:1633
+#: admin/volunteers.php:274 admin/workspaces.php:1633
 msgid "Person"
 msgstr "Persona"
 
-#: admin/volunteers.php:295
+#: admin/volunteers.php:288
 msgid ""
 "A warning after a name means that person blocked out the day or is already "
 "serving. They get an email to accept or decline, and a reminder the day "
@@ -2387,6 +2425,10 @@ msgid ""
 msgstr ""
 "No puedes cambiar tu propio rol. Pídeselo a otro Administrador del espacio, "
 "o pide a quien supervisa este espacio de trabajo que lo transfiera."
+
+#: admin/workspaces.php:590
+msgid "Person added."
+msgstr "Persona agregada."
 
 #: admin/workspaces.php:591
 msgid ""
@@ -2872,14 +2914,6 @@ msgstr ""
 #: admin/workspaces.php:1301
 msgid "You have changes to the rooms that are not saved yet."
 msgstr "Tienes cambios en las salas que aún no están guardados."
-
-#: admin/workspaces.php:1301
-msgid "Removed when you save."
-msgstr "Se quitará al guardar."
-
-#: admin/workspaces.php:1301
-msgid "Undo"
-msgstr "Deshacer"
 
 #: admin/workspaces.php:1307
 msgid "Ages (years)"
@@ -4696,30 +4730,30 @@ msgstr "bloqueó ese día"
 msgid "already serving as %1$s at %2$s"
 msgstr "ya sirve como %1$s en %2$s"
 
-#: includes/volunteers.php:336 public/app.php:431
+#: includes/volunteers.php:387 public/app.php:431
 msgid "Choose a date."
 msgstr "Elige una fecha."
 
-#: includes/volunteers.php:351
+#: includes/volunteers.php:402
 msgid "The date could not be saved."
 msgstr "No se pudo guardar la fecha."
 
-#: includes/volunteers.php:521 includes/volunteers.php:536
+#: includes/volunteers.php:572 includes/volunteers.php:587
 msgid "That shift is no longer looking for a swap."
 msgstr "Ese turno ya no busca un cambio."
 
-#: includes/volunteers.php:524
+#: includes/volunteers.php:575
 msgid "You do not volunteer in this workspace."
 msgstr "No eres voluntario en este espacio de trabajo."
 
 #. translators: %s: position
-#: includes/volunteers.php:617
+#: includes/volunteers.php:668
 #, php-format
 msgid "Reminder: you serve tomorrow as %s"
 msgstr "Recordatorio: mañana sirves como %s"
 
 #. translators: 1: position, 2: activity and time, 3: link
-#: includes/volunteers.php:619
+#: includes/volunteers.php:670
 #, php-format
 msgid ""
 "You are on the schedule tomorrow as %1$s at %2$s.\n"
@@ -4731,13 +4765,13 @@ msgstr ""
 "Si ya no puedes ir, pide un cambio: %3$s"
 
 #. translators: %s: position
-#: includes/volunteers.php:623
+#: includes/volunteers.php:674
 #, php-format
 msgid "Your %s shift was taken"
 msgstr "Alguien tomó tu turno de %s"
 
 #. translators: 1: position, 2: activity and time
-#: includes/volunteers.php:625
+#: includes/volunteers.php:676
 #, php-format
 msgid ""
 "Someone took your swap: you are no longer serving as %1$s at %2$s.\n"
@@ -4749,25 +4783,25 @@ msgstr ""
 "Gracias."
 
 #. translators: %s: position
-#: includes/volunteers.php:629
+#: includes/volunteers.php:680
 #, php-format
 msgid "You are off the schedule: %s"
 msgstr "Ya no estás en el calendario: %s"
 
 #. translators: 1: position, 2: activity and time
-#: includes/volunteers.php:631
+#: includes/volunteers.php:682
 #, php-format
 msgid "You were taken off the schedule as %1$s at %2$s."
 msgstr "Se te quitó del calendario como %1$s en %2$s."
 
 #. translators: %s: position
-#: includes/volunteers.php:635
+#: includes/volunteers.php:686
 #, php-format
 msgid "You are on the schedule: %s"
 msgstr "Estás en el calendario: %s"
 
 #. translators: 1: position, 2: activity and time, 3: link
-#: includes/volunteers.php:637
+#: includes/volunteers.php:688
 #, php-format
 msgid ""
 "You were scheduled as %1$s at %2$s.\n"
@@ -5748,6 +5782,10 @@ msgstr "Teléfono celular"
 #: public/account.php:1191
 msgid "How should we reach you?"
 msgstr "¿Cómo te contactamos?"
+
+#: public/account.php:1195 public/checkin.php:2133 public/checkin.php:2232
+msgid "Save"
+msgstr "Guardar"
 
 #: public/account.php:1200
 msgid "Ways to sign in"
@@ -6787,10 +6825,6 @@ msgstr "Menos de 1"
 msgid "School grade (if in school)"
 msgstr "Grado escolar (si va a la escuela)"
 
-#: public/checkin.php:1268 public/checkin.php:1447 public/registration.php:490
-msgid "+ Add another person"
-msgstr "+ Agregar otra persona"
-
 #: public/checkin.php:1271
 msgid "Contact (optional)"
 msgstr "Contacto (opcional)"
@@ -7499,6 +7533,29 @@ msgstr ""
 #: templates/install-banner.php:48
 msgid "Not now"
 msgstr "Ahora no"
+
+#~ msgid "Person removed. Their past attendance is kept."
+#~ msgstr "Persona quitada. Se conserva su asistencia anterior."
+
+#~ msgid ""
+#~ "Remove this person from the household? Their past attendance is kept."
+#~ msgstr ""
+#~ "¿Quitar a esta persona de la familia? Se conserva su asistencia anterior."
+
+#~ msgid "Add person"
+#~ msgstr "Agregar persona"
+
+#~ msgid "Position saved."
+#~ msgstr "Puesto guardado."
+
+#~ msgid "Position deleted, with its shifts."
+#~ msgstr "Puesto eliminado, con sus turnos."
+
+#~ msgid "Give the position a name."
+#~ msgstr "Ponle un nombre al puesto."
+
+#~ msgid "Add position"
+#~ msgstr "Agregar puesto"
 
 #~ msgid "Room saved."
 #~ msgstr "Sala guardada."
