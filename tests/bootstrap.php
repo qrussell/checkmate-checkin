@@ -136,3 +136,4 @@ require_once dirname( __DIR__ ) . '/includes/screening.php';
 require_once dirname( __DIR__ ) . '/includes/photos.php';
 require_once dirname( __DIR__ ) . '/includes/ui.php';
 require_once dirname( __DIR__ ) . '/includes/branding.php';
+require_once dirname( __DIR__ ) . '/includes/mail.php';
