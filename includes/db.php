@@ -61,7 +61,8 @@
  *                    in to an activity, a room or a workspace (see
  *                    includes/alerts.php), with totals.
  * alert_recipients   Each family an alert went to: names, how many addresses
- *                    and numbers, what happened to its email and text, and
+ *                    and numbers, what happened to its email, text and app
+ *                    notification (and on how many devices), and
  *                    when someone in the family tapped "Got it". No contact
  *                    details are copied in.
  *
@@ -78,7 +79,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** Bump when the schema below changes; chkm_maybe_upgrade() then runs dbDelta. */
-define( 'CHKM_DB_VERSION', '12' );
+define( 'CHKM_DB_VERSION', '13' );
 
 /** Option that holds the id of the organization new events belong to by default. */
 define( 'CHKM_DEFAULT_ORG_OPTION', 'chkm_default_organization_id' );
@@ -482,6 +483,7 @@ function chkm_schema( $prefix, $collate ) {
   families int(10) unsigned NOT NULL DEFAULT 0,
   emails_sent int(10) unsigned NOT NULL DEFAULT 0,
   texts_sent int(10) unsigned NOT NULL DEFAULT 0,
+  pushes_sent int(10) unsigned NOT NULL DEFAULT 0,
   failed int(10) unsigned NOT NULL DEFAULT 0,
   created_at datetime NOT NULL,
   expires_at datetime NOT NULL,
@@ -500,6 +502,8 @@ function chkm_schema( $prefix, $collate ) {
   phones smallint(5) unsigned NOT NULL DEFAULT 0,
   email_status varchar(10) NOT NULL DEFAULT 'none',
   text_status varchar(10) NOT NULL DEFAULT 'none',
+  push_status varchar(10) NOT NULL DEFAULT 'none',
+  push_devices smallint(5) unsigned NOT NULL DEFAULT 0,
   seen_at datetime DEFAULT NULL,
   seen_by bigint(20) unsigned DEFAULT NULL,
   PRIMARY KEY  (id),

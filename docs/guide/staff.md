@@ -103,11 +103,11 @@ In an emergency (a lockdown, severe weather, or when every family must come now)
 1. Tap **Urgent message to families** (red) on the **Coordinator** screen, on an activity there, or at the top of **Who's here**.
 2. Choose **who gets it**: everyone here in the activity, one room (**Only Preschool**), or everyone checked in across the workspace. Each choice shows how many families and people that is.
 3. Tap a ready-made message (**Lockdown**, **Severe weather**, **Please come now**, **All clear**) or **Write my own**, and change the words as you need.
-4. Tap **Review**. Check the message and how many families, emails and texts it goes to, then tap **Send now**. Nothing is sent before that.
+4. Tap **Review**. Check the message and how many families, emails, texts and phones with app notifications it goes to, then tap **Send now**. Nothing is sent before that.
 
 <img src="images/staff-alert-review.png" alt="Check and send: the lockdown message, 7 families of 12 people, email to 6 addresses, text to 2 phones, and Send now" width="300">
 
-Each family gets it by **email**, by **text** to the household's and guest's phone when texts are set up on the site, and as a red banner at the top of the app for parents who are signed in. Afterwards you see what happened for each family (**Sent**, **Failed**, **No contact**) and who has tapped **Got it** in the app. Call any family the message did not reach. **Send an update** starts an **All clear** for the same people. You never see families' phone numbers or addresses here.
+Each family gets it as an **app notification** on every phone where a parent turned notifications on, by **email**, by **text** to the household's and guest's phone when texts are set up on the site, and as a red banner at the top of the app for parents who are signed in. Afterwards you see what happened for each family by email, text and app (**Sent**, **Failed**, **No contact**, **Notifications off**) and who has tapped **Got it** in the app. Call any family the message did not reach. **Send an update** starts an **All clear** for the same people. You never see families' phone numbers or addresses here.
 
 Every message is kept and written to the workspace's **Log**. In a practice workspace nothing is sent: the message is only recorded.
 

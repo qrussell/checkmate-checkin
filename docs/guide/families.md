@@ -147,7 +147,7 @@ Show or tell the staff member your **pickup code**, or type it at a staff statio
 
 ### Urgent messages
 
-If something happens while your children are checked in (a lockdown, severe weather, or you need to come now), staff can message every family at once. You get an email, a text if the church has texts set up, and a red banner at the top of the app. Tap **Got it** so staff can see you read it.
+If something happens while your children are checked in (a lockdown, severe weather, or you need to come now), staff can message every family at once. You get a notification on your phone (if you turned notifications on), an email, a text if the church has texts set up, and a red banner at the top of the app. Tap **Got it** so staff can see you read it.
 
 <img src="images/member-alert-banner.png" alt="A red banner at the top of the app: Urgent from Kids Church, a lockdown message about Leo and Sofia, and a Got it button" width="300">
 

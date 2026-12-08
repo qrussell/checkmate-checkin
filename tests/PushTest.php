@@ -102,4 +102,11 @@ class PushTest extends TestCase {
 		$this->assertFalse( chkm_text_provider_ready( [ 'provider' => 'telnyx', 'telnyx_key' => '' , 'telnyx_from' => '+15551234567' ] + $base ) );
 		$this->assertTrue( chkm_text_provider_ready( [ 'provider' => 'twilio', 'twilio_sid' => 'AC1', 'twilio_token' => 't', 'twilio_from' => '+1555' ] + $base ) );
 	}
+
+	public function test_alert_push_status() {
+		$this->assertSame( 'nodevice', chkm_alert_push_status( 0, 0 ) );
+		$this->assertSame( 'sent', chkm_alert_push_status( 2, 2 ) );
+		$this->assertSame( 'partial', chkm_alert_push_status( 2, 1 ) );
+		$this->assertSame( 'failed', chkm_alert_push_status( 1, 0 ) );
+	}
 }

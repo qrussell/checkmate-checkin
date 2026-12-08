@@ -217,6 +217,7 @@ function chkm_alert_status_labels() {
 		'failed'   => __( 'Failed', 'checkmate-checkin' ),
 		'none'     => __( 'No contact', 'checkmate-checkin' ),
 		'off'      => __( 'Texts not set up', 'checkmate-checkin' ),
+		'nodevice' => __( 'Notifications off', 'checkmate-checkin' ),
 		'practice' => __( 'Practice, not sent', 'checkmate-checkin' ),
 	];
 }
@@ -357,7 +358,7 @@ function chkm_alert_recipients( array $target ) {
  * Counts for the review step.
  *
  * @param array[] $recipients From chkm_alert_recipients().
- * @return array{families: int, people: int, emails: int, phones: int, unreachable: int}
+ * @return array{families: int, people: int, emails: int, phones: int, devices: int, unreachable: int}
  */
 function chkm_alert_summary( array $recipients ) {
 	$texts = chkm_can_send_texts();
@@ -366,12 +367,14 @@ function chkm_alert_summary( array $recipients ) {
 		'people'      => 0,
 		'emails'      => 0,
 		'phones'      => 0,
+		'devices'     => 0,
 		'unreachable' => 0,
 	];
 	foreach ( $recipients as $r ) {
 		$sum['people'] += count( $r['people'] );
 		$sum['emails'] += count( $r['emails'] );
 		$sum['phones'] += $texts ? count( $r['phones'] ) : 0;
+		$sum['devices'] += chkm_alert_push_devices( $r['user_ids'] );
 		if ( ! $r['emails'] && ( ! $texts || ! $r['phones'] ) && ! $r['user_ids'] ) {
 			++$sum['unreachable'];
 		}
@@ -382,6 +385,40 @@ function chkm_alert_summary( array $recipients ) {
 // ---------------------------------------------------------------------------
 // Sending
 // ---------------------------------------------------------------------------
+
+/**
+ * How many phones or browsers of a family have app notifications on.
+ *
+ * @param int[] $user_ids The family's accounts.
+ * @return int
+ */
+function chkm_alert_push_devices( array $user_ids ) {
+	if ( ! chkm_push_ready() ) {
+		return 0;
+	}
+	$n = 0;
+	foreach ( array_unique( array_map( 'absint', $user_ids ) ) as $uid ) {
+		$n += count( chkm_push_devices( $uid ) );
+	}
+	return $n;
+}
+
+/**
+ * A family's notification result.
+ *
+ * @param int $devices Devices that had notifications on.
+ * @param int $sent    Devices the push service took it for.
+ * @return string sent, partial, failed or nodevice.
+ */
+function chkm_alert_push_status( $devices, $sent ) {
+	if ( ! $devices ) {
+		return 'nodevice';
+	}
+	if ( $sent >= $devices ) {
+		return 'sent';
+	}
+	return $sent ? 'partial' : 'failed';
+}
 
 /**
  * Whether a send in this workspace is practice only.
@@ -456,12 +493,31 @@ function chkm_send_alert( array $target, $message, $template = 'custom' ) {
 	$totals  = [
 		'emails' => 0,
 		'texts'  => 0,
+		'pushes' => 0,
 		'failed' => 0,
 	];
 	foreach ( $recipients as $r ) {
 		$email_results = [];
 		$text_results  = [];
+		$devices       = chkm_alert_push_devices( $r['user_ids'] );
+		$pushed        = 0;
 		if ( ! $practice ) {
+			// Urgent: a notification AND an email AND a text, whatever arrived first.
+			foreach ( array_unique( array_map( 'absint', $r['user_ids'] ) ) as $uid ) {
+				$pushed += chkm_push_to_user(
+					$uid,
+					[
+						'title' => $subject,
+						'body'  => $message,
+						'url'   => chkm_app_url(),
+						'tag'   => 'chkm-alert-' . $alert_id,
+					],
+					[
+						'urgent' => true,
+						'ttl'    => CHKM_ALERT_BANNER_SECONDS,
+					]
+				);
+			}
 			/* translators: 1: names of the people checked in, 2: place */
 			$why = sprintf( __( 'You get this because %1$s is checked in at %2$s.', 'checkmate-checkin' ), implode( ', ', $r['people'] ), $target['place'] );
 			/* translators: 1: sender's name, 2: time */
@@ -478,6 +534,8 @@ function chkm_send_alert( array $target, $message, $template = 'custom' ) {
 		}
 		$email_status = $practice ? 'practice' : chkm_alert_delivery_status( $email_results );
 		$text_status  = $practice ? 'practice' : ( $texts ? chkm_alert_delivery_status( $text_results ) : ( $r['phones'] ? 'off' : 'none' ) );
+		$push_status  = $practice ? 'practice' : chkm_alert_push_status( $devices, $pushed );
+		$totals['pushes'] += $pushed;
 		$totals['emails'] += count( array_filter( $email_results ) );
 		$totals['texts']  += count( array_filter( $text_results ) );
 		$totals['failed'] += count( $email_results ) - count( array_filter( $email_results ) ) + count( $text_results ) - count( array_filter( $text_results ) );
@@ -493,6 +551,8 @@ function chkm_send_alert( array $target, $message, $template = 'custom' ) {
 				'phones'       => count( $r['phones'] ),
 				'email_status' => $email_status,
 				'text_status'  => $text_status,
+				'push_status'  => $push_status,
+				'push_devices' => $devices,
 			]
 		);
 	}
@@ -501,6 +561,7 @@ function chkm_send_alert( array $target, $message, $template = 'custom' ) {
 		[
 			'emails_sent' => $totals['emails'],
 			'texts_sent'  => $totals['texts'],
+			'pushes_sent' => $totals['pushes'],
 			'failed'      => $totals['failed'],
 		],
 		[ 'id' => $alert_id ]
@@ -516,6 +577,7 @@ function chkm_send_alert( array $target, $message, $template = 'custom' ) {
 			'families' => count( $recipients ),
 			'emails'   => $totals['emails'],
 			'texts'    => $totals['texts'],
+			'pushes'   => $totals['pushes'],
 			'failed'   => $totals['failed'],
 		]
 	);
