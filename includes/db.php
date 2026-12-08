@@ -67,7 +67,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** Bump when the schema below changes; chkm_maybe_upgrade() then runs dbDelta. */
-define( 'CHKM_DB_VERSION', '9' );
+define( 'CHKM_DB_VERSION', '10' );
 
 /** Option that holds the id of the organization new events belong to by default. */
 define( 'CHKM_DEFAULT_ORG_OPTION', 'chkm_default_organization_id' );
@@ -121,6 +121,7 @@ function chkm_schema( $prefix, $collate ) {
   icon varchar(40) NOT NULL DEFAULT 'yes-alt',
   audience varchar(10) NOT NULL DEFAULT 'public',
   modules text NULL,
+  card_settings text NULL,
   status varchar(10) NOT NULL DEFAULT 'active',
   self_serve tinyint(1) NOT NULL DEFAULT 0,
   owner_id bigint(20) unsigned DEFAULT NULL,
@@ -343,6 +344,7 @@ function chkm_schema( $prefix, $collate ) {
   signature varchar(191) NOT NULL DEFAULT '',
   guest_phone varchar(32) NOT NULL DEFAULT '',
   pickup_code varchar(8) NOT NULL DEFAULT '',
+  card_number varchar(10) NOT NULL DEFAULT '',
   checkin_id bigint(20) unsigned DEFAULT NULL,
   session_date date DEFAULT NULL,
   room_id bigint(20) unsigned DEFAULT NULL,
@@ -626,7 +628,7 @@ function chkm_get_household_by_code( $code ) {
  * @param array $entry event_id, action, method, member_name and optional
  *                     workspace_id, member_id, member_type, registration_person_id,
  *                     household_id, user_id, signature, guest_phone,
- *                     pickup_code, checkin_id, session_date (Y-m-d), room_id,
+ *                     pickup_code, card_number, checkin_id, session_date (Y-m-d), room_id,
  *                     client_ref (an offline check-in's own id, so a resent
  *                     one is not recorded twice) and created_at (UTC, for
  *                     check-ins made offline).
@@ -656,6 +658,7 @@ function chkm_record_attendance( array $entry ) {
 			'signature'    => sanitize_text_field( $entry['signature'] ?? '' ),
 			'guest_phone'  => chkm_normalize_phone( $entry['guest_phone'] ?? '' ),
 			'pickup_code'  => chkm_normalize_pickup_code( $entry['pickup_code'] ?? '' ),
+			'card_number'  => substr( preg_replace( '/[^A-Z0-9]/', '', strtoupper( (string) ( $entry['card_number'] ?? '' ) ) ), 0, CHKM_CARD_MAX_LENGTH ),
 			'checkin_id'   => isset( $entry['checkin_id'] ) ? absint( $entry['checkin_id'] ) : null,
 			'session_date' => isset( $entry['session_date'] ) && preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) $entry['session_date'] ) ? $entry['session_date'] : null,
 			'room_id'      => ! empty( $entry['room_id'] ) ? absint( $entry['room_id'] ) : null,

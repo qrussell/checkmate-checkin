@@ -109,7 +109,8 @@ class ReportsTest extends TestCase {
 
 		$with = chkm_attendance_csv_rows( $rows, [ 'contacts' => true ], $tz );
 		$this->assertSame( [ 'Phone', 'Email' ], array_slice( $with[0], -2 ) );
-		$this->assertSame( '555-0100', $with[1][13] );
+		$this->assertSame( '555-0100', $with[1][14] );
+		$this->assertSame( 'Card', $out[0][13] );
 	}
 
 	public function test_registrations_csv_one_row_per_person_with_answers() {

@@ -39,6 +39,11 @@ function wp_strip_all_tags( $s ) {
 function __( $text, $domain = null ) {
 	return $text;
 }
+if ( ! function_exists( '_n' ) ) {
+	function _n( $single, $plural, $number, $domain = null ) {
+		return 1 === (int) $number ? $single : $plural;
+	}
+}
 function is_email( $email ) {
 	return false !== filter_var( $email, FILTER_VALIDATE_EMAIL ) ? $email : false;
 }
@@ -120,6 +125,7 @@ require_once dirname( __DIR__ ) . '/includes/accounts.php';
 require_once dirname( __DIR__ ) . '/includes/coparents.php';
 require_once dirname( __DIR__ ) . '/includes/stations.php';
 require_once dirname( __DIR__ ) . '/includes/kids.php';
+require_once dirname( __DIR__ ) . '/includes/cards.php';
 require_once dirname( __DIR__ ) . '/includes/volunteers.php';
 require_once dirname( __DIR__ ) . '/includes/offline.php';
 require_once dirname( __DIR__ ) . '/includes/reports.php';

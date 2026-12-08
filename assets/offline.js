@@ -55,6 +55,22 @@
 		return String( code || '' ).replace( /[\s-]+/g, '' ).toUpperCase();
 	}
 
+	// A card number as the site cleans it (chkm_normalize_card_number()):
+	// '' when empty, null when it can't be a card number.
+	function cardNumber( typed, cards ) {
+		var card = normalize( typed );
+		if ( ! card ) {
+			return '';
+		}
+		if ( ! ( cards.format === 'letters' ? /^[A-Z0-9]+$/ : /^[0-9]+$/ ).test( card ) ) {
+			return null;
+		}
+		if ( /^[0-9]+$/.test( card ) ) {
+			card = card.replace( /^0+/, '' ) || '0';
+		}
+		return card.length > cards.length ? null : card;
+	}
+
 	function hex( buffer ) {
 		return Array.prototype.map.call( new Uint8Array( buffer ), function ( b ) {
 			return ( '0' + b.toString( 16 ) ).slice( -2 );
@@ -529,6 +545,7 @@
 						out.appendChild( el( 'p', 'chkm-alert', fmt( t.blocked, home.blocked.join( ', ' ) ) ) );
 					}
 					var boxes = [];
+					var cards = roster.event.cards;
 					home.members.forEach( function ( m ) {
 						var line = el( 'label', 'chkm-check' );
 						var tick = el( 'input' );
@@ -541,8 +558,23 @@
 							line.appendChild( el( 'span', 'chkm-alert-tag', m.alerts ) );
 						}
 						out.appendChild( line );
-						boxes.push( { tick: tick, member: m } );
+						var card = null;
+						if ( cards && m.type === 'child' && ! already[ m.id ] ) {
+							card = field( t.card + ( cards.mode === 'required' ? '' : ' ' + t.optional ), 'card' );
+							card.wrap.className = 'chkm-card-field';
+							card.input.className = 'chkm-card-input';
+							if ( cards.format !== 'letters' ) {
+								card.input.inputMode = 'numeric';
+							}
+							out.appendChild( card.wrap );
+						}
+						boxes.push( { tick: tick, member: m, card: card } );
 					} );
+					if ( cards && boxes.some( function ( b ) {
+						return b.card;
+					} ) ) {
+						out.appendChild( el( 'p', 'chkm-note', t.cardnote ) );
+					}
 					var who = field( t.checkedinby, 'signature' );
 					who.input.className = '';
 					out.appendChild( who.wrap );
@@ -617,6 +649,22 @@
 							}
 							screening = flagged.length ? 'override' : 'passed';
 						}
+						var badCard = '';
+						chosen.forEach( function ( b ) {
+							b.cardValue = '';
+							if ( ! b.card ) {
+								return;
+							}
+							var v = cardNumber( b.card.input.value, cards );
+							if ( v === null || ( v === '' && cards.mode === 'required' ) ) {
+								badCard = badCard || b.member.name;
+							}
+							b.cardValue = v || '';
+						} );
+						if ( badCard ) {
+							say( fmt( t.cardbad, badCard ) );
+							return;
+						}
 						var kids = chosen.some( function ( b ) {
 							return b.member.type === 'child';
 						} );
@@ -630,13 +678,14 @@
 								household: home.id,
 								name: b.member.name,
 								pickup: pickup,
+								card: b.cardValue || '',
 								signature: who.input.value,
 								screening: screening,
 								screening_note: flagged.join( '; ' ),
 								at: now,
 								expires: roster.expires
 							};
-							roster.local.ins.push( { ref: item.ref, member: item.member, household: home.id, name: item.name, pickup: pickup } );
+							roster.local.ins.push( { ref: item.ref, member: item.member, household: home.id, name: item.name, pickup: pickup, card: item.card } );
 							return queueItem( roster.event.id, item );
 						} );
 						Promise.all( work ).then( function () {
@@ -645,7 +694,7 @@
 							state.queued += chosen.length;
 							var done = el( 'div', 'chkm-status' );
 							done.appendChild( el( 'p', 'chkm-ok', fmt( t.done, chosen.map( function ( b ) {
-								return b.member.name;
+								return b.member.name + ( b.cardValue ? ' (' + fmt( t.cardlabel, b.cardValue ) + ')' : '' );
 							} ).join( ', ' ) ) ) );
 							if ( pickup ) {
 								done.appendChild( el( 'p', 'chkm-code-label', t.pickup ) );
@@ -667,7 +716,8 @@
 		function renderCheckout() {
 			var roster = state.roster;
 			var box = section( t.checkout );
-			var code = field( t.pickuptype, 'pickup' );
+			var byCard = !! ( roster.event.cards && roster.event.cards.checkout && roster.staff );
+			var code = field( byCard ? t.pickuporcard : t.pickuptype, 'pickup' );
 			var go = el( 'button', 'chkm-button chkm-button-secondary', t.find );
 			var out = el( 'div' );
 			box.appendChild( code.wrap );
@@ -675,19 +725,22 @@
 			box.appendChild( out );
 			go.addEventListener( 'click', function () {
 				var typed = normalize( code.input.value );
-				sha( roster.salt + typed ).then( function ( h ) {
+				var card = byCard ? cardNumber( typed, roster.event.cards ) : '';
+				Promise.all( [ sha( roster.salt + typed ), card ? sha( roster.salt + 'card:' + card ) : Promise.resolve( '' ) ] ).then( function ( hashes ) {
+					var h = hashes[ 0 ];
+					var hc = hashes[ 1 ];
 					var outs = {};
 					roster.local.outs.forEach( function ( ref ) {
 						outs[ ref ] = true;
 					} );
 					var found = [];
 					roster.open.forEach( function ( o ) {
-						if ( o.p && o.p === h && ! outs[ 'c' + o.id ] ) {
+						if ( ( ( o.p && o.p === h ) || ( hc && o.c && o.c === hc ) ) && ! outs[ 'c' + o.id ] ) {
 							found.push( { key: 'c' + o.id, checkin: o.id, name: o.name, household: o.household } );
 						}
 					} );
 					roster.local.ins.forEach( function ( i ) {
-						if ( i.pickup && i.pickup === typed && ! outs[ i.ref ] ) {
+						if ( ( ( i.pickup && i.pickup === typed ) || ( card && i.card && i.card === card ) ) && ! outs[ i.ref ] ) {
 							found.push( { key: i.ref, in_ref: i.ref, name: i.name, household: i.household } );
 						}
 					} );

@@ -94,7 +94,8 @@ Open a workspace to see its tabs: **Dashboard**, **Settings**, **People**, **Rol
 
 - **Color** and **Icon** show on the workspace's tile in the app and on its activities.
 - **Who can use its links**: **Anyone with the link** (guests can check in and sign up), **Signed-in site members**, or **Invited people only** (only people with a role in this workspace).
-- **Modules** switch features on and off: Registration, Check-in, Secure pickup, Rooms and ratios, Volunteer shifts and Labels. Messaging is listed but not built yet. Switching Registration, Check-in or Secure pickup off turns it off on every activity in the workspace.
+- **Modules** switch features on and off: Registration, Check-in, Secure pickup, Rooms and ratios, Card numbers, Volunteer shifts and Labels. Messaging is listed but not built yet. Switching Registration, Check-in or Secure pickup off turns it off on every activity in the workspace.
+- **Card numbers**, for when the check-in table hands out numbered cards: choose whether a card number is **optional** or **required** for every child checked in, whether card numbers are **numbers only** or **letters and numbers**, how long they can be, and whether **staff can check a child out with their card** in place of the pickup code. Siblings can share a card by entering the same number; CheckMate never lets two families hold the same card at once.
 - **Save as a template** keeps this workspace's modules, audience and roles, so new workspaces can start from it.
 - **Check-in stations** lists the tablets set up as stations for this workspace. Click **Revoke** to end one at once, for example when a tablet is lost.
 - **Archive workspace** stops its links but keeps everything. **Delete workspace** works only when it has no activities.

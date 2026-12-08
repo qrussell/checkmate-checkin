@@ -138,6 +138,11 @@ function chkm_workspace_modules() {
 			'description' => __( 'Rooms or groups with age or grade rules and capacity; children are placed at check-in.', 'checkmate-checkin' ),
 			'available'   => true,
 		],
+		'cards'         => [
+			'label'       => __( 'Card numbers', 'checkmate-checkin' ),
+			'description' => __( 'The check-in table hands out numbered cards: each child\'s card number is entered at check-in, and staff can check a child out with it.', 'checkmate-checkin' ),
+			'available'   => true,
+		],
 		'volunteers'    => [
 			'label'       => __( 'Volunteer shifts', 'checkmate-checkin' ),
 			'description' => __( 'Positions each activity needs, scheduling, accept or decline, reminders, blockout dates and swaps.', 'checkmate-checkin' ),
@@ -1499,7 +1504,7 @@ function chkm_self_serve_settings() {
  * @return string[]
  */
 function chkm_kids_modules() {
-	return [ 'secure_pickup', 'rooms', 'labels' ];
+	return [ 'secure_pickup', 'rooms', 'labels', 'cards' ];
 }
 
 /**

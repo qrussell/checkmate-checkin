@@ -61,6 +61,8 @@ There are two ways to check a child out of a kids' activity.
 
 **From Who's here.** For each child, type who is picking up under **Picked up by** and the **Pickup code**, then tap **Check out**. If the parent lost the code, tick **No code: I checked who is picking up another way** only after you have checked who they are, for example against the **May pick up** list and a photo ID.
 
+**With a card number.** When your workspace hands out numbered cards (the **Card numbers** module), each child's card shows in Who's here as a yellow **Card 7** tag, and on their label. When a parent hands the card back, type its number in **Check out by card** at the top of Who's here and tap **Find**: only the children holding that card are listed, with the card number already filled in. Type who is picking up and tap **Check out** for each child. Brothers and sisters can share a card, so after the first one you come back to the same card for the next. If a family checked in before they got a card, open **Add card number** under the child to give them one. Families cannot check out with a card from their own phone.
+
 Parents who are signed in, and the authorized adults they added who have an account, can also check their own children out from their phone without the code.
 
 A self check-in kiosk never checks anyone out; children leave through staff.
