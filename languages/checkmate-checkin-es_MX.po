@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: CheckMate 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/qrussell/checkmate-checkin/issues\n"
-"POT-Creation-Date: 2026-12-08T00:32:56+00:00\n"
+"POT-Creation-Date: 2026-12-08T00:42:33+00:00\n"
 "PO-Revision-Date: 2026-12-07 00:00+0000\n"
 "Last-Translator: CheckMate\n"
 "Language-Team: Spanish\n"
@@ -811,7 +811,7 @@ msgstr ""
 msgid "Relationship"
 msgstr "Parentesco"
 
-#: admin/households.php:500 templates/app-page.php:46
+#: admin/households.php:500 templates/app-page.php:49
 msgid "Account"
 msgstr "Cuenta"
 
@@ -1482,7 +1482,7 @@ msgstr ""
 msgid "Kind of organization"
 msgstr "Tipo de organización"
 
-#: admin/settings.php:486 templates/app-page.php:53
+#: admin/settings.php:486 templates/app-page.php:57
 msgid "App"
 msgstr "App"
 
@@ -2893,7 +2893,7 @@ msgstr ""
 "convertir una tableta compartida en estación desde la app, en Estación."
 
 #: admin/workspaces.php:1359 includes/workspace-link.php:157 public/app.php:267
-#: public/app.php:710 templates/app-page.php:44
+#: public/app.php:710 templates/app-page.php:47
 msgid "Station"
 msgstr "Estación"
 
@@ -3388,7 +3388,7 @@ msgstr "Quién"
 msgid "What"
 msgstr "Qué"
 
-#: admin/workspaces.php:1925
+#: admin/workspaces.php:1925 includes/ui.php:99
 msgid "System"
 msgstr "Sistema"
 
@@ -3643,11 +3643,11 @@ msgstr "Usar el logotipo y los colores de este sitio web"
 msgid "Choose a logo and colors"
 msgstr "Elegir un logotipo y colores"
 
-#: includes/branding.php:423
+#: includes/branding.php:425
 msgid "Logo and colors"
 msgstr "Logotipo y colores"
 
-#: includes/branding.php:432
+#: includes/branding.php:434
 msgid ""
 "From this website: its logo (Appearance → Customize or the Site Editor), or "
 "the site icon if it has no logo, and the main color of its theme's palette."
@@ -3656,39 +3656,39 @@ msgstr ""
 "sitio), o el icono del sitio si no tiene logotipo, y el color principal de "
 "la paleta de su tema."
 
-#: includes/branding.php:438
+#: includes/branding.php:440
 msgid "No logo or site icon found."
 msgstr "No se encontró ningún logotipo ni icono del sitio."
 
-#: includes/branding.php:443
+#: includes/branding.php:445
 msgid "No theme color found: CheckMate blue is used."
 msgstr "No se encontró ningún color del tema: se usa el azul de CheckMate."
 
-#: includes/branding.php:451
+#: includes/branding.php:453
 msgid "Choose a logo"
 msgstr "Elige un logotipo"
 
-#: includes/branding.php:451
+#: includes/branding.php:453
 msgid "Choose logo"
 msgstr "Elegir logotipo"
 
-#: includes/branding.php:452
+#: includes/branding.php:454
 msgid "Remove logo"
 msgstr "Quitar logotipo"
 
-#: includes/branding.php:455
+#: includes/branding.php:457
 msgid "Main color: buttons, links and headings"
 msgstr "Color principal: botones, enlaces y títulos"
 
-#: includes/branding.php:458
+#: includes/branding.php:460
 msgid "Top bar of the app (and the phone's status bar)"
 msgstr "Barra superior de la app (y barra de estado del celular)"
 
-#: includes/branding.php:463
+#: includes/branding.php:465
 msgid "Show the name beside the logo"
 msgstr "Mostrar el nombre junto al logotipo"
 
-#: includes/branding.php:465
+#: includes/branding.php:467
 msgid ""
 "Check in stays green, check out yellow and remove red, whatever the colors, "
 "so they always mean the same. Text on your colors turns white or dark by "
@@ -4549,6 +4549,18 @@ msgstr "No se pudo guardar la estación. Vuelve a intentarlo."
 #: includes/ui.php:33 includes/ui.php:63
 msgid "How this works"
 msgstr "Cómo funciona"
+
+#: includes/ui.php:100
+msgid "Light"
+msgstr "Claro"
+
+#: includes/ui.php:101
+msgid "Dark"
+msgstr "Oscuro"
+
+#: includes/ui.php:114 includes/ui.php:117 public/account.php:1215
+msgid "Appearance"
+msgstr "Apariencia"
 
 #: includes/users.php:32
 msgid "Everyone"
@@ -5506,7 +5518,7 @@ msgstr "Soy nuevo"
 
 #: public/account.php:915 public/account.php:948 public/account.php:966
 #: public/checkin.php:2034 public/registration.php:321
-#: templates/account-page.php:17
+#: templates/account-page.php:18
 msgid "Sign in"
 msgstr "Iniciar sesión"
 
@@ -5748,7 +5760,15 @@ msgstr "Configura primero una contraseña."
 msgid "Link Google"
 msgstr "Vincular Google"
 
-#: public/account.php:1214
+#: public/account.php:1217
+msgid ""
+"System follows your phone or computer. Your choice is kept on this device "
+"only."
+msgstr ""
+"Sistema sigue a tu celular o computadora. Tu elección se guarda solo en este "
+"dispositivo."
+
+#: public/account.php:1220
 msgid "Sign out"
 msgstr "Cerrar sesión"
 
@@ -7340,19 +7360,19 @@ msgstr "Inscribirse"
 msgid "Have an account? Sign in to use your household."
 msgstr "¿Tienes una cuenta? Inicia sesión para usar tu familia."
 
-#: templates/account-page.php:17
+#: templates/account-page.php:18
 msgid "Your account"
 msgstr "Tu cuenta"
 
-#: templates/app-page.php:59
+#: templates/app-page.php:63
 msgid "Close"
 msgstr "Cerrar"
 
-#: templates/checkin-page.php:57
+#: templates/checkin-page.php:58
 msgid "No events are open for check-in right now."
 msgstr "Ahora mismo no hay eventos abiertos para registrar la entrada."
 
-#: templates/checkin-page.php:59
+#: templates/checkin-page.php:60
 msgid "Choose your event to check in."
 msgstr "Elige tu evento para registrar la entrada."
 
