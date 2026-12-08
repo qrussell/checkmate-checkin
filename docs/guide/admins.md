@@ -59,11 +59,15 @@ Click **Save Changes** when you are done.
 
 At the bottom of **Settings**, **Branding** sets the logo and colors of the app, the check-in and sign-up pages, the account page and stations:
 
+![Branding: CheckMate blue, the website's logo and colors, or a logo and colors you choose](images/admin-settings-branding.png)
+
 * **CheckMate blue, no logo**: the standard look.
 * **Use this website's logo and colors**: your site's logo (or its site icon) and the main color of your theme. The setting shows what it found.
 * **Choose a logo and colors**: pick a logo from the media library, a main color for buttons and headings, and a color for the app's top bar.
 
-Check in stays green, check out yellow and remove red whatever you choose, and CheckMate darkens a light color or switches text to dark so everything stays readable. With organizations on, each organization can have its own branding (CheckMate → Organizations → an organization), or follow the site's. Pages for its activities and its stations use it. CheckMate's emails carry the same logo and colors.
+Check in stays green, check out yellow and remove red whatever you choose, and CheckMate darkens a light color or switches text to dark so everything stays readable. With organizations on, each organization can have its own branding (CheckMate → Organizations → an organization), or follow the site's. Pages for its activities and its stations use it. CheckMate's emails carry the same logo and colors, and a sign-in or pickup code shows as a large boxed code that is easy to read.
+
+![CheckMate emails: a sign-in code and a pickup code in the site's colors](images/email-examples.png)
 
 ### Sign-in and sign-up QR codes, and "QR codes only"
 
@@ -141,6 +145,10 @@ Open a workspace to see its tabs: **Dashboard**, **Settings**, **People**, **Rol
 - **Modules** switch features on and off: Registration, Check-in, Secure pickup, Rooms and ratios, Card numbers, Volunteer shifts and Labels. Messaging is listed but not built yet. Switching Registration, Check-in or Secure pickup off turns it off on every activity in the workspace.
 - **Card numbers**, for when the check-in table hands out numbered cards: choose whether a card number is **optional** or **required** for every child checked in, whether card numbers are **numbers only** or **letters and numbers**, how long they can be, and whether **staff can check a child out with their card** in place of the pickup code. Siblings can share a card by entering the same number; CheckMate never lets two families hold the same card at once.
 - **Save as a template** keeps this workspace's modules, audience and roles, so new workspaces can start from it.
+- **Workspace link and QR code** opens this workspace in the app. Share it with the people who belong, or put it on a page of your website with the shortcode shown, such as `[checkmate_qr link="workspace" id="1"]`. People who are not signed in sign in or create their account first, then land in the workspace. Who can use it follows **Who can use its links**. **Make a new link** retires the old link and printed codes.
+
+  ![The workspace link and QR code with its shortcode and Make a new link](images/admin-ws-link.png)
+
 - **Check-in stations** lists the tablets set up as stations for this workspace. Click **Revoke** to end one at once, for example when a tablet is lost.
 - **Archive workspace** stops its links but keeps everything. **Delete workspace** works only when it has no activities.
 
@@ -264,7 +272,7 @@ The volunteer gets an email, answers in **My schedule** in their app, and gets a
 ![CheckMate → People: households with their code, people, owner and contact](images/admin-people.png)
 
 - **Search** by household or person name, code, email or phone.
-- Click a household to edit its people, alerts, private notes and pickup lists.
+- Click a household to edit its people, alerts, private notes and pickup lists. Its **People** table works like Rooms: change any rows, add people in the empty rows at the bottom, **Remove** (and **Undo**) as needed, then one **Save** saves them all.
 - **Add a household** at the bottom adds a family ahead of time.
 - **Export CSV** downloads the contact details.
 

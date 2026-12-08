@@ -152,6 +152,7 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
   </a>
   <nav id="site-nav" aria-label="Guide parts">
     <a href="#overview">Overview</a>
+    <a href="#programs">Setups by program</a>
     <a href="#admins">Setting up</a>
     <a href="#staff">Running check-in</a>
     <a href="#stations">Stations and kiosks</a>
@@ -189,6 +190,11 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 </thead>
 <tbody>
 <tr>
+<td>Deciding how to set CheckMate up for your program</td>
+<td><a href="#programs">Set up CheckMate for your program</a></td>
+<td>Step-by-step setups for Sunday kids check-in, guest families, VBS and event registration, one-off events, volunteer teams, youth group, small groups, daycare and school rosters, several organizations, self-serve workspaces, stations and kiosks, card numbers, offline check-in, QR codes only, Google sign-in, notifications and texts (Twilio or Telnyx), urgent messages, branding, practice mode, reports and Spanish</td>
+</tr>
+<tr>
 <td>The person who sets CheckMate up (site admin, CheckMate Manager, workspace admin)</td>
 <td><a href="#admins">Setting up and running CheckMate</a></td>
 <td>Settings, workspaces, people and roles, rooms, activities and QR codes, registration, volunteer schedules, the People directory, dashboards and reports, oversight</td>
@@ -210,7 +216,7 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 </tr>
 </tbody>
 </table></div>
-<p>New to CheckMate? Install it first with <a href="https://github.com/qrussell/checkmate-checkin/blob/main/docs/INSTALL.md" target="_top">Installing CheckMate</a>, then come back to <a href="#admins">Setting up and running CheckMate</a>.</p>
+<p>New to CheckMate? Install it first with <a href="https://github.com/qrussell/checkmate-checkin/blob/main/docs/INSTALL.md" target="_top">Installing CheckMate</a>, then pick your program in <a href="#programs">Set up CheckMate for your program</a>.</p>
 <h3 id="overview--the-words-checkmate-uses">The words CheckMate uses</h3>
 <div class="ck-scroll"><table>
 <thead>
@@ -234,7 +240,7 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 </tr>
 <tr>
 <td><strong>Household code</strong></td>
-<td>A 6-character code (like <code>R7C8HJ</code>) that checks a household in without signing in.</td>
+<td>A 6-character code (like <code>CGWXJS</code>) that checks a household in without signing in.</td>
 </tr>
 <tr>
 <td><strong>Pickup code</strong></td>
@@ -252,6 +258,281 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 </table></div>
 <h3 id="overview--about-the-screenshots">About the screenshots</h3>
 <p>The screenshots come from a test site for a church called "Grace Fellowship", with made-up families, taken on a Sunday morning during Sunday school. Your site shows your own organization's name, colors and activities. CheckMate's screens follow your site's language settings, so the words may differ slightly if your site is not in English.</p></section>
+<section id="programs" class="ck-part"><h2 id="programs--set-up-checkmate-for-your-program">Set up CheckMate for your program</h2>
+<p>Every program is set up the same way underneath: a <strong>workspace</strong> for the program, <strong>activities</strong> in it with their own QR codes, and <strong>people</strong> with a role in the workspace. What changes from one program to the next is which features you switch on. This page walks through each kind of program CheckMate supports, with the exact settings to choose, and links to the screen-by-screen guide for the details.</p>
+<p>If CheckMate is not installed yet, start with <a href="https://github.com/qrussell/checkmate-checkin/blob/main/docs/INSTALL.md" target="_top">Installing CheckMate</a>. It takes about 15 minutes.</p>
+<p><strong>Programs:</strong> <a href="#programs--sunday-kids-check-in-with-rooms-and-secure-pickup">Sunday kids check-in</a> · <a href="#programs--welcoming-first-time-guest-families">First-time guest families</a> · <a href="#programs--event-registration-vacation-bible-school-camp-or-retreat">Event or VBS registration</a> · <a href="#programs--a-one-off-event-dinner-banquet-or-class">One-off events</a> · <a href="#programs--volunteer-teams-and-schedules">Volunteer schedules</a> · <a href="#programs--youth-group-students-check-themselves-in">Youth group</a> · <a href="#programs--small-groups-classes-and-members-only-attendance">Small groups and classes</a> · <a href="#programs--daycare-preschool-school-class-or-club">Daycare, school or club roster</a> · <a href="#programs--several-organizations-with-their-own-admins">Several organizations</a> · <a href="#programs--members-start-their-own-workspaces">Self-serve workspaces</a></p>
+<p><strong>At the door:</strong> <a href="#programs--a-tablet-at-the-welcome-desk-or-a-self-check-in-kiosk">Stations and kiosks</a> · <a href="#programs--numbered-cards-at-the-check-in-table">Card numbers</a> · <a href="#programs--when-the-internet-is-unreliable">Offline check-in</a> · <a href="#programs--screening-questions-and-photos">Screening questions and photos</a></p>
+<p><strong>Accounts and messages:</strong> <a href="#programs--how-families-get-an-account">Email-first sign-up</a> · <a href="#programs--keep-the-app-off-your-public-website-qr-codes-only">QR codes only</a> · <a href="#programs--continue-with-google">Google sign-in</a> · <a href="#programs--notifications-email-and-text-messages-twilio-or-telnyx">Notifications and texts</a> · <a href="#programs--urgent-messages-in-an-emergency">Urgent messages</a></p>
+<p><strong>Running it well:</strong> <a href="#programs--your-logo-and-colors">Branding</a> · <a href="#programs--train-your-team-with-practice-mode">Practice mode</a> · <a href="#programs--dashboards-reports-and-downloads">Reports</a> · <a href="#programs--spanish-and-other-languages">Spanish</a> · <a href="#programs--a-checklist-for-every-program">A checklist for every program</a></p>
+<h3 id="programs--the-fastest-start-the-setup-wizard">The fastest start: the setup wizard</h3>
+<p>On a new site, activating CheckMate opens <strong>CheckMate → Setup</strong>. Its six steps (name, look, who can join, first program, team, share) build one working program from a ready-made template. The programs below say which template to pick. You can run the wizard once and add every other program afterwards from <strong>CheckMate → Workspaces → Add workspace</strong>, or in the app under <strong>Manage workspaces</strong>. See <a href="#admins--start-here-the-setup-wizard">The setup wizard</a>.</p>
+<figure class="ck-fig"><img loading="lazy" alt="The setup wizard on a phone" src="images/setup-wizard-phone.png" /></figure>
+<p>The ready-made programs are <strong>Sunday kids</strong>, <strong>Vacation Bible School (VBS)</strong>, <strong>Youth group</strong>, <strong>Volunteer team</strong> and <strong>Small groups</strong>. Each comes with its rooms, its activity, its day and times, and questions or positions where they fit. You can change everything afterwards.</p>
+<hr />
+<h3 id="programs--sunday-kids-check-in-with-rooms-and-secure-pickup">Sunday kids check-in with rooms and secure pickup</h3>
+<p><strong>Good for:</strong> Sunday school, nursery, children's church, midweek kids' club. Parents check children in from their phone or at a tablet, children are placed in rooms by age or grade, and only someone with the pickup code (or a signed-in parent) can take them home.</p>
+<p><strong>Set it up</strong></p>
+<ol>
+<li>Add a workspace from the <strong>Sunday kids</strong> ready-made program (or the <strong>Kids check-in</strong> type). It turns on <strong>Check-in</strong>, <strong>Secure pickup</strong>, <strong>Rooms and ratios</strong> and <strong>Labels</strong>, and makes a weekly activity on Sundays.</li>
+<li>Open the workspace's <strong>Rooms</strong> tab. Check the rooms, ages, grades and capacities, then <strong>Save rooms</strong>. Children go to the first room that fits and has space. See <a href="#admins--4-rooms-kids-check-in">Rooms</a>.</li>
+<li>Open the activity (<strong>Activities</strong> → <strong>Sunday School</strong>, or the name you gave it). Check the day and times under <strong>Details</strong>, that <strong>Repeats: Every week</strong> is ticked and <strong>Status</strong> is <strong>Open</strong>. Under <strong>Check-in rules</strong>, keep <strong>Secure check-out</strong> ticked. See <a href="#admins--details">Details</a>.</li>
+<li>Invite your team on the workspace's <strong>People</strong> tab: your kids' pastor or coordinator as <strong>Coordinator</strong>, classroom teachers and the check-in desk as <strong>Staff</strong>. See <a href="#admins--3-people-and-roles">People and roles</a>.</li>
+<li>Print or show the activity's <strong>Check-in QR code</strong> at the entrance and classroom doors. See <a href="#admins--the-activitys-qr-code">The activity's QR code</a>.</li>
+</ol>
+<p><strong>On Sunday</strong></p>
+<ul>
+<li>Families scan the code and tick their children. The first time, they type their name and email, get a 6-digit code, and add each child once (date of birth, grade and allergies). See <a href="#families--checking-in-and-picking-up">Checking in and picking up</a>.</li>
+<li>Every check-in hands out a 4-character <strong>pickup code</strong>, shown on the phone and sent as a notification or email.</li>
+<li>Staff watch <strong>Who's here</strong> by room, with allergies in red and who may and may not pick up each child. See <a href="#staff--whos-here">Who's here</a>.</li>
+<li>At pickup, staff type the parent's pickup code (or the parent shows it), tick the children, type who is picking up and tap <strong>Check out</strong>. See <a href="#staff--checking-children-out">Checking children out</a>.</li>
+</ul>
+<p><img loading="lazy" src="images/member-checkin-done.png" alt="Checked in: Leo to Elementary, Sofia to Preschool, and the pickup code" width="260"> <img loading="lazy" src="images/staff-coordinator.png" alt="The Coordinator screen with Here now, Check-ins and Registered counts" width="260"></p>
+<p><strong>Good to know</strong></p>
+<ul>
+<li>Parents add other adults who may pick up (grandparents, a nanny) and anyone who must never pick up, under <strong>My household</strong>. A second parent can share the household with <strong>Invite another parent</strong>. See <a href="#families--your-household">Your household</a>.</li>
+<li>Signed-in parents, and the authorized adults they added who have an account, can check their own children out from their phone without the code.</li>
+<li>Turn on the <strong>Labels</strong> module to print name labels with room, allergies and pickup code, and a parent stub. See <a href="https://github.com/qrussell/checkmate-checkin/blob/main/docs/STATIONS.md#labels-and-passes" target="_top">Labels and passes</a>.</li>
+</ul>
+<h3 id="programs--welcoming-first-time-guest-families">Welcoming first-time guest families</h3>
+<p><strong>Good for:</strong> any kids' or general activity where visitors arrive without an account.</p>
+<p><strong>Set it up</strong></p>
+<ol>
+<li>On the workspace's <strong>Settings</strong> tab, set <strong>Who can use its links</strong> to <strong>Anyone with the link</strong>.</li>
+<li>On the activity, under <strong>Check-in rules</strong>, tick <strong>Guests can check in and register without an account</strong>.</li>
+</ol>
+<p><strong>What guests see</strong></p>
+<p>The check-in page offers <strong>I'm new</strong> (name and email, then a 6-digit code to create a household, which is best for families who will come back) and <strong>Check in as a guest, without an account</strong> (names, each child's age or grade, their own name and mobile phone; nothing is saved for next time). Guests get a pickup code like everyone else. Their child's age is used only to choose a room.</p>
+<p><img loading="lazy" src="images/guest-checkin-start.png" alt="A check-in page for someone not signed in: I'm new, Sign in, Have a code? and Check in as a guest" width="260"> <img loading="lazy" src="images/guest-checkin-form.png" alt="The guest form: each child's name, age and grade, then your name and mobile phone" width="260"> <img loading="lazy" src="images/guest-checkin-done.png" alt="A guest is checked in to Preschool with a pickup code" width="260"></p>
+<p>First-time guests are counted on the workspace <strong>Dashboard</strong>, with their names, so someone can follow up. See <a href="#admins--9-dashboard-and-reports">Dashboard and reports</a>.</p>
+<h3 id="programs--how-families-get-an-account">How families get an account</h3>
+<p>CheckMate is email-first: nobody needs to make up a password. A family types their name and email, gets a 6-digit code (or taps the link in the email) and is signed in. Next time they tap <strong>Sign in</strong> and get a new code, or stay signed in in the app.</p>
+<p>Choose who can create an account under <strong>CheckMate → Settings → General → New accounts</strong>:</p>
+<div class="ck-scroll"><table>
+<thead>
+<tr>
+<th>Choice</th>
+<th>Use it when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Open</strong></td>
+<td>Anyone may join after confirming their email. Best for most churches.</td>
+</tr>
+<tr>
+<td><strong>Needs approval</strong></td>
+<td>People confirm their email and can check their own household in to activities open to everyone, while a CheckMate Manager approves the rest on the app's <strong>Users</strong> screen.</td>
+</tr>
+<tr>
+<td><strong>Invite only</strong></td>
+<td>Only people you invite (from a workspace's <strong>People</strong> tab, or by the wizard) can create an account.</td>
+</tr>
+</tbody>
+</table></div>
+<p><img loading="lazy" src="images/member-account-signin.png" alt="I'm new and Sign in: name and email, then Email me a code" width="260"> <img loading="lazy" src="images/member-email-code.png" alt="Type the 6-digit code from the email" width="260"></p>
+<p>Families then keep their own details under <strong>My household</strong>: children, birthdays and grades, allergies, notes for staff, who may pick up and who may not. See <a href="#families--sign-in-or-create-an-account">Sign in or create an account</a> and <a href="https://github.com/qrussell/checkmate-checkin/blob/main/docs/MEMBER-ACCESS.md" target="_top">Member access</a>. Ask families to add the app to their home screen: see <a href="#families--add-the-app-to-your-phone">Add the app to your phone</a>.</p>
+<h3 id="programs--event-registration-vacation-bible-school-camp-or-retreat">Event registration: Vacation Bible School, camp or retreat</h3>
+<p><strong>Good for:</strong> anything people sign up for ahead of time, with a limit on places, questions and a waitlist.</p>
+<p><strong>Set it up</strong></p>
+<ol>
+<li>Add a workspace from the <strong>Vacation Bible School (VBS)</strong> ready-made program, or the <strong>Event registration</strong> type. VBS comes with grade rooms, pickup codes and the questions T-shirt size, photo permission and a friend to be grouped with.</li>
+<li>Open the activity. Set the real <strong>Starts</strong> and <strong>Ends</strong> dates and the <strong>Capacity</strong>.</li>
+<li>Under <strong>Registration</strong>, tick <strong>People can register ahead of time</strong>, and tick the waitlist box if people may wait for a place. Set when <strong>Registration opens</strong> and <strong>closes</strong>, write your <strong>Questions</strong> (one per line, like <code>T-shirt size | select | required | S, M, L, XL</code>) and a <strong>Confirmation note</strong>. See <a href="#admins--6-registration">Registration</a>.</li>
+<li>Save. Under <strong>Registrations</strong>, copy the <strong>Sign-up link</strong> for your email, bulletin or social media, or put the form on a page of your website with the shortcode shown, such as <code>[checkmate_register event="2"]</code>.</li>
+<li>For VBS week, switch check-in on: in the ready-made VBS program it is off until then.</li>
+</ol>
+<p><strong>What happens</strong></p>
+<ul>
+<li>Signed-in families tick people from their household; guests type names. Everyone gets a <strong>confirmation code</strong> and a private link to see or cancel their registration.</li>
+<li>When the event is full, people join the waitlist and move up, oldest first, when a place frees up.</li>
+<li>A reminder goes out before the event (choose how long before on the activity).</li>
+<li>At the door, people check in with their confirmation code, their household, or as a guest.</li>
+</ul>
+<p><img loading="lazy" src="images/member-register-form.png" alt="The registration form: who is registering, contact details and the event's questions" width="260"> <img loading="lazy" src="images/member-register-done.png" alt="You're registered: confirmation code, names, the event's note and Cancel registration" width="260"></p>
+<p>Download registrations with their answers as a CSV from the activity or the workspace <strong>Dashboard</strong>.</p>
+<h3 id="programs--a-one-off-event-dinner-banquet-or-class">A one-off event: dinner, banquet or class</h3>
+<p><strong>Good for:</strong> a Christmas dinner, a parenting class, a community meal, where people just check in and nobody needs a pickup code.</p>
+<ol>
+<li>Add a workspace with the <strong>Event registration</strong> or <strong>General attendance</strong> type, or add the activity to an existing workspace.</li>
+<li>Add an activity with <strong>Type: General event</strong>. Check-out is optional and needs no code.</li>
+<li>Add registration if you want numbers ahead of time (see above), or leave it off and just check people in at the door.</li>
+<li>Show the QR code on the screen or the table. Members tap their household, registered people type their confirmation code, and guests type their names.</li>
+</ol>
+<p><strong>Tip:</strong> the site-wide <strong>front door QR code</strong> (top of <strong>CheckMate → Settings</strong>) lists every activity open right now, so one permanent sign at the entrance covers every event without reprinting.</p>
+<h3 id="programs--volunteer-teams-and-schedules">Volunteer teams and schedules</h3>
+<p><strong>Good for:</strong> greeters, the kids' check-in desk, nursery helpers, coffee and hospitality, sound and media.</p>
+<p><strong>Set it up</strong></p>
+<ol>
+<li>Add a workspace from the <strong>Volunteer team</strong> ready-made program (or the <strong>Volunteer management</strong> type). It is for signed-in members and comes with positions such as Greeters, Kids check-in desk and Nursery.</li>
+<li>Add your volunteers on the <strong>People</strong> tab with the <strong>Volunteer</strong> role, and your team leader as <strong>Coordinator</strong>.</li>
+<li>Open the activity. Under <strong>Volunteers</strong>, check the <strong>Positions</strong> and how many people each needs, then <strong>Save positions</strong>.</li>
+<li>Under <strong>Schedule</strong>, pick a date, choose someone under <strong>Add someone</strong> and click <strong>Schedule</strong>. CheckMate warns you about days they said they cannot serve and other shifts the same day. See <a href="#admins--7-volunteer-schedules">Volunteer schedules</a>.</li>
+</ol>
+<p><strong>What volunteers see</strong></p>
+<p>Each volunteer gets a notification or email, answers in <strong>My schedule</strong> in the app (<strong>Accept</strong>, <strong>Decline</strong> or ask for a swap), adds days they cannot serve, and gets a reminder the day before. See <a href="#families--your-volunteer-schedule">Your volunteer schedule</a>.</p>
+<figure class="ck-fig"><img loading="lazy" src="images/member-schedule.png" alt="My schedule: shifts with Accept and Decline, and days I cannot serve" width="260"></figure>
+<p>Reminders use WordPress' scheduler. On a quiet site, ask your host for a real server cron so they go out on time.</p>
+<h3 id="programs--youth-group-students-check-themselves-in">Youth group: students check themselves in</h3>
+<p><strong>Good for:</strong> middle school and high school nights, where students check in on their own phone and leave on their own.</p>
+<ol>
+<li>Add a workspace from the <strong>Youth group</strong> ready-made program. Students check themselves in without a pickup code, every Wednesday evening, with rooms for middle school and high school.</li>
+<li>Change the day and time on the activity, and the rooms if you meet together.</li>
+<li>Show the QR code on the screen. Students who have an account tap their name; new students use <strong>I'm new</strong> or the guest form.</li>
+</ol>
+<p>If parents must sign younger students out, switch on <strong>Secure pickup</strong> on the workspace's <strong>Settings</strong> tab and set the activity's <strong>Type</strong> to <strong>Kids' check-in</strong>.</p>
+<h3 id="programs--small-groups-classes-and-members-only-attendance">Small groups, classes and members-only attendance</h3>
+<p><strong>Good for:</strong> home groups, Bible studies, choir, classes, staff meetings: people who belong, checking in with one tap.</p>
+<ol>
+<li>Add a workspace from the <strong>Small groups</strong> ready-made program, or the <strong>General attendance</strong> type.</li>
+<li>On the workspace's <strong>Settings</strong> tab, choose <strong>Who can use its links</strong>: <strong>Signed-in site members</strong>, or <strong>Invited people only</strong> so only people with a role in this workspace can check in.</li>
+<li>Add one activity per group, each weekly on its own day, with its own QR code.</li>
+<li>Add the group's members on the <strong>People</strong> tab, or share the <strong>Workspace link and QR code</strong> (on the workspace's <strong>Settings</strong> tab, or <code>[checkmate_qr link="workspace" id="programs--3"]</code> on a page). It opens the workspace in the app; people who are not signed in sign in or create their account first.</li>
+</ol>
+<p>The <strong>Dashboard</strong> shows attendance per week and per group, and who came for the first time.</p>
+<h3 id="programs--daycare-preschool-school-class-or-club">Daycare, preschool, school class or club</h3>
+<p><strong>Good for:</strong> a known list of children who come most days, with parents dropping off and picking up.</p>
+<ol>
+<li>Add a workspace with the <strong>Membership roster</strong> type. It starts with <strong>Check-in</strong>, <strong>Secure pickup</strong> and <strong>Rooms</strong>.</li>
+<li>Set <strong>Who can use its links</strong> to <strong>Invited people only</strong>.</li>
+<li>Add each family ahead of time in <strong>CheckMate → People → Add a household</strong>, or invite parents on the workspace's <strong>People</strong> tab with the <strong>Member</strong> role so they add their own children.</li>
+<li>Add a weekly activity for each day you meet (for example Monday to Friday, each repeating weekly), or one activity per class.</li>
+<li>Put a <a href="#programs--a-tablet-at-the-welcome-desk-or-a-self-check-in-kiosk">staff station</a> at the door, and consider <a href="#programs--numbered-cards-at-the-check-in-table">card numbers</a> if you hand out tags.</li>
+</ol>
+<p>Parents check in with their household code or from their phone, and the pickup list (and <strong>Not allowed to pick up</strong>) protects every pickup.</p>
+<h3 id="programs--several-organizations-with-their-own-admins">Several organizations with their own admins</h3>
+<p><strong>Good for:</strong> one website that serves a church, its preschool and its youth ministry, or a network of campuses, where each group should run its own programs without seeing the others'.</p>
+<ol>
+<li>In <strong>CheckMate → Settings</strong>, tick <strong>Organizations: This site hosts more than one organization</strong>. Existing workspaces go into the main organization.</li>
+<li>Go to <strong>CheckMate → Organizations</strong>. Add each organization and its <strong>admins</strong>. Organization admins create and run their own organization's workspaces, approve its drafts and can have their own <a href="#programs--your-logo-and-colors">branding</a>.</li>
+<li>Each organization's admins add workspaces under it as usual.</li>
+</ol>
+<figure class="ck-fig"><img loading="lazy" alt="Settings: Organizations, Self-serve workspaces and Emergency access" src="images/admin-settings-orgs.png" /></figure>
+<p><strong>Privacy between groups.</strong> Workspaces are private to their members. A WordPress Administrator or CheckMate Manager who is not a member sees only a workspace's name, owner and status. Looking inside takes <strong>emergency access</strong> with a reason that the owner is told about, view-only for one hour and fully logged; tick <strong>A second admin must approve emergency access</strong> to need two admins. See <a href="#admins--11-oversight-site-admins">Oversight</a> and <a href="https://github.com/qrussell/checkmate-checkin/blob/main/docs/AUDIENCES.md" target="_top">Who sees what</a>.</p>
+<h3 id="programs--members-start-their-own-workspaces">Members start their own workspaces</h3>
+<p><strong>Good for:</strong> letting a member run a potluck sign-up, a meal train or a carpool without asking the office.</p>
+<ol>
+<li>In <strong>CheckMate → Settings</strong>, tick <strong>Self-serve workspaces: Any signed-in user can start a workspace as a draft</strong>, and set the most workspaces per person.</li>
+<li>Members then see <strong>New workspace</strong> on the app's Home and pick a type, such as <strong>Sign-up sheet</strong>.</li>
+<li>Drafts can be opened only by signed-in people, with secure pickup, rooms and labels off, until an Administrator, CheckMate Manager or organization admin approves them. The app's Home says how many are waiting, and <strong>Waiting for approval</strong> has an <strong>Approve</strong> button.</li>
+</ol>
+<p>The member owns their workspace and runs it from the app; they never need wp-admin. See <a href="#admins--2-workspaces">Workspaces</a>.</p>
+<hr />
+<h3 id="programs--a-tablet-at-the-welcome-desk-or-a-self-check-in-kiosk">A tablet at the welcome desk, or a self-check-in kiosk</h3>
+<p>A <strong>station</strong> is a shared tablet that runs check-in without anyone's own account staying signed in on it.</p>
+<div class="ck-scroll"><table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Use it for</th>
+<th>Can check out?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Staff station</strong></td>
+<td>A welcome desk run by your team</td>
+<td>Yes: by pickup code, from Who's here, or by card number</td>
+</tr>
+<tr>
+<td><strong>Self check-in kiosk</strong></td>
+<td>A tablet families use on their own</td>
+<td>No: children leave through staff</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Set it up</strong></p>
+<ol>
+<li>On the tablet, sign in to the app as a Coordinator or Staff member and open <strong>Station</strong> → <strong>Make this device a station</strong>.</li>
+<li>Choose the workspace and activity (or all of them), the kind of station, a name such as "Front door tablet", and a PIN to leave station mode.</li>
+<li>Follow <strong>Lock this tablet in the app (kiosk mode)</strong>: <strong>Guided Access</strong> on iPad, <strong>app pinning</strong> on Android.</li>
+<li>Tap <strong>Make this device a station</strong>. Your account is signed out of the tablet; the station keeps working on its own.</li>
+</ol>
+<figure class="ck-fig"><img loading="lazy" alt="A staff station's check-in screen: Check out, Who's here, a code box, Scan a pass and the guest form" src="images/station-checkin.png" /></figure>
+<p>If a tablet is lost, <strong>Revoke</strong> it on the workspace's <strong>Settings</strong> tab and it stops at once. Labels print from the station after each check-in when the <strong>Labels</strong> module is on. See <a href="#stations">Check-in stations and kiosks</a> and <a href="https://github.com/qrussell/checkmate-checkin/blob/main/docs/STATIONS.md" target="_top">Stations: labels, passes, offline</a>.</p>
+<h3 id="programs--numbered-cards-at-the-check-in-table">Numbered cards at the check-in table</h3>
+<p><strong>Good for:</strong> churches that hand each family a numbered tag or card at drop-off and take it back at pickup.</p>
+<ol>
+<li>On the workspace's <strong>Settings</strong> tab, tick the <strong>Card numbers</strong> module and save.</li>
+<li>Choose whether a card number is <strong>optional</strong> or <strong>required</strong>, <strong>numbers only</strong> or <strong>letters and numbers</strong>, how long it can be, and whether <strong>staff can check a child out with their card</strong> instead of the pickup code.</li>
+<li>At check-in, type the card number for each child (siblings can share a card). At pickup, staff type the number in <strong>Check out by card</strong> at the top of Who's here and tap <strong>Find</strong>.</li>
+</ol>
+<figure class="ck-fig"><img loading="lazy" src="images/member-card-checkin.png" alt="Checking in with a card number for each child" width="260"></figure>
+<p>Families can never check out with a card from their own phone, because card numbers are easy to guess. See <a href="#staff--checking-children-out">Checking children out</a>.</p>
+<h3 id="programs--when-the-internet-is-unreliable">When the internet is unreliable</h3>
+<ol>
+<li>In <strong>CheckMate → Settings</strong>, tick <strong>Offline check-in: Stations keep checking people in when the site cannot be reached</strong>, and read the yellow warning: the day's check-in list is then kept, encrypted, on stations and on the phones of people who run check-in. Members' phones never get it.</li>
+<li>Set <strong>Delete check-ins not yet sent after this many days</strong>.</li>
+<li>Open the app on each station while online at the start of the day, so it says <strong>Ready for offline check-in</strong>.</li>
+</ol>
+<p>Offline, a station checks people in by household code and (on a staff station) out by pickup code. New families and guests wait for the connection. When it is back, what was done offline is sent and then deleted from the tablet. See <a href="https://github.com/qrussell/checkmate-checkin/blob/main/docs/STATIONS.md#when-the-internet-goes-down" target="_top">When the internet goes down</a>.</p>
+<figure class="ck-fig"><img loading="lazy" alt="Settings: Offline check-in with its warning, and Photos" src="images/admin-settings-offline.png" /></figure>
+<h3 id="programs--screening-questions-and-photos">Screening questions and photos</h3>
+<p>Both are optional, and both are off until you switch them on.</p>
+<ul>
+<li><strong>Screening questions</strong> (on the activity): up to 10 yes or no questions, such as "Has anyone had a fever in the last 24 hours?". If an answer needs attention, the family is asked to see a staff member, and staff decide whether to let them in. Only the result is kept, never the answers, and it is cleared after the number of days set in <strong>Settings → Screening answers</strong>.</li>
+<li><strong>Photos</strong> (in <strong>Settings</strong>): families add photos of their children and of the people who may, or may not, pick them up, in <strong>My household</strong>. Staff see them on Who's here only while that family has someone checked in, to match a child with the adult collecting them. Photos are kept outside the media library and never appear in downloads, labels or emails.</li>
+</ul>
+<hr />
+<h3 id="programs--keep-the-app-off-your-public-website-qr-codes-only">Keep the app off your public website: QR codes only</h3>
+<p><strong>Good for:</strong> churches whose website is public but whose check-in should be reachable only by people who were at church, got an invite or scanned a code.</p>
+<ol>
+<li>In <strong>CheckMate → Settings → General</strong>, tick <strong>QR codes only</strong>. (The setup wizard ticks it for you the first time.)</li>
+<li>Print the <strong>Sign in</strong> and <strong>Create an account</strong> QR codes from the top of Settings, or put them on a members-only page with <code>[checkmate_qr link="signin"]</code> and <code>[checkmate_qr link="signup"]</code>.</li>
+</ol>
+<p>The plain addresses of the app and the sign-in page then show "page not found". People get in through a sign-in or sign-up QR code, an activity's QR code, a workspace link or invite, or a link in an email from CheckMate, and their phone keeps a pass for a year. <strong>Make new sign-in and sign-up links</strong> retires old codes at once. For more protection on sign-ups, add a free Cloudflare Turnstile key under <strong>Spam check on sign-ups</strong>. See <a href="#admins--sign-in-and-sign-up-qr-codes-and-qr-codes-only">Sign-in and sign-up QR codes</a>.</p>
+<h3 id="programs--continue-with-google">Continue with Google</h3>
+<p>Let people sign in with their Google account instead of an emailed code.</p>
+<ol>
+<li>In Google Cloud Console, open <strong>APIs &amp; Services → Credentials</strong> and create an <strong>OAuth client ID</strong> of type <strong>Web application</strong>.</li>
+<li>Under <strong>Authorized redirect URIs</strong>, paste the address CheckMate shows next to <strong>Continue with Google</strong> (use <strong>Copy</strong>). It must match exactly: https, www or no www, and the slash at the end.</li>
+<li>Paste the <strong>client ID</strong> and <strong>client secret</strong> into <strong>CheckMate → Settings</strong> and save.</li>
+</ol>
+<figure class="ck-fig"><img loading="lazy" alt="Settings: Continue with Google, with the redirect URI, Copy and the steps" src="images/admin-settings-google.png" /></figure>
+<p>A Google account whose email matches an existing account is linked to it. If Google says <strong>Error 400: redirect_uri_mismatch</strong>, the address in Google Cloud Console differs from the one CheckMate shows.</p>
+<h3 id="programs--notifications-email-and-text-messages-twilio-or-telnyx">Notifications, email and text messages (Twilio or Telnyx)</h3>
+<p>CheckMate sends pickup codes, check-in confirmations, registration messages and volunteer reminders in this order:</p>
+<ol>
+<li><strong>App notifications</strong>, on every phone where the person turned them on in the app (a card on <strong>Home</strong>, or <strong>Account → Notifications</strong>). They need nothing from you: your site makes its own key, with no account at Google or Apple. On iPhone and iPad, notifications work only once the app is added to the Home Screen. See <a href="#families--notifications-on-your-phone">Notifications on your phone</a>.</li>
+<li><strong>Email</strong>, for people without notifications. Use an SMTP plugin so your site's email is delivered reliably.</li>
+<li><strong>Text messages</strong>, optional, for people who chose texts.</li>
+</ol>
+<p>To send texts, choose <strong>Twilio</strong> or <strong>Telnyx</strong> under <strong>CheckMate → Settings → Text messages</strong> and enter its details (Twilio: Account SID, Auth Token and number; Telnyx: API key and number with a messaging profile). Telnyx usually costs about half what Twilio does per text. In the US, either needs carrier registration (10DLC) or a toll-free number before texts are delivered.</p>
+<figure class="ck-fig"><img loading="lazy" alt="Settings: App notifications on, and Text messages with Telnyx chosen" src="images/admin-settings-messages.png" /></figure>
+<h3 id="programs--urgent-messages-in-an-emergency">Urgent messages in an emergency</h3>
+<p>Coordinators and workspace admins can reach the families of everyone checked in, in a few taps: <strong>Urgent message to families</strong> on the Coordinator screen or Who's here, choose an activity, one room or the whole workspace, start from <strong>Lockdown</strong>, <strong>Severe weather</strong>, <strong>Please come now</strong> or <strong>All clear</strong>, review and <strong>Send now</strong>. It goes by app notification, email and text (when texts are set up), and as a red banner in the app; you then see who it reached. See <a href="#staff--urgent-message-to-families">Urgent message to families</a>.</p>
+<p>To let another role send them, tick <strong>Send urgent messages to families of everyone checked in</strong> for that role on the workspace's <strong>Roles</strong> tab.</p>
+<hr />
+<h3 id="programs--your-logo-and-colors">Your logo and colors</h3>
+<p>Under <strong>CheckMate → Settings → Branding</strong>, choose <strong>CheckMate blue</strong>, <strong>Use this website's logo and colors</strong>, or <strong>Choose a logo and colors</strong>. The app, check-in and sign-up pages, the account page, stations and CheckMate's emails all follow it. Check in always stays green and check out yellow, and CheckMate keeps text readable on any color. With organizations on, each organization can have its own. See <a href="#admins--branding-your-logo-and-colors">Branding</a>.</p>
+<figure class="ck-fig"><img loading="lazy" alt="The same screens with the website's logo and color, and with a chosen logo and color" src="images/branding-examples.png" /></figure>
+<p>Each person can also pick <strong>Light</strong>, <strong>Dark</strong> or <strong>System</strong> in the app's top bar or under <strong>Account → Appearance</strong>.</p>
+<h3 id="programs--train-your-team-with-practice-mode">Train your team with practice mode</h3>
+<p>Before your first real Sunday, a workspace admin or coordinator opens <strong>Home → Practice check-in</strong> and presses <strong>Start practice for</strong> the workspace. The team gets a private copy of the workspace with six sample families and an activity open every day, and a guide of things to try: household codes, an allergy, a pickup code, a not-allowed pickup, guests, and a practice station. Nothing is emailed or texted, and nothing shows in real reports. <strong>End practice and delete it</strong> removes it all. See <a href="#staff--practice-before-a-real-sunday">Practice before a real Sunday</a>.</p>
+<figure class="ck-fig"><img loading="lazy" src="images/staff-practice-guide.png" alt="The practice guide in the app" width="260"></figure>
+<h3 id="programs--dashboards-reports-and-downloads">Dashboards, reports and downloads</h3>
+<ul>
+<li>Each workspace's <strong>Dashboard</strong> (in the app and in wp-admin) shows check-ins, people, first-time guests and the average per session, a chart per week, each room's busiest session against its capacity, and how people checked in.</li>
+<li><strong>Download</strong> gives attendance as a CSV. Phone and email columns are included only for roles with <strong>See contact details</strong>, and each download is logged.</li>
+<li><strong>CheckMate → Reports</strong> totals every workspace you oversee, with numbers only.</li>
+<li><strong>CheckMate → People → Export CSV</strong> downloads households' contact details.</li>
+</ul>
+<p>See <a href="#admins--9-dashboard-and-reports">Dashboard and reports</a>.</p>
+<h3 id="programs--spanish-and-other-languages">Spanish and other languages</h3>
+<p>CheckMate follows the site language in <strong>Settings → General → Site Language</strong>: English, Spanish (Spain, <strong>es_ES</strong>) or Spanish (Mexico and Latin America, <strong>es_MX</strong>). The app, check-in and sign-up pages, emails, texts and wp-admin screens all switch. To add another language, translate <code>languages/checkmate-checkin.pot</code> with a plugin such as Loco Translate, or with Poedit.</p>
+<p><img loading="lazy" src="images/staff-coordinator-es.png" alt="The Coordinator screen in Spanish" width="260"> <img loading="lazy" src="images/member-household-es.png" alt="Mi familia: the household screen in Spanish" width="260"></p>
+<hr />
+<h3 id="programs--a-checklist-for-every-program">A checklist for every program</h3>
+<p>Before the first real day:</p>
+<ul>
+<li>[ ] The site uses <strong>HTTPS</strong> and its time zone (<strong>Settings → General</strong>) is your own, not UTC: weekly activities open at the site's local time.</li>
+<li>[ ] Email from the site arrives (try <strong>I'm new</strong> with your own email). Add an SMTP plugin if it does not.</li>
+<li>[ ] The workspace's <strong>Who can use its links</strong> and <strong>Modules</strong> fit the program.</li>
+<li>[ ] Each activity is <strong>Open</strong>, on the right day and times, with the check-in rules you want.</li>
+<li>[ ] Your team has their roles, and has tried <a href="#programs--train-your-team-with-practice-mode">practice mode</a>.</li>
+<li>[ ] QR codes are printed or ready on a screen, and stations are set up and locked.</li>
+<li>[ ] You checked in your own family once, start to finish, and checked them out.</li>
+</ul></section>
 <section id="admins" class="ck-part"><h2 id="admins--setting-up-and-running-checkmate">Setting up and running CheckMate</h2>
 <p>For site administrators, CheckMate Managers and workspace admins. Everything here is in wp-admin, under the <strong>CheckMate</strong> menu. If CheckMate is not installed yet, start with <a href="https://github.com/qrussell/checkmate-checkin/blob/main/docs/INSTALL.md" target="_top">Installing CheckMate</a>.</p>
 <p><strong>On this page:</strong> <a href="#admins--start-here-the-setup-wizard">The setup wizard</a> · <a href="#admins--1-settings">Settings</a> · <a href="#admins--2-workspaces">Workspaces</a> · <a href="#admins--3-people-and-roles">People and roles</a> · <a href="#admins--4-rooms-kids-check-in">Rooms</a> · <a href="#admins--5-activities-and-qr-codes">Activities and QR codes</a> · <a href="#admins--6-registration">Registration</a> · <a href="#admins--7-volunteer-schedules">Volunteer schedules</a> · <a href="#admins--8-the-people-directory">The People directory</a> · <a href="#admins--9-dashboard-and-reports">Dashboard and reports</a> · <a href="#admins--10-the-log">The log</a> · <a href="#admins--11-oversight-site-admins">Oversight</a> · <a href="#admins--12-who-can-open-wp-admin">Who can open wp-admin</a></p>
@@ -297,12 +578,14 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <p>Click <strong>Save Changes</strong> when you are done.</p>
 <h4 id="admins--branding-your-logo-and-colors">Branding: your logo and colors</h4>
 <p>At the bottom of <strong>Settings</strong>, <strong>Branding</strong> sets the logo and colors of the app, the check-in and sign-up pages, the account page and stations:</p>
+<figure class="ck-fig"><img loading="lazy" alt="Branding: CheckMate blue, the website's logo and colors, or a logo and colors you choose" src="images/admin-settings-branding.png" /></figure>
 <ul>
 <li><strong>CheckMate blue, no logo</strong>: the standard look.</li>
 <li><strong>Use this website's logo and colors</strong>: your site's logo (or its site icon) and the main color of your theme. The setting shows what it found.</li>
 <li><strong>Choose a logo and colors</strong>: pick a logo from the media library, a main color for buttons and headings, and a color for the app's top bar.</li>
 </ul>
-<p>Check in stays green, check out yellow and remove red whatever you choose, and CheckMate darkens a light color or switches text to dark so everything stays readable. With organizations on, each organization can have its own branding (CheckMate → Organizations → an organization), or follow the site's. Pages for its activities and its stations use it. CheckMate's emails carry the same logo and colors.</p>
+<p>Check in stays green, check out yellow and remove red whatever you choose, and CheckMate darkens a light color or switches text to dark so everything stays readable. With organizations on, each organization can have its own branding (CheckMate → Organizations → an organization), or follow the site's. Pages for its activities and its stations use it. CheckMate's emails carry the same logo and colors, and a sign-in or pickup code shows as a large boxed code that is easy to read.</p>
+<figure class="ck-fig"><img loading="lazy" alt="CheckMate emails: a sign-in code and a pickup code in the site's colors" src="images/email-examples.png" /></figure>
 <h4 id="admins--sign-in-and-sign-up-qr-codes-and-qr-codes-only">Sign-in and sign-up QR codes, and "QR codes only"</h4>
 <figure class="ck-fig"><img loading="lazy" alt="Sign-in and sign-up QR codes on the Settings page, with their shortcodes" src="images/admin-settings-access.png" /></figure>
 <p>Under the front door QR code are two more: <strong>Sign in</strong> (opens the app) and <strong>Create an account</strong>. Print them, or put them on a page of your website with the shortcodes <code>[checkmate_qr link="signin"]</code> and <code>[checkmate_qr link="signup"]</code>. The shortcode shows the QR code with a tap-here link under it, for people who are reading the page on their phone.</p>
@@ -416,6 +699,10 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <li><strong>Modules</strong> switch features on and off: Registration, Check-in, Secure pickup, Rooms and ratios, Card numbers, Volunteer shifts and Labels. Messaging is listed but not built yet. Switching Registration, Check-in or Secure pickup off turns it off on every activity in the workspace.</li>
 <li><strong>Card numbers</strong>, for when the check-in table hands out numbered cards: choose whether a card number is <strong>optional</strong> or <strong>required</strong> for every child checked in, whether card numbers are <strong>numbers only</strong> or <strong>letters and numbers</strong>, how long they can be, and whether <strong>staff can check a child out with their card</strong> in place of the pickup code. Siblings can share a card by entering the same number; CheckMate never lets two families hold the same card at once.</li>
 <li><strong>Save as a template</strong> keeps this workspace's modules, audience and roles, so new workspaces can start from it.</li>
+<li><strong>Workspace link and QR code</strong> opens this workspace in the app. Share it with the people who belong, or put it on a page of your website with the shortcode shown, such as <code>[checkmate_qr link="workspace" id="admins--1"]</code>. People who are not signed in sign in or create their account first, then land in the workspace. Who can use it follows <strong>Who can use its links</strong>. <strong>Make a new link</strong> retires the old link and printed codes.</li>
+</ul>
+<figure class="ck-fig"><img loading="lazy" alt="The workspace link and QR code with its shortcode and Make a new link" src="images/admin-ws-link.png" /></figure>
+<ul>
 <li><strong>Check-in stations</strong> lists the tablets set up as stations for this workspace. Click <strong>Revoke</strong> to end one at once, for example when a tablet is lost.</li>
 <li><strong>Archive workspace</strong> stops its links but keeps everything. <strong>Delete workspace</strong> works only when it has no activities.</li>
 </ul>
@@ -534,7 +821,7 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <figure class="ck-fig"><img loading="lazy" alt="CheckMate → People: households with their code, people, owner and contact" src="images/admin-people.png" /></figure>
 <ul>
 <li><strong>Search</strong> by household or person name, code, email or phone.</li>
-<li>Click a household to edit its people, alerts, private notes and pickup lists.</li>
+<li>Click a household to edit its people, alerts, private notes and pickup lists. Its <strong>People</strong> table works like Rooms: change any rows, add people in the empty rows at the bottom, <strong>Remove</strong> (and <strong>Undo</strong>) as needed, then one <strong>Save</strong> saves them all.</li>
 <li><strong>Add a household</strong> at the bottom adds a family ahead of time.</li>
 <li><strong>Export CSV</strong> downloads the contact details.</li>
 </ul>
@@ -651,9 +938,10 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <h3 id="staff--checking-children-out">Checking children out</h3>
 <p>There are two ways to check a child out of a kids' activity.</p>
 <p><strong>With the pickup code (usual).</strong> The parent shows or tells you the 4-character pickup code they got at check-in. On a station, they type it in the code box on the check-in screen, or you type it for them. The children checked in with that code are listed. Tick who is going home, type who is picking up, and tap <strong>Check out</strong>.</p>
-<figure class="ck-fig"><img loading="lazy" alt="A staff station after typing a pickup code: Leo and Sofia ticked and Maria Diaz picking up" src="images/staff-checkout.png" /></figure>
+<figure class="ck-fig"><img loading="lazy" alt="A staff station after typing a pickup code: Leo and Sofia ticked, then who is picking up and Check out" src="images/staff-checkout.png" /></figure>
 <p><strong>From Who's here.</strong> For each child, type who is picking up under <strong>Picked up by</strong> and the <strong>Pickup code</strong>, then tap <strong>Check out</strong>. If the parent lost the code, tick <strong>No code: I checked who is picking up another way</strong> only after you have checked who they are, for example against the <strong>May pick up</strong> list and a photo ID.</p>
 <p><strong>With a card number.</strong> When your workspace hands out numbered cards (the <strong>Card numbers</strong> module), each child's card shows in Who's here as a yellow <strong>Card 7</strong> tag, and on their label. When a parent hands the card back, type its number in <strong>Check out by card</strong> at the top of Who's here and tap <strong>Find</strong>: only the children holding that card are listed, with the card number already filled in. Type who is picking up and tap <strong>Check out</strong> for each child. Brothers and sisters can share a card, so after the first one you come back to the same card for the next. If a family checked in before they got a card, open <strong>Add card number</strong> under the child to give them one. Families cannot check out with a card from their own phone.</p>
+<figure class="ck-fig"><img loading="lazy" alt="Who's here filtered to card 12: the child holding it, ready to check out" src="images/staff-card-find.png" /></figure>
 <p>Parents who are signed in, and the authorized adults they added who have an account, can also check their own children out from their phone without the code.</p>
 <p>A self check-in kiosk never checks anyone out; children leave through staff.</p>
 <h3 id="staff--alerts-and-pickup-warnings">Alerts and pickup warnings</h3>
@@ -827,6 +1115,10 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <li>
 <p>Later, under <strong>Account</strong>, you can <strong>set a password</strong> or <strong>link Google</strong>, so you can sign in either way.</p>
 </li>
+<li>Once you are signed in, the account page starts with a big green <strong>Open the app to check in</strong> button and the activities open right now, so you are one tap from checking in. While your children are checked in, their pickup code shows there too.</li>
+</ul>
+<figure class="ck-fig"><img loading="lazy" src="images/member-account-start.png" alt="The account page: Open the app to check in, the activities open now, and today's pickup code" width="300"></figure>
+<ul>
 <li>If someone invited you by email, open the link in the email: it creates your account (or signs you in) and adds you to their program.</li>
 </ul>
 <p>The code works for 15 minutes, and stops after 5 wrong tries: type your email again for a new one. Accounts that can change the website (editors and administrators) always sign in with their password. Five wrong passwords lock an account for 15 minutes, and you get an email about it.</p>
@@ -840,8 +1132,9 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <figure class="ck-fig"><img loading="lazy" src="images/member-install-qr.png" alt="The Get the app card at the top of a check-in page opened from a QR code" width="300"></figure>
 <p><img loading="lazy" src="images/member-install-android.png" alt="The Install the app card on Android, with an Install button" width="300"> <img loading="lazy" src="images/member-install-iphone.png" alt="The Install the app card on iPhone: tap Share, scroll down and tap Add to Home Screen, then tap Add" width="300"></p>
 <p>Not now? Tap <strong>×</strong> on the card and it stays away for 30 days. Scan a QR code and tap <strong>Get the app</strong> whenever you want it back. The card never shows inside the installed app, or on a check-in station.</p>
-<figure class="ck-fig"><img loading="lazy" src="images/member-app-home.png" alt="The app's home screen: My workspaces tiles, activities open for check-in, and the card for installing the app" width="300"></figure>
-<p><strong>Home</strong> shows the programs you belong to (with your role in each) and what is open for check-in. The menu at the bottom has <strong>My pass</strong>, <strong>My schedule</strong> (if you volunteer), <strong>Sign up</strong> and <strong>Household</strong>. <strong>Account</strong>, at the top right, is where you change your contact details and password, and link or unlink Google. If you run a workspace, <strong>Manage workspaces</strong> on Home opens its settings, people and roles; if your organization lets members start their own (a potluck sheet, say), <strong>New workspace</strong> is there too.</p>
+<figure class="ck-fig"><img loading="lazy" src="images/member-app-home.png" alt="The app's home screen: today's pickup code with Share code, My workspaces tiles and activities open for check-in" width="300"></figure>
+<p><strong>Home</strong> shows the programs you belong to (with your role in each) and what is open for check-in. The menu at the bottom has <strong>My pass</strong>, <strong>My schedule</strong> (if you volunteer), <strong>Sign up</strong> and <strong>Household</strong>. <strong>Account</strong>, at the top right, is where you change your contact details and password, and link or unlink Google. The half-filled circle next to <strong>Account</strong> switches the app between <strong>Light</strong>, <strong>Dark</strong> and <strong>System</strong> (follows your phone); <strong>Account → Appearance</strong> has the same choice. If you run a workspace, <strong>Manage workspaces</strong> on Home opens its settings, people and roles; if your organization lets members start their own (a potluck sheet, say), <strong>New workspace</strong> is there too.</p>
+<figure class="ck-fig"><img loading="lazy" alt="The app in light and dark mode, and the Light, Dark and System choice" src="images/theme-switch.png" /></figure>
 <h3 id="families--notifications-on-your-phone">Notifications on your phone</h3>
 <p>Turn on notifications and your pickup code, check-in confirmations, volunteer reminders and registration messages arrive on your phone right away, instead of by email. If someone else in your household checks the children in, you get a notification too.</p>
 <ul>
@@ -865,7 +1158,7 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <figure class="ck-fig"><img loading="lazy" src="images/member-household-person.png" alt="Editing a child: name, child or adult, date of birth, school grade, alerts and private notes for staff" width="300"></figure>
 <p>For each child you can add:</p>
 <ul>
-<li><strong>Date of birth</strong> and <strong>School grade</strong>, so they go to the right room at check-in;</li>
+<li><strong>Date of birth</strong> (pick the month, day and year from three lists, which is easy on any phone) and <strong>School grade</strong>, so they go to the right room at check-in;</li>
 <li><strong>Allergies or medical alerts</strong>, shown to staff and printed on name labels;</li>
 <li><strong>Private notes for staff</strong>, which only staff who need them can see, and which are never printed.</li>
 </ul>
@@ -892,7 +1185,7 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 </ul>
 <h3 id="families--my-pass">My pass</h3>
 <p><strong>My pass</strong> shows your household code as a QR code.</p>
-<figure class="ck-fig"><img loading="lazy" src="images/member-pass.png" alt="My pass: the household's QR code and code R7C8HJ" width="300"></figure>
+<figure class="ck-fig"><img loading="lazy" src="images/member-pass.png" alt="My pass: the household's QR code and code CGWXJS" width="300"></figure>
 <p>At a check-in station, tap <strong>Scan a pass</strong> and hold your phone up to the tablet's camera, or type the code shown under the QR code. Anyone with your pass can check your household in, so share it only with people you trust.</p>
 <h3 id="families--checking-in-and-picking-up">Checking in and picking up</h3>
 <p>Scan the QR code on the sign at the door, or tap the activity on the app's <strong>Home</strong>.</p>
@@ -903,7 +1196,7 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <h4 id="families--when-you-are-signed-in">When you are signed in</h4>
 <figure class="ck-fig"><img loading="lazy" src="images/member-checkin-select.png" alt="The check-in page for a signed-in parent: tick Leo and Sofia, then Check in" width="300"></figure>
 <p>Tick who is checking in and tap <strong>Check in</strong>. (<strong>Check out</strong> works the same way when you leave.)</p>
-<figure class="ck-fig"><img loading="lazy" src="images/member-checkin-done.png" alt="Checked in: Leo to Elementary, Sofia to Preschool, and the pickup code S6DF" width="300"></figure>
+<figure class="ck-fig"><img loading="lazy" src="images/member-checkin-done.png" alt="Checked in: Leo to Elementary, Sofia to Preschool, and the pickup code UCT9" width="300"></figure>
 <p>At a kids' activity you see which room each child goes to, and a <strong>pickup code</strong>. You need the pickup code to collect your children. With notifications on, it arrives on your phone as a notification. Without them, we email it to you, so you can find it again later, and text it too if you chose text messages under Household. While your children are checked in, the code also shows at the top of <strong>Home</strong> and <strong>My pass</strong> in the app, and on your account page. Tap <strong>Share code</strong> to send it to whoever picks them up.</p>
 <h4 id="families--with-your-household-code">With your household code</h4>
 <p>If you are not signed in (or are using a check-in station), type your <strong>household code</strong> under <strong>Have a code?</strong> and tap <strong>Continue</strong>. Tick who is checking in, type your name and tap <strong>Check in</strong>.</p>
@@ -913,7 +1206,7 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <p>Don't want an account? Open <strong>Check in as a guest, without an account</strong> (on a check-in station it says <strong>New here? Check in as a guest</strong>), type each child's name and age, or school grade (tap <strong>+ Add another person</strong> for more), your name and your mobile phone, and, if you like, your email. Tap <strong>Check in</strong>.</p>
 <figure class="ck-fig"><img loading="lazy" src="images/guest-checkin-form.png" alt="The guest check-in form: each child's name, age and school grade, then your name, mobile phone and optional email" width="300"></figure>
 <p>You get a pickup code by text (and by email, if you typed one), and the screen shows each child's room. We ask the age only to choose the room, and don't keep it. Nothing is saved, so you type everyone again next time: choose <strong>I'm new</strong> instead to be remembered. If no room fits, the screen asks you to see a staff member.</p>
-<figure class="ck-fig"><img loading="lazy" src="images/guest-checkin-done.png" alt="A guest's check-in: Olivia Hart checked in to Preschool, with pickup code JTP5" width="300"></figure>
+<figure class="ck-fig"><img loading="lazy" src="images/guest-checkin-done.png" alt="A guest's check-in: Olivia Hart checked in to Preschool, with pickup code 4BAQ" width="300"></figure>
 <h4 id="families--picking-up">Picking up</h4>
 <p>Show or tell the staff member your <strong>pickup code</strong>, or type it at a staff station, tick who is going home and tap <strong>Check out</strong>. If you are signed in, or someone you added under "Who else may pick up" is signed in, you can also check your children out from your own phone. Self check-in kiosks don't do check-outs: pick up through staff.</p>
 <h4 id="families--urgent-messages">Urgent messages</h4>
@@ -928,7 +1221,7 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <li>Fill in your name, email and mobile phone, and choose whether to get your confirmation by <strong>Email</strong> or <strong>Text message</strong>.</li>
 <li>Answer the event's questions, and tap <strong>Register</strong>.</li>
 </ol>
-<figure class="ck-fig"><img loading="lazy" src="images/member-register-done.png" alt="You're registered: confirmation code F448GS, the names, the event's note and Cancel registration" width="300"></figure>
+<figure class="ck-fig"><img loading="lazy" src="images/member-register-done.png" alt="You're registered: confirmation code ZKSJVS, the names, the event's note and Cancel registration" width="300"></figure>
 <p>You get a <strong>confirmation code</strong> and a link by email or text. Keep it: the link lets you see or <strong>cancel</strong> your registration, and the code checks you in at the event. If the event is full and has a waitlist, you are put on the waitlist and told when a place opens up.</p>
 <h3 id="families--your-volunteer-schedule">Your volunteer schedule</h3>
 <p>If you serve on a team, <strong>My schedule</strong> lists your shifts.</p>
