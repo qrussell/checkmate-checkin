@@ -6,7 +6,8 @@
  * Version:     0.1.0-beta.5
  * Requires at least: 6.4
  * Requires PHP: 7.4
- * Author:      Quentin Russell
+ * Author:      cielocloud.org
+ * Author URI:  https://cielocloud.org
  * License:     GPL v2 or later
  * Text Domain: checkmate-checkin
  * Domain Path: /languages

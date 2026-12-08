@@ -13,6 +13,9 @@ All notable changes to CheckMate. Each version's section is published word for w
 * **Notifications on your phone.** People can turn on notifications in the app (a card on **Home**, or **Account** → **Notifications**). Pickup codes, check-in confirmations, volunteer reminders and registration messages then arrive on their phone first, and by email only when they have no device with notifications on (or by text, if they chose texts). A co-parent gets a notification when someone else checks the children in. **Urgent messages** now also go as a notification (marked urgent, it stays on screen) as well as by email and text, and the sender sees each family's app result and how many notifications went out. Works on Android, desktop browsers, and iPhone or iPad once the app is on the Home Screen. Self-hosted: the site makes its own signing key on activation, so no Google, Apple or Firebase account is needed. Each person can see and remove their devices; signing out on a phone turns its notifications off. In English and Spanish.
 * **Telnyx for text messages.** CheckMate → Settings → **Text messages** now offers Telnyx next to Twilio (usually about half the price per text). Texts are optional: with them off, messages go by app notification and email. The `chkm_send_text` filter still lets another plugin send them.
 
+### Changed
+* The plugin's author on the WordPress **Plugins** screen is now **cielocloud.org** (linking to https://cielocloud.org).
+
 ### Fixed
 * Approving a self-serve draft now switches on the kids features it asked for (pickup codes, rooms), not only those of its type.
 * On Add workspace in wp-admin, two short choices could sit side by side; each is on its own line again.
