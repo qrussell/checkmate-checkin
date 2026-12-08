@@ -26,6 +26,7 @@ $chkm_open     = $chkm_event ? [] : array_values( array_filter( chkm_get_events(
 	<?php if ( $chkm_event ) : ?>
 		<link rel="stylesheet" href="<?php echo esc_url( CHKM_URL . 'assets/register.css?ver=' . CHKM_VERSION ); ?>">
 		<link rel="stylesheet" href="<?php echo esc_url( CHKM_URL . 'assets/checkin-parts.css?ver=' . CHKM_VERSION ); ?>">
+		<link rel="stylesheet" href="<?php echo esc_url( CHKM_URL . 'assets/account.css?ver=' . CHKM_VERSION ); ?>">
 	<?php endif; ?>
 </head>
 <body class="chkm-checkin<?php echo $chkm_event ? ' chkm-checkin-event' : ''; ?>">

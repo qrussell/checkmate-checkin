@@ -27,11 +27,13 @@ Under **CheckMate → Settings**, choose the sign-up mode:
 
 | Mode | What happens | Good for |
 |---|---|---|
-| **Open** (default) | Anyone can create an account on the account page and confirms their email address | Churches and open programs |
-| **Needs approval** | New accounts wait until a CheckMate Manager approves them | Sites that want to know everyone first |
+| **Open** (default) | Anyone can create an account: they type their name and email and confirm it with a 6-digit code, and get the Member role | Churches and open programs |
+| **Needs approval** | People confirm their email the same way and can check their own household in to activities open to everyone; the Member role waits until a CheckMate Manager approves them | Sites that want to know everyone first |
 | **Invite only** | People need an invite from a workspace | Daycares and schools with enrolled families |
 
 Whatever the mode, a workspace admin can **invite** someone by email with a role. The link lets them create an account (even when sign-up is invite only) or sign in, and puts them in the workspace.
+
+Nobody needs a password to start: every QR code page has **I'm new** and **Sign in** tabs, and both work with a code sent by email. Members can add a password or link Google later. Accounts that can edit the website (`edit_posts`) never sign in by code (filter: `chkm_code_signin_allowed`).
 
 Existing WordPress users sign in on the account page with their usual username or email and password. You do not need WordPress' own **Anyone can register** setting; leave it off unless the website needs it for something else.
 

@@ -12,7 +12,8 @@
  *   in the QR codes), a check-in or sign-up link of an activity, or a link
  *   that carries the pass (emails, the installed app's start address); or
  * - opens a link from an email that carries its own token: a workspace or
- *   co-parent invite, an email confirmation, a Google link confirmation.
+ *   co-parent invite, an email confirmation, a sign-in code, a Google link
+ *   confirmation.
  *
  * Any of those leaves a "pass" cookie on the device for a year, so later
  * visits, and signing in again after signing out, keep working. The pass is
@@ -245,6 +246,9 @@ function chkm_account_request_has_token() {
 		return true;
 	}
 	if ( isset( $_GET['chkm_invite'] ) && chkm_get_invite( sanitize_text_field( wp_unslash( $_GET['chkm_invite'] ) ) ) ) {
+		return true;
+	}
+	if ( isset( $_GET['chkm_ec'] ) && function_exists( 'chkm_email_code_get' ) && chkm_email_code_get( sanitize_text_field( wp_unslash( $_GET['chkm_ec'] ) ) ) ) {
 		return true;
 	}
 	if ( isset( $_GET['chkm_link'] ) ) {

@@ -106,3 +106,63 @@
 	color: #2f6fde;
 	text-decoration: underline;
 }
+
+/* "I'm new" / "Sign in" switch: radio buttons, no JavaScript needed. */
+.chkm-start {
+	position: relative;
+}
+
+.chkm-tab-radio {
+	position: absolute;
+	opacity: 0;
+	pointer-events: none;
+}
+
+.chkm-tabs {
+	display: flex;
+	gap: 4px;
+	padding: 4px;
+	margin: 0 0 12px;
+	border-radius: 12px;
+	background: rgba(127, 127, 127, 0.14);
+}
+
+.chkm-tabs label {
+	flex: 1;
+	padding: 10px 8px;
+	border-radius: 9px;
+	font-weight: 700;
+	text-align: center;
+	cursor: pointer;
+}
+
+.chkm-tab-new:checked ~ .chkm-tabs label[for^="chkm-tab-new"],
+.chkm-tab-in:checked ~ .chkm-tabs label[for^="chkm-tab-in"] {
+	background: var(--chkm-accent, #2f6fde);
+	color: #fff;
+}
+
+.chkm-tab-new:focus-visible ~ .chkm-tabs label[for^="chkm-tab-new"],
+.chkm-tab-in:focus-visible ~ .chkm-tabs label[for^="chkm-tab-in"] {
+	outline: 2px solid var(--chkm-accent, #2f6fde);
+	outline-offset: 2px;
+}
+
+.chkm-start .chkm-tab-new ~ .chkm-tab-panel {
+	display: none;
+}
+
+.chkm-tab-new:checked ~ .chkm-panel-new,
+.chkm-tab-in:checked ~ .chkm-panel-signin {
+	display: block !important;
+}
+
+.chkm-password-signin {
+	margin-top: 16px;
+}
+
+.chkm-password-signin summary {
+	cursor: pointer;
+	text-align: center;
+	opacity: 0.85;
+}
