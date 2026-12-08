@@ -1,0 +1,1141 @@
+<?php
+/**
+ * Printable QR code posters for an activity.
+ *
+ * A poster carries the organization's logo and name, the activity's name, a
+ * large QR code and short "how to check in" steps, in colors taken from the
+ * brand and from the logo itself. Its look (theme) follows the kind of
+ * program: Sunday kids at church, VBS, a classroom, youth, a serving team,
+ * small groups or an event, each with its own drawings (see poster-art.php).
+ * An activity that matches none of them gets the simple poster: logo,
+ * organization, activity and QR code. The theme can be changed per activity.
+ *
+ * The poster is one SVG, drawn here, so the page can print it and the browser
+ * can also save it as PDF, PNG or SVG (assets/poster.js).
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+require_once __DIR__ . '/poster-art.php';
+
+define( 'CHKM_POSTER_OPTION', 'chkm_poster_choices' );
+
+/**
+ * The poster themes.
+ *
+ * Each has a label, the ribbon line, whether it is for children, and its
+ * drawings: beside the QR code (sides) and around the title (title).
+ * A drawing is [ name, x, y, size, rotate, color, seed ] on a Letter page
+ * 850 units wide (see chkm_art_place()).
+ *
+ * @return array<string,array>
+ */
+function chkm_poster_themes() {
+	$stars = [
+		[ 'star', 92, 236, 46, -12, 'sun' ],
+		[ 'sparkle', 140, 300, 30, 0, 'c2' ],
+		[ 'star', 760, 312, 42, 14, 'c3' ],
+		[ 'sparkle', 712, 228, 32, 0, 'c1' ],
+		[ 'dot', 70, 330, 12, 0, 'c1' ],
+		[ 'dot', 792, 222, 12, 0, 'sun' ],
+	];
+	$kids  = __( 'Mobile check-in · Fast, safe & easy', 'checkmate-checkin' );
+	$all   = __( 'Mobile check-in · Quick & easy', 'checkmate-checkin' );
+	$t     = [
+		'kids_church'  => [
+			'label'  => __( 'Kids at church', 'checkmate-checkin' ),
+			'ribbon' => $kids,
+			'kids'   => true,
+			'sides'  => [
+				[ 'church', 120, 560, 160 ],
+				[ 'kid', 112, 745, 140, 0, 'c2', 1 ],
+				[ 'sun', 735, 545, 125 ],
+				[ 'kid', 740, 745, 140, 0, 'c3', 2 ],
+				[ 'heart', 196, 660, 38, -10, 'c3' ],
+				[ 'rainbow', 668, 640, 70, 0 ],
+			],
+			'title'  => $stars,
+		],
+		'vbs'          => [
+			'label'  => __( 'VBS or summer camp', 'checkmate-checkin' ),
+			'ribbon' => $kids,
+			'kids'   => true,
+			'sides'  => [
+				[ 'tent', 118, 560, 150, 0, 'c2' ],
+				[ 'campfire', 120, 745, 110 ],
+				[ 'compass', 735, 545, 115, 12 ],
+				[ 'kid', 740, 745, 140, 0, 'c1', 4 ],
+				[ 'flag', 205, 650, 56, 8, 'c3' ],
+			],
+			'title'  => $stars,
+		],
+		'classroom'    => [
+			'label'  => __( 'Classroom or daycare', 'checkmate-checkin' ),
+			'ribbon' => $kids,
+			'kids'   => true,
+			'sides'  => [
+				[ 'block', 100, 540, 100, -8, 'c1', 0 ],
+				[ 'block', 150, 640, 86, 6, 'c2', 1 ],
+				[ 'apple', 112, 760, 110, 0, 'c3' ],
+				[ 'pencil', 740, 540, 140, 0 ],
+				[ 'book', 738, 670, 120, 0, 'c2' ],
+				[ 'crayon', 745, 780, 100, 10, 'c1' ],
+			],
+			'title'  => $stars,
+		],
+		'youth'        => [
+			'label'  => __( 'Youth group', 'checkmate-checkin' ),
+			'ribbon' => $all,
+			'kids'   => false,
+			'sides'  => [
+				[ 'note', 112, 560, 120, 0, 'c1' ],
+				[ 'splat', 118, 740, 130, 0, 'c3' ],
+				[ 'bubble', 738, 555, 125, 0, 'c2' ],
+				[ 'bolt', 740, 745, 120, 12, 'sun' ],
+			],
+			'title'  => $stars,
+		],
+		'volunteers'   => [
+			'label'  => __( 'Serving team', 'checkmate-checkin' ),
+			'ribbon' => __( 'Thank you for serving!', 'checkmate-checkin' ),
+			'kids'   => false,
+			'sides'  => [
+				[ 'badge', 112, 560, 120, -8, 'c1' ],
+				[ 'grownup', 115, 750, 140, 0, 'c2', 1 ],
+				[ 'clipboard', 738, 555, 120, 8, 'c3' ],
+				[ 'cup', 738, 760, 110, 0, 'c1' ],
+				[ 'heart', 205, 650, 44, -10, 'c2' ],
+			],
+			'title'  => $stars,
+		],
+		'small_groups' => [
+			'label'  => __( 'Small group or class', 'checkmate-checkin' ),
+			'ribbon' => $all,
+			'kids'   => false,
+			'sides'  => [
+				[ 'bible', 112, 560, 120, -8, 'c1' ],
+				[ 'cup', 116, 750, 115, 0, 'c2' ],
+				[ 'bubble', 738, 555, 120, 0, 'c3' ],
+				[ 'house', 738, 750, 130, 0, 'c1' ],
+			],
+			'title'  => $stars,
+		],
+		'celebration'  => [
+			'label'  => __( 'Event or party', 'checkmate-checkin' ),
+			'ribbon' => $all,
+			'kids'   => false,
+			'sides'  => [
+				[ 'balloon', 100, 560, 140, -8, 'c1' ],
+				[ 'balloon', 160, 600, 120, 8, 'c3' ],
+				[ 'ticket', 116, 760, 120, 0, 'c2' ],
+				[ 'balloon', 740, 560, 140, 8, 'c2' ],
+				[ 'star', 735, 755, 100, 10, 'sun' ],
+			],
+			'title'  => $stars,
+		],
+		'simple'       => [
+			'label'  => __( 'Simple: name and QR code only', 'checkmate-checkin' ),
+			'ribbon' => '',
+			'kids'   => false,
+			'sides'  => [],
+			'title'  => [],
+		],
+	];
+	/**
+	 * Filter the poster themes.
+	 *
+	 * @param array $t Themes (see chkm_poster_themes()).
+	 */
+	return apply_filters( 'chkm_poster_themes', $t );
+}
+
+/**
+ * The theme a poster starts with: from the activity's name and the kind of
+ * program (the setup wizard's ready-made programs), else the simple poster.
+ *
+ * @param object $event Event row.
+ * @return string Theme key.
+ */
+function chkm_poster_auto_theme( $event ) {
+	$title = strtolower( remove_accents( (string) $event->title ) );
+	$words = [
+		'vbs'          => [ 'vbs', 'vacation bible', 'camp', 'escuela biblica' ],
+		'youth'        => [ 'youth', 'teen', 'student ministr', 'jovenes', 'juvenil' ],
+		'volunteers'   => [ 'volunteer', 'serving', 'serve team', 'voluntari', 'servidores' ],
+		'small_groups' => [ 'small group', 'bible study', 'life group', 'grupo', 'estudio biblico' ],
+		'celebration'  => [ 'party', 'festival', 'picnic', 'celebrat', 'fiesta', 'concert', 'fair', 'banquet', 'potluck' ],
+	];
+	foreach ( $words as $theme => $list ) {
+		foreach ( $list as $word ) {
+			if ( false !== strpos( $title, $word ) ) {
+				return $theme;
+			}
+		}
+	}
+	$workspace = chkm_event_workspace( $event );
+	$org       = ! empty( $event->organization_id ) ? chkm_get_organization( $event->organization_id ) : null;
+	$org_type  = $org ? (string) $org->org_type : '';
+	if ( 'kids' === $event->preset || ( $workspace && 'kids' === $workspace->ws_type ) ) {
+		return in_array( $org_type, [ 'school', 'daycare' ], true ) ? 'classroom' : 'kids_church';
+	}
+	if ( $workspace && 'volunteer' === $workspace->ws_type ) {
+		return 'volunteers';
+	}
+	return 'simple';
+}
+
+/**
+ * The theme chosen for an activity's poster, or the automatic one.
+ *
+ * @param object $event Event row.
+ * @return string
+ */
+function chkm_poster_theme_for( $event ) {
+	$choices = (array) get_option( CHKM_POSTER_OPTION, [] );
+	$key     = (string) ( $choices[ (int) $event->id ] ?? '' );
+	return isset( chkm_poster_themes()[ $key ] ) ? $key : chkm_poster_auto_theme( $event );
+}
+
+/**
+ * Remember the theme picked for an activity ('' goes back to automatic).
+ *
+ * @param int    $event_id Event id.
+ * @param string $theme    Theme key or ''.
+ */
+function chkm_poster_save_theme( $event_id, $theme ) {
+	$choices = (array) get_option( CHKM_POSTER_OPTION, [] );
+	if ( '' === $theme || ! isset( chkm_poster_themes()[ $theme ] ) ) {
+		unset( $choices[ (int) $event_id ] );
+	} else {
+		$choices[ (int) $event_id ] = $theme;
+	}
+	update_option( CHKM_POSTER_OPTION, $choices, false );
+}
+
+// ---------------------------------------------------------------------------
+// Colors from the brand and the logo
+// ---------------------------------------------------------------------------
+
+/**
+ * Hue (0-360), saturation and lightness (0-1) of a color.
+ *
+ * @param int $r Red.
+ * @param int $g Green.
+ * @param int $b Blue.
+ * @return float[]
+ */
+function chkm_rgb_hsl( $r, $g, $b ) {
+	$r  /= 255;
+	$g  /= 255;
+	$b  /= 255;
+	$max = max( $r, $g, $b );
+	$min = min( $r, $g, $b );
+	$l   = ( $max + $min ) / 2;
+	if ( $max === $min ) {
+		return [ 0.0, 0.0, $l ];
+	}
+	$d = $max - $min;
+	$s = $l > 0.5 ? $d / ( 2 - $max - $min ) : $d / ( $max + $min );
+	if ( $max === $r ) {
+		$h = ( $g - $b ) / $d + ( $g < $b ? 6 : 0 );
+	} elseif ( $max === $g ) {
+		$h = ( $b - $r ) / $d + 2;
+	} else {
+		$h = ( $r - $g ) / $d + 4;
+	}
+	return [ $h * 60, $s, $l ];
+}
+
+/**
+ * A color from hue, saturation and lightness.
+ *
+ * @param float $h Hue 0-360.
+ * @param float $s Saturation 0-1.
+ * @param float $l Lightness 0-1.
+ * @return string #rrggbb
+ */
+function chkm_hsl_hex( $h, $s, $l ) {
+	$h   = fmod( fmod( $h, 360 ) + 360, 360 ) / 360;
+	$hue = function ( $p, $q, $t ) {
+		$t = $t < 0 ? $t + 1 : ( $t > 1 ? $t - 1 : $t );
+		if ( $t < 1 / 6 ) {
+			return $p + ( $q - $p ) * 6 * $t;
+		}
+		if ( $t < 1 / 2 ) {
+			return $q;
+		}
+		if ( $t < 2 / 3 ) {
+			return $p + ( $q - $p ) * ( 2 / 3 - $t ) * 6;
+		}
+		return $p;
+	};
+	if ( 0.0 === (float) $s ) {
+		$r = $g = $b = $l; // phpcs:ignore Squiz.PHP.DisallowMultipleAssignments.Found
+	} else {
+		$q = $l < 0.5 ? $l * ( 1 + $s ) : $l + $s - $l * $s;
+		$p = 2 * $l - $q;
+		$r = $hue( $p, $q, $h + 1 / 3 );
+		$g = $hue( $p, $q, $h );
+		$b = $hue( $p, $q, $h - 1 / 3 );
+	}
+	return sprintf( '#%02x%02x%02x', round( $r * 255 ), round( $g * 255 ), round( $b * 255 ) );
+}
+
+/**
+ * Two colors mixed.
+ *
+ * @param string $a      #rrggbb.
+ * @param string $b      #rrggbb.
+ * @param float  $amount Share of $a, 0-1.
+ * @return string
+ */
+function chkm_mix_hex( $a, $b, $amount ) {
+	$x = chkm_hex_rgb( $a );
+	$y = chkm_hex_rgb( $b );
+	if ( ! $x || ! $y ) {
+		return $a;
+	}
+	$out = '#';
+	for ( $i = 0; $i < 3; $i++ ) {
+		$out .= sprintf( '%02x', round( $x[ $i ] * $amount + $y[ $i ] * ( 1 - $amount ) ) );
+	}
+	return $out;
+}
+
+/**
+ * Hue of a color.
+ *
+ * @param string $hex #rrggbb.
+ * @return float[] Hue, saturation, lightness.
+ */
+function chkm_hex_hsl( $hex ) {
+	$rgb = chkm_hex_rgb( $hex );
+	return $rgb ? chkm_rgb_hsl( $rgb[0], $rgb[1], $rgb[2] ) : [ 0.0, 0.0, 0.0 ];
+}
+
+/**
+ * The main colors of an image file: its most used colorful colors, most used
+ * first, each a clearly different hue. White, black and grays are left out.
+ *
+ * @param string $file Image path (PNG, JPEG, GIF or WebP).
+ * @param int    $max  Colors wanted.
+ * @return string[] #rrggbb colors; none without GD or for an unreadable file.
+ */
+function chkm_image_palette( $file, $max = 3 ) {
+	if ( ! function_exists( 'imagecreatefromstring' ) || ! is_readable( $file ) || filesize( $file ) > 8 * MB_IN_BYTES ) {
+		return [];
+	}
+	$cache_key = 'chkm_pal_' . md5( $file . '|' . filemtime( $file ) . '|' . $max );
+	$cached    = get_transient( $cache_key );
+	if ( is_array( $cached ) ) {
+		return $cached;
+	}
+	// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local upload.
+	$img = @imagecreatefromstring( (string) file_get_contents( $file ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- not an image.
+	if ( ! $img ) {
+		return [];
+	}
+	$small = imagecreatetruecolor( 64, 64 );
+	imagealphablending( $small, false );
+	imagesavealpha( $small, true );
+	imagefill( $small, 0, 0, imagecolorallocatealpha( $small, 0, 0, 0, 127 ) );
+	imagecopyresampled( $small, $img, 0, 0, 0, 0, 64, 64, imagesx( $img ), imagesy( $img ) );
+	$buckets = [];
+	$opaque  = 0;
+	for ( $y = 0; $y < 64; $y++ ) {
+		for ( $x = 0; $x < 64; $x++ ) {
+			$px = imagecolorat( $small, $x, $y );
+			if ( ( ( $px >> 24 ) & 127 ) > 64 ) {
+				continue;
+			}
+			++$opaque;
+			$r = ( $px >> 16 ) & 255;
+			$g = ( $px >> 8 ) & 255;
+			$b = $px & 255;
+			list( , $s, $l ) = chkm_rgb_hsl( $r, $g, $b );
+			if ( $s < 0.22 || $l > 0.9 || $l < 0.1 ) {
+				continue;
+			}
+			$key = ( $r >> 5 ) . '-' . ( $g >> 5 ) . '-' . ( $b >> 5 );
+			if ( ! isset( $buckets[ $key ] ) ) {
+				$buckets[ $key ] = [ 0, 0, 0, 0 ];
+			}
+			$buckets[ $key ][0] += $r;
+			$buckets[ $key ][1] += $g;
+			$buckets[ $key ][2] += $b;
+			++$buckets[ $key ][3];
+		}
+	}
+	uasort(
+		$buckets,
+		function ( $a, $b ) {
+			return $b[3] <=> $a[3];
+		}
+	);
+	$out  = [];
+	$hues = [];
+	foreach ( $buckets as $bucket ) {
+		if ( $bucket[3] < max( 3, $opaque * 0.01 ) || count( $out ) >= $max ) {
+			break;
+		}
+		$r   = (int) round( $bucket[0] / $bucket[3] );
+		$g   = (int) round( $bucket[1] / $bucket[3] );
+		$b   = (int) round( $bucket[2] / $bucket[3] );
+		$hsl = chkm_rgb_hsl( $r, $g, $b );
+		foreach ( $hues as $h ) {
+			$d = abs( $h - $hsl[0] );
+			if ( min( $d, 360 - $d ) < 28 ) {
+				continue 2;
+			}
+		}
+		$hues[] = $hsl[0];
+		$out[]  = sprintf( '#%02x%02x%02x', $r, $g, $b );
+	}
+	set_transient( $cache_key, $out, MONTH_IN_SECONDS );
+	return $out;
+}
+
+/**
+ * The logo a poster shows: the brand's logo attachment (large size) and its
+ * original file, for its colors.
+ *
+ * @param int   $org_id Organization id, 0 for the site.
+ * @param array $brand  From chkm_branding().
+ * @return array{url:string,file:string,data:string,width:int,height:int}
+ */
+function chkm_poster_logo( $org_id, array $brand ) {
+	$out = [
+		'url'    => (string) $brand['logo'],
+		'file'   => '',
+		'data'   => '',
+		'width'  => 0,
+		'height' => 0,
+	];
+	if ( '' === $out['url'] ) {
+		return $out;
+	}
+	$settings = chkm_get_branding_settings();
+	if ( $org_id ) {
+		$own = chkm_get_org_branding_settings( $org_id );
+		if ( 'inherit' !== $own['source'] ) {
+			$settings = $own;
+		}
+	}
+	$id = 0;
+	if ( 'custom' === $settings['source'] ) {
+		$id = (int) $settings['logo_id'];
+	} elseif ( 'site' === $settings['source'] ) {
+		$id = (int) get_theme_mod( 'custom_logo' );
+		$id = $id ? $id : (int) get_option( 'site_icon' );
+	}
+	if ( $id && wp_attachment_is_image( $id ) ) {
+		$src  = wp_get_attachment_image_src( $id, 'large' );
+		$file = (string) get_attached_file( $id );
+		if ( $src ) {
+			$out['url']    = (string) $src[0];
+			$out['width']  = (int) $src[1];
+			$out['height'] = (int) $src[2];
+		}
+		$out['file'] = is_readable( $file ) ? $file : '';
+	}
+	// The poster carries the logo inside it, so saving it as an image or PDF keeps it.
+	$uploads = wp_get_upload_dir();
+	$local   = '';
+	if ( 0 === strpos( $out['url'], $uploads['baseurl'] ) ) {
+		$local = $uploads['basedir'] . substr( $out['url'], strlen( $uploads['baseurl'] ) );
+		$real  = realpath( $local );
+		$base  = realpath( $uploads['basedir'] );
+		$local = ( $real && $base && 0 === strpos( $real, $base ) && is_readable( $real ) ) ? $real : '';
+	}
+	if ( '' !== $local && filesize( $local ) <= 2 * MB_IN_BYTES ) {
+		$type = wp_check_filetype( $local );
+		if ( in_array( $type['type'], [ 'image/png', 'image/jpeg', 'image/gif', 'image/webp', 'image/svg+xml' ], true ) ) {
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local upload.
+			$out['data'] = 'data:' . $type['type'] . ';base64,' . base64_encode( (string) file_get_contents( $local ) );
+			if ( ! $out['width'] && 'image/svg+xml' !== $type['type'] ) {
+				$size          = @getimagesize( $local ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+				$out['width']  = $size ? (int) $size[0] : 0;
+				$out['height'] = $size ? (int) $size[1] : 0;
+			}
+		}
+		if ( '' === $out['file'] ) {
+			$out['file'] = $local;
+		}
+	}
+	return $out;
+}
+
+/**
+ * The poster's colors: c1 (the app color, or the logo's main color when the
+ * app keeps CheckMate blue), c2 and c3 (the logo's other colors, or ones that
+ * go with c1), their tints, and darker shades for text and bands.
+ *
+ * @param array  $brand     From chkm_branding().
+ * @param string $logo_file Logo file, '' for none.
+ * @return array<string,string>
+ */
+function chkm_poster_colors( array $brand, $logo_file ) {
+	$logo   = '' !== $logo_file ? chkm_image_palette( $logo_file, 3 ) : [];
+	$colors = [];
+	if ( 'default' !== $brand['source'] && CHKM_DEFAULT_PRIMARY !== $brand['header'] ) {
+		$colors[] = $brand['header'];
+	} elseif ( 'default' !== $brand['source'] && CHKM_DEFAULT_PRIMARY !== $brand['primary'] ) {
+		$colors[] = $brand['primary'];
+	}
+	foreach ( array_merge( $logo, [ $brand['primary'], $brand['header'] ] ) as $hex ) {
+		$hex = chkm_clean_hex( $hex );
+		if ( '' === $hex ) {
+			continue;
+		}
+		$hsl = chkm_hex_hsl( $hex );
+		foreach ( $colors as $have ) {
+			$h = chkm_hex_hsl( $have );
+			$d = abs( $h[0] - $hsl[0] );
+			if ( min( $d, 360 - $d ) < 28 && abs( $h[2] - $hsl[2] ) < 0.25 ) {
+				continue 2;
+			}
+		}
+		$colors[] = $hex;
+	}
+	if ( ! $colors ) {
+		$colors[] = CHKM_DEFAULT_PRIMARY;
+	}
+	// Fill up to three with hues that go with the first.
+	$base = chkm_hex_hsl( $colors[0] );
+	$s    = max( 0.55, $base[1] );
+	$l    = min( 0.5, max( 0.38, $base[2] ) );
+	foreach ( [ 150, -100, 60 ] as $turn ) {
+		if ( count( $colors ) >= 3 ) {
+			break;
+		}
+		$colors[] = chkm_hsl_hex( $base[0] + $turn, $s, $l );
+	}
+	$out = [];
+	foreach ( [ 1, 2, 3 ] as $i ) {
+		$c             = $colors[ $i - 1 ];
+		$out[ "c$i" ]  = $c;
+		$out[ "t$i" ]  = chkm_mix_hex( $c, '#ffffff', 0.14 );
+		$out[ "m$i" ]  = chkm_mix_hex( $c, '#ffffff', 0.45 );
+		$out[ "d$i" ]  = chkm_readable_on_white( $c );
+		$out[ "ink$i" ] = chkm_ink_for( $c );
+	}
+	// The dark band and the title's outline: the darkest brand color, deepened.
+	$dark = $out['c1'];
+	foreach ( [ $out['c2'], $out['c3'] ] as $c ) {
+		if ( chkm_luminance( $c ) < chkm_luminance( $dark ) ) {
+			$dark = $c;
+		}
+	}
+	$out['dark'] = chkm_luminance( $dark ) > 0.08 ? chkm_mix_hex( $dark, '#10131f', 0.55 ) : $dark;
+	return $out;
+}
+
+// ---------------------------------------------------------------------------
+// Drawing the poster
+// ---------------------------------------------------------------------------
+
+/**
+ * Paper sizes, in hundredths of an inch.
+ *
+ * @return array<string,array{label:string,w:int,h:int,css:string}>
+ */
+function chkm_poster_papers() {
+	return [
+		'letter' => [
+			'label' => __( 'Letter (8.5 × 11 in)', 'checkmate-checkin' ),
+			'w'     => 850,
+			'h'     => 1100,
+			'css'   => 'letter',
+		],
+		'a4'     => [
+			'label' => __( 'A4', 'checkmate-checkin' ),
+			'w'     => 827,
+			'h'     => 1169,
+			'css'   => 'A4',
+		],
+	];
+}
+
+/** Letter in the Americas, else A4. */
+function chkm_poster_default_paper() {
+	$locale = get_user_locale();
+	return preg_match( '/^(en_US|en_CA|es_MX|es_US|es_CO|es_VE|es_CL|es_PR|es_GT|es_CR|es_PE|es_DO|fr_CA|pt_BR)/', $locale ) ? 'letter' : 'a4';
+}
+
+/**
+ * Break text into lines that fit a width, at a font size (an estimate the
+ * page's script redoes with real font widths).
+ *
+ * @param string $text  Text.
+ * @param float  $size  Font size.
+ * @param float  $width Line width.
+ * @param float  $em    Average letter width, in em.
+ * @return string[]
+ */
+function chkm_poster_wrap( $text, $size, $width, $em = 0.56 ) {
+	$max   = max( 4, (int) floor( $width / ( $size * $em ) ) );
+	$words = preg_split( '/\s+/u', trim( (string) $text ) );
+	$lines = [];
+	$line  = '';
+	foreach ( $words as $word ) {
+		$try = '' === $line ? $word : $line . ' ' . $word;
+		if ( '' !== $line && mb_strlen( $try ) > $max ) {
+			$lines[] = $line;
+			$line    = $word;
+		} else {
+			$line = $try;
+		}
+	}
+	if ( '' !== $line ) {
+		$lines[] = $line;
+	}
+	return $lines;
+}
+
+/**
+ * The largest font size, from $sizes, at which text fits $max_lines lines.
+ *
+ * @param string $text      Text.
+ * @param int[]  $sizes     Sizes, largest first.
+ * @param float  $width     Line width.
+ * @param int    $max_lines Lines allowed.
+ * @param float  $em        Average letter width, in em.
+ * @param int    $multi     Largest size for more than one line; 0 for any.
+ * @return array{0:int,1:string[]} Size and lines.
+ */
+function chkm_poster_fit( $text, array $sizes, $width, $max_lines, $em, $multi = 0 ) {
+	foreach ( $sizes as $size ) {
+		$lines = chkm_poster_wrap( $text, $size, $width, $em );
+		if ( count( $lines ) <= $max_lines && ( ! $multi || 1 === count( $lines ) || $size <= $multi ) ) {
+			return [ $size, $lines ];
+		}
+	}
+	$size = end( $sizes );
+	return [ $size, array_slice( chkm_poster_wrap( $text, $size, $width, $em ), 0, $max_lines ) ];
+}
+
+/**
+ * An SVG <text> of one or more centered lines, which the page's script can
+ * change and re-fit (data-* attributes).
+ *
+ * @param string $field   Text field name (title, ribbon, welcome...).
+ * @param string $text    Text.
+ * @param array  $o       x, y (center of the block), width, sizes[], lines, em, class, line (line height factor), words (color words), multi (see chkm_poster_fit()), attrs.
+ * @return string
+ */
+function chkm_poster_text( $field, $text, array $o ) {
+	$o = array_merge(
+		[
+			'lines' => 1,
+			'em'    => 0.56,
+			'line'  => 1.15,
+			'class' => '',
+			'words' => [],
+			'multi' => 0,
+			'attrs' => '',
+		],
+		$o
+	);
+	list( $size, $lines ) = chkm_poster_fit( $text, $o['sizes'], $o['width'], $o['lines'], $o['em'], $o['multi'] );
+	$lh    = $size * $o['line'];
+	$first = $o['y'] - ( count( $lines ) - 1 ) * $lh / 2 + $size * 0.35;
+	$out   = '<text class="' . esc_attr( $o['class'] ) . '" x="' . $o['x'] . '" y="' . round( $first, 1 ) . '" font-size="' . $size . '" text-anchor="middle"'
+		. ' data-field="' . esc_attr( $field ) . '" data-text="' . esc_attr( $text ) . '" data-cy="' . $o['y'] . '" data-width="' . $o['width'] . '" data-sizes="' . esc_attr( implode( ',', $o['sizes'] ) ) . '"'
+		. ' data-lines="' . (int) $o['lines'] . '" data-line="' . $o['line'] . '"' . ( $o['multi'] ? ' data-multi="' . (int) $o['multi'] . '"' : '' ) . ( $o['words'] ? ' data-words="' . esc_attr( implode( ',', $o['words'] ) ) . '"' : '' ) . $o['attrs'] . '>';
+	$n     = 0;
+	foreach ( $lines as $i => $line ) {
+		$out .= '<tspan x="' . $o['x'] . '"' . ( $i ? ' dy="' . round( $lh, 1 ) . '"' : '' ) . '>';
+		if ( $o['words'] ) {
+			$parts = explode( ' ', $line );
+			foreach ( $parts as $j => $word ) {
+				$out .= '<tspan fill="' . esc_attr( $o['words'][ $n % count( $o['words'] ) ] ) . '">' . esc_html( $word . ( $j < count( $parts ) - 1 ? ' ' : '' ) ) . '</tspan>';
+				++$n;
+			}
+		} else {
+			$out .= esc_html( $line );
+		}
+		$out .= '</tspan>';
+	}
+	return $out . '</text>';
+}
+
+/**
+ * The texts on an activity's poster, which people can change on the page.
+ *
+ * @param object $event Event row.
+ * @param array  $theme Theme (see chkm_poster_themes()).
+ * @param string $org   Organization name.
+ * @return array<string,string>
+ */
+function chkm_poster_texts( $event, array $theme, $org ) {
+	$kids   = $theme['kids'] || 'kids' === $event->preset;
+	$where  = array_filter( [ chkm_event_when( $event ), (string) $event->location ] );
+	/* translators: %s: activity name */
+	$welcome = __( 'Welcome to %s! Please scan to check in.', 'checkmate-checkin' );
+	if ( $kids ) {
+		/* translators: %s: activity name */
+		$welcome = __( 'Welcome to %s! Please scan to check in your child.', 'checkmate-checkin' );
+	}
+	$texts = [
+		'title'   => (string) $event->title,
+		'ribbon'  => (string) $theme['ribbon'],
+		'welcome' => sprintf( $welcome, $event->title ),
+		'when'    => implode( ' · ', $where ),
+		'scan'    => __( 'Scan with your phone camera to check in', 'checkmate-checkin' ),
+		'note1'   => __( 'Check-ins are kept private and secure with CheckMate.', 'checkmate-checkin' ),
+		'note2'   => $kids
+			? __( 'Need help? Just ask any of our kids volunteers!', 'checkmate-checkin' )
+			: __( 'Need help? Just ask anyone on our team!', 'checkmate-checkin' ),
+		'step1'   => __( 'Open camera', 'checkmate-checkin' ),
+		'step1b'  => __( "Open your phone's camera", 'checkmate-checkin' ),
+		'step2'   => __( 'Scan the code', 'checkmate-checkin' ),
+		'step2b'  => __( 'Point it at the QR code', 'checkmate-checkin' ),
+		'step3'   => __( 'Enter info', 'checkmate-checkin' ),
+		'step3b'  => $kids ? __( 'Pick your kids or fill out the form', 'checkmate-checkin' ) : __( 'Pick your name or fill out the form', 'checkmate-checkin' ),
+		'step4'   => __( 'All set!', 'checkmate-checkin' ),
+		'step4b'  => ! empty( $event->secure_checkout ) ? __( 'Keep your pickup code for pickup', 'checkmate-checkin' ) : __( "You're checked in", 'checkmate-checkin' ),
+		'footer'  => $org,
+	];
+	/**
+	 * Filter a poster's texts.
+	 *
+	 * @param array  $texts Texts by field.
+	 * @param object $event Event row.
+	 */
+	return apply_filters( 'chkm_poster_texts', $texts, $event );
+}
+
+/**
+ * The poster as one SVG document.
+ *
+ * @param object $event     Event row.
+ * @param string $theme_key Theme key.
+ * @param string $paper_key Paper key.
+ * @return string
+ */
+function chkm_poster_svg( $event, $theme_key, $paper_key ) {
+	$themes = chkm_poster_themes();
+	$theme  = $themes[ $theme_key ] ?? $themes['simple'];
+	$simple = ! $theme['sides'] && '' === $theme['ribbon'];
+	$papers = chkm_poster_papers();
+	$paper  = $papers[ $paper_key ] ?? $papers['letter'];
+	$w      = $paper['w'];
+	$h      = $paper['h'];
+	$cx     = $w / 2;
+	$org_id = chkm_branding_org_id( $event );
+	$brand  = chkm_branding( $org_id );
+	$logo   = chkm_poster_logo( $org_id, $brand );
+	$col    = chkm_poster_colors( $brand, $logo['file'] );
+	$texts  = chkm_poster_texts( $event, $theme, $brand['name'] );
+	$qr     = chkm_qr_path( chkm_event_url( $event ), 0 );
+	$host   = (string) wp_parse_url( home_url(), PHP_URL_HOST );
+	$host   = preg_replace( '/^www\./', '', $host );
+	// A4 is taller: share the extra height out between the parts.
+	$extra = $h - 1100;
+	$dx    = ( $w - 850 ) / 2;
+	$font  = "'Trebuchet MS','Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif";
+	$round = "'Arial Rounded MT Bold','Varela Round','Nunito','Fredoka','Trebuchet MS','Segoe UI',system-ui,Arial,sans-serif";
+
+	$svg  = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" class="chkm-poster-svg" viewBox="0 0 ' . $w . ' ' . $h . '" width="' . ( $w / 100 ) . 'in" height="' . ( $h / 100 ) . 'in" role="img" aria-label="' . esc_attr( $event->title ) . '">';
+	$svg .= '<style>text{font-family:' . $font . ';white-space:pre}.chkm-r{font-family:' . $round . ';font-weight:900}.chkm-b{font-weight:800}</style>';
+	$svg .= '<rect width="' . $w . '" height="' . $h . '" fill="#fff"/>';
+
+	// Top: logo and organization name, with the website under it.
+	$y = 36;
+	$logo_h = 0;
+	$logo_w = 0;
+	if ( '' !== $logo['url'] ) {
+		$logo_h = 118;
+		$ratio  = ( $logo['width'] && $logo['height'] ) ? $logo['width'] / $logo['height'] : 1;
+		$logo_w = min( 300, (int) round( $logo_h * $ratio ) );
+		$logo_h = (int) round( $logo_w / $ratio );
+	}
+	$show_name = $brand['show_name'] || '' === $logo['url'];
+	$name_w    = $show_name ? min( 460, max( 200, mb_strlen( $brand['name'] ) * 22 ) ) : 0;
+	$gap       = ( $logo_w && $show_name ) ? 26 : 0;
+	$left      = $cx - ( $logo_w + $gap + $name_w ) / 2;
+	if ( $logo_w ) {
+		$svg .= '<image x="' . round( $left, 1 ) . '" y="' . ( $y + ( 118 - $logo_h ) / 2 ) . '" width="' . $logo_w . '" height="' . $logo_h . '" preserveAspectRatio="xMidYMid meet" href="' . esc_attr( '' !== $logo['data'] ? $logo['data'] : $logo['url'] ) . '"/>';
+	}
+	if ( $show_name ) {
+		$nx   = $left + $logo_w + $gap + $name_w / 2;
+		$svg .= chkm_poster_text(
+			'org',
+			$brand['name'],
+			[
+				'x'     => round( $nx, 1 ),
+				'y'     => $y + 46,
+				'width' => $name_w,
+				'sizes' => [ 44, 38, 32, 28 ],
+				'lines' => 2,
+				'em'    => 0.55,
+				'line'  => 1.05,
+				'class' => 'chkm-b',
+				'attrs' => ' fill="' . esc_attr( $col['dark'] ) . '" letter-spacing="0.5"',
+			]
+		);
+		if ( '' !== $host ) {
+			$svg .= '<text x="' . round( $nx, 1 ) . '" y="' . ( $y + 112 ) . '" font-size="22" text-anchor="middle" fill="#3b3f52">' . esc_html( $host ) . '</text>';
+		}
+	}
+
+	if ( $simple ) {
+		// Simple: name, QR code, one line, a band at the foot.
+		$svg .= chkm_poster_text(
+			'title',
+			$texts['title'],
+			[
+				'x'     => $cx,
+				'y'     => 270 + $extra * 0.2,
+				'width' => $w - 140,
+				'sizes' => [ 76, 66, 56, 48, 40 ],
+				'lines' => 2,
+				'em'    => 0.58,
+				'line'  => 1.08,
+				'class' => 'chkm-b',
+				'attrs' => ' fill="' . esc_attr( $col['d1'] ) . '"',
+			]
+		);
+		if ( '' !== $texts['when'] ) {
+			$svg .= '<text x="' . $cx . '" y="' . ( 362 + $extra * 0.2 ) . '" font-size="24" text-anchor="middle" fill="#3b3f52" data-field="when">' . esc_html( $texts['when'] ) . '</text>';
+		}
+		$size = 470;
+		$top  = 392 + $extra * 0.45;
+		$svg .= '<rect x="' . ( $cx - $size / 2 - 14 ) . '" y="' . ( $top - 14 ) . '" width="' . ( $size + 28 ) . '" height="' . ( $size + 28 ) . '" rx="26" fill="#fff" stroke="' . esc_attr( $col['c1'] ) . '" stroke-width="10"/>';
+		$svg .= chkm_poster_qr( $qr, $cx - $size / 2 + 22, $top + 22, $size - 44 );
+		$svg .= '<text x="' . $cx . '" y="' . ( $top + $size + 66 ) . '" font-size="30" text-anchor="middle" fill="#2b2d42" class="chkm-b" data-field="scan">' . esc_html( $texts['scan'] ) . '</text>';
+		$svg .= '<rect x="0" y="' . ( $h - 64 ) . '" width="' . $w . '" height="64" fill="' . esc_attr( $col['c1'] ) . '"/>';
+		$svg .= '<text x="' . $cx . '" y="' . ( $h - 24 ) . '" font-size="24" text-anchor="middle" class="chkm-b" fill="' . esc_attr( $col['ink1'] ) . '" data-field="footer">' . esc_html( strtoupper( $texts['footer'] ) . ( '' !== $host ? '  ·  ' . $host : '' ) ) . '</text>';
+		return chkm_poster_finish( $svg . '</svg>', $col );
+	}
+
+	// Themed: playful title with drawings around it.
+	$ty   = 252 + $extra * 0.15;
+	$art  = '';
+	foreach ( $theme['title'] as $p ) {
+		if ( ! empty( $p[3] ) ) {
+			$p[1] += $dx;
+			$p[2] += $extra * 0.15;
+			$art  .= chkm_art_place( $p );
+		}
+	}
+	if ( preg_match( '/king|queen|royal|princes|reino|rey/i', remove_accents( (string) $event->title ) ) ) {
+		$art .= chkm_art_place( [ 'crown', 70 + $dx, 180 + $extra * 0.15, 62, -14 ] ) . chkm_art_place( [ 'crown', 780 + $dx, 180 + $extra * 0.15, 62, 14 ] );
+	}
+	$svg .= $art;
+	$svg .= chkm_poster_text(
+		'title',
+		$texts['title'],
+		[
+			'x'     => $cx,
+			'y'     => $ty,
+			'width' => $w - 250,
+			'sizes' => [ 92, 80, 72, 64, 56, 48, 42 ],
+			'lines' => 2,
+			'multi' => 72,
+			'em'    => 0.62,
+			'line'  => 1.0,
+			'class' => 'chkm-r',
+			'words' => [ $col['c1'], $col['c2'], $col['c3'], '#f5b82e' ],
+			'attrs' => ' stroke="' . esc_attr( $col['dark'] ) . '" stroke-width="9" stroke-linejoin="round" paint-order="stroke" letter-spacing="1"',
+		]
+	);
+
+	// Ribbon.
+	$ry = 360 + $extra * 0.25;
+	$rw = 600;
+	$rl = $cx - $rw / 2;
+	$svg .= '<path d="M' . ( $rl - 44 ) . ' ' . ( $ry + 8 ) . 'h70v44h-70l18-22z" fill="#e0a11b"/><path d="M' . ( $rl + $rw + 44 ) . ' ' . ( $ry + 8 ) . 'h-70v44h70l-18-22z" fill="#e0a11b"/>';
+	$svg .= '<path d="M' . ( $rl + 4 ) . ' ' . ( $ry + 52 ) . 'l22 10v-10zM' . ( $rl + $rw - 4 ) . ' ' . ( $ry + 52 ) . 'l-22 10v-10z" fill="#a66f00"/>';
+	$svg .= '<rect x="' . $rl . '" y="' . $ry . '" width="' . $rw . '" height="52" fill="#f8c23a"/>';
+	$svg .= chkm_poster_text(
+		'ribbon',
+		strtoupper( $texts['ribbon'] ),
+		[
+			'x'     => $cx,
+			'y'     => $ry + 26,
+			'width' => $rw - 40,
+			'sizes' => [ 28, 25, 22, 19 ],
+			'em'    => 0.6,
+			'class' => 'chkm-b',
+			'attrs' => ' fill="#2b2d42" data-upper="1"',
+		]
+	);
+	$svg .= chkm_poster_text(
+		'welcome',
+		$texts['welcome'],
+		[
+			'x'     => $cx,
+			'y'     => $ry + 80,
+			'width' => $w - 120,
+			'sizes' => [ 28, 25, 22, 20 ],
+			'em'    => 0.5,
+			'attrs' => ' fill="#2b2d42"',
+		]
+	);
+
+	// Drawings beside the QR code, then the framed code.
+	$qy = 470 + $extra * 0.45;
+	foreach ( $theme['sides'] as $p ) {
+		$p[1] += ( $p[1] < 425 ? 0 : 2 * $dx );
+		$p[2] += $extra * 0.45;
+		$svg  .= chkm_art_place( $p );
+	}
+	$fs   = 350;
+	$fx   = $cx - $fs / 2;
+	$svg .= '<defs><clipPath id="chkm-frame"><rect x="' . $fx . '" y="' . $qy . '" width="' . $fs . '" height="' . $fs . '" rx="30"/></clipPath></defs>';
+	$svg .= '<rect x="' . ( $fx + 6 ) . '" y="' . ( $qy + 10 ) . '" width="' . $fs . '" height="' . $fs . '" rx="30" fill="' . esc_attr( $col['dark'] ) . '" opacity=".25"/>';
+	$svg .= '<g clip-path="url(#chkm-frame)"><rect x="' . $fx . '" y="' . $qy . '" width="' . $fs . '" height="' . $fs . '" fill="' . esc_attr( $col['dark'] ) . '"/>'
+		. '<path d="M' . $fx . ' ' . $qy . 'h' . ( $fs * 0.62 ) . 'L' . $fx . ' ' . ( $qy + $fs * 0.78 ) . 'z" fill="' . esc_attr( $col['c1'] ) . '"/></g>';
+	$svg .= '<rect x="' . ( $fx + 12 ) . '" y="' . ( $qy + 12 ) . '" width="' . ( $fs - 24 ) . '" height="' . ( $fs - 24 ) . '" rx="22" fill="#fff"/>';
+	$svg .= chkm_poster_qr( $qr, $fx + 46, $qy + 40, $fs - 92 );
+	$svg .= chkm_art_place( [ 'star', $fx + 36, $qy + 44, 26, -10, 'flame' ] ) . chkm_art_place( [ 'star', $fx + $fs - 34, $qy + $fs - 52, 28, 12, 'sun' ] )
+		. chkm_art_place( [ 'camera', $fx + $fs - 36, $qy + 40, 36, 0, 'dark' ] );
+	// "Powered by" tab on the frame's lower edge.
+	$tw   = 230;
+	$svg .= '<rect x="' . ( $cx - $tw / 2 ) . '" y="' . ( $qy + $fs - 18 ) . '" width="' . $tw . '" height="36" rx="10" fill="#fff" stroke="' . esc_attr( $col['c1'] ) . '" stroke-width="3"/>';
+	$svg .= '<text x="' . $cx . '" y="' . ( $qy + $fs + 6 ) . '" font-size="17" text-anchor="middle" fill="#2b2d42">' . esc_html__( 'Powered by CheckMate', 'checkmate-checkin' ) . '</text>';
+
+	// Four steps over a striped band.
+	$sy   = $qy + $fs + 50 + $extra * 0.2;
+	$svg .= '<rect x="0" y="' . ( $sy + 40 ) . '" width="' . $w . '" height="35" fill="' . esc_attr( $col['dark'] ) . '"/><rect x="0" y="' . ( $sy + 75 ) . '" width="' . $w . '" height="' . ( $h - 120 - $sy - 75 ) . '" fill="' . esc_attr( $col['c1'] ) . '"/>';
+	$colors = [ $col['c1'], '#e8901c', $col['c2'], $col['c3'] ];
+	$icons  = [ 'i_phone', 'i_qr', 'i_form', 'i_done' ];
+	$cw     = ( $w - 80 - 3 * 16 ) / 4;
+	for ( $i = 0; $i < 4; $i++ ) {
+		$x    = 40 + $i * ( $cw + 16 );
+		$svg .= '<rect x="' . $x . '" y="' . ( $sy + 18 ) . '" width="' . $cw . '" height="90" rx="14" fill="#fff" stroke="' . esc_attr( $colors[ $i ] ) . '" stroke-width="4"/>';
+		$svg .= '<circle cx="' . ( $x + $cw / 2 ) . '" cy="' . ( $sy + 14 ) . '" r="30" fill="' . esc_attr( $colors[ $i ] ) . '" stroke="#fff" stroke-width="4"/>';
+		$svg .= chkm_art_place( [ $icons[ $i ], $x + $cw / 2, $sy + 14, 40 ] );
+		$svg .= chkm_poster_text(
+			'step' . ( $i + 1 ),
+			( $i + 1 ) . '. ' . strtoupper( $texts[ 'step' . ( $i + 1 ) ] ),
+			[
+				'x'     => $x + $cw / 2,
+				'y'     => $sy + 52,
+				'width' => $cw - 16,
+				'sizes' => [ 19, 17, 15 ],
+				'em'    => 0.62,
+				'class' => 'chkm-b',
+				'attrs' => ' fill="#2b2d42" data-upper="1" data-prefix="' . ( $i + 1 ) . '. "',
+			]
+		);
+		$svg .= chkm_poster_text(
+			'step' . ( $i + 1 ) . 'b',
+			$texts[ 'step' . ( $i + 1 ) . 'b' ],
+			[
+				'x'     => $x + $cw / 2,
+				'y'     => $sy + 83,
+				'width' => $cw - 18,
+				'sizes' => [ 15, 14, 13 ],
+				'lines' => 2,
+				'em'    => 0.5,
+				'line'  => 1.2,
+				'attrs' => ' fill="#3b3f52"',
+			]
+		);
+	}
+
+	// Dark band with a short note, then the foot band.
+	$by   = $h - 120;
+	$svg .= '<rect x="0" y="' . $by . '" width="' . $w . '" height="66" fill="' . esc_attr( $col['dark'] ) . '"/>';
+	$svg .= '<text x="' . $cx . '" y="' . ( $by + 27 ) . '" font-size="19" text-anchor="middle" fill="#fff" data-field="note1">' . esc_html( $texts['note1'] ) . '</text>';
+	$svg .= '<text x="' . $cx . '" y="' . ( $by + 52 ) . '" font-size="19" text-anchor="middle" fill="#fff" data-field="note2">' . esc_html( $texts['note2'] ) . '</text>';
+	$svg .= '<rect x="0" y="' . ( $h - 54 ) . '" width="' . $w . '" height="54" fill="' . esc_attr( $col['c1'] ) . '"/>';
+	$foot = strtoupper( $texts['footer'] ) . ( '' !== $host ? '  ·  ' . $host : '' ) . ( '' !== $texts['when'] ? '  ·  ' . $texts['when'] : '' );
+	$svg .= '<text x="' . $cx . '" y="' . ( $h - 20 ) . '" font-size="' . ( mb_strlen( $foot ) > 60 ? 17 : 21 ) . '" text-anchor="middle" class="chkm-b" fill="' . esc_attr( $col['ink1'] ) . '" data-field="footer">' . esc_html( $foot ) . '</text>';
+	return chkm_poster_finish( $svg . '</svg>', $col );
+}
+
+/**
+ * The QR code, drawn at a place and size.
+ *
+ * @param array|null $qr   From chkm_qr_path().
+ * @param float      $x    Left.
+ * @param float      $y    Top.
+ * @param float      $size Width and height.
+ * @return string
+ */
+function chkm_poster_qr( $qr, $x, $y, $size ) {
+	if ( ! $qr ) {
+		return '<text x="' . ( $x + $size / 2 ) . '" y="' . ( $y + $size / 2 ) . '" text-anchor="middle" font-size="20">' . esc_html__( 'The check-in link is too long for a QR code.', 'checkmate-checkin' ) . '</text>';
+	}
+	$scale = $size / $qr['box'];
+	return '<g transform="translate(' . round( $x, 2 ) . ' ' . round( $y, 2 ) . ') scale(' . round( $scale, 5 ) . ')" shape-rendering="crispEdges"><path d="' . $qr['path'] . '" fill="#000"/></g>';
+}
+
+/**
+ * Put the poster's colors in place of the drawings' color names.
+ *
+ * @param string $svg SVG.
+ * @param array  $col From chkm_poster_colors().
+ * @return string
+ */
+function chkm_poster_finish( $svg, array $col ) {
+	$map = [ 'var(--dark)' => $col['dark'] ];
+	foreach ( [ 'c', 't', 'm' ] as $kind ) {
+		foreach ( [ 1, 2, 3 ] as $i ) {
+			$map[ "var(--$kind$i)" ] = $col[ "$kind$i" ];
+		}
+	}
+	return strtr( $svg, $map );
+}
+
+// ---------------------------------------------------------------------------
+// The poster page
+// ---------------------------------------------------------------------------
+
+/**
+ * Link to an activity's poster page (opens in a new tab from the QR panel).
+ *
+ * @param object $event Event row.
+ * @param array  $args  theme, paper.
+ * @return string
+ */
+function chkm_poster_url( $event, array $args = [] ) {
+	return add_query_arg(
+		array_merge(
+			[
+				'action'   => 'chkm_qr_poster',
+				'event_id' => (int) $event->id,
+				'_wpnonce' => wp_create_nonce( 'chkm_qr_poster_' . (int) $event->id ),
+			],
+			$args
+		),
+		admin_url( 'admin-post.php' )
+	);
+}
+
+/**
+ * Whether the signed-in person may make a poster for an activity: anyone who
+ * can open the activity and its QR code.
+ *
+ * @param object $event Event row.
+ * @return bool
+ */
+function chkm_can_make_poster( $event ) {
+	foreach ( chkm_activity_permissions() as $permission ) {
+		if ( chkm_can_in_event( $permission, $event ) ) {
+			return true;
+		}
+	}
+	return false;
+}
+
+add_action( 'admin_post_chkm_qr_poster', 'chkm_render_poster_page' );
+/** The poster page: a toolbar (theme, paper, texts, print, download) and the poster. */
+function chkm_render_poster_page() {
+	$id    = isset( $_GET['event_id'] ) ? absint( $_GET['event_id'] ) : 0;
+	$event = $id ? chkm_get_event( $id ) : null;
+	check_admin_referer( 'chkm_qr_poster_' . $id );
+	if ( ! $event || ! chkm_can_make_poster( $event ) ) {
+		wp_die( esc_html__( 'You are not allowed to do that.', 'checkmate-checkin' ), 403 );
+	}
+	$themes = chkm_poster_themes();
+	$papers = chkm_poster_papers();
+	$auto   = chkm_poster_auto_theme( $event );
+	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- checked above.
+	if ( isset( $_GET['theme'] ) && chkm_can_in_event( 'manage_activities', $event ) ) {
+		$picked = sanitize_key( wp_unslash( $_GET['theme'] ) );
+		chkm_poster_save_theme( $id, 'auto' === $picked ? '' : $picked );
+	}
+	$theme = isset( $_GET['theme'] ) ? sanitize_key( wp_unslash( $_GET['theme'] ) ) : '';
+	$theme = isset( $themes[ $theme ] ) ? $theme : chkm_poster_theme_for( $event );
+	$paper = isset( $_GET['paper'] ) ? sanitize_key( wp_unslash( $_GET['paper'] ) ) : '';
+	// phpcs:enable WordPress.Security.NonceVerification.Recommended
+	$paper = isset( $papers[ $paper ] ) ? $paper : chkm_poster_default_paper();
+	$svg   = chkm_poster_svg( $event, $theme, $paper );
+	$file  = 'checkmate-' . sanitize_title( $event->title ) . '-poster';
+	nocache_headers();
+	header( 'Content-Type: text/html; charset=utf-8' );
+	header( 'Referrer-Policy: no-referrer' );
+	?>
+<!DOCTYPE html>
+<html <?php language_attributes(); ?>>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title><?php echo esc_html( sprintf( /* translators: %s: activity name */ __( 'QR poster: %s', 'checkmate-checkin' ), $event->title ) ); ?></title>
+<link rel="stylesheet" href="<?php echo esc_url( CHKM_URL . 'assets/poster.css?ver=' . CHKM_VERSION ); ?>">
+<style>@page{size:<?php echo esc_html( $papers[ $paper ]['css'] ); ?>;margin:0}</style>
+</head>
+<body class="chkm-poster-page">
+<form class="chkm-poster-tools" method="get" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+	<input type="hidden" name="action" value="chkm_qr_poster">
+	<input type="hidden" name="event_id" value="<?php echo (int) $id; ?>">
+	<input type="hidden" name="_wpnonce" value="<?php echo esc_attr( wp_create_nonce( 'chkm_qr_poster_' . $id ) ); ?>">
+	<h1><?php esc_html_e( 'QR code poster', 'checkmate-checkin' ); ?></h1>
+	<p class="chkm-poster-help"><?php esc_html_e( 'Pick a look, then print it or save it. Every printed copy works until you make a new secret URL for this activity.', 'checkmate-checkin' ); ?></p>
+	<label><?php esc_html_e( 'Look', 'checkmate-checkin' ); ?>
+		<select name="theme" onchange="this.form.submit()">
+			<?php foreach ( $themes as $key => $t ) : ?>
+				<option value="<?php echo esc_attr( $key ); ?>" <?php selected( $theme, $key ); ?>><?php echo esc_html( $t['label'] . ( $key === $auto ? ' ' . __( '(suggested)', 'checkmate-checkin' ) : '' ) ); ?></option>
+			<?php endforeach; ?>
+		</select>
+	</label>
+	<label><?php esc_html_e( 'Paper', 'checkmate-checkin' ); ?>
+		<select name="paper" onchange="this.form.submit()">
+			<?php foreach ( $papers as $key => $p ) : ?>
+				<option value="<?php echo esc_attr( $key ); ?>" <?php selected( $paper, $key ); ?>><?php echo esc_html( $p['label'] ); ?></option>
+			<?php endforeach; ?>
+		</select>
+	</label>
+	<noscript><button type="submit"><?php esc_html_e( 'Show', 'checkmate-checkin' ); ?></button></noscript>
+	<details class="chkm-poster-edit">
+		<summary><?php esc_html_e( 'Change the words', 'checkmate-checkin' ); ?></summary>
+		<div class="chkm-poster-fields" data-chkm-poster-fields></div>
+		<p class="chkm-poster-help"><?php esc_html_e( 'Changes show on the poster right away. They are not saved: print or download before you leave.', 'checkmate-checkin' ); ?></p>
+	</details>
+	<div class="chkm-poster-buttons">
+		<button type="button" class="chkm-poster-primary" data-chkm-poster="print"><?php esc_html_e( 'Print', 'checkmate-checkin' ); ?></button>
+		<button type="button" data-chkm-poster="pdf"><?php esc_html_e( 'Download PDF', 'checkmate-checkin' ); ?></button>
+		<button type="button" data-chkm-poster="png"><?php esc_html_e( 'Download PNG', 'checkmate-checkin' ); ?></button>
+		<button type="button" data-chkm-poster="svg"><?php esc_html_e( 'Download SVG', 'checkmate-checkin' ); ?></button>
+	</div>
+	<p class="chkm-poster-status" role="status" aria-live="polite"></p>
+</form>
+<main class="chkm-poster-sheet chkm-paper-<?php echo esc_attr( $paper ); ?>">
+	<?php echo $svg; // phpcs:ignore WordPress.Security.EscapingOutput.OutputNotEscaped -- built and escaped in chkm_poster_svg(). ?>
+</main>
+<script>window.CHKM_POSTER = <?php echo wp_json_encode( chkm_poster_script_data( $file, $paper ), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ); ?>;</script>
+<script src="<?php echo esc_url( CHKM_URL . 'assets/poster.js?ver=' . CHKM_VERSION ); ?>"></script>
+</body>
+</html>
+	<?php
+	exit;
+}
+
+/**
+ * What the poster page's script needs.
+ *
+ * @param string $file  Download name without extension.
+ * @param string $paper Paper key.
+ * @return array
+ */
+function chkm_poster_script_data( $file, $paper ) {
+	$p = chkm_poster_papers()[ $paper ];
+	return [
+		'file'   => $file,
+		'width'  => $p['w'],
+		'height' => $p['h'],
+		'labels' => [
+			'org'     => __( 'Organization', 'checkmate-checkin' ),
+			'title'   => __( 'Title', 'checkmate-checkin' ),
+			'ribbon'  => __( 'Ribbon', 'checkmate-checkin' ),
+			'welcome' => __( 'Welcome line', 'checkmate-checkin' ),
+			'when'    => __( 'Day and place', 'checkmate-checkin' ),
+			'scan'    => __( 'Under the code', 'checkmate-checkin' ),
+			'note1'   => __( 'Note, line 1', 'checkmate-checkin' ),
+			'note2'   => __( 'Note, line 2', 'checkmate-checkin' ),
+			'footer'  => __( 'Bottom line', 'checkmate-checkin' ),
+			'step'    => __( 'Step', 'checkmate-checkin' ),
+		],
+		'i18n'   => [
+			'working' => __( 'Making the file…', 'checkmate-checkin' ),
+			'failed'  => __( "This browser could not make the file. Use Print and choose \"Save as PDF\" instead.", 'checkmate-checkin' ),
+		],
+	];
+}

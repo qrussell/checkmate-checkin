@@ -320,8 +320,9 @@ function chkm_settings_assets( $hook ) {
  * @param array  $fields Extra hidden fields for that form (name => value).
  * @param string $nonce  Nonce action for that form.
  * @param bool   $regen  Show the form that makes a new secret URL.
+ * @param string $poster Link to a printable poster page; '' prints a plain sign.
  */
-function chkm_render_qr_panel( $url, $action, array $fields, $nonce, $regen = true ) {
+function chkm_render_qr_panel( $url, $action, array $fields, $nonce, $regen = true, $poster = '' ) {
 	?>
 	<div class="chkm-qr-panel">
 		<div id="chkm-qr" class="chkm-qr" aria-label="<?php esc_attr_e( 'QR code for the check-in page', 'checkmate-checkin' ); ?>"></div>
@@ -335,7 +336,11 @@ function chkm_render_qr_panel( $url, $action, array $fields, $nonce, $regen = tr
 				<a class="button" href="<?php echo esc_url( $url ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Open', 'checkmate-checkin' ); ?></a>
 				<button type="button" class="button button-primary" id="chkm-download-png"><?php esc_html_e( 'Download PNG', 'checkmate-checkin' ); ?></button>
 				<button type="button" class="button" id="chkm-download-svg"><?php esc_html_e( 'Download SVG', 'checkmate-checkin' ); ?></button>
-				<button type="button" class="button" id="chkm-print"><?php esc_html_e( 'Print sign', 'checkmate-checkin' ); ?></button>
+				<?php if ( '' !== $poster ) : ?>
+					<a class="button" href="<?php echo esc_url( $poster ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Print poster', 'checkmate-checkin' ); ?></a>
+				<?php else : ?>
+					<button type="button" class="button" id="chkm-print"><?php esc_html_e( 'Print sign', 'checkmate-checkin' ); ?></button>
+				<?php endif; ?>
 			</p>
 			<?php if ( $regen ) : ?>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" id="chkm-regenerate-form">

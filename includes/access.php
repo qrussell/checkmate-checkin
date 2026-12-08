@@ -433,6 +433,24 @@ function chkm_qr_shortcode( $atts ) {
  *                server encoder (it handles QR versions 1-10, up to 213 bytes).
  */
 function chkm_qr_svg( $url, $size, $label ) {
+	$qr = chkm_qr_path( $url, 2 );
+	if ( ! $qr ) {
+		return '';
+	}
+	$box  = $qr['box'];
+	$size = (int) $size;
+	return '<svg xmlns="http://www.w3.org/2000/svg" width="' . $size . '" height="' . $size . '" viewBox="0 0 ' . $box . ' ' . $box . '" role="img" aria-label="' . esc_attr( $label ) . '" shape-rendering="crispEdges" style="display:block;max-width:100%;height:auto">'
+		. '<rect width="' . $box . '" height="' . $box . '" fill="#fff"/><path d="' . $qr['path'] . '" fill="#000"/></svg>';
+}
+
+/**
+ * A QR code as one SVG path, one unit per module (error correction M).
+ *
+ * @param string $url    Link to encode.
+ * @param int    $margin Quiet zone around it, in modules.
+ * @return array{path:string,box:int}|null Null when the link is empty or too long (QR versions 1-10).
+ */
+function chkm_qr_path( $url, $margin = 2 ) {
 	require_once __DIR__ . '/vendor/qrcode.php';
 	$url   = (string) $url;
 	$level = \Chkm\QR\QR_ERROR_CORRECT_LEVEL_M;
@@ -444,7 +462,7 @@ function chkm_qr_svg( $url, $size, $label ) {
 		}
 	}
 	if ( ! $type || '' === $url ) {
-		return '';
+		return null;
 	}
 	$qr = new \Chkm\QR\QRCode();
 	$qr->setTypeNumber( $type );
@@ -452,7 +470,7 @@ function chkm_qr_svg( $url, $size, $label ) {
 	$qr->addData( $url, \Chkm\QR\QR_MODE_8BIT_BYTE );
 	$qr->make();
 	$n    = $qr->getModuleCount();
-	$m    = 2; // Quiet zone, in modules (the box around it adds white padding too).
+	$m    = (int) $margin;
 	$path = '';
 	for ( $r = 0; $r < $n; $r++ ) {
 		for ( $c = 0; $c < $n; $c++ ) {
@@ -461,10 +479,10 @@ function chkm_qr_svg( $url, $size, $label ) {
 			}
 		}
 	}
-	$box  = $n + 2 * $m;
-	$size = (int) $size;
-	return '<svg xmlns="http://www.w3.org/2000/svg" width="' . $size . '" height="' . $size . '" viewBox="0 0 ' . $box . ' ' . $box . '" role="img" aria-label="' . esc_attr( $label ) . '" shape-rendering="crispEdges" style="display:block;max-width:100%;height:auto">'
-		. '<rect width="' . $box . '" height="' . $box . '" fill="#fff"/><path d="' . $path . '" fill="#000"/></svg>';
+	return [
+		'path' => $path,
+		'box'  => $n + 2 * $m,
+	];
 }
 
 /** Load the QR code drawing for [checkmate_qr] and the settings page. */

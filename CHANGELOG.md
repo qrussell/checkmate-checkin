@@ -2,6 +2,11 @@
 
 All notable changes to CheckMate. Each version's section is published word for word as the release notes on GitLab and GitHub.
 
+## Unreleased
+
+### New
+* **Printable QR posters for each activity.** **Print poster** next to an activity's QR code (in wp-admin and in the app) opens a sign ready for the door: your logo and organization name, the activity's name in big playful letters, a large framed QR code, four short steps (open the camera, scan, enter info, all set), a short note and your name and website along the foot. The colors come from your branding and from the colors in your logo. The look follows the activity, each with its own pictures: **Kids at church**, **VBS or summer camp**, **Classroom or daycare**, **Youth group**, **Serving team**, **Small group or class** and **Event or party**; any other activity gets the **Simple** poster (name, organization and QR code only). The look can be changed per activity, any of the words can be changed before printing, and the poster can be printed or saved as **PDF**, **PNG** (300 dpi) or **SVG**, in Letter or A4. All pictures are drawn by CheckMate itself, with no downloaded art. In English and Spanish.
+
 ## 0.1.0-beta.6 (2026-12-08)
 
 **The sixth preview of CheckMate 0.1.0**: notifications on your phone first (with Telnyx as a cheaper choice for texts), an urgent message to every family with children checked in, a practice mode with sample families for training your team, a setup wizard with ready-made church programs, quicker date-of-birth entry, and Continue with Google on the WordPress login page on every device. Try it on a test or staging site before you rely on it. Install it from Plugins → Add New Plugin → Upload Plugin with the `checkmate-checkin.zip` below, or over an earlier preview the same way (WordPress offers to replace the installed version). Sites running a preview are offered 0.1.0 as an update when it is released.

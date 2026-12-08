@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-08T03:52:15+00:00\n"
-"Project-Id-Version: CheckMate 0.1.0-beta.5\n"
+"POT-Creation-Date: 2026-12-08T12:15:09+00:00\n"
+"Project-Id-Version: CheckMate 0.1.0-beta.6\n"
 "Report-Msgid-Bugs-To: https://github.com/qrussell/checkmate-checkin/issues\n"
 "X-Domain: checkmate-checkin\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -50,7 +50,7 @@ msgstr ""
 #: admin/events.php:32
 #: admin/events.php:232
 #: admin/events.php:256
-#: admin/settings.php:335
+#: admin/settings.php:336
 #: public/app.php:856
 msgid "Open"
 msgstr ""
@@ -66,8 +66,8 @@ msgstr ""
 #: admin/households.php:36
 #: admin/households.php:138
 #: admin/households.php:187
-#: admin/settings.php:364
-#: admin/settings.php:376
+#: admin/settings.php:369
+#: admin/settings.php:381
 #: admin/setup.php:240
 #: admin/setup.php:266
 #: admin/volunteers.php:54
@@ -75,6 +75,7 @@ msgstr ""
 #: includes/alerts.php:734
 #: includes/alerts.php:754
 #: includes/alerts.php:807
+#: includes/posters.php:1034
 #: includes/practice.php:738
 #: public/app-alerts.php:48
 #: public/app-member.php:46
@@ -333,7 +334,7 @@ msgid "Check-in QR code"
 msgstr ""
 
 #: admin/events.php:505
-msgid "People scan this code to check in to this activity only. Print it for the door or show it on a screen."
+msgid "People scan this code to check in to this activity only. Print poster makes a sign in your colors, with your logo and pictures that fit the activity, to print or save as PDF."
 msgstr ""
 
 #. translators: 1: people here now, 2: check-ins, 3: check-outs
@@ -1031,7 +1032,7 @@ msgstr ""
 #: admin/organizations.php:241
 #: admin/settings.php:91
 #: admin/settings.php:92
-#: admin/settings.php:610
+#: admin/settings.php:615
 msgid "Organizations"
 msgstr ""
 
@@ -1047,6 +1048,7 @@ msgstr ""
 #: admin/workspaces.php:1203
 #: admin/workspaces.php:1463
 #: admin/workspaces.php:1494
+#: includes/posters.php:1125
 #: includes/reports.php:425
 msgid "Organization"
 msgstr ""
@@ -1182,6 +1184,7 @@ msgstr ""
 
 #: admin/reports.php:103
 #: admin/volunteers.php:203
+#: includes/posters.php:1086
 #: public/app-users.php:218
 msgid "Show"
 msgstr ""
@@ -1378,7 +1381,7 @@ msgid "People are counted once in each workspace, so the All line can count some
 msgstr ""
 
 #: admin/settings.php:108
-#: admin/settings.php:447
+#: admin/settings.php:452
 msgid "CheckMate Settings"
 msgstr ""
 
@@ -1400,373 +1403,379 @@ msgstr ""
 msgid "Scan to check in"
 msgstr ""
 
-#: admin/settings.php:327
+#: admin/settings.php:328
 msgid "QR code for the check-in page"
 msgstr ""
 
-#: admin/settings.php:329
+#: admin/settings.php:330
 msgid "Secret check-in URL"
 msgstr ""
 
-#: admin/settings.php:332
-#: admin/settings.php:727
+#: admin/settings.php:333
+#: admin/settings.php:732
 msgid "Copy"
 msgstr ""
 
-#: admin/settings.php:336
+#: admin/settings.php:337
+#: includes/posters.php:1095
 msgid "Download PNG"
 msgstr ""
 
-#: admin/settings.php:337
+#: admin/settings.php:338
+#: includes/posters.php:1096
 msgid "Download SVG"
 msgstr ""
 
-#: admin/settings.php:338
+#: admin/settings.php:340
+msgid "Print poster"
+msgstr ""
+
+#: admin/settings.php:342
 msgid "Print sign"
 msgstr ""
 
-#: admin/settings.php:348
+#: admin/settings.php:353
 msgid "Make a new secret URL"
 msgstr ""
 
-#: admin/settings.php:349
+#: admin/settings.php:354
 msgid "Use this if the link was shared too widely. Old QR codes stop working."
 msgstr ""
 
-#: admin/settings.php:353
+#: admin/settings.php:358
 msgid "Tip: with pretty permalinks (Settings → Permalinks → Post name) the URL becomes /checkmate/<key>/."
 msgstr ""
 
-#: admin/settings.php:388
+#: admin/settings.php:393
 msgid "Sign-in and sign-up QR codes"
 msgstr ""
 
-#: admin/settings.php:393
+#: admin/settings.php:398
 msgid "\"QR codes only\" is on: the app and the sign-in page open only through these links (or a check-in, sign-up or invite link). Scanning one leaves a pass on the phone for a year, so people do not need to scan again."
 msgstr ""
 
-#: admin/settings.php:394
+#: admin/settings.php:399
 msgid "These open the app and the sign-up page. Turn on \"QR codes only\" below to hide both from people who just browse to them; these codes then carry a secret key."
 msgstr ""
 
-#: admin/settings.php:402
+#: admin/settings.php:407
 msgid "Sign in (opens the app)"
 msgstr ""
 
-#: admin/settings.php:403
+#: admin/settings.php:408
 #: includes/access.php:416
 msgid "Create an account"
 msgstr ""
 
-#: admin/settings.php:413
+#: admin/settings.php:418
 #: includes/workspace-link.php:238
 msgid "Shortcode for a website page:"
 msgstr ""
 
-#: admin/settings.php:420
+#: admin/settings.php:425
 msgid "Anyone who can see a page with one of these shortcodes can use it. Put it on a members-only or password-protected page, or print it, if the codes should stay with your own people."
 msgstr ""
 
-#: admin/settings.php:424
+#: admin/settings.php:429
 msgid "Make new sign-in and sign-up links"
 msgstr ""
 
-#: admin/settings.php:425
+#: admin/settings.php:430
 msgid "Old QR codes stop working, and phones that scanned them need a new one. People who are signed in stay signed in."
 msgstr ""
 
-#: admin/settings.php:451
+#: admin/settings.php:456
 msgid "A new secret URL was made. Print or download the new QR code: the old one no longer works."
 msgstr ""
 
-#: admin/settings.php:456
+#: admin/settings.php:461
 msgid "New sign-in and sign-up links were made. Print or share the new QR codes: the old ones no longer work."
 msgstr ""
 
-#: admin/settings.php:460
+#: admin/settings.php:465
 msgid "Front door QR code"
 msgstr ""
 
-#: admin/settings.php:462
+#: admin/settings.php:467
 msgid "This code opens a page listing every open event, so one printed sign works for all of them. Each event also has its own QR code under CheckMate → Events. The address contains a secret key, so keep it off public web pages."
 msgstr ""
 
-#: admin/settings.php:468
+#: admin/settings.php:473
 msgid "General"
 msgstr ""
 
-#: admin/settings.php:473
+#: admin/settings.php:478
 msgid "Main organization name"
 msgstr ""
 
-#: admin/settings.php:476
+#: admin/settings.php:481
 msgid "Shown on the front door page and printed signs. Add more organizations under CheckMate → Organizations."
 msgstr ""
 
-#: admin/settings.php:480
+#: admin/settings.php:485
 msgid "Kind of organization"
 msgstr ""
 
-#: admin/settings.php:490
+#: admin/settings.php:495
 #: public/app-alerts.php:450
 #: templates/app-page.php:66
 msgid "App"
 msgstr ""
 
-#: admin/settings.php:493
+#: admin/settings.php:498
 msgid "The CheckMate app for phones and tablets: workspaces, household, check-in stations and coordinators. People add it to their home screen from there. To give it your own address, put the [checkmate_app] shortcode on a page; that page then shows the app full screen."
 msgstr ""
 
-#: admin/settings.php:497
+#: admin/settings.php:502
 msgid "Sign-in page"
 msgstr ""
 
-#: admin/settings.php:500
+#: admin/settings.php:505
 msgid "Where people sign in, create an account and link Google. Check-in and sign-up pages send people here. Existing WordPress users sign in with their usual username or email and password. You can also put it on any page with the [checkmate_account] shortcode."
 msgstr ""
 
-#: admin/settings.php:504
+#: admin/settings.php:509
 #: admin/setup.php:623
 msgid "New accounts"
 msgstr ""
 
-#: admin/settings.php:511
+#: admin/settings.php:516
 msgid "New accounts get the CheckMate Member role and nothing else. Someone invited to a workspace by email can always create an account from the invite."
 msgstr ""
 
-#: admin/settings.php:515
+#: admin/settings.php:520
 msgid "QR codes only"
 msgstr ""
 
-#: admin/settings.php:517
+#: admin/settings.php:522
 msgid "Hide the app and the sign-in page from people who just browse to them"
 msgstr ""
 
-#: admin/settings.php:518
+#: admin/settings.php:523
 msgid "Their plain addresses then show your site's \"page not found\". People get in through the sign-in and sign-up QR codes above, a check-in or sign-up QR code of an activity, an invite, or a link in an email from CheckMate. People who are signed in, and check-in stations, keep working. The [checkmate_app] and [checkmate_account] shortcodes show nothing to other visitors."
 msgstr ""
 
-#: admin/settings.php:522
+#: admin/settings.php:527
 msgid "Spam check on sign-ups"
 msgstr ""
 
-#: admin/settings.php:525
+#: admin/settings.php:530
 msgid "Cloudflare Turnstile site key"
 msgstr ""
 
-#: admin/settings.php:529
+#: admin/settings.php:534
 msgid "Cloudflare Turnstile secret key"
 msgstr ""
 
-#: admin/settings.php:530
-#: admin/settings.php:544
-#: admin/settings.php:577
-#: admin/settings.php:587
+#: admin/settings.php:535
+#: admin/settings.php:549
+#: admin/settings.php:582
+#: admin/settings.php:592
 msgid "Saved. Leave empty to keep it."
 msgstr ""
 
-#: admin/settings.php:532
+#: admin/settings.php:537
 msgid "Optional. With both keys, new accounts and guest sign-ups for activities show Cloudflare's \"I am human\" check, which is free. Get the keys at dash.cloudflare.com under Turnstile. Sign-ups also always have a hidden bot trap and a limit on tries per visitor, and new accounts confirm their email; choose \"Needs approval\" above to approve every new account yourself."
 msgstr ""
 
-#: admin/settings.php:536
+#: admin/settings.php:541
 #: public/account.php:758
 #: public/account.php:894
 msgid "Continue with Google"
 msgstr ""
 
-#: admin/settings.php:539
+#: admin/settings.php:544
 msgid "Google Client ID"
 msgstr ""
 
-#: admin/settings.php:543
+#: admin/settings.php:548
 msgid "Google Client secret"
 msgstr ""
 
-#: admin/settings.php:547
+#: admin/settings.php:552
 msgid "A Google account whose email matches an existing user is linked to that user, never made into a second account; the person confirms it once with their password or a link sent to their email. Leave these empty to keep Google sign-in off, or to use the Nextend Social Login plugin instead if it is active."
 msgstr ""
 
-#: admin/settings.php:551
+#: admin/settings.php:556
 msgid "App notifications"
 msgstr ""
 
-#: admin/settings.php:554
+#: admin/settings.php:559
 msgid "On."
 msgstr ""
 
-#: admin/settings.php:554
+#: admin/settings.php:559
 msgid "Pickup codes, check-in confirmations, volunteer reminders and registration messages go first to the phones where people turned notifications on in the app (Notifications, from the app’s Home or the account page). People without them get email, or a text if they chose texts. No push service account is needed: this site has its own key."
 msgstr ""
 
-#: admin/settings.php:556
+#: admin/settings.php:561
 msgid "Not available."
 msgstr ""
 
-#: admin/settings.php:556
+#: admin/settings.php:561
 msgid "This server’s PHP lacks the OpenSSL features app notifications need (EC keys and AES-GCM). Messages go by email and text instead. Ask your host to enable the PHP OpenSSL extension."
 msgstr ""
 
-#: admin/settings.php:561
+#: admin/settings.php:566
 msgid "Text messages"
 msgstr ""
 
-#: admin/settings.php:564
+#: admin/settings.php:569
 msgid "Off (app notifications and email only)"
 msgstr ""
 
-#: admin/settings.php:569
+#: admin/settings.php:574
 msgid "Optional. With texts on, people without app notifications can choose texts instead of email, and urgent messages are texted too. Each text costs a little; Telnyx usually costs about half what Twilio does. In the US, either needs carrier registration (10DLC) or a toll-free number."
 msgstr ""
 
-#: admin/settings.php:572
+#: admin/settings.php:577
 msgid "Twilio Account SID"
 msgstr ""
 
-#: admin/settings.php:576
+#: admin/settings.php:581
 msgid "Twilio Auth Token"
 msgstr ""
 
-#: admin/settings.php:580
+#: admin/settings.php:585
 msgid "Send from (your Twilio number)"
 msgstr ""
 
-#: admin/settings.php:586
+#: admin/settings.php:591
 msgid "Telnyx API key"
 msgstr ""
 
-#: admin/settings.php:590
+#: admin/settings.php:595
 msgid "Send from (your Telnyx number)"
 msgstr ""
 
-#: admin/settings.php:593
+#: admin/settings.php:598
 msgid "In the Telnyx portal: create an API key, buy a number, and give the number a messaging profile."
 msgstr ""
 
-#: admin/settings.php:614
+#: admin/settings.php:619
 msgid "This site hosts more than one organization (for example a church, its preschool and its youth ministry)"
 msgstr ""
 
-#: admin/settings.php:616
+#: admin/settings.php:621
 msgid "Adds CheckMate → Organizations, where each organization gets its own admins who create and run its workspaces. When you switch it on, every existing workspace goes into the main organization above."
 msgstr ""
 
-#: admin/settings.php:620
+#: admin/settings.php:625
 msgid "Self-serve workspaces"
 msgstr ""
 
-#: admin/settings.php:624
+#: admin/settings.php:629
 msgid "Any signed-in user can start a workspace as a draft"
 msgstr ""
 
-#: admin/settings.php:626
+#: admin/settings.php:631
 msgid "Drafts can only be opened by signed-in people, for testing and review, and keep secure pickup, rooms and labels off. They go live when an Administrator, a CheckMate Manager or an admin of their organization approves them."
 msgstr ""
 
-#: admin/settings.php:628
+#: admin/settings.php:633
 msgid "Most self-serve workspaces per person"
 msgstr ""
 
-#: admin/settings.php:634
+#: admin/settings.php:639
 #: admin/workspaces.php:1531
 #: public/app.php:690
 msgid "Emergency access"
 msgstr ""
 
-#: admin/settings.php:638
+#: admin/settings.php:643
 msgid "A second admin must approve emergency access to a workspace"
 msgstr ""
 
-#: admin/settings.php:640
+#: admin/settings.php:645
 msgid "Emergency access lets an Administrator, CheckMate Manager or organization admin look inside a workspace they do not belong to for one hour, with a reason that is emailed to its owner and logged. With this on, another of them must approve each request first, so the site needs at least two. Every Administrator and CheckMate Manager gets an email when this setting changes."
 msgstr ""
 
-#: admin/settings.php:644
+#: admin/settings.php:649
 #: includes/offline.php:525
 msgid "Offline check-in"
 msgstr ""
 
-#: admin/settings.php:648
+#: admin/settings.php:653
 msgid "Stations keep checking people in when the site cannot be reached"
 msgstr ""
 
-#: admin/settings.php:650
+#: admin/settings.php:655
 msgid "Personal details will be kept on devices."
 msgstr ""
 
-#: admin/settings.php:651
+#: admin/settings.php:656
 msgid "With this on, stations and the phones of people who run check-in keep the day's check-in list: household names, first and last names, children's alerts and who may not pick up. It is encrypted on the device and deleted at the end of the day, when the device signs out, and after the number of days below. Members' phones never get it. Private notes, phone numbers and emails are never kept. Use it only on devices your organization controls."
 msgstr ""
 
-#: admin/settings.php:653
+#: admin/settings.php:658
 msgid "Delete check-ins not yet sent after this many days"
 msgstr ""
 
-#: admin/settings.php:659
+#: admin/settings.php:664
 msgid "Photos"
 msgstr ""
 
-#: admin/settings.php:663
+#: admin/settings.php:668
 msgid "Families may add photos of their children and of the people who may pick them up"
 msgstr ""
 
-#: admin/settings.php:665
+#: admin/settings.php:670
 msgid "Photos of children are personal data."
 msgstr ""
 
-#: admin/settings.php:666
+#: admin/settings.php:671
 msgid "With this on, families add photos in My household. Staff who can check people out see them on Who's here, only while that family has someone checked in today, so they can match a child and the adult collecting them. Nobody else sees them: they are not in the People list for other workspaces, downloads or the offline list, and they are kept outside the media library, under random names, and never sent to search engines. Photos are shrunk and their location and camera details removed. A family can remove a photo at any time, and removing a person removes their photo. Turning this off hides every photo; they are deleted with the people they show, or with all CheckMate data when the plugin is deleted."
 msgstr ""
 
-#: admin/settings.php:670
+#: admin/settings.php:675
 msgid "Screening answers"
 msgstr ""
 
-#: admin/settings.php:672
+#: admin/settings.php:677
 msgid "Keep the result of screening questions for"
 msgstr ""
 
-#: admin/settings.php:674
+#: admin/settings.php:679
 msgid "days"
 msgstr ""
 
-#: admin/settings.php:675
+#: admin/settings.php:680
 msgid "Activities can ask yes or no health or screening questions at check-in. Only the result is kept with each check-in (passed, or let in by staff with the question that was flagged), shown to staff who may see medical notes, and wiped after this many days. Individual answers are never stored."
 msgstr ""
 
-#: admin/settings.php:679
+#: admin/settings.php:684
 msgid "When the plugin is deleted"
 msgstr ""
 
-#: admin/settings.php:683
+#: admin/settings.php:688
 msgid "Delete all organizations, workspaces, activities, registrations, households, members, attendance and the change log"
 msgstr ""
 
-#: admin/settings.php:685
+#: admin/settings.php:690
 msgid "Off by default, so reinstalling keeps your records."
 msgstr ""
 
-#: admin/settings.php:690
+#: admin/settings.php:695
 msgid "Branding"
 msgstr ""
 
-#: admin/settings.php:691
+#: admin/settings.php:696
 msgid "The logo and colors of the app, the check-in and sign-up pages, the account page and stations."
 msgstr ""
 
-#: admin/settings.php:691
+#: admin/settings.php:696
 msgid "Each organization can have its own under CheckMate → Organizations."
 msgstr ""
 
-#: admin/settings.php:698
+#: admin/settings.php:703
 msgid "Site roles"
 msgstr ""
 
-#: admin/settings.php:699
+#: admin/settings.php:704
 msgid "Give people CheckMate access under Users → Edit user. It sits beside their WordPress role and never adds WordPress admin rights. What they can do inside a workspace comes only from their workspace role there: the person who creates a workspace owns it, and nobody else sees its people unless the owner adds them."
 msgstr ""
 
-#: admin/settings.php:701
+#: admin/settings.php:706
 #: admin/workspaces.php:1627
 #: admin/workspaces.php:1640
 #: admin/workspaces.php:1649
@@ -1776,92 +1785,93 @@ msgstr ""
 msgid "Role"
 msgstr ""
 
-#: admin/settings.php:701
+#: admin/settings.php:706
 msgid "Can"
 msgstr ""
 
-#: admin/settings.php:703
+#: admin/settings.php:708
 #: includes/users.php:48
 msgid "Administrator"
 msgstr ""
 
-#: admin/settings.php:703
+#: admin/settings.php:708
 msgid "These settings, sign-in, organizations and oversight of every workspace: approve, transfer, archive or delete it. A workspace's people and check-ins stay private to its members; looking inside takes emergency access, which tells the owner and is logged."
 msgstr ""
 
-#: admin/settings.php:704
+#: admin/settings.php:709
 #: public/account.php:1157
 msgid "Organization admin"
 msgstr ""
 
-#: admin/settings.php:704
+#: admin/settings.php:709
 msgid "Only when Organizations is on below. Not a WordPress role: given per organization under CheckMate → Organizations. Creates the workspaces of that organization, approves its drafts and oversees them the same way, without seeing inside."
 msgstr ""
 
-#: admin/settings.php:705
+#: admin/settings.php:710
 #: includes/roles.php:55
 #: includes/users.php:49
 msgid "CheckMate Manager"
 msgstr ""
 
-#: admin/settings.php:705
+#: admin/settings.php:710
 msgid "Create workspaces and templates, keep the households of their own workspaces (the People directory) and oversee every workspace like an Administrator, without WordPress admin rights."
 msgstr ""
 
-#: admin/settings.php:706
+#: admin/settings.php:711
 #: includes/roles.php:59
 msgid "CheckMate Member"
 msgstr ""
 
-#: admin/settings.php:706
+#: admin/settings.php:711
 msgid "Parents and members: keep their own household and authorized adults, and check themselves or their children in and out. Workspace roles add more."
 msgstr ""
 
-#: admin/settings.php:707
+#: admin/settings.php:712
 msgid "Guest"
 msgstr ""
 
-#: admin/settings.php:707
+#: admin/settings.php:712
 msgid "No account. Registers or checks in by typing names and a phone number or email, where the workspace is open to anyone."
 msgstr ""
 
-#: admin/settings.php:721
+#: admin/settings.php:726
 msgid "This site's address starts with http://, and Google only accepts https:// redirect URIs. Turn on HTTPS for the site (and set the WordPress Address and Site Address under Settings → General to https://) before setting up Google sign-in."
 msgstr ""
 
-#: admin/settings.php:722
+#: admin/settings.php:727
 msgid "This site's address is an IP address, and Google only accepts a domain name. Give the site a domain name first."
 msgstr ""
 
-#: admin/settings.php:723
+#: admin/settings.php:728
 msgid "This site's address does not end in a public domain (such as .org or .com), and Google will refuse it. Google sign-in works once the site is on its public address."
 msgstr ""
 
-#: admin/settings.php:725
+#: admin/settings.php:730
 msgid "Authorized redirect URI. Copy it exactly as shown:"
 msgstr ""
 
-#: admin/settings.php:732
+#: admin/settings.php:737
 msgid "In Google Cloud Console, open APIs & Services → Credentials and create an OAuth client ID of type \"Web application\" (or open the one you have)."
 msgstr ""
 
-#: admin/settings.php:732
+#: admin/settings.php:737
 msgid "Open Google Cloud Console credentials"
 msgstr ""
 
-#: admin/settings.php:733
+#: admin/settings.php:738
 msgid "Under \"Authorized redirect URIs\", add the address above. It must match exactly: https, www or no www, and the slash at the end. Leave \"Authorized JavaScript origins\" empty."
 msgstr ""
 
-#: admin/settings.php:734
+#: admin/settings.php:739
 msgid "Save, then paste the client ID and secret here. Google can take a few minutes to apply a new redirect URI."
 msgstr ""
 
-#: admin/settings.php:736
+#: admin/settings.php:741
 msgid "If Google shows \"Error 400: redirect_uri_mismatch\", the address in Google Cloud Console differs from the one above. If the site's address changes (a new domain, or moving to https), update it there too."
 msgstr ""
 
 #: admin/setup.php:70
+#: includes/posters.php:1072
 msgid "Look"
 msgstr ""
 
@@ -2158,6 +2168,7 @@ msgid "Show full screen"
 msgstr ""
 
 #: admin/setup.php:788
+#: includes/posters.php:1093
 #: public/checkin.php:2512
 msgid "Print"
 msgstr ""
@@ -4401,6 +4412,214 @@ msgstr ""
 msgid "Remove photo"
 msgstr ""
 
+#: includes/posters.php:44
+msgid "Mobile check-in · Fast, safe & easy"
+msgstr ""
+
+#: includes/posters.php:45
+msgid "Mobile check-in · Quick & easy"
+msgstr ""
+
+#: includes/posters.php:48
+msgid "Kids at church"
+msgstr ""
+
+#: includes/posters.php:62
+msgid "VBS or summer camp"
+msgstr ""
+
+#: includes/posters.php:75
+msgid "Classroom or daycare"
+msgstr ""
+
+#: includes/posters.php:89
+#: includes/starters.php:107
+#: includes/starters.php:109
+msgid "Youth group"
+msgstr ""
+
+#: includes/posters.php:101
+msgid "Serving team"
+msgstr ""
+
+#: includes/posters.php:102
+msgid "Thank you for serving!"
+msgstr ""
+
+#: includes/posters.php:114
+msgid "Small group or class"
+msgstr ""
+
+#: includes/posters.php:126
+msgid "Event or party"
+msgstr ""
+
+#: includes/posters.php:139
+msgid "Simple: name and QR code only"
+msgstr ""
+
+#: includes/posters.php:547
+msgid "Letter (8.5 × 11 in)"
+msgstr ""
+
+#: includes/posters.php:553
+msgid "A4"
+msgstr ""
+
+#. translators: %s: activity name
+#: includes/posters.php:676
+#, php-format
+msgid "Welcome to %s! Please scan to check in."
+msgstr ""
+
+#. translators: %s: activity name
+#: includes/posters.php:679
+#, php-format
+msgid "Welcome to %s! Please scan to check in your child."
+msgstr ""
+
+#: includes/posters.php:686
+msgid "Scan with your phone camera to check in"
+msgstr ""
+
+#: includes/posters.php:687
+msgid "Check-ins are kept private and secure with CheckMate."
+msgstr ""
+
+#: includes/posters.php:689
+msgid "Need help? Just ask any of our kids volunteers!"
+msgstr ""
+
+#: includes/posters.php:690
+msgid "Need help? Just ask anyone on our team!"
+msgstr ""
+
+#: includes/posters.php:691
+msgid "Open camera"
+msgstr ""
+
+#: includes/posters.php:692
+msgid "Open your phone's camera"
+msgstr ""
+
+#: includes/posters.php:693
+msgid "Scan the code"
+msgstr ""
+
+#: includes/posters.php:694
+msgid "Point it at the QR code"
+msgstr ""
+
+#: includes/posters.php:695
+msgid "Enter info"
+msgstr ""
+
+#: includes/posters.php:696
+msgid "Pick your kids or fill out the form"
+msgstr ""
+
+#: includes/posters.php:696
+msgid "Pick your name or fill out the form"
+msgstr ""
+
+#: includes/posters.php:697
+msgid "All set!"
+msgstr ""
+
+#: includes/posters.php:698
+msgid "Keep your pickup code for pickup"
+msgstr ""
+
+#: includes/posters.php:698
+msgid "You're checked in"
+msgstr ""
+
+#: includes/posters.php:899
+msgid "Powered by CheckMate"
+msgstr ""
+
+#: includes/posters.php:963
+msgid "The check-in link is too long for a QR code."
+msgstr ""
+
+#. translators: %s: activity name
+#: includes/posters.php:1061
+#, php-format
+msgid "QR poster: %s"
+msgstr ""
+
+#: includes/posters.php:1070
+msgid "QR code poster"
+msgstr ""
+
+#: includes/posters.php:1071
+msgid "Pick a look, then print it or save it. Every printed copy works until you make a new secret URL for this activity."
+msgstr ""
+
+#: includes/posters.php:1075
+msgid "(suggested)"
+msgstr ""
+
+#: includes/posters.php:1079
+msgid "Paper"
+msgstr ""
+
+#: includes/posters.php:1088
+msgid "Change the words"
+msgstr ""
+
+#: includes/posters.php:1090
+msgid "Changes show on the poster right away. They are not saved: print or download before you leave."
+msgstr ""
+
+#: includes/posters.php:1094
+msgid "Download PDF"
+msgstr ""
+
+#: includes/posters.php:1126
+msgid "Title"
+msgstr ""
+
+#: includes/posters.php:1127
+msgid "Ribbon"
+msgstr ""
+
+#: includes/posters.php:1128
+msgid "Welcome line"
+msgstr ""
+
+#: includes/posters.php:1129
+msgid "Day and place"
+msgstr ""
+
+#: includes/posters.php:1130
+msgid "Under the code"
+msgstr ""
+
+#: includes/posters.php:1131
+msgid "Note, line 1"
+msgstr ""
+
+#: includes/posters.php:1132
+msgid "Note, line 2"
+msgstr ""
+
+#: includes/posters.php:1133
+msgid "Bottom line"
+msgstr ""
+
+#: includes/posters.php:1134
+msgid "Step"
+msgstr ""
+
+#: includes/posters.php:1137
+msgid "Making the file…"
+msgstr ""
+
+#: includes/posters.php:1138
+msgid "This browser could not make the file. Use Print and choose \"Save as PDF\" instead."
+msgstr ""
+
 #: includes/practice.php:273
 msgid "Grandfather"
 msgstr ""
@@ -4946,11 +5165,6 @@ msgstr ""
 
 #: includes/starters.php:103
 msgid "Share the sign-up QR code now. Check-in is off until you switch it on for VBS week."
-msgstr ""
-
-#: includes/starters.php:107
-#: includes/starters.php:109
-msgid "Youth group"
 msgstr ""
 
 #: includes/starters.php:108

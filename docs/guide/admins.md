@@ -210,7 +210,22 @@ Click **Add activity**, or an activity's name to edit it.
 
 The top of an activity's screen is its own **Check-in QR code**. Print it for the classroom door or the welcome desk, or show it on a screen. Scanning it opens the check-in page for this activity only.
 
-![An activity's check-in QR code with Open, Download PNG, Download SVG and Print sign](images/admin-activity-qr.png)
+![An activity's check-in QR code with Open, Download PNG, Download SVG and Print poster](images/admin-activity-qr.png)
+
+### Print a QR poster
+
+**Print poster** (in wp-admin and in the app) opens a ready-to-print sign for the door: your logo and organization name at the top, the activity's name in big letters, a large QR code, four short steps (open the camera, scan, enter info, all set) and your name and website at the foot. Its colors come from your branding and from the colors in your logo, so every poster looks like yours.
+
+![QR posters: kids at church, VBS, an event, and the simple poster](images/qr-posters.png)
+
+- **Look** is picked from the activity: **Kids at church**, **VBS or summer camp**, **Classroom or daycare** (kids' activities at a school or daycare), **Youth group**, **Serving team**, **Small group or class** or **Event or party**, each with its own pictures. An activity that is none of these gets the **Simple** poster: name, organization and QR code only. Choose another look from the list; the choice is kept for that activity.
+- **Paper**: Letter or A4.
+- **Change the words** lets you change any text on the poster (the title, the ribbon, the welcome line, the steps, the note at the bottom) before you print. Those changes are not saved.
+- **Print**, or save it as **PDF**, **PNG** (300 dpi, for a print shop or slides) or **SVG**. Everything is made in your browser.
+
+![The poster page: look, paper, change the words, print and download](images/admin-qr-poster.png)
+
+The poster holds the activity's secret check-in address. A poster keeps working until you use **Make a new secret URL**; then print a new one.
 
 Below the code you can see how many people are here now, and links to **Who's here**, the attendance CSV and the workspace dashboard.
 
