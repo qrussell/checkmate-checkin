@@ -840,9 +840,7 @@ function chkm_render_setup_share() {
 					<li><?php echo esc_html( $line ); ?></li>
 				<?php endforeach; ?>
 				<li><?php esc_html_e( 'Check your own family in once, then check them out, so you know what families will see.', 'checkmate-checkin' ); ?></li>
-				<?php if ( function_exists( 'chkm_practice_form_fields' ) ) : ?>
-					<li><a href="<?php echo esc_url( chkm_app_url( [ 's' => 'practice' ] ) ); ?>"><?php esc_html_e( 'Rehearse with your team in practice mode, with sample families and nothing sent to anyone.', 'checkmate-checkin' ); ?></a></li>
-				<?php endif; ?>
+				<li><a href="<?php echo esc_url( chkm_app_url( [ 's' => 'practice' ] ) ); ?>"><?php esc_html_e( 'Rehearse with your team in practice mode, with sample families and nothing sent to anyone.', 'checkmate-checkin' ); ?></a></li>
 			</ul>
 		<?php endif; ?>
 		<?php chkm_setup_actions( 'share', __( 'Finish', 'checkmate-checkin' ) ); ?>
