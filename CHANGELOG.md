@@ -2,7 +2,12 @@
 
 All notable changes to CheckMate. Each version's section is published word for word as the release notes on GitLab and GitHub.
 
-## Unreleased
+## 0.1.0-beta.5 (2026-12-08)
+
+**The fifth preview of CheckMate 0.1.0**: today's pickup code at the top of the app, a clear Open the app to check in button on the account page, one Save button for Rooms, Positions and household People, and a fix that brings back the branded top bar. Try it on a test or staging site before you rely on it. Install it from Plugins → Add New Plugin → Upload Plugin with the `checkmate-checkin.zip` below, or over an earlier preview the same way (WordPress offers to replace the installed version). Sites running a preview are offered 0.1.0 as an update when it is released.
+
+### Not yet tested on real devices
+Still to be tried on real phones, tablets and printers: **offline check-in**, **scanning QR codes with the camera**, **label printing**, and **screening questions on the offline screen**. Please [report what you find](https://github.com/qrussell/checkmate-checkin/issues).
 
 ### New
 * **Today's pickup code in the app.** While your children are checked in, their pickup code shows in a yellow card at the top of **Home**, **My pass** and the account page, with the children it covers and the activity. **Share code** opens the phone's share sheet (or copies it), so you can send it to whoever picks them up. It goes away once they are checked out. Every parent of the household sees it. In English and Spanish.

@@ -1,6 +1,6 @@
 # CheckMate roadmap
 
-Last updated 2026-12-07 (phase 6: asking a guest child's age in review). Each phase ends with a merge request reviewed before merge. The previews 0.1.0-beta.1 to 0.1.0-beta.4 were released on 2026-12-07 and 2026-12-08; 0.1.0 follows once it has been tried on real devices.
+Last updated 2026-12-07 (phase 6: asking a guest child's age in review). Each phase ends with a merge request reviewed before merge. The previews 0.1.0-beta.1 to 0.1.0-beta.5 were released on 2026-12-07 and 2026-12-08; 0.1.0 follows once it has been tried on real devices.
 
 Want something on this list sooner, or something that is missing? See [Reporting issues](CONTRIBUTING.md#asking-for-a-feature).
 
