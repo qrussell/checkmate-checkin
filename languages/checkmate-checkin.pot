@@ -1,4 +1,4 @@
-# Copyright (C) 2026 Quentin Russell
+# Copyright (C) 2026 cielocloud.org
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
@@ -35,7 +35,12 @@ msgstr ""
 
 #. Author of the plugin
 #: checkmate-checkin.php:9
-msgid "Quentin Russell"
+msgid "cielocloud.org"
+msgstr ""
+
+#. Author URI of the plugin
+#: checkmate-checkin.php:10
+msgid "https://cielocloud.org"
 msgstr ""
 
 #: admin/events.php:31
