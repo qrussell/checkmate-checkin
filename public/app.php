@@ -495,6 +495,9 @@ function chkm_app_state() {
 	} elseif ( 'users' === $screen && chkm_may_manage_users() ) {
 		// Reached from Home (see chkm_render_app_user_links()).
 		$screen = 'users';
+	} elseif ( 'workspace' === $screen ) {
+		// Where a workspace link lands (see includes/workspace-link.php); it checks access itself.
+		$screen = 'workspace';
 	} elseif ( 'activities' === $screen && chkm_app_may_manage_activities() ) {
 		// Reached from Coordinator and the Workspaces screen.
 		$screen = 'activities';
@@ -556,6 +559,9 @@ function chkm_render_app_screen( array $state ) {
 			break;
 		case 'workspaces':
 			chkm_render_app_workspaces();
+			break;
+		case 'workspace':
+			chkm_render_app_workspace();
 			break;
 		case 'activities':
 			chkm_render_app_activities();
@@ -641,6 +647,7 @@ function chkm_render_app_home() {
 				}
 				?>
 				<li class="chkm-app-tile" style="--chkm-tile:<?php echo esc_attr( chkm_sanitize_color( $ws->color ) ); ?>">
+					<a class="chkm-app-tile-link" href="<?php echo esc_url( chkm_app_url( [ 's' => 'workspace', 'ws' => (int) $ws->id ] ) ); ?>">
 					<span class="dashicons dashicons-<?php echo esc_attr( $ws->icon ); ?>" aria-hidden="true"></span>
 					<strong><?php echo esc_html( $ws->name ); ?></strong>
 					<?php if ( '' !== $role ) : ?>
@@ -648,6 +655,7 @@ function chkm_render_app_home() {
 					<?php elseif ( chkm_emergency_only( (int) $ws->id ) ) : ?>
 						<span><?php esc_html_e( 'Emergency access', 'checkmate-checkin' ); ?></span>
 					<?php endif; ?>
+					</a>
 				</li>
 			<?php endforeach; ?>
 		</ul>

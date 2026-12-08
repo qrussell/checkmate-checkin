@@ -69,4 +69,14 @@ final class AccessTest extends TestCase {
 		$this->assertStringContainsString( 'M2 2h1v1h-1z', $svg );
 		$this->assertSame( '', chkm_qr_svg( str_repeat( 'a', 214 ), 200, 'x' ), 'too long for versions 1-10: left to the browser' );
 	}
+
+	public function test_workspace_link_carries_its_key() {
+		$key = str_repeat( 'W', CHKM_KEY_LENGTH );
+		$ws  = (object) [ 'secret_key' => $key ];
+		update_option( 'permalink_structure', '/%postname%/' );
+		$this->assertSame( 'https://example.org/checkmate/ws/' . $key . '/', chkm_workspace_link( $ws ) );
+		update_option( 'permalink_structure', '' );
+		$this->assertSame( 'https://example.org/?chkm_ws=' . $key, chkm_workspace_link( $ws ) );
+		$this->assertSame( '', chkm_workspace_link( (object) [ 'secret_key' => 'short' ] ) );
+	}
 }

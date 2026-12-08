@@ -356,7 +356,8 @@ add_shortcode( 'checkmate_qr', 'chkm_qr_shortcode' );
 /**
  * [checkmate_qr link="signin|signup" size="200" title="..."]: a QR code for
  * the sign-in or sign-up link, with the link under it for people reading on
- * their phone.
+ * their phone. [checkmate_qr link="workspace" id="12"]: the same for a
+ * workspace's link (see includes/workspace-link.php).
  *
  * @param array|string $atts Shortcode attributes.
  * @return string
@@ -365,16 +366,29 @@ function chkm_qr_shortcode( $atts ) {
 	$atts  = shortcode_atts(
 		[
 			'link'  => 'signin',
+			'id'    => 0,
 			'size'  => 200,
 			'title' => '',
 		],
 		$atts,
 		'checkmate_qr'
 	);
-	$which = 'signup' === $atts['link'] ? 'signup' : 'signin';
+	$which = in_array( $atts['link'], [ 'signup', 'workspace' ], true ) ? $atts['link'] : 'signin';
 	$size  = max( 120, min( 600, absint( $atts['size'] ) ) );
-	$url   = chkm_access_link( $which );
-	$title = '' !== $atts['title'] ? $atts['title'] : ( 'signup' === $which ? __( 'Create your account', 'checkmate-checkin' ) : __( 'Sign in to the app', 'checkmate-checkin' ) );
+	if ( 'workspace' === $which ) {
+		$ws = chkm_get_workspace( absint( $atts['id'] ) );
+		if ( ! $ws || chkm_workspace_is_closed( $ws ) ) {
+			return ''; // A closed workspace's link would only lead to "not found".
+		}
+		$url   = chkm_workspace_link( $ws );
+		$title = '' !== $atts['title'] ? $atts['title'] : $ws->name;
+	} else {
+		$url   = chkm_access_link( $which );
+		$title = '' !== $atts['title'] ? $atts['title'] : ( 'signup' === $which ? __( 'Create your account', 'checkmate-checkin' ) : __( 'Sign in to the app', 'checkmate-checkin' ) );
+	}
+	if ( '' === $url ) {
+		return '';
+	}
 	if ( ! defined( 'DONOTCACHEPAGE' ) ) {
 		define( 'DONOTCACHEPAGE', true ); // A new key must show up at once.
 	}
@@ -395,7 +409,7 @@ function chkm_qr_shortcode( $atts ) {
 		<?php endif; ?>
 		<p style="margin:.5em 0 0;font-size:.9em">
 			<?php esc_html_e( 'On this phone? Tap here instead:', 'checkmate-checkin' ); ?><br>
-			<a href="<?php echo esc_url( $url ); ?>" rel="nofollow"><?php echo esc_html( 'signup' === $which ? __( 'Create an account', 'checkmate-checkin' ) : __( 'Open the app', 'checkmate-checkin' ) ); ?></a>
+			<a href="<?php echo esc_url( $url ); ?>" rel="nofollow"><?php echo esc_html( 'signup' === $which ? __( 'Create an account', 'checkmate-checkin' ) : ( 'workspace' === $which ? __( 'Open it in the app', 'checkmate-checkin' ) : __( 'Open the app', 'checkmate-checkin' ) ) ); ?></a>
 		</p>
 	</figure>
 	<?php
