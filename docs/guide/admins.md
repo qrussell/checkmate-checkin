@@ -37,6 +37,16 @@ Further down:
 
 Click **Save Changes** when you are done.
 
+### Branding: your logo and colors
+
+At the bottom of **Settings**, **Branding** sets the logo and colors of the app, the check-in and sign-up pages, the account page and stations:
+
+* **CheckMate blue, no logo**: the standard look.
+* **Use this website's logo and colors**: your site's logo (or its site icon) and the main color of your theme. The setting shows what it found.
+* **Choose a logo and colors**: pick a logo from the media library, a main color for buttons and headings, and a color for the app's top bar.
+
+Check in stays green, check out yellow and remove red whatever you choose, and CheckMate darkens a light color or switches text to dark so everything stays readable. With organizations on, each organization can have its own branding (CheckMate → Organizations → an organization), or follow the site's. Pages for its activities and its stations use it. CheckMate's emails carry the same logo and colors.
+
 ### Sign-in and sign-up QR codes, and "QR codes only"
 
 ![Sign-in and sign-up QR codes on the Settings page, with their shortcodes](images/admin-settings-access.png)

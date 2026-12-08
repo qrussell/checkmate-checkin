@@ -449,7 +449,7 @@ function chkm_account_link_existing( $op, array $post ) {
 		delete_transient( 'chkm_gl_' . hash( 'sha256', $token ) );
 		list( $confirm, $hash ) = chkm_new_token();
 		set_transient( 'chkm_glc_' . $hash, $data, HOUR_IN_SECONDS );
-		wp_mail(
+		chkm_mail(
 			$user->user_email,
 			/* translators: %s: site name */
 			sprintf( __( '[%s] Link your Google account', 'checkmate-checkin' ), get_bloginfo( 'name' ) ),
@@ -475,7 +475,7 @@ function chkm_account_link_existing( $op, array $post ) {
  * @param string  $email Google email.
  */
 function chkm_notify_google_linked( $user, $email ) {
-	wp_mail(
+	chkm_mail(
 		$user->user_email,
 		/* translators: %s: site name */
 		sprintf( __( '[%s] Google sign-in added to your account', 'checkmate-checkin' ), get_bloginfo( 'name' ) ),

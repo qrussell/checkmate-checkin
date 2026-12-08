@@ -156,6 +156,15 @@ function chkm_register_settings() {
 	);
 	register_setting(
 		'chkm_settings_group',
+		CHKM_BRANDING_OPTION,
+		[
+			'type'              => 'array',
+			'sanitize_callback' => 'chkm_clean_branding',
+			'default'           => [],
+		]
+	);
+	register_setting(
+		'chkm_settings_group',
 		CHKM_TEXT_OPTION,
 		[
 			'type'              => 'array',
@@ -295,6 +304,7 @@ function chkm_settings_assets( $hook ) {
 	}
 	chkm_enqueue_qr_assets( chkm_checkin_url(), chkm_organization_name(), 'checkmate-qr' );
 	chkm_enqueue_access_qr();
+	chkm_enqueue_branding_admin();
 }
 
 /**
@@ -634,6 +644,12 @@ function chkm_render_settings_page() {
 						<p class="description"><?php esc_html_e( 'Off by default, so reinstalling keeps your records.', 'checkmate-checkin' ); ?></p>
 					</td>
 				</tr>
+			</table>
+
+			<h2 id="chkm-branding"><?php esc_html_e( 'Branding', 'checkmate-checkin' ); ?></h2>
+			<p class="description"><?php esc_html_e( 'The logo and colors of the app, the check-in and sign-up pages, the account page and stations.', 'checkmate-checkin' ); ?><?php echo chkm_organizations_enabled() ? ' ' . esc_html__( 'Each organization can have its own under CheckMate → Organizations.', 'checkmate-checkin' ) : ''; ?></p>
+			<table class="form-table" role="presentation">
+				<?php chkm_render_branding_fields( CHKM_BRANDING_OPTION, chkm_get_branding_settings() ); ?>
 			</table>
 			<?php submit_button(); ?>
 		</form>

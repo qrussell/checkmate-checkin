@@ -8,7 +8,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 $chkm_state    = chkm_app_state();
-$chkm_org_name = chkm_organization_name();
+$chkm_brand    = chkm_branding( $chkm_state['station'] ? chkm_branding_org_id( null, (int) $chkm_state['station']->workspace_id ) : 0 );
+$chkm_org_name = $chkm_brand['name'];
 $chkm_icon     = get_site_icon_url( 180 );
 $chkm_css      = [ 'checkin.css', 'register.css', 'checkin-parts.css', 'account.css', 'app.css', 'ui.css' ];
 if ( in_array( $chkm_state['screen'], [ 'workspaces', 'activities' ], true ) ) {
@@ -23,7 +24,7 @@ if ( in_array( $chkm_state['screen'], [ 'workspaces', 'activities' ], true ) ) {
 	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 	<meta name="robots" content="noindex, nofollow">
 	<meta name="referrer" content="no-referrer">
-	<meta name="theme-color" content="#2f6fde">
+	<meta name="theme-color" content="<?php echo esc_attr( $chkm_brand['header'] ); ?>">
 	<meta name="apple-mobile-web-app-capable" content="yes">
 	<meta name="mobile-web-app-capable" content="yes">
 	<meta name="apple-mobile-web-app-title" content="<?php echo esc_attr( $chkm_org_name ); ?>">
@@ -34,10 +35,11 @@ if ( in_array( $chkm_state['screen'], [ 'workspaces', 'activities' ], true ) ) {
 	<?php foreach ( $chkm_css as $chkm_file ) : ?>
 		<link rel="stylesheet" href="<?php echo esc_url( chkm_app_file_url( $chkm_file ) ); ?>">
 	<?php endforeach; ?>
+	<?php chkm_brand_head( $chkm_brand ); ?>
 </head>
 <body class="chkm-checkin chkm-app chkm-app-<?php echo esc_attr( $chkm_state['screen'] ); ?><?php echo $chkm_state['station'] ? ' chkm-app-station-mode' : ''; ?>">
 	<header class="chkm-app-bar">
-		<a class="chkm-app-title" href="<?php echo esc_url( chkm_app_url() ); ?>"><?php echo esc_html( $chkm_org_name ); ?></a>
+		<a class="chkm-app-title<?php echo '' !== $chkm_brand['logo'] ? ' chkm-app-title-logo' : ''; ?>" href="<?php echo esc_url( chkm_app_url() ); ?>"><?php chkm_brand_logo( $chkm_brand, '#ffffff' === $chkm_brand['header_ink'] ? 'chkm-logo-plate' : '' ); ?><?php if ( $chkm_brand['show_name'] ) : ?><span><?php echo esc_html( $chkm_org_name ); ?></span><?php endif; ?></a>
 		<?php if ( $chkm_state['station'] ) : ?>
 			<a class="chkm-app-exit" href="<?php echo esc_url( chkm_app_url( [ 's' => 'exit' ] ) ); ?>"><?php esc_html_e( 'Station', 'checkmate-checkin' ); ?>: <?php echo esc_html( $chkm_state['station']->label ); ?></a>
 		<?php elseif ( is_user_logged_in() ) : ?>

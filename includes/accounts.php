@@ -542,7 +542,7 @@ function chkm_count_signin_failure( $login ) {
 	if ( CHKM_SIGNIN_USER_LIMIT === $user ) {
 		$account = chkm_user_by_login( $login );
 		if ( $account && is_email( $account->user_email ) ) {
-			wp_mail(
+			chkm_mail(
 				$account->user_email,
 				/* translators: %s: site name */
 				sprintf( __( '[%s] Sign-in paused after wrong passwords', 'checkmate-checkin' ), get_bloginfo( 'name' ) ),
@@ -679,7 +679,7 @@ function chkm_send_verification( $user ) {
 	list( $token, $hash ) = chkm_new_token();
 	update_user_meta( $user->ID, 'chkm_unverified', $hash . '|' . ( time() + 2 * DAY_IN_SECONDS ) );
 	$url = chkm_account_url( [ 'chkm_verify' => $user->ID . '.' . $token ] );
-	wp_mail(
+	chkm_mail(
 		$user->user_email,
 		/* translators: %s: site name */
 		sprintf( __( '[%s] Confirm your email', 'checkmate-checkin' ), get_bloginfo( 'name' ) ),
@@ -739,7 +739,7 @@ function chkm_notify_pending_signup( $user ) {
 	if ( ! is_email( $to ) ) {
 		return;
 	}
-	wp_mail(
+	chkm_mail(
 		$to,
 		/* translators: %s: person */
 		sprintf( __( 'New CheckMate account waiting for approval: %s', 'checkmate-checkin' ), $user->display_name ),
@@ -764,7 +764,7 @@ function chkm_approve_account( $user_id ) {
 		$user->set_role( 'chkm_member' );
 	}
 	chkm_log( 'account_approved', null, 'user', $user_id );
-	wp_mail(
+	chkm_mail(
 		$user->user_email,
 		/* translators: %s: site name */
 		sprintf( __( '[%s] Your account is approved', 'checkmate-checkin' ), get_bloginfo( 'name' ) ),
@@ -786,7 +786,7 @@ function chkm_notify_signup_for_existing( $user ) {
 		return;
 	}
 	set_transient( 'chkm_dup_' . $user->ID, 1, 15 * MINUTE_IN_SECONDS );
-	wp_mail(
+	chkm_mail(
 		$user->user_email,
 		/* translators: %s: site name */
 		sprintf( __( '[%s] You already have an account', 'checkmate-checkin' ), get_bloginfo( 'name' ) ),
@@ -835,7 +835,7 @@ function chkm_create_invite( $workspace_id, $email, $role_key ) {
 	$url = chkm_account_url( [ 'chkm_invite' => $token ] );
 	chkm_log( 'invite_sent', (int) $ws->id, 'invite', (int) $wpdb->insert_id, [ 'email' => $email, 'role' => $role_key ] );
 	$from = wp_get_current_user();
-	wp_mail(
+	chkm_mail(
 		$email,
 		/* translators: 1: workspace, 2: site name */
 		sprintf( __( 'You are invited to %1$s at %2$s', 'checkmate-checkin' ), $ws->name, get_bloginfo( 'name' ) ),

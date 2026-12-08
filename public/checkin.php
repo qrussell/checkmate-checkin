@@ -232,12 +232,15 @@ function chkm_email_pickup_code( $email, $event, array $names, $code, array $roo
 	foreach ( $names as $name ) {
 		$lines[] = '- ' . $name . ( isset( $rooms[ $name ] ) ? ' → ' . $rooms[ $name ] : '' );
 	}
-	return (bool) wp_mail(
+	return (bool) chkm_mail(
 		$email,
 		/* translators: 1: pickup code, 2: event */
 		sprintf( __( 'Pickup code %1$s: %2$s', 'checkmate-checkin' ), $code, $event->title ),
 		/* translators: 1: event, 2: list of names and rooms, 3: pickup code */
-		sprintf( __( "Checked in to %1\$s:\n\n%2\$s\n\nYour pickup code is:\n\n%3\$s\n\nShow it, or type it at the check-in station, when you pick up. Keep this email until then.", 'checkmate-checkin' ), $event->title, implode( "\n", $lines ), $code )
+		sprintf( __( "Checked in to %1\$s:\n\n%2\$s\n\nYour pickup code is:\n\n%3\$s\n\nShow it, or type it at the check-in station, when you pick up. Keep this email until then.", 'checkmate-checkin' ), $event->title, implode( "\n", $lines ), $code ),
+		'',
+		[],
+		chkm_mail_org_for_event( $event )
 	);
 }
 

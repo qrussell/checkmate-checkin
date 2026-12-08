@@ -1614,7 +1614,7 @@ function chkm_approve_workspace( $workspace ) {
 		chkm_log( 'workspace_approved', (int) $workspace->id, 'workspace', (int) $workspace->id );
 		$creator = ! empty( $workspace->created_by ) ? get_userdata( (int) $workspace->created_by ) : null;
 		if ( $creator && is_email( $creator->user_email ) ) {
-			wp_mail(
+			chkm_mail(
 				$creator->user_email,
 				/* translators: %s: workspace name */
 				sprintf( __( 'Your workspace %s is approved', 'checkmate-checkin' ), $workspace->name ),
@@ -1643,7 +1643,7 @@ function chkm_notify_draft_created( $workspace, $url ) {
 		return;
 	}
 	$creator = wp_get_current_user();
-	wp_mail(
+	chkm_mail(
 		$to,
 		/* translators: %s: workspace name */
 		sprintf( __( 'New workspace waiting for approval: %s', 'checkmate-checkin' ), $workspace->name ),
@@ -1790,7 +1790,7 @@ function chkm_grant_emergency_access( $workspace, $reason ) {
 		}
 		$to = array_values( array_unique( array_filter( $to, 'is_email' ) ) );
 		if ( $to ) {
-			wp_mail(
+			chkm_mail(
 				$to,
 				/* translators: %s: workspace */
 				sprintf( __( 'Approve emergency access to %s?', 'checkmate-checkin' ), $workspace->name ),
@@ -1832,7 +1832,7 @@ function chkm_notify_emergency_access( $workspace, $who, $reason, $approver = ''
 		$body .= "\n\n" . sprintf( __( 'Approved by %s.', 'checkmate-checkin' ), $approver );
 	}
 	/* translators: %s: workspace */
-	wp_mail( $to, sprintf( __( 'Emergency access to your workspace %s', 'checkmate-checkin' ), $workspace->name ), $body );
+	chkm_mail( $to, sprintf( __( 'Emergency access to your workspace %s', 'checkmate-checkin' ), $workspace->name ), $body );
 }
 
 /**
@@ -1903,7 +1903,7 @@ function chkm_decide_emergency_request( $grant_id, $approve ) {
 		chkm_log( 'emergency_declined', (int) $ws->id, 'user', (int) $grant->user_id );
 		if ( $asker ) {
 			/* translators: %s: workspace */
-			wp_mail( $asker->user_email, sprintf( __( 'Emergency access to %s was declined', 'checkmate-checkin' ), $ws->name ), sprintf( /* translators: 1: person, 2: workspace */ __( '%1$s declined your request for emergency access to the workspace "%2$s".', 'checkmate-checkin' ), $me->display_name, $ws->name ) );
+			chkm_mail( $asker->user_email, sprintf( __( 'Emergency access to %s was declined', 'checkmate-checkin' ), $ws->name ), sprintf( /* translators: 1: person, 2: workspace */ __( '%1$s declined your request for emergency access to the workspace "%2$s".', 'checkmate-checkin' ), $me->display_name, $ws->name ) );
 		}
 		return true;
 	}
@@ -1930,7 +1930,7 @@ function chkm_decide_emergency_request( $grant_id, $approve ) {
 	if ( $asker ) {
 		chkm_notify_emergency_access( $ws, $asker, (string) $grant->reason, $me->display_name );
 		/* translators: %s: workspace */
-		wp_mail( $asker->user_email, sprintf( __( 'Emergency access to %s was approved', 'checkmate-checkin' ), $ws->name ), sprintf( /* translators: 1: person, 2: workspace, 3: minutes */ __( '%1$s approved your emergency access to the workspace "%2$s". It lasts %3$d minutes.', 'checkmate-checkin' ), $me->display_name, $ws->name, (int) ( CHKM_EMERGENCY_ACCESS_TTL / 60 ) ) );
+		chkm_mail( $asker->user_email, sprintf( __( 'Emergency access to %s was approved', 'checkmate-checkin' ), $ws->name ), sprintf( /* translators: 1: person, 2: workspace, 3: minutes */ __( '%1$s approved your emergency access to the workspace "%2$s". It lasts %3$d minutes.', 'checkmate-checkin' ), $me->display_name, $ws->name, (int) ( CHKM_EMERGENCY_ACCESS_TTL / 60 ) ) );
 	}
 	return true;
 }
@@ -1984,7 +1984,7 @@ function chkm_report_emergency_setting_change( $old, $new ) {
 		return;
 	}
 	$name = $who && $who->exists() ? $who->display_name : __( 'Someone', 'checkmate-checkin' );
-	wp_mail(
+	chkm_mail(
 		$to,
 		$now ? __( 'CheckMate: emergency access now needs a second admin', 'checkmate-checkin' ) : __( 'CheckMate: emergency access no longer needs a second admin', 'checkmate-checkin' ),
 		$now
@@ -2036,7 +2036,7 @@ function chkm_suspend_workspace( $workspace, $reason = '' ) {
 			$body .= "\n\n" . sprintf( __( 'Reason: %s', 'checkmate-checkin' ), $reason );
 		}
 		/* translators: %s: workspace */
-		wp_mail( $owner->user_email, sprintf( __( 'Your workspace %s is suspended', 'checkmate-checkin' ), $workspace->name ), $body );
+		chkm_mail( $owner->user_email, sprintf( __( 'Your workspace %s is suspended', 'checkmate-checkin' ), $workspace->name ), $body );
 	}
 	return true;
 }
@@ -2060,7 +2060,7 @@ function chkm_unsuspend_workspace( $workspace ) {
 	$owner = ! empty( $workspace->owner_id ) ? get_userdata( (int) $workspace->owner_id ) : null;
 	if ( $owner ) {
 		/* translators: %s: workspace */
-		wp_mail( $owner->user_email, sprintf( __( 'Your workspace %s works again', 'checkmate-checkin' ), $workspace->name ), sprintf( /* translators: %s: workspace */ __( 'A site admin lifted the suspension of your workspace "%s".', 'checkmate-checkin' ), $workspace->name ) );
+		chkm_mail( $owner->user_email, sprintf( __( 'Your workspace %s works again', 'checkmate-checkin' ), $workspace->name ), sprintf( /* translators: %s: workspace */ __( 'A site admin lifted the suspension of your workspace "%s".', 'checkmate-checkin' ), $workspace->name ) );
 	}
 	return true;
 }

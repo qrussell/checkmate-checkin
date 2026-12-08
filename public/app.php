@@ -167,7 +167,7 @@ function chkm_send_app_manifest() {
 		'scope'            => chkm_app_scope(),
 		'display'          => 'standalone',
 		'background_color' => '#f4f6fb',
-		'theme_color'      => '#2f6fde',
+		'theme_color'      => chkm_branding()['header'],
 		'icons'            => $icons,
 	];
 	nocache_headers();

@@ -213,7 +213,7 @@ function chkm_invite_coparent( $household, $email ) {
 	chkm_log( 'coparent_invited', null, 'household', (int) $household->id, [ 'email' => $email ] );
 	$from = wp_get_current_user();
 	$name = chkm_household_display_name( $household );
-	wp_mail(
+	chkm_mail(
 		$email,
 		/* translators: 1: household name, 2: site name */
 		sprintf( __( 'Join %1$s at %2$s', 'checkmate-checkin' ), $name, get_bloginfo( 'name' ) ),
@@ -364,7 +364,7 @@ function chkm_join_household( $invite, $user_id ) {
 	chkm_log( 'coparent_joined', null, 'household', (int) $household->id, [ 'user' => $user->ID ] );
 	$inviter = $invite->invited_by ? get_userdata( (int) $invite->invited_by ) : false;
 	if ( $inviter ) {
-		wp_mail(
+		chkm_mail(
 			$inviter->user_email,
 			/* translators: 1: person, 2: household name */
 			sprintf( __( '%1$s joined %2$s', 'checkmate-checkin' ), $user->display_name, chkm_household_display_name( $household ) ),
@@ -410,7 +410,7 @@ function chkm_remove_coparent( $household, $adult_id ) {
 		chkm_log( 'coparent_removed', null, 'household', (int) $household->id, [ 'user' => (int) $row->user_id ] );
 		$gone = get_userdata( (int) $row->user_id );
 		if ( $gone ) {
-			wp_mail(
+			chkm_mail(
 				$gone->user_email,
 				/* translators: %s: household name */
 				sprintf( __( 'You no longer keep %s', 'checkmate-checkin' ), chkm_household_display_name( $household ) ),
@@ -458,7 +458,7 @@ function chkm_leave_household( $household, $user_id ) {
 			/* translators: 1: person, 2: household name */
 			$body = sprintf( __( '%1$s left %2$s. They can no longer see or edit it.', 'checkmate-checkin' ), $who->display_name, chkm_household_display_name( $household ) );
 		}
-		wp_mail(
+		chkm_mail(
 			$owner->user_email,
 			/* translators: 1: person, 2: household name */
 			sprintf( __( '%1$s left %2$s', 'checkmate-checkin' ), $who->display_name, chkm_household_display_name( $household ) ),
