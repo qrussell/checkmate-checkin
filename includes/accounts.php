@@ -449,6 +449,9 @@ function chkm_forget_deleted_user( $user_id ) {
  * @param bool    $remember Keep them signed in.
  */
 function chkm_sign_user_in( $user, $remember = true ) {
+	if ( chkm_account_locked( $user->ID ) ) {
+		chkm_account_redirect( 'chkm_locked_account' ); // Every way in ends here; a locked account never gets a session.
+	}
 	wp_set_current_user( $user->ID );
 	wp_set_auth_cookie( $user->ID, $remember, is_ssl() );
 	do_action( 'wp_login', $user->user_login, $user ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress core hook.
@@ -458,9 +461,12 @@ function chkm_sign_user_in( $user, $remember = true ) {
  * Why a user may not sign in yet, or ''.
  *
  * @param int $user_id User id.
- * @return string unverified, pending or ''.
+ * @return string locked, unverified, pending or ''.
  */
 function chkm_account_hold( $user_id ) {
+	if ( get_user_meta( $user_id, 'chkm_locked', true ) ) {
+		return 'locked_account';
+	}
 	if ( get_user_meta( $user_id, 'chkm_unverified', true ) ) {
 		return 'unverified';
 	}
@@ -510,6 +516,18 @@ function chkm_user_by_login( $login ) {
 	return is_email( $login ) ? get_user_by( 'email', $login ) : get_user_by( 'login', $login );
 }
 
+add_filter( 'wp_is_application_passwords_available_for_user', 'chkm_no_app_passwords_when_locked', 10, 2 );
+/**
+ * A locked account cannot use application passwords either.
+ *
+ * @param bool    $available Whether they are available.
+ * @param WP_User $user      The user.
+ * @return bool
+ */
+function chkm_no_app_passwords_when_locked( $available, $user ) {
+	return $available && ! ( $user instanceof WP_User && chkm_account_locked( $user->ID ) );
+}
+
 add_action( 'wp_login_failed', 'chkm_count_signin_failure' );
 /**
  * Count a wrong password. When an account gets locked, tell its owner.
@@ -553,8 +571,8 @@ function chkm_clear_signin_failures( $login ) {
 add_filter( 'authenticate', 'chkm_authenticate_guard', 99, 3 );
 /**
  * Last word on every password sign-in, wp-login.php included: refuse locked
- * accounts and visitors, accounts whose email is not confirmed yet, and
- * accounts waiting for approval.
+ * accounts and visitors, accounts an admin locked, accounts whose email is
+ * not confirmed yet, and accounts waiting for approval.
  *
  * @param WP_User|WP_Error|null $user     Result so far.
  * @param string                $login    Username or email typed.
@@ -572,6 +590,10 @@ function chkm_authenticate_guard( $user, $login, $password ) {
 	}
 	if ( $user instanceof WP_User ) {
 		$hold = chkm_account_hold( $user->ID );
+		if ( 'locked_account' === $hold ) {
+			remove_action( 'wp_login_failed', 'chkm_count_signin_failure' );
+			return new WP_Error( 'chkm_locked_account', __( 'This account is locked. Please contact the organization.', 'checkmate-checkin' ) );
+		}
 		if ( 'unverified' === $hold ) {
 			remove_action( 'wp_login_failed', 'chkm_count_signin_failure' );
 			return new WP_Error( 'chkm_unverified', __( 'Please confirm your email first: open the link we sent you.', 'checkmate-checkin' ) );
@@ -722,7 +744,7 @@ function chkm_notify_pending_signup( $user ) {
 		/* translators: %s: person */
 		sprintf( __( 'New CheckMate account waiting for approval: %s', 'checkmate-checkin' ), $user->display_name ),
 		/* translators: 1: person, 2: email, 3: link */
-		sprintf( __( "%1\$s (%2\$s) created an account. Approve or decline it under CheckMate → People:\n\n%3\$s", 'checkmate-checkin' ), $user->display_name, $user->user_email, admin_url( 'admin.php?page=chkm-households' ) )
+		sprintf( __( "%1\$s (%2\$s) created an account. Approve or decline it in the CheckMate app under Users:\n\n%3\$s", 'checkmate-checkin' ), $user->display_name, $user->user_email, chkm_with_pass( chkm_app_url( [ 's' => 'users', 'filter' => 'pending' ] ) ) )
 	);
 }
 

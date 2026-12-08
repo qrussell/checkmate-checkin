@@ -80,21 +80,7 @@ function chkm_save_access_field( $user_id ) {
 	check_admin_referer( 'update-user_' . $user_id );
 	$access = sanitize_key( wp_unslash( $_POST['chkm_access'] ) );
 	// phpcs:enable WordPress.Security.NonceVerification.Missing
-	if ( ! isset( chkm_access_choices()[ $access ] ) ) {
-		return;
-	}
-	$user = new WP_User( $user_id );
-	if ( 'admin' === chkm_access_level( (array) $user->roles ) ) {
-		return;
-	}
-	$want = chkm_roles_with_access( (array) $user->roles, $access );
-	foreach ( array_diff( (array) $user->roles, $want ) as $role ) {
-		$user->remove_role( $role );
-	}
-	foreach ( array_diff( $want, (array) $user->roles ) as $role ) {
-		$user->add_role( $role );
-	}
-	chkm_reset_permission_cache();
+	chkm_set_checkmate_access( $user_id, $access );
 }
 
 add_filter( 'manage_users_columns', 'chkm_users_column' );
@@ -131,7 +117,9 @@ function chkm_users_column_value( $output, $column, $user_id ) {
 	];
 	$out  = esc_html( $labels[ chkm_access_level( $user ? (array) $user->roles : [] ) ] );
 	$hold = chkm_account_hold( $user_id );
-	if ( 'pending' === $hold ) {
+	if ( 'locked_account' === $hold ) {
+		$out .= '<br><em>' . esc_html__( 'Locked', 'checkmate-checkin' ) . '</em>';
+	} elseif ( 'pending' === $hold ) {
 		$out .= '<br><em>' . esc_html__( 'Waiting for approval', 'checkmate-checkin' ) . '</em>';
 	} elseif ( 'unverified' === $hold ) {
 		$out .= '<br><em>' . esc_html__( 'Email not confirmed', 'checkmate-checkin' ) . '</em>';

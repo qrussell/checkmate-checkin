@@ -228,10 +228,8 @@ function chkm_handle_signup_review() {
 	if ( $user && get_user_meta( $user_id, 'chkm_pending', true ) ) {
 		if ( 'approve' === $op ) {
 			$notice = chkm_approve_account( $user_id ) ? 'account_approved' : 'error';
-		} elseif ( 'decline' === $op && chkm_checkmate_only( (array) $user->roles ) ) {
-			require_once ABSPATH . 'wp-admin/includes/user.php';
-			chkm_log( 'account_declined', null, 'user', $user_id, [ 'email' => $user->user_email ] );
-			$notice = wp_delete_user( $user_id ) ? 'account_declined' : 'error';
+		} elseif ( 'decline' === $op ) {
+			$notice = chkm_decline_account( $user_id ) ? 'account_declined' : 'error';
 		}
 	}
 	wp_safe_redirect( chkm_households_admin_url( [ 'chkm_notice' => $notice ] ) );
@@ -246,6 +244,7 @@ function chkm_render_pending_accounts() {
 	}
 	?>
 	<h2><?php esc_html_e( 'New accounts waiting for approval', 'checkmate-checkin' ); ?></h2>
+	<p class="description"><a href="<?php echo esc_url( chkm_app_url( [ 's' => 'users', 'filter' => 'pending' ] ) ); ?>"><?php esc_html_e( 'Manage all accounts in the CheckMate app (Users)', 'checkmate-checkin' ); ?></a></p>
 	<table class="widefat striped chkm-narrow-table">
 		<tbody>
 		<?php foreach ( $pending as $user ) : ?>

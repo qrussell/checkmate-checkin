@@ -322,6 +322,198 @@ body.chkm-app {
 	font-size: 0.95rem;
 }
 
+/* Users screen (public/app-users.php). */
+.chkm-app .screen-reader-text {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+}
+
+.chkm-user-search {
+	display: flex;
+	gap: 8px;
+	margin-top: 12px;
+}
+
+.chkm-user-search input[type="search"] {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.chkm-user-search .chkm-button {
+	flex: none;
+	width: auto;
+	padding: 10px 16px;
+	font-size: 0.95rem;
+}
+
+.chkm-user-filters {
+	display: flex;
+	gap: 6px;
+	margin: 12px 0;
+	overflow-x: auto;
+	-webkit-overflow-scrolling: touch;
+	scrollbar-width: none;
+}
+
+.chkm-user-filters a {
+	flex: none;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 36px;
+	padding: 4px 12px;
+	border: 1px solid color-mix(in srgb, var(--chkm-text) 20%, transparent);
+	border-radius: 999px;
+	color: inherit;
+	font-size: 0.9rem;
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.chkm-user-filters a[aria-current="page"] {
+	border-color: var(--chkm-accent);
+	background: var(--chkm-accent);
+	color: #fff;
+}
+
+.chkm-user-count {
+	min-width: 20px;
+	padding: 0 6px;
+	border-radius: 10px;
+	background: #d63638;
+	color: #fff;
+	font-size: 0.8rem;
+	text-align: center;
+}
+
+.chkm-user-list a span {
+	overflow-wrap: anywhere;
+}
+
+.chkm-user-tag {
+	display: inline-block;
+	margin: 0 0 0 6px;
+	padding: 1px 8px;
+	border-radius: 999px;
+	background: rgba(219, 166, 23, 0.2);
+	font-size: 0.75rem;
+	font-weight: 600;
+	vertical-align: middle;
+}
+
+.chkm-user-list .chkm-user-tag {
+	display: inline-block;
+	opacity: 1;
+}
+
+.chkm-user-tag-locked {
+	background: rgba(214, 54, 56, 0.16);
+}
+
+.chkm-user-facts {
+	display: grid;
+	grid-template-columns: max-content 1fr;
+	gap: 6px 16px;
+	margin: 16px 0;
+}
+
+.chkm-user-facts dt {
+	opacity: 0.75;
+}
+
+.chkm-user-facts dd {
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+
+.chkm-user-facts a,
+.chkm-user-pages a,
+.chkm-user-back a {
+	color: var(--chkm-accent);
+}
+
+.chkm-user-spaces,
+.chkm-user-history {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.chkm-user-spaces li,
+.chkm-user-history li {
+	padding: 8px 0;
+	border-bottom: 1px solid color-mix(in srgb, var(--chkm-text) 10%, transparent);
+}
+
+.chkm-user-spaces li > span:last-child {
+	display: block;
+	margin-left: 18px;
+	font-size: 0.9rem;
+	opacity: 0.8;
+}
+
+.chkm-user-history time {
+	display: block;
+	font-size: 0.85rem;
+	opacity: 0.7;
+}
+
+.chkm-user-history .chkm-meta {
+	margin: 0;
+	font-size: 0.85rem;
+}
+
+.chkm-user-actions {
+	display: grid;
+	gap: 12px;
+}
+
+.chkm-user-action {
+	margin: 0;
+}
+
+.chkm-user-action.chkm-form {
+	padding: 12px;
+	border: 1px solid color-mix(in srgb, var(--chkm-text) 12%, transparent);
+	border-radius: 12px;
+}
+
+.chkm-user-action .chkm-button {
+	margin-top: 8px;
+}
+
+.chkm-user-pages {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin-top: 16px;
+}
+
+/* Room for every filter on tablets and computers. */
+@media (min-width: 600px) {
+	.chkm-user-filters {
+		flex-wrap: wrap;
+		overflow: visible;
+	}
+}
+
+/* Phones: one fact per line. */
+@media (max-width: 420px) {
+	.chkm-user-facts {
+		grid-template-columns: 1fr;
+		gap: 0;
+	}
+
+	.chkm-user-facts dd {
+		margin-bottom: 8px;
+	}
+}
+
 /* Phones in landscape, tablets and computers. */
 @media (min-width: 600px) {
 	.chkm-app-main {
