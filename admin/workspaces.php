@@ -1323,7 +1323,7 @@ function chkm_render_workspace_rooms_tab( $ws ) {
 		</p>
 		<p class="description"><?php esc_html_e( 'Type a new room in the empty row at the bottom. Nothing changes until you press Save rooms.', 'checkmate-checkin' ); ?></p>
 	</form>
-	<script src="<?php echo esc_url( CHKM_URL . 'assets/rows-form.js?ver=' . CHKM_VERSION ); ?>"></script><?php // phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedScript -- shared by wp-admin and the app, which prints no footer scripts. ?>
+	<?php chkm_rows_form_script(); ?>
 	<?php
 }
 

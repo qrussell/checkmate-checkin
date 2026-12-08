@@ -217,7 +217,7 @@ In a workspace with the volunteer shifts module, an activity's screen has a **Vo
 
 ![Volunteers: positions and the schedule for a date](images/admin-activity-volunteers.png)
 
-1. Under **Positions**, add each job and how many people it needs, such as "Front door greeter, 2". Click **Save** on each row, or **Add position**.
+1. Under **Positions**, add each job and how many people it needs, such as "Front door greeter, 2", in the empty row at the bottom (**+ Add another position** gives you more rows). **Delete** marks a position, and its shifts, to go (**Undo** brings it back). Then click **Save positions** once to save them all.
 2. Under **Schedule**, pick a **Date**. Each position shows who is scheduled and whether they accepted.
 3. Choose a person in **Add someone** and click **Schedule**. The list shows anyone in the workspace whose role has "See own shifts", and warns you about days they said they cannot serve and other shifts the same day.
 

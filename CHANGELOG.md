@@ -10,6 +10,7 @@ All notable changes to CheckMate. Each version's section is published word for w
 ### Changed
 * **A clear way to check in from the account page.** After signing in, the account page now starts with a big green **Open the app to check in** button, followed by the activities open for check-in right now (each opens its check-in screen). It replaces the small **Open the app** button inside **Your access**. In English and Spanish.
 * **One Save button for Rooms.** A workspace's **Rooms** tab (in wp-admin and in the app) now saves every row with one **Save rooms** button, instead of a Save on each row. Type a new room in the empty row at the bottom or press **+ Add another room** for more; **Remove** marks a room to go when you save, with **Undo**. Nothing changes until you save, and leaving the page with changes not saved asks first. In English and Spanish.
+* **One Save button for volunteer Positions and household People.** An activity's **Positions** table (in wp-admin and in the app) and a household's **People** table in wp-admin now work like Rooms: one **Save positions** or **Save people** button saves every row, with **+ Add another** rows, **Delete**/**Remove** with **Undo**, and a warning when you leave with changes not saved. People nobody changed keep their last-changed time. In English and Spanish.
 
 ### Fixed
 * A missing brace in the phone stylesheet switched off the styles after it, including the branded top bar and the Light/Dark switch's icons.
