@@ -15,6 +15,9 @@ All notable changes to CheckMate. Each version's section is published word for w
 * **Pickup codes are emailed.** Every check-in that gives a pickup code now emails it too (with each child's room), so families can find it again later without a screenshot: to the signed-in person, to the household's email when someone checks in with a household code, and to guests who type an email. Texts still go out as before when they are set up.
 * The old guest form is still there, as **Check in as a guest, without an account**, now with an optional email for the pickup code. On check-in stations nothing changes.
 
+### Fixed
+* **Sign-in and sign-up QR codes show on every site.** `[checkmate_qr]` now draws the QR code on the server instead of in the browser, so it shows even when a caching or speed plugin delays or combines scripts, with JavaScript off, and when the page is printed. (In the block editor the shortcode still shows as text: the code appears on the published page.)
+
 ## 0.1.0-beta.3 (2026-12-07)
 
 **The third preview of CheckMate 0.1.0**: run your workspaces from the app, a one-tap Install the app card, a QR-codes-only mode with sign-in and sign-up QR codes for your website, a layout that fits every screen, and easier Google sign-in setup. Try it on a test or staging site before you rely on it. Install it from Plugins → Add New Plugin → Upload Plugin with the `checkmate-checkin.zip` below, or over an earlier preview the same way (WordPress offers to replace the installed version). Sites running a preview are offered 0.1.0 as an update when it is released.
