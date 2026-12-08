@@ -2,7 +2,12 @@
 
 All notable changes to CheckMate. Each version's section is published word for word as the release notes on GitLab and GitHub.
 
-## Unreleased
+## 0.1.0-beta.7 (2026-12-08)
+
+**The seventh preview of CheckMate 0.1.0**: check families in and out by scanning the family's pass, a per-activity choice of who checks people in (families, an attendant, or both), QR scanning on iPhone, iPad and Firefox, and printable QR posters for each activity. Try it on a test or staging site before you rely on it. Install it from Plugins → Add New Plugin → Upload Plugin with the `checkmate-checkin.zip` below, or over an earlier preview the same way (WordPress offers to replace the installed version). Sites running a preview are offered 0.1.0 as an update when it is released.
+
+### Not yet tested on real devices
+Still to be tried on real phones, tablets and printers: **scanning the family pass and pickup code with the camera** (especially on iPhone and iPad), **printing the QR posters**, **app notifications on Android and on iPhone or iPad**, **offline check-in**, **label printing**, and **screening questions on the offline screen**. Please [report what you find](https://github.com/qrussell/checkmate-checkin/issues).
 
 ### New
 * **Check in and out with the family's pass.** The attendant taps **Scan a pass** and scans the household QR code on the parent's **My pass**. They then see the household: each child with their photo and allergy alerts, who is already here, and under **Who is dropping off?** the parents and the people allowed to pick up, with anyone who must not pick up in red. They tick the children who are here, tap the adult instead of typing a name, and check them in. While children are checked in, **My pass** also shows the yellow pickup code as a QR code. At pickup the attendant taps **Scan pickup code** in **Who's here**, scans it, taps who is picking up and checks the children out. The household QR code still checks children in only, never out. In English and Spanish.
