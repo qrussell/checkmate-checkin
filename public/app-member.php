@@ -92,6 +92,7 @@ function chkm_render_app_pass() {
 		echo '<p><a class="chkm-button" href="' . esc_url( chkm_app_url( [ 's' => 'household' ] ) ) . '">' . esc_html__( 'Set up my household', 'checkmate-checkin' ) . '</a></p>';
 		return;
 	}
+	chkm_render_pickup_code_cards();
 	$names = [];
 	foreach ( chkm_get_household_members( $household->id ) as $member ) {
 		$names[] = $member->first_name;
@@ -236,4 +237,75 @@ function chkm_render_app_signup() {
 		echo '</a></li>';
 	}
 	echo '</ul>';
+}
+
+/**
+ * Today's pickup codes of a household: one per activity and code, while the
+ * children it covers are still checked in. A weekly activity counts today's
+ * session only; a one-off one, check-ins of the last day.
+ *
+ * @param int $household_id Household id.
+ * @return array<int, array{event: object, code: string, names: string[]}>
+ */
+function chkm_household_pickup_codes( $household_id ) {
+	global $wpdb;
+	if ( ! $household_id ) {
+		return [];
+	}
+	$table = chkm_table( 'attendance' );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table().
+	$sql  = $wpdb->prepare( "SELECT a.* FROM {$table} a LEFT JOIN {$table} o ON o.checkin_id = a.id AND o.action = 'check_out' WHERE a.household_id = %d AND a.action = 'check_in' AND a.pickup_code <> '' AND o.id IS NULL AND a.created_at >= %s ORDER BY a.created_at ASC, a.id ASC", absint( $household_id ), gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS ) );
+	$rows = (array) $wpdb->get_results( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- prepared above.
+	$out  = [];
+	foreach ( $rows as $row ) {
+		$event = chkm_get_event( (int) $row->event_id );
+		if ( ! $event || 'open' !== $event->status ) {
+			continue;
+		}
+		if ( ! empty( $event->repeat_weekly ) && (string) $row->session_date !== chkm_event_session_date( $event ) ) {
+			continue;
+		}
+		$key = (int) $event->id . ':' . $row->pickup_code;
+		if ( ! isset( $out[ $key ] ) ) {
+			$out[ $key ] = [
+				'event' => $event,
+				'code'  => (string) $row->pickup_code,
+				'names' => [],
+			];
+		}
+		$out[ $key ]['names'][] = (string) $row->member_name;
+	}
+	return array_values( $out );
+}
+
+/**
+ * Echo a yellow card for each of today's pickup codes of the signed-in
+ * person's household, with a Share button for whoever picks the children up.
+ * Nothing when no child is checked in.
+ */
+function chkm_render_pickup_code_cards() {
+	$household = chkm_get_household_for_user( get_current_user_id() );
+	$codes     = $household ? chkm_household_pickup_codes( (int) $household->id ) : [];
+	if ( ! $codes ) {
+		return;
+	}
+	foreach ( $codes as $item ) {
+		$names = implode( ', ', $item['names'] );
+		/* translators: 1: children's names, 2: activity, 3: pickup code */
+		$share = sprintf( __( 'Pickup code for %1$s at %2$s: %3$s', 'checkmate-checkin' ), $names, $item['event']->title, $item['code'] );
+		?>
+		<section class="chkm-pickup-card">
+			<p class="chkm-pickup-card-label"><?php esc_html_e( 'Pickup code', 'checkmate-checkin' ); ?></p>
+			<p class="chkm-code"><?php echo esc_html( $item['code'] ); ?></p>
+			<p class="chkm-pickup-card-who"><strong><?php echo esc_html( $names ); ?></strong><br><?php echo esc_html( $item['event']->title ); ?></p>
+			<button type="button" class="chkm-button chkm-button-out" data-chkm-share="<?php echo esc_attr( $share ); ?>" data-chkm-copied="<?php esc_attr_e( 'Copied. Paste it in a message.', 'checkmate-checkin' ); ?>"><?php esc_html_e( 'Share code', 'checkmate-checkin' ); ?></button>
+			<?php chkm_hint( __( 'The person picking up gives this code at check-out. Share it only with someone you trust to pick up.', 'checkmate-checkin' ) ); ?>
+		</section>
+		<?php
+	}
+	static $script = false;
+	if ( ! $script ) {
+		$script = true;
+		echo '<script src="' . esc_url( chkm_app_file_url( 'share.js' ) ) . '" defer></script>' . "\n";
+	}
 }

@@ -217,7 +217,7 @@ function chkm_app_file_url( $file ) {
 /** The service worker: caches the app's own files and an offline notice. */
 function chkm_send_app_service_worker() {
 	$files = [];
-	foreach ( [ 'checkin.css', 'register.css', 'checkin-parts.css', 'account.css', 'app.css', 'ui.css', 'theme.js', 'app.js', 'install.js', 'offline.js', 'register.js', 'app-icon-192.png' ] as $file ) {
+	foreach ( [ 'checkin.css', 'register.css', 'checkin-parts.css', 'account.css', 'app.css', 'ui.css', 'theme.js', 'app.js', 'share.js', 'install.js', 'offline.js', 'register.js', 'app-icon-192.png' ] as $file ) {
 		$files[] = chkm_app_file_url( $file );
 	}
 	$config = [
@@ -633,6 +633,7 @@ function chkm_render_app_home() {
 		echo esc_html( sprintf( __( 'Hi, %s', 'checkmate-checkin' ), $user->display_name ) );
 		?>
 	</h1>
+	<?php chkm_render_pickup_code_cards(); ?>
 	<?php if ( $spaces ) : ?>
 		<h2><?php esc_html_e( 'My workspaces', 'checkmate-checkin' ); ?></h2>
 		<ul class="chkm-app-tiles">

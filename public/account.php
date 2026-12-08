@@ -1077,6 +1077,29 @@ function chkm_render_link_existing( $link ) {
 }
 
 /**
+ * The way in, at the top of the signed-in account page: one big green button
+ * that opens the app to check in, and the activities open for check-in now.
+ */
+function chkm_render_account_start() {
+	$open = array_values( array_filter( chkm_app_upcoming_events(), 'chkm_checkin_is_open' ) );
+	?>
+	<section class="chkm-start">
+		<a class="chkm-button chkm-button-in chkm-start-button chkm-open-app" href="<?php echo esc_url( chkm_app_url() ); ?>"><?php esc_html_e( 'Open the app to check in', 'checkmate-checkin' ); ?></a>
+		<?php if ( $open ) : ?>
+			<p class="chkm-start-label"><?php esc_html_e( 'Open for check-in now:', 'checkmate-checkin' ); ?></p>
+			<ul class="chkm-start-events">
+				<?php foreach ( array_slice( $open, 0, 3 ) as $event ) : ?>
+					<li><a href="<?php echo esc_url( chkm_app_url( [ 's' => 'checkin', 'event' => (int) $event->id ] ) ); ?>"><?php echo esc_html( $event->title ); ?></a></li>
+				<?php endforeach; ?>
+			</ul>
+		<?php else : ?>
+			<p class="chkm-start-label"><?php esc_html_e( 'Your activities show in the app when check-in opens.', 'checkmate-checkin' ); ?></p>
+		<?php endif; ?>
+	</section>
+	<?php
+}
+
+/**
  * Signed in: what they can open, contact details, password, linked sign-ins.
  *
  * @param WP_User $user The user.
@@ -1114,6 +1137,9 @@ function chkm_render_account_home( $user ) {
 		?>
 	</h2>
 
+	<?php chkm_render_account_start(); ?>
+	<?php chkm_render_pickup_code_cards(); ?>
+
 	<section class="chkm-section chkm-panel">
 		<h3><?php esc_html_e( 'Your access', 'checkmate-checkin' ); ?></h3>
 		<?php if ( 'admin' === $level || 'manager' === $level ) : ?>
@@ -1134,7 +1160,6 @@ function chkm_render_account_home( $user ) {
 		<?php elseif ( 'admin' !== $level && 'manager' !== $level ) : ?>
 			<p class="chkm-note"><?php esc_html_e( 'You do not have a role in any workspace yet. You can still check your household in where a workspace is open to members.', 'checkmate-checkin' ); ?></p>
 		<?php endif; ?>
-		<p><a class="chkm-button chkm-open-app" href="<?php echo esc_url( chkm_app_url() ); ?>"><?php esc_html_e( 'Open the app', 'checkmate-checkin' ); ?></a></p>
 		<?php if ( current_user_can( 'chkm_admin_area' ) ) : ?>
 			<p><a class="chkm-button" href="<?php echo esc_url( admin_url( 'admin.php?page=chkm-workspaces' ) ); ?>"><?php esc_html_e( 'Open CheckMate admin', 'checkmate-checkin' ); ?></a></p>
 		<?php endif; ?>
