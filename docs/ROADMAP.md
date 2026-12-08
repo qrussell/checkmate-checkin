@@ -1,6 +1,6 @@
 # CheckMate roadmap
 
-Last updated 2026-12-08 (an easy first Sunday: the plan toward 0.1.0 and after, from the comparison with KidCheck and Safehold). Each phase ends with a merge request reviewed before merge. The previews 0.1.0-beta.1 to 0.1.0-beta.5 were released on 2026-12-07 and 2026-12-08; 0.1.0 follows once it has been tried on real devices.
+Last updated 2026-12-08 (an easy first Sunday: the plan toward 0.1.0 and after, from the comparison with KidCheck and Safehold). Each phase ends with a merge request reviewed before merge. The previews 0.1.0-beta.1 to 0.1.0-beta.6 were released on 2026-12-07 and 2026-12-08; 0.1.0 follows once it has been tried on real devices.
 
 Want something on this list sooner, or something that is missing? See [Reporting issues](CONTRIBUTING.md#asking-for-a-feature).
 
