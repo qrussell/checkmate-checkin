@@ -4,7 +4,7 @@ Tags: check-in, event registration, attendance, qr code, kids check-in
 Requires at least: 6.4
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 0.1.0-beta.4
+Stable tag: 0.1.0-beta.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -77,6 +77,13 @@ English and Spanish (Spain es_ES, and Mexico and Latin America es_MX). CheckMate
 Open the event (or Settings, for the front door code) and use "Make a new secret URL". The old URL and printed QR codes stop working at once; print the new code.
 
 == Changelog ==
+
+= 0.1.0-beta.5 =
+* Preview release of 0.1.0 for testing. Still not tried on real devices: offline check-in, camera QR scanning, label printing, screening on the offline screen.
+* Feature: today's pickup code in a card at the top of the app while children are checked in.
+* Change: a big Open the app to check in button on the account page.
+* Change: one Save button for Rooms, volunteer Positions and household People.
+* Fix: a stylesheet error that switched off the branded top bar and the Light/Dark icons.
 
 = 0.1.0-beta.4 =
 * Preview release of 0.1.0 for testing. Still not tried on real devices: offline check-in, camera QR scanning, label printing, screening on the offline screen.
