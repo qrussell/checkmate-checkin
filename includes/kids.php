@@ -53,6 +53,126 @@ function chkm_sanitize_grade( $value ) {
 }
 
 /**
+ * A date of birth as posted, as one Y-m-d string. Accepts the month, day and
+ * year lists of chkm_birthdate_field() ([m, d, y]) or a Y-m-d string.
+ *
+ * @param mixed $value Posted value.
+ * @return string '' when nothing was chosen, 'incomplete' when only some of
+ *                month, day and year were, otherwise Y-m-d (not yet checked).
+ */
+function chkm_birthdate_from_input( $value ) {
+	if ( ! is_array( $value ) ) {
+		return is_scalar( $value ) ? trim( (string) $value ) : '';
+	}
+	$parts = [];
+	foreach ( [ 'y', 'm', 'd' ] as $key ) {
+		$parts[ $key ] = isset( $value[ $key ] ) && is_scalar( $value[ $key ] ) ? preg_replace( '/\D/', '', (string) $value[ $key ] ) : '';
+	}
+	$chosen = array_filter( $parts, 'strlen' );
+	if ( ! $chosen ) {
+		return '';
+	}
+	if ( count( $chosen ) < 3 ) {
+		return 'incomplete';
+	}
+	return sprintf( '%04d-%02d-%02d', (int) $parts['y'], (int) $parts['m'], (int) $parts['d'] );
+}
+
+/**
+ * Whether a date of birth was entered but can't be used: only some of month,
+ * day and year chosen, a day the month doesn't have, or a date in the future.
+ *
+ * @param mixed  $value Posted value.
+ * @param string $today Y-m-d.
+ * @return bool
+ */
+function chkm_birthdate_problem( $value, $today ) {
+	return '' !== chkm_birthdate_from_input( $value ) && null === chkm_sanitize_birthdate( $value, $today );
+}
+
+/**
+ * Echo a date of birth as three lists: month, day and year (newest year
+ * first). Easier on phones than a calendar, which opens on today and makes
+ * going back years slow. Posted as {$name}[m], [d] and [y].
+ *
+ * @param string       $name  Field name.
+ * @param string|array $value Y-m-d, or the posted parts.
+ * @param bool         $show_label Show "Date of birth" above the lists (else only for screen readers).
+ */
+function chkm_birthdate_field( $name, $value, $show_label = true ) {
+	global $wp_locale;
+	if ( is_array( $value ) ) {
+		$parts = [
+			'y' => (int) ( $value['y'] ?? 0 ),
+			'm' => (int) ( $value['m'] ?? 0 ),
+			'd' => (int) ( $value['d'] ?? 0 ),
+		];
+	} elseif ( preg_match( '/^(\d{4})-(\d{2})-(\d{2})$/', (string) $value, $m ) ) {
+		$parts = [
+			'y' => (int) $m[1],
+			'm' => (int) $m[2],
+			'd' => (int) $m[3],
+		];
+	} else {
+		$parts = [
+			'y' => 0,
+			'm' => 0,
+			'd' => 0,
+		];
+	}
+	$this_year = (int) substr( chkm_site_today(), 0, 4 );
+	$oldest    = max( 1900, $this_year - 110 );
+	if ( $parts['y'] && $parts['y'] < $oldest && $parts['y'] >= 1900 ) {
+		$oldest = $parts['y'];
+	}
+	$lists = [];
+	ob_start();
+	?>
+	<select name="<?php echo esc_attr( $name . '[m]' ); ?>" class="chkm-dob-m" aria-label="<?php esc_attr_e( 'Month', 'checkmate-checkin' ); ?>">
+		<option value=""><?php esc_html_e( 'Month', 'checkmate-checkin' ); ?></option>
+		<?php for ( $i = 1; $i <= 12; $i++ ) : ?>
+			<option value="<?php echo (int) $i; ?>" <?php selected( $parts['m'], $i ); ?>><?php echo esc_html( $wp_locale ? $wp_locale->get_month( $i ) : (string) $i ); ?></option>
+		<?php endfor; ?>
+	</select>
+	<?php
+	$lists['m'] = ob_get_clean();
+	ob_start();
+	?>
+	<select name="<?php echo esc_attr( $name . '[d]' ); ?>" class="chkm-dob-d" aria-label="<?php esc_attr_e( 'Day', 'checkmate-checkin' ); ?>">
+		<option value=""><?php esc_html_e( 'Day', 'checkmate-checkin' ); ?></option>
+		<?php for ( $i = 1; $i <= 31; $i++ ) : ?>
+			<option value="<?php echo (int) $i; ?>" <?php selected( $parts['d'], $i ); ?>><?php echo (int) $i; ?></option>
+		<?php endfor; ?>
+	</select>
+	<?php
+	$lists['d'] = ob_get_clean();
+	ob_start();
+	?>
+	<select name="<?php echo esc_attr( $name . '[y]' ); ?>" class="chkm-dob-y" aria-label="<?php esc_attr_e( 'Year', 'checkmate-checkin' ); ?>">
+		<option value=""><?php esc_html_e( 'Year', 'checkmate-checkin' ); ?></option>
+		<?php for ( $i = $this_year; $i >= $oldest; $i-- ) : ?>
+			<option value="<?php echo (int) $i; ?>" <?php selected( $parts['y'], $i ); ?>><?php echo (int) $i; ?></option>
+		<?php endfor; ?>
+	</select>
+	<?php
+	$lists['y'] = ob_get_clean();
+	/* translators: Order of the month (m), day (d) and year (y) lists for a date of birth, separated by spaces. English: "m d y"; Spanish: "d m y". */
+	$order = preg_split( '/\s+/', trim( _x( 'm d y', 'date of birth order', 'checkmate-checkin' ) ) );
+	if ( count( array_intersect( $order, [ 'm', 'd', 'y' ] ) ) !== 3 ) {
+		$order = [ 'm', 'd', 'y' ];
+	}
+	echo '<div class="chkm-dob-field" role="group" aria-label="' . esc_attr__( 'Date of birth', 'checkmate-checkin' ) . '">';
+	if ( $show_label ) {
+		echo '<span class="chkm-dob-label" aria-hidden="true">' . esc_html__( 'Date of birth', 'checkmate-checkin' ) . '</span>';
+	}
+	echo '<span class="chkm-dob chkm-dob-' . esc_attr( implode( '', $order ) ) . '">';
+	foreach ( $order as $key ) {
+		echo $lists[ $key ]; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
+	}
+	echo '</span></div>';
+}
+
+/**
  * A birth date as typed (Y-m-d), or null. Dates in the future are refused.
  *
  * @param mixed  $value Raw value.
@@ -60,7 +180,7 @@ function chkm_sanitize_grade( $value ) {
  * @return string|null
  */
 function chkm_sanitize_birthdate( $value, $today ) {
-	$value = trim( (string) $value );
+	$value = chkm_birthdate_from_input( $value );
 	if ( ! preg_match( '/^(\d{4})-(\d{2})-(\d{2})$/', $value, $m ) || ! checkdate( (int) $m[2], (int) $m[3], (int) $m[1] ) ) {
 		return null;
 	}

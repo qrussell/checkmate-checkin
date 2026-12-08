@@ -246,6 +246,7 @@ function chkm_households_notice( $notice ) {
 		'new_code'         => [ 'success', __( 'New household code made. The old code no longer works.', 'checkmate-checkin' ) ],
 		'members_saved'    => [ 'success', __( 'People saved.', 'checkmate-checkin' ) ],
 		'members_name'     => [ 'error', __( 'People saved, except a row with no first name: give it a name and save again.', 'checkmate-checkin' ) ],
+		'members_birthdate' => [ 'error', __( 'People saved, but a date of birth was left as it was: choose its month, day and year (a date that has passed).', 'checkmate-checkin' ) ],
 		'adult_added'      => [ 'success', __( 'Authorized adult added.', 'checkmate-checkin' ) ],
 		'adult_no_account' => [ 'warning', __( 'Authorized adult added. No account uses that email yet: they are linked when they create one with it and confirm the address.', 'checkmate-checkin' ) ],
 		'adult_removed'    => [ 'success', __( 'Authorized adult removed.', 'checkmate-checkin' ) ],
@@ -559,7 +560,7 @@ function chkm_render_household_edit( $household, $notice ) {
  */
 function chkm_admin_member_age_fields( $member, $prefix ) {
 	?>
-	<input type="date" name="<?php echo esc_attr( $prefix . '[birthdate]' ); ?>" value="<?php echo esc_attr( $member ? (string) $member->birthdate : '' ); ?>" aria-label="<?php esc_attr_e( 'Date of birth', 'checkmate-checkin' ); ?>">
+	<?php chkm_birthdate_field( $prefix . '[birthdate]', $member ? (string) $member->birthdate : '', false ); ?>
 	<select name="<?php echo esc_attr( $prefix . '[grade]' ); ?>" aria-label="<?php esc_attr_e( 'School grade', 'checkmate-checkin' ); ?>">
 		<option value=""><?php esc_html_e( 'No grade', 'checkmate-checkin' ); ?></option>
 		<?php foreach ( chkm_grades() as $value => $label ) : ?>
@@ -590,6 +591,15 @@ function chkm_admin_save_members_table( $household_id, array $rows ) {
 		}
 		$is_new = 0 === strpos( (string) $key, 'new' );
 		$id     = $is_new ? 0 : absint( $key );
+		if ( array_key_exists( 'birthdate', $data ) ) {
+			// Month, day and year lists to one Y-m-d; one that can't be used is left as it was.
+			if ( chkm_birthdate_problem( $data['birthdate'], chkm_site_today() ) ) {
+				unset( $data['birthdate'] );
+				$notice = 'members_birthdate';
+			} else {
+				$data['birthdate'] = chkm_birthdate_from_input( $data['birthdate'] );
+			}
+		}
 		if ( ! $is_new && ! isset( $existing[ $id ] ) ) {
 			continue;
 		}

@@ -34,6 +34,22 @@ final class KidsTest extends TestCase {
 		$this->assertNull( chkm_sanitize_birthdate( 'soon', '2026-12-06' ) );
 	}
 
+	public function test_birthdate_from_month_day_year_lists() {
+		$today = '2026-12-06';
+		$this->assertSame( '2019-05-02', chkm_sanitize_birthdate( [ 'm' => '5', 'd' => '2', 'y' => '2019' ], $today ) );
+		$this->assertSame( '', chkm_birthdate_from_input( [ 'm' => '', 'd' => '', 'y' => '' ] ) );
+		$this->assertSame( 'incomplete', chkm_birthdate_from_input( [ 'm' => '5', 'd' => '', 'y' => '2019' ] ) );
+		$this->assertSame( '2019-05-02', chkm_birthdate_from_input( '2019-05-02' ) );
+		$this->assertSame( '', chkm_birthdate_from_input( [ 'm' => [ 'x' ] ] ) );
+
+		$this->assertFalse( chkm_birthdate_problem( [ 'm' => '', 'd' => '', 'y' => '' ], $today ) );
+		$this->assertFalse( chkm_birthdate_problem( '', $today ) );
+		$this->assertFalse( chkm_birthdate_problem( [ 'm' => '2', 'd' => '29', 'y' => '2020' ], $today ) );
+		$this->assertTrue( chkm_birthdate_problem( [ 'm' => '2', 'd' => '30', 'y' => '2020' ], $today ) );
+		$this->assertTrue( chkm_birthdate_problem( [ 'm' => '', 'd' => '3', 'y' => '2020' ], $today ) );
+		$this->assertTrue( chkm_birthdate_problem( [ 'm' => '12', 'd' => '25', 'y' => '2026' ], $today ) );
+	}
+
 	public function test_age_in_months_counts_whole_months() {
 		$this->assertSame( 48, chkm_age_in_months( '2022-12-06', '2026-12-06' ) );
 		$this->assertSame( 47, chkm_age_in_months( '2022-12-07', '2026-12-06' ) );

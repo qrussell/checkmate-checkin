@@ -181,3 +181,32 @@
 .chkm-embed {
 	max-width: 520px;
 }
+
+/* Date of birth: month, day and year lists (chkm_birthdate_field()), easier on
+   phones than a calendar that opens on today. Takes a whole row. */
+.chkm-person .chkm-dob-field {
+	grid-column: 1 / -1;
+}
+
+.chkm-dob-label {
+	display: block;
+	margin: 10px 0 4px;
+	font-weight: 600;
+	font-size: 0.95rem;
+}
+
+.chkm-dob {
+	display: grid;
+	grid-template-columns: 1.6fr 1fr 1.3fr;
+	gap: 8px;
+}
+
+.chkm-dob.chkm-dob-dmy {
+	grid-template-columns: 1fr 1.6fr 1.3fr;
+}
+
+.chkm-form .chkm-dob select {
+	min-width: 0;
+	padding-left: 10px;
+	padding-right: 6px;
+}

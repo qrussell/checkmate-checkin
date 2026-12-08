@@ -595,3 +595,11 @@
 .form-table td fieldset label.chkm-preset {
 	display: block;
 }
+
+/* Date of birth lists in the People table. */
+.chkm-dob-field .chkm-dob {
+	display: inline-flex;
+	flex-wrap: nowrap;
+	margin-bottom: 4px;
+	gap: 4px;
+}

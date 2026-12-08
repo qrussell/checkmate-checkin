@@ -44,17 +44,17 @@ final class EmailCodeTest extends TestCase {
 	public function test_family_rows_from_the_first_check_in() {
 		list( $people, $error ) = chkm_parse_family_rows(
 			[
-				[ 'first_name' => ' Olivia ', 'last_name' => 'Hart', 'birthdate' => '2019-05-02', 'grade' => '', 'alerts' => 'Peanut allergy' ],
+				[ 'first_name' => ' Olivia ', 'last_name' => 'Hart', 'birthdate' => [ 'm' => '5', 'd' => '2', 'y' => '2019' ], 'grade' => '', 'alerts' => 'Peanut allergy' ],
 				[ 'first_name' => '', 'last_name' => '' ],
 				[ 'first_name' => 'Sam', 'birthdate' => '2099-01-01', 'grade' => '1' ],
 				'junk',
 			],
 			'2026-12-13'
 		);
-		$this->assertSame( '', $error );
+		$this->assertSame( "Check Sam's date of birth: choose the month, day and year.", $error ); // In the future.
 		$this->assertCount( 2, $people );
 		$this->assertSame( [ 'first_name' => 'Olivia', 'last_name' => 'Hart', 'birthdate' => '2019-05-02', 'grade' => null, 'alerts' => 'Peanut allergy' ], $people[0] );
-		$this->assertNull( $people[1]['birthdate'] ); // In the future.
+		$this->assertNull( $people[1]['birthdate'] );
 		$this->assertSame( 1, $people[1]['grade'] );
 
 		list( , $error ) = chkm_parse_family_rows( [ [ 'last_name' => 'Hart' ] ], '2026-12-13' );
