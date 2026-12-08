@@ -132,6 +132,25 @@ function chkm_practice_alert_dry_run( $dry_run, $target = null ) {
 	return chkm_is_practice_workspace( $target );
 }
 
+add_filter( 'chkm_message_dry_run', 'chkm_practice_message_dry_run', 10, 3 );
+/**
+ * Push, email and text messages (chkm_send_message()) are never sent from practice.
+ *
+ * @param bool  $dry Already a dry run.
+ * @param array $to  Recipients.
+ * @param array $msg Message, with workspace_id (and event_id when known).
+ * @return bool
+ */
+function chkm_practice_message_dry_run( $dry, $to = [], $msg = [] ) {
+	if ( $dry || chkm_practice_mute() ) {
+		return true;
+	}
+	if ( ! empty( $msg['event_id'] ) && chkm_event_is_practice( chkm_get_event( (int) $msg['event_id'] ) ) ) {
+		return true;
+	}
+	return ! empty( $msg['workspace_id'] ) && chkm_is_practice_workspace( (int) $msg['workspace_id'] );
+}
+
 /**
  * Whether a household may check in to an activity: sample households only to
  * practice activities, real ones only to real activities.
