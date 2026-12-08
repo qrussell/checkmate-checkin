@@ -14,6 +14,7 @@ All notable changes to CheckMate. Each version's section is published word for w
 * **Telnyx for text messages.** CheckMate → Settings → **Text messages** now offers Telnyx next to Twilio (usually about half the price per text). Texts are optional: with them off, messages go by app notification and email. The `chkm_send_text` filter still lets another plugin send them.
 
 ### Changed
+* **Continue with Google always shows on the WordPress login page**, also with **QR codes only** on. Before, it showed only on devices that had come in through a CheckMate QR code or link, so one browser could have the button and another not. Anyone can sign in to an account they already have; making a new account with Google still needs a sign-up QR code, a link or an invite.
 * The plugin's author on the WordPress **Plugins** screen is now **cielocloud.org** (linking to https://cielocloud.org).
 
 ### Fixed

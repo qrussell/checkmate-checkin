@@ -114,6 +114,7 @@ function chkm_account_messages() {
 		'verified'          => [ true, __( 'Your email is confirmed. Welcome!', 'checkmate-checkin' ) ],
 		'bad_link'          => [ false, __( 'That link is not valid any more. Sign in, or ask for a new one.', 'checkmate-checkin' ) ],
 		'resent'            => [ true, __( 'If that email has an account waiting to be confirmed, a new link is on its way.', 'checkmate-checkin' ) ],
+		'google_no_account' => [ false, __( 'No account here uses that Google address yet. To make one, scan a CheckMate sign-up QR code or open the link you were sent.', 'checkmate-checkin' ) ],
 		'signup_closed'     => [ false, __( 'New accounts need an invite on this site. Ask the person who runs your group.', 'checkmate-checkin' ) ],
 		'too_many'          => [ false, __( 'Too many tries from here. Please wait a while and try again.', 'checkmate-checkin' ) ],
 		'saved'             => [ true, __( 'Saved.', 'checkmate-checkin' ) ],
@@ -153,6 +154,11 @@ function chkm_account_messages() {
  * @param array  $args More query args.
  */
 function chkm_account_redirect( $msg, array $args = [] ) {
+	if ( ! $args && ! chkm_visitor_has_access() ) {
+		// "QR codes only" hides the account page from this visitor: tell them on the WordPress login page.
+		wp_safe_redirect( add_query_arg( 'chkm_msg', rawurlencode( $msg ), wp_login_url() ) );
+		exit;
+	}
 	wp_safe_redirect( chkm_account_url( array_filter( array_merge( $args, [ 'chkm_msg' => $msg ] ), 'strlen' ) ) );
 	exit;
 }
@@ -589,9 +595,10 @@ function chkm_start_google() {
 		if ( ! is_user_logged_in() ) {
 			chkm_account_redirect( 'bad_link' );
 		}
-	} elseif ( ! chkm_visitor_has_access() && ! chkm_get_invite( $invite ) ) {
-		wp_die( esc_html__( 'Unknown request.', 'checkmate-checkin' ), 404 );
 	}
+	// "QR codes only": anyone may sign in to an account they have (wp-login.php is
+	// public anyway), but only visitors with a pass or an invite may make one.
+	$access = chkm_visitor_has_access() || (bool) chkm_get_invite( $invite );
 	$state    = wp_generate_password( 32, false, false );
 	$verifier = wp_generate_password( 64, false, false );
 	set_transient(
@@ -602,6 +609,7 @@ function chkm_start_google() {
 			'user_id'  => 'link' === $mode ? get_current_user_id() : 0,
 			'redirect' => $redirect,
 			'invite'   => $invite,
+			'access'   => $access,
 		],
 		10 * MINUTE_IN_SECONDS
 	);
@@ -643,7 +651,8 @@ function chkm_finish_google() {
 		'redirect' => $data['redirect'],
 		'invite'   => $invite ? $data['invite'] : '',
 	];
-	switch ( chkm_google_decision( $linked, $match ? $match->ID : 0, $current, $profile['email_verified'], chkm_signup_allowed( $mode, (bool) $invite ), chkm_google_owns_email( $profile['email'], $profile['hd'] ) ) ) {
+	$may_new = chkm_signup_allowed( $mode, (bool) $invite ) && ( $data['access'] ?? true );
+	switch ( chkm_google_decision( $linked, $match ? $match->ID : 0, $current, $profile['email_verified'], $may_new, chkm_google_owns_email( $profile['email'], $profile['hd'] ) ) ) {
 		case 'already':
 			chkm_account_redirect( 'google_linked' );
 			break;
@@ -690,7 +699,7 @@ function chkm_finish_google() {
 			chkm_google_sign_in( get_userdata( $user_id ), $next );
 			break;
 		default:
-			chkm_account_redirect( 'signup_closed' );
+			chkm_account_redirect( ( $data['access'] ?? true ) ? 'signup_closed' : 'google_no_account' );
 	}
 	exit;
 }
@@ -719,10 +728,28 @@ function chkm_google_start_url( $mode, $redirect = '', $invite = '' ) {
 	return 'link' === $mode ? wp_nonce_url( $url, 'chkm_google_link' ) : $url;
 }
 
+add_filter( 'login_message', 'chkm_wp_login_message' );
+/**
+ * A CheckMate message on wp-login.php, for visitors who can't see the account page.
+ *
+ * @param string $message Login page message.
+ * @return string
+ */
+function chkm_wp_login_message( $message ) {
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only, from a fixed list.
+	$key  = isset( $_GET['chkm_msg'] ) ? sanitize_key( wp_unslash( $_GET['chkm_msg'] ) ) : '';
+	$list = chkm_account_messages();
+	if ( ! isset( $list[ $key ] ) ) {
+		return $message;
+	}
+	$attrs = $list[ $key ][0] ? 'class="message notice notice-info"' : 'id="login_error" class="notice notice-error"';
+	return $message . '<div ' . $attrs . '><p>' . esc_html( $list[ $key ][1] ) . '</p></div>';
+}
+
 add_action( 'login_form', 'chkm_wp_login_google_button' );
 /** Continue with Google on wp-login.php too, when CheckMate's Google sign-in is set up. */
 function chkm_wp_login_google_button() {
-	if ( ! chkm_google_ready() || ! chkm_visitor_has_access() ) {
+	if ( ! chkm_google_ready() ) {
 		return;
 	}
 	// Like the password form: without a redirect_to, go to the dashboard (people kept out of wp-admin then land on their account page).

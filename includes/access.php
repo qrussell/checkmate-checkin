@@ -15,6 +15,10 @@
  *   co-parent invite, an email confirmation, a sign-in code, a Google link
  *   confirmation.
  *
+ * WordPress's login page stays public, with Continue with Google on it: Google
+ * signs in to an existing account from any device, but makes a new account
+ * only for visitors who have the pass or an invite.
+ *
  * Any of those leaves a "pass" cookie on the device for a year, so later
  * visits, and signing in again after signing out, keep working. The pass is
  * derived from the access key, so making a new key retires every printed QR
