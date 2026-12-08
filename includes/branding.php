@@ -362,7 +362,9 @@ function chkm_brand_style( array $brand ) {
 	$p   = $brand['primary'];
 	$css = ':root{--chkm-accent:' . $p . ';--chkm-primary:' . $p . ';--chkm-primary-ink:' . $brand['primary_ink'] . ';--chkm-primary-soft:color-mix(in srgb,' . $p . ' 12%,#fff);--chkm-header:' . $brand['header'] . ';--chkm-header-ink:' . $brand['header_ink'] . ';}';
 	// Dark mode: the same hue, lighter, so it reads on a dark card.
-	$css .= '@media (prefers-color-scheme: dark){:root{--chkm-accent:color-mix(in srgb,' . $p . ' 62%,#fff);--chkm-primary:color-mix(in srgb,' . $p . ' 62%,#fff);--chkm-primary-ink:#0b1530;--chkm-primary-soft:color-mix(in srgb,' . $p . ' 28%,#1d2230);}}';
+	$dark = '{--chkm-accent:color-mix(in srgb,' . $p . ' 62%,#fff);--chkm-primary:color-mix(in srgb,' . $p . ' 62%,#fff);--chkm-primary-ink:#0b1530;--chkm-primary-soft:color-mix(in srgb,' . $p . ' 28%,#1d2230);--chkm-header:' . $brand['header'] . ';--chkm-header-ink:' . $brand['header_ink'] . ';}';
+	// Dark when the phone is dark (unless switched to Light), or when switched to Dark.
+	$css .= '@media (prefers-color-scheme: dark){:root:not([data-theme="light"])' . $dark . '}:root[data-theme="dark"]' . $dark;
 	return '<style id="chkm-brand">' . $css . '</style>';
 }
 

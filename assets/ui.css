@@ -30,7 +30,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-	:root {
+	:root:not([data-theme="light"]) {
 		--chkm-primary: #7aa5ff;
 		--chkm-primary-ink: #0b1530;
 		--chkm-primary-soft: #1d2b4a;
@@ -43,7 +43,26 @@
 		--chkm-danger: #ff7b72;
 		--chkm-danger-ink: #2b0606;
 		--chkm-danger-soft: #3a1c1c;
+		--chkm-header: #1d2230;
+		--chkm-header-ink: #e8ebf3;
 	}
+}
+
+:root[data-theme="dark"] {
+	--chkm-primary: #7aa5ff;
+	--chkm-primary-ink: #0b1530;
+	--chkm-primary-soft: #1d2b4a;
+	--chkm-in: #4cc26b;
+	--chkm-in-ink: #06210f;
+	--chkm-in-soft: #15301e;
+	--chkm-out: #ffd25a;
+	--chkm-out-ink: #2e2300;
+	--chkm-out-soft: #3a3115;
+	--chkm-danger: #ff7b72;
+	--chkm-danger-ink: #2b0606;
+	--chkm-danger-soft: #3a1c1c;
+	--chkm-header: #1d2230;
+	--chkm-header-ink: #e8ebf3;
 }
 
 /* ---------- Buttons ---------- */
@@ -768,6 +787,7 @@ details.chkm-section[open] > summary {
 .chkm-app-bar {
 	background: var(--chkm-header, var(--chkm-accent));
 	color: var(--chkm-header-ink, #fff);
+	box-shadow: 0 1px 0 var(--chkm-line);
 }
 
 .chkm-app-bar .chkm-app-title-logo {
@@ -818,4 +838,98 @@ details.chkm-section[open] > summary {
 	padding: 3px 8px;
 	border-radius: 8px;
 	background: #fff;
+}
+
+/* ---------- Light / Dark / System switch (assets/theme.js) ---------- */
+
+.chkm-theme-switch {
+	display: inline-grid;
+	grid-auto-flow: column;
+	grid-auto-columns: 1fr;
+	gap: 4px;
+	width: 100%;
+	padding: 4px;
+	border-radius: 999px;
+	background: color-mix(in srgb, currentColor 8%, transparent);
+}
+
+.chkm-theme-switch button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	min-height: 40px;
+	padding: 6px 10px;
+	border: 0;
+	border-radius: 999px;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	font-size: 0.95rem;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.chkm-theme-switch button[aria-checked="true"] {
+	background: var(--chkm-primary);
+	color: var(--chkm-primary-ink);
+}
+
+.chkm-theme-icon {
+	display: inline-block;
+	width: 18px;
+	height: 18px;
+	border: 2px solid currentColor;
+	border-radius: 50%;
+}
+
+/* Light: a sun (filled circle with rays); dark: a crescent; system: half and half. */
+.chkm-theme-icon-light,
+[data-current="light"] .chkm-theme-icon {
+	width: 12px;
+	height: 12px;
+	margin: 3px;
+	border: 0;
+	background: currentColor;
+	box-shadow: 0 -8px 0 -4px currentColor, 0 8px 0 -4px currentColor, 8px 0 0 -4px currentColor, -8px 0 0 -4px currentColor;
+}
+
+.chkm-theme-icon-dark,
+[data-current="dark"] .chkm-theme-icon {
+	border: 0;
+	background: transparent;
+	box-shadow: inset -6px -2px 0 0 currentColor;
+	transform: rotate(-20deg);
+}
+
+.chkm-theme-icon-system,
+[data-current="system"] .chkm-theme-icon {
+	background: linear-gradient(90deg, currentColor 50%, transparent 50%);
+}
+
+.chkm-theme-cycle {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: none;
+	width: 44px;
+	height: 44px;
+	margin-right: 2px;
+	border: 0;
+	border-radius: 50%;
+	background: transparent;
+	color: inherit;
+	cursor: pointer;
+}
+
+.chkm-theme-cycle:focus-visible,
+.chkm-theme-switch button:focus-visible {
+	outline: 3px solid color-mix(in srgb, currentColor 55%, transparent);
+	outline-offset: 2px;
+}
+
+.chkm-app-bar-end {
+	display: flex;
+	align-items: center;
+	min-width: 0;
 }

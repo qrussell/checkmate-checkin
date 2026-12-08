@@ -80,3 +80,50 @@ function chkm_ui_css_url() {
 function chkm_enqueue_ui_css() {
 	wp_enqueue_style( 'chkm-ui', CHKM_URL . 'assets/ui.css', [], CHKM_VERSION );
 }
+
+/**
+ * Echo the script that applies this device's Light / Dark choice before the
+ * page paints (no flash). With no choice the phone's setting decides.
+ */
+function chkm_theme_head() {
+	echo "<script>try{var chkmT=localStorage.getItem('chkmTheme');if(chkmT==='light'||chkmT==='dark'){document.documentElement.setAttribute('data-theme',chkmT);}}catch(e){}</script>\n";
+}
+
+/**
+ * The labels of the three appearance choices.
+ *
+ * @return array<string,string>
+ */
+function chkm_theme_choices() {
+	return [
+		'system' => __( 'System', 'checkmate-checkin' ),
+		'light'  => __( 'Light', 'checkmate-checkin' ),
+		'dark'   => __( 'Dark', 'checkmate-checkin' ),
+	];
+}
+
+/**
+ * Echo the Light / Dark / System switch. Remembered on this device only
+ * (assets/theme.js).
+ *
+ * @param bool $compact One button in the app's top bar that steps through the choices.
+ */
+function chkm_theme_switch( $compact = false ) {
+	$choices = chkm_theme_choices();
+	if ( $compact ) {
+		echo '<button type="button" class="chkm-theme-cycle" data-chkm-theme-cycle data-labels="' . esc_attr( wp_json_encode( $choices ) ) . '" aria-label="' . esc_attr__( 'Appearance', 'checkmate-checkin' ) . '"><span class="chkm-theme-icon" aria-hidden="true"></span></button>';
+		return;
+	}
+	echo '<div class="chkm-theme-switch" role="radiogroup" aria-label="' . esc_attr__( 'Appearance', 'checkmate-checkin' ) . '">';
+	foreach ( $choices as $key => $label ) {
+		echo '<button type="button" role="radio" aria-checked="false" data-chkm-theme="' . esc_attr( $key ) . '"><span class="chkm-theme-icon chkm-theme-icon-' . esc_attr( $key ) . '" aria-hidden="true"></span>' . esc_html( $label ) . '</button>';
+	}
+	echo '</div>';
+}
+
+/**
+ * The switch's script tag.
+ */
+function chkm_theme_script() {
+	echo '<script src="' . esc_url( chkm_app_file_url( 'theme.js' ) ) . '"></script>' . "\n";
+}

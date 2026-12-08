@@ -7,13 +7,29 @@
 	--chkm-accent: #2f6fde;
 }
 
+/* The app's Light / Dark / System switch (assets/theme.js) sets data-theme. */
+:root[data-theme="light"] {
+	color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+	color-scheme: dark;
+}
+
 @media (prefers-color-scheme: dark) {
-	:root {
+	:root:not([data-theme="light"]) {
 		--chkm-bg: #12151d;
 		--chkm-card: #1d2230;
 		--chkm-text: #e8ebf3;
 		--chkm-accent: #7aa5ff;
 	}
+}
+
+:root[data-theme="dark"] {
+	--chkm-bg: #12151d;
+	--chkm-card: #1d2230;
+	--chkm-text: #e8ebf3;
+	--chkm-accent: #7aa5ff;
 }
 
 * { box-sizing: border-box; }
@@ -164,10 +180,15 @@ body.chkm-checkin {
 }
 
 @media (prefers-color-scheme: dark) {
-	.chkm-install-go,
-	.chkm-install-copy {
+	:root:not([data-theme="light"]) .chkm-install-go,
+	:root:not([data-theme="light"]) .chkm-install-copy {
 		color: #0b1530;
 	}
+}
+
+:root[data-theme="dark"] .chkm-install-go,
+:root[data-theme="dark"] .chkm-install-copy {
+	color: #0b1530;
 }
 
 .chkm-install-steps {

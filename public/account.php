@@ -1211,6 +1211,12 @@ function chkm_render_account_home( $user ) {
 		<?php endif; ?>
 	</section>
 
+	<section class="chkm-section chkm-panel">
+		<h3><?php esc_html_e( 'Appearance', 'checkmate-checkin' ); ?></h3>
+		<?php chkm_theme_switch(); ?>
+		<?php chkm_hint( __( 'System follows your phone or computer. Your choice is kept on this device only.', 'checkmate-checkin' ) ); ?>
+	</section>
+
 	<p><a class="chkm-button chkm-button-secondary" href="<?php echo esc_url( wp_logout_url( chkm_account_url( [ 'chkm_msg' => 'signed_out' ] ) ) ); ?>"><?php esc_html_e( 'Sign out', 'checkmate-checkin' ); ?></a></p>
 	<?php
 }

@@ -21,6 +21,7 @@ if ( in_array( $chkm_state['screen'], [ 'workspaces', 'activities' ], true ) ) {
 <html <?php language_attributes(); ?>>
 <head>
 	<meta charset="<?php bloginfo( 'charset' ); ?>">
+	<?php chkm_theme_head(); ?>
 	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 	<meta name="robots" content="noindex, nofollow">
 	<meta name="referrer" content="no-referrer">
@@ -40,11 +41,14 @@ if ( in_array( $chkm_state['screen'], [ 'workspaces', 'activities' ], true ) ) {
 <body class="chkm-checkin chkm-app chkm-app-<?php echo esc_attr( $chkm_state['screen'] ); ?><?php echo $chkm_state['station'] ? ' chkm-app-station-mode' : ''; ?>">
 	<header class="chkm-app-bar">
 		<a class="chkm-app-title<?php echo '' !== $chkm_brand['logo'] ? ' chkm-app-title-logo' : ''; ?>" href="<?php echo esc_url( chkm_app_url() ); ?>"><?php chkm_brand_logo( $chkm_brand, '#ffffff' === $chkm_brand['header_ink'] ? 'chkm-logo-plate' : '' ); ?><?php if ( $chkm_brand['show_name'] ) : ?><span><?php echo esc_html( $chkm_org_name ); ?></span><?php endif; ?></a>
+		<span class="chkm-app-bar-end">
+		<?php chkm_theme_switch( true ); ?>
 		<?php if ( $chkm_state['station'] ) : ?>
 			<a class="chkm-app-exit" href="<?php echo esc_url( chkm_app_url( [ 's' => 'exit' ] ) ); ?>"><?php esc_html_e( 'Station', 'checkmate-checkin' ); ?>: <?php echo esc_html( $chkm_state['station']->label ); ?></a>
 		<?php elseif ( is_user_logged_in() ) : ?>
 			<a class="chkm-app-account" href="<?php echo esc_url( chkm_account_url() ); ?>"><?php esc_html_e( 'Account', 'checkmate-checkin' ); ?></a>
 		<?php endif; ?>
+		</span>
 	</header>
 	<main class="chkm-card chkm-app-main">
 		<?php chkm_render_app_screen( $chkm_state ); ?>
@@ -74,5 +78,6 @@ if ( in_array( $chkm_state['screen'], [ 'workspaces', 'activities' ], true ) ) {
 		include CHKM_DIR . 'templates/install-banner.php';
 	}
 	?>
+	<?php chkm_theme_script(); ?>
 </body>
 </html>
