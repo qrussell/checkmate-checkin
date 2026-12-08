@@ -79,7 +79,7 @@ To keep the app off your public website, tick **QR codes only** under General:
 - People get in by scanning the sign-in or sign-up QR code, an activity's check-in or sign-up QR code, or by opening a workspace or co-parent invite or a link in an email from CheckMate. Their phone then keeps a pass for a year, so they don't need to scan again. People who are signed in, apps added to the home screen, and check-in stations keep working.
 - With it on, the sign-in and sign-up QR codes carry a secret key. Anyone who can see a page with `[checkmate_qr]` can use it, so put the shortcode on a members-only or password-protected page, or print the codes, if they should stay with your own people. **Make new sign-in and sign-up links** retires the old codes (and phones' passes) at once; people who are signed in stay signed in.
 - A sign-up form on an ordinary website page (`[checkmate_register]`) still works for guests. Instead of a "Sign in" link it asks people with an account to sign in with the QR code or link first.
-- WordPress's own login page (`wp-login.php`) is not hidden: existing WordPress users can still sign in there.
+- WordPress's own login page (`wp-login.php`) is not hidden: existing WordPress users can still sign in there, with a password or with **Continue with Google**. Google there only signs in to accounts that already exist; making a new account still needs a sign-up QR code, a link or an invite.
 
 ## 2. Workspaces
 
