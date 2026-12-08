@@ -202,14 +202,18 @@ function chkm_sanitize_access_settings( $input ) {
  * @return array
  */
 function chkm_sanitize_text_settings( $input ) {
-	$input = is_array( $input ) ? $input : [];
-	$saved = chkm_get_text_settings();
-	$token = trim( (string) ( $input['twilio_token'] ?? '' ) );
+	$input    = is_array( $input ) ? $input : [];
+	$saved    = chkm_get_text_settings();
+	$token    = trim( (string) ( $input['twilio_token'] ?? '' ) );
+	$key      = trim( (string) ( $input['telnyx_key'] ?? '' ) );
+	$provider = (string) ( $input['provider'] ?? '' );
 	return [
-		'provider'     => 'twilio' === ( $input['provider'] ?? '' ) ? 'twilio' : '',
+		'provider'     => array_key_exists( $provider, chkm_text_providers() ) ? $provider : '',
 		'twilio_sid'   => preg_replace( '/[^A-Za-z0-9]/', '', (string) ( $input['twilio_sid'] ?? '' ) ),
 		'twilio_token' => '' !== $token ? preg_replace( '/[^A-Za-z0-9]/', '', $token ) : $saved['twilio_token'],
 		'twilio_from'  => chkm_normalize_phone( $input['twilio_from'] ?? '' ),
+		'telnyx_key'   => '' !== $key ? preg_replace( '/[^A-Za-z0-9_\-]/', '', $key ) : $saved['telnyx_key'],
+		'telnyx_from'  => chkm_normalize_phone( $input['telnyx_from'] ?? '' ),
 	];
 }
 
@@ -544,25 +548,62 @@ function chkm_render_settings_page() {
 					</td>
 				</tr>
 				<tr>
-					<th scope="row"><label for="chkm-text-provider"><?php esc_html_e( 'Text message confirmations', 'checkmate-checkin' ); ?></label></th>
+					<th scope="row"><?php esc_html_e( 'App notifications', 'checkmate-checkin' ); ?></th>
 					<td>
-						<select id="chkm-text-provider" name="<?php echo esc_attr( CHKM_TEXT_OPTION ); ?>[provider]">
-							<option value="" <?php selected( $text['provider'], '' ); ?>><?php esc_html_e( 'Off (email only)', 'checkmate-checkin' ); ?></option>
-							<option value="twilio" <?php selected( $text['provider'], 'twilio' ); ?>><?php esc_html_e( 'Twilio', 'checkmate-checkin' ); ?></option>
+						<?php if ( chkm_push_ready() ) : ?>
+							<p><strong><?php esc_html_e( 'On.', 'checkmate-checkin' ); ?></strong> <?php esc_html_e( 'Pickup codes, check-in confirmations, volunteer reminders and registration messages go first to the phones where people turned notifications on in the app (Notifications, from the app’s Home or the account page). People without them get email, or a text if they chose texts. No push service account is needed: this site has its own key.', 'checkmate-checkin' ); ?></p>
+						<?php else : ?>
+							<p><strong><?php esc_html_e( 'Not available.', 'checkmate-checkin' ); ?></strong> <?php esc_html_e( 'This server’s PHP lacks the OpenSSL features app notifications need (EC keys and AES-GCM). Messages go by email and text instead. Ask your host to enable the PHP OpenSSL extension.', 'checkmate-checkin' ); ?></p>
+						<?php endif; ?>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><label for="chkm-text-provider"><?php esc_html_e( 'Text messages', 'checkmate-checkin' ); ?></label></th>
+					<td>
+						<select id="chkm-text-provider" data-chkm-provider name="<?php echo esc_attr( CHKM_TEXT_OPTION ); ?>[provider]">
+							<option value="" <?php selected( $text['provider'], '' ); ?>><?php esc_html_e( 'Off (app notifications and email only)', 'checkmate-checkin' ); ?></option>
+							<?php foreach ( chkm_text_providers() as $chkm_key => $chkm_label ) : ?>
+								<option value="<?php echo esc_attr( $chkm_key ); ?>" <?php selected( $text['provider'], $chkm_key ); ?>><?php echo esc_html( $chkm_label ); ?></option>
+							<?php endforeach; ?>
 						</select>
-						<p class="description"><?php esc_html_e( 'With text messages on, people can choose to get their registration confirmation by text instead of email.', 'checkmate-checkin' ); ?></p>
-						<p>
-							<label for="chkm-twilio-sid"><?php esc_html_e( 'Twilio Account SID', 'checkmate-checkin' ); ?></label><br>
-							<input type="text" id="chkm-twilio-sid" class="regular-text code" autocomplete="off" name="<?php echo esc_attr( CHKM_TEXT_OPTION ); ?>[twilio_sid]" value="<?php echo esc_attr( $text['twilio_sid'] ); ?>">
-						</p>
-						<p>
-							<label for="chkm-twilio-token"><?php esc_html_e( 'Twilio Auth Token', 'checkmate-checkin' ); ?></label><br>
-							<input type="password" id="chkm-twilio-token" class="regular-text code" autocomplete="new-password" name="<?php echo esc_attr( CHKM_TEXT_OPTION ); ?>[twilio_token]" value="" placeholder="<?php echo '' !== $text['twilio_token'] ? esc_attr__( 'Saved. Leave empty to keep it.', 'checkmate-checkin' ) : ''; ?>">
-						</p>
-						<p>
-							<label for="chkm-twilio-from"><?php esc_html_e( 'Send from (your Twilio number)', 'checkmate-checkin' ); ?></label><br>
-							<input type="tel" id="chkm-twilio-from" class="regular-text" name="<?php echo esc_attr( CHKM_TEXT_OPTION ); ?>[twilio_from]" value="<?php echo esc_attr( $text['twilio_from'] ); ?>" placeholder="+15551234567">
-						</p>
+						<p class="description"><?php esc_html_e( 'Optional. With texts on, people without app notifications can choose texts instead of email, and urgent messages are texted too. Each text costs a little; Telnyx usually costs about half what Twilio does. In the US, either needs carrier registration (10DLC) or a toll-free number.', 'checkmate-checkin' ); ?></p>
+						<fieldset data-chkm-provider-fields="twilio">
+							<p>
+								<label for="chkm-twilio-sid"><?php esc_html_e( 'Twilio Account SID', 'checkmate-checkin' ); ?></label><br>
+								<input type="text" id="chkm-twilio-sid" class="regular-text code" autocomplete="off" name="<?php echo esc_attr( CHKM_TEXT_OPTION ); ?>[twilio_sid]" value="<?php echo esc_attr( $text['twilio_sid'] ); ?>">
+							</p>
+							<p>
+								<label for="chkm-twilio-token"><?php esc_html_e( 'Twilio Auth Token', 'checkmate-checkin' ); ?></label><br>
+								<input type="password" id="chkm-twilio-token" class="regular-text code" autocomplete="new-password" name="<?php echo esc_attr( CHKM_TEXT_OPTION ); ?>[twilio_token]" value="" placeholder="<?php echo '' !== $text['twilio_token'] ? esc_attr__( 'Saved. Leave empty to keep it.', 'checkmate-checkin' ) : ''; ?>">
+							</p>
+							<p>
+								<label for="chkm-twilio-from"><?php esc_html_e( 'Send from (your Twilio number)', 'checkmate-checkin' ); ?></label><br>
+								<input type="tel" id="chkm-twilio-from" class="regular-text" name="<?php echo esc_attr( CHKM_TEXT_OPTION ); ?>[twilio_from]" value="<?php echo esc_attr( $text['twilio_from'] ); ?>" placeholder="+15551234567">
+							</p>
+						</fieldset>
+						<fieldset data-chkm-provider-fields="telnyx">
+							<p>
+								<label for="chkm-telnyx-key"><?php esc_html_e( 'Telnyx API key', 'checkmate-checkin' ); ?></label><br>
+								<input type="password" id="chkm-telnyx-key" class="regular-text code" autocomplete="new-password" name="<?php echo esc_attr( CHKM_TEXT_OPTION ); ?>[telnyx_key]" value="" placeholder="<?php echo '' !== $text['telnyx_key'] ? esc_attr__( 'Saved. Leave empty to keep it.', 'checkmate-checkin' ) : 'KEY…'; ?>">
+							</p>
+							<p>
+								<label for="chkm-telnyx-from"><?php esc_html_e( 'Send from (your Telnyx number)', 'checkmate-checkin' ); ?></label><br>
+								<input type="tel" id="chkm-telnyx-from" class="regular-text" name="<?php echo esc_attr( CHKM_TEXT_OPTION ); ?>[telnyx_from]" value="<?php echo esc_attr( $text['telnyx_from'] ); ?>" placeholder="+15551234567">
+							</p>
+							<p class="description"><?php esc_html_e( 'In the Telnyx portal: create an API key, buy a number, and give the number a messaging profile.', 'checkmate-checkin' ); ?></p>
+						</fieldset>
+						<script>
+						( function () {
+							var select = document.getElementById( 'chkm-text-provider' );
+							var sync = function () {
+								document.querySelectorAll( '[data-chkm-provider-fields]' ).forEach( function ( set ) {
+									set.hidden = set.getAttribute( 'data-chkm-provider-fields' ) !== select.value;
+								} );
+							};
+							select.addEventListener( 'change', sync );
+							sync();
+						}() );
+						</script>
 					</td>
 				</tr>
 				<tr>

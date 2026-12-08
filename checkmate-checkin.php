@@ -35,6 +35,8 @@ require_once CHKM_DIR . 'includes/events.php';
 require_once CHKM_DIR . 'includes/registration.php';
 require_once CHKM_DIR . 'includes/checkin.php';
 require_once CHKM_DIR . 'includes/notify.php';
+require_once CHKM_DIR . 'includes/push.php';
+require_once CHKM_DIR . 'includes/messages.php';
 require_once CHKM_DIR . 'includes/secret-url.php';
 require_once CHKM_DIR . 'includes/access.php';
 require_once CHKM_DIR . 'includes/workspace-link.php';
@@ -62,6 +64,7 @@ require_once CHKM_DIR . 'public/app-member.php';
 require_once CHKM_DIR . 'public/app-manage.php';
 require_once CHKM_DIR . 'public/app-users.php';
 require_once CHKM_DIR . 'public/app-alerts.php';
+require_once CHKM_DIR . 'public/app-push.php';
 require_once CHKM_DIR . 'admin/settings.php';
 require_once CHKM_DIR . 'admin/setup.php';
 require_once CHKM_DIR . 'admin/workspaces.php';
@@ -101,6 +104,7 @@ register_deactivation_hook( __FILE__, 'chkm_deactivate' );
 function chkm_activate() {
 	chkm_maybe_upgrade();
 	chkm_get_secret_key();
+	chkm_push_keys(); // The key pair app notifications are signed with.
 	chkm_register_rewrite();
 	chkm_register_account_rewrite();
 	chkm_register_app_rewrite();

@@ -48,3 +48,41 @@ self.addEventListener( 'fetch', function ( event ) {
 		} ) );
 	}
 } );
+
+// App notifications (includes/push.php). The message arrives encrypted for
+// this device; the browser decrypts it before this runs.
+self.addEventListener( 'push', function ( event ) {
+	var data = {};
+	try {
+		data = event.data ? event.data.json() : {};
+	} catch ( e ) {
+		data = { body: event.data ? event.data.text() : '' };
+	}
+	var options = {
+		body: data.body || '',
+		icon: data.icon || undefined,
+		badge: data.icon || undefined,
+		tag: data.tag || undefined,
+		renotify: !! data.tag,
+		requireInteraction: !! data.urgent,
+		data: { url: data.url || self.registration.scope }
+	};
+	event.waitUntil( self.registration.showNotification( data.title || '', options ) );
+} );
+
+self.addEventListener( 'notificationclick', function ( event ) {
+	var url = ( event.notification.data && event.notification.data.url ) || self.registration.scope;
+	event.notification.close();
+	event.waitUntil(
+		self.clients.matchAll( { type: 'window', includeUncontrolled: true } ).then( function ( list ) {
+			for ( var i = 0; i < list.length; i++ ) {
+				if ( list[ i ].url.indexOf( self.registration.scope ) === 0 && 'focus' in list[ i ] ) {
+					return list[ i ].focus().then( function ( client ) {
+						return client && 'navigate' in client ? client.navigate( url ) : client;
+					} );
+				}
+			}
+			return self.clients.openWindow( url );
+		} )
+	);
+} );

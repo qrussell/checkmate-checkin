@@ -81,6 +81,10 @@ if ( in_array( $chkm_state['screen'], [ 'workspaces', 'activities' ], true ) ) {
 	<script src="<?php echo esc_url( chkm_app_file_url( 'register.js' ) ); ?>"></script>
 	<script src="<?php echo esc_url( chkm_app_file_url( 'app.js' ) ); ?>"></script>
 	<script src="<?php echo esc_url( chkm_app_file_url( 'offline.js' ) ); ?>"></script>
+	<?php if ( is_user_logged_in() && ! $chkm_state['station'] && in_array( $chkm_state['screen'], [ 'home', 'notifications' ], true ) && chkm_push_ready() ) : ?>
+		<script>window.chkmPush = <?php echo wp_json_encode( chkm_push_client_config(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ); ?>;</script>
+		<script src="<?php echo esc_url( chkm_app_file_url( 'push.js' ) ); ?>"></script>
+	<?php endif; ?>
 	<?php
 	if ( ! $chkm_state['station'] && 'offline' !== $chkm_state['screen'] ) {
 		$chkm_install_mode = 'app';

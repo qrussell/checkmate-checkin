@@ -1,7 +1,8 @@
 <?php
 /**
  * Runs when the plugin is deleted from the Plugins screen. Roles, the site-wide
- * secret key, text message credentials and the Google client are always removed. Organizations,
+ * secret key, text message credentials, the app notification key and devices,
+ * and the Google client are always removed. Organizations,
  * workspaces (with their roles, people and templates), activities, households,
  * members, authorized adults, attendance, registrations, rooms, volunteer
  * positions, shifts and blockout dates, photos, and the change log are
@@ -19,6 +20,11 @@ delete_option( 'chkm_text_settings' ); // Holds the text message provider's cred
 delete_option( 'chkm_signin' ); // Holds the Google client secret.
 delete_option( 'chkm_access' ); // Holds the Turnstile secret.
 delete_option( 'chkm_access_key' );
+delete_option( 'chkm_push_vapid' ); // The site's private key for app notifications.
+// Devices with app notifications on: useless without the key above.
+foreach ( [ 'chkm_push_subs', 'chkm_push_endpoint' ] as $chkm_meta ) {
+	delete_metadata( 'user', 0, $chkm_meta, '', true );
+}
 wp_clear_scheduled_hook( 'chkm_shift_reminders' );
 wp_clear_scheduled_hook( 'chkm_registration_reminders' );
 wp_clear_scheduled_hook( 'chkm_screening_cleanup' );
