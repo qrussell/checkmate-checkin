@@ -14,6 +14,8 @@ All notable changes to CheckMate. Each version's section is published word for w
 * **Needs approval** sign-ups can now check their own household in to activities open to everyone as soon as their email is confirmed. The Member role waits for the approval.
 * **Pickup codes are emailed.** Every check-in that gives a pickup code now emails it too (with each child's room), so families can find it again later without a screenshot: to the signed-in person, to the household's email when someone checks in with a household code, and to guests who type an email. Texts still go out as before when they are set up.
 * The old guest form is still there, as **Check in as a guest, without an account**, now with an optional email for the pickup code. On check-in stations nothing changes.
+* **A simpler phone app.** Buttons now mean the same thing everywhere: blue for the next step (Continue, Save, Add), green for **Check in**, yellow for **Check out**, red for **Remove** and **Leave**. Long explanations fold into a **? How this works** line, or a **?** beside a heading, that opens when tapped. "+ Add" links became buttons, Remove became a small red button, and **My household**, the account page, **My schedule**, the Coordinator and Station screens are split into clear boxes. In English and Spanish.
+* **Check-out is easy to find for staff.** Coordinators and stations get a yellow **Check out** button at the top of each activity's check-in page, on every activity of the Coordinator and Station screens, and a **Check out** box at the top of **Who's here** to type a pickup or household code. In Who's here, **Check out** beside a name opens the pickup questions.
 
 ## 0.1.0-beta.3 (2026-12-07)
 
