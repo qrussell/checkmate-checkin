@@ -47,6 +47,8 @@ delete_option( 'chkm_db_version' );
 delete_option( 'chkm_default_organization_id' );
 delete_option( 'chkm_workspace_templates' );
 delete_option( 'chkm_branding' );
+delete_option( 'chkm_setup' );
+delete_option( 'chkm_draft_wanted_modules' );
 delete_option( 'chkm_org_branding' );
 delete_option( 'chkm_app_page' );
 delete_option( 'chkm_send_alerts_granted' );

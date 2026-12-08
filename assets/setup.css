@@ -1,0 +1,511 @@
+/*
+ * Setup wizard and "Getting ready" checklist (admin/setup.php), in the app
+ * and in wp-admin. In the app the colors come from ui.css; wp-admin gets the
+ * fallbacks.
+ */
+.chkm-setup {
+	max-width: 780px;
+	--chkm-setup-line: var(--chkm-line, #dcdcde);
+	--chkm-setup-primary: var(--chkm-primary, #2f6fde);
+	--chkm-setup-soft: var(--chkm-primary-soft, #e8f0fd);
+	--chkm-setup-in: var(--chkm-in, #1a7f37);
+}
+
+.chkm-setup h1 {
+	margin-bottom: 12px;
+}
+
+.chkm-setup h2 {
+	font-size: 1.35em;
+	margin: 18px 0 6px;
+}
+
+.chkm-setup-lead {
+	font-size: 15px;
+	line-height: 1.5;
+	margin: 0 0 16px;
+	max-width: 62ch;
+}
+
+/* Steps */
+.chkm-setup-steps {
+	display: flex;
+	gap: 6px;
+	list-style: none;
+	margin: 0 0 8px;
+	padding: 0;
+	counter-reset: none;
+}
+
+.chkm-setup-steps li {
+	flex: 1 1 0;
+	margin: 0;
+	min-width: 0;
+}
+
+.chkm-setup-steps a {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 4px;
+	padding: 6px 2px;
+	color: inherit;
+	text-decoration: none;
+	border-bottom: 3px solid var(--chkm-setup-line);
+	font-size: 13px;
+	text-align: center;
+}
+
+.chkm-step-n {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 26px;
+	height: 26px;
+	border-radius: 50%;
+	border: 2px solid var(--chkm-setup-line);
+	font-weight: 600;
+	font-size: 13px;
+}
+
+.chkm-step-label {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	max-width: 100%;
+}
+
+.chkm-step-done a {
+	border-bottom-color: var(--chkm-setup-in);
+}
+
+.chkm-step-done .chkm-step-n {
+	background: var(--chkm-setup-in);
+	border-color: var(--chkm-setup-in);
+	color: var(--chkm-in-ink, #fff);
+}
+
+.chkm-step-now a {
+	border-bottom-color: var(--chkm-setup-primary);
+	font-weight: 600;
+}
+
+.chkm-step-now .chkm-step-n {
+	background: var(--chkm-setup-primary);
+	border-color: var(--chkm-setup-primary);
+	color: var(--chkm-primary-ink, #fff);
+}
+
+@media (max-width: 600px) {
+	.chkm-setup-steps li:not(.chkm-step-now) .chkm-step-label {
+		display: none;
+	}
+	.chkm-setup-steps li.chkm-step-now {
+		flex-grow: 3;
+	}
+}
+
+/* Fields */
+.chkm-setup-field {
+	margin: 0 0 18px;
+	padding: 0;
+	border: 0;
+}
+
+.chkm-setup-field > label,
+.chkm-setup-field > legend {
+	display: block;
+	font-weight: 600;
+	margin-bottom: 6px;
+	padding: 0;
+}
+
+.chkm-setup-field input[type="text"],
+.chkm-setup-field textarea,
+.chkm-setup-field select {
+	width: 100%;
+	max-width: 520px;
+	min-height: 44px;
+	box-sizing: border-box;
+	font-size: 16px;
+}
+
+/* Choice cards and chips */
+.chkm-setup-cards {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+	gap: 10px;
+}
+
+.chkm-setup-cards-list {
+	grid-template-columns: 1fr;
+}
+
+.chkm-setup-card {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	padding: 12px 14px;
+	border: 1px solid var(--chkm-setup-line);
+	border-left: 5px solid var(--chkm-tile, var(--chkm-setup-line));
+	border-radius: var(--chkm-radius, 10px);
+	cursor: pointer;
+	line-height: 1.45;
+}
+
+.chkm-setup-card:has(input:checked) {
+	border-color: var(--chkm-setup-primary);
+	border-left-color: var(--chkm-tile, var(--chkm-setup-primary));
+	box-shadow: 0 0 0 1px var(--chkm-setup-primary);
+	background: var(--chkm-setup-soft);
+}
+
+.chkm-setup-card input {
+	margin-top: 3px;
+	flex: none;
+	width: 20px;
+	height: 20px;
+}
+
+.chkm-setup-card-body {
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+	min-width: 0;
+}
+
+.chkm-setup-card-body .dashicons {
+	vertical-align: -4px;
+	color: var(--chkm-tile, inherit);
+}
+
+.chkm-setup-detail {
+	font-size: 13px;
+	color: var(--chkm-muted, #50575e);
+}
+
+.chkm-setup-brand {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.chkm-setup-brand img,
+.chkm-setup .chkm-logo-preview img {
+	max-height: 40px;
+	max-width: 160px;
+	vertical-align: middle;
+}
+
+.chkm-setup .chkm-swatch {
+	display: inline-block;
+	width: 28px;
+	height: 28px;
+	border-radius: 50%;
+	border: 1px solid rgba(0, 0, 0, 0.15);
+	vertical-align: middle;
+}
+
+.chkm-setup-custom {
+	margin-top: 12px;
+	padding: 4px 14px;
+	border-left: 3px solid var(--chkm-setup-line);
+}
+
+.chkm-setup-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.chkm-setup-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 40px;
+	padding: 0 14px;
+	border: 1px solid var(--chkm-setup-line);
+	border-radius: 999px;
+	cursor: pointer;
+}
+
+.chkm-setup-chip:has(input:checked) {
+	border-color: var(--chkm-setup-primary);
+	background: var(--chkm-setup-soft);
+	font-weight: 600;
+}
+
+/* Buttons row */
+.chkm-setup-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px 16px;
+	margin-top: 22px;
+}
+
+.chkm-setup-admin .chkm-setup-actions .button-hero {
+	font-size: 15px;
+	min-height: 44px;
+	line-height: 2.6;
+	padding: 0 22px;
+}
+
+.chkm-setup-back {
+	order: -1;
+	margin-right: auto;
+}
+
+@media (max-width: 600px) {
+	.chkm-setup-actions .chkm-button {
+		width: 100%;
+	}
+	.chkm-setup-back {
+		order: 5;
+		margin: 0 auto;
+	}
+}
+
+/* QR codes */
+.chkm-setup-qrs {
+	display: grid;
+	gap: 14px;
+}
+
+.chkm-setup-qr {
+	display: flex;
+	gap: 16px;
+	align-items: flex-start;
+	padding: 14px;
+	border: 1px solid var(--chkm-setup-line);
+	border-radius: var(--chkm-radius, 10px);
+}
+
+.chkm-setup-qr-code {
+	flex: none;
+	width: 170px;
+	padding: 6px;
+	background: #fff;
+	border-radius: 8px;
+}
+
+.chkm-setup-qr-code svg {
+	width: 100%;
+	height: auto;
+}
+
+.chkm-setup-qr-text {
+	min-width: 0;
+	flex: 1;
+}
+
+.chkm-setup-qr h3 {
+	margin: 2px 0 4px;
+	font-size: 1.1em;
+}
+
+.chkm-setup-qr p {
+	margin: 0 0 8px;
+}
+
+.chkm-setup-qr-org {
+	display: none;
+}
+
+.chkm-setup-qr-link input {
+	width: 100%;
+	font-size: 13px;
+	min-height: 36px;
+}
+
+.chkm-setup-qr-buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+@media (max-width: 600px) {
+	.chkm-setup-qr {
+		flex-direction: column;
+		align-items: center;
+		text-align: center;
+	}
+	.chkm-setup-qr-code {
+		width: 200px;
+	}
+	.chkm-setup-qr-buttons {
+		justify-content: center;
+	}
+}
+
+/* Full screen: one big code for a screen at the welcome desk. Tap to close. */
+.chkm-setup-qr.chkm-setup-qr-full {
+	position: fixed;
+	inset: 0;
+	z-index: 100000;
+	margin: 0;
+	border: 0;
+	border-radius: 0;
+	background: #fff;
+	color: #111;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	text-align: center;
+	cursor: zoom-out;
+}
+
+.chkm-setup-qr-full .chkm-setup-qr-code {
+	width: min(72vmin, 620px);
+	order: 2;
+}
+
+.chkm-setup-qr-full .chkm-setup-qr-text {
+	flex: none;
+	order: 1;
+}
+
+.chkm-setup-qr-full h3 {
+	font-size: clamp(24px, 5vmin, 44px);
+}
+
+.chkm-setup-qr-full .chkm-setup-qr-org {
+	display: block;
+	font-size: clamp(16px, 3vmin, 26px);
+}
+
+.chkm-setup-qr-full .chkm-setup-qr-link,
+.chkm-setup-qr-full .chkm-setup-qr-buttons {
+	display: none;
+}
+
+html.chkm-setup-showing {
+	overflow: hidden;
+}
+
+.chkm-setup-next {
+	list-style: disc;
+	margin: 0 0 0 1.4em;
+	line-height: 1.5;
+}
+
+/* Print: only the chosen code, as a sign. */
+@media print {
+	html.chkm-setup-printing body * {
+		visibility: hidden;
+	}
+	html.chkm-setup-printing .chkm-setup-qr-print,
+	html.chkm-setup-printing .chkm-setup-qr-print * {
+		visibility: visible;
+	}
+	html.chkm-setup-printing .chkm-setup-qr-print {
+		position: absolute;
+		left: 0;
+		top: 0;
+		width: 100%;
+		flex-direction: column;
+		align-items: center;
+		text-align: center;
+		border: 0;
+		color: #000;
+	}
+	.chkm-setup-qr-print .chkm-setup-qr-code {
+		width: 11cm;
+		order: 2;
+	}
+	.chkm-setup-qr-print .chkm-setup-qr-org {
+		display: block;
+		font-size: 20pt;
+	}
+	.chkm-setup-qr-print h3 {
+		font-size: 30pt;
+	}
+	.chkm-setup-qr-print .chkm-setup-qr-link,
+	.chkm-setup-qr-print .chkm-setup-qr-buttons {
+		display: none;
+	}
+}
+
+/* "Getting ready" checklist */
+.chkm-ready {
+	margin: 14px 0 20px;
+	padding: 14px 16px;
+	border: 1px solid var(--chkm-line, #dcdcde);
+	border-left: 5px solid var(--chkm-primary, #2f6fde);
+	border-radius: var(--chkm-radius, 10px);
+	background: var(--chkm-primary-soft, #f0f6fc);
+	max-width: 640px;
+}
+
+.chkm-ready-all {
+	border-left-color: var(--chkm-in, #1a7f37);
+	background: var(--chkm-in-soft, #edfaef);
+}
+
+.chkm-ready h2 {
+	margin: 0 0 8px;
+	font-size: 1.2em;
+}
+
+.chkm-ready p {
+	margin: 0 0 10px;
+}
+
+.chkm-ready-list {
+	list-style: none;
+	margin: 0 0 6px;
+	padding: 0;
+}
+
+.chkm-ready-list li {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 36px;
+	margin: 0;
+}
+
+.chkm-ready-mark {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: none;
+	width: 22px;
+	height: 22px;
+	border-radius: 50%;
+	border: 2px solid currentColor;
+	opacity: 0.5;
+	font-size: 13px;
+	font-weight: 700;
+}
+
+.chkm-ready-done {
+	color: var(--chkm-muted, #50575e);
+}
+
+.chkm-ready-done .chkm-ready-mark {
+	background: var(--chkm-in, #1a7f37);
+	border-color: var(--chkm-in, #1a7f37);
+	color: var(--chkm-in-ink, #fff);
+	opacity: 1;
+}
+
+.chkm-ready-hide {
+	margin: 0;
+	text-align: right;
+}
+
+.chkm-ready-hide .button-link {
+	background: none;
+	border: 0;
+	padding: 4px 0;
+	color: inherit;
+	text-decoration: underline;
+	cursor: pointer;
+	font-size: 13px;
+	opacity: 0.8;
+}
+
+.chkm-setup-cards + .chkm-setup-field {
+	margin-top: 18px;
+}

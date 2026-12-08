@@ -254,7 +254,20 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <p>The screenshots come from a test site for a church called "Grace Fellowship", with made-up families, taken on a Sunday morning during Sunday school. Your site shows your own organization's name, colors and activities. CheckMate's screens follow your site's language settings, so the words may differ slightly if your site is not in English.</p></section>
 <section id="admins" class="ck-part"><h2 id="admins--setting-up-and-running-checkmate">Setting up and running CheckMate</h2>
 <p>For site administrators, CheckMate Managers and workspace admins. Everything here is in wp-admin, under the <strong>CheckMate</strong> menu. If CheckMate is not installed yet, start with <a href="https://github.com/qrussell/checkmate-checkin/blob/main/docs/INSTALL.md" target="_top">Installing CheckMate</a>.</p>
-<p><strong>On this page:</strong> <a href="#admins--1-settings">Settings</a> · <a href="#admins--2-workspaces">Workspaces</a> · <a href="#admins--3-people-and-roles">People and roles</a> · <a href="#admins--4-rooms-kids-check-in">Rooms</a> · <a href="#admins--5-activities-and-qr-codes">Activities and QR codes</a> · <a href="#admins--6-registration">Registration</a> · <a href="#admins--7-volunteer-schedules">Volunteer schedules</a> · <a href="#admins--8-the-people-directory">The People directory</a> · <a href="#admins--9-dashboard-and-reports">Dashboard and reports</a> · <a href="#admins--10-the-log">The log</a> · <a href="#admins--11-oversight-site-admins">Oversight</a> · <a href="#admins--12-who-can-open-wp-admin">Who can open wp-admin</a></p>
+<p><strong>On this page:</strong> <a href="#admins--start-here-the-setup-wizard">The setup wizard</a> · <a href="#admins--1-settings">Settings</a> · <a href="#admins--2-workspaces">Workspaces</a> · <a href="#admins--3-people-and-roles">People and roles</a> · <a href="#admins--4-rooms-kids-check-in">Rooms</a> · <a href="#admins--5-activities-and-qr-codes">Activities and QR codes</a> · <a href="#admins--6-registration">Registration</a> · <a href="#admins--7-volunteer-schedules">Volunteer schedules</a> · <a href="#admins--8-the-people-directory">The People directory</a> · <a href="#admins--9-dashboard-and-reports">Dashboard and reports</a> · <a href="#admins--10-the-log">The log</a> · <a href="#admins--11-oversight-site-admins">Oversight</a> · <a href="#admins--12-who-can-open-wp-admin">Who can open wp-admin</a></p>
+<h3 id="admins--start-here-the-setup-wizard">Start here: the setup wizard</h3>
+<p>Right after you activate CheckMate on a new site, WordPress opens <strong>CheckMate → Setup</strong>: six short steps from nothing to a QR code families can scan. Each step saves as you go, so you can stop and come back. You can also run it from the app: on a new site, the app's <strong>Home</strong> shows <strong>Set up CheckMate</strong> with a <strong>Start setup</strong> button.</p>
+<figure class="ck-fig"><img loading="lazy" alt="The setup wizard on a phone: who can join, the first program, and inviting the team" src="images/setup-wizard-phone.png" /></figure>
+<ol>
+<li><strong>Organization</strong>: your church's name and kind. If the website's time zone is still UTC, it says so, with a link to fix it (weekly activities open at the site's local time).</li>
+<li><strong>Look</strong>: CheckMate blue, <strong>your website's logo and colors</strong> (picked up from the theme), or a logo and colors you choose. Check in stays green and check out yellow whatever you choose.</li>
+<li><strong>Who can join</strong>: Open, Needs approval or Invite only (see <a href="#admins--1-settings">Settings</a>), and <strong>Only through your QR codes and links</strong>, which is ticked the first time and keeps the app hidden from people who just browse your website.</li>
+<li><strong>First program</strong>: pick a ready-made program (see <a href="#admins--ready-made-programs">Ready-made programs</a>) and it is created with its rooms, activity, day and times, ready to use. Or skip and set one up yourself.</li>
+<li><strong>Team</strong>: type the email addresses of the people who will run it and choose their role. Each gets an invite link to join; nobody needs the WordPress dashboard.</li>
+<li><strong>Share</strong>: the program's QR codes, each with <strong>Copy link</strong>, <strong>Show full screen</strong> (for a tablet or TV at the welcome desk; tap to close) and <strong>Print</strong>. No printer is needed: put the code on a screen or in the slides, or the link in your church email. <strong>Finish</strong> takes you to the new workspace.</li>
+</ol>
+<figure class="ck-fig"><img loading="lazy" alt="The Share step: check-in and app QR codes with Copy link, Show full screen and Print" src="images/admin-setup-share.png" /></figure>
+<p>Afterwards, <strong>Getting ready</strong> on the app's Home and at the top of <strong>CheckMate → Workspaces</strong> lists what is left: name and look, first program, invite the team, share the QR code, and try a check-in with your own family. Each open item links to where it is done. <strong>Hide this list</strong> removes it for good.</p>
 <h3 id="admins--1-settings">1. Settings</h3>
 <p>Go to <strong>CheckMate → Settings</strong>. Only WordPress Administrators and CheckMate Managers see it.</p>
 <figure class="ck-fig"><img loading="lazy" alt="CheckMate Settings: the front door QR code at the top" src="images/admin-settings.png" /></figure>
@@ -313,8 +326,42 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <ol>
 <li>Type a <strong>Name</strong>, such as "Kids Church".</li>
 <li><strong>Owner</strong>: leave empty to own it yourself, or type the username or email of the person who will run it. The owner is always its Workspace admin. They do not need to be a WordPress admin.</li>
-<li>Under <strong>Start from</strong>, pick the type closest to the program. The type only sets the starting modules and roles; you can change everything later.</li>
+<li>Under <strong>Start from</strong>, pick a <strong>ready-made program</strong> (below) to get a workspace that works straight away, or a type under <strong>Start empty, by kind</strong>. Leave the name empty to use the ready-made program's name. Either way you can change everything later.</li>
 </ol>
+<p>#### Ready-made programs</p>
+<p>Each comes with its rooms (children go to the first room their age or grade fits), its activity with the day and times, and sign-up questions or volunteer positions where they fit. Times use the website's time zone, and a weekly activity starts on its next day.</p>
+<div class="ck-scroll"><table>
+<thead>
+<tr>
+<th>Program</th>
+<th>What you get</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sunday kids</td>
+<td>Check-in with pickup codes, every Sunday 9:00 to 12:00. Rooms: Nursery (0 to 1), Toddlers (2 to 3), Preschool (4, or Preschool and Pre-K), Kindergarten to 2nd grade (5 to 7), 3rd to 5th grade (8 to 10)</td>
+</tr>
+<tr>
+<td>Vacation Bible School (VBS)</td>
+<td>Sign-up with a waitlist and questions for T-shirt size, photo permission and a friend to be grouped with; pickup codes; rooms by grade from preschool to 5th. Starts as a Monday-to-Friday week in late June, 9:00 to 12:00: set the real dates. Check-in is off until you switch it on for VBS week</td>
+</tr>
+<tr>
+<td>Youth group</td>
+<td>Students check themselves in (no pickup code), every Wednesday 6:30 to 8:30 pm. Rooms: Middle school (grades 6 to 8), High school (9 to 12)</td>
+</tr>
+<tr>
+<td>Volunteer team</td>
+<td>For signed-in members. Sunday serving, 8:30 to 12:30, with positions: Greeters (2), Kids check-in desk (2), Nursery (2), Kids teachers (4), Hallway safety (1), Coffee and hospitality (2)</td>
+</tr>
+<tr>
+<td>Small groups</td>
+<td>For signed-in members. One-tap check-in, every Thursday 7:00 to 8:30 pm. Add one activity per group</td>
+</tr>
+</tbody>
+</table></div>
+<p>A ready-made program started by a member through self-serve is a draft like any other: its pickup codes and rooms switch on when it is approved.</p>
+<p>The types under <strong>Start empty, by kind</strong> only set the starting modules and roles:</p>
 <div class="ck-scroll"><table>
 <thead>
 <tr>

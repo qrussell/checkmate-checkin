@@ -30,6 +30,7 @@ require_once CHKM_DIR . 'includes/mail.php';
 require_once CHKM_DIR . 'includes/roles.php';
 require_once CHKM_DIR . 'includes/db.php';
 require_once CHKM_DIR . 'includes/workspaces.php';
+require_once CHKM_DIR . 'includes/starters.php';
 require_once CHKM_DIR . 'includes/events.php';
 require_once CHKM_DIR . 'includes/registration.php';
 require_once CHKM_DIR . 'includes/checkin.php';
@@ -62,6 +63,7 @@ require_once CHKM_DIR . 'public/app-manage.php';
 require_once CHKM_DIR . 'public/app-users.php';
 require_once CHKM_DIR . 'public/app-alerts.php';
 require_once CHKM_DIR . 'admin/settings.php';
+require_once CHKM_DIR . 'admin/setup.php';
 require_once CHKM_DIR . 'admin/workspaces.php';
 require_once CHKM_DIR . 'admin/organizations.php';
 require_once CHKM_DIR . 'admin/events.php';
@@ -103,6 +105,9 @@ function chkm_activate() {
 	chkm_register_account_rewrite();
 	chkm_register_app_rewrite();
 	flush_rewrite_rules();
+	if ( chkm_setup_needed() ) {
+		set_transient( 'chkm_setup_redirect', 1, MINUTE_IN_SECONDS );
+	}
 }
 
 /** Remove the check-in URL. Roles, tables and data stay until the plugin is deleted. */
