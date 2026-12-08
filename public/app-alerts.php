@@ -329,6 +329,14 @@ function chkm_render_alert_review( $token ) {
 			}
 			?>
 		</li>
+		<?php if ( chkm_push_ready() ) : ?>
+			<li>
+				<?php
+				/* translators: %d: phones or browsers with app notifications on */
+				echo esc_html( sprintf( _n( 'App notification to %d phone', 'App notifications to %d phones', $sum['devices'], 'checkmate-checkin' ), $sum['devices'] ) );
+				?>
+			</li>
+		<?php endif; ?>
 		<li><?php esc_html_e( 'A banner in the app for parents who are signed in', 'checkmate-checkin' ); ?></li>
 	</ul>
 	<?php if ( $sum['unreachable'] ) : ?>
@@ -414,6 +422,7 @@ function chkm_render_alert_log( $id ) {
 		<div><dt><?php esc_html_e( 'Families', 'checkmate-checkin' ); ?></dt><dd><?php echo esc_html( (string) (int) $alert->families ); ?></dd></div>
 		<div><dt><?php esc_html_e( 'Emails sent', 'checkmate-checkin' ); ?></dt><dd><?php echo esc_html( (string) (int) $alert->emails_sent ); ?></dd></div>
 		<div><dt><?php esc_html_e( 'Texts sent', 'checkmate-checkin' ); ?></dt><dd><?php echo esc_html( (string) (int) $alert->texts_sent ); ?></dd></div>
+		<div><dt><?php esc_html_e( 'Notifications sent', 'checkmate-checkin' ); ?></dt><dd><?php echo esc_html( (string) (int) ( $alert->pushes_sent ?? 0 ) ); ?></dd></div>
 		<div><dt><?php esc_html_e( 'Seen in app', 'checkmate-checkin' ); ?></dt><dd><?php echo esc_html( (string) $seen ); ?></dd></div>
 	</dl>
 	<?php if ( (int) $alert->failed ) : ?>
@@ -428,7 +437,7 @@ function chkm_render_alert_log( $id ) {
 	<h2><?php esc_html_e( 'Each family', 'checkmate-checkin' ); ?></h2>
 	<ul class="chkm-alert-families">
 		<?php foreach ( $rows as $r ) : ?>
-			<?php $bad = in_array( $r->email_status, [ 'failed', 'none' ], true ) && in_array( $r->text_status, [ 'failed', 'none', 'off' ], true ) && ! $r->seen_at; ?>
+			<?php $bad = in_array( $r->email_status, [ 'failed', 'none' ], true ) && in_array( $r->text_status, [ 'failed', 'none', 'off' ], true ) && ! in_array( $r->push_status ?? 'none', [ 'sent', 'partial' ], true ) && ! $r->seen_at; ?>
 			<li class="<?php echo $bad ? 'chkm-alert-family-bad' : ''; ?>">
 				<strong><?php echo esc_html( $r->label ); ?></strong>
 				<?php if ( $r->people !== $r->label ) : ?>
@@ -437,6 +446,9 @@ function chkm_render_alert_log( $id ) {
 				<span class="chkm-alert-status">
 					<span class="chkm-alert-st chkm-alert-st-<?php echo esc_attr( $r->email_status ); ?>"><?php esc_html_e( 'Email', 'checkmate-checkin' ); ?>: <?php echo esc_html( $labels[ $r->email_status ] ?? $r->email_status ); ?></span>
 					<span class="chkm-alert-st chkm-alert-st-<?php echo esc_attr( $r->text_status ); ?>"><?php esc_html_e( 'Text', 'checkmate-checkin' ); ?>: <?php echo esc_html( $labels[ $r->text_status ] ?? $r->text_status ); ?></span>
+					<?php if ( isset( $r->push_status ) ) : ?>
+						<span class="chkm-alert-st chkm-alert-st-<?php echo esc_attr( 'nodevice' === $r->push_status ? 'off' : $r->push_status ); ?>"><?php esc_html_e( 'App', 'checkmate-checkin' ); ?>: <?php echo esc_html( $labels[ $r->push_status ] ?? $r->push_status ); ?></span>
+					<?php endif; ?>
 					<?php if ( $r->seen_at ) : ?>
 						<span class="chkm-alert-st chkm-alert-st-sent">
 							<?php

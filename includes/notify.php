@@ -1,10 +1,12 @@
 <?php
 /**
- * Registration messages by email (wp_mail) or text message.
+ * Registration messages, and text messages.
  *
- * Text messages go through Twilio when its details are filled in under
- * CheckMate → Settings. Another plugin can send them instead by returning
- * true from the chkm_send_text filter.
+ * Messages go out through chkm_send_message() (includes/messages.php): app
+ * notification first, then email or text. Text messages go through Twilio or
+ * Telnyx when its details are filled in under CheckMate → Settings. Another
+ * plugin can send them instead by returning true from the chkm_send_text
+ * filter.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -17,7 +19,7 @@ define( 'CHKM_TEXT_OPTION', 'chkm_text_settings' );
 /**
  * Text message settings merged over the defaults.
  *
- * @return array{provider: string, twilio_sid: string, twilio_token: string, twilio_from: string}
+ * @return array{provider: string, twilio_sid: string, twilio_token: string, twilio_from: string, telnyx_key: string, telnyx_from: string}
  */
 function chkm_get_text_settings() {
 	$saved = get_option( CHKM_TEXT_OPTION, [] );
@@ -27,21 +29,45 @@ function chkm_get_text_settings() {
 			'twilio_sid'   => '',
 			'twilio_token' => '',
 			'twilio_from'  => '',
+			'telnyx_key'   => '',
+			'telnyx_from'  => '',
 		],
 		is_array( $saved ) ? $saved : []
 	);
 }
 
-/** Whether text messages can be sent: Twilio is set up, or another plugin handles them. */
+/** Text message providers CheckMate sends through itself, by key. */
+function chkm_text_providers() {
+	return [
+		'twilio' => 'Twilio',
+		'telnyx' => 'Telnyx',
+	];
+}
+
+/**
+ * Whether the chosen provider has everything it needs.
+ *
+ * @param array $s Text settings.
+ * @return bool
+ */
+function chkm_text_provider_ready( array $s ) {
+	switch ( $s['provider'] ?? '' ) {
+		case 'twilio':
+			return '' !== $s['twilio_sid'] && '' !== $s['twilio_token'] && '' !== $s['twilio_from'];
+		case 'telnyx':
+			return '' !== $s['telnyx_key'] && '' !== $s['telnyx_from'];
+	}
+	return false;
+}
+
+/** Whether text messages can be sent: Twilio or Telnyx is set up, or another plugin handles them. */
 function chkm_can_send_texts() {
-	$s = chkm_get_text_settings();
-	$twilio = 'twilio' === $s['provider'] && '' !== $s['twilio_sid'] && '' !== $s['twilio_token'] && '' !== $s['twilio_from'];
 	/**
 	 * Filters whether CheckMate offers text message confirmations.
 	 *
-	 * @param bool $can True when Twilio is set up.
+	 * @param bool $can True when Twilio or Telnyx is set up.
 	 */
-	return (bool) apply_filters( 'chkm_can_send_texts', $twilio );
+	return (bool) apply_filters( 'chkm_can_send_texts', chkm_text_provider_ready( chkm_get_text_settings() ) );
 }
 
 /**
@@ -57,7 +83,7 @@ function chkm_send_text( $to, $body ) {
 		return true;
 	}
 	/**
-	 * Send a text message another way. Return true when sent, to skip Twilio.
+	 * Send a text message another way. Return true when sent, to skip Twilio and Telnyx.
 	 *
 	 * @param bool|null $sent Null to let CheckMate send it.
 	 * @param string    $to   Phone number.
@@ -68,24 +94,44 @@ function chkm_send_text( $to, $body ) {
 		return (bool) $sent;
 	}
 	$s = chkm_get_text_settings();
-	if ( 'twilio' !== $s['provider'] || '' === $s['twilio_sid'] || '' === $s['twilio_token'] || '' === $s['twilio_from'] ) {
+	if ( ! chkm_text_provider_ready( $s ) ) {
 		return false;
 	}
-	$response = wp_remote_post(
-		'https://api.twilio.com/2010-04-01/Accounts/' . rawurlencode( $s['twilio_sid'] ) . '/Messages.json',
-		[
-			'timeout' => 15,
-			'headers' => [
-				// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- HTTP Basic auth.
-				'Authorization' => 'Basic ' . base64_encode( $s['twilio_sid'] . ':' . $s['twilio_token'] ),
-			],
-			'body'    => [
-				'To'   => chkm_e164( $to ),
-				'From' => chkm_e164( $s['twilio_from'] ),
-				'Body' => $body,
-			],
-		]
-	);
+	if ( 'telnyx' === $s['provider'] ) {
+		$response = wp_remote_post(
+			'https://api.telnyx.com/v2/messages',
+			[
+				'timeout' => 15,
+				'headers' => [
+					'Authorization' => 'Bearer ' . $s['telnyx_key'],
+					'Content-Type'  => 'application/json',
+				],
+				'body'    => wp_json_encode(
+					[
+						'from' => chkm_e164( $s['telnyx_from'] ),
+						'to'   => chkm_e164( $to ),
+						'text' => $body,
+					]
+				),
+			]
+		);
+	} else {
+		$response = wp_remote_post(
+			'https://api.twilio.com/2010-04-01/Accounts/' . rawurlencode( $s['twilio_sid'] ) . '/Messages.json',
+			[
+				'timeout' => 15,
+				'headers' => [
+					// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- HTTP Basic auth.
+					'Authorization' => 'Basic ' . base64_encode( $s['twilio_sid'] . ':' . $s['twilio_token'] ),
+				],
+				'body'    => [
+					'To'   => chkm_e164( $to ),
+					'From' => chkm_e164( $s['twilio_from'] ),
+					'Body' => $body,
+				],
+			]
+		);
+	}
 	$code = is_wp_error( $response ) ? 0 : (int) wp_remote_retrieve_response_code( $response );
 	return $code >= 200 && $code < 300;
 }
@@ -202,8 +248,9 @@ function chkm_registration_message( $kind, array $vars, $short = false ) {
 }
 
 /**
- * Tell a registration's contact about it, by their chosen method. Falls back to
- * email when texts can't be sent and an email address is known.
+ * Tell a registration's contact about it: an app notification when they have
+ * an account with notifications on, else by their chosen method (text or
+ * email), falling back to email when a text can't be sent.
  *
  * @param object   $reg   Registration row.
  * @param object   $event Event row.
@@ -219,7 +266,7 @@ function chkm_notify_registration( $reg, $event, $kind, $start = null ) {
 	foreach ( chkm_get_registration_people( $reg->id ) as $person ) {
 		$people[] = trim( $person->first_name . ' ' . $person->last_name );
 	}
-	$vars = [
+	$vars  = [
 		'org'        => chkm_organization_name(),
 		'event'      => $event->title,
 		'when'       => null === $start ? chkm_event_when( $event ) : wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $start, chkm_site_timezone() ),
@@ -229,15 +276,27 @@ function chkm_notify_registration( $reg, $event, $kind, $start = null ) {
 		'manage_url' => chkm_registration_manage_url( $event, $reg ),
 		'extra'      => (string) $event->confirmation_message,
 	];
-	if ( 'phone' === $reg->contact_method && '' !== $reg->phone && chkm_can_send_texts() ) {
-		$msg = chkm_registration_message( $kind, $vars, true );
-		if ( chkm_send_text( $reg->phone, $msg['body'] ) ) {
-			return true;
-		}
-	}
-	if ( '' !== $reg->email ) {
-		$msg = chkm_registration_message( $kind, $vars );
-		return (bool) chkm_mail( $reg->email, $msg['subject'], $msg['body'], '', [], chkm_mail_org_for_event( $event ) );
-	}
-	return false;
+	$long  = chkm_registration_message( $kind, $vars );
+	$short = chkm_registration_message( $kind, $vars, true );
+	$result = chkm_send_message(
+		[
+			'user_id' => (int) $reg->user_id,
+			'email'   => (string) $reg->email,
+			'phone'   => (string) $reg->phone,
+			'prefers' => (string) $reg->contact_method,
+		],
+		[
+			'subject'      => $long['subject'],
+			'body'         => $long['body'],
+			'short'        => $short['body'],
+			// The notification's title is the subject; its text skips the "Org: subject." line.
+			'push'         => implode( "\n", array_slice( explode( "\n", $short['body'] ), 1 ) ),
+			'url'          => $vars['manage_url'],
+			'tag'          => 'chkm-reg-' . (int) $reg->id,
+			'workspace_id' => (int) ( $reg->workspace_id ?? 0 ),
+			'event_id'     => (int) $event->id,
+			'org_id'       => chkm_mail_org_for_event( $event ),
+		]
+	);
+	return chkm_message_sent( $result );
 }

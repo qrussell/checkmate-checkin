@@ -694,18 +694,35 @@ function chkm_shift_message( $shift, $kind ) {
 }
 
 /**
- * Email a volunteer about a shift.
+ * Tell a volunteer about a shift: an app notification, or an email when none
+ * of their devices has notifications on.
  *
  * @param object|null $shift Shift row from chkm_get_shift().
  * @param string      $kind  assigned, reminder, swapped or removed.
  * @return bool
  */
 function chkm_notify_shift( $shift, $kind ) {
-	if ( ! $shift || empty( $shift->user_email ) ) {
+	if ( ! $shift || ( empty( $shift->user_email ) && empty( $shift->user_id ) ) ) {
 		return false;
 	}
 	$msg = chkm_shift_message( $shift, $kind );
-	return (bool) chkm_mail( $shift->user_email, $msg['subject'], $msg['body'] );
+	return chkm_message_sent(
+		chkm_send_message(
+			[
+				'user_id' => (int) ( $shift->user_id ?? 0 ),
+				'email'   => (string) ( $shift->user_email ?? '' ),
+			],
+			[
+				'subject'      => $msg['subject'],
+				'body'         => $msg['body'],
+				'short'        => strtok( $msg['body'], "\n" ),
+				'url'          => chkm_app_url( [ 's' => 'schedule' ] ),
+				'tag'          => 'chkm-shift-' . (int) $shift->id,
+				'workspace_id' => (int) ( $shift->workspace_id ?? 0 ),
+				'event_id'     => (int) ( $shift->event_id ?? 0 ),
+			]
+		)
+	);
 }
 
 add_action( 'init', 'chkm_schedule_shift_reminders' );

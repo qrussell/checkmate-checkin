@@ -217,7 +217,7 @@ function chkm_app_file_url( $file ) {
 /** The service worker: caches the app's own files and an offline notice. */
 function chkm_send_app_service_worker() {
 	$files = [];
-	foreach ( [ 'checkin.css', 'register.css', 'checkin-parts.css', 'account.css', 'app.css', 'ui.css', 'theme.js', 'app.js', 'share.js', 'install.js', 'offline.js', 'register.js', 'app-icon-192.png' ] as $file ) {
+	foreach ( [ 'checkin.css', 'register.css', 'checkin-parts.css', 'account.css', 'app.css', 'ui.css', 'theme.js', 'app.js', 'share.js', 'install.js', 'offline.js', 'register.js', 'push.js', 'app-icon-192.png' ] as $file ) {
 		$files[] = chkm_app_file_url( $file );
 	}
 	$config = [
@@ -430,6 +430,7 @@ function chkm_app_messages() {
 		'blockout_removed' => [ true, __( 'Removed.', 'checkmate-checkin' ) ],
 		'blockout_date'   => [ false, __( 'Choose a date.', 'checkmate-checkin' ) ],
 		'setup_done'      => [ true, __( 'CheckMate is set up. Your program is under My workspaces, and check-in opens on its day.', 'checkmate-checkin' ) ],
+		'push_removed'    => [ true, __( 'Removed. That device gets no more notifications.', 'checkmate-checkin' ) ],
 	];
 }
 
@@ -502,6 +503,9 @@ function chkm_app_state() {
 	} elseif ( 'practice' === $screen ) {
 		// Reached from Home (see chkm_render_practice_home_card()); it lists only what the person may use.
 		$screen = 'practice';
+	} elseif ( 'notifications' === $screen ) {
+		// Reached from Home and the account page (see public/app-push.php).
+		$screen = 'notifications';
 	} elseif ( 'workspace' === $screen ) {
 		// Where a workspace link lands (see includes/workspace-link.php); it checks access itself.
 		$screen = 'workspace';
@@ -588,6 +592,9 @@ function chkm_render_app_screen( array $state ) {
 		case 'setup':
 			chkm_render_app_setup();
 			break;
+		case 'notifications':
+			chkm_render_app_notifications();
+			break;
 		case 'station_home':
 			chkm_render_station_home( $state['station'] );
 			break;
@@ -659,6 +666,7 @@ function chkm_render_app_home() {
 	</h1>
 	<?php chkm_render_pickup_code_cards(); ?>
 	<?php chkm_render_ready_checklist( true ); ?>
+	<?php chkm_render_push_card(); ?>
 	<?php if ( $spaces ) : ?>
 		<h2><?php esc_html_e( 'My workspaces', 'checkmate-checkin' ); ?></h2>
 		<ul class="chkm-app-tiles">

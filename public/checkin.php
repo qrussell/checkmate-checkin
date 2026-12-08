@@ -192,70 +192,100 @@ function chkm_checkin_posted_event( array $post ) {
 }
 
 /**
- * Text the pickup code to a phone when text messages are set up.
+ * Send the pickup code, or say who was checked in.
  *
- * @param string   $phone Phone number.
- * @param object   $event Event row.
- * @param string[] $names Children checked in.
- * @param string   $code  Pickup code.
- * @return bool Whether it was sent.
- */
-function chkm_text_pickup_code( $phone, $event, array $names, $code ) {
-	if ( '' === (string) $phone || '' === (string) $code || ! chkm_can_send_texts() ) {
-		return false;
-	}
-	$body = sprintf(
-		/* translators: 1: event, 2: names, 3: pickup code */
-		__( '%1$s: %2$s checked in. Pickup code: %3$s. Show it when you pick up.', 'checkmate-checkin' ),
-		$event->title,
-		implode( ', ', $names ),
-		$code
-	);
-	return chkm_send_text( $phone, $body );
-}
-
-/**
- * Email the pickup code, so it can be found again later. Sent whatever the
- * text message setting, to the email that came with the check-in.
+ * With a pickup code: an app notification to the family's accounts; when none
+ * of their devices has notifications on, a text (when a phone is given and
+ * texts are set up) and an email (so it can be found again).
+ * Without one: a notification only, to the family's other accounts (a
+ * co-parent sees that the children arrived); never an email.
  *
- * @param string   $email Email address ('' for none).
- * @param object   $event Event row.
- * @param array    $names Who was checked in.
- * @param string   $code  Pickup code.
- * @param string[] $rooms Room by name.
- * @return bool Whether it was sent.
+ * @param object $event    Event row.
+ * @param array  $result   Output of chkm_check_in().
+ * @param string $phone    Phone to text the pickup code to ('' for none).
+ * @param string $email    Email to send the pickup code to ('' for none).
+ * @param int[]  $user_ids The family's accounts.
+ * @return array{texted: bool, emailed: bool, pushed: bool}
  */
-function chkm_email_pickup_code( $email, $event, array $names, $code, array $rooms = [] ) {
-	if ( '' === (string) $code || ! is_email( (string) $email ) ) {
-		return false;
+function chkm_checkin_notify( $event, array $result, $phone, $email, array $user_ids ) {
+	$none = [
+		'texted'  => false,
+		'emailed' => false,
+		'pushed'  => false,
+	];
+	if ( ! $result['checked_in'] ) {
+		return $none;
 	}
+	$names = implode( ', ', $result['checked_in'] );
+	if ( '' === $result['pickup_code'] ) {
+		$others = array_diff( array_map( 'absint', $user_ids ), [ get_current_user_id() ] );
+		if ( ! $others ) {
+			return $none;
+		}
+		$sent = chkm_send_message(
+			[ 'user_ids' => $others ],
+			[
+				/* translators: %s: activity */
+				'subject'      => sprintf( __( 'Checked in: %s', 'checkmate-checkin' ), $event->title ),
+				/* translators: 1: names, 2: activity */
+				'short'        => sprintf( __( '%1$s checked in to %2$s.', 'checkmate-checkin' ), $names, $event->title ),
+				'url'          => chkm_app_url(),
+				'tag'          => 'chkm-in-' . (int) $event->id,
+				'workspace_id' => (int) $event->workspace_id,
+				'event_id'     => (int) $event->id,
+				'push_only'    => true,
+			]
+		);
+		return [ 'pushed' => $sent['push'] > 0 ] + $none;
+	}
+	$code  = $result['pickup_code'];
+	$rooms = chkm_result_rooms( $result );
 	$lines = [];
-	foreach ( $names as $name ) {
+	foreach ( $result['checked_in'] as $name ) {
 		$lines[] = '- ' . $name . ( isset( $rooms[ $name ] ) ? ' → ' . $rooms[ $name ] : '' );
 	}
-	return (bool) chkm_mail(
-		$email,
-		/* translators: 1: pickup code, 2: event */
-		sprintf( __( 'Pickup code %1$s: %2$s', 'checkmate-checkin' ), $code, $event->title ),
-		/* translators: 1: event, 2: list of names and rooms, 3: pickup code */
-		sprintf( __( "Checked in to %1\$s:\n\n%2\$s\n\nYour pickup code is:\n\n%3\$s\n\nShow it, or type it at the check-in station, when you pick up. Keep this email until then.", 'checkmate-checkin' ), $event->title, implode( "\n", $lines ), $code ),
-		'',
-		[],
-		chkm_mail_org_for_event( $event )
+	$sent = chkm_send_message(
+		[
+			'user_ids' => $user_ids,
+			'email'    => is_email( (string) $email ) ? (string) $email : '',
+			'phone'    => (string) $phone,
+			'prefers'  => '' !== (string) $phone ? 'phone' : 'email',
+		],
+		[
+			/* translators: 1: pickup code, 2: event */
+			'subject'      => sprintf( __( 'Pickup code %1$s: %2$s', 'checkmate-checkin' ), $code, $event->title ),
+			/* translators: 1: event, 2: list of names and rooms, 3: pickup code */
+			'body'         => sprintf( __( "Checked in to %1\$s:\n\n%2\$s\n\nYour pickup code is:\n\n%3\$s\n\nShow it, or type it at the check-in station, when you pick up. Keep this email until then.", 'checkmate-checkin' ), $event->title, implode( "\n", $lines ), $code ),
+			/* translators: 1: event, 2: names, 3: pickup code */
+			'short'        => sprintf( __( '%1$s: %2$s checked in. Pickup code: %3$s. Show it when you pick up.', 'checkmate-checkin' ), $event->title, $names, $code ),
+			'url'          => chkm_app_url(),
+			'tag'          => 'chkm-pickup-' . (int) $event->id,
+			'workspace_id' => (int) $event->workspace_id,
+			'event_id'     => (int) $event->id,
+			'org_id'       => chkm_mail_org_for_event( $event ),
+			'email_too'    => true,
+		]
 	);
+	return [
+		'texted'  => $sent['text'],
+		'emailed' => $sent['email'],
+		'pushed'  => $sent['push'] > 0,
+	];
 }
 
 /**
  * Finish a check-in: keep the result and show it.
  *
- * @param object $event  Event row.
- * @param array  $result Output of chkm_check_in().
- * @param string $phone  Phone to text the pickup code to ('' for none).
- * @param string $email  Email to send the pickup code to ('' for none).
+ * @param object $event    Event row.
+ * @param array  $result   Output of chkm_check_in().
+ * @param string $phone    Phone to text the pickup code to ('' for none).
+ * @param string $email    Email to send the pickup code to ('' for none).
+ * @param int[]  $user_ids The family's accounts, for app notifications.
  */
-function chkm_checkin_done( $event, array $result, $phone = '', $email = '' ) {
-	$texted  = '' !== $result['pickup_code'] && chkm_text_pickup_code( $phone, $event, $result['checked_in'], $result['pickup_code'] );
-	$emailed = '' !== $result['pickup_code'] && chkm_email_pickup_code( $email, $event, $result['checked_in'], $result['pickup_code'], chkm_result_rooms( $result ) );
+function chkm_checkin_done( $event, array $result, $phone = '', $email = '', array $user_ids = [] ) {
+	$sent    = chkm_checkin_notify( $event, $result, $phone, $email, $user_ids );
+	$texted  = $sent['texted'];
+	$emailed = $sent['emailed'];
 	$token   = chkm_checkin_result_put(
 		[
 			'event_id'    => (int) $event->id,
@@ -265,6 +295,7 @@ function chkm_checkin_done( $event, array $result, $phone = '', $email = '' ) {
 			'pickup_code' => $result['pickup_code'],
 			'texted'      => $texted,
 			'emailed'     => $emailed,
+			'pushed'      => $sent['pushed'],
 			'ids'         => $result['ids'] ?? [],
 			'no_room'     => $result['no_room'] ?? [],
 		]
@@ -556,7 +587,7 @@ function chkm_handle_checkin_session() {
 		);
 		chkm_checkin_fail_if_card_taken( $event, $result, $post, $args );
 		chkm_checkin_session_end( $session['token'] );
-		chkm_checkin_done( $event, $result, $household && 'phone' === $household->contact_method ? (string) $household->phone : '', $household ? (string) $household->email : '' );
+		chkm_checkin_done( $event, $result, $household && 'phone' === $household->contact_method ? (string) $household->phone : '', $household ? (string) $household->email : '', $household ? chkm_household_user_ids( (int) $household->id ) : [] );
 	}
 
 	$rows = [];
@@ -632,7 +663,7 @@ function chkm_handle_checkin_account() {
 			] + chkm_checkin_screening( $event, $post )
 		);
 		chkm_checkin_fail_if_card_taken( $event, $result, $post );
-		chkm_checkin_done( $event, $result, $people[0]['phone'], $user->user_email );
+		chkm_checkin_done( $event, $result, $people[0]['phone'], $user->user_email, array_merge( [ (int) $user->ID ], chkm_household_user_ids( (int) $people[0]['household_id'] ) ) );
 	}
 
 	$rows = [];
@@ -776,7 +807,7 @@ function chkm_handle_checkin_first() {
 		] + chkm_checkin_screening( $event, $post )
 	);
 	chkm_checkin_fail_if_card_taken( $event, $result, $post );
-	chkm_checkin_done( $event, $result, 'phone' === $method ? $phone : '', $user->user_email );
+	chkm_checkin_done( $event, $result, 'phone' === $method ? $phone : '', $user->user_email, [ (int) $user->ID ] );
 }
 
 /**
@@ -876,7 +907,7 @@ function chkm_handle_checkin_guest() {
 		] + $screen
 	);
 	chkm_checkin_fail_if_card_taken( $event, $result, $post );
-	chkm_checkin_done( $event, $result, $phone, $email );
+	chkm_checkin_done( $event, $result, $phone, $email, get_current_user_id() ? [ get_current_user_id() ] : [] );
 }
 
 add_action( 'admin_post_chkm_checkin_staff', 'chkm_handle_checkin_staff' );
@@ -1144,7 +1175,9 @@ function chkm_render_checkin_result( $event, array $result, $staff ) {
 				<p class="chkm-code"><?php echo esc_html( $result['pickup_code'] ); ?></p>
 				<p class="chkm-note">
 					<?php
-					if ( ! empty( $result['emailed'] ) ) {
+					if ( ! empty( $result['pushed'] ) ) {
+						$note = __( 'We sent this code to your phone as a notification. You need it to pick up.', 'checkmate-checkin' );
+					} elseif ( ! empty( $result['emailed'] ) ) {
 						$note = $result['texted']
 							? __( 'We texted and emailed you this code. You need it to pick up.', 'checkmate-checkin' )
 							: __( 'We emailed you this code, so you can find it again later. You need it to pick up.', 'checkmate-checkin' );

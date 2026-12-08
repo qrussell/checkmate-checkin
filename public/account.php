@@ -1237,6 +1237,21 @@ function chkm_render_account_home( $user ) {
 		<?php endif; ?>
 	</section>
 
+	<?php if ( chkm_push_ready() ) : ?>
+		<section class="chkm-section chkm-panel">
+			<h3><?php esc_html_e( 'Notifications', 'checkmate-checkin' ); ?></h3>
+			<p>
+				<?php
+				$chkm_devices = count( chkm_push_devices( get_current_user_id() ) );
+				/* translators: %d: number of phones or browsers */
+				$chkm_on = sprintf( _n( 'On for %d device.', 'On for %d devices.', $chkm_devices, 'checkmate-checkin' ), $chkm_devices );
+				echo esc_html( $chkm_devices ? $chkm_on : __( 'Off. Messages come by email.', 'checkmate-checkin' ) );
+				?>
+			</p>
+			<p><a class="chkm-button chkm-button-secondary" href="<?php echo esc_url( chkm_app_url( [ 's' => 'notifications' ] ) ); ?>"><?php esc_html_e( 'Notification settings', 'checkmate-checkin' ); ?></a></p>
+		</section>
+	<?php endif; ?>
+
 	<section class="chkm-section chkm-panel">
 		<h3><?php esc_html_e( 'Appearance', 'checkmate-checkin' ); ?></h3>
 		<?php chkm_theme_switch(); ?>

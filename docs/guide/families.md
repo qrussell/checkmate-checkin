@@ -38,6 +38,19 @@ Not now? Tap **×** on the card and it stays away for 30 days. Scan a QR code an
 
 **Home** shows the programs you belong to (with your role in each) and what is open for check-in. The menu at the bottom has **My pass**, **My schedule** (if you volunteer), **Sign up** and **Household**. **Account**, at the top right, is where you change your contact details and password, and link or unlink Google. If you run a workspace, **Manage workspaces** on Home opens its settings, people and roles; if your organization lets members start their own (a potluck sheet, say), **New workspace** is there too.
 
+## Notifications on your phone
+
+Turn on notifications and your pickup code, check-in confirmations, volunteer reminders and registration messages arrive on your phone right away, instead of by email. If someone else in your household checks the children in, you get a notification too.
+
+- On **Home**, the **Get notifications on this phone** card has a **Turn on notifications** button. Tap it, then **Allow** when your phone asks. You can also go to **Account** → **Notifications** → **Notification settings**.
+- **iPhone or iPad:** notifications only work in the installed app. Add the app to your Home Screen first (see above), open it from the new icon, then turn notifications on. The card shows **How to add the app** until you do.
+- **Send a test** on the Notifications screen checks that they arrive. **My devices** lists every phone or computer where you turned them on; **Remove** stops one.
+- Signing out on a phone turns its notifications off, so a shared phone does not get your family's messages.
+
+<img src="images/member-notifications-card.png" alt="The Get notifications on this phone card on Home, with a Turn on notifications button" width="300"> <img src="images/member-notifications.png" alt="The Notifications screen: notifications on for this device, Send a test, Turn off, and My devices with a Remove button" width="300">
+
+- No notifications on a phone? Messages come by email, or by text if you chose texts under Household. **Urgent messages** from your organization always come by email (and text) too, as well as a notification.
+
 ## Your household
 
 Open **Household** in the app. Your household is shared by every program at your organization, so you only enter your children's details once.
@@ -108,7 +121,7 @@ Tick who is checking in and tap **Check in**. (**Check out** works the same way 
 
 <img src="images/member-checkin-done.png" alt="Checked in: Leo to Elementary, Sofia to Preschool, and the pickup code S6DF" width="300">
 
-At a kids' activity you see which room each child goes to, and a **pickup code**. You need the pickup code to collect your children. We email it to you every time, so you can find it again later, and text it too if you chose text messages under Household. While your children are checked in, the code also shows at the top of **Home** and **My pass** in the app, and on your account page. Tap **Share code** to send it to whoever picks them up.
+At a kids' activity you see which room each child goes to, and a **pickup code**. You need the pickup code to collect your children. With notifications on, it arrives on your phone as a notification. Without them, we email it to you, so you can find it again later, and text it too if you chose text messages under Household. While your children are checked in, the code also shows at the top of **Home** and **My pass** in the app, and on your account page. Tap **Share code** to send it to whoever picks them up.
 
 ### With your household code
 
@@ -134,7 +147,7 @@ Show or tell the staff member your **pickup code**, or type it at a staff statio
 
 ### Urgent messages
 
-If something happens while your children are checked in (a lockdown, severe weather, or you need to come now), staff can message every family at once. You get an email, a text if the church has texts set up, and a red banner at the top of the app. Tap **Got it** so staff can see you read it.
+If something happens while your children are checked in (a lockdown, severe weather, or you need to come now), staff can message every family at once. You get a notification on your phone (if you turned notifications on), an email, a text if the church has texts set up, and a red banner at the top of the app. Tap **Got it** so staff can see you read it.
 
 <img src="images/member-alert-banner.png" alt="A red banner at the top of the app: Urgent from Kids Church, a lockdown message about Leo and Sofia, and a Got it button" width="300">
 

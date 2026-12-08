@@ -1130,6 +1130,50 @@ details.chkm-section[open] > summary {
 .chkm-alert-families,
 .chkm-alert-reach {
 	margin: 10px 0;
+/* App notifications (public/app-push.php). */
+.chkm-push-card {
+	position: relative;
+}
+
+.chkm-push-card .chkm-install-close {
+	position: absolute;
+	top: 10px;
+	right: 10px;
+	margin: 0;
+}
+
+.chkm-push-card h2 {
+	margin-top: 0;
+	padding-right: 36px;
+	font-size: 1.15rem;
+}
+
+.chkm-push-card .dashicons {
+	color: var(--chkm-accent);
+}
+
+.chkm-push-status {
+	font-weight: 600;
+}
+
+[data-state="blocked"] .chkm-push-status,
+[data-state="unsupported"] .chkm-push-status {
+	font-weight: 400;
+}
+
+.chkm-push-buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: center;
+}
+
+.chkm-push-buttons [hidden] {
+	display: none;
+}
+
+.chkm-push-devices {
+	margin: 0;
 	padding: 0;
 	list-style: none;
 }
@@ -1340,4 +1384,23 @@ details.chkm-section[open] > summary {
 	padding: 10px 14px;
 	border-radius: var(--chkm-radius);
 	background: var(--chkm-out-soft);
+.chkm-push-devices li {
+	display: flex;
+	gap: 12px;
+	align-items: center;
+	justify-content: space-between;
+	padding: 10px 0;
+	border-top: 1px solid var(--chkm-line, rgba(127, 127, 127, 0.25));
+}
+
+.chkm-push-devices li:first-child {
+	border-top: 0;
+}
+
+.chkm-push-devices .chkm-note {
+	display: block;
+}
+
+.chkm-push-devices form {
+	margin: 0;
 }

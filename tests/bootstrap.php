@@ -69,6 +69,11 @@ function is_user_logged_in() {
 	return get_current_user_id() > 0;
 }
 function add_action() {}
+if ( ! function_exists( 'apply_filters' ) ) {
+	function apply_filters( $hook, $value ) {
+		return $value;
+	}
+}
 function add_filter() {}
 function add_shortcode() {}
 function wp_timezone() {
@@ -122,6 +127,8 @@ require_once dirname( __DIR__ ) . '/includes/events.php';
 require_once dirname( __DIR__ ) . '/includes/registration.php';
 require_once dirname( __DIR__ ) . '/includes/checkin.php';
 require_once dirname( __DIR__ ) . '/includes/notify.php';
+require_once dirname( __DIR__ ) . '/includes/push.php';
+require_once dirname( __DIR__ ) . '/includes/messages.php';
 require_once dirname( __DIR__ ) . '/includes/secret-url.php';
 require_once dirname( __DIR__ ) . '/includes/access.php';
 require_once dirname( __DIR__ ) . '/includes/workspace-link.php';
