@@ -10,12 +10,12 @@
 		}
 		var max = 12;
 		add.addEventListener( 'click', function () {
-			var count = rows.querySelectorAll( '.chkm-person' ).length;
+			var count = rows.children.length;
 			if ( count >= max ) {
 				return;
 			}
 			var next = parseInt( rows.getAttribute( 'data-next' ), 10 ) || count;
-			var row = rows.querySelector( '.chkm-person' ).cloneNode( true );
+			var row = rows.firstElementChild.cloneNode( true );
 			row.querySelectorAll( 'input, select' ).forEach( function ( input ) {
 				if ( input.tagName === 'SELECT' ) {
 					input.selectedIndex = 0;

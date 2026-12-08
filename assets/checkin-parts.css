@@ -479,3 +479,10 @@ details.chkm-section > summary h2 {
 	font-size: 1.6rem;
 	font-weight: 800;
 }
+
+/* First check-in: one block per person. */
+.chkm-person-block + .chkm-person-block {
+	margin-top: 12px;
+	padding-top: 12px;
+	border-top: 1px dashed rgba(127, 127, 127, 0.35);
+}

@@ -6,16 +6,20 @@ For parents, members, attendees and volunteers. Everything here works on your ph
 
 ## Sign in or create an account
 
-Your organization's sign-in page is at `your-site/checkmate/account/`. Check-in and sign-up pages also have a **Sign in** link.
+Every QR code (check-in, sign-up and sign-in) opens a page with two tabs at the top: **I'm new** and **Sign in**. Tap either one to switch: the page stays on the activity you scanned. The account page itself is at `your-site/checkmate/account/`.
 
-<img src="images/member-account-signin.png" alt="The Sign in page: email or username, password, keep me signed in, forgot your password and create an account" width="300">
+<img src="images/member-account-signin.png" alt="The I'm new and Sign in tabs: name and email, then Email me a code" width="300">
 
-- **Sign in** with your email or username and password. If you already have an account on the website, use it.
-- **Create an account** if you don't have one. You confirm your email address before you can sign in. Some organizations approve new accounts first, or let people join only from an invite.
-- **Continue with Google** appears if your organization turned it on. If you already have an account with the same Gmail address, Google signs you straight into it. With another email address, CheckMate emails you a link the first time to make sure the account is yours; after that, Google signs you in directly.
-- If someone invited you by email, open the link in the email: it creates your account and adds you to their program.
+- **I'm new**: type your name and email and tap **Email me a code**. We email you a 6-digit code: type it on the page, or tap the link in the email. That confirms your email and signs you in. You don't need a password.
+- **Sign in**: type your email and tap **Email me a sign-in code**, the same way. Or tap **Continue with Google** (if your organization turned it on), or open **Sign in with a password** if you set one. If you already have an account with the same Gmail address, Google signs you straight into it. With another email address, CheckMate emails you a link the first time to make sure the account is yours; after that, Google signs you in directly.
+<img src="images/member-email-code.png" alt="Check your email: type the 6-digit code we sent, or tap the link in the email" width="300">
 
-Five wrong passwords lock the account for 15 minutes, and you get an email about it.
+- Later, under **Account**, you can **set a password** or **link Google**, so you can sign in either way.
+- If someone invited you by email, open the link in the email: it creates your account (or signs you in) and adds you to their program.
+
+The code works for 15 minutes, and stops after 5 wrong tries: type your email again for a new one. Accounts that can change the website (editors and administrators) always sign in with their password. Five wrong passwords lock an account for 15 minutes, and you get an email about it.
+
+If your organization approves new accounts first, you can still check your own household in to activities that are open to everyone as soon as your email is confirmed. The rest waits for the approval, and you get an email.
 
 ## Add the app to your phone
 
@@ -88,6 +92,14 @@ At a check-in station, tap **Scan a pass** and hold your phone up to the tablet'
 
 Scan the QR code on the sign at the door, or tap the activity on the app's **Home**.
 
+### The first time
+
+Scan the activity's QR code, choose **I'm new**, and confirm your email with the code. You come straight back to the activity, which asks who is checking in: for each child, their name, date of birth or school grade (so they go to the right room) and any allergies, plus your mobile phone. Tap **Check in**.
+
+<img src="images/member-first-checkin.png" alt="The first check-in: each child's name, date of birth, grade and alerts, and your mobile phone" width="300">
+
+Everyone you type is saved to your household, so next time you only tick their names. Add pickup people, a second parent and more details under **Household** whenever you like.
+
 ### When you are signed in
 
 <img src="images/member-checkin-select.png" alt="The check-in page for a signed-in parent: tick Leo and Sofia, then Check in" width="300">
@@ -96,7 +108,7 @@ Tick who is checking in and tap **Check in**. (**Check out** works the same way 
 
 <img src="images/member-checkin-done.png" alt="Checked in: Leo to Elementary, Sofia to Preschool, and the pickup code S6DF" width="300">
 
-At a kids' activity you see which room each child goes to, and a **pickup code**. You need the pickup code to collect your children, so keep it or take a screenshot. It is also sent to you by email or text, as you chose under Household.
+At a kids' activity you see which room each child goes to, and a **pickup code**. You need the pickup code to collect your children. We email it to you every time, so you can find it again later, and text it too if you chose text messages under Household.
 
 ### With your household code
 
@@ -108,11 +120,11 @@ The same box takes a **confirmation code** from an event registration, and a **p
 
 ### As a guest
 
-First time here? Open **New here? Check in as a guest**, type each child's name and age, or school grade (tap **+ Add another person** for more), your name and your mobile phone, and tap **Check in**.
+Don't want an account? Open **Check in as a guest, without an account** (on a check-in station it says **New here? Check in as a guest**), type each child's name and age, or school grade (tap **+ Add another person** for more), your name and your mobile phone, and, if you like, your email. Tap **Check in**.
 
-<img src="images/guest-checkin-form.png" alt="The guest check-in form: each child's name, age and school grade, then your name and mobile phone" width="300">
+<img src="images/guest-checkin-form.png" alt="The guest check-in form: each child's name, age and school grade, then your name, mobile phone and optional email" width="300">
 
-You get a pickup code by text, and the screen shows each child's room. We ask the age only to choose the room, and don't keep it. If no room fits, the screen asks you to see a staff member.
+You get a pickup code by text (and by email, if you typed one), and the screen shows each child's room. We ask the age only to choose the room, and don't keep it. Nothing is saved, so you type everyone again next time: choose **I'm new** instead to be remembered. If no room fits, the screen asks you to see a staff member.
 
 <img src="images/guest-checkin-done.png" alt="A guest's check-in: Olivia Hart checked in to Preschool, with pickup code JTP5" width="300">
 

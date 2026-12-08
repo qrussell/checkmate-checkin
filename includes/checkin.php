@@ -169,6 +169,46 @@ function chkm_parse_people_rows( $rows ) {
 	return [ $people, $error ];
 }
 
+/**
+ * The rows of the "Who's checking in today?" form shown the first time a
+ * signed-in person checks in: names, and for children date of birth, grade
+ * and alerts, which are kept in their household.
+ *
+ * @param mixed  $rows  Posted rows.
+ * @param string $today Y-m-d, for dates of birth.
+ * @return array{0: array, 1: string} People, and an error message or ''.
+ */
+function chkm_parse_family_rows( $rows, $today ) {
+	$people = [];
+	$error  = '';
+	foreach ( is_array( $rows ) ? $rows : [] as $row ) {
+		if ( ! is_array( $row ) ) {
+			continue;
+		}
+		$first = mb_substr( trim( wp_strip_all_tags( (string) ( $row['first_name'] ?? '' ) ) ), 0, 100 );
+		$last  = mb_substr( trim( wp_strip_all_tags( (string) ( $row['last_name'] ?? '' ) ) ), 0, 100 );
+		if ( '' === $first && '' === $last ) {
+			continue;
+		}
+		if ( '' === $first ) {
+			$error = __( 'Enter a first name for each person.', 'checkmate-checkin' );
+			continue;
+		}
+		$people[] = [
+			'first_name' => $first,
+			'last_name'  => $last,
+			'birthdate'  => chkm_sanitize_birthdate( (string) ( $row['birthdate'] ?? '' ), $today ),
+			'grade'      => chkm_sanitize_grade( $row['grade'] ?? '' ),
+			'alerts'     => mb_substr( trim( wp_strip_all_tags( (string) ( $row['alerts'] ?? '' ) ) ), 0, 255 ),
+		];
+	}
+	if ( count( $people ) > CHKM_MAX_PEOPLE_PER_CHECKIN ) {
+		/* translators: %d: number of people */
+		$error = sprintf( __( 'Check in at most %d people at a time.', 'checkmate-checkin' ), CHKM_MAX_PEOPLE_PER_CHECKIN );
+	}
+	return [ $people, $error ];
+}
+
 // ---------------------------------------------------------------------------
 // Database: attendance
 // ---------------------------------------------------------------------------

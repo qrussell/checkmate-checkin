@@ -592,7 +592,8 @@ function chkm_authenticate_guard( $user, $login, $password ) {
  * Create an account. Adds the CheckMate Member role.
  *
  * @param array $data first_name, last_name, email, phone, contact_pref,
- *                    password ('' for none: made by Google).
+ *                    password ('' for none: Google or an email code), by
+ *                    (how it was made, for the log).
  * @param bool  $verified The email is known to be theirs (Google or invite).
  * @param bool  $pending  The account waits for approval.
  * @return int|WP_Error New user id.
@@ -617,7 +618,8 @@ function chkm_create_account( array $data, $verified, $pending ) {
 			'first_name'   => $first,
 			'last_name'    => $last,
 			'display_name' => trim( $first . ' ' . $last ) ? trim( $first . ' ' . $last ) : $email,
-			'role'         => 'chkm_member',
+			// Accounts waiting for approval get the Member role once approved.
+			'role'         => $pending ? '' : 'chkm_member',
 		]
 	);
 	if ( is_wp_error( $user_id ) ) {
@@ -638,7 +640,8 @@ function chkm_create_account( array $data, $verified, $pending ) {
 	if ( ! $verified ) {
 		chkm_send_verification( get_userdata( $user_id ) );
 	}
-	chkm_log( 'account_created', null, 'user', $user_id, [ 'by' => $no_pass ? 'google' : 'password' ] );
+	$by = (string) ( $data['by'] ?? '' );
+	chkm_log( 'account_created', null, 'user', $user_id, [ 'by' => '' !== $by ? $by : ( $no_pass ? 'google' : 'password' ) ] );
 	if ( $verified ) {
 		chkm_link_pending_pickups( get_userdata( $user_id ) );
 	}
@@ -735,6 +738,9 @@ function chkm_approve_account( $user_id ) {
 		return false;
 	}
 	delete_user_meta( $user_id, 'chkm_pending' );
+	if ( ! $user->roles ) {
+		$user->set_role( 'chkm_member' );
+	}
 	chkm_log( 'account_approved', null, 'user', $user_id );
 	wp_mail(
 		$user->user_email,

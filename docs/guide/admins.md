@@ -18,7 +18,7 @@ Under **General**:
 
 - **Main organization name** and **Kind of organization** appear on check-in pages and printed signs.
 - **App** and **Sign-in page** show the addresses of the CheckMate app and the account page. Share these with your members.
-- **New accounts** decides who can create an account: **Open** (anyone, after confirming their email), **Needs approval** (a CheckMate Manager approves each one) or **Invite only**.
+- **New accounts** decides who can create an account: **Open** (anyone, after confirming their email with a 6-digit code), **Needs approval** (people confirm their email and can check their own household in to activities open to everyone; a CheckMate Manager approves the rest) or **Invite only**.
 - **QR codes only** hides the app and the sign-in page from people who just browse to them (see below). Off by default.
 - **Spam check on sign-ups** is optional: paste a Cloudflare Turnstile site key and secret key (free, from dash.cloudflare.com under Turnstile) and new accounts and guest sign-ups for activities ask for an "I am human" check. Sign-ups always have a hidden bot trap, a limit on tries per visitor and an email confirmation; choose **Needs approval** under New accounts to approve every new account yourself.
 - **Continue with Google** is optional: paste a Google client ID and secret to let people sign in with Google. CheckMate shows the **authorized redirect URI** with a **Copy** button and the steps for Google Cloud Console. Paste it into Google exactly as shown: if Google says **redirect_uri_mismatch**, the address there differs (often http instead of https, www, or the slash at the end).

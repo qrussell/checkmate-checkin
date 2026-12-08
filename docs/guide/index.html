@@ -264,7 +264,7 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <ul>
 <li><strong>Main organization name</strong> and <strong>Kind of organization</strong> appear on check-in pages and printed signs.</li>
 <li><strong>App</strong> and <strong>Sign-in page</strong> show the addresses of the CheckMate app and the account page. Share these with your members.</li>
-<li><strong>New accounts</strong> decides who can create an account: <strong>Open</strong> (anyone, after confirming their email), <strong>Needs approval</strong> (a CheckMate Manager approves each one) or <strong>Invite only</strong>.</li>
+<li><strong>New accounts</strong> decides who can create an account: <strong>Open</strong> (anyone, after confirming their email with a 6-digit code), <strong>Needs approval</strong> (people confirm their email and can check their own household in to activities open to everyone; a CheckMate Manager approves the rest) or <strong>Invite only</strong>.</li>
 <li><strong>QR codes only</strong> hides the app and the sign-in page from people who just browse to them (see below). Off by default.</li>
 <li><strong>Spam check on sign-ups</strong> is optional: paste a Cloudflare Turnstile site key and secret key (free, from dash.cloudflare.com under Turnstile) and new accounts and guest sign-ups for activities ask for an "I am human" check. Sign-ups always have a hidden bot trap, a limit on tries per visitor and an email confirmation; choose <strong>Needs approval</strong> under New accounts to approve every new account yourself.</li>
 <li><strong>Continue with Google</strong> is optional: paste a Google client ID and secret to let people sign in with Google. CheckMate shows the <strong>authorized redirect URI</strong> with a <strong>Copy</strong> button and the steps for Google Cloud Console. Paste it into Google exactly as shown: if Google says <strong>redirect_uri_mismatch</strong>, the address there differs (often http instead of https, www, or the slash at the end).</li>
@@ -722,15 +722,21 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <p>For parents, members, attendees and volunteers. Everything here works on your phone. You don't need an account to check in as a guest or to register for an event, but an account saves you typing every time.</p>
 <p><strong>On this page:</strong> <a href="#families--sign-in-or-create-an-account">Sign in or create an account</a> · <a href="#families--add-the-app-to-your-phone">Add the app to your phone</a> · <a href="#families--your-household">Your household</a> · <a href="#families--my-pass">My pass</a> · <a href="#families--checking-in-and-picking-up">Checking in and picking up</a> · <a href="#families--registering-for-an-event">Registering for an event</a> · <a href="#families--your-volunteer-schedule">Your volunteer schedule</a> · <a href="#families--privacy">Privacy</a></p>
 <h3 id="families--sign-in-or-create-an-account">Sign in or create an account</h3>
-<p>Your organization's sign-in page is at <code>your-site/checkmate/account/</code>. Check-in and sign-up pages also have a <strong>Sign in</strong> link.</p>
-<figure class="ck-fig"><img loading="lazy" src="images/member-account-signin.png" alt="The Sign in page: email or username, password, keep me signed in, forgot your password and create an account" width="300"></figure>
+<p>Every QR code (check-in, sign-up and sign-in) opens a page with two tabs at the top: <strong>I'm new</strong> and <strong>Sign in</strong>. Tap either one to switch: the page stays on the activity you scanned. The account page itself is at <code>your-site/checkmate/account/</code>.</p>
+<figure class="ck-fig"><img loading="lazy" src="images/member-account-signin.png" alt="The I'm new and Sign in tabs: name and email, then Email me a code" width="300"></figure>
 <ul>
-<li><strong>Sign in</strong> with your email or username and password. If you already have an account on the website, use it.</li>
-<li><strong>Create an account</strong> if you don't have one. You confirm your email address before you can sign in. Some organizations approve new accounts first, or let people join only from an invite.</li>
-<li><strong>Continue with Google</strong> appears if your organization turned it on. If you already have an account with the same Gmail address, Google signs you straight into it. With another email address, CheckMate emails you a link the first time to make sure the account is yours; after that, Google signs you in directly.</li>
-<li>If someone invited you by email, open the link in the email: it creates your account and adds you to their program.</li>
+<li><strong>I'm new</strong>: type your name and email and tap <strong>Email me a code</strong>. We email you a 6-digit code: type it on the page, or tap the link in the email. That confirms your email and signs you in. You don't need a password.</li>
+<li>
+<p><strong>Sign in</strong>: type your email and tap <strong>Email me a sign-in code</strong>, the same way. Or tap <strong>Continue with Google</strong> (if your organization turned it on), or open <strong>Sign in with a password</strong> if you set one. If you already have an account with the same Gmail address, Google signs you straight into it. With another email address, CheckMate emails you a link the first time to make sure the account is yours; after that, Google signs you in directly.
+<img loading="lazy" src="images/member-email-code.png" alt="Check your email: type the 6-digit code we sent, or tap the link in the email" width="300"></p>
+</li>
+<li>
+<p>Later, under <strong>Account</strong>, you can <strong>set a password</strong> or <strong>link Google</strong>, so you can sign in either way.</p>
+</li>
+<li>If someone invited you by email, open the link in the email: it creates your account (or signs you in) and adds you to their program.</li>
 </ul>
-<p>Five wrong passwords lock the account for 15 minutes, and you get an email about it.</p>
+<p>The code works for 15 minutes, and stops after 5 wrong tries: type your email again for a new one. Accounts that can change the website (editors and administrators) always sign in with their password. Five wrong passwords lock an account for 15 minutes, and you get an email about it.</p>
+<p>If your organization approves new accounts first, you can still check your own household in to activities that are open to everyone as soon as your email is confirmed. The rest waits for the approval, and you get an email.</p>
 <h3 id="families--add-the-app-to-your-phone">Add the app to your phone</h3>
 <p>The CheckMate app is at <code>your-site/checkmate/app/</code>. Install it on your home screen so it opens full screen, like any other app. You don't need an app store: an <strong>Install the app</strong> card shows up when you open the app, and when you scan a check-in or sign-up QR code (there it says <strong>Get the app</strong> and takes you to the app to install it).</p>
 <ul>
@@ -784,19 +790,23 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <p>At a check-in station, tap <strong>Scan a pass</strong> and hold your phone up to the tablet's camera, or type the code shown under the QR code. Anyone with your pass can check your household in, so share it only with people you trust.</p>
 <h3 id="families--checking-in-and-picking-up">Checking in and picking up</h3>
 <p>Scan the QR code on the sign at the door, or tap the activity on the app's <strong>Home</strong>.</p>
+<h4 id="families--the-first-time">The first time</h4>
+<p>Scan the activity's QR code, choose <strong>I'm new</strong>, and confirm your email with the code. You come straight back to the activity, which asks who is checking in: for each child, their name, date of birth or school grade (so they go to the right room) and any allergies, plus your mobile phone. Tap <strong>Check in</strong>.</p>
+<figure class="ck-fig"><img loading="lazy" src="images/member-first-checkin.png" alt="The first check-in: each child's name, date of birth, grade and alerts, and your mobile phone" width="300"></figure>
+<p>Everyone you type is saved to your household, so next time you only tick their names. Add pickup people, a second parent and more details under <strong>Household</strong> whenever you like.</p>
 <h4 id="families--when-you-are-signed-in">When you are signed in</h4>
 <figure class="ck-fig"><img loading="lazy" src="images/member-checkin-select.png" alt="The check-in page for a signed-in parent: tick Leo and Sofia, then Check in" width="300"></figure>
 <p>Tick who is checking in and tap <strong>Check in</strong>. (<strong>Check out</strong> works the same way when you leave.)</p>
 <figure class="ck-fig"><img loading="lazy" src="images/member-checkin-done.png" alt="Checked in: Leo to Elementary, Sofia to Preschool, and the pickup code S6DF" width="300"></figure>
-<p>At a kids' activity you see which room each child goes to, and a <strong>pickup code</strong>. You need the pickup code to collect your children, so keep it or take a screenshot. It is also sent to you by email or text, as you chose under Household.</p>
+<p>At a kids' activity you see which room each child goes to, and a <strong>pickup code</strong>. You need the pickup code to collect your children. We email it to you every time, so you can find it again later, and text it too if you chose text messages under Household.</p>
 <h4 id="families--with-your-household-code">With your household code</h4>
 <p>If you are not signed in (or are using a check-in station), type your <strong>household code</strong> under <strong>Have a code?</strong> and tap <strong>Continue</strong>. Tick who is checking in, type your name and tap <strong>Check in</strong>.</p>
 <figure class="ck-fig"><img loading="lazy" src="images/member-code-household.png" alt="After typing a household code: choose who is checking in, and your name" width="300"></figure>
 <p>The same box takes a <strong>confirmation code</strong> from an event registration, and a <strong>pickup code</strong> when you come to pick up.</p>
 <h4 id="families--as-a-guest">As a guest</h4>
-<p>First time here? Open <strong>New here? Check in as a guest</strong>, type each child's name and age, or school grade (tap <strong>+ Add another person</strong> for more), your name and your mobile phone, and tap <strong>Check in</strong>.</p>
-<figure class="ck-fig"><img loading="lazy" src="images/guest-checkin-form.png" alt="The guest check-in form: each child's name, age and school grade, then your name and mobile phone" width="300"></figure>
-<p>You get a pickup code by text, and the screen shows each child's room. We ask the age only to choose the room, and don't keep it. If no room fits, the screen asks you to see a staff member.</p>
+<p>Don't want an account? Open <strong>Check in as a guest, without an account</strong> (on a check-in station it says <strong>New here? Check in as a guest</strong>), type each child's name and age, or school grade (tap <strong>+ Add another person</strong> for more), your name and your mobile phone, and, if you like, your email. Tap <strong>Check in</strong>.</p>
+<figure class="ck-fig"><img loading="lazy" src="images/guest-checkin-form.png" alt="The guest check-in form: each child's name, age and school grade, then your name, mobile phone and optional email" width="300"></figure>
+<p>You get a pickup code by text (and by email, if you typed one), and the screen shows each child's room. We ask the age only to choose the room, and don't keep it. Nothing is saved, so you type everyone again next time: choose <strong>I'm new</strong> instead to be remembered. If no room fits, the screen asks you to see a staff member.</p>
 <figure class="ck-fig"><img loading="lazy" src="images/guest-checkin-done.png" alt="A guest's check-in: Olivia Hart checked in to Preschool, with pickup code JTP5" width="300"></figure>
 <h4 id="families--picking-up">Picking up</h4>
 <p>Show or tell the staff member your <strong>pickup code</strong>, or type it at a staff station, tick who is going home and tap <strong>Check out</strong>. If you are signed in, or someone you added under "Who else may pick up" is signed in, you can also check your children out from your own phone. Self check-in kiosks don't do check-outs: pick up through staff.</p>
