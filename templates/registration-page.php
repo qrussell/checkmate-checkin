@@ -20,6 +20,7 @@ $chkm_when = chkm_event_when( $chkm_event );
 	<title><?php echo esc_html( $chkm_event->title ); ?></title>
 	<link rel="stylesheet" href="<?php echo esc_url( CHKM_URL . 'assets/checkin.css?ver=' . CHKM_VERSION ); ?>">
 	<link rel="stylesheet" href="<?php echo esc_url( CHKM_URL . 'assets/register.css?ver=' . CHKM_VERSION ); ?>">
+	<link rel="stylesheet" href="<?php echo esc_url( chkm_ui_css_url() ); ?>">
 </head>
 <body class="chkm-checkin chkm-register-page">
 	<main class="chkm-card">

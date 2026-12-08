@@ -217,7 +217,7 @@ function chkm_app_file_url( $file ) {
 /** The service worker: caches the app's own files and an offline notice. */
 function chkm_send_app_service_worker() {
 	$files = [];
-	foreach ( [ 'checkin.css', 'register.css', 'checkin-parts.css', 'account.css', 'app.css', 'app.js', 'install.js', 'offline.js', 'register.js', 'app-icon-192.png' ] as $file ) {
+	foreach ( [ 'checkin.css', 'register.css', 'checkin-parts.css', 'account.css', 'app.css', 'ui.css', 'app.js', 'install.js', 'offline.js', 'register.js', 'app-icon-192.png' ] as $file ) {
 		$files[] = chkm_app_file_url( $file );
 	}
 	$config = [
@@ -719,7 +719,7 @@ function chkm_render_app_station() {
 					)
 				);
 				/* translators: %d: people here now */
-				return '<a class="chkm-app-sub" href="' . esc_url( $url ) . '">' . esc_html( sprintf( __( "Who's here (%d)", 'checkmate-checkin' ), $counts['here'] ) ) . '</a>';
+				return '<p class="chkm-chips chkm-app-staff-links"><a class="chkm-chip chkm-chip-out" href="' . esc_url( $url ) . '">' . esc_html__( 'Check out', 'checkmate-checkin' ) . '</a><a class="chkm-app-sub" href="' . esc_url( $url ) . '">' . esc_html( sprintf( __( "Who's here (%d)", 'checkmate-checkin' ), $counts['here'] ) ) . '</a></p>';
 			}
 		);
 		?>
@@ -728,8 +728,14 @@ function chkm_render_app_station() {
 	<?php if ( $spaces ) : ?>
 		<details class="chkm-section chkm-app-make-station">
 			<summary><h2><?php esc_html_e( 'Make this device a station', 'checkmate-checkin' ); ?></h2></summary>
-			<p class="chkm-note"><?php esc_html_e( 'For a shared tablet at the door. You will be signed out here, and the device keeps working as a station without anyone\'s account. The PIN takes it out of station mode.', 'checkmate-checkin' ); ?></p>
-			<p class="chkm-note"><?php esc_html_e( 'The app keeps the screen on while it is a station. After it starts, lock the tablet in the app with the steps below, so nobody can switch apps.', 'checkmate-checkin' ); ?></p>
+			<?php
+			chkm_hint(
+				[
+					__( 'For a shared tablet at the door. You will be signed out here, and the device keeps working as a station without anyone\'s account. The PIN takes it out of station mode.', 'checkmate-checkin' ),
+					__( 'The app keeps the screen on while it is a station. After it starts, lock the tablet in the app with the steps below, so nobody can switch apps.', 'checkmate-checkin' ),
+				]
+			);
+			?>
 			<?php chkm_render_station_lockdown_steps(); ?>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-form">
 				<input type="hidden" name="action" value="chkm_app">
@@ -807,7 +813,25 @@ function chkm_render_app_coordinator() {
 						<div><dt><?php esc_html_e( 'Waitlist', 'checkmate-checkin' ); ?></dt><dd><?php echo esc_html( (string) ( $regs['waitlist'] ?? 0 ) ); ?></dd></div>
 					<?php endif; ?>
 				</dl>
-				<p class="chkm-links">
+				<?php if ( chkm_staff_can_check_out( $event ) && 'open' === $event->status ) : ?>
+					<a class="chkm-button chkm-button-out chkm-coord-out" href="
+					<?php
+					echo esc_url(
+						add_query_arg(
+							'chkm_view',
+							'roster',
+							chkm_app_url(
+								[
+									's'     => 'checkin',
+									'event' => (int) $event->id,
+								]
+							)
+						)
+					);
+					?>
+					"><?php esc_html_e( 'Check out', 'checkmate-checkin' ); ?></a>
+				<?php endif; ?>
+				<p class="chkm-links chkm-chips">
 					<?php if ( chkm_can_in_event( 'run_station', $event ) && 'open' === $event->status ) : ?>
 						<a href="
 						<?php
@@ -942,8 +966,15 @@ function chkm_render_station_lockdown_steps( $open = false ) {
 				<li><?php esc_html_e( 'To leave: touch and hold Back and Recent apps together (or swipe up and hold), then unlock the tablet.', 'checkmate-checkin' ); ?></li>
 			</ol>
 		</div>
-		<p class="chkm-note"><?php esc_html_e( 'Keep the tablet plugged in: a screen that stays on uses the battery quickly. The station PIN and the tablet\'s Guided Access or unpinning code are different: the first ends station mode, the second lets someone leave the app.', 'checkmate-checkin' ); ?></p>
-		<p class="chkm-note"><?php esc_html_e( 'For a tablet that starts in this app even after a restart, use a device management tool: Single App Mode on iPad (Apple Configurator or an MDM), or a kiosk app such as Fully Kiosk Browser or a managed kiosk mode on Android.', 'checkmate-checkin' ); ?></p>
+		<?php
+		chkm_hint(
+			[
+				__( 'Keep the tablet plugged in: a screen that stays on uses the battery quickly. The station PIN and the tablet\'s Guided Access or unpinning code are different: the first ends station mode, the second lets someone leave the app.', 'checkmate-checkin' ),
+				__( 'For a tablet that starts in this app even after a restart, use a device management tool: Single App Mode on iPad (Apple Configurator or an MDM), or a kiosk app such as Fully Kiosk Browser or a managed kiosk mode on Android.', 'checkmate-checkin' ),
+			],
+			__( 'Tips', 'checkmate-checkin' )
+		);
+		?>
 	</details>
 	<?php
 }

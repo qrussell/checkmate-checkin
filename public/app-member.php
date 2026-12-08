@@ -105,7 +105,7 @@ function chkm_render_app_pass() {
 			<p class="chkm-meta"><?php echo esc_html( implode( ', ', $names ) ); ?></p>
 		<?php endif; ?>
 	</div>
-	<p class="chkm-note"><?php esc_html_e( 'Show this at a check-in station to scan, or type the code. Anyone with it can check your household in, so share it only with people you trust.', 'checkmate-checkin' ); ?></p>
+	<?php chkm_hint( __( 'Show this at a check-in station to scan, or type the code. Anyone with it can check your household in, so share it only with people you trust.', 'checkmate-checkin' ) ); ?>
 	<?php
 }
 
@@ -146,7 +146,7 @@ function chkm_render_app_schedule() {
 				<span class="chkm-meta"><?php echo esc_html( $shift->event_title . ' · ' . $day( $shift->session_date ) ); ?></span>
 				<span class="chkm-shift-status"><?php echo esc_html( $statuses[ $shift->status ] ?? $shift->status ); ?></span>
 				<?php if ( 'declined' !== $shift->status ) : ?>
-					<p class="chkm-links">
+					<div class="chkm-links chkm-shift-actions">
 						<?php if ( 'accepted' !== $shift->status ) : ?>
 							<?php $form( 'answer', [ 'shift_id' => $shift->id, 'answer' => 'accepted' ] ); ?>
 								<button type="submit" class="chkm-button"><?php esc_html_e( 'Accept', 'checkmate-checkin' ); ?></button>
@@ -154,14 +154,14 @@ function chkm_render_app_schedule() {
 						<?php endif; ?>
 						<?php if ( 'pending' === $shift->status ) : ?>
 							<?php $form( 'answer', [ 'shift_id' => $shift->id, 'answer' => 'declined' ] ); ?>
-								<button type="submit" class="chkm-link-button"><?php esc_html_e( 'Decline', 'checkmate-checkin' ); ?></button>
+								<button type="submit" class="chkm-small-button chkm-danger"><?php esc_html_e( 'Decline', 'checkmate-checkin' ); ?></button>
 							</form>
 						<?php elseif ( 'accepted' === $shift->status ) : ?>
 							<?php $form( 'answer', [ 'shift_id' => $shift->id, 'answer' => 'swap' ] ); ?>
-								<button type="submit" class="chkm-link-button"><?php esc_html_e( "I can't make it: ask for a swap", 'checkmate-checkin' ); ?></button>
+								<button type="submit" class="chkm-small-button"><?php esc_html_e( "I can't make it: ask for a swap", 'checkmate-checkin' ); ?></button>
 							</form>
 						<?php endif; ?>
-					</p>
+					</div>
 				<?php endif; ?>
 			</li>
 		<?php endforeach; ?>
@@ -182,7 +182,7 @@ function chkm_render_app_schedule() {
 		</ul>
 	<?php endif; ?>
 
-	<h2><?php esc_html_e( 'Days I cannot serve', 'checkmate-checkin' ); ?></h2>
+	<?php chkm_heading_hint( __( 'Days I cannot serve', 'checkmate-checkin' ), __( 'Schedulers see these days and are warned before putting you on the schedule.', 'checkmate-checkin' ), 'h2' ); ?>
 	<?php if ( $blocks ) : ?>
 		<ul class="chkm-blockouts">
 			<?php foreach ( $blocks as $block ) : ?>
@@ -192,13 +192,15 @@ function chkm_render_app_schedule() {
 						<span class="chkm-meta"><?php echo esc_html( $block->note ); ?></span>
 					<?php endif; ?>
 					<?php $form( 'delete_blockout', [ 'blockout_id' => $block->id ] ); ?>
-						<button type="submit" class="chkm-link-button"><?php esc_html_e( 'Remove', 'checkmate-checkin' ); ?></button>
+						<button type="submit" class="chkm-small-button chkm-danger"><?php esc_html_e( 'Remove', 'checkmate-checkin' ); ?></button>
 					</form>
 				</li>
 			<?php endforeach; ?>
 		</ul>
 	<?php endif; ?>
-	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-form chkm-section">
+	<details class="chkm-add"<?php echo $blocks ? '' : ' open'; ?>>
+	<summary><?php esc_html_e( '+ Add days I cannot serve', 'checkmate-checkin' ); ?></summary>
+	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-form">
 		<input type="hidden" name="action" value="chkm_app_shift">
 		<input type="hidden" name="op" value="add_blockout">
 		<?php wp_nonce_field( 'chkm_app_shift' ); ?>
@@ -207,7 +209,7 @@ function chkm_render_app_schedule() {
 		<label><span><?php esc_html_e( 'Note (optional)', 'checkmate-checkin' ); ?></span><input type="text" name="note" maxlength="191"></label>
 		<button type="submit" class="chkm-button"><?php esc_html_e( 'Add', 'checkmate-checkin' ); ?></button>
 	</form>
-	<p class="chkm-note"><?php esc_html_e( 'Schedulers see these days and are warned before putting you on the schedule.', 'checkmate-checkin' ); ?></p>
+	</details>
 	<?php
 }
 
