@@ -36,6 +36,7 @@ require_once CHKM_DIR . 'includes/checkin.php';
 require_once CHKM_DIR . 'includes/notify.php';
 require_once CHKM_DIR . 'includes/secret-url.php';
 require_once CHKM_DIR . 'includes/access.php';
+require_once CHKM_DIR . 'includes/workspace-link.php';
 require_once CHKM_DIR . 'includes/people.php';
 require_once CHKM_DIR . 'includes/accounts.php';
 require_once CHKM_DIR . 'includes/email-code.php';

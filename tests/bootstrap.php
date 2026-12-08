@@ -123,6 +123,7 @@ require_once dirname( __DIR__ ) . '/includes/checkin.php';
 require_once dirname( __DIR__ ) . '/includes/notify.php';
 require_once dirname( __DIR__ ) . '/includes/secret-url.php';
 require_once dirname( __DIR__ ) . '/includes/access.php';
+require_once dirname( __DIR__ ) . '/includes/workspace-link.php';
 require_once dirname( __DIR__ ) . '/includes/people.php';
 require_once dirname( __DIR__ ) . '/includes/accounts.php';
 require_once dirname( __DIR__ ) . '/includes/email-code.php';

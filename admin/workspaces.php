@@ -365,6 +365,13 @@ function chkm_handle_workspace() {
 			chkm_workspace_redirect( $id, chkm_workspace_home_tab( $ws ), 'station_revoked' );
 			break;
 
+		case 'new_link':
+			if ( ! chkm_can( 'edit_workspace', $id ) ) {
+				chkm_forbidden();
+			}
+			chkm_workspace_redirect( $id, 'settings', chkm_regenerate_workspace_key( $id ) ? 'new_link' : 'error' );
+			break;
+
 		case 'approve':
 			if ( ! chkm_oversees_workspace( $ws ) ) {
 				chkm_forbidden();
@@ -569,6 +576,7 @@ function chkm_workspaces_notice( $notice ) {
 		'emergency_open'   => [ 'warning', __( 'Emergency access is open for one hour. The owner was told why, and it is in the log.', 'checkmate-checkin' ) ],
 		'emergency_ended'  => [ 'success', __( 'Emergency access ended.', 'checkmate-checkin' ) ],
 		'suspended'        => [ 'warning', __( 'Workspace suspended. Its links and screens are closed to everyone until a site admin lifts it, and its owner was told.', 'checkmate-checkin' ) ],
+		'new_link'         => [ 'success', __( 'New workspace link made. The old link and its QR codes no longer work.', 'checkmate-checkin' ) ],
 		'room_saved'       => [ 'success', __( 'Room saved.', 'checkmate-checkin' ) ],
 		'room_deleted'     => [ 'success', __( 'Room removed.', 'checkmate-checkin' ) ],
 		'station_revoked'  => [ 'success', __( 'Station revoked. That device is not a station any more.', 'checkmate-checkin' ) ],
@@ -1224,6 +1232,8 @@ function chkm_render_workspace_settings_tab( $ws ) {
 		</table>
 		<?php submit_button( __( 'Save workspace', 'checkmate-checkin' ) ); ?>
 	</form>
+
+	<?php chkm_render_workspace_link_panel( $ws ); ?>
 
 	<?php if ( $manager ) : ?>
 		<h2><?php esc_html_e( 'Save as a template', 'checkmate-checkin' ); ?></h2>
