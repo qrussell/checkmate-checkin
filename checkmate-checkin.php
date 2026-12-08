@@ -3,7 +3,7 @@
  * Plugin Name: CheckMate
  * Plugin URI:  https://github.com/qrussell/checkmate-checkin
  * Description: Check-in, registration and volunteer workspaces for churches, schools, daycares and any organization that hosts programs, from phones. Each workspace has its own roles, and each activity its own secret QR code link.
- * Version:     0.1.0-beta.6
+ * Version:     0.1.0-beta.7
  * Requires at least: 6.4
  * Requires PHP: 7.4
  * Author:      cielocloud.org
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // 1. CONSTANTS
-define( 'CHKM_VERSION', '0.1.0-beta.6' );
+define( 'CHKM_VERSION', '0.1.0-beta.7' );
 define( 'CHKM_FILE', __FILE__ );
 define( 'CHKM_DIR', plugin_dir_path( __FILE__ ) );
 define( 'CHKM_URL', plugin_dir_url( __FILE__ ) );
