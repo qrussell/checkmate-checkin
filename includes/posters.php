@@ -1098,7 +1098,7 @@ function chkm_render_poster_page() {
 	<p class="chkm-poster-status" role="status" aria-live="polite"></p>
 </form>
 <main class="chkm-poster-sheet chkm-paper-<?php echo esc_attr( $paper ); ?>">
-	<?php echo $svg; // phpcs:ignore WordPress.Security.EscapingOutput.OutputNotEscaped -- built and escaped in chkm_poster_svg(). ?>
+	<?php echo $svg; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built and escaped in chkm_poster_svg(). ?>
 </main>
 <script>window.CHKM_POSTER = <?php echo wp_json_encode( chkm_poster_script_data( $file, $paper ), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ); ?>;</script>
 <script src="<?php echo esc_url( CHKM_URL . 'assets/poster.js?ver=' . CHKM_VERSION ); ?>"></script>
