@@ -46,6 +46,8 @@ delete_option( 'chkm_settings' );
 delete_option( 'chkm_db_version' );
 delete_option( 'chkm_default_organization_id' );
 delete_option( 'chkm_workspace_templates' );
+delete_option( 'chkm_branding' );
+delete_option( 'chkm_org_branding' );
 delete_option( 'chkm_app_page' );
 $wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE 'chkm\_suspended\_from\_%'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 foreach ( [ 'chkm_unverified', 'chkm_pending', 'chkm_no_password', 'chkm_phone', 'chkm_contact_pref' ] as $chkm_meta ) {

@@ -763,4 +763,59 @@ details.chkm-section[open] > summary {
 /* Filters on the Users screen: chips. */
 .chkm-user-filters a {
 	border-radius: 999px;
+/* ---------- Branding (includes/branding.php) ---------- */
+
+.chkm-app-bar {
+	background: var(--chkm-header, var(--chkm-accent));
+	color: var(--chkm-header-ink, #fff);
+}
+
+.chkm-app-bar .chkm-app-title-logo {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	line-height: 1.2;
+}
+
+.chkm-app-title-logo span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.chkm-app-bar .chkm-brand-logo {
+	flex: none;
+	max-width: 140px;
+	max-height: 34px;
+	object-fit: contain;
+}
+
+.chkm-org.chkm-org-logo {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 6px;
+	opacity: 1;
+}
+
+.chkm-org .chkm-brand-logo {
+	max-width: 180px;
+	max-height: 56px;
+	object-fit: contain;
+}
+
+.chkm-org .chkm-brand-logo-big {
+	max-width: 240px;
+	max-height: 96px;
+}
+
+.chkm-org.chkm-org-logo span {
+	opacity: 0.75;
+}
+
+/* A logo on a dark or colored top bar sits on a white plate, so it reads. */
+.chkm-app-bar .chkm-brand-logo.chkm-logo-plate {
+	max-height: 36px;
+	padding: 3px 8px;
+	border-radius: 8px;
+	background: #fff;
 }

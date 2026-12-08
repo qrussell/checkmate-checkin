@@ -9,7 +9,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$chkm_when = chkm_event_when( $chkm_event );
+$chkm_when  = chkm_event_when( $chkm_event );
+$chkm_brand = chkm_branding( chkm_branding_org_id( $chkm_event ) );
 ?><!DOCTYPE html>
 <html <?php language_attributes(); ?>>
 <head>
@@ -21,6 +22,7 @@ $chkm_when = chkm_event_when( $chkm_event );
 	<link rel="stylesheet" href="<?php echo esc_url( CHKM_URL . 'assets/checkin.css?ver=' . CHKM_VERSION ); ?>">
 	<link rel="stylesheet" href="<?php echo esc_url( CHKM_URL . 'assets/register.css?ver=' . CHKM_VERSION ); ?>">
 	<link rel="stylesheet" href="<?php echo esc_url( chkm_ui_css_url() ); ?>">
+	<?php chkm_brand_head( $chkm_brand ); ?>
 </head>
 <body class="chkm-checkin chkm-register-page">
 	<main class="chkm-card">
@@ -30,7 +32,7 @@ $chkm_when = chkm_event_when( $chkm_event );
 			include CHKM_DIR . 'templates/install-banner.php';
 		}
 		?>
-		<p class="chkm-org"><?php echo esc_html( chkm_organization_name() ); ?></p>
+		<?php chkm_brand_masthead( $chkm_brand ); ?>
 		<h1><?php echo esc_html( $chkm_event->title ); ?></h1>
 		<?php if ( '' !== $chkm_when || '' !== $chkm_event->location ) : ?>
 			<p class="chkm-meta"><?php echo esc_html( implode( ' · ', array_filter( [ $chkm_when, $chkm_event->location ] ) ) ); ?></p>
