@@ -56,4 +56,17 @@ final class AccessTest extends TestCase {
 		update_option( CHKM_ACCESS_OPTION, [ 'turnstile_site_key' => 'a', 'turnstile_secret' => 'b' ] );
 		$this->assertTrue( chkm_turnstile_ready() );
 	}
+
+	public function test_qr_code_is_drawn_on_the_server() {
+		$url = 'https://example.org/checkmate/go/' . str_repeat( 'K', CHKM_KEY_LENGTH ) . '/signup/';
+		$svg = chkm_qr_svg( $url, 200, 'Create "your" account' );
+		// 71 bytes at level M is version 5: 37 modules plus a 2-module quiet zone each side.
+		$this->assertStringStartsWith( '<svg ', $svg );
+		$this->assertStringContainsString( 'viewBox="0 0 41 41"', $svg );
+		$this->assertStringContainsString( 'width="200"', $svg );
+		$this->assertStringContainsString( 'aria-label="Create &quot;your&quot; account"', $svg );
+		// Finder pattern: the top-left module of the code is dark.
+		$this->assertStringContainsString( 'M2 2h1v1h-1z', $svg );
+		$this->assertSame( '', chkm_qr_svg( str_repeat( 'a', 214 ), 200, 'x' ), 'too long for versions 1-10: left to the browser' );
+	}
 }

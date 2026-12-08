@@ -378,12 +378,21 @@ function chkm_qr_shortcode( $atts ) {
 	if ( ! defined( 'DONOTCACHEPAGE' ) ) {
 		define( 'DONOTCACHEPAGE', true ); // A new key must show up at once.
 	}
-	chkm_enqueue_access_qr();
+	$svg = chkm_qr_svg( $url, $size, $title );
+	if ( '' === $svg ) {
+		chkm_enqueue_access_qr(); // Too long for the server drawing: draw it in the browser.
+	}
 	ob_start();
 	?>
 	<figure class="chkm-access-qr" style="text-align:center;margin:1.5em auto;max-width:<?php echo esc_attr( (string) ( $size + 40 ) ); ?>px">
 		<figcaption style="font-weight:600;margin-bottom:.5em"><?php echo esc_html( $title ); ?></figcaption>
-		<div class="chkm-qr" data-url="<?php echo esc_attr( $url ); ?>" data-size="<?php echo esc_attr( (string) $size ); ?>" role="img" aria-label="<?php echo esc_attr( $title ); ?>" style="display:inline-block;background:#fff;padding:8px;line-height:0"></div>
+		<?php if ( '' !== $svg ) : ?>
+			<div class="chkm-qr-drawn" style="display:inline-block;background:#fff;padding:8px;line-height:0">
+				<?php echo $svg; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built by chkm_qr_svg() from numbers and an escaped label. ?>
+			</div>
+		<?php else : ?>
+			<div class="chkm-qr" data-url="<?php echo esc_attr( $url ); ?>" data-size="<?php echo esc_attr( (string) $size ); ?>" role="img" aria-label="<?php echo esc_attr( $title ); ?>" style="display:inline-block;background:#fff;padding:8px;line-height:0"></div>
+		<?php endif; ?>
 		<p style="margin:.5em 0 0;font-size:.9em">
 			<?php esc_html_e( 'On this phone? Tap here instead:', 'checkmate-checkin' ); ?><br>
 			<a href="<?php echo esc_url( $url ); ?>" rel="nofollow"><?php echo esc_html( 'signup' === $which ? __( 'Create an account', 'checkmate-checkin' ) : __( 'Open the app', 'checkmate-checkin' ) ); ?></a>
@@ -391,6 +400,53 @@ function chkm_qr_shortcode( $atts ) {
 	</figure>
 	<?php
 	return (string) ob_get_clean();
+}
+
+/**
+ * A QR code for a link, drawn on the server as an SVG, so it shows whatever
+ * the theme, page builder or caching and script-delay plugins do with
+ * scripts. Same encoder and settings as assets/vendor/qrcode.js (error
+ * correction M), so the code matches what the browser would draw.
+ *
+ * @param string $url   Link to encode.
+ * @param int    $size  Width and height in pixels.
+ * @param string $label Accessible name.
+ * @return string SVG markup, or '' when the link is too long for the
+ *                server encoder (it handles QR versions 1-10, up to 213 bytes).
+ */
+function chkm_qr_svg( $url, $size, $label ) {
+	require_once __DIR__ . '/vendor/qrcode.php';
+	$url   = (string) $url;
+	$level = \Chkm\QR\QR_ERROR_CORRECT_LEVEL_M;
+	$type  = 0;
+	for ( $t = 1; $t <= 10; $t++ ) {
+		if ( strlen( $url ) <= \Chkm\QR\QRUtil::getMaxLength( $t, \Chkm\QR\QR_MODE_8BIT_BYTE, $level ) ) {
+			$type = $t;
+			break;
+		}
+	}
+	if ( ! $type || '' === $url ) {
+		return '';
+	}
+	$qr = new \Chkm\QR\QRCode();
+	$qr->setTypeNumber( $type );
+	$qr->setErrorCorrectLevel( $level );
+	$qr->addData( $url, \Chkm\QR\QR_MODE_8BIT_BYTE );
+	$qr->make();
+	$n    = $qr->getModuleCount();
+	$m    = 2; // Quiet zone, in modules (the box around it adds white padding too).
+	$path = '';
+	for ( $r = 0; $r < $n; $r++ ) {
+		for ( $c = 0; $c < $n; $c++ ) {
+			if ( $qr->isDark( $r, $c ) ) {
+				$path .= 'M' . ( $c + $m ) . ' ' . ( $r + $m ) . 'h1v1h-1z';
+			}
+		}
+	}
+	$box  = $n + 2 * $m;
+	$size = (int) $size;
+	return '<svg xmlns="http://www.w3.org/2000/svg" width="' . $size . '" height="' . $size . '" viewBox="0 0 ' . $box . ' ' . $box . '" role="img" aria-label="' . esc_attr( $label ) . '" shape-rendering="crispEdges" style="display:block;max-width:100%;height:auto">'
+		. '<rect width="' . $box . '" height="' . $box . '" fill="#fff"/><path d="' . $path . '" fill="#000"/></svg>';
 }
 
 /** Load the QR code drawing for [checkmate_qr] and the settings page. */

@@ -30,6 +30,9 @@ function user_trailingslashit( $s ) {
 function add_query_arg( $key, $value, $url ) {
 	return $url . ( false === strpos( $url, '?' ) ? '?' : '&' ) . rawurlencode( $key ) . '=' . rawurlencode( $value );
 }
+function esc_attr( $s ) {
+	return htmlspecialchars( (string) $s, ENT_QUOTES, 'UTF-8' );
+}
 function absint( $n ) {
 	return abs( (int) $n );
 }

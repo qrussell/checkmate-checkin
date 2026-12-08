@@ -19,6 +19,9 @@ All notable changes to CheckMate. Each version's section is published word for w
 * **A simpler phone app.** Buttons now mean the same thing everywhere: blue for the next step (Continue, Save, Add), green for **Check in**, yellow for **Check out**, red for **Remove** and **Leave**. Long explanations fold into a **? How this works** line, or a **?** beside a heading, that opens when tapped. "+ Add" links became buttons, Remove became a small red button, and **My household**, the account page, **My schedule**, the Coordinator and Station screens are split into clear boxes. In English and Spanish.
 * **Check-out is easy to find for staff.** Coordinators and stations get a yellow **Check out** button at the top of each activity's check-in page, on every activity of the Coordinator and Station screens, and a **Check out** box at the top of **Who's here** to type a pickup or household code. In Who's here, **Check out** beside a name opens the pickup questions.
 
+### Fixed
+* **Sign-in and sign-up QR codes show on every site.** `[checkmate_qr]` now draws the QR code on the server instead of in the browser, so it shows even when a caching or speed plugin delays or combines scripts, with JavaScript off, and when the page is printed. (In the block editor the shortcode still shows as text: the code appears on the published page.)
+
 ## 0.1.0-beta.3 (2026-12-07)
 
 **The third preview of CheckMate 0.1.0**: run your workspaces from the app, a one-tap Install the app card, a QR-codes-only mode with sign-in and sign-up QR codes for your website, a layout that fits every screen, and easier Google sign-in setup. Try it on a test or staging site before you rely on it. Install it from Plugins → Add New Plugin → Upload Plugin with the `checkmate-checkin.zip` below, or over an earlier preview the same way (WordPress offers to replace the installed version). Sites running a preview are offered 0.1.0 as an update when it is released.
