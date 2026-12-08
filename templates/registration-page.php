@@ -15,6 +15,7 @@ $chkm_brand = chkm_branding( chkm_branding_org_id( $chkm_event ) );
 <html <?php language_attributes(); ?>>
 <head>
 	<meta charset="<?php bloginfo( 'charset' ); ?>">
+	<?php chkm_theme_head(); ?>
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<meta name="robots" content="noindex, nofollow">
 	<meta name="referrer" content="no-referrer">
@@ -40,5 +41,6 @@ $chkm_brand = chkm_branding( chkm_branding_org_id( $chkm_event ) );
 		<?php chkm_render_registration( $chkm_event, chkm_registration_url( $chkm_event ) ); ?>
 	</main>
 	<script src="<?php echo esc_url( CHKM_URL . 'assets/register.js?ver=' . CHKM_VERSION ); ?>"></script>
+	<?php chkm_theme_script(); ?>
 </body>
 </html>

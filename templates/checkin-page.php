@@ -19,6 +19,7 @@ $chkm_open     = $chkm_event ? [] : array_values( array_filter( chkm_get_events(
 <html <?php language_attributes(); ?>>
 <head>
 	<meta charset="<?php bloginfo( 'charset' ); ?>">
+	<?php chkm_theme_head(); ?>
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<meta name="robots" content="noindex, nofollow">
 	<meta name="referrer" content="no-referrer">
@@ -76,5 +77,6 @@ $chkm_open     = $chkm_event ? [] : array_values( array_filter( chkm_get_events(
 	<?php if ( $chkm_event ) : ?>
 		<script src="<?php echo esc_url( CHKM_URL . 'assets/register.js?ver=' . CHKM_VERSION ); ?>"></script>
 	<?php endif; ?>
+	<?php chkm_theme_script(); ?>
 </body>
 </html>
