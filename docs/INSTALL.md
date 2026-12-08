@@ -44,6 +44,8 @@ Without upload rights (some managed hosts), unzip the file and copy the `checkma
 
 Activation creates the CheckMate database tables, the CheckMate Manager and CheckMate Member roles, and the site's secret front door key. A **CheckMate** menu appears in wp-admin.
 
+On a new site, WordPress then opens the **setup wizard** (CheckMate → Setup): your church's name and look, who can join, a ready-made program such as Sunday kids with its rooms and times, invites for your team, and the QR code to share. It covers steps 4 to 6 below in a few minutes; see [The setup wizard](guide/admins.md#start-here-the-setup-wizard). The steps below are there for everything else, and for sites set up by hand.
+
 ### 3. Check permalinks
 
 Go to **Settings → Permalinks**. If the structure is Plain, consider choosing Post name. Either way, click **Save Changes** once: it refreshes WordPress' address rules, which fixes a "Page not found" on a QR code address.

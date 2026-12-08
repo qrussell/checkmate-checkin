@@ -208,7 +208,18 @@ function chkm_handle_workspace() {
 		$templates = chkm_get_workspace_templates();
 		$roles     = null;
 		$raw       = [ 'name' => $post['name'] ?? '' ];
-		if ( 0 === strpos( $source, 'tpl:' ) && isset( $templates[ substr( $source, 4 ) ] ) ) {
+		$starter   = 0 === strpos( $source, 'starter:' ) ? substr( $source, 8 ) : '';
+		if ( '' !== $starter && isset( chkm_starter_templates()[ $starter ] ) ) {
+			$from = chkm_starter_templates()[ $starter ];
+			$raw  = [
+				'name'     => '' !== trim( (string) ( $post['name'] ?? '' ) ) ? $post['name'] : $from['name'],
+				'ws_type'  => $from['ws_type'],
+				'modules'  => $from['modules'],
+				'audience' => $from['audience'],
+				'color'    => $from['color'],
+				'icon'     => $from['icon'],
+			];
+		} elseif ( 0 === strpos( $source, 'tpl:' ) && isset( $templates[ substr( $source, 4 ) ] ) ) {
 			$tpl             = $templates[ substr( $source, 4 ) ];
 			$raw['ws_type']  = $tpl['ws_type'];
 			$raw['modules']  = $tpl['modules'];
@@ -246,14 +257,21 @@ function chkm_handle_workspace() {
 			}
 			$owner = (int) $found->ID;
 		}
+		$asked = json_decode( (string) $data['modules'], true );
 		if ( 'draft' === $status ) {
 			$data['status']     = 'draft';
 			$data['self_serve'] = 1;
-			$data['modules']    = wp_json_encode( chkm_draft_modules( json_decode( (string) $data['modules'], true ) ) );
+			$data['modules']    = wp_json_encode( chkm_draft_modules( $asked ) );
 		}
 		$new = chkm_create_workspace( $data, $roles );
 		if ( $new ) {
 			chkm_set_workspace_owner( (int) $new, $owner );
+			if ( 'draft' === $status ) {
+				chkm_remember_draft_modules( (int) $new, is_array( $asked ) ? $asked : [] );
+			}
+			if ( isset( $from ) ) {
+				chkm_apply_starter( (int) $new, $starter );
+			}
 		}
 		if ( $new && $owner !== $me ) {
 			chkm_workspace_redirect( 0, '', 'created_for' );
@@ -583,6 +601,7 @@ function chkm_workspaces_notice( $notice ) {
 		'deleted'          => [ 'success', __( 'Workspace deleted.', 'checkmate-checkin' ) ],
 		'not_deleted'      => [ 'error', __( 'This workspace has activities, so it was kept. Archive it instead.', 'checkmate-checkin' ) ],
 		'template_saved'   => [ 'success', __( 'Saved as a template. It is offered when adding a workspace.', 'checkmate-checkin' ) ],
+		'setup_done'       => [ 'success', __( 'CheckMate is set up. Here is your first program: check its rooms and activities, and add more programs from Workspaces → Add workspace.', 'checkmate-checkin' ) ],
 		'template_deleted' => [ 'success', __( 'Template deleted.', 'checkmate-checkin' ) ],
 		'no_name'          => [ 'error', __( 'Give it a name.', 'checkmate-checkin' ) ],
 		'no_user'          => [ 'error', __( 'No account has that username or email. The person needs an account first.', 'checkmate-checkin' ) ],
@@ -681,6 +700,11 @@ function chkm_render_workspaces_list( array $ids, $notice, array $overseen = [] 
 	<?php endif; ?>
 	<hr class="wp-header-end">
 	<?php chkm_workspaces_notice( $notice ); ?>
+	<?php
+	if ( ! chkm_manage_in_app() ) {
+		chkm_render_ready_checklist();
+	}
+	?>
 	<p class="description"><?php esc_html_e( 'Each workspace is one program, such as Sunday school check-in, VBS registration or a volunteer team, with its own activities, links, staff and roles. Households are shared by every workspace.', 'checkmate-checkin' ); ?></p>
 	<?php if ( ! $spaces ) : ?>
 		<p><?php esc_html_e( 'You do not belong to any workspace yet.', 'checkmate-checkin' ); ?></p>
@@ -945,7 +969,10 @@ function chkm_render_workspace_new() {
 		<table class="form-table" role="presentation">
 			<tr>
 				<th scope="row"><label for="chkm-ws-name"><?php esc_html_e( 'Name', 'checkmate-checkin' ); ?></label></th>
-				<td><input type="text" id="chkm-ws-name" name="name" class="regular-text" required placeholder="<?php esc_attr_e( 'Sunday school', 'checkmate-checkin' ); ?>"></td>
+				<td>
+					<input type="text" id="chkm-ws-name" name="name" class="regular-text" placeholder="<?php esc_attr_e( 'Sunday school', 'checkmate-checkin' ); ?>">
+					<p class="description"><?php esc_html_e( 'Leave empty to use the name of the ready-made program.', 'checkmate-checkin' ); ?></p>
+				</td>
 			</tr>
 			<?php if ( $overseen || chkm_oversees_all_workspaces() ) : ?>
 				<tr>
@@ -978,8 +1005,21 @@ function chkm_render_workspace_new() {
 			<tr>
 				<th scope="row"><?php esc_html_e( 'Start from', 'checkmate-checkin' ); ?></th>
 				<td>
-					<fieldset>
+					<fieldset class="chkm-starter-choices">
+						<legend class="chkm-preset-group"><?php esc_html_e( 'Ready-made programs', 'checkmate-checkin' ); ?></legend>
+						<p class="description"><?php esc_html_e( 'Comes with rooms by age and grade, the activity with its day and times, and sign-up questions or volunteer positions where they fit. Change anything afterwards.', 'checkmate-checkin' ); ?></p>
 						<?php $first = true; ?>
+						<?php foreach ( chkm_starter_templates() as $key => $starter ) : ?>
+							<label class="chkm-preset">
+								<input type="radio" name="source" value="<?php echo esc_attr( 'starter:' . $key ); ?>" <?php checked( $first ); ?>>
+								<strong><?php echo esc_html( $starter['label'] ); ?></strong>
+								<span class="description"><?php echo esc_html( $starter['summary'] ); ?></span>
+							</label>
+							<?php $first = false; ?>
+						<?php endforeach; ?>
+					</fieldset>
+					<fieldset>
+						<legend class="chkm-preset-group"><?php esc_html_e( 'Start empty, by kind', 'checkmate-checkin' ); ?></legend>
 						<?php foreach ( $types as $key => $type ) : ?>
 							<label class="chkm-preset">
 								<input type="radio" name="source" value="<?php echo esc_attr( 'type:' . $key ); ?>" <?php checked( $first ); ?>>
@@ -995,7 +1035,6 @@ function chkm_render_workspace_new() {
 									?>
 								</span>
 							</label>
-							<?php $first = false; ?>
 						<?php endforeach; ?>
 						<?php foreach ( $templates as $tid => $tpl ) : ?>
 							<label class="chkm-preset">
@@ -1010,7 +1049,7 @@ function chkm_render_workspace_new() {
 							</label>
 						<?php endforeach; ?>
 					</fieldset>
-					<p class="description"><?php esc_html_e( 'This only sets the starting modules, audience and roles. You can change any of them afterwards.', 'checkmate-checkin' ); ?></p>
+					<p class="description"><?php esc_html_e( 'This only sets where you start. You can change any of it afterwards.', 'checkmate-checkin' ); ?></p>
 				</td>
 			</tr>
 		</table>

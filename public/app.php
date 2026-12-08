@@ -429,6 +429,7 @@ function chkm_app_messages() {
 		'blockout_added'  => [ true, __( 'Saved. Schedulers will see you cannot serve then.', 'checkmate-checkin' ) ],
 		'blockout_removed' => [ true, __( 'Removed.', 'checkmate-checkin' ) ],
 		'blockout_date'   => [ false, __( 'Choose a date.', 'checkmate-checkin' ) ],
+		'setup_done'      => [ true, __( 'CheckMate is set up. Your program is under My workspaces, and check-in opens on its day.', 'checkmate-checkin' ) ],
 	];
 }
 
@@ -492,6 +493,9 @@ function chkm_app_state() {
 	} elseif ( 'workspaces' === $screen && chkm_app_may_manage_workspaces() ) {
 		// Reached from Home, not the tab bar (see chkm_render_app_manage_links()).
 		$screen = 'workspaces';
+	} elseif ( 'setup' === $screen && chkm_may_run_setup() ) {
+		// Reached from Home's checklist (see admin/setup.php).
+		$screen = 'setup';
 	} elseif ( 'users' === $screen && chkm_may_manage_users() ) {
 		// Reached from Home (see chkm_render_app_user_links()).
 		$screen = 'users';
@@ -581,6 +585,9 @@ function chkm_render_app_screen( array $state ) {
 		case 'users':
 			chkm_render_app_users();
 			break;
+		case 'setup':
+			chkm_render_app_setup();
+			break;
 		case 'station_home':
 			chkm_render_station_home( $state['station'] );
 			break;
@@ -651,6 +658,7 @@ function chkm_render_app_home() {
 		?>
 	</h1>
 	<?php chkm_render_pickup_code_cards(); ?>
+	<?php chkm_render_ready_checklist( true ); ?>
 	<?php if ( $spaces ) : ?>
 		<h2><?php esc_html_e( 'My workspaces', 'checkmate-checkin' ); ?></h2>
 		<ul class="chkm-app-tiles">

@@ -12,6 +12,9 @@ $chkm_brand    = chkm_branding( $chkm_state['station'] ? chkm_branding_org_id( n
 $chkm_org_name = $chkm_brand['name'];
 $chkm_icon     = get_site_icon_url( 180 );
 $chkm_css      = [ 'checkin.css', 'register.css', 'checkin-parts.css', 'account.css', 'app.css', 'ui.css' ];
+if ( in_array( $chkm_state['screen'], [ 'home', 'setup' ], true ) ) {
+	$chkm_css[] = 'setup.css';
+}
 if ( in_array( $chkm_state['screen'], [ 'workspaces', 'activities' ], true ) ) {
 	// The workspace screens are wp-admin's (see public/app-manage.php), restyled for the app.
 	$chkm_css[] = 'admin.css';

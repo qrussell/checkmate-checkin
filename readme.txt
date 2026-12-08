@@ -14,6 +14,7 @@ Check-in, registration and volunteer workspaces for churches, schools, daycares 
 
 CheckMate gives every program its own workspace, and every activity in it a check-in page that people reach by scanning a QR code at the door. Each page lives at a secret address, so it can't be found by browsing or guessing.
 
+* **A setup wizard and ready-made programs.** Activation opens a six-step wizard: your church's name and look, who can join, a ready-made program (Sunday kids, VBS, youth group, volunteer team or small groups, with rooms, days and times filled in), invites for your team, and the QR code to show on a screen or print.
 * **Workspaces.** One per program (Sunday school, VBS, a volunteer team), started from a type or a saved template, with its own color, icon, modules and audience (anyone, signed-in members, or invited people only). Households are shared by all of them.
 * **Workspace roles.** Workspace admin, Coordinator, Staff, Volunteer, Member or your own roles, each a bundle of permissions you tick in a grid. Changes are logged, and nobody can hand out a permission they do not hold.
 * **Organizations (optional).** When one site serves several groups, each organization gets its own admins, who run only its workspaces. Existing workspaces go into the main organization when you switch it on.

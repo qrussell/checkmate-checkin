@@ -579,3 +579,19 @@
 .chkm-branding [hidden] {
 	display: none;
 }
+
+/* Add workspace: ready-made programs, then empty kinds. */
+.chkm-preset-group {
+	font-weight: 600;
+	font-size: 14px;
+	padding: 0;
+	margin: 0 0 4px;
+}
+.chkm-starter-choices {
+	margin-bottom: 18px;
+}
+
+/* wp-admin makes fieldset labels inline-blocks: keep one choice per line. */
+.form-table td fieldset label.chkm-preset {
+	display: block;
+}

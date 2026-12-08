@@ -117,6 +117,7 @@ require_once dirname( __DIR__ ) . '/includes/helpers.php';
 require_once dirname( __DIR__ ) . '/includes/roles.php';
 require_once dirname( __DIR__ ) . '/includes/db.php';
 require_once dirname( __DIR__ ) . '/includes/workspaces.php';
+require_once dirname( __DIR__ ) . '/includes/starters.php';
 require_once dirname( __DIR__ ) . '/includes/events.php';
 require_once dirname( __DIR__ ) . '/includes/registration.php';
 require_once dirname( __DIR__ ) . '/includes/checkin.php';

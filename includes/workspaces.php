@@ -1607,7 +1607,10 @@ function chkm_approve_workspace( $workspace ) {
 	}
 	$types   = chkm_workspace_types();
 	$modules = chkm_workspace_module_list( $workspace );
-	$wanted  = $types[ $workspace->ws_type ]['modules'] ?? [];
+	// The kids modules it asked for when it was started (a starter program
+	// can ask for other ones than its type), else its type's.
+	$wanted = chkm_draft_wanted_modules( (int) $workspace->id, true );
+	$wanted = null !== $wanted ? $wanted : ( $types[ $workspace->ws_type ]['modules'] ?? [] );
 	$modules = chkm_sanitize_modules( array_merge( $modules, array_intersect( $wanted, chkm_kids_modules() ) ) );
 	$ok      = false !== $wpdb->update(
 		chkm_table( 'workspaces' ),
