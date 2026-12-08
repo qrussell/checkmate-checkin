@@ -57,6 +57,13 @@
  * assignments        A volunteer scheduled to a position on a date, and
  *                    whether they accepted, declined or asked for a swap.
  * blockouts          Dates a volunteer cannot serve; schedulers are warned.
+ * alerts             Urgent messages sent to the families of everyone checked
+ *                    in to an activity, a room or a workspace (see
+ *                    includes/alerts.php), with totals.
+ * alert_recipients   Each family an alert went to: names, how many addresses
+ *                    and numbers, what happened to its email and text, and
+ *                    when someone in the family tapped "Got it". No contact
+ *                    details are copied in.
  *
  * A weekly activity (repeat_weekly) has a session each week on its start
  * weekday; attendance rows carry the session's date (session_date), so each
@@ -71,7 +78,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** Bump when the schema below changes; chkm_maybe_upgrade() then runs dbDelta. */
-define( 'CHKM_DB_VERSION', '11' );
+define( 'CHKM_DB_VERSION', '12' );
 
 /** Option that holds the id of the organization new events belong to by default. */
 define( 'CHKM_DEFAULT_ORG_OPTION', 'chkm_default_organization_id' );
@@ -89,7 +96,7 @@ function chkm_table( $name ) {
 
 /** Table short names, in creation order. */
 function chkm_table_names() {
-	return [ 'organizations', 'organization_people', 'user_logins', 'invites', 'access_grants', 'stations', 'workspaces', 'workspace_roles', 'workspace_people', 'audit_log', 'households', 'members', 'authorized_adults', 'events', 'attendance', 'registrations', 'registration_people', 'rooms', 'positions', 'assignments', 'blockouts' ];
+	return [ 'organizations', 'organization_people', 'user_logins', 'invites', 'access_grants', 'stations', 'workspaces', 'workspace_roles', 'workspace_people', 'audit_log', 'households', 'members', 'authorized_adults', 'events', 'attendance', 'registrations', 'registration_people', 'rooms', 'positions', 'assignments', 'blockouts', 'alerts', 'alert_recipients' ];
 }
 
 /**
@@ -460,6 +467,44 @@ function chkm_schema( $prefix, $collate ) {
   created_at datetime NOT NULL,
   PRIMARY KEY  (id),
   KEY user_id (user_id)
+) {$collate};",
+		"CREATE TABLE {$t}alerts (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  workspace_id bigint(20) unsigned NOT NULL,
+  event_id bigint(20) unsigned NOT NULL DEFAULT 0,
+  room_id bigint(20) unsigned DEFAULT NULL,
+  scope varchar(10) NOT NULL DEFAULT 'event',
+  place varchar(191) NOT NULL DEFAULT '',
+  template varchar(20) NOT NULL DEFAULT 'custom',
+  message text NOT NULL,
+  sent_by bigint(20) unsigned DEFAULT NULL,
+  practice tinyint(1) NOT NULL DEFAULT 0,
+  families int(10) unsigned NOT NULL DEFAULT 0,
+  emails_sent int(10) unsigned NOT NULL DEFAULT 0,
+  texts_sent int(10) unsigned NOT NULL DEFAULT 0,
+  failed int(10) unsigned NOT NULL DEFAULT 0,
+  created_at datetime NOT NULL,
+  expires_at datetime NOT NULL,
+  PRIMARY KEY  (id),
+  KEY workspace_id (workspace_id),
+  KEY expires_at (expires_at)
+) {$collate};",
+		"CREATE TABLE {$t}alert_recipients (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  alert_id bigint(20) unsigned NOT NULL,
+  household_id bigint(20) unsigned DEFAULT NULL,
+  label varchar(191) NOT NULL DEFAULT '',
+  people varchar(255) NOT NULL DEFAULT '',
+  user_ids varchar(255) NOT NULL DEFAULT '',
+  emails smallint(5) unsigned NOT NULL DEFAULT 0,
+  phones smallint(5) unsigned NOT NULL DEFAULT 0,
+  email_status varchar(10) NOT NULL DEFAULT 'none',
+  text_status varchar(10) NOT NULL DEFAULT 'none',
+  seen_at datetime DEFAULT NULL,
+  seen_by bigint(20) unsigned DEFAULT NULL,
+  PRIMARY KEY  (id),
+  KEY alert_id (alert_id),
+  KEY household_id (household_id)
 ) {$collate};",
 	];
 }

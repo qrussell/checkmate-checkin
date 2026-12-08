@@ -293,7 +293,7 @@ function chkm_app_screen_icon( $screen ) {
 
 /** Permissions that open the Coordinator screen. */
 function chkm_coordinator_permissions() {
-	return [ 'manage_activities', 'manage_registrations', 'view_reports' ];
+	return [ 'manage_activities', 'manage_registrations', 'view_reports', 'send_alerts' ];
 }
 
 /**
@@ -501,6 +501,9 @@ function chkm_app_state() {
 	} elseif ( 'workspace' === $screen ) {
 		// Where a workspace link lands (see includes/workspace-link.php); it checks access itself.
 		$screen = 'workspace';
+	} elseif ( 'alert' === $screen && chkm_app_may_send_alerts() ) {
+		// Reached from Coordinator and Who's here (see public/app-alerts.php).
+		$screen = 'alert';
 	} elseif ( 'activities' === $screen && chkm_app_may_manage_activities() ) {
 		// Reached from Coordinator and the Workspaces screen.
 		$screen = 'activities';
@@ -571,6 +574,9 @@ function chkm_render_app_screen( array $state ) {
 			break;
 		case 'activities':
 			chkm_render_app_activities();
+			break;
+		case 'alert':
+			chkm_render_app_alert();
 			break;
 		case 'users':
 			chkm_render_app_users();
@@ -810,6 +816,7 @@ function chkm_render_app_coordinator() {
 	}
 	?>
 	<h1><?php esc_html_e( 'Coordinator', 'checkmate-checkin' ); ?></h1>
+	<?php chkm_render_alert_button( null, 'chkm-alert-top' ); ?>
 	<?php if ( chkm_app_may_manage_activities() ) : ?>
 		<p class="chkm-app-manage-links"><a class="chkm-button chkm-button-secondary" href="<?php echo esc_url( chkm_app_url( [ 's' => 'activities' ] ) ); ?>"><?php esc_html_e( 'Manage activities', 'checkmate-checkin' ); ?></a></p>
 	<?php endif; ?>
@@ -856,6 +863,9 @@ function chkm_render_app_coordinator() {
 					);
 					?>
 					"><?php esc_html_e( 'Check out', 'checkmate-checkin' ); ?></a>
+				<?php endif; ?>
+				<?php if ( $counts['here'] && 'open' === $event->status ) : ?>
+					<?php chkm_render_alert_button( $event, 'chkm-coord-alert' ); ?>
 				<?php endif; ?>
 				<p class="chkm-links chkm-chips">
 					<?php if ( chkm_can_in_event( 'run_station', $event ) && 'open' === $event->status ) : ?>

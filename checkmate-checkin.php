@@ -52,6 +52,7 @@ require_once CHKM_DIR . 'includes/reminders.php';
 require_once CHKM_DIR . 'includes/screening.php';
 require_once CHKM_DIR . 'includes/photos.php';
 require_once CHKM_DIR . 'includes/practice.php';
+require_once CHKM_DIR . 'includes/alerts.php';
 require_once CHKM_DIR . 'public/registration.php';
 require_once CHKM_DIR . 'public/checkin.php';
 require_once CHKM_DIR . 'public/account.php';
@@ -59,6 +60,7 @@ require_once CHKM_DIR . 'public/app.php';
 require_once CHKM_DIR . 'public/app-member.php';
 require_once CHKM_DIR . 'public/app-manage.php';
 require_once CHKM_DIR . 'public/app-users.php';
+require_once CHKM_DIR . 'public/app-alerts.php';
 require_once CHKM_DIR . 'admin/settings.php';
 require_once CHKM_DIR . 'admin/workspaces.php';
 require_once CHKM_DIR . 'admin/organizations.php';
@@ -140,6 +142,7 @@ function chkm_maybe_upgrade() {
 	chkm_migrate_to_workspaces();
 	chkm_assign_workspace_owners();
 	chkm_remove_obsolete_roles();
+	chkm_grant_send_alerts_to_messengers();
 	update_option( 'chkm_db_version', CHKM_DB_VERSION );
 	update_option( 'chkm_flush_rewrites', 1 );
 }

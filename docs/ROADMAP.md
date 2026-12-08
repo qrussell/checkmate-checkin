@@ -137,6 +137,15 @@ Asked for on 2026-12-07: a first-time guest's child used to get "No room" becaus
 - The age is turned into a stand-in date of birth halfway through that year of age (so 3 fits rooms for 2 to 3 and for 3 to 5), used to choose the room and then dropped: it is not stored.
 - A child no room fits is still checked in with the warning, as before.
 
+## Urgent message to families (merged)
+
+Asked for on 2026-12-08 (KidCheck includes it on its cheapest plan). Merge request !52.
+
+- A new role permission, **Send urgent messages to families of everyone checked in**, given to Coordinators and Workspace admins, and on upgrade to every existing role that may message people. Never from a shared station.
+- From the Coordinator screen or Who's here: choose one activity, one of its rooms, or everyone checked in across the workspace; start from a template (lockdown, severe weather, please come now, all clear) or write one; review the number of families, emails and texts; then send.
+- Each family of a person checked in gets a branded email (household address, the owner's and co-parents' accounts, whoever checked them in), a text to the household or guest phone when texts are set up, and a red banner at the top of the app until they tap Got it or 12 hours pass.
+- The sender sees each family's delivery result and who has seen it in the app, never contact details. Every message is kept (tables alerts and alert_recipients) and written to the workspace Log. Practice workspaces only record it.
+
 ## Direction: an easy first Sunday
 
 Decided 2026-12-08, after comparing CheckMate with two hosted check-in services, KidCheck and Safehold:
@@ -154,7 +163,7 @@ Today, activating CheckMate creates no workspace, activity or rooms, so a new ad
 | First-run setup wizard: church name and logo, a starter program, rooms from age presets, invite staff by email, then share or print the QR code; ends on a "You're ready" checklist on the app's Home | A working check-in in minutes, without reading the guide |
 | Starter templates for church programs: Sunday kids (nursery, preschool, elementary rooms, pickup codes, alerts), VBS (registration, grade rooms, permission questions), youth group, volunteer team, small-group attendance | Built on the existing workspace templates; nobody has to design a workspace from scratch |
 | Practice mode: one tap adds a practice workspace with sample families and a live session; nothing there emails or texts anyone; one tap removes it | Staff rehearse on Saturday instead of learning on Sunday |
-| Emergency message to everyone checked in, by email and text, from Who's here | Expected by churches; KidCheck includes it on its cheapest plan |
+| ~~Emergency message to everyone checked in~~ Done: Urgent message to families (merge request !52, see below) | Expected by churches; KidCheck includes it on its cheapest plan |
 | Field test on real phones and tablets: the installed app on iPhone and Android, offline check-in on a tablet, camera pass scanning, screening questions offline | 0.1.0 follows once these are tried |
 
 ## Next

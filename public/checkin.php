@@ -1688,6 +1688,9 @@ function chkm_render_checkin_roster( $event ) {
 			echo esc_html( sprintf( __( "Who's here (%d)", 'checkmate-checkin' ), $here_count ) );
 			?>
 		</h2>
+		<?php if ( $here_count && 'open' === $event->status ) : ?>
+			<?php chkm_render_alert_button( $event, 'chkm-roster-alert' ); ?>
+		<?php endif; ?>
 		<p class="chkm-note">
 			<?php
 			/* translators: 1: check-ins, 2: check-outs */
