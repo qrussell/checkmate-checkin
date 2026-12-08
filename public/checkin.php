@@ -174,6 +174,7 @@ function chkm_checkin_posted_event( array $post ) {
 	if ( ! empty( $post['chkm_app'] ) ) {
 		$GLOBALS['chkm_in_app'] = true;
 	}
+	chkm_practice_note_event( $event );
 	if ( is_user_logged_in() ) {
 		check_admin_referer( 'chkm_checkin_' . $event->id );
 	}
@@ -383,6 +384,12 @@ function chkm_handle_checkin_code() {
 		}
 	} elseif ( 'account_code' === $kind ) {
 		$household = chkm_get_household_by_code( $code );
+		if ( $household && ! chkm_practice_household_ok( $household, $event ) ) {
+			if ( chkm_event_is_practice( $event ) ) {
+				chkm_checkin_fail( $event, __( 'That is a real family\'s code. In practice, use the sample families\' codes from the practice guide.', 'checkmate-checkin' ) );
+			}
+			$household = null; // A sample family's code does nothing outside practice.
+		}
 		if ( $household && hash_equals( (string) $household->household_code, chkm_normalize_household_code( $code ) ) ) {
 			$session = [
 				'kind'         => 'household',
@@ -1177,8 +1184,12 @@ function chkm_render_checkin_home( $event, array $old ) {
 	$user = wp_get_current_user();
 	$kids = ! empty( $event->secure_checkout );
 	$station = (bool) chkm_acting_station();
+	$practice = chkm_event_is_practice( $event );
 	chkm_render_staff_checkout_entry( $event );
-	if ( $user->exists() ) {
+	if ( $practice ) {
+		// Your own family is real: in practice, check in the sample families by their codes.
+		echo '<p class="chkm-note">' . esc_html__( 'Practice: type a sample family\'s household code below, or check in a made-up family as guests.', 'checkmate-checkin' ) . '</p>';
+	} elseif ( $user->exists() ) {
 		chkm_render_checkin_account( $event, $user, $old );
 	} elseif ( ! $station ) {
 		echo '<div class="chkm-section chkm-account">';
@@ -1291,10 +1302,12 @@ function chkm_render_checkin_home( $event, array $old ) {
 
 	<p class="chkm-footer-links">
 		<?php if ( $user->exists() ) : ?>
-			<a href="<?php echo esc_url( add_query_arg( 'chkm_view', 'household', chkm_checkin_page_url( $event ) ) ); ?>"><?php esc_html_e( 'My household', 'checkmate-checkin' ); ?></a>
+			<?php if ( ! $practice ) : ?>
+				<a href="<?php echo esc_url( add_query_arg( 'chkm_view', 'household', chkm_checkin_page_url( $event ) ) ); ?>"><?php esc_html_e( 'My household', 'checkmate-checkin' ); ?></a>
+			<?php endif; ?>
 			<?php if ( chkm_can_in_event( 'run_station', $event ) ) : ?>
 				<?php $counts = chkm_event_attendance_counts( $event->id ); ?>
-				· <a href="<?php echo esc_url( add_query_arg( 'chkm_view', 'roster', chkm_checkin_page_url( $event ) ) ); ?>">
+				<?php echo $practice ? '' : '· '; ?><a href="<?php echo esc_url( add_query_arg( 'chkm_view', 'roster', chkm_checkin_page_url( $event ) ) ); ?>">
 				<?php
 				/* translators: %d: people here now */
 				echo esc_html( sprintf( __( "Who's here (%d)", 'checkmate-checkin' ), $counts['here'] ) );

@@ -495,6 +495,9 @@ function chkm_app_state() {
 	} elseif ( 'users' === $screen && chkm_may_manage_users() ) {
 		// Reached from Home (see chkm_render_app_user_links()).
 		$screen = 'users';
+	} elseif ( 'practice' === $screen ) {
+		// Reached from Home (see chkm_render_practice_home_card()); it lists only what the person may use.
+		$screen = 'practice';
 	} elseif ( 'workspace' === $screen ) {
 		// Where a workspace link lands (see includes/workspace-link.php); it checks access itself.
 		$screen = 'workspace';
@@ -519,7 +522,7 @@ function chkm_app_state() {
 function chkm_render_app_screen( array $state ) {
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only message key.
 	$msg      = isset( $_GET['m'] ) ? sanitize_key( wp_unslash( $_GET['m'] ) ) : '';
-	$messages = chkm_app_messages();
+	$messages = chkm_app_messages() + chkm_practice_messages();
 	if ( isset( $messages[ $msg ] ) ) {
 		printf( '<p class="%1$s" role="status">%2$s</p>', $messages[ $msg ][0] ? 'chkm-ok' : 'chkm-alert', esc_html( $messages[ $msg ][1] ) );
 	}
@@ -562,6 +565,9 @@ function chkm_render_app_screen( array $state ) {
 			break;
 		case 'workspace':
 			chkm_render_app_workspace();
+			break;
+		case 'practice':
+			chkm_render_app_practice();
 			break;
 		case 'activities':
 			chkm_render_app_activities();
@@ -621,7 +627,12 @@ function chkm_render_app_home() {
 	$user   = wp_get_current_user();
 	$perms  = chkm_user_workspace_permissions( $user->ID );
 	$spaces = array_filter(
-		chkm_get_workspaces( [ 'ids' => array_keys( $perms ) ] ),
+		chkm_get_workspaces(
+			[
+				'ids'      => array_keys( $perms ),
+				'practice' => 'any',
+			]
+		),
 		function ( $ws ) {
 			return ! chkm_workspace_is_closed( $ws );
 		}
@@ -661,6 +672,7 @@ function chkm_render_app_home() {
 			<?php endforeach; ?>
 		</ul>
 	<?php endif; ?>
+	<?php chkm_render_practice_home_card(); ?>
 	<?php chkm_render_app_manage_links(); ?>
 	<?php chkm_render_app_user_links(); ?>
 	<h2><?php esc_html_e( 'Check in', 'checkmate-checkin' ); ?></h2>
@@ -693,7 +705,12 @@ function chkm_render_app_checkin() {
 function chkm_render_app_station() {
 	$ids    = chkm_workspace_ids_where( 'run_station' );
 	$spaces = array_filter(
-		chkm_get_workspaces( [ 'ids' => $ids ] ),
+		chkm_get_workspaces(
+			[
+				'ids'      => $ids,
+				'practice' => 'any',
+			]
+		),
 		function ( $ws ) {
 			return ! chkm_workspace_is_closed( $ws );
 		}

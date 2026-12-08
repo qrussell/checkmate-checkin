@@ -52,6 +52,10 @@ function chkm_can_send_texts() {
  * @return bool Whether it was handed to the provider.
  */
 function chkm_send_text( $to, $body ) {
+	if ( function_exists( 'chkm_practice_mute' ) && chkm_practice_mute() ) {
+		// Practice: nothing is texted. Reported as sent, so practice runs like the real thing.
+		return true;
+	}
 	/**
 	 * Send a text message another way. Return true when sent, to skip Twilio.
 	 *
@@ -208,6 +212,9 @@ function chkm_registration_message( $kind, array $vars, $short = false ) {
  * @return bool Whether a message was sent.
  */
 function chkm_notify_registration( $reg, $event, $kind, $start = null ) {
+	if ( function_exists( 'chkm_event_is_practice' ) && chkm_event_is_practice( $event ) ) {
+		return false; // Practice sign-ups are never messaged.
+	}
 	$people = [];
 	foreach ( chkm_get_registration_people( $reg->id ) as $person ) {
 		$people[] = trim( $person->first_name . ' ' . $person->last_name );

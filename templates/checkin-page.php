@@ -34,6 +34,7 @@ $chkm_open     = $chkm_event ? [] : array_values( array_filter( chkm_get_events(
 	<?php chkm_brand_head( $chkm_brand ); ?>
 </head>
 <body class="chkm-checkin<?php echo $chkm_event ? ' chkm-checkin-event' : ''; ?>">
+	<?php chkm_render_practice_banner( $chkm_event ? chkm_practice_page_workspace( $chkm_event ) : null ); ?>
 	<main class="chkm-card">
 		<?php
 		if ( ! chkm_acting_station() ) {
