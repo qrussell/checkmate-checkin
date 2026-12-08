@@ -119,13 +119,13 @@
 /* An icon before a button's text: ✓ for check in, ↩ for check out. */
 .chkm-button[value="check_in"]::before,
 .chkm-button-in::before {
-	content: "\2713";
+	content: "\2713" / "";
 	font-weight: 800;
 }
 
 .chkm-button[value="check_out"]::before,
 .chkm-button-out::before {
-	content: "\21A9";
+	content: "\21A9" / "";
 	font-weight: 800;
 }
 
@@ -319,15 +319,17 @@
 /* A hint beside a heading: the "?" only, the text opens below. */
 .chkm-title-row {
 	display: flex;
-	align-items: flex-start;
+	align-items: center;
 	flex-wrap: wrap;
 	column-gap: 8px;
+	margin: 22px 0 6px;
 }
 
 .chkm-title-row > h2,
-.chkm-title-row > h3 {
+.chkm-title-row > h3,
+.chkm-app-main .chkm-title-row > h2 {
 	flex: 1;
-	margin-right: 0;
+	margin: 0;
 }
 
 .chkm-title-row > .chkm-hint {
@@ -336,7 +338,6 @@
 
 .chkm-title-row > .chkm-hint > summary {
 	order: 0;
-	margin-top: -2px;
 	padding: 4px;
 }
 
@@ -347,7 +348,7 @@
 .chkm-title-row > .chkm-hint > .chkm-hint-body {
 	order: 1;
 	flex-basis: 100%;
-	margin-bottom: 8px;
+	margin-top: 8px;
 }
 
 /* ---------- Panels: one card per part of a long screen ---------- */
@@ -368,6 +369,10 @@
 }
 
 @media (max-width: 480px) {
+	.chkm-app-main.chkm-card {
+		padding: 20px 14px;
+	}
+
 	.chkm-panel {
 		margin-right: -8px;
 		margin-left: -8px;
@@ -514,4 +519,237 @@ details.chkm-section[open] > summary {
 	color: var(--chkm-primary);
 	font-weight: 600;
 	text-decoration: none;
+}
+
+/* ---------- App screens ---------- */
+
+.chkm-links.chkm-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.chkm-links.chkm-chips a,
+.chkm-app-main .chkm-links.chkm-chips a {
+	margin: 0;
+	padding: 8px 12px;
+	font-size: 0.9rem;
+}
+
+/* "Who's here (3)" under an activity on the staff Station screen. */
+.chkm-app-main .chkm-app-sub {
+	display: inline-flex;
+	align-items: center;
+	min-height: 40px;
+	margin: 8px 0 4px 12px;
+	padding: 8px 14px;
+	border: 0;
+	border-radius: 999px;
+	background: var(--chkm-in-soft);
+	color: var(--chkm-in);
+	font-weight: 700;
+	text-decoration: none;
+}
+
+/* Coordinator: each activity is a card with its numbers as tiles. */
+.chkm-app-coord > li.chkm-section {
+	margin: 14px 0;
+	padding: 14px 16px;
+	border: 1px solid var(--chkm-line);
+	border-radius: 14px;
+}
+
+.chkm-app-coord .chkm-meta {
+	color: var(--chkm-muted);
+	font-size: 0.95rem;
+	opacity: 1;
+}
+
+.chkm-app-counts {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
+	gap: 8px;
+}
+
+.chkm-app-counts > div {
+	padding: 8px 10px;
+	border-radius: 10px;
+	background: var(--chkm-primary-soft);
+}
+
+.chkm-app-counts > div:first-child {
+	background: var(--chkm-in-soft);
+}
+
+.chkm-app-counts > div:first-child dd {
+	color: var(--chkm-in);
+}
+
+.chkm-app-manage-links .chkm-button {
+	min-height: 44px;
+}
+
+/* My schedule: a shift's status as a colored tag, its answers as buttons. */
+.chkm-shifts > li.chkm-section {
+	padding: 14px 16px;
+	border: 1px solid var(--chkm-line);
+	border-radius: 14px;
+}
+
+.chkm-shift-status {
+	display: inline-block;
+	width: max-content;
+	margin-top: 6px;
+	padding: 2px 10px;
+	border-radius: 999px;
+	background: color-mix(in srgb, currentColor 14%, transparent);
+	font-weight: 600;
+}
+
+.chkm-shift-pending .chkm-shift-status,
+.chkm-shift-swap .chkm-shift-status {
+	color: #8a4d00;
+	background: var(--chkm-out-soft);
+}
+
+.chkm-shift-accepted .chkm-shift-status {
+	color: var(--chkm-in);
+	background: var(--chkm-in-soft);
+}
+
+.chkm-shift-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin: 12px 0 0;
+}
+
+.chkm-shift-actions .chkm-inline,
+.chkm-shift .chkm-shift-actions .chkm-inline {
+	margin: 0;
+}
+
+.chkm-shift-actions .chkm-button {
+	width: auto;
+	min-height: 40px;
+	padding: 8px 18px;
+	background: var(--chkm-in);
+	color: var(--chkm-in-ink);
+}
+
+.chkm-blockouts {
+	padding: 0;
+	list-style: none;
+}
+
+.chkm-blockouts li {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 10px;
+	padding: 8px 0;
+	border-bottom: 1px solid var(--chkm-line);
+}
+
+.chkm-blockouts li .chkm-inline {
+	margin-left: auto;
+}
+
+/* Account page: Sign out and Open the app sit apart from the forms. */
+.chkm-account .chkm-panel h4 {
+	margin: 14px 0 6px;
+}
+
+/* Lists of activities: an arrow says "tap to open". */
+.chkm-event-list li > a {
+	position: relative;
+	padding-right: 40px;
+}
+
+.chkm-event-list li > a::after {
+	content: "";
+	position: absolute;
+	top: 50%;
+	right: 18px;
+	width: 9px;
+	height: 9px;
+	border-top: 2px solid var(--chkm-primary);
+	border-right: 2px solid var(--chkm-primary);
+	transform: translateY(-50%) rotate(45deg);
+}
+
+/* ---------- Check-out for staff ---------- */
+
+.chkm-staff-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px;
+	margin: 16px 0;
+	padding: 12px;
+	border-radius: 14px;
+	background: var(--chkm-out-soft);
+}
+
+.chkm-staff-bar .chkm-button {
+	flex: 1 1 160px;
+	width: auto;
+}
+
+.chkm-chip-here,
+.chkm-app-main .chkm-chip-here {
+	background: var(--chkm-in-soft);
+	color: var(--chkm-in);
+}
+
+.chkm-chip-out,
+.chkm-app-main .chkm-chip-out {
+	background: var(--chkm-out);
+	color: var(--chkm-out-ink);
+	font-weight: 700;
+}
+
+.chkm-chip-out::before {
+	content: "\21A9" / "";
+}
+
+.chkm-app-staff-links {
+	margin: 8px 0 4px 12px;
+}
+
+.chkm-app-staff-links .chkm-app-sub,
+.chkm-app-main .chkm-app-staff-links .chkm-app-sub {
+	margin: 0;
+}
+
+.chkm-coord-out {
+	margin: 12px 0 4px;
+}
+
+.chkm-checkout-box {
+	margin: 12px 0 18px;
+	background: var(--chkm-out-soft);
+	border-color: color-mix(in srgb, var(--chkm-out-ink) 25%, var(--chkm-out));
+}
+
+.chkm-checkout-box h2 {
+	margin: 0 0 4px;
+}
+
+/* "Check out" beside a name in Who's here opens the pickup questions. */
+.chkm-roster-out-toggle {
+	margin-top: 10px;
+}
+
+.chkm-roster-out-toggle > summary {
+	list-style: none;
+}
+
+.chkm-roster-out-toggle > summary::-webkit-details-marker {
+	display: none;
+}
+
+.chkm-roster-out-toggle[open] > summary {
+	display: none;
 }

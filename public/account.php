@@ -1114,7 +1114,7 @@ function chkm_render_account_home( $user ) {
 		?>
 	</h2>
 
-	<section class="chkm-section">
+	<section class="chkm-section chkm-panel">
 		<h3><?php esc_html_e( 'Your access', 'checkmate-checkin' ); ?></h3>
 		<?php if ( 'admin' === $level || 'manager' === $level ) : ?>
 			<p><?php echo 'admin' === $level ? esc_html__( 'You are a site Administrator: you change CheckMate settings and oversee every workspace.', 'checkmate-checkin' ) : esc_html__( 'You are a CheckMate Manager: you oversee every workspace and keep the households of your own workspaces.', 'checkmate-checkin' ); ?></p>
@@ -1149,7 +1149,7 @@ function chkm_render_account_home( $user ) {
 		</p>
 	</section>
 
-	<section class="chkm-section">
+	<section class="chkm-section chkm-panel">
 		<h3><?php esc_html_e( 'Your details', 'checkmate-checkin' ); ?></h3>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-form">
 			<?php chkm_account_fields( 'save_profile' ); ?>
@@ -1171,9 +1171,11 @@ function chkm_render_account_home( $user ) {
 		</form>
 	</section>
 
-	<section class="chkm-section">
+	<section class="chkm-section chkm-panel">
 		<h3><?php esc_html_e( 'Ways to sign in', 'checkmate-checkin' ); ?></h3>
 		<h4><?php esc_html_e( 'Password', 'checkmate-checkin' ); ?></h4>
+		<details class="chkm-add">
+		<summary><?php echo $no_pass ? esc_html__( 'Set password', 'checkmate-checkin' ) : esc_html__( 'Change password', 'checkmate-checkin' ); ?></summary>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-form">
 			<?php chkm_account_fields( $no_pass ? 'set_password' : 'change_password' ); ?>
 			<?php if ( $no_pass ) : ?>
@@ -1186,6 +1188,7 @@ function chkm_render_account_home( $user ) {
 				<input type="password" name="new_password" autocomplete="new-password" required minlength="<?php echo esc_attr( (string) CHKM_MIN_PASSWORD ); ?>"></label>
 			<button type="submit" class="chkm-button"><?php echo $no_pass ? esc_html__( 'Set password', 'checkmate-checkin' ) : esc_html__( 'Change password', 'checkmate-checkin' ); ?></button>
 		</form>
+		</details>
 		<h4><?php esc_html_e( 'Google', 'checkmate-checkin' ); ?></h4>
 		<?php if ( $google ) : ?>
 			<p>
@@ -1196,7 +1199,7 @@ function chkm_render_account_home( $user ) {
 			</p>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 				<?php chkm_account_fields( 'unlink' ); ?>
-				<button type="submit" class="chkm-link-button" <?php disabled( $no_pass && count( $logins ) < 2 ); ?>><?php esc_html_e( 'Unlink Google', 'checkmate-checkin' ); ?></button>
+				<button type="submit" class="chkm-small-button chkm-danger" <?php disabled( $no_pass && count( $logins ) < 2 ); ?>><?php esc_html_e( 'Unlink Google', 'checkmate-checkin' ); ?></button>
 				<?php if ( $no_pass && count( $logins ) < 2 ) : ?>
 					<span class="chkm-note"><?php esc_html_e( 'Set a password first.', 'checkmate-checkin' ); ?></span>
 				<?php endif; ?>
@@ -1208,6 +1211,6 @@ function chkm_render_account_home( $user ) {
 		<?php endif; ?>
 	</section>
 
-	<p><a href="<?php echo esc_url( wp_logout_url( chkm_account_url( [ 'chkm_msg' => 'signed_out' ] ) ) ); ?>"><?php esc_html_e( 'Sign out', 'checkmate-checkin' ); ?></a></p>
+	<p><a class="chkm-button chkm-button-secondary" href="<?php echo esc_url( wp_logout_url( chkm_account_url( [ 'chkm_msg' => 'signed_out' ] ) ) ); ?>"><?php esc_html_e( 'Sign out', 'checkmate-checkin' ); ?></a></p>
 	<?php
 }

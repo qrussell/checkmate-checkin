@@ -1174,6 +1174,7 @@ function chkm_render_checkin_home( $event, array $old ) {
 	$user = wp_get_current_user();
 	$kids = ! empty( $event->secure_checkout );
 	$station = (bool) chkm_acting_station();
+	chkm_render_staff_checkout_entry( $event );
 	if ( $user->exists() ) {
 		chkm_render_checkin_account( $event, $user, $old );
 	} elseif ( ! $station ) {
@@ -1664,6 +1665,7 @@ function chkm_render_checkin_roster( $event ) {
 	?>
 	<div class="chkm-section">
 		<p><a href="<?php echo esc_url( chkm_checkin_page_url( $event ) ); ?>">&larr; <?php esc_html_e( 'Back to check-in', 'checkmate-checkin' ); ?></a></p>
+		<?php chkm_render_checkout_code_box( $event, $can_out ); ?>
 		<h2>
 			<?php
 			/* translators: %d: people here now */
@@ -1779,6 +1781,8 @@ function chkm_render_checkin_roster( $event ) {
 						<?php endif; ?>
 					</dl>
 					<?php if ( $can_out ) : ?>
+						<details class="chkm-roster-out-toggle">
+						<summary class="chkm-button chkm-button-out"><?php esc_html_e( 'Check out', 'checkmate-checkin' ); ?></summary>
 						<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-form chkm-roster-out">
 							<?php chkm_checkin_form_fields( $event, 'chkm_checkin_staff' ); ?>
 							<input type="hidden" name="checkin_id" value="<?php echo esc_attr( (string) $row->id ); ?>">
@@ -1795,8 +1799,9 @@ function chkm_render_checkin_roster( $event ) {
 							<?php if ( $hid && ! empty( $blocked[ $hid ] ) ) : ?>
 								<label class="chkm-check"><input type="checkbox" name="override_block" value="1"> <?php esc_html_e( 'The person picking up is not on the "not allowed" list (I checked their ID)', 'checkmate-checkin' ); ?></label>
 							<?php endif; ?>
-							<button type="submit" class="chkm-button chkm-button-secondary"><?php esc_html_e( 'Check out', 'checkmate-checkin' ); ?></button>
+							<button type="submit" class="chkm-button chkm-button-out"><?php esc_html_e( 'Check out', 'checkmate-checkin' ); ?></button>
 						</form>
+						</details>
 					<?php endif; ?>
 					<?php if ( $cards && 'child' === $row->member_type ) : ?>
 						<details class="chkm-card-set">
@@ -2484,5 +2489,76 @@ function chkm_render_labels( $event, array $result ) {
 			</div>
 		<?php endif; ?>
 	</div>
+	<?php
+}
+
+// ---------------------------------------------------------------------------
+// Check-out for staff: easy to find
+// ---------------------------------------------------------------------------
+
+/**
+ * Whether the person (or station) here can open "Who's here" and check out.
+ *
+ * @param object $event Event row.
+ * @return bool
+ */
+function chkm_staff_can_check_out( $event ) {
+	return chkm_can_in_event( 'run_station', $event ) || chkm_can_in_event( 'check_out', $event );
+}
+
+/**
+ * The URL of an activity's check-out screen ("Who's here").
+ *
+ * @param object $event Event row.
+ * @return string
+ */
+function chkm_staff_checkout_url( $event ) {
+	return add_query_arg( 'chkm_view', 'roster', chkm_checkin_page_url( $event ) );
+}
+
+/**
+ * At the top of the check-in page, for staff: a yellow Check out button and
+ * how many are here, so check-out is never hidden in a link at the bottom.
+ *
+ * @param object $event Event row.
+ */
+function chkm_render_staff_checkout_entry( $event ) {
+	if ( ! chkm_staff_can_check_out( $event ) ) {
+		return;
+	}
+	$counts = chkm_event_attendance_counts( $event->id );
+	?>
+	<div class="chkm-staff-bar">
+		<a class="chkm-button chkm-button-out" href="<?php echo esc_url( chkm_staff_checkout_url( $event ) ); ?>"><?php esc_html_e( 'Check out', 'checkmate-checkin' ); ?></a>
+		<a class="chkm-chip chkm-chip-here" href="<?php echo esc_url( chkm_staff_checkout_url( $event ) ); ?>">
+			<?php
+			/* translators: %d: people here now */
+			echo esc_html( sprintf( __( "Who's here (%d)", 'checkmate-checkin' ), $counts['here'] ) );
+			?>
+		</a>
+	</div>
+	<?php
+}
+
+/**
+ * At the top of "Who's here": check out by typing the pickup code from the
+ * family's phone or label, or tap Check out beside a name below.
+ *
+ * @param object $event   Event row.
+ * @param bool   $can_out The viewer may check people out.
+ */
+function chkm_render_checkout_code_box( $event, $can_out ) {
+	if ( ! $can_out ) {
+		return;
+	}
+	?>
+	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-form chkm-panel chkm-checkout-box">
+		<?php chkm_checkin_form_fields( $event, 'chkm_checkin_code' ); ?>
+		<h2><?php esc_html_e( 'Check out', 'checkmate-checkin' ); ?></h2>
+		<label><span><?php echo ! empty( $event->secure_checkout ) ? esc_html__( 'Pickup code or household code', 'checkmate-checkin' ) : esc_html__( 'Household code or confirmation code', 'checkmate-checkin' ); ?></span>
+			<input type="text" name="code" class="chkm-code-input" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="10" required></label>
+		<button type="submit" class="chkm-button chkm-button-out"><?php esc_html_e( 'Find and check out', 'checkmate-checkin' ); ?></button>
+		<?php chkm_hint( __( 'Type the code from the family\'s phone, email or label. Or find the child in the list below and tap Check out beside their name.', 'checkmate-checkin' ) ); ?>
+	</form>
 	<?php
 }
