@@ -2,6 +2,11 @@
 
 All notable changes to CheckMate. Each version's section is published word for word as the release notes on GitLab and GitHub.
 
+## Unreleased
+
+### New
+* **Practice mode for staff training.** Workspace admins and coordinators can start practice from the app (**Home → Practice check-in**): a private copy of their workspace, with its rooms, card settings, roles and team, six sample families and one activity, **Practice Sunday**, open every day. Two families are already checked in, so check-out can be tried straight away. A practice guide lists exercises (check in by household code, find an allergy in Who's here, check out with a pickup code, a blocked pickup, a guest family, card numbers, a practice station) with the codes to use. A striped **Practice** bar shows on every practice screen and station. Nothing is emailed or texted from practice, sample families can't check in to real activities and real families can't check in to practice, and practice is left out of the site Reports overview, the People directory and its export, and the public event list. **Start over** puts the sample families back; **End practice and delete it** removes everything, its log included. In English and Spanish.
+
 ## 0.1.0-beta.5 (2026-12-08)
 
 **The fifth preview of CheckMate 0.1.0**: today's pickup code at the top of the app, a clear Open the app to check in button on the account page, one Save button for Rooms, Positions and household People, and a fix that brings back the branded top bar. Try it on a test or staging site before you rely on it. Install it from Plugins → Add New Plugin → Upload Plugin with the `checkmate-checkin.zip` below, or over an earlier preview the same way (WordPress offers to replace the installed version). Sites running a preview are offered 0.1.0 as an update when it is released.

@@ -77,6 +77,25 @@ A self check-in kiosk never checks anyone out; children leave through staff.
 
 If you are worried about a pickup, don't release the child: find your coordinator.
 
+## Practice before a real Sunday
+
+New to check-in? Practice first. On **Home**, open **Practice check-in**. A workspace admin or coordinator presses **Start practice for** your workspace once, and then everyone on the team sees it on Home.
+
+Practice is a private copy of your workspace with six sample families and one activity, **Practice Sunday**, open every day. Everything works as it will on Sunday: stations, Who's here, pickup codes, card numbers, alerts and pickup warnings. The practice guide lists what to try, with the codes to type:
+
+![The practice guide in the app](images/staff-practice-guide.png)
+
+1. Check in the Garcia family with their household code.
+2. Check in the Bennett family and find Noah's peanut allergy in **Who's here**.
+3. Check out Ethan Kim, who is already here, with his pickup code.
+4. Try checking out the Thompson children as Rick Thompson, who is not allowed to pick up, and see the warning.
+5. Check in a made-up family as guests.
+6. Make a phone or tablet a practice station, then leave station mode with your PIN.
+
+A striped **Practice** bar shows at the top of every practice screen. Nothing is emailed or texted, real families can't be checked in to practice, and nothing done in practice shows in real reports. **Start over** puts the sample families back as they were; **End practice and delete it** removes it all.
+
+![Practice check-in with the striped Practice bar](images/staff-practice-checkin.png)
+
 ## Your own shifts
 
 If you are on a volunteer schedule, open **My schedule** to accept or decline shifts, ask for a swap, and add days you cannot serve. See [Your volunteer schedule](families.md#your-volunteer-schedule).

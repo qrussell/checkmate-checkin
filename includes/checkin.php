@@ -304,6 +304,7 @@ function chkm_open_checkins_by_registration_person( array $open ) {
  *         (card numbers another family holds) when nothing was recorded for that reason.
  */
 function chkm_check_in( $event, array $people, array $ctx ) {
+	chkm_practice_note_event( $event );
 	return chkm_with_event_lock(
 		$event->id,
 		function () use ( $event, $people, $ctx ) {
@@ -319,6 +320,11 @@ function chkm_check_in( $event, array $people, array $ctx ) {
 			$new = [];
 			foreach ( $people as $person ) {
 				$name = chkm_person_name( $person['first_name'], $person['last_name'] ?? '' );
+				// Sample families check in only to practice, real families only to real activities.
+				if ( ! chkm_practice_household_ok( ! empty( $person['household_id'] ) ? (int) $person['household_id'] : (int) ( $ctx['household_id'] ?? 0 ), $event ) ) {
+					$result['skipped'][] = $name;
+					continue;
+				}
 				if ( ( ! empty( $person['member_id'] ) && isset( $by_member[ (int) $person['member_id'] ] ) )
 					|| ( ! empty( $person['registration_person_id'] ) && isset( $by_rp[ (int) $person['registration_person_id'] ] ) ) ) {
 					$result['skipped'][] = $name;
@@ -399,6 +405,7 @@ function chkm_check_in( $event, array $people, array $ctx ) {
  * @return string[] Names checked out.
  */
 function chkm_check_out( $event, array $checkins, array $ctx ) {
+	chkm_practice_note_event( $event );
 	return chkm_with_event_lock(
 		$event->id,
 		function () use ( $event, $checkins, $ctx ) {

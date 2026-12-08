@@ -588,7 +588,9 @@ function chkm_get_workspace( $id ) {
 /**
  * Workspaces by name.
  *
- * @param array $args status (one status or a list; every status when empty), ids (limit to these).
+ * @param array $args status (one status or a list; every status when empty), ids (limit to these),
+ *                    practice ('' leaves practice workspaces out, the default; 'any' includes
+ *                    them; 'only' returns only them).
  * @return object[]
  */
 function chkm_get_workspaces( array $args = [] ) {
@@ -596,6 +598,10 @@ function chkm_get_workspaces( array $args = [] ) {
 	$table  = chkm_table( 'workspaces' );
 	$status = array_values( array_intersect( (array) ( $args['status'] ?? [] ), chkm_workspace_statuses() ) );
 	$where  = $status ? "WHERE status IN ('" . implode( "','", $status ) . "')" : 'WHERE 1=1';
+	$prac   = (string) ( $args['practice'] ?? '' );
+	if ( 'any' !== $prac ) {
+		$where .= 'only' === $prac ? ' AND is_practice = 1' : ' AND is_practice = 0';
+	}
 	if ( isset( $args['ids'] ) ) {
 		$ids = array_filter( array_map( 'absint', (array) $args['ids'] ) );
 		if ( ! $ids ) {
@@ -1220,6 +1226,9 @@ function chkm_event_access( $event ) {
  * @return bool
  */
 function chkm_event_listed( $event ) {
+	if ( chkm_event_is_practice( $event ) ) {
+		return false;
+	}
 	if ( ! chkm_checkin_is_open( $event ) || chkm_workspace_is_draft( chkm_event_workspace( $event ) ) ) {
 		return false;
 	}

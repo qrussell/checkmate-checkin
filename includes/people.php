@@ -54,7 +54,7 @@ function chkm_search_households( $query, $limit = 50, $offset = 0, $user_id = nu
 	global $wpdb;
 	$homes   = chkm_table( 'households' );
 	$members = chkm_table( 'members' );
-	$where   = null === $user_id ? '1=1' : chkm_household_scope_sql( chkm_household_workspace_ids( (int) $user_id ), (int) $user_id, $wpdb->prefix . 'chkm_' );
+	$where   = null === $user_id ? 'h.practice_ws = 0' : chkm_household_scope_sql( chkm_household_workspace_ids( (int) $user_id ), (int) $user_id, $wpdb->prefix . 'chkm_' );
 	$args    = [];
 	$query   = trim( (string) $query );
 	if ( '' !== $query ) {
@@ -103,7 +103,8 @@ function chkm_household_scope_sql( array $workspace_ids, $user_id, $prefix ) {
 	$in  = $ids ? implode( ',', $ids ) : '0';
 	$uid = absint( $user_id );
 	$p   = preg_replace( '/[^A-Za-z0-9_]/', '', (string) $prefix );
-	return "(h.created_by = {$uid}"
+	// Practice sample families never show in the directory (see includes/practice.php).
+	return "h.practice_ws = 0 AND (h.created_by = {$uid}"
 		. " OR h.owner_user_id IN (SELECT user_id FROM {$p}workspace_people WHERE workspace_id IN ({$in}))"
 		. " OR h.id IN (SELECT household_id FROM {$p}authorized_adults WHERE co_parent = 1 AND user_id IN (SELECT user_id FROM {$p}workspace_people WHERE workspace_id IN ({$in})))"
 		. " OR h.id IN (SELECT household_id FROM {$p}members WHERE user_id IN (SELECT user_id FROM {$p}workspace_people WHERE workspace_id IN ({$in})))"

@@ -11,6 +11,8 @@
  *                    volunteer team), with its own type, audience, modules,
  *                    look, secret link, roles and people. Activities and their
  *                    records belong to a workspace; households are shared.
+ *                    is_practice marks a practice copy of the workspace named
+ *                    in practice_of (includes/practice.php).
  * workspace_roles    A workspace's roles: named bundles of permissions
  *                    (JSON list), editable per workspace.
  * workspace_people   The role each person (WordPress user) holds in a
@@ -21,6 +23,8 @@
  *                    account that keeps the member list) and contact details.
  *                    Co-parents (authorized_adults rows with co_parent set)
  *                    keep it with the owner, with the same edit rights.
+ *                    practice_ws is set on the sample families of a practice
+ *                    workspace: they check in only there.
  * members            People in a household: children and adults. These fill the
  *                    logged-in member's list on the check-in page.
  * authorized_adults  People other than the owner who may check the household's
@@ -67,7 +71,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** Bump when the schema below changes; chkm_maybe_upgrade() then runs dbDelta. */
-define( 'CHKM_DB_VERSION', '10' );
+define( 'CHKM_DB_VERSION', '11' );
 
 /** Option that holds the id of the organization new events belong to by default. */
 define( 'CHKM_DEFAULT_ORG_OPTION', 'chkm_default_organization_id' );
@@ -124,6 +128,8 @@ function chkm_schema( $prefix, $collate ) {
   card_settings text NULL,
   status varchar(10) NOT NULL DEFAULT 'active',
   self_serve tinyint(1) NOT NULL DEFAULT 0,
+  is_practice tinyint(1) NOT NULL DEFAULT 0,
+  practice_of bigint(20) unsigned DEFAULT NULL,
   owner_id bigint(20) unsigned DEFAULT NULL,
   secret_key char(32) NOT NULL,
   created_by bigint(20) unsigned DEFAULT NULL,
@@ -134,7 +140,8 @@ function chkm_schema( $prefix, $collate ) {
   PRIMARY KEY  (id),
   UNIQUE KEY secret_key (secret_key),
   KEY organization_id (organization_id),
-  KEY created_by (created_by)
+  KEY created_by (created_by),
+  KEY practice_of (practice_of)
 ) {$collate};",
 		"CREATE TABLE {$t}organization_people (
   id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
@@ -251,12 +258,14 @@ function chkm_schema( $prefix, $collate ) {
   email varchar(191) NOT NULL DEFAULT '',
   phone varchar(32) NOT NULL DEFAULT '',
   contact_method varchar(10) NOT NULL DEFAULT 'email',
+  practice_ws bigint(20) unsigned NOT NULL DEFAULT 0,
   created_by bigint(20) unsigned DEFAULT NULL,
   created_at datetime NOT NULL,
   updated_at datetime NOT NULL,
   PRIMARY KEY  (id),
   UNIQUE KEY household_code (household_code),
-  KEY owner_user_id (owner_user_id)
+  KEY owner_user_id (owner_user_id),
+  KEY practice_ws (practice_ws)
 ) {$collate};",
 		"CREATE TABLE {$t}members (
   id bigint(20) unsigned NOT NULL AUTO_INCREMENT,

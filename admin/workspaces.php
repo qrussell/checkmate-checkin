@@ -664,7 +664,12 @@ function chkm_render_workspaces_page() {
  * @param int[]  $overseen Workspaces they only oversee (name, owner, status).
  */
 function chkm_render_workspaces_list( array $ids, $notice, array $overseen = [] ) {
-	$spaces    = chkm_get_workspaces( [ 'ids' => $ids ] );
+	$spaces    = chkm_get_workspaces(
+		[
+			'ids'      => $ids,
+			'practice' => 'any',
+		]
+	);
 	$manager   = current_user_can( CHKM_CAP_MANAGE_WORKSPACES );
 	$templates = $manager && ! chkm_manage_in_app() ? chkm_get_workspace_templates() : [];
 	$orgs_on   = chkm_organizations_enabled();

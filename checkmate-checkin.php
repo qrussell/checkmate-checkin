@@ -51,6 +51,7 @@ require_once CHKM_DIR . 'includes/reports.php';
 require_once CHKM_DIR . 'includes/reminders.php';
 require_once CHKM_DIR . 'includes/screening.php';
 require_once CHKM_DIR . 'includes/photos.php';
+require_once CHKM_DIR . 'includes/practice.php';
 require_once CHKM_DIR . 'public/registration.php';
 require_once CHKM_DIR . 'public/checkin.php';
 require_once CHKM_DIR . 'public/account.php';
