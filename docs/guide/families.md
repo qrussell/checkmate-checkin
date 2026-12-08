@@ -108,7 +108,7 @@ Tick who is checking in and tap **Check in**. (**Check out** works the same way 
 
 <img src="images/member-checkin-done.png" alt="Checked in: Leo to Elementary, Sofia to Preschool, and the pickup code S6DF" width="300">
 
-At a kids' activity you see which room each child goes to, and a **pickup code**. You need the pickup code to collect your children. We email it to you every time, so you can find it again later, and text it too if you chose text messages under Household.
+At a kids' activity you see which room each child goes to, and a **pickup code**. You need the pickup code to collect your children. We email it to you every time, so you can find it again later, and text it too if you chose text messages under Household. While your children are checked in, the code also shows at the top of **Home** and **My pass** in the app, and on your account page. Tap **Share code** to send it to whoever picks them up.
 
 ### With your household code
 

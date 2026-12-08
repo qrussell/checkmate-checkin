@@ -2,6 +2,17 @@
 
 All notable changes to CheckMate. Each version's section is published word for word as the release notes on GitLab and GitHub.
 
+## Unreleased
+
+### New
+* **Today's pickup code in the app.** While your children are checked in, their pickup code shows in a yellow card at the top of **Home**, **My pass** and the account page, with the children it covers and the activity. **Share code** opens the phone's share sheet (or copies it), so you can send it to whoever picks them up. It goes away once they are checked out. Every parent of the household sees it. In English and Spanish.
+
+### Changed
+* **A clear way to check in from the account page.** After signing in, the account page now starts with a big green **Open the app to check in** button, followed by the activities open for check-in right now (each opens its check-in screen). It replaces the small **Open the app** button inside **Your access**. In English and Spanish.
+
+### Fixed
+* A missing brace in the phone stylesheet switched off the styles after it, including the branded top bar and the Light/Dark switch's icons.
+
 ## 0.1.0-beta.4 (2026-12-08)
 
 **The fourth preview of CheckMate 0.1.0**: a much shorter first check-in with sign-in by emailed code, pickup codes by email, your own logo and colors on screens and emails, a simpler phone design, Light and Dark modes, card numbers, a Users screen and a QR code for each workspace. Try it on a test or staging site before you rely on it. Install it from Plugins → Add New Plugin → Upload Plugin with the `checkmate-checkin.zip` below, or over an earlier preview the same way (WordPress offers to replace the installed version). Sites running a preview are offered 0.1.0 as an update when it is released.

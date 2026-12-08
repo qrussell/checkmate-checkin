@@ -782,6 +782,8 @@ details.chkm-section[open] > summary {
 /* Filters on the Users screen: chips. */
 .chkm-user-filters a {
 	border-radius: 999px;
+}
+
 /* ---------- Branding (includes/branding.php) ---------- */
 
 .chkm-app-bar {
@@ -932,4 +934,88 @@ details.chkm-section[open] > summary {
 	display: flex;
 	align-items: center;
 	min-width: 0;
+}
+
+/* ---------- Account page: the way in to check in ---------- */
+
+.chkm-start {
+	margin: 0 0 18px;
+	padding: 16px;
+	border-radius: calc(var(--chkm-radius) + 4px);
+	background: var(--chkm-in-soft);
+	box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--chkm-in) 35%, transparent);
+	text-align: center;
+}
+
+.chkm-button.chkm-start-button {
+	min-height: 64px;
+	font-size: 1.25rem;
+}
+
+.chkm-start-button::before {
+	font-size: 1.3em;
+}
+
+.chkm-start-label {
+	margin: 12px 0 4px;
+	color: var(--chkm-muted);
+	font-size: 0.95rem;
+}
+
+.chkm-start-events {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 8px;
+	margin: 6px 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.chkm-start-events a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 36px;
+	padding: 6px 14px;
+	border-radius: 999px;
+	background: var(--chkm-in);
+	color: var(--chkm-in-ink);
+	font-weight: 600;
+	text-decoration: none;
+}
+
+/* ---------- Today's pickup code (yellow: check out) ---------- */
+
+.chkm-pickup-card {
+	margin: 0 0 18px;
+	padding: 14px 16px 16px;
+	border: 2px dashed color-mix(in srgb, var(--chkm-out) 80%, #7a5c00);
+	border-radius: calc(var(--chkm-radius) + 4px);
+	background: var(--chkm-out-soft);
+	text-align: center;
+}
+
+.chkm-pickup-card .chkm-code {
+	margin: 2px 0 6px;
+	font-size: 2.6rem;
+	font-weight: 800;
+	letter-spacing: 0.15em;
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.chkm-pickup-card-label {
+	margin: 0;
+	font-size: 0.9rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+}
+
+.chkm-pickup-card-who {
+	margin: 0 0 12px;
+}
+
+.chkm-share-note {
+	margin: 8px 0 0;
+	font-size: 0.95rem;
 }
