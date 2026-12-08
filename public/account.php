@@ -679,8 +679,9 @@ function chkm_wp_login_google_button() {
 	if ( ! chkm_google_ready() || ! chkm_visitor_has_access() ) {
 		return;
 	}
+	// Like the password form: without a redirect_to, go to the dashboard (people kept out of wp-admin then land on their account page).
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only.
-	$redirect = isset( $_REQUEST['redirect_to'] ) ? chkm_safe_return( wp_unslash( $_REQUEST['redirect_to'] ) ) : '';
+	$redirect = ! empty( $_REQUEST['redirect_to'] ) ? chkm_safe_return( wp_unslash( $_REQUEST['redirect_to'] ) ) : admin_url();
 	printf( '<p style="margin:0 0 16px"><a class="button button-large" style="width:100%%;text-align:center" href="%1$s">%2$s</a></p>', esc_url( chkm_google_start_url( 'signin', $redirect ) ), esc_html__( 'Continue with Google', 'checkmate-checkin' ) );
 }
 
@@ -1030,6 +1031,15 @@ function chkm_render_account_home( $user ) {
 		<?php if ( current_user_can( 'chkm_admin_area' ) ) : ?>
 			<p><a class="chkm-button" href="<?php echo esc_url( admin_url( 'admin.php?page=chkm-workspaces' ) ); ?>"><?php esc_html_e( 'Open CheckMate admin', 'checkmate-checkin' ); ?></a></p>
 		<?php endif; ?>
+		<?php if ( ! chkm_checkmate_only( (array) $user->roles ) ) : ?>
+			<p><a class="chkm-button" href="<?php echo esc_url( admin_url() ); ?>"><?php esc_html_e( 'WordPress dashboard', 'checkmate-checkin' ); ?></a></p>
+		<?php endif; ?>
+		<p class="chkm-note">
+			<?php
+			/* translators: 1: username, 2: email */
+			echo esc_html( sprintf( __( 'Signed in as %1$s (%2$s).', 'checkmate-checkin' ), $user->user_login, $user->user_email ) );
+			?>
+		</p>
 	</section>
 
 	<section class="chkm-section">
