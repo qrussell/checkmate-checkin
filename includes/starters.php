@@ -44,11 +44,42 @@ function chkm_starter_templates() {
 			'color'      => '#2e7d32',
 			'icon'       => 'smiley',
 			'rooms'      => array(
-				array( 'name' => __( 'Nursery', 'checkmate-checkin' ), 'min_age' => 0, 'max_age' => 1, 'capacity' => 8 ),
-				array( 'name' => __( 'Toddlers', 'checkmate-checkin' ), 'min_age' => 2, 'max_age' => 3, 'capacity' => 10 ),
-				array( 'name' => __( 'Preschool', 'checkmate-checkin' ), 'min_age' => 4, 'max_age' => 4, 'min_grade' => -2, 'max_grade' => -1, 'capacity' => 12 ),
-				array( 'name' => __( 'Kindergarten to 2nd grade', 'checkmate-checkin' ), 'min_age' => 5, 'max_age' => 7, 'min_grade' => 0, 'max_grade' => 2, 'capacity' => 15 ),
-				array( 'name' => __( '3rd to 5th grade', 'checkmate-checkin' ), 'min_age' => 8, 'max_age' => 10, 'min_grade' => 3, 'max_grade' => 5, 'capacity' => 15 ),
+				array(
+					'name'     => __( 'Nursery', 'checkmate-checkin' ),
+					'min_age'  => 0,
+					'max_age'  => 1,
+					'capacity' => 8,
+				),
+				array(
+					'name'     => __( 'Toddlers', 'checkmate-checkin' ),
+					'min_age'  => 2,
+					'max_age'  => 3,
+					'capacity' => 10,
+				),
+				array(
+					'name'      => __( 'Preschool', 'checkmate-checkin' ),
+					'min_age'   => 4,
+					'max_age'   => 4,
+					'min_grade' => -2,
+					'max_grade' => -1,
+					'capacity'  => 12,
+				),
+				array(
+					'name'      => __( 'Kindergarten to 2nd grade', 'checkmate-checkin' ),
+					'min_age'   => 5,
+					'max_age'   => 7,
+					'min_grade' => 0,
+					'max_grade' => 2,
+					'capacity'  => 15,
+				),
+				array(
+					'name'      => __( '3rd to 5th grade', 'checkmate-checkin' ),
+					'min_age'   => 8,
+					'max_age'   => 10,
+					'min_grade' => 3,
+					'max_grade' => 5,
+					'capacity'  => 15,
+				),
 			),
 			'activities' => array(
 				array(
@@ -74,10 +105,38 @@ function chkm_starter_templates() {
 			'color'      => '#ef6c00',
 			'icon'       => 'star-filled',
 			'rooms'      => array(
-				array( 'name' => __( 'Preschool', 'checkmate-checkin' ), 'min_age' => 3, 'max_age' => 4, 'min_grade' => -2, 'max_grade' => -1, 'capacity' => 15 ),
-				array( 'name' => __( 'Kindergarten and 1st grade', 'checkmate-checkin' ), 'min_age' => 5, 'max_age' => 6, 'min_grade' => 0, 'max_grade' => 1, 'capacity' => 20 ),
-				array( 'name' => __( '2nd and 3rd grade', 'checkmate-checkin' ), 'min_age' => 7, 'max_age' => 8, 'min_grade' => 2, 'max_grade' => 3, 'capacity' => 20 ),
-				array( 'name' => __( '4th and 5th grade', 'checkmate-checkin' ), 'min_age' => 9, 'max_age' => 10, 'min_grade' => 4, 'max_grade' => 5, 'capacity' => 20 ),
+				array(
+					'name'      => __( 'Preschool', 'checkmate-checkin' ),
+					'min_age'   => 3,
+					'max_age'   => 4,
+					'min_grade' => -2,
+					'max_grade' => -1,
+					'capacity'  => 15,
+				),
+				array(
+					'name'      => __( 'Kindergarten and 1st grade', 'checkmate-checkin' ),
+					'min_age'   => 5,
+					'max_age'   => 6,
+					'min_grade' => 0,
+					'max_grade' => 1,
+					'capacity'  => 20,
+				),
+				array(
+					'name'      => __( '2nd and 3rd grade', 'checkmate-checkin' ),
+					'min_age'   => 7,
+					'max_age'   => 8,
+					'min_grade' => 2,
+					'max_grade' => 3,
+					'capacity'  => 20,
+				),
+				array(
+					'name'      => __( '4th and 5th grade', 'checkmate-checkin' ),
+					'min_age'   => 9,
+					'max_age'   => 10,
+					'min_grade' => 4,
+					'max_grade' => 5,
+					'capacity'  => 20,
+				),
 			),
 			'activities' => array(
 				array(
@@ -113,8 +172,20 @@ function chkm_starter_templates() {
 			'color'      => '#1565c0',
 			'icon'       => 'megaphone',
 			'rooms'      => array(
-				array( 'name' => __( 'Middle school', 'checkmate-checkin' ), 'min_age' => 11, 'max_age' => 13, 'min_grade' => 6, 'max_grade' => 8 ),
-				array( 'name' => __( 'High school', 'checkmate-checkin' ), 'min_age' => 14, 'max_age' => 17, 'min_grade' => 9, 'max_grade' => 12 ),
+				array(
+					'name'      => __( 'Middle school', 'checkmate-checkin' ),
+					'min_age'   => 11,
+					'max_age'   => 13,
+					'min_grade' => 6,
+					'max_grade' => 8,
+				),
+				array(
+					'name'      => __( 'High school', 'checkmate-checkin' ),
+					'min_age'   => 14,
+					'max_age'   => 17,
+					'min_grade' => 9,
+					'max_grade' => 12,
+				),
 			),
 			'activities' => array(
 				array(
@@ -149,12 +220,30 @@ function chkm_starter_templates() {
 					'end'          => '12:30',
 					'allow_guests' => false,
 					'positions'    => array(
-						array( 'name' => __( 'Greeters', 'checkmate-checkin' ), 'needed' => 2 ),
-						array( 'name' => __( 'Kids check-in desk', 'checkmate-checkin' ), 'needed' => 2 ),
-						array( 'name' => __( 'Nursery', 'checkmate-checkin' ), 'needed' => 2 ),
-						array( 'name' => __( 'Kids teachers', 'checkmate-checkin' ), 'needed' => 4 ),
-						array( 'name' => __( 'Hallway safety', 'checkmate-checkin' ), 'needed' => 1 ),
-						array( 'name' => __( 'Coffee and hospitality', 'checkmate-checkin' ), 'needed' => 2 ),
+						array(
+							'name'   => __( 'Greeters', 'checkmate-checkin' ),
+							'needed' => 2,
+						),
+						array(
+							'name'   => __( 'Kids check-in desk', 'checkmate-checkin' ),
+							'needed' => 2,
+						),
+						array(
+							'name'   => __( 'Nursery', 'checkmate-checkin' ),
+							'needed' => 2,
+						),
+						array(
+							'name'   => __( 'Kids teachers', 'checkmate-checkin' ),
+							'needed' => 4,
+						),
+						array(
+							'name'   => __( 'Hallway safety', 'checkmate-checkin' ),
+							'needed' => 1,
+						),
+						array(
+							'name'   => __( 'Coffee and hospitality', 'checkmate-checkin' ),
+							'needed' => 2,
+						),
 					),
 				),
 			),

@@ -429,10 +429,13 @@ function chkm_save_room( $workspace_id, array $data, $id = 0 ) {
 		);
 		return $ok ? (int) $id : false;
 	}
-	$ok = $wpdb->insert( chkm_table( 'rooms' ), $data + array(
-		'workspace_id' => absint( $workspace_id ),
-		'created_at'   => current_time( 'mysql', true ),
-	) );
+	$ok = $wpdb->insert(
+		chkm_table( 'rooms' ),
+		$data + array(
+			'workspace_id' => absint( $workspace_id ),
+			'created_at'   => current_time( 'mysql', true ),
+		)
+	);
 	return $ok ? (int) $wpdb->insert_id : false;
 }
 

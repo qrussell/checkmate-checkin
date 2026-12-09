@@ -336,7 +336,15 @@ function chkm_render_org_edit( $org, $notice ) {
 			<tbody>
 			<?php foreach ( $spaces as $ws ) : ?>
 				<tr>
-					<td><a href="<?php echo esc_url( chkm_workspaces_admin_url( array( 'action' => 'edit', 'workspace' => $ws->id ) ) ); ?>"><?php chkm_render_workspace_badge( $ws ); ?></a></td>
+				<?php
+				$ws_url = chkm_workspaces_admin_url(
+					array(
+						'action'    => 'edit',
+						'workspace' => $ws->id,
+					)
+				);
+				?>
+					<td><a href="<?php echo esc_url( $ws_url ); ?>"><?php chkm_render_workspace_badge( $ws ); ?></a></td>
 					<td>
 						<?php
 						$owner = ! empty( $ws->owner_id ) ? get_userdata( (int) $ws->owner_id ) : null;

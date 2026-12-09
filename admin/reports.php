@@ -200,7 +200,12 @@ function chkm_render_workspace_dashboard_tab( $ws ) {
 		}
 	}
 	$regs    = chkm_registration_counts( wp_list_pluck( $listed, 'id' ) );
-	$has_reg = (bool) array_filter( $listed, function ( $e ) { return ! empty( $e->registration_enabled ); } ); // phpcs:ignore Generic.Functions.OpeningFunctionBraceKernighanRitchie.ContentAfterBrace,Generic.WhiteSpace.ScopeIndent.Incorrect -- short callback.
+	$has_reg = (bool) array_filter(
+		$listed,
+		function ( $e ) {
+			return ! empty( $e->registration_enabled );
+		}
+	); // phpcs:ignore Generic.Functions.OpeningFunctionBraceKernighanRitchie.ContentAfterBrace,Generic.WhiteSpace.ScopeIndent.Incorrect -- short callback.
 	$rooms   = chkm_workspace_has_module( $ws, 'rooms' ) ? chkm_get_rooms( $ws->id ) : array();
 	$methods = chkm_attendance_method_labels();
 	$limited = count( $rows ) >= CHKM_REPORT_ROW_LIMIT;
@@ -382,7 +387,16 @@ function chkm_render_event_downloads( $event ) {
 		<?php if ( ! empty( $event->registration_enabled ) ) : ?>
 			· <a href="<?php echo esc_url( chkm_report_export_url( 'registrations', $ws_id, $range, (int) $event->id ) ); ?>"><?php esc_html_e( 'Registrations (CSV)', 'checkmate-checkin' ); ?></a>
 		<?php endif; ?>
-		· <a href="<?php echo esc_url( chkm_workspaces_admin_url( array( 'action' => 'edit', 'workspace' => $ws_id, 'tab' => 'dashboard' ) ) ); ?>"><?php esc_html_e( 'Workspace dashboard', 'checkmate-checkin' ); ?></a>
+		<?php
+		$dash_url = chkm_workspaces_admin_url(
+			array(
+				'action'    => 'edit',
+				'workspace' => $ws_id,
+				'tab'       => 'dashboard',
+			)
+		);
+		?>
+		· <a href="<?php echo esc_url( $dash_url ); ?>"><?php esc_html_e( 'Workspace dashboard', 'checkmate-checkin' ); ?></a>
 	</p>
 	<?php
 }

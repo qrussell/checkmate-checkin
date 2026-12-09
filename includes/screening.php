@@ -174,7 +174,12 @@ function chkm_render_screening_questions( $event, array $old = array() ) {
 		<?php foreach ( $questions as $q ) : ?>
 			<div class="chkm-screening-q" role="radiogroup" aria-label="<?php echo esc_attr( $q['label'] ); ?>">
 				<p><?php echo esc_html( $q['label'] ); ?></p>
-				<?php foreach ( array( 'yes' => __( 'Yes', 'checkmate-checkin' ), 'no' => __( 'No', 'checkmate-checkin' ) ) as $value => $label ) : ?>
+				<?php
+				foreach ( array(
+					'yes' => __( 'Yes', 'checkmate-checkin' ),
+					'no'  => __( 'No', 'checkmate-checkin' ),
+				) as $value => $label ) :
+					?>
 					<label class="chkm-check"><input type="radio" name="screening[<?php echo esc_attr( $q['key'] ); ?>]" value="<?php echo esc_attr( $value ); ?>" <?php checked( (string) ( $given[ $q['key'] ] ?? '' ), $value ); ?>> <?php echo esc_html( $label ); ?></label>
 				<?php endforeach; ?>
 			</div>

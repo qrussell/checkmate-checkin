@@ -74,12 +74,16 @@ function chkm_store_photo( array $file ) {
 	if ( (int) $file['size'] > CHKM_PHOTO_MAX_BYTES ) {
 		return new WP_Error( 'size', __( 'That photo is too large (10 MB at most).', 'checkmate-checkin' ) );
 	}
-	$type = wp_check_filetype_and_ext( $file['tmp_name'], (string) ( $file['name'] ?? '' ), array(
-		'jpg|jpeg' => 'image/jpeg',
-		'png'      => 'image/png',
-		'webp'     => 'image/webp',
-		'heic'     => 'image/heic',
-	) );
+	$type = wp_check_filetype_and_ext(
+		$file['tmp_name'],
+		(string) ( $file['name'] ?? '' ),
+		array(
+			'jpg|jpeg' => 'image/jpeg',
+			'png'      => 'image/png',
+			'webp'     => 'image/webp',
+			'heic'     => 'image/heic',
+		)
+	);
 	$info = @getimagesize( $file['tmp_name'] ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- not an image is an expected answer.
 	if ( empty( $type['type'] ) && empty( $info['mime'] ) ) {
 		return new WP_Error( 'type', __( 'Choose a photo (JPEG, PNG or WebP).', 'checkmate-checkin' ) );

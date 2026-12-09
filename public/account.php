@@ -364,7 +364,16 @@ function chkm_account_code_start( array $post, array $keep, $return ) {
 		'last_name'  => (string) ( $post['last_name'] ?? '' ),
 	);
 	$back  = function ( $msg ) use ( $keep, $typed, $new ) {
-		chkm_account_redirect( '', array_merge( $keep, array( 'view' => $new ? 'signup' : 'signin', 'chkm_f' => chkm_keep_typed( $typed + array( 'error' => $msg ) ) ) ) );
+		chkm_account_redirect(
+			'',
+			array_merge(
+				$keep,
+				array(
+					'view'   => $new ? 'signup' : 'signin',
+					'chkm_f' => chkm_keep_typed( $typed + array( 'error' => $msg ) ),
+				)
+			)
+		);
 	};
 	if ( '' !== trim( (string) ( $post['website'] ?? '' ) ) ) {
 		chkm_account_redirect( 'bad_link' ); // A bot filled in the hidden field.
@@ -1062,7 +1071,19 @@ function chkm_render_code_step( $token ) {
 		<button type="submit" class="chkm-button"><?php esc_html_e( 'Continue', 'checkmate-checkin' ); ?></button>
 	</form>
 	<p class="chkm-note"><?php esc_html_e( 'No email? Check your spam folder. It can take a minute to arrive.', 'checkmate-checkin' ); ?></p>
-	<p class="chkm-links"><a href="<?php echo esc_url( chkm_account_url( array_filter( array( 'view' => '' !== trim( $flow['first_name'] ) ? 'signup' : 'signin', 'redirect_to' => $flow['redirect'], 'chkm_invite' => $flow['invite'] ), 'strlen' ) ) ); ?>"><?php esc_html_e( 'Use a different email, or send a new code', 'checkmate-checkin' ); ?></a></p>
+	<?php
+	$restart_url = chkm_account_url(
+		array_filter(
+			array(
+				'view'        => '' !== trim( $flow['first_name'] ) ? 'signup' : 'signin',
+				'redirect_to' => $flow['redirect'],
+				'chkm_invite' => $flow['invite'],
+			),
+			'strlen'
+		)
+	);
+	?>
+	<p class="chkm-links"><a href="<?php echo esc_url( $restart_url ); ?>"><?php esc_html_e( 'Use a different email, or send a new code', 'checkmate-checkin' ); ?></a></p>
 	<?php
 }
 
@@ -1116,7 +1137,15 @@ function chkm_render_account_start() {
 			<p class="chkm-start-label"><?php esc_html_e( 'Open for check-in now:', 'checkmate-checkin' ); ?></p>
 			<ul class="chkm-start-events">
 				<?php foreach ( array_slice( $open, 0, 3 ) as $event ) : ?>
-					<li><a href="<?php echo esc_url( chkm_app_url( array( 's' => 'checkin', 'event' => (int) $event->id ) ) ); ?>"><?php echo esc_html( $event->title ); ?></a></li>
+					<?php
+					$event_url = chkm_app_url(
+						array(
+							's'     => 'checkin',
+							'event' => (int) $event->id,
+						)
+					);
+					?>
+					<li><a href="<?php echo esc_url( $event_url ); ?>"><?php echo esc_html( $event->title ); ?></a></li>
 				<?php endforeach; ?>
 			</ul>
 		<?php else : ?>

@@ -87,7 +87,12 @@ function chkm_render_alert_start() {
 	<?php chkm_hint( array( __( 'Reach the families of everyone checked in right now, by email, by text when texts are set up, and with a banner in their app.', 'checkmate-checkin' ), __( 'Choose the activity first. You can then choose one room, or everyone checked in across the workspace.', 'checkmate-checkin' ) ) ); ?>
 	<?php
 	$any = false;
-	foreach ( chkm_get_workspaces( array( 'ids' => $ids, 'practice' => 'any' ) ) as $ws ) {
+	foreach ( chkm_get_workspaces(
+		array(
+			'ids'      => $ids,
+			'practice' => 'any',
+		)
+	) as $ws ) {
 		if ( chkm_workspace_is_closed( $ws ) || ! chkm_may_send_alerts( (int) $ws->id ) ) {
 			continue;
 		}
@@ -98,7 +103,15 @@ function chkm_render_alert_start() {
 			}
 			$any = true;
 			?>
-			<a class="chkm-alert-pick" href="<?php echo esc_url( chkm_app_url( array( 's' => 'alert', 'event' => (int) $event->id ) ) ); ?>">
+			<?php
+			$pick_url = chkm_app_url(
+				array(
+					's'     => 'alert',
+					'event' => (int) $event->id,
+				)
+			);
+			?>
+			<a class="chkm-alert-pick" href="<?php echo esc_url( $pick_url ); ?>">
 				<strong><?php echo esc_html( $event->title ); ?></strong>
 				<span>
 					<?php
@@ -132,7 +145,15 @@ function chkm_render_recent_alerts( array $workspace_ids ) {
 	<ul class="chkm-alert-history">
 		<?php foreach ( $rows as $row ) : ?>
 			<li>
-				<a href="<?php echo esc_url( chkm_app_url( array( 's' => 'alert', 'id' => (int) $row->id ) ) ); ?>">
+				<?php
+				$row_url = chkm_app_url(
+					array(
+						's'  => 'alert',
+						'id' => (int) $row->id,
+					)
+				);
+				?>
+				<a href="<?php echo esc_url( $row_url ); ?>">
 					<strong><?php echo esc_html( wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), strtotime( $row->created_at . ' UTC' ), $tz ) ); ?></strong>
 					<?php if ( ! empty( $row->practice ) ) : ?>
 						<span class="chkm-alert-badge"><?php esc_html_e( 'Practice', 'checkmate-checkin' ); ?></span>
@@ -173,7 +194,12 @@ function chkm_render_alert_compose( array $args ) {
 	// Who: this activity, one of its rooms, or the whole workspace.
 	$choices = array();
 	if ( $event ) {
-		$t         = chkm_alert_target( array( 'scope' => 'event', 'event_id' => (int) $event->id ) );
+		$t         = chkm_alert_target(
+			array(
+				'scope'    => 'event',
+				'event_id' => (int) $event->id,
+			)
+		);
 		$choices[] = array( 'event', 0, $event->title, chkm_alert_summary( chkm_alert_recipients( $t ) ) );
 		$open      = chkm_get_open_checkins( (int) $event->id );
 		$in_room   = chkm_room_counts( $open );
@@ -181,13 +207,24 @@ function chkm_render_alert_compose( array $args ) {
 			if ( empty( $in_room[ (int) $room->id ] ) ) {
 				continue;
 			}
-			$t = chkm_alert_target( array( 'scope' => 'room', 'event_id' => (int) $event->id, 'room_id' => (int) $room->id ) );
+			$t = chkm_alert_target(
+				array(
+					'scope'    => 'room',
+					'event_id' => (int) $event->id,
+					'room_id'  => (int) $room->id,
+				)
+			);
 			/* translators: %s: room name */
 			$choices[] = array( 'room', (int) $room->id, sprintf( __( 'Only %s', 'checkmate-checkin' ), $room->name ), chkm_alert_summary( chkm_alert_recipients( $t ) ) );
 		}
 	}
 	if ( count( chkm_alert_open_events( (int) $ws->id ) ) > 1 || ! $event ) {
-		$t = chkm_alert_target( array( 'scope' => 'workspace', 'workspace_id' => (int) $ws->id ) );
+		$t = chkm_alert_target(
+			array(
+				'scope'        => 'workspace',
+				'workspace_id' => (int) $ws->id,
+			)
+		);
 		/* translators: %s: workspace name */
 		$choices[] = array( 'workspace', 0, sprintf( __( 'Everyone checked in across %s', 'checkmate-checkin' ), $ws->name ), chkm_alert_summary( chkm_alert_recipients( $t ) ) );
 	}

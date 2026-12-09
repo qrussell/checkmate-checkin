@@ -789,7 +789,14 @@ function chkm_handle_alert() {
 			),
 			30 * MINUTE_IN_SECONDS
 		);
-		wp_safe_redirect( chkm_app_url( array( 's' => 'alert', 'review' => $token ) ) );
+		wp_safe_redirect(
+			chkm_app_url(
+				array(
+					's'      => 'alert',
+					'review' => $token,
+				)
+			)
+		);
 		exit;
 	}
 
@@ -798,7 +805,14 @@ function chkm_handle_alert() {
 		$draft = '' !== $token ? get_transient( 'chkm_alert_' . $uid . '_' . $token ) : false;
 		if ( ! is_array( $draft ) ) {
 			// Sent already (a second tap), or too old.
-			wp_safe_redirect( chkm_app_url( array( 's' => 'alert', 'm' => 'alert_gone' ) ) );
+			wp_safe_redirect(
+				chkm_app_url(
+					array(
+						's' => 'alert',
+						'm' => 'alert_gone',
+					)
+				)
+			);
 			exit;
 		}
 		delete_transient( 'chkm_alert_' . $uid . '_' . $token );
@@ -808,10 +822,25 @@ function chkm_handle_alert() {
 		}
 		$id = chkm_send_alert( $target, $draft['message'], $draft['template'] );
 		if ( is_wp_error( $id ) ) {
-			wp_safe_redirect( chkm_app_url( array( 's' => 'alert', 'm' => 'alert_' . $id->get_error_code() ) ) );
+			wp_safe_redirect(
+				chkm_app_url(
+					array(
+						's' => 'alert',
+						'm' => 'alert_' . $id->get_error_code(),
+					)
+				)
+			);
 			exit;
 		}
-		wp_safe_redirect( chkm_app_url( array( 's' => 'alert', 'id' => $id, 'm' => 'alert_sent' ) ) );
+		wp_safe_redirect(
+			chkm_app_url(
+				array(
+					's'  => 'alert',
+					'id' => $id,
+					'm'  => 'alert_sent',
+				)
+			)
+		);
 		exit;
 	}
 	wp_safe_redirect( chkm_app_url() );

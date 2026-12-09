@@ -744,7 +744,19 @@ function chkm_notify_pending_signup( $user ) {
 		/* translators: %s: person */
 		sprintf( __( 'New CheckMate account waiting for approval: %s', 'checkmate-checkin' ), $user->display_name ),
 		/* translators: 1: person, 2: email, 3: link */
-		sprintf( __( "%1\$s (%2\$s) created an account. Approve or decline it in the CheckMate app under Users:\n\n%3\$s", 'checkmate-checkin' ), $user->display_name, $user->user_email, chkm_with_pass( chkm_app_url( array( 's' => 'users', 'filter' => 'pending' ) ) ) )
+		sprintf(
+			__( "%1\$s (%2\$s) created an account. Approve or decline it in the CheckMate app under Users:\n\n%3\$s", 'checkmate-checkin' ),
+			$user->display_name,
+			$user->user_email,
+			chkm_with_pass(
+				chkm_app_url(
+					array(
+						's'      => 'users',
+						'filter' => 'pending',
+					)
+				)
+			)
+		)
 	);
 }
 
@@ -833,7 +845,16 @@ function chkm_create_invite( $workspace_id, $email, $role_key ) {
 		return false;
 	}
 	$url = chkm_account_url( array( 'chkm_invite' => $token ) );
-	chkm_log( 'invite_sent', (int) $ws->id, 'invite', (int) $wpdb->insert_id, array( 'email' => $email, 'role' => $role_key ) );
+	chkm_log(
+		'invite_sent',
+		(int) $ws->id,
+		'invite',
+		(int) $wpdb->insert_id,
+		array(
+			'email' => $email,
+			'role'  => $role_key,
+		)
+	);
 	$from = wp_get_current_user();
 	chkm_mail(
 		$email,

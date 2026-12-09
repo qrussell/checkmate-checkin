@@ -149,16 +149,40 @@ function chkm_render_app_schedule() {
 				<?php if ( 'declined' !== $shift->status ) : ?>
 					<div class="chkm-links chkm-shift-actions">
 						<?php if ( 'accepted' !== $shift->status ) : ?>
-							<?php $form( 'answer', array( 'shift_id' => $shift->id, 'answer' => 'accepted' ) ); ?>
+							<?php
+							$form(
+								'answer',
+								array(
+									'shift_id' => $shift->id,
+									'answer'   => 'accepted',
+								)
+							);
+							?>
 								<button type="submit" class="chkm-button"><?php esc_html_e( 'Accept', 'checkmate-checkin' ); ?></button>
 							</form>
 						<?php endif; ?>
 						<?php if ( 'pending' === $shift->status ) : ?>
-							<?php $form( 'answer', array( 'shift_id' => $shift->id, 'answer' => 'declined' ) ); ?>
+							<?php
+							$form(
+								'answer',
+								array(
+									'shift_id' => $shift->id,
+									'answer'   => 'declined',
+								)
+							);
+							?>
 								<button type="submit" class="chkm-small-button chkm-danger"><?php esc_html_e( 'Decline', 'checkmate-checkin' ); ?></button>
 							</form>
 						<?php elseif ( 'accepted' === $shift->status ) : ?>
-							<?php $form( 'answer', array( 'shift_id' => $shift->id, 'answer' => 'swap' ) ); ?>
+							<?php
+							$form(
+								'answer',
+								array(
+									'shift_id' => $shift->id,
+									'answer'   => 'swap',
+								)
+							);
+							?>
 								<button type="submit" class="chkm-small-button"><?php esc_html_e( "I can't make it: ask for a swap", 'checkmate-checkin' ); ?></button>
 							</form>
 						<?php endif; ?>

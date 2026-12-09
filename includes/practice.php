@@ -804,7 +804,15 @@ function chkm_render_practice_banner( $workspace ) {
 		<strong><?php esc_html_e( 'Practice', 'checkmate-checkin' ); ?></strong>
 		<span><?php esc_html_e( 'Sample families only. Nothing is emailed or texted, and nothing counts in real reports.', 'checkmate-checkin' ); ?></span>
 		<?php if ( $guide ) : ?>
-			<a href="<?php echo esc_url( chkm_app_url( array( 's' => 'practice', 'ws' => (int) $workspace->id ) ) ); ?>"><?php esc_html_e( 'Practice guide', 'checkmate-checkin' ); ?></a>
+			<?php
+			$guide_url = chkm_app_url(
+				array(
+					's'  => 'practice',
+					'ws' => (int) $workspace->id,
+				)
+			);
+			?>
+			<a href="<?php echo esc_url( $guide_url ); ?>"><?php esc_html_e( 'Practice guide', 'checkmate-checkin' ); ?></a>
 		<?php endif; ?>
 	</div>
 	<?php

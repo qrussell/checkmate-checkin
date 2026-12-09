@@ -449,7 +449,7 @@ function chkm_render_branding_fields( $name, array $settings, $for_org = false )
 			<div class="chkm-branding-custom">
 				<p>
 					<input type="hidden" class="chkm-logo-id" name="<?php echo esc_attr( $name ); ?>[logo_id]" value="<?php echo esc_attr( (string) $settings['logo_id'] ); ?>">
-					<span class="chkm-logo-preview"><?php if ( '' !== $logo ) : ?><img src="<?php echo esc_url( $logo ); ?>" alt=""><?php endif; ?></span>
+					<span class="chkm-logo-preview"><?php echo '' !== $logo ? '<img src="' . esc_url( $logo ) . '" alt="">' : ''; ?></span>
 					<button type="button" class="button chkm-logo-pick" data-title="<?php esc_attr_e( 'Choose a logo', 'checkmate-checkin' ); ?>"><?php esc_html_e( 'Choose logo', 'checkmate-checkin' ); ?></button>
 					<button type="button" class="button-link chkm-logo-clear"<?php echo '' === $logo ? ' hidden' : ''; ?>><?php esc_html_e( 'Remove logo', 'checkmate-checkin' ); ?></button>
 				</p>

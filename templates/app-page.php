@@ -43,7 +43,7 @@ if ( in_array( $chkm_state['screen'], array( 'workspaces', 'activities' ), true 
 </head>
 <body class="chkm-checkin chkm-app chkm-app-<?php echo esc_attr( $chkm_state['screen'] ); ?><?php echo $chkm_state['station'] ? ' chkm-app-station-mode' : ''; ?>">
 	<header class="chkm-app-bar">
-		<a class="chkm-app-title<?php echo '' !== $chkm_brand['logo'] ? ' chkm-app-title-logo' : ''; ?>" href="<?php echo esc_url( chkm_app_url() ); ?>"><?php chkm_brand_logo( $chkm_brand, '#ffffff' === $chkm_brand['header_ink'] ? 'chkm-logo-plate' : '' ); ?><?php if ( $chkm_brand['show_name'] ) : ?><span><?php echo esc_html( $chkm_org_name ); ?></span><?php endif; ?></a>
+		<a class="chkm-app-title<?php echo '' !== $chkm_brand['logo'] ? ' chkm-app-title-logo' : ''; ?>" href="<?php echo esc_url( chkm_app_url() ); ?>"><?php chkm_brand_logo( $chkm_brand, '#ffffff' === $chkm_brand['header_ink'] ? 'chkm-logo-plate' : '' ); ?><?php echo $chkm_brand['show_name'] ? '<span>' . esc_html( $chkm_org_name ) . '</span>' : ''; ?></a>
 		<span class="chkm-app-bar-end">
 		<?php chkm_theme_switch( true ); ?>
 		<?php if ( $chkm_state['station'] ) : ?>
@@ -69,11 +69,25 @@ if ( in_array( $chkm_state['screen'], array( 'workspaces', 'activities' ), true 
 			<?php endforeach; ?>
 		</nav>
 	<?php endif; ?>
-	<script>window.chkmApp = <?php echo wp_json_encode( array( 'sw' => chkm_app_asset_url( 'sw' ), 'scope' => chkm_app_scope(), 'close' => __( 'Close', 'checkmate-checkin' ), 'jsqr' => CHKM_URL . 'assets/vendor/jsQR.js?ver=1.4.0' ), JSON_UNESCAPED_SLASHES ); ?>;</script>
+	<?php
+	$chkm_app_config = array(
+		'sw'    => chkm_app_asset_url( 'sw' ),
+		'scope' => chkm_app_scope(),
+		'close' => __( 'Close', 'checkmate-checkin' ),
+		'jsqr'  => CHKM_URL . 'assets/vendor/jsQR.js?ver=1.4.0',
+	);
+	?>
+	<script>window.chkmApp = <?php echo wp_json_encode( $chkm_app_config, JSON_UNESCAPED_SLASHES ); ?>;</script>
 	<?php if ( 'offline' !== $chkm_state['screen'] ) : ?>
 		<script>window.chkmOffline = <?php echo wp_json_encode( chkm_offline_client_config(), JSON_UNESCAPED_SLASHES ); ?>;</script>
 	<?php else : ?>
-		<script>window.chkmOffline = <?php echo wp_json_encode( array( 'offlinePage' => true, 'i18n' => chkm_offline_strings() ), JSON_UNESCAPED_SLASHES ); ?>;</script>
+		<?php
+		$chkm_offline_page = array(
+			'offlinePage' => true,
+			'i18n'        => chkm_offline_strings(),
+		);
+		?>
+		<script>window.chkmOffline = <?php echo wp_json_encode( $chkm_offline_page, JSON_UNESCAPED_SLASHES ); ?>;</script>
 	<?php endif; ?>
 	<?php if ( 'pass' === $chkm_state['screen'] ) : ?>
 		<script src="<?php echo esc_url( CHKM_URL . 'assets/vendor/qrcode.js?ver=1.4.4' ); ?>"></script>

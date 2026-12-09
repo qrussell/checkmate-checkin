@@ -217,7 +217,15 @@ function chkm_render_app_user_list() {
 	</form>
 	<nav class="chkm-user-filters" aria-label="<?php esc_attr_e( 'Show', 'checkmate-checkin' ); ?>">
 		<?php foreach ( $filters as $key => $label ) : ?>
-			<a href="<?php echo esc_url( chkm_app_users_url( array( 'filter' => 'all' === $key ? '' : $key, 'q' => $search ) ) ); ?>"<?php echo $key === $filter ? ' aria-current="page"' : ''; ?>>
+			<?php
+			$filter_url = chkm_app_users_url(
+				array(
+					'filter' => 'all' === $key ? '' : $key,
+					'q'      => $search,
+				)
+			);
+			?>
+			<a href="<?php echo esc_url( $filter_url ); ?>"<?php echo $key === $filter ? ' aria-current="page"' : ''; ?>>
 				<?php echo esc_html( $label ); ?>
 				<?php if ( 'pending' === $key && $pending ) : ?>
 					<span class="chkm-user-count"><?php echo esc_html( number_format_i18n( $pending ) ); ?></span>

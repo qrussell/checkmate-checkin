@@ -681,7 +681,15 @@ function chkm_render_app_home() {
 				}
 				?>
 				<li class="chkm-app-tile" style="--chkm-tile:<?php echo esc_attr( chkm_sanitize_color( $ws->color ) ); ?>">
-					<a class="chkm-app-tile-link" href="<?php echo esc_url( chkm_app_url( array( 's' => 'workspace', 'ws' => (int) $ws->id ) ) ); ?>">
+					<?php
+					$tile_url = chkm_app_url(
+						array(
+							's'  => 'workspace',
+							'ws' => (int) $ws->id,
+						)
+					);
+					?>
+					<a class="chkm-app-tile-link" href="<?php echo esc_url( $tile_url ); ?>">
 					<span class="dashicons dashicons-<?php echo esc_attr( $ws->icon ); ?>" aria-hidden="true"></span>
 					<strong><?php echo esc_html( $ws->name ); ?></strong>
 					<?php if ( '' !== $role ) : ?>
@@ -918,7 +926,17 @@ function chkm_render_app_coordinator() {
 						"><?php esc_html_e( 'Edit and registrations', 'checkmate-checkin' ); ?></a>
 					<?php endif; ?>
 					<?php if ( chkm_can_in_event( 'view_reports', $event ) ) : ?>
-						<a href="<?php echo esc_url( chkm_app_url( array( 's' => 'workspaces', 'action' => 'edit', 'workspace' => (int) $event->workspace_id, 'tab' => 'dashboard' ) ) ); ?>"><?php esc_html_e( 'Dashboard', 'checkmate-checkin' ); ?></a>
+						<?php
+						$dash_url = chkm_app_url(
+							array(
+								's'         => 'workspaces',
+								'action'    => 'edit',
+								'workspace' => (int) $event->workspace_id,
+								'tab'       => 'dashboard',
+							)
+						);
+						?>
+						<a href="<?php echo esc_url( $dash_url ); ?>"><?php esc_html_e( 'Dashboard', 'checkmate-checkin' ); ?></a>
 					<?php endif; ?>
 				</p>
 			</li>

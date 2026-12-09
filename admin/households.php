@@ -42,7 +42,12 @@ function chkm_handle_admin_household() {
 	$done = function ( $household_id, $notice ) {
 		wp_safe_redirect(
 			$household_id
-				? chkm_households_admin_url( array( 'household' => $household_id, 'chkm_notice' => $notice ) )
+				? chkm_households_admin_url(
+					array(
+						'household'   => $household_id,
+						'chkm_notice' => $notice,
+					)
+				)
 				: chkm_households_admin_url( array( 'chkm_notice' => $notice ) )
 		);
 		exit;
@@ -209,7 +214,15 @@ function chkm_render_pending_accounts() {
 	}
 	?>
 	<h2><?php esc_html_e( 'New accounts waiting for approval', 'checkmate-checkin' ); ?></h2>
-	<p class="description"><a href="<?php echo esc_url( chkm_app_url( array( 's' => 'users', 'filter' => 'pending' ) ) ); ?>"><?php esc_html_e( 'Manage all accounts in the CheckMate app (Users)', 'checkmate-checkin' ); ?></a></p>
+	<?php
+	$users_url = chkm_app_url(
+		array(
+			's'      => 'users',
+			'filter' => 'pending',
+		)
+	);
+	?>
+	<p class="description"><a href="<?php echo esc_url( $users_url ); ?>"><?php esc_html_e( 'Manage all accounts in the CheckMate app (Users)', 'checkmate-checkin' ); ?></a></p>
 	<table class="widefat striped chkm-narrow-table">
 		<tbody>
 		<?php foreach ( $pending as $user ) : ?>
@@ -217,7 +230,12 @@ function chkm_render_pending_accounts() {
 				<td><strong><?php echo esc_html( $user->display_name ); ?></strong><br><span class="description"><?php echo esc_html( $user->user_email . ' · ' . (string) get_user_meta( $user->ID, 'chkm_phone', true ) ); ?></span></td>
 				<td><?php echo esc_html( get_user_meta( $user->ID, 'chkm_unverified', true ) ? __( 'Email not confirmed yet', 'checkmate-checkin' ) : __( 'Email confirmed', 'checkmate-checkin' ) ); ?></td>
 				<td>
-					<?php foreach ( array( 'approve' => __( 'Approve', 'checkmate-checkin' ), 'decline' => __( 'Decline and delete', 'checkmate-checkin' ) ) as $op => $label ) : ?>
+					<?php
+					foreach ( array(
+						'approve' => __( 'Approve', 'checkmate-checkin' ),
+						'decline' => __( 'Decline and delete', 'checkmate-checkin' ),
+					) as $op => $label ) :
+						?>
 						<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-inline-form">
 							<input type="hidden" name="action" value="chkm_signup_review">
 							<input type="hidden" name="op" value="<?php echo esc_attr( $op ); ?>">
@@ -315,7 +333,18 @@ function chkm_render_households_list( $notice ) {
 	$pages = max( 1, (int) ceil( $found['total'] / $per ) );
 	?>
 	<h1 class="wp-heading-inline"><?php esc_html_e( 'People', 'checkmate-checkin' ); ?></h1>
-	<a class="page-title-action" href="<?php echo esc_url( wp_nonce_url( add_query_arg( array_filter( array( 'action' => 'chkm_export_households', 'q' => $query ) ), admin_url( 'admin-post.php' ) ), 'chkm_export_households' ) ); ?>"><?php esc_html_e( 'Export CSV', 'checkmate-checkin' ); ?></a>
+	<?php
+	$export_url = add_query_arg(
+		array_filter(
+			array(
+				'action' => 'chkm_export_households',
+				'q'      => $query,
+			)
+		),
+		admin_url( 'admin-post.php' )
+	);
+	?>
+	<a class="page-title-action" href="<?php echo esc_url( wp_nonce_url( $export_url, 'chkm_export_households' ) ); ?>"><?php esc_html_e( 'Export CSV', 'checkmate-checkin' ); ?></a>
 	<hr class="wp-header-end">
 	<p class="description"><?php esc_html_e( 'You see the households of the workspaces you belong to (their owner or one of their people has a role there, or they signed up or checked in there), and the ones you added.', 'checkmate-checkin' ); ?></p>
 	<?php chkm_households_notice( $notice ); ?>

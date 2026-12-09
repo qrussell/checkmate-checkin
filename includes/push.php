@@ -238,7 +238,14 @@ function chkm_push_vapid_header( $endpoint, $now = null ) {
 		return '';
 	}
 	$audience = $parts['scheme'] . '://' . $parts['host'] . ( isset( $parts['port'] ) ? ':' . $parts['port'] : '' );
-	$header   = chkm_b64url_encode( wp_json_encode( array( 'typ' => 'JWT', 'alg' => 'ES256' ) ) );
+	$header   = chkm_b64url_encode(
+		wp_json_encode(
+			array(
+				'typ' => 'JWT',
+				'alg' => 'ES256',
+			)
+		)
+	);
 	$claims   = chkm_b64url_encode(
 		wp_json_encode(
 			array(
@@ -636,7 +643,14 @@ add_action( 'admin_post_chkm_push_remove', 'chkm_handle_push_remove' );
 function chkm_handle_push_remove() {
 	check_admin_referer( 'chkm_push_remove' );
 	chkm_push_forget( sanitize_key( wp_unslash( $_POST['device'] ?? '' ) ), get_current_user_id() );
-	wp_safe_redirect( chkm_app_url( array( 's' => 'notifications', 'm' => 'push_removed' ) ) );
+	wp_safe_redirect(
+		chkm_app_url(
+			array(
+				's' => 'notifications',
+				'm' => 'push_removed',
+			)
+		)
+	);
 	exit;
 }
 

@@ -356,7 +356,16 @@ function chkm_handle_setup() {
 				chkm_update_setup_state( array( 'invited' => true ) );
 			}
 			if ( $bad ) {
-				wp_safe_redirect( chkm_setup_url( 'team', $in_app, array( 'chkm_notice' => 'bad_email', 'sent' => $sent ) ) );
+				wp_safe_redirect(
+					chkm_setup_url(
+						'team',
+						$in_app,
+						array(
+							'chkm_notice' => 'bad_email',
+							'sent'        => $sent,
+						)
+					)
+				);
 				exit;
 			}
 			$more = array( 'sent' => $sent );
@@ -584,7 +593,7 @@ function chkm_render_setup_look() {
 				<?php if ( ! $in_app ) : ?>
 					<p>
 						<input type="hidden" class="chkm-logo-id" name="chkm_branding[logo_id]" value="<?php echo esc_attr( (string) $settings['logo_id'] ); ?>">
-						<span class="chkm-logo-preview"><?php if ( '' !== $logo ) : ?><img src="<?php echo esc_url( $logo ); ?>" alt=""><?php endif; ?></span>
+						<span class="chkm-logo-preview"><?php echo '' !== $logo ? '<img src="' . esc_url( $logo ) . '" alt="">' : ''; ?></span>
 						<button type="button" class="button chkm-logo-pick" data-title="<?php esc_attr_e( 'Choose a logo', 'checkmate-checkin' ); ?>"><?php esc_html_e( 'Choose logo', 'checkmate-checkin' ); ?></button>
 						<button type="button" class="button-link chkm-logo-clear"<?php echo '' === $logo ? ' hidden' : ''; ?>><?php esc_html_e( 'Remove logo', 'checkmate-checkin' ); ?></button>
 					</p>

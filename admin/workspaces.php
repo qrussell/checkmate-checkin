@@ -230,7 +230,14 @@ function chkm_handle_workspace() {
 		}
 		$data = chkm_sanitize_workspace( $raw );
 		if ( ! $data ) {
-			wp_safe_redirect( chkm_workspaces_admin_url( array( 'action' => 'new', 'chkm_notice' => 'no_name' ) ) );
+			wp_safe_redirect(
+				chkm_workspaces_admin_url(
+					array(
+						'action'      => 'new',
+						'chkm_notice' => 'no_name',
+					)
+				)
+			);
 			exit;
 		}
 		$org_id = chkm_organizations_enabled() ? absint( $post['organization_id'] ?? 0 ) : 0;
@@ -243,7 +250,14 @@ function chkm_handle_workspace() {
 			chkm_forbidden();
 		}
 		if ( 'limit' === $status ) {
-			wp_safe_redirect( chkm_workspaces_admin_url( array( 'action' => 'new', 'chkm_notice' => 'limit' ) ) );
+			wp_safe_redirect(
+				chkm_workspaces_admin_url(
+					array(
+						'action'      => 'new',
+						'chkm_notice' => 'limit',
+					)
+				)
+			);
 			exit;
 		}
 		$data['organization_id'] = $org_id;
@@ -252,7 +266,14 @@ function chkm_handle_workspace() {
 		if ( 'active' === $status && '' !== $typed_owner ) {
 			$found = chkm_find_user( $typed_owner );
 			if ( ! $found ) {
-				wp_safe_redirect( chkm_workspaces_admin_url( array( 'action' => 'new', 'chkm_notice' => 'no_user' ) ) );
+				wp_safe_redirect(
+					chkm_workspaces_admin_url(
+						array(
+							'action'      => 'new',
+							'chkm_notice' => 'no_user',
+						)
+					)
+				);
 				exit;
 			}
 			$owner = (int) $found->ID;
@@ -720,7 +741,15 @@ function chkm_render_workspaces_list( array $ids, $notice, array $overseen = arr
 				}
 				$roles = chkm_get_workspace_roles( $space->id );
 				?>
-				<a class="chkm-ws-card <?php echo 'active' !== $space->status ? 'chkm-ws-' . esc_attr( $space->status ) : ''; ?>" href="<?php echo esc_url( chkm_workspaces_admin_url( array( 'action' => 'edit', 'workspace' => $space->id ) ) ); ?>" style="border-top-color:<?php echo esc_attr( chkm_sanitize_color( $space->color ) ); ?>">
+				<?php
+				$card_url = chkm_workspaces_admin_url(
+					array(
+						'action'    => 'edit',
+						'workspace' => $space->id,
+					)
+				);
+				?>
+				<a class="chkm-ws-card <?php echo 'active' !== $space->status ? 'chkm-ws-' . esc_attr( $space->status ) : ''; ?>" href="<?php echo esc_url( $card_url ); ?>" style="border-top-color:<?php echo esc_attr( chkm_sanitize_color( $space->color ) ); ?>">
 					<span class="chkm-ws-card-title"><?php chkm_render_workspace_badge( $space ); ?></span>
 					<?php if ( $orgs_on ) : ?>
 						<span class="chkm-ws-card-meta"><?php echo esc_html( $org_names[ $space->organization_id ] ?? '' ); ?></span>
@@ -884,7 +913,16 @@ function chkm_render_overseen_table( array $spaces, array $org_names ) {
 		<?php foreach ( $spaces as $space ) : ?>
 			<?php $owner = $space->owner_id ? get_userdata( (int) $space->owner_id ) : null; ?>
 			<tr>
-				<td><a href="<?php echo esc_url( chkm_workspaces_admin_url( array( 'action' => 'edit', 'workspace' => $space->id, 'tab' => 'oversight' ) ) ); ?>"><?php chkm_render_workspace_badge( $space ); ?></a></td>
+				<?php
+				$oversight_url = chkm_workspaces_admin_url(
+					array(
+						'action'    => 'edit',
+						'workspace' => $space->id,
+						'tab'       => 'oversight',
+					)
+				);
+				?>
+				<td><a href="<?php echo esc_url( $oversight_url ); ?>"><?php chkm_render_workspace_badge( $space ); ?></a></td>
 				<?php if ( $org_names ) : ?>
 					<td><?php echo esc_html( $org_names[ $space->organization_id ] ?? '' ); ?></td>
 				<?php endif; ?>
@@ -1143,7 +1181,16 @@ function chkm_render_workspace_edit( $ws, $tab, $notice ) {
 	<?php if ( $tabs ) : ?>
 		<nav class="nav-tab-wrapper">
 			<?php foreach ( $tabs as $key => $label ) : ?>
-				<a class="nav-tab <?php echo $key === $tab ? 'nav-tab-active' : ''; ?>" href="<?php echo esc_url( chkm_workspaces_admin_url( array( 'action' => 'edit', 'workspace' => $ws->id, 'tab' => $key ) ) ); ?>"><?php echo esc_html( $label ); ?></a>
+				<?php
+				$tab_url = chkm_workspaces_admin_url(
+					array(
+						'action'    => 'edit',
+						'workspace' => $ws->id,
+						'tab'       => $key,
+					)
+				);
+				?>
+				<a class="nav-tab <?php echo $key === $tab ? 'nav-tab-active' : ''; ?>" href="<?php echo esc_url( $tab_url ); ?>"><?php echo esc_html( $label ); ?></a>
 			<?php endforeach; ?>
 		</nav>
 	<?php endif; ?>

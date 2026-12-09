@@ -124,7 +124,15 @@ function chkm_render_app_manage_links() {
 			<a class="chkm-button chkm-button-secondary" href="<?php echo esc_url( chkm_app_url( array( 's' => 'workspaces' ) ) ); ?>"><?php esc_html_e( 'Manage workspaces', 'checkmate-checkin' ); ?></a>
 		<?php endif; ?>
 		<?php if ( current_user_can( 'chkm_create_workspace' ) ) : ?>
-			<a class="chkm-button chkm-button-secondary" href="<?php echo esc_url( chkm_app_url( array( 's' => 'workspaces', 'action' => 'new' ) ) ); ?>"><?php esc_html_e( 'New workspace', 'checkmate-checkin' ); ?></a>
+			<?php
+			$new_url = chkm_app_url(
+				array(
+					's'      => 'workspaces',
+					'action' => 'new',
+				)
+			);
+			?>
+			<a class="chkm-button chkm-button-secondary" href="<?php echo esc_url( $new_url ); ?>"><?php esc_html_e( 'New workspace', 'checkmate-checkin' ); ?></a>
 		<?php endif; ?>
 	</p>
 	<?php
