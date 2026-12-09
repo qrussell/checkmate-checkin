@@ -19,7 +19,9 @@ All code changes for the release must already be merged. Do the bump in a `relea
 
 1. Bump the version in two places:
    - `Version:` and `CHKM_VERSION` in `checkmate-checkin.php`
-   - `Stable tag:` in `readme.txt` (and `Tested up to:` if WordPress compatibility changed)
+   - `Stable tag:` in `readme.txt`
+
+   Also check `Tested up to:` in `readme.txt` against the latest WordPress release and raise it after trying the plugin on that version. WordPress reads it from the release's tag, so sites show "not tested with your current version of WordPress" until a release carries the new value.
 2. Write the release notes in two places, with the same changes in each:
    - a `## X.Y.Z (YYYY-MM-DD)` section at the top of `CHANGELOG.md`: a one-line summary, then `### New`, `### Security`, `### Fixes`, `### Under the hood`, `### Upgrading` as needed. This section becomes the release notes on **both** GitLab and GitHub, word for word, so write for site owners and use full links (not `docs/...` paths).
    - a short `= X.Y.Z =` entry under `== Changelog ==` in `readme.txt`, for WordPress.
