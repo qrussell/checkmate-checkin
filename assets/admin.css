@@ -603,3 +603,70 @@
 	margin-bottom: 4px;
 	gap: 4px;
 }
+
+/* Import tab (admin/import.php). */
+.chkm-import-map {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+	gap: 0 16px;
+}
+
+.chkm-import-map label {
+	display: block;
+	font-weight: 600;
+}
+
+.chkm-import-map select {
+	width: 100%;
+	max-width: 100%;
+}
+
+.chkm-import-families {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.chkm-import-families > li {
+	margin: 0 0 8px;
+	padding: 8px 12px;
+	border: 1px solid #dcdcde;
+	border-radius: 6px;
+}
+
+.chkm-import-families ul {
+	margin: 4px 0 0 18px;
+	list-style: disc;
+}
+
+.chkm-import-family {
+	margin: 0;
+}
+
+.chkm-import-tag {
+	display: inline-block;
+	margin-left: 4px;
+	padding: 0 8px;
+	border-radius: 9px;
+	background: #f0f0f1;
+	font-size: 11px;
+	font-weight: 600;
+}
+
+.chkm-import-new {
+	background: #d1e7dd;
+	color: #0a3622;
+}
+
+.chkm-import-alert {
+	display: inline-block;
+	padding: 0 6px;
+	border-radius: 4px;
+	background: #fcf0f1;
+	color: #8a2424;
+	font-size: 12px;
+}
+
+.chkm-import-cancel {
+	color: #b32d2e;
+}

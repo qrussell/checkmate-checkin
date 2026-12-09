@@ -59,6 +59,7 @@ require_once CHKM_DIR . 'includes/photos.php';
 require_once CHKM_DIR . 'includes/practice.php';
 require_once CHKM_DIR . 'includes/alerts.php';
 require_once CHKM_DIR . 'includes/posters.php';
+require_once CHKM_DIR . 'includes/import.php';
 require_once CHKM_DIR . 'public/registration.php';
 require_once CHKM_DIR . 'public/checkin.php';
 require_once CHKM_DIR . 'public/account.php';
@@ -75,6 +76,7 @@ require_once CHKM_DIR . 'admin/organizations.php';
 require_once CHKM_DIR . 'admin/events.php';
 require_once CHKM_DIR . 'admin/volunteers.php';
 require_once CHKM_DIR . 'admin/households.php';
+require_once CHKM_DIR . 'admin/import.php';
 require_once CHKM_DIR . 'admin/reports.php';
 require_once CHKM_DIR . 'admin/users.php';
 
