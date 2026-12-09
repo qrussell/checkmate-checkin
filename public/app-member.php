@@ -21,8 +21,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 function chkm_app_signup_events() {
 	$mine = array_keys( chkm_user_workspace_permissions( get_current_user_id() ) );
 	$now  = current_time( 'mysql', true );
-	$list = [];
-	foreach ( chkm_get_events( [ 'status' => 'open' ] ) as $event ) {
+	$list = array();
+	foreach ( chkm_get_events( array( 'status' => 'open' ) ) as $event ) {
 		if ( 'open' !== chkm_registration_state( $event, $now ) ) {
 			continue;
 		}
@@ -74,10 +74,10 @@ function chkm_handle_app_shift() {
 	}
 	wp_safe_redirect(
 		chkm_app_url(
-			[
+			array(
 				's' => 'schedule',
 				'm' => $msg,
-			]
+			)
 		)
 	);
 	exit;
@@ -89,11 +89,11 @@ function chkm_render_app_pass() {
 	echo '<h1>' . esc_html__( 'My pass', 'checkmate-checkin' ) . '</h1>';
 	if ( ! $household ) {
 		echo '<p>' . esc_html__( 'Set up your household first. Your pass then shows here.', 'checkmate-checkin' ) . '</p>';
-		echo '<p><a class="chkm-button" href="' . esc_url( chkm_app_url( [ 's' => 'household' ] ) ) . '">' . esc_html__( 'Set up my household', 'checkmate-checkin' ) . '</a></p>';
+		echo '<p><a class="chkm-button" href="' . esc_url( chkm_app_url( array( 's' => 'household' ) ) ) . '">' . esc_html__( 'Set up my household', 'checkmate-checkin' ) . '</a></p>';
 		return;
 	}
 	chkm_render_pickup_code_cards();
-	$names = [];
+	$names = array();
 	foreach ( chkm_get_household_members( $household->id ) as $member ) {
 		$names[] = $member->first_name;
 	}
@@ -116,14 +116,14 @@ function chkm_render_app_schedule() {
 	$today    = chkm_site_today();
 	$statuses = chkm_shift_statuses();
 	$shifts   = chkm_get_shifts(
-		[
+		array(
 			'user_id' => $uid,
 			'from'    => $today,
-		]
+		)
 	);
 	$swaps    = chkm_open_swaps_for( $uid );
 	$blocks   = chkm_get_blockouts( $uid, true );
-	$form     = function ( $op, array $fields = [] ) {
+	$form     = function ( $op, array $fields = array() ) {
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="chkm-inline">';
 		echo '<input type="hidden" name="action" value="chkm_app_shift">';
 		echo '<input type="hidden" name="op" value="' . esc_attr( $op ) . '">';
@@ -132,7 +132,7 @@ function chkm_render_app_schedule() {
 		}
 		wp_nonce_field( 'chkm_app_shift' );
 	};
-	$day = function ( $date ) {
+	$day      = function ( $date ) {
 		return wp_date( 'l, ' . get_option( 'date_format' ), strtotime( $date . ' 12:00:00 UTC' ), new DateTimeZone( 'UTC' ) );
 	};
 	?>
@@ -149,16 +149,40 @@ function chkm_render_app_schedule() {
 				<?php if ( 'declined' !== $shift->status ) : ?>
 					<div class="chkm-links chkm-shift-actions">
 						<?php if ( 'accepted' !== $shift->status ) : ?>
-							<?php $form( 'answer', [ 'shift_id' => $shift->id, 'answer' => 'accepted' ] ); ?>
+							<?php
+							$form(
+								'answer',
+								array(
+									'shift_id' => $shift->id,
+									'answer'   => 'accepted',
+								)
+							);
+							?>
 								<button type="submit" class="chkm-button"><?php esc_html_e( 'Accept', 'checkmate-checkin' ); ?></button>
 							</form>
 						<?php endif; ?>
 						<?php if ( 'pending' === $shift->status ) : ?>
-							<?php $form( 'answer', [ 'shift_id' => $shift->id, 'answer' => 'declined' ] ); ?>
+							<?php
+							$form(
+								'answer',
+								array(
+									'shift_id' => $shift->id,
+									'answer'   => 'declined',
+								)
+							);
+							?>
 								<button type="submit" class="chkm-small-button chkm-danger"><?php esc_html_e( 'Decline', 'checkmate-checkin' ); ?></button>
 							</form>
 						<?php elseif ( 'accepted' === $shift->status ) : ?>
-							<?php $form( 'answer', [ 'shift_id' => $shift->id, 'answer' => 'swap' ] ); ?>
+							<?php
+							$form(
+								'answer',
+								array(
+									'shift_id' => $shift->id,
+									'answer'   => 'swap',
+								)
+							);
+							?>
 								<button type="submit" class="chkm-small-button"><?php esc_html_e( "I can't make it: ask for a swap", 'checkmate-checkin' ); ?></button>
 							</form>
 						<?php endif; ?>
@@ -175,7 +199,7 @@ function chkm_render_app_schedule() {
 				<li class="chkm-section chkm-shift">
 					<strong><?php echo esc_html( $shift->position_name ); ?></strong>
 					<span class="chkm-meta"><?php echo esc_html( $shift->event_title . ' · ' . $day( $shift->session_date ) ); ?></span>
-					<?php $form( 'take', [ 'shift_id' => $shift->id ] ); ?>
+					<?php $form( 'take', array( 'shift_id' => $shift->id ) ); ?>
 						<button type="submit" class="chkm-button"><?php esc_html_e( 'Take this shift', 'checkmate-checkin' ); ?></button>
 					</form>
 				</li>
@@ -192,7 +216,7 @@ function chkm_render_app_schedule() {
 					<?php if ( '' !== $block->note ) : ?>
 						<span class="chkm-meta"><?php echo esc_html( $block->note ); ?></span>
 					<?php endif; ?>
-					<?php $form( 'delete_blockout', [ 'blockout_id' => $block->id ] ); ?>
+					<?php $form( 'delete_blockout', array( 'blockout_id' => $block->id ) ); ?>
 						<button type="submit" class="chkm-small-button chkm-danger"><?php esc_html_e( 'Remove', 'checkmate-checkin' ); ?></button>
 					</form>
 				</li>
@@ -230,7 +254,7 @@ function chkm_render_app_signup() {
 			echo '<span class="chkm-app-dot" style="background:' . esc_attr( chkm_sanitize_color( $ws->color ) ) . '" aria-hidden="true"></span>';
 		}
 		echo '<strong>' . esc_html( $event->title ) . '</strong>';
-		$meta = array_filter( [ chkm_event_when( $event ), $ws ? $ws->name : '' ] );
+		$meta = array_filter( array( chkm_event_when( $event ), $ws ? $ws->name : '' ) );
 		if ( $meta ) {
 			echo '<span>' . esc_html( implode( ' · ', $meta ) ) . '</span>';
 		}
@@ -250,13 +274,13 @@ function chkm_render_app_signup() {
 function chkm_household_pickup_codes( $household_id ) {
 	global $wpdb;
 	if ( ! $household_id ) {
-		return [];
+		return array();
 	}
 	$table = chkm_table( 'attendance' );
 	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table().
 	$sql  = $wpdb->prepare( "SELECT a.* FROM {$table} a LEFT JOIN {$table} o ON o.checkin_id = a.id AND o.action = 'check_out' WHERE a.household_id = %d AND a.action = 'check_in' AND a.pickup_code <> '' AND o.id IS NULL AND a.created_at >= %s ORDER BY a.created_at ASC, a.id ASC", absint( $household_id ), gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS ) );
 	$rows = (array) $wpdb->get_results( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- prepared above.
-	$out  = [];
+	$out  = array();
 	foreach ( $rows as $row ) {
 		$event = chkm_get_event( (int) $row->event_id );
 		if ( ! $event || 'open' !== $event->status ) {
@@ -267,11 +291,11 @@ function chkm_household_pickup_codes( $household_id ) {
 		}
 		$key = (int) $event->id . ':' . $row->pickup_code;
 		if ( ! isset( $out[ $key ] ) ) {
-			$out[ $key ] = [
+			$out[ $key ] = array(
 				'event' => $event,
 				'code'  => (string) $row->pickup_code,
-				'names' => [],
-			];
+				'names' => array(),
+			);
 		}
 		$out[ $key ]['names'][] = (string) $row->member_name;
 	}
@@ -285,7 +309,7 @@ function chkm_household_pickup_codes( $household_id ) {
  */
 function chkm_render_pickup_code_cards() {
 	$household = chkm_get_household_for_user( get_current_user_id() );
-	$codes     = $household ? chkm_household_pickup_codes( (int) $household->id ) : [];
+	$codes     = $household ? chkm_household_pickup_codes( (int) $household->id ) : array();
 	if ( ! $codes ) {
 		return;
 	}

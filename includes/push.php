@@ -108,10 +108,10 @@ function chkm_push_key_point( $key ) {
  */
 function chkm_push_new_key() {
 	return openssl_pkey_new(
-		[
+		array(
 			'private_key_type' => OPENSSL_KEYTYPE_EC,
 			'curve_name'       => 'prime256v1',
-		]
+		)
 	);
 }
 
@@ -183,10 +183,10 @@ function chkm_push_keys() {
 	if ( '' === $point ) {
 		return null;
 	}
-	$keys = [
+	$keys = array(
 		'public'  => chkm_b64url_encode( $point ),
 		'private' => $pem,
-	];
+	);
 	update_option( CHKM_PUSH_KEYS_OPTION, $keys, false );
 	return $keys;
 }
@@ -238,19 +238,26 @@ function chkm_push_vapid_header( $endpoint, $now = null ) {
 		return '';
 	}
 	$audience = $parts['scheme'] . '://' . $parts['host'] . ( isset( $parts['port'] ) ? ':' . $parts['port'] : '' );
-	$header   = chkm_b64url_encode( wp_json_encode( [ 'typ' => 'JWT', 'alg' => 'ES256' ] ) );
+	$header   = chkm_b64url_encode(
+		wp_json_encode(
+			array(
+				'typ' => 'JWT',
+				'alg' => 'ES256',
+			)
+		)
+	);
 	$claims   = chkm_b64url_encode(
 		wp_json_encode(
-			[
+			array(
 				'aud' => $audience,
 				'exp' => ( null === $now ? time() : (int) $now ) + 12 * HOUR_IN_SECONDS,
 				'sub' => chkm_push_subject(),
-			],
+			),
 			JSON_UNESCAPED_SLASHES
 		)
 	);
-	$der = '';
-	$key = openssl_pkey_get_private( $keys['private'] );
+	$der      = '';
+	$key      = openssl_pkey_get_private( $keys['private'] );
 	if ( ! $key || ! openssl_sign( $header . '.' . $claims, $der, $key, OPENSSL_ALGO_SHA256 ) ) {
 		return '';
 	}
@@ -329,7 +336,7 @@ function chkm_push_endpoint_allowed( $endpoint ) {
 	 *
 	 * @param string[] $hosts Hosts.
 	 */
-	$hosts = (array) apply_filters( 'chkm_push_hosts', [ 'fcm.googleapis.com', 'android.googleapis.com', 'updates.push.services.mozilla.com', '.push.apple.com', '.notify.windows.com' ] );
+	$hosts = (array) apply_filters( 'chkm_push_hosts', array( 'fcm.googleapis.com', 'android.googleapis.com', 'updates.push.services.mozilla.com', '.push.apple.com', '.notify.windows.com' ) );
 	foreach ( $hosts as $allowed ) {
 		$allowed = strtolower( (string) $allowed );
 		if ( '' === $allowed ) {
@@ -359,8 +366,8 @@ function chkm_push_hash( $endpoint ) {
  * @return array<string, array> By device hash.
  */
 function chkm_push_devices( $user_id ) {
-	$subs = $user_id ? get_user_meta( (int) $user_id, CHKM_PUSH_META, true ) : [];
-	return is_array( $subs ) ? $subs : [];
+	$subs = $user_id ? get_user_meta( (int) $user_id, CHKM_PUSH_META, true ) : array();
+	return is_array( $subs ) ? $subs : array();
 }
 
 /**
@@ -413,13 +420,13 @@ function chkm_push_device_label( $agent ) {
 function chkm_push_forget( $hash, $user_id = null ) {
 	$hash  = preg_replace( '/[^a-f0-9]/', '', (string) $hash );
 	$users = null === $user_id ? get_users(
-		[
+		array(
 			'meta_key'   => CHKM_PUSH_INDEX_META, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- rare: subscribe and sign-out.
 			'meta_value' => $hash, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
 			'fields'     => 'ID',
-		]
-	) : [ (int) $user_id ];
-	$n = 0;
+		)
+	) : array( (int) $user_id );
+	$n     = 0;
 	foreach ( $users as $uid ) {
 		$subs = chkm_push_devices( (int) $uid );
 		if ( isset( $subs[ $hash ] ) ) {
@@ -455,7 +462,7 @@ function chkm_push_subscribe( $user_id, $endpoint, $p256dh, $auth, $label = '' )
 	$hash = chkm_push_hash( $endpoint );
 	chkm_push_forget( $hash );
 	$subs          = chkm_push_devices( $user_id );
-	$subs[ $hash ] = [
+	$subs[ $hash ] = array(
 		'endpoint' => $endpoint,
 		'p256dh'   => chkm_b64url_encode( $point ),
 		'auth'     => chkm_b64url_encode( chkm_b64url_decode( $auth ) ),
@@ -463,7 +470,7 @@ function chkm_push_subscribe( $user_id, $endpoint, $p256dh, $auth, $label = '' )
 		'created'  => time(),
 		'last_ok'  => 0,
 		'fails'    => 0,
-	];
+	);
 	while ( count( $subs ) > CHKM_PUSH_MAX_DEVICES ) {
 		$oldest = array_keys( $subs )[0];
 		unset( $subs[ $oldest ] );
@@ -486,7 +493,7 @@ function chkm_push_subscribe( $user_id, $endpoint, $p256dh, $auth, $label = '' )
  * @param array $opts    urgent (bool), ttl (seconds).
  * @return string sent, gone (remove the device) or failed.
  */
-function chkm_push_send_one( array $sub, array $message, array $opts = [] ) {
+function chkm_push_send_one( array $sub, array $message, array $opts = array() ) {
 	if ( ! chkm_push_endpoint_allowed( $sub['endpoint'] ?? '' ) ) {
 		return 'gone';
 	}
@@ -497,23 +504,23 @@ function chkm_push_send_one( array $sub, array $message, array $opts = [] ) {
 	}
 	$response = wp_safe_remote_post(
 		$sub['endpoint'],
-		[
+		array(
 			'timeout' => 10,
-			'headers' => [
+			'headers' => array(
 				'Authorization'    => $auth,
 				'Content-Type'     => 'application/octet-stream',
 				'Content-Encoding' => 'aes128gcm',
 				'TTL'              => (string) (int) ( $opts['ttl'] ?? DAY_IN_SECONDS ),
 				'Urgency'          => ! empty( $opts['urgent'] ) ? 'high' : 'normal',
-			],
+			),
 			'body'    => $body,
-		]
+		)
 	);
-	$code = is_wp_error( $response ) ? 0 : (int) wp_remote_retrieve_response_code( $response );
+	$code     = is_wp_error( $response ) ? 0 : (int) wp_remote_retrieve_response_code( $response );
 	if ( $code >= 200 && $code < 300 ) {
 		return 'sent';
 	}
-	return in_array( $code, [ 404, 410 ], true ) ? 'gone' : 'failed';
+	return in_array( $code, array( 404, 410 ), true ) ? 'gone' : 'failed';
 }
 
 /**
@@ -525,20 +532,20 @@ function chkm_push_send_one( array $sub, array $message, array $opts = [] ) {
  * @param array $opts    urgent (bool), ttl (seconds).
  * @return int Devices the push service accepted it for.
  */
-function chkm_push_to_user( $user_id, array $message, array $opts = [] ) {
+function chkm_push_to_user( $user_id, array $message, array $opts = array() ) {
 	$subs = chkm_push_devices( $user_id );
 	if ( ! $subs || ! chkm_push_ready() ) {
 		return 0;
 	}
-	$icon    = get_site_icon_url( 192 );
-	$message = array_merge(
-		[
+	$icon             = get_site_icon_url( 192 );
+	$message          = array_merge(
+		array(
 			'title' => '',
 			'body'  => '',
 			'url'   => function_exists( 'chkm_app_url' ) ? chkm_app_url() : home_url( '/' ),
 			'tag'   => '',
 			'icon'  => '' !== $icon ? $icon : CHKM_URL . 'assets/app-icon-192.png',
-		],
+		),
 		array_filter( $message, 'strlen' )
 	);
 	$message['title'] = mb_substr( wp_strip_all_tags( (string) $message['title'] ), 0, 120 );
@@ -579,11 +586,11 @@ add_action( 'wp_ajax_chkm_push', 'chkm_handle_push_ajax' );
  */
 function chkm_handle_push_ajax() {
 	if ( ! check_ajax_referer( 'chkm_push', 'nonce', false ) ) {
-		wp_send_json_error( [ 'message' => __( 'This page is out of date. Reload it and try again.', 'checkmate-checkin' ) ], 403 );
+		wp_send_json_error( array( 'message' => __( 'This page is out of date. Reload it and try again.', 'checkmate-checkin' ) ), 403 );
 	}
 	$user_id  = get_current_user_id();
 	$op       = sanitize_key( wp_unslash( $_POST['op'] ?? '' ) );
-	$endpoint = esc_url_raw( wp_unslash( $_POST['endpoint'] ?? '' ), [ 'https' ] );
+	$endpoint = esc_url_raw( wp_unslash( $_POST['endpoint'] ?? '' ), array( 'https' ) );
 	$hash     = '' !== $endpoint ? chkm_push_hash( $endpoint ) : '';
 	$mine     = '' !== $hash && isset( chkm_push_devices( $user_id )[ $hash ] );
 
@@ -597,37 +604,37 @@ function chkm_handle_push_ajax() {
 				chkm_push_device_label( (string) wp_unslash( $_SERVER['HTTP_USER_AGENT'] ?? '' ) )
 			);
 			if ( is_wp_error( $result ) ) {
-				wp_send_json_error( [ 'message' => $result->get_error_message() ], 400 );
+				wp_send_json_error( array( 'message' => $result->get_error_message() ), 400 );
 			}
 			setcookie( CHKM_PUSH_COOKIE, $result, time() + YEAR_IN_SECONDS, COOKIEPATH, COOKIE_DOMAIN, is_ssl(), true );
-			wp_send_json_success( [ 'on' => true ] );
+			wp_send_json_success( array( 'on' => true ) );
 			break;
 		case 'unsubscribe':
 			if ( '' !== $hash ) {
 				chkm_push_forget( $hash, $user_id );
 			}
-			wp_send_json_success( [ 'on' => false ] );
+			wp_send_json_success( array( 'on' => false ) );
 			break;
 		case 'test':
 			if ( ! $mine ) {
-				wp_send_json_error( [ 'message' => __( 'Turn notifications on first.', 'checkmate-checkin' ) ], 400 );
+				wp_send_json_error( array( 'message' => __( 'Turn notifications on first.', 'checkmate-checkin' ) ), 400 );
 			}
 			$sent = 'sent' === chkm_push_send_one(
 				chkm_push_devices( $user_id )[ $hash ],
-				[
+				array(
 					'title' => chkm_organization_name(),
 					'body'  => __( 'Notifications work on this device.', 'checkmate-checkin' ),
-					'url'   => chkm_app_url( [ 's' => 'notifications' ] ),
+					'url'   => chkm_app_url( array( 's' => 'notifications' ) ),
 					'tag'   => 'chkm-test',
-				]
+				)
 			);
 			if ( ! $sent ) {
-				wp_send_json_error( [ 'message' => __( 'The notification could not be sent. Turn notifications off and on again.', 'checkmate-checkin' ) ], 502 );
+				wp_send_json_error( array( 'message' => __( 'The notification could not be sent. Turn notifications off and on again.', 'checkmate-checkin' ) ), 502 );
 			}
-			wp_send_json_success( [ 'message' => __( 'Sent. It should show in a few seconds.', 'checkmate-checkin' ) ] );
+			wp_send_json_success( array( 'message' => __( 'Sent. It should show in a few seconds.', 'checkmate-checkin' ) ) );
 			break;
 		default:
-			wp_send_json_success( [ 'on' => $mine ] );
+			wp_send_json_success( array( 'on' => $mine ) );
 	}
 }
 
@@ -636,7 +643,14 @@ add_action( 'admin_post_chkm_push_remove', 'chkm_handle_push_remove' );
 function chkm_handle_push_remove() {
 	check_admin_referer( 'chkm_push_remove' );
 	chkm_push_forget( sanitize_key( wp_unslash( $_POST['device'] ?? '' ) ), get_current_user_id() );
-	wp_safe_redirect( chkm_app_url( [ 's' => 'notifications', 'm' => 'push_removed' ] ) );
+	wp_safe_redirect(
+		chkm_app_url(
+			array(
+				's' => 'notifications',
+				'm' => 'push_removed',
+			)
+		)
+	);
 	exit;
 }
 
@@ -661,11 +675,11 @@ function chkm_push_forget_on_logout( $user_id = 0 ) {
  * @return array
  */
 function chkm_push_client_config() {
-	return [
+	return array(
 		'key'   => chkm_push_public_key(),
 		'ajax'  => admin_url( 'admin-ajax.php' ),
 		'nonce' => wp_create_nonce( 'chkm_push' ),
-		'i18n'  => [
+		'i18n'  => array(
 			'on'          => __( 'Notifications are on for this device.', 'checkmate-checkin' ),
 			'off'         => __( 'Notifications are off for this device.', 'checkmate-checkin' ),
 			'blocked'     => __( 'Notifications are blocked for this site. Allow them in your phone or browser settings, then come back.', 'checkmate-checkin' ),
@@ -673,6 +687,6 @@ function chkm_push_client_config() {
 			'install'     => __( 'On iPhone and iPad, notifications work only in the installed app. Add it to your Home Screen first, then open it from there.', 'checkmate-checkin' ),
 			'working'     => __( 'One moment…', 'checkmate-checkin' ),
 			'failed'      => __( 'That did not work. Try again.', 'checkmate-checkin' ),
-		],
-	];
+		),
+	);
 }

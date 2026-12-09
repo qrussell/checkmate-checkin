@@ -24,7 +24,7 @@ $chkm_share_icon   = '<svg class="chkm-install-share" viewBox="0 0 24 24" width=
 		<p class="chkm-install-title"><?php esc_html_e( 'Install the app', 'checkmate-checkin' ); ?></p>
 		<?php if ( 'link' === $chkm_install_mode ) : ?>
 			<p class="chkm-install-text"><?php esc_html_e( 'Check in and sign up faster next time, right from your home screen.', 'checkmate-checkin' ); ?></p>
-			<a class="chkm-install-go" data-show="link" href="<?php echo esc_url( chkm_app_url( [ 'install' => '1' ] ) ); ?>" hidden><?php esc_html_e( 'Get the app', 'checkmate-checkin' ); ?></a>
+			<a class="chkm-install-go" data-show="link" href="<?php echo esc_url( chkm_app_url( array( 'install' => '1' ) ) ); ?>" hidden><?php esc_html_e( 'Get the app', 'checkmate-checkin' ); ?></a>
 		<?php else : ?>
 			<p class="chkm-install-text"><?php esc_html_e( 'Open it from your home screen, full screen, like any other app.', 'checkmate-checkin' ); ?></p>
 			<button type="button" class="chkm-install-go" data-show="prompt" hidden><?php esc_html_e( 'Install', 'checkmate-checkin' ); ?></button>

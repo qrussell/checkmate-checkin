@@ -22,20 +22,20 @@ delete_option( 'chkm_access' ); // Holds the Turnstile secret.
 delete_option( 'chkm_access_key' );
 delete_option( 'chkm_push_vapid' ); // The site's private key for app notifications.
 // Devices with app notifications on: useless without the key above.
-foreach ( [ 'chkm_push_subs', 'chkm_push_endpoint' ] as $chkm_meta ) {
+foreach ( array( 'chkm_push_subs', 'chkm_push_endpoint' ) as $chkm_meta ) {
 	delete_metadata( 'user', 0, $chkm_meta, '', true );
 }
 wp_clear_scheduled_hook( 'chkm_shift_reminders' );
 wp_clear_scheduled_hook( 'chkm_registration_reminders' );
 wp_clear_scheduled_hook( 'chkm_screening_cleanup' );
 
-$chkm_opts = get_option( 'chkm_settings', [] );
+$chkm_opts = get_option( 'chkm_settings', array() );
 if ( empty( $chkm_opts['delete_on_uninstall'] ) ) {
 	return;
 }
 
 global $wpdb;
-foreach ( [ 'organizations', 'organization_people', 'user_logins', 'invites', 'access_grants', 'stations', 'workspaces', 'workspace_roles', 'workspace_people', 'audit_log', 'households', 'members', 'authorized_adults', 'events', 'attendance', 'registrations', 'registration_people', 'rooms', 'positions', 'assignments', 'blockouts', 'alerts', 'alert_recipients' ] as $chkm_table ) {
+foreach ( array( 'organizations', 'organization_people', 'user_logins', 'invites', 'access_grants', 'stations', 'workspaces', 'workspace_roles', 'workspace_people', 'audit_log', 'households', 'members', 'authorized_adults', 'events', 'attendance', 'registrations', 'registration_people', 'rooms', 'positions', 'assignments', 'blockouts', 'alerts', 'alert_recipients' ) as $chkm_table ) {
 	$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}chkm_{$chkm_table}" ); // phpcs:ignore WordPress.DB.PreparedSQL,WordPress.DB.DirectDatabaseQuery,WordPress.DB.DirectDatabaseQuery.SchemaChange
 }
 $chkm_up  = wp_upload_dir( null, false );
@@ -59,6 +59,6 @@ delete_option( 'chkm_org_branding' );
 delete_option( 'chkm_app_page' );
 delete_option( 'chkm_send_alerts_granted' );
 $wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE 'chkm\_suspended\_from\_%'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-foreach ( [ 'chkm_unverified', 'chkm_pending', 'chkm_no_password', 'chkm_phone', 'chkm_contact_pref' ] as $chkm_meta ) {
+foreach ( array( 'chkm_unverified', 'chkm_pending', 'chkm_no_password', 'chkm_phone', 'chkm_contact_pref' ) as $chkm_meta ) {
 	delete_metadata( 'user', 0, $chkm_meta, '', true );
 }

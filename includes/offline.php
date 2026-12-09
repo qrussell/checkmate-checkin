@@ -36,12 +36,12 @@ define( 'CHKM_OFFLINE_SYNC_MAX', 500 );
  * @return array{enabled: bool, days: int}
  */
 function chkm_offline_settings() {
-	$saved = get_option( 'chkm_settings', [] );
-	$saved = is_array( $saved ) ? $saved : [];
-	return [
+	$saved = get_option( 'chkm_settings', array() );
+	$saved = is_array( $saved ) ? $saved : array();
+	return array(
 		'enabled' => ! empty( $saved['offline'] ),
 		'days'    => max( 1, min( 30, absint( $saved['offline_days'] ?? 7 ) ) ),
-	];
+	);
 }
 
 /**
@@ -51,11 +51,11 @@ function chkm_offline_settings() {
  * @return array{list: bool, staff: bool, check_out: bool}
  */
 function chkm_offline_access( $event ) {
-	$none = [
+	$none = array(
 		'list'      => false,
 		'staff'     => false,
 		'check_out' => false,
-	];
+	);
 	if ( ! $event || ! chkm_offline_settings()['enabled'] || 'open' !== $event->status || empty( $event->checkin_enabled ) ) {
 		return $none;
 	}
@@ -69,20 +69,20 @@ function chkm_offline_access( $event ) {
 			return $none;
 		}
 		$staff = chkm_station_can( $station, 'run_station', (int) $ws->id );
-		return [
+		return array(
 			'list'      => true,
 			'staff'     => $staff,
 			'check_out' => $staff && chkm_station_can( $station, 'check_out', (int) $ws->id ),
-		];
+		);
 	}
 	if ( ! is_user_logged_in() || ! chkm_can( 'run_station', (int) $ws->id ) ) {
 		return $none;
 	}
-	return [
+	return array(
 		'list'      => true,
 		'staff'     => true,
 		'check_out' => chkm_can( 'check_out', (int) $ws->id ),
-	];
+	);
 }
 
 /**
@@ -92,25 +92,25 @@ function chkm_offline_access( $event ) {
  */
 function chkm_offline_events_for_device() {
 	if ( ! chkm_offline_settings()['enabled'] ) {
-		return [];
+		return array();
 	}
 	$station = chkm_acting_station();
 	if ( $station ) {
-		$ids = [ (int) $station->workspace_id ];
+		$ids = array( (int) $station->workspace_id );
 	} elseif ( is_user_logged_in() ) {
 		$ids = chkm_workspace_ids_where( 'run_station' );
 	} else {
-		return [];
+		return array();
 	}
 	if ( ! $ids ) {
-		return [];
+		return array();
 	}
-	$out = [];
+	$out = array();
 	foreach ( chkm_get_events(
-		[
+		array(
 			'status'        => 'open',
 			'workspace_ids' => $ids,
-		]
+		)
 	) as $event ) {
 		if ( chkm_offline_access( $event )['list'] && chkm_checkin_is_open( $event ) ) {
 			$out[] = $event;
@@ -162,7 +162,7 @@ function chkm_offline_roster( $event, array $access ) {
 	$salt   = wp_generate_password( 24, false, false );
 	$today  = chkm_site_today();
 	$grades = chkm_grades();
-	$homes  = [];
+	$homes  = array();
 	$ids    = chkm_offline_household_ids( $event );
 	if ( $ids ) {
 		$h   = chkm_table( 'households' );
@@ -171,23 +171,23 @@ function chkm_offline_roster( $event, array $access ) {
 		$hhs = (array) $wpdb->get_results( "SELECT id, household_name, household_code FROM {$h} WHERE id IN ({$in})" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- ids are integers.
 		$mem = (array) $wpdb->get_results( "SELECT id, household_id, member_type, first_name, last_name, birthdate, grade, alerts FROM {$m} WHERE active = 1 AND household_id IN ({$in}) ORDER BY member_type DESC, first_name ASC" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- ids are integers.
 		foreach ( $hhs as $row ) {
-			$homes[ (int) $row->id ] = [
+			$homes[ (int) $row->id ] = array(
 				'id'      => (int) $row->id,
 				'h'       => chkm_offline_hash( $salt, chkm_normalize_household_code( $row->household_code ) ),
 				'name'    => (string) $row->household_name,
-				'members' => [],
-				'blocked' => $access['staff'] ? array_values( chkm_blocked_pickup_names( (int) $row->id ) ) : [],
-			];
+				'members' => array(),
+				'blocked' => $access['staff'] ? array_values( chkm_blocked_pickup_names( (int) $row->id ) ) : array(),
+			);
 		}
 		foreach ( $mem as $row ) {
 			if ( ! isset( $homes[ (int) $row->household_id ] ) ) {
 				continue;
 			}
-			$person = [
+			$person = array(
 				'id'   => (int) $row->id,
 				'name' => chkm_person_name( $row->first_name, $row->last_name ),
 				'type' => 'child' === $row->member_type ? 'child' : 'adult',
-			];
+			);
 			if ( $access['staff'] ) {
 				$person['alerts'] = (string) $row->alerts;
 				$person['grade']  = null !== $row->grade && '' !== $row->grade ? ( $grades[ (int) $row->grade ] ?? '' ) : '';
@@ -197,12 +197,12 @@ function chkm_offline_roster( $event, array $access ) {
 			$homes[ (int) $row->household_id ]['members'][] = $person;
 		}
 	}
-	$open = [];
+	$open = array();
 	foreach ( chkm_get_open_checkins( (int) $event->id ) as $row ) {
-		$item = [
+		$item = array(
 			'id'     => (int) $row->id,
 			'member' => (int) $row->member_id,
-		];
+		);
 		if ( $access['staff'] ) {
 			$item['name']      = (string) $row->member_name;
 			$item['household'] = (int) $row->household_id;
@@ -211,29 +211,29 @@ function chkm_offline_roster( $event, array $access ) {
 		}
 		$open[] = $item;
 	}
-	return [
-		'event'     => [
-			'id'      => (int) $event->id,
-			'title'   => (string) $event->title,
-			'session' => $today,
+	return array(
+		'event'     => array(
+			'id'        => (int) $event->id,
+			'title'     => (string) $event->title,
+			'session'   => $today,
 			// When the session's day ends (site time), in milliseconds: the
 			// device deletes the list then, whatever its own clock's time zone.
-			'ends'    => ( new DateTime( $today . ' 00:00:00', chkm_site_timezone() ) )->modify( '+1 day' )->getTimestamp() * 1000,
-			'secure'  => ! empty( $event->secure_checkout ) && chkm_workspace_has_module( chkm_event_workspace( $event ), 'secure_pickup' ),
+			'ends'      => ( new DateTime( $today . ' 00:00:00', chkm_site_timezone() ) )->modify( '+1 day' )->getTimestamp() * 1000,
+			'secure'    => ! empty( $event->secure_checkout ) && chkm_workspace_has_module( chkm_event_workspace( $event ), 'secure_pickup' ),
 			// Card numbers: whether to ask for them, and what they look like.
-			'cards'   => chkm_event_card_settings( $event ),
+			'cards'     => chkm_event_card_settings( $event ),
 			// The activity's screening questions (no answers or people): asked on the device too.
 			'screening' => array_map(
 				function ( $q ) {
-					return [
+					return array(
 						'key'   => $q['key'],
 						'label' => $q['label'],
 						'stop'  => $q['stop'],
-					];
+					);
 				},
 				chkm_event_screening_questions( $event )
 			),
-		],
+		),
 		'salt'      => $salt,
 		'staff'     => (bool) $access['staff'],
 		'check_out' => (bool) $access['check_out'],
@@ -249,7 +249,7 @@ function chkm_offline_roster( $event, array $access ) {
 			)
 		),
 		'open'      => $open,
-	];
+	);
 }
 
 /**
@@ -305,13 +305,13 @@ function chkm_offline_ref( $ref ) {
  * @return array{done: string[], failed: array<string, string>, changed: array<string, string>}
  */
 function chkm_offline_sync( $event, array $access, array $items ) {
-	$out = [
-		'done'    => [],
-		'failed'  => [],
-		'changed' => [],
-	];
-	$ins  = [];
-	$outs = [];
+	$out  = array(
+		'done'    => array(),
+		'failed'  => array(),
+		'changed' => array(),
+	);
+	$ins  = array();
+	$outs = array();
 	foreach ( array_slice( $items, 0, CHKM_OFFLINE_SYNC_MAX ) as $item ) {
 		$ref = chkm_offline_ref( $item['ref'] ?? '' );
 		if ( '' === $ref ) {
@@ -322,15 +322,15 @@ function chkm_offline_sync( $event, array $access, array $items ) {
 			continue;
 		}
 		if ( 'out' === ( $item['type'] ?? '' ) ) {
-			$outs[] = [ 'ref' => $ref ] + $item;
+			$outs[] = array( 'ref' => $ref ) + $item;
 		} else {
-			$ins[] = [ 'ref' => $ref ] + $item;
+			$ins[] = array( 'ref' => $ref ) + $item;
 		}
 	}
 
 	// Check-ins, grouped by household and pickup code.
 	$cards  = chkm_event_card_settings( $event );
-	$groups = [];
+	$groups = array();
 	foreach ( $ins as $item ) {
 		$member = chkm_get_member( absint( $item['member'] ?? 0 ) );
 		if ( ! $member || empty( $member->active ) || (int) $member->household_id !== absint( $item['household'] ?? 0 ) ) {
@@ -338,13 +338,13 @@ function chkm_offline_sync( $event, array $access, array $items ) {
 			continue;
 		}
 		$key              = (int) $member->household_id . '|' . chkm_normalize_pickup_code( $item['pickup'] ?? '' );
-		$groups[ $key ][] = [ $member, $item ];
+		$groups[ $key ][] = array( $member, $item );
 	}
 	foreach ( $groups as $group ) {
-		$people = [];
+		$people = array();
 		foreach ( $group as $pair ) {
 			list( $member, $item ) = $pair;
-			$people[]              = [
+			$people[]              = array(
 				'member_id'    => (int) $member->id,
 				'household_id' => (int) $member->household_id,
 				'first_name'   => $member->first_name,
@@ -354,7 +354,7 @@ function chkm_offline_sync( $event, array $access, array $items ) {
 				'grade'        => $member->grade,
 				'client_ref'   => $item['ref'],
 				'card_number'  => $cards ? (string) chkm_normalize_card_number( $item['card'] ?? '', $cards ) : '',
-			];
+			);
 		}
 		$first  = $group[0][1];
 		$at     = chkm_offline_time( $first['at'] ?? 0 );
@@ -365,21 +365,21 @@ function chkm_offline_sync( $event, array $access, array $items ) {
 		$result = chkm_check_in(
 			$event,
 			$people,
-			[
-				'method'       => 'offline',
-				'household_id' => (int) $group[0][0]->household_id,
-				'user_id'      => get_current_user_id(),
-				'signature'    => mb_substr( sanitize_text_field( (string) ( $first['signature'] ?? '' ) ), 0, 191 ),
-				'created_at'   => $at,
-				'session_date' => get_date_from_gmt( $at, 'Y-m-d' ),
-				'pickup_code'  => chkm_normalize_pickup_code( $first['pickup'] ?? '' ),
+			array(
+				'method'         => 'offline',
+				'household_id'   => (int) $group[0][0]->household_id,
+				'user_id'        => get_current_user_id(),
+				'signature'      => mb_substr( sanitize_text_field( (string) ( $first['signature'] ?? '' ) ), 0, 191 ),
+				'created_at'     => $at,
+				'session_date'   => get_date_from_gmt( $at, 'Y-m-d' ),
+				'pickup_code'    => chkm_normalize_pickup_code( $first['pickup'] ?? '' ),
 				// The card was handed over at the door already: keep it, even if the site sees another family holding it.
-				'card_check'   => false,
-				'screening'      => in_array( $screen, [ 'passed', 'override' ], true ) ? $screen : '',
+				'card_check'     => false,
+				'screening'      => in_array( $screen, array( 'passed', 'override' ), true ) ? $screen : '',
 				'screening_note' => 'override' === $screen ? mb_substr( sanitize_text_field( (string) ( $first['screening_note'] ?? '' ) ), 0, 255 ) : '',
-			]
+			)
 		);
-		$sent = chkm_normalize_pickup_code( $first['pickup'] ?? '' );
+		$sent   = chkm_normalize_pickup_code( $first['pickup'] ?? '' );
 		foreach ( $group as $pair ) {
 			// Recorded now, or skipped because they were already here: either way it is done.
 			$out['done'][] = $pair[1]['ref'];
@@ -409,14 +409,14 @@ function chkm_offline_sync( $event, array $access, array $items ) {
 		}
 		$names = chkm_check_out(
 			$event,
-			[ $checkin ],
-			[
+			array( $checkin ),
+			array(
 				'method'     => 'offline',
 				'user_id'    => get_current_user_id(),
 				'signature'  => mb_substr( sanitize_text_field( (string) ( $item['signature'] ?? '' ) ), 0, 191 ),
 				'client_ref' => $item['ref'],
 				'created_at' => chkm_offline_time( $item['at'] ?? 0 ),
-			]
+			)
 		);
 		// Already checked out (online, by someone else) counts as done too.
 		$out['done'][] = $item['ref'];
@@ -437,24 +437,24 @@ function chkm_handle_offline() {
 	nocache_headers();
 	header( 'X-Robots-Tag: noindex, nofollow', true );
 	if ( empty( $_SERVER['HTTP_X_CHECKMATE'] ) ) {
-		wp_send_json( [ 'error' => 'header' ], 400 );
+		wp_send_json( array( 'error' => 'header' ), 400 );
 	}
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- the X-CheckMate header guards these requests.
 	$event_id = isset( $_GET['event'] ) ? absint( $_GET['event'] ) : 0;
-	$body     = [];
+	$body     = array();
 	if ( 'POST' === ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) {
 		$body     = json_decode( (string) file_get_contents( 'php://input' ), true );
-		$body     = is_array( $body ) ? $body : [];
+		$body     = is_array( $body ) ? $body : array();
 		$event_id = absint( $body['event'] ?? $event_id );
 	}
 	$event  = chkm_get_event( $event_id );
 	$access = chkm_offline_access( $event );
 	if ( ! chkm_offline_settings()['enabled'] ) {
-		wp_send_json( [ 'error' => 'off' ], 403 );
+		wp_send_json( array( 'error' => 'off' ), 403 );
 	}
 	if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) {
 		if ( ! $access['list'] ) {
-			wp_send_json( [ 'error' => is_user_logged_in() || chkm_acting_station() ? 'not_allowed' : 'signin' ], 403 );
+			wp_send_json( array( 'error' => is_user_logged_in() || chkm_acting_station() ? 'not_allowed' : 'signin' ), 403 );
 		}
 		$roster = chkm_offline_roster( $event, $access );
 		chkm_log(
@@ -462,10 +462,10 @@ function chkm_handle_offline() {
 			(int) $event->workspace_id,
 			'event',
 			(int) $event->id,
-			[
+			array(
 				'households' => count( $roster['homes'] ),
 				'station'    => chkm_acting_station() ? (int) chkm_acting_station()->id : 0,
-			]
+			)
 		);
 		wp_send_json( $roster );
 	}
@@ -473,20 +473,20 @@ function chkm_handle_offline() {
 	// device may still run check-in for the activity's workspace.
 	$may_send = $event && ( chkm_acting_station() ? chkm_station_covers_event( chkm_acting_station(), $event ) : ( is_user_logged_in() && chkm_can( 'run_station', (int) $event->workspace_id ) ) );
 	if ( ! $may_send ) {
-		wp_send_json( [ 'error' => is_user_logged_in() || chkm_acting_station() ? 'not_allowed' : 'signin' ], 403 );
+		wp_send_json( array( 'error' => is_user_logged_in() || chkm_acting_station() ? 'not_allowed' : 'signin' ), 403 );
 	}
 	if ( ! $access['list'] ) {
 		$ws     = chkm_event_workspace( $event );
-		$access = [
+		$access = array(
 			'list'      => false,
 			'staff'     => true,
 			'check_out' => chkm_acting_station() ? chkm_station_can( chkm_acting_station(), 'check_out', (int) $ws->id ) : chkm_can( 'check_out', (int) $ws->id ),
-		];
+		);
 	}
-	$items  = isset( $body['items'] ) && is_array( $body['items'] ) ? $body['items'] : [];
+	$items  = isset( $body['items'] ) && is_array( $body['items'] ) ? $body['items'] : array();
 	$result = chkm_offline_sync( $event, $access, $items );
 	if ( $result['done'] ) {
-		chkm_log( 'offline_synced', (int) $event->workspace_id, 'event', (int) $event->id, [ 'items' => count( $result['done'] ) ] );
+		chkm_log( 'offline_synced', (int) $event->workspace_id, 'event', (int) $event->id, array( 'items' => count( $result['done'] ) ) );
 	}
 	wp_send_json( $result );
 }
@@ -498,21 +498,21 @@ function chkm_handle_offline() {
  * @return array
  */
 function chkm_offline_client_config() {
-	$events = [];
+	$events = array();
 	foreach ( chkm_offline_events_for_device() as $event ) {
-		$events[] = [
+		$events[] = array(
 			'id'    => (int) $event->id,
 			'title' => (string) $event->title,
-		];
+		);
 	}
-	return [
+	return array(
 		'enabled'  => chkm_offline_settings()['enabled'],
 		'endpoint' => admin_url( 'admin-post.php?action=chkm_offline' ),
 		'events'   => $events,
 		'today'    => chkm_site_today(),
 		'signedIn' => is_user_logged_in() || (bool) chkm_acting_station(),
 		'i18n'     => chkm_offline_strings(),
-	];
+	);
 }
 
 /**
@@ -521,57 +521,57 @@ function chkm_offline_client_config() {
  * @return array<string, string>
  */
 function chkm_offline_strings() {
-	return [
-		'title'       => __( 'Offline check-in', 'checkmate-checkin' ),
-		'none'        => __( 'This device has no check-in list saved, so it cannot check people in offline. When the site is back, open the app on a station to save today\'s list.', 'checkmate-checkin' ),
+	return array(
+		'title'        => __( 'Offline check-in', 'checkmate-checkin' ),
+		'none'         => __( 'This device has no check-in list saved, so it cannot check people in offline. When the site is back, open the app on a station to save today\'s list.', 'checkmate-checkin' ),
 		/* translators: %d: number of households */
-		'ready'       => __( 'Ready for offline check-in: %d households saved on this device until the end of today.', 'checkmate-checkin' ),
+		'ready'        => __( 'Ready for offline check-in: %d households saved on this device until the end of today.', 'checkmate-checkin' ),
 		/* translators: %d: number of check-ins and check-outs */
-		'queued'      => __( '%d check-ins and check-outs are waiting to be sent to the site.', 'checkmate-checkin' ),
-		'send'        => __( 'Send now', 'checkmate-checkin' ),
-		'sent'        => __( 'Sent. The site has them all.', 'checkmate-checkin' ),
-		'signin'      => __( 'Sign in again to send the check-ins this device kept.', 'checkmate-checkin' ),
-		'code'        => __( 'Household code', 'checkmate-checkin' ),
-		'find'        => __( 'Find', 'checkmate-checkin' ),
-		'notfound'    => __( 'No household with that code is saved on this device. Check in by name when the site is back.', 'checkmate-checkin' ),
-		'checkin'     => __( 'Check in', 'checkmate-checkin' ),
-		'here'        => __( 'already here', 'checkmate-checkin' ),
+		'queued'       => __( '%d check-ins and check-outs are waiting to be sent to the site.', 'checkmate-checkin' ),
+		'send'         => __( 'Send now', 'checkmate-checkin' ),
+		'sent'         => __( 'Sent. The site has them all.', 'checkmate-checkin' ),
+		'signin'       => __( 'Sign in again to send the check-ins this device kept.', 'checkmate-checkin' ),
+		'code'         => __( 'Household code', 'checkmate-checkin' ),
+		'find'         => __( 'Find', 'checkmate-checkin' ),
+		'notfound'     => __( 'No household with that code is saved on this device. Check in by name when the site is back.', 'checkmate-checkin' ),
+		'checkin'      => __( 'Check in', 'checkmate-checkin' ),
+		'here'         => __( 'already here', 'checkmate-checkin' ),
 		/* translators: %s: names */
-		'done'        => __( 'Checked in: %s. It will be sent to the site when the connection is back.', 'checkmate-checkin' ),
-		'pickup'      => __( 'Pickup code', 'checkmate-checkin' ),
-		'pickupnote'  => __( 'Keep this code: it is needed to pick the children up.', 'checkmate-checkin' ),
-		'checkout'    => __( 'Check out', 'checkmate-checkin' ),
-		'pickuptype'  => __( 'Type the pickup code', 'checkmate-checkin' ),
+		'done'         => __( 'Checked in: %s. It will be sent to the site when the connection is back.', 'checkmate-checkin' ),
+		'pickup'       => __( 'Pickup code', 'checkmate-checkin' ),
+		'pickupnote'   => __( 'Keep this code: it is needed to pick the children up.', 'checkmate-checkin' ),
+		'checkout'     => __( 'Check out', 'checkmate-checkin' ),
+		'pickuptype'   => __( 'Type the pickup code', 'checkmate-checkin' ),
 		'pickuporcard' => __( 'Type the pickup code or card number', 'checkmate-checkin' ),
-		'card'        => __( 'Card number', 'checkmate-checkin' ),
-		'optional'    => __( '(optional)', 'checkmate-checkin' ),
+		'card'         => __( 'Card number', 'checkmate-checkin' ),
+		'optional'     => __( '(optional)', 'checkmate-checkin' ),
 		/* translators: %s: card number */
-		'cardlabel'   => __( 'Card %s', 'checkmate-checkin' ),
-		'cardnote'    => __( 'Enter the number on the card the check-in table gave each child. Brothers and sisters can share one card: enter the same number.', 'checkmate-checkin' ),
+		'cardlabel'    => __( 'Card %s', 'checkmate-checkin' ),
+		'cardnote'     => __( 'Enter the number on the card the check-in table gave each child. Brothers and sisters can share one card: enter the same number.', 'checkmate-checkin' ),
 		/* translators: %s: name */
-		'cardbad'     => __( 'Check the card number for %s.', 'checkmate-checkin' ),
-		'signature'   => __( 'Picked up by (name)', 'checkmate-checkin' ),
-		'checkedinby' => __( 'Checked in by (name)', 'checkmate-checkin' ),
-		'nomatch'     => __( 'No one checked in with that code.', 'checkmate-checkin' ),
+		'cardbad'      => __( 'Check the card number for %s.', 'checkmate-checkin' ),
+		'signature'    => __( 'Picked up by (name)', 'checkmate-checkin' ),
+		'checkedinby'  => __( 'Checked in by (name)', 'checkmate-checkin' ),
+		'nomatch'      => __( 'No one checked in with that code.', 'checkmate-checkin' ),
 		/* translators: %s: names */
-		'out'         => __( 'Checked out: %s.', 'checkmate-checkin' ),
+		'out'          => __( 'Checked out: %s.', 'checkmate-checkin' ),
 		/* translators: %s: names */
-		'blocked'     => __( 'Not allowed to pick up: %s', 'checkmate-checkin' ),
-		'yes'         => __( 'Yes', 'checkmate-checkin' ),
-		'no'          => __( 'No', 'checkmate-checkin' ),
-		'screening'   => __( 'Before checking in', 'checkmate-checkin' ),
-		'answerall'   => __( 'Please answer every question before checking in.', 'checkmate-checkin' ),
-		'seestaff'    => __( 'Please see a staff member before checking in. Thank you for letting us know.', 'checkmate-checkin' ),
-		'letin'       => __( 'Staff: I have spoken with them and they may come in despite an answer', 'checkmate-checkin' ),
-		'needletin'   => __( 'A screening answer needs a staff decision. Tick that you have spoken with them and they may come in, or do not check them in.', 'checkmate-checkin' ),
-		'activity'    => __( 'Activity', 'checkmate-checkin' ),
-		'next'        => __( 'Next family', 'checkmate-checkin' ),
+		'blocked'      => __( 'Not allowed to pick up: %s', 'checkmate-checkin' ),
+		'yes'          => __( 'Yes', 'checkmate-checkin' ),
+		'no'           => __( 'No', 'checkmate-checkin' ),
+		'screening'    => __( 'Before checking in', 'checkmate-checkin' ),
+		'answerall'    => __( 'Please answer every question before checking in.', 'checkmate-checkin' ),
+		'seestaff'     => __( 'Please see a staff member before checking in. Thank you for letting us know.', 'checkmate-checkin' ),
+		'letin'        => __( 'Staff: I have spoken with them and they may come in despite an answer', 'checkmate-checkin' ),
+		'needletin'    => __( 'A screening answer needs a staff decision. Tick that you have spoken with them and they may come in, or do not check them in.', 'checkmate-checkin' ),
+		'activity'     => __( 'Activity', 'checkmate-checkin' ),
+		'next'         => __( 'Next family', 'checkmate-checkin' ),
 		/* translators: 1: person's name, 2: pickup code */
-		'changed'     => __( 'The site gave a new pickup code to %1$s: %2$s. Tell the family.', 'checkmate-checkin' ),
+		'changed'      => __( 'The site gave a new pickup code to %1$s: %2$s. Tell the family.', 'checkmate-checkin' ),
 		/* translators: %d: number of check-ins */
-		'failed'      => __( '%d could not be recorded (the person or the check-in was no longer there).', 'checkmate-checkin' ),
-		'online'      => __( 'You are back online.', 'checkmate-checkin' ),
-		'open'        => __( 'Open the app', 'checkmate-checkin' ),
-		'unsupported' => __( 'This browser cannot keep data safely, so offline check-in is off on this device.', 'checkmate-checkin' ),
-	];
+		'failed'       => __( '%d could not be recorded (the person or the check-in was no longer there).', 'checkmate-checkin' ),
+		'online'       => __( 'You are back online.', 'checkmate-checkin' ),
+		'open'         => __( 'Open the app', 'checkmate-checkin' ),
+		'unsupported'  => __( 'This browser cannot keep data safely, so offline check-in is off on this device.', 'checkmate-checkin' ),
+	);
 }

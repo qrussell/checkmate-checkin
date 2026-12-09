@@ -51,7 +51,7 @@ function chkm_get_hint( $text, $label = '', $open = false ) {
  * @param string          $tag   h2 or h3.
  */
 function chkm_heading_hint( $title, $text, $tag = 'h3' ) {
-	$tag = in_array( $tag, [ 'h2', 'h3' ], true ) ? $tag : 'h3';
+	$tag  = in_array( $tag, array( 'h2', 'h3' ), true ) ? $tag : 'h3';
 	$body = '';
 	foreach ( (array) $text as $paragraph ) {
 		if ( '' !== (string) $paragraph ) {
@@ -78,7 +78,7 @@ function chkm_ui_css_url() {
  * Load the design system on pages that use wp_enqueue_style (the shortcodes).
  */
 function chkm_enqueue_ui_css() {
-	wp_enqueue_style( 'chkm-ui', CHKM_URL . 'assets/ui.css', [], CHKM_VERSION );
+	wp_enqueue_style( 'chkm-ui', CHKM_URL . 'assets/ui.css', array(), CHKM_VERSION );
 }
 
 /**
@@ -95,11 +95,11 @@ function chkm_theme_head() {
  * @return array<string,string>
  */
 function chkm_theme_choices() {
-	return [
+	return array(
 		'system' => __( 'System', 'checkmate-checkin' ),
 		'light'  => __( 'Light', 'checkmate-checkin' ),
 		'dark'   => __( 'Dark', 'checkmate-checkin' ),
-	];
+	);
 }
 
 /**

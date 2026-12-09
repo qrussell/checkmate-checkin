@@ -27,18 +27,18 @@ define( 'CHKM_FORM_PEOPLE_ROWS', 1 );
 function chkm_registration_account() {
 	$user = wp_get_current_user();
 	if ( ! $user || ! $user->exists() ) {
-		return [
+		return array(
 			'user'      => null,
 			'household' => null,
-			'members'   => [],
-		];
+			'members'   => array(),
+		);
 	}
 	$household = chkm_get_household_for_user( $user->ID );
-	return [
+	return array(
 		'user'      => $user,
 		'household' => $household,
-		'members'   => $household ? chkm_get_household_members( $household->id ) : [],
-	];
+		'members'   => $household ? chkm_get_household_members( $household->id ) : array(),
+	);
 }
 
 /**
@@ -53,10 +53,10 @@ function chkm_stash_form( array $post, array $errors ) {
 	unset( $post['_wpnonce'], $post['_wp_http_referer'] );
 	set_transient(
 		'chkm_form_' . $token,
-		[
+		array(
 			'post'   => $post,
 			'errors' => $errors,
-		],
+		),
 		10 * MINUTE_IN_SECONDS
 	);
 	return $token;
@@ -71,10 +71,10 @@ function chkm_unstash_form() {
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- reads back our own stash.
 	$token = isset( $_GET['chkm_form'] ) ? preg_replace( '/[^A-Za-z0-9]/', '', (string) wp_unslash( $_GET['chkm_form'] ) ) : '';
 	$data  = '' !== $token ? get_transient( 'chkm_form_' . $token ) : false;
-	return is_array( $data ) ? $data : [
-		'post'   => [],
-		'errors' => [],
-	];
+	return is_array( $data ) ? $data : array(
+		'post'   => array(),
+		'errors' => array(),
+	);
 }
 
 /**
@@ -104,7 +104,7 @@ function chkm_registration_rate_limited() {
 function chkm_registration_return_url( $event, $return ) {
 	$fallback = chkm_registration_url( $event );
 	$url      = wp_validate_redirect( $return, $fallback );
-	return remove_query_arg( [ 'chkm_form', 'chkm_manage', 'chkm_done' ], $url );
+	return remove_query_arg( array( 'chkm_form', 'chkm_manage', 'chkm_done' ), $url );
 }
 
 /**
@@ -152,20 +152,20 @@ function chkm_handle_register() {
 		exit;
 	}
 	if ( chkm_registration_rate_limited() ) {
-		$back( [ 'form' => __( 'Too many sign-ups from this device. Please wait a few minutes and try again.', 'checkmate-checkin' ) ] );
+		$back( array( 'form' => __( 'Too many sign-ups from this device. Please wait a few minutes and try again.', 'checkmate-checkin' ) ) );
 	}
 	if ( ! $account['user'] && ! chkm_turnstile_passed( $post ) ) {
-		$back( [ 'form' => __( 'Please complete the "I am human" check, then try again.', 'checkmate-checkin' ) ] );
+		$back( array( 'form' => __( 'Please complete the "I am human" check, then try again.', 'checkmate-checkin' ) ) );
 	}
 	if ( 'open' !== chkm_registration_state( $event, current_time( 'mysql', true ) ) ) {
-		$back( [ 'form' => __( 'Registration for this event is not open.', 'checkmate-checkin' ) ] );
+		$back( array( 'form' => __( 'Registration for this event is not open.', 'checkmate-checkin' ) ) );
 	}
 	$access = chkm_event_access( $event );
 	if ( 'denied' === $access ) {
-		$back( [ 'form' => __( 'This sign-up is only for people invited to it.', 'checkmate-checkin' ) ] );
+		$back( array( 'form' => __( 'This sign-up is only for people invited to it.', 'checkmate-checkin' ) ) );
 	}
 	if ( 'sign_in' === $access || ( ! $account['user'] && empty( $event->allow_guests ) ) ) {
-		$back( [ 'form' => __( 'Please sign in to register for this event.', 'checkmate-checkin' ) ] );
+		$back( array( 'form' => __( 'Please sign in to register for this event.', 'checkmate-checkin' ) ) );
 	}
 	if ( 'phone' === ( $post['contact_method'] ?? '' ) && ! chkm_can_send_texts() ) {
 		$post['contact_method'] = 'email';
@@ -174,24 +174,24 @@ function chkm_handle_register() {
 	$input = chkm_registration_input( $post, chkm_event_form_fields( $event ) );
 
 	// Chosen members must belong to the signed-in person's household.
-	$own     = [];
+	$own = array();
 	foreach ( $account['members'] as $member ) {
 		$own[ (int) $member->id ] = $member;
 	}
-	$people = [];
+	$people = array();
 	foreach ( $input['member_ids'] as $member_id ) {
 		if ( isset( $own[ $member_id ] ) ) {
-			$people[] = [
+			$people[] = array(
 				'member_id'   => $member_id,
 				'first_name'  => $own[ $member_id ]->first_name,
 				'last_name'   => $own[ $member_id ]->last_name,
 				'member_type' => $own[ $member_id ]->member_type,
-			];
+			);
 		}
 	}
 	$typed_type = 'kids' === $event->preset ? 'child' : 'adult';
 	foreach ( $input['people'] as $person ) {
-		$people[] = $person + [ 'member_type' => $typed_type ];
+		$people[] = $person + array( 'member_type' => $typed_type );
 	}
 	if ( ! $people && empty( $input['errors']['people'] ) ) {
 		$input['errors']['people'] = __( 'Add at least one person to register.', 'checkmate-checkin' );
@@ -205,14 +205,14 @@ function chkm_handle_register() {
 	if ( $account['user'] && ! empty( $post['save_people'] ) && $input['people'] ) {
 		if ( ! $household_id ) {
 			$household_id = (int) chkm_create_household(
-				[
+				array(
 					/* translators: %s: person's name */
 					'household_name' => sprintf( __( '%s household', 'checkmate-checkin' ), $account['user']->display_name ),
 					'owner_user_id'  => $account['user']->ID,
 					'email'          => $input['contact']['email'],
 					'phone'          => $input['contact']['phone'],
 					'contact_method' => $input['contact']['contact_method'],
-				]
+				)
 			);
 		}
 		if ( $household_id ) {
@@ -229,19 +229,19 @@ function chkm_handle_register() {
 
 	$result = chkm_create_registration(
 		$event,
-		[
+		array(
 			'contact'      => $input['contact'],
 			'people'       => $people,
 			'answers'      => $input['answers'],
 			'user_id'      => $account['user'] ? $account['user']->ID : 0,
 			'household_id' => $household_id,
-		]
+		)
 	);
 	if ( false === $result ) {
-		$back( [ 'form' => __( 'Your registration could not be saved. Please try again.', 'checkmate-checkin' ) ] );
+		$back( array( 'form' => __( 'Your registration could not be saved. Please try again.', 'checkmate-checkin' ) ) );
 	}
 	if ( 'full' === $result['status'] ) {
-		$back( [ 'form' => __( 'Sorry, this event is full.', 'checkmate-checkin' ) ] );
+		$back( array( 'form' => __( 'Sorry, this event is full.', 'checkmate-checkin' ) ) );
 	}
 	$reg = chkm_get_registration( $result['id'] );
 	chkm_notify_registration( $reg, $event, $result['status'] );
@@ -276,14 +276,14 @@ add_shortcode( 'checkmate_register', 'chkm_register_shortcode' );
  * @return string
  */
 function chkm_register_shortcode( $atts ) {
-	$atts  = shortcode_atts( [ 'event' => 0 ], $atts, 'checkmate_register' );
+	$atts  = shortcode_atts( array( 'event' => 0 ), $atts, 'checkmate_register' );
 	$event = chkm_get_event( absint( $atts['event'] ) );
 	if ( ! $event || 'off' === chkm_registration_state( $event, current_time( 'mysql', true ) ) ) {
 		return '';
 	}
-	wp_enqueue_style( 'chkm-register', CHKM_URL . 'assets/register.css', [], CHKM_VERSION );
+	wp_enqueue_style( 'chkm-register', CHKM_URL . 'assets/register.css', array(), CHKM_VERSION );
 	chkm_enqueue_ui_css();
-	wp_enqueue_script( 'chkm-register', CHKM_URL . 'assets/register.js', [], CHKM_VERSION, true );
+	wp_enqueue_script( 'chkm-register', CHKM_URL . 'assets/register.js', array(), CHKM_VERSION, true );
 	ob_start();
 	echo '<div class="chkm-embed">';
 	chkm_render_registration( $event, get_permalink() ? get_permalink() : chkm_registration_url( $event ) );
@@ -406,21 +406,21 @@ function chkm_render_registration_form( $event, $return ) {
 	$texts   = chkm_can_send_texts();
 	$user    = $account['user'];
 
-	$value = function ( $key, $fallback = '' ) use ( $old ) {
+	$value       = function ( $key, $fallback = '' ) use ( $old ) {
 		return isset( $old[ $key ] ) && is_scalar( $old[ $key ] ) ? (string) $old[ $key ] : $fallback;
 	};
-	$error = function ( $key ) use ( $errors ) {
+	$error       = function ( $key ) use ( $errors ) {
 		if ( isset( $errors[ $key ] ) ) {
 			echo '<span class="chkm-error">' . esc_html( $errors[ $key ] ) . '</span>';
 		}
 	};
-	$method       = $value( 'contact_method', $account['household'] ? $account['household']->contact_method : 'email' );
-	$method       = ( 'phone' === $method && $texts ) ? 'phone' : 'email';
-	$old_people   = isset( $old['people'] ) && is_array( $old['people'] ) ? array_values( $old['people'] ) : [];
-	$old_members  = isset( $old['members'] ) && is_array( $old['members'] ) ? array_map( 'absint', $old['members'] ) : [];
-	$old_answers  = isset( $old['answers'] ) && is_array( $old['answers'] ) ? $old['answers'] : [];
-	$rows         = max( CHKM_FORM_PEOPLE_ROWS, count( $old_people ) );
-	$spots        = null;
+	$method      = $value( 'contact_method', $account['household'] ? $account['household']->contact_method : 'email' );
+	$method      = ( 'phone' === $method && $texts ) ? 'phone' : 'email';
+	$old_people  = isset( $old['people'] ) && is_array( $old['people'] ) ? array_values( $old['people'] ) : array();
+	$old_members = isset( $old['members'] ) && is_array( $old['members'] ) ? array_map( 'absint', $old['members'] ) : array();
+	$old_answers = isset( $old['answers'] ) && is_array( $old['answers'] ) ? $old['answers'] : array();
+	$rows        = max( CHKM_FORM_PEOPLE_ROWS, count( $old_people ) );
+	$spots       = null;
 	if ( null !== $event->capacity ) {
 		$spots = max( 0, (int) $event->capacity - chkm_count_confirmed_people( $event->id ) );
 	}
@@ -526,9 +526,9 @@ function chkm_render_registration_form( $event, $return ) {
 					$req   = $field['required'] ? ' <abbr title="' . esc_attr__( 'required', 'checkmate-checkin' ) . '">*</abbr>' : '';
 					?>
 					<?php if ( 'checkbox' === $field['type'] ) : ?>
-						<label class="chkm-check"><input type="checkbox" id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>" value="1" <?php checked( '' !== $saved ); ?>> <?php echo esc_html( $field['label'] ) . wp_kses( $req, [ 'abbr' => [ 'title' => true ] ] ); ?></label>
+						<label class="chkm-check"><input type="checkbox" id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>" value="1" <?php checked( '' !== $saved ); ?>> <?php echo esc_html( $field['label'] ) . wp_kses( $req, array( 'abbr' => array( 'title' => true ) ) ); ?></label>
 					<?php else : ?>
-						<label for="<?php echo esc_attr( $id ); ?>"><span><?php echo esc_html( $field['label'] ) . wp_kses( $req, [ 'abbr' => [ 'title' => true ] ] ); ?></span></label>
+						<label for="<?php echo esc_attr( $id ); ?>"><span><?php echo esc_html( $field['label'] ) . wp_kses( $req, array( 'abbr' => array( 'title' => true ) ) ); ?></span></label>
 						<?php if ( 'textarea' === $field['type'] ) : ?>
 							<textarea id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>" rows="3"><?php echo esc_textarea( $saved ); ?></textarea>
 						<?php elseif ( 'select' === $field['type'] ) : ?>
@@ -540,12 +540,12 @@ function chkm_render_registration_form( $event, $return ) {
 							</select>
 						<?php else : ?>
 							<?php
-							$types = [
-								'email'  => [ 'email', 'email' ],
-								'phone'  => [ 'tel', 'tel' ],
-								'number' => [ 'number', 'decimal' ],
-							];
-							$input = $types[ $field['type'] ] ?? [ 'text', 'text' ];
+							$types = array(
+								'email'  => array( 'email', 'email' ),
+								'phone'  => array( 'tel', 'tel' ),
+								'number' => array( 'number', 'decimal' ),
+							);
+							$input = $types[ $field['type'] ] ?? array( 'text', 'text' );
 							?>
 							<input type="<?php echo esc_attr( $input[0] ); ?>" inputmode="<?php echo esc_attr( $input[1] ); ?>" id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( $saved ); ?>">
 						<?php endif; ?>

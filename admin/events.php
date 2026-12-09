@@ -18,20 +18,20 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @param array $args Query args (action, event, workspace, chkm_notice).
  * @return string
  */
-function chkm_events_admin_url( array $args = [] ) {
+function chkm_events_admin_url( array $args = array() ) {
 	if ( chkm_manage_in_app() ) {
-		return chkm_app_url( array_merge( [ 's' => 'activities' ], $args ) );
+		return chkm_app_url( array_merge( array( 's' => 'activities' ), $args ) );
 	}
-	return add_query_arg( array_merge( [ 'page' => 'chkm-events' ], $args ), admin_url( 'admin.php' ) );
+	return add_query_arg( array_merge( array( 'page' => 'chkm-events' ), $args ), admin_url( 'admin.php' ) );
 }
 
 /** Label of an event status. */
 function chkm_event_status_label( $status ) {
-	$labels = [
+	$labels = array(
 		'draft'  => __( 'Draft', 'checkmate-checkin' ),
 		'open'   => __( 'Open', 'checkmate-checkin' ),
 		'closed' => __( 'Closed', 'checkmate-checkin' ),
-	];
+	);
 	return $labels[ $status ] ?? $status;
 }
 
@@ -69,7 +69,7 @@ function chkm_events_assets( $hook ) {
 	if ( chkm_admin_hook( 'events' ) !== $hook ) {
 		return;
 	}
-	wp_enqueue_style( 'chkm-admin', CHKM_URL . 'assets/admin.css', [], CHKM_VERSION );
+	wp_enqueue_style( 'chkm-admin', CHKM_URL . 'assets/admin.css', array(), CHKM_VERSION );
 	$event = chkm_current_admin_event();
 	if ( $event ) {
 		chkm_enqueue_qr_assets( chkm_event_url( $event ), $event->title, 'checkmate-' . sanitize_title( $event->title ) . '-qr' );
@@ -90,7 +90,7 @@ function chkm_handle_save_event() {
 	if ( ! $workspace || ! chkm_can( 'manage_activities', (int) $workspace->id ) ) {
 		wp_die( esc_html__( 'You are not allowed to do that.', 'checkmate-checkin' ), 403 );
 	}
-	$raw = [
+	$raw = array(
 		'workspace_id'           => $workspace->id,
 		'organization_id'        => $workspace->organization_id,
 		'title'                  => $post['title'] ?? '',
@@ -109,7 +109,7 @@ function chkm_handle_save_event() {
 		'confirmation_message'   => $post['confirmation_message'] ?? '',
 		'reminder_hours'         => $post['reminder_hours'] ?? 0,
 		'screening_questions'    => $post['screening_questions'] ?? '',
-	];
+	);
 	// New events take their rules from the preset; edits keep what was ticked.
 	if ( $id ) {
 		$raw['allow_guests']    = ! empty( $post['allow_guests'] );
@@ -121,7 +121,19 @@ function chkm_handle_save_event() {
 	}
 	$data = chkm_sanitize_event( $raw, chkm_site_timezone() );
 	if ( false === $data ) {
-		wp_safe_redirect( chkm_events_admin_url( $id ? [ 'action' => 'edit', 'event' => $id, 'chkm_notice' => 'no_title' ] : [ 'action' => 'new', 'workspace' => $workspace->id, 'chkm_notice' => 'no_title' ] ) );
+		wp_safe_redirect(
+			chkm_events_admin_url(
+				$id ? array(
+					'action'      => 'edit',
+					'event'       => $id,
+					'chkm_notice' => 'no_title',
+				) : array(
+					'action'      => 'new',
+					'workspace'   => $workspace->id,
+					'chkm_notice' => 'no_title',
+				)
+			)
+		);
 		exit;
 	}
 	// A module the workspace has switched off keeps its rule off.
@@ -133,7 +145,15 @@ function chkm_handle_save_event() {
 		$id     = chkm_create_event( $data );
 		$notice = $id ? 'created' : 'error';
 	}
-	wp_safe_redirect( $id ? chkm_events_admin_url( [ 'action' => 'edit', 'event' => $id, 'chkm_notice' => $notice ] ) : chkm_events_admin_url( [ 'chkm_notice' => $notice ] ) );
+	wp_safe_redirect(
+		$id ? chkm_events_admin_url(
+			array(
+				'action'      => 'edit',
+				'event'       => $id,
+				'chkm_notice' => $notice,
+			)
+		) : chkm_events_admin_url( array( 'chkm_notice' => $notice ) )
+	);
 	exit;
 }
 
@@ -144,7 +164,15 @@ function chkm_handle_regenerate_event_key() {
 	$id = isset( $_POST['event_id'] ) ? absint( $_POST['event_id'] ) : 0;
 	chkm_require_event_permission( 'manage_activities', chkm_get_event( $id ) );
 	chkm_regenerate_event_key( $id );
-	wp_safe_redirect( chkm_events_admin_url( [ 'action' => 'edit', 'event' => $id, 'chkm_notice' => 'regenerated' ] ) );
+	wp_safe_redirect(
+		chkm_events_admin_url(
+			array(
+				'action'      => 'edit',
+				'event'       => $id,
+				'chkm_notice' => 'regenerated',
+			)
+		)
+	);
 	exit;
 }
 
@@ -155,7 +183,15 @@ function chkm_handle_regenerate_registration_key() {
 	$id = isset( $_POST['event_id'] ) ? absint( $_POST['event_id'] ) : 0;
 	chkm_require_event_permission( 'manage_activities', chkm_get_event( $id ) );
 	chkm_regenerate_registration_key( $id );
-	wp_safe_redirect( chkm_events_admin_url( [ 'action' => 'edit', 'event' => $id, 'chkm_notice' => 'reg_regenerated' ] ) . '#chkm-registration' );
+	wp_safe_redirect(
+		chkm_events_admin_url(
+			array(
+				'action'      => 'edit',
+				'event'       => $id,
+				'chkm_notice' => 'reg_regenerated',
+			)
+		) . '#chkm-registration'
+	);
 	exit;
 }
 
@@ -170,7 +206,15 @@ function chkm_handle_admin_cancel_registration() {
 		chkm_cancel_registration( $reg );
 		chkm_notify_registration( $reg, $event, 'cancelled' );
 	}
-	wp_safe_redirect( chkm_events_admin_url( [ 'action' => 'edit', 'event' => $event ? $event->id : 0, 'chkm_notice' => 'reg_cancelled' ] ) . '#chkm-registrations' );
+	wp_safe_redirect(
+		chkm_events_admin_url(
+			array(
+				'action'      => 'edit',
+				'event'       => $event ? $event->id : 0,
+				'chkm_notice' => 'reg_cancelled',
+			)
+		) . '#chkm-registrations'
+	);
 	exit;
 }
 
@@ -182,26 +226,41 @@ function chkm_handle_delete_event() {
 	$event = chkm_get_event( $id );
 	chkm_require_event_permission( 'manage_activities', $event );
 	if ( chkm_delete_event( $id ) ) {
-		wp_safe_redirect( chkm_events_admin_url( [ 'workspace' => $event->workspace_id, 'chkm_notice' => 'deleted' ] ) );
+		wp_safe_redirect(
+			chkm_events_admin_url(
+				array(
+					'workspace'   => $event->workspace_id,
+					'chkm_notice' => 'deleted',
+				)
+			)
+		);
 	} else {
-		wp_safe_redirect( chkm_events_admin_url( [ 'action' => 'edit', 'event' => $id, 'chkm_notice' => 'not_deleted' ] ) );
+		wp_safe_redirect(
+			chkm_events_admin_url(
+				array(
+					'action'      => 'edit',
+					'event'       => $id,
+					'chkm_notice' => 'not_deleted',
+				)
+			)
+		);
 	}
 	exit;
 }
 
 /** Notice text for a chkm_notice flag. */
 function chkm_events_notice( $notice ) {
-	$messages = [
-		'created'         => [ 'success', __( 'Activity created. Its QR code is below.', 'checkmate-checkin' ) ],
-		'saved'           => [ 'success', __( 'Activity saved.', 'checkmate-checkin' ) ],
-		'deleted'         => [ 'success', __( 'Activity deleted.', 'checkmate-checkin' ) ],
-		'regenerated'     => [ 'success', __( 'A new secret URL was made for this activity. Print or download the new QR code: the old one no longer works.', 'checkmate-checkin' ) ],
-		'no_title'        => [ 'error', __( 'Give the activity a name.', 'checkmate-checkin' ) ],
-		'not_deleted'     => [ 'error', __( 'This activity has check-ins, so it was kept. Set it to Closed instead.', 'checkmate-checkin' ) ],
-		'error'           => [ 'error', __( 'The activity could not be saved.', 'checkmate-checkin' ) ],
-		'reg_regenerated' => [ 'success', __( 'This event has a new sign-up link. The old link, and links already sent to people who registered, no longer work.', 'checkmate-checkin' ) ],
-		'reg_cancelled'   => [ 'success', __( 'Registration cancelled. The person was told, and anyone who now fits was moved off the waitlist.', 'checkmate-checkin' ) ],
-	];
+	$messages = array(
+		'created'         => array( 'success', __( 'Activity created. Its QR code is below.', 'checkmate-checkin' ) ),
+		'saved'           => array( 'success', __( 'Activity saved.', 'checkmate-checkin' ) ),
+		'deleted'         => array( 'success', __( 'Activity deleted.', 'checkmate-checkin' ) ),
+		'regenerated'     => array( 'success', __( 'A new secret URL was made for this activity. Print or download the new QR code: the old one no longer works.', 'checkmate-checkin' ) ),
+		'no_title'        => array( 'error', __( 'Give the activity a name.', 'checkmate-checkin' ) ),
+		'not_deleted'     => array( 'error', __( 'This activity has check-ins, so it was kept. Set it to Closed instead.', 'checkmate-checkin' ) ),
+		'error'           => array( 'error', __( 'The activity could not be saved.', 'checkmate-checkin' ) ),
+		'reg_regenerated' => array( 'success', __( 'This event has a new sign-up link. The old link, and links already sent to people who registered, no longer work.', 'checkmate-checkin' ) ),
+		'reg_cancelled'   => array( 'success', __( 'Registration cancelled. The person was told, and anyone who now fits was moved off the waitlist.', 'checkmate-checkin' ) ),
+	);
 	if ( ! isset( $messages[ $notice ] ) ) {
 		return;
 	}
@@ -219,22 +278,22 @@ function chkm_render_event_registrations( $event ) {
 	$url     = chkm_registration_url( $event );
 	$regs    = chkm_get_event_registrations( $event->id );
 	$fields  = chkm_event_form_fields( $event );
-	$counts  = [
+	$counts  = array(
 		'confirmed'  => 0,
 		'waitlisted' => 0,
-	];
+	);
 	foreach ( $regs as $reg ) {
 		if ( isset( $counts[ $reg->status ] ) ) {
 			$counts[ $reg->status ] += count( $reg->people );
 		}
 	}
 	$state  = chkm_registration_state( $event, current_time( 'mysql', true ) );
-	$states = [
+	$states = array(
 		'off'     => __( 'Off', 'checkmate-checkin' ),
 		'not_yet' => __( 'Not open yet', 'checkmate-checkin' ),
 		'open'    => __( 'Open', 'checkmate-checkin' ),
 		'closed'  => __( 'Closed', 'checkmate-checkin' ),
-	];
+	);
 	?>
 	<h2 id="chkm-registrations"><?php esc_html_e( 'Registrations', 'checkmate-checkin' ); ?></h2>
 	<p>
@@ -303,7 +362,7 @@ function chkm_render_event_registrations( $event ) {
 			<tr class="chkm-reg-<?php echo esc_attr( $reg->status ); ?>">
 				<td>
 					<?php
-					$names = [];
+					$names = array();
 					foreach ( $reg->people as $person ) {
 						$names[] = trim( $person->first_name . ' ' . $person->last_name );
 					}
@@ -331,7 +390,7 @@ function chkm_render_event_registrations( $event ) {
 							<input type="hidden" name="action" value="chkm_admin_cancel_registration">
 							<input type="hidden" name="registration_id" value="<?php echo esc_attr( (string) $reg->id ); ?>">
 							<?php wp_nonce_field( 'chkm_admin_cancel_registration' ); ?>
-				<?php chkm_in_app_field(); ?>
+						<?php chkm_in_app_field(); ?>
 							<button type="submit" class="button-link button-link-delete" onclick="return window.confirm(this.getAttribute('data-confirm'));" data-confirm="<?php esc_attr_e( 'Cancel this registration? The person will be told.', 'checkmate-checkin' ); ?>"><?php esc_html_e( 'Cancel', 'checkmate-checkin' ); ?></button>
 						</form>
 					<?php endif; ?>
@@ -345,11 +404,11 @@ function chkm_render_event_registrations( $event ) {
 
 /** Label of a registration status. */
 function chkm_registration_status_label( $status ) {
-	$labels = [
+	$labels = array(
 		'confirmed'  => __( 'Confirmed', 'checkmate-checkin' ),
 		'waitlisted' => __( 'Waitlist', 'checkmate-checkin' ),
 		'cancelled'  => __( 'Cancelled', 'checkmate-checkin' ),
-	];
+	);
 	return $labels[ $status ] ?? $status;
 }
 
@@ -385,21 +444,31 @@ function chkm_render_events_page() {
  * @param int    $ws_id  Show only this workspace (0 for all).
  */
 function chkm_render_events_list( $notice, $ws_id = 0 ) {
-	$ids     = chkm_workspace_ids_where( [ 'manage_activities', 'manage_registrations', 'schedule_volunteers' ] );
-	$spaces  = [];
-	foreach ( chkm_get_workspaces( [ 'ids' => $ids ] ) as $space ) {
+	$ids    = chkm_workspace_ids_where( array( 'manage_activities', 'manage_registrations', 'schedule_volunteers' ) );
+	$spaces = array();
+	foreach ( chkm_get_workspaces( array( 'ids' => $ids ) ) as $space ) {
 		$spaces[ (int) $space->id ] = $space;
 	}
 	if ( $ws_id && ! isset( $spaces[ $ws_id ] ) ) {
 		$ws_id = 0;
 	}
-	$events  = chkm_get_events( [ 'workspace_ids' => $ws_id ? [ $ws_id ] : array_keys( $spaces ) ] );
+	$events  = chkm_get_events( array( 'workspace_ids' => $ws_id ? array( $ws_id ) : array_keys( $spaces ) ) );
 	$presets = chkm_event_presets();
 	$can_add = (bool) chkm_workspace_ids_where( 'manage_activities' );
 	?>
 	<h1 class="wp-heading-inline"><?php esc_html_e( 'Activities', 'checkmate-checkin' ); ?></h1>
 	<?php if ( $can_add ) : ?>
-		<a href="<?php echo esc_url( chkm_events_admin_url( array_filter( [ 'action' => 'new', 'workspace' => $ws_id ] ) ) ); ?>" class="page-title-action"><?php esc_html_e( 'Add activity', 'checkmate-checkin' ); ?></a>
+		<?php
+		$add_url = chkm_events_admin_url(
+			array_filter(
+				array(
+					'action'    => 'new',
+					'workspace' => $ws_id,
+				)
+			)
+		);
+		?>
+		<a href="<?php echo esc_url( $add_url ); ?>" class="page-title-action"><?php esc_html_e( 'Add activity', 'checkmate-checkin' ); ?></a>
 	<?php endif; ?>
 	<hr class="wp-header-end">
 	<?php chkm_events_notice( $notice ); ?>
@@ -407,7 +476,7 @@ function chkm_render_events_list( $notice, $ws_id = 0 ) {
 		<p>
 			<?php esc_html_e( 'Activities belong to a workspace, and there are none you can manage yet.', 'checkmate-checkin' ); ?>
 			<?php if ( current_user_can( CHKM_CAP_MANAGE_WORKSPACES ) ) : ?>
-				<a href="<?php echo esc_url( chkm_workspaces_admin_url( [ 'action' => 'new' ] ) ); ?>"><?php esc_html_e( 'Add a workspace', 'checkmate-checkin' ); ?></a>
+				<a href="<?php echo esc_url( chkm_workspaces_admin_url( array( 'action' => 'new' ) ) ); ?>"><?php esc_html_e( 'Add a workspace', 'checkmate-checkin' ); ?></a>
 			<?php endif; ?>
 		</p>
 		<?php return; ?>
@@ -416,7 +485,7 @@ function chkm_render_events_list( $notice, $ws_id = 0 ) {
 		<ul class="subsubsub">
 			<li><a href="<?php echo esc_url( chkm_events_admin_url() ); ?>" <?php echo 0 === $ws_id ? 'class="current"' : ''; ?>><?php esc_html_e( 'All workspaces', 'checkmate-checkin' ); ?></a></li>
 			<?php foreach ( $spaces as $space ) : ?>
-				<li>| <a href="<?php echo esc_url( chkm_events_admin_url( [ 'workspace' => $space->id ] ) ); ?>" <?php echo (int) $space->id === $ws_id ? 'class="current"' : ''; ?>><?php echo esc_html( $space->name ); ?></a></li>
+				<li>| <a href="<?php echo esc_url( chkm_events_admin_url( array( 'workspace' => $space->id ) ) ); ?>" <?php echo (int) $space->id === $ws_id ? 'class="current"' : ''; ?>><?php echo esc_html( $space->name ); ?></a></li>
 			<?php endforeach; ?>
 		</ul>
 		<br class="clear">
@@ -438,7 +507,15 @@ function chkm_render_events_list( $notice, $ws_id = 0 ) {
 			<?php $space = $spaces[ (int) $event->workspace_id ] ?? null; ?>
 			<tr>
 				<td>
-					<strong><a href="<?php echo esc_url( chkm_events_admin_url( [ 'action' => 'edit', 'event' => $event->id ] ) ); ?>"><?php echo esc_html( $event->title ); ?></a></strong>
+					<?php
+					$edit_url = chkm_events_admin_url(
+						array(
+							'action' => 'edit',
+							'event'  => $event->id,
+						)
+					);
+					?>
+					<strong><a href="<?php echo esc_url( $edit_url ); ?>"><?php echo esc_html( $event->title ); ?></a></strong>
 					<?php if ( '' !== $event->location ) : ?>
 						<br><span class="description"><?php echo esc_html( $event->location ); ?></span>
 					<?php endif; ?>
@@ -467,10 +544,10 @@ function chkm_render_event_form( $event, $ws_id = 0 ) {
 	$types   = chkm_workspace_types();
 	$is_new  = null === $event;
 	$spaces  = chkm_get_workspaces(
-		[
+		array(
 			'ids'    => chkm_workspace_ids_where( 'manage_activities' ),
-			'status' => [ 'active', 'draft' ],
-		]
+			'status' => array( 'active', 'draft' ),
+		)
 	);
 	if ( $is_new ) {
 		$workspace = null;
@@ -497,7 +574,7 @@ function chkm_render_event_form( $event, $ws_id = 0 ) {
 	?>
 	<h1><?php echo $is_new ? esc_html__( 'Add activity', 'checkmate-checkin' ) : esc_html( $event->title ); ?></h1>
 	<p>
-		<a href="<?php echo esc_url( chkm_events_admin_url( $workspace ? [ 'workspace' => $workspace->id ] : [] ) ); ?>">&larr; <?php esc_html_e( 'All activities', 'checkmate-checkin' ); ?></a>
+		<a href="<?php echo esc_url( chkm_events_admin_url( $workspace ? array( 'workspace' => $workspace->id ) : array() ) ); ?>">&larr; <?php esc_html_e( 'All activities', 'checkmate-checkin' ); ?></a>
 		<?php if ( ! $is_new && $workspace ) : ?>
 			· <?php chkm_render_workspace_badge( $workspace ); ?>
 		<?php endif; ?>
@@ -506,7 +583,7 @@ function chkm_render_event_form( $event, $ws_id = 0 ) {
 	<?php if ( ! $is_new && $has_checkin ) : ?>
 		<h2><?php esc_html_e( 'Check-in QR code', 'checkmate-checkin' ); ?></h2>
 		<p class="description"><?php esc_html_e( 'People scan this code to check in to this activity only. Print poster makes a sign in your colors, with your logo and pictures that fit the activity, to print or save as PDF.', 'checkmate-checkin' ); ?></p>
-		<?php chkm_render_qr_panel( chkm_event_url( $event ), 'chkm_regenerate_event_key', [ 'event_id' => (string) $event->id ], 'chkm_regenerate_event_key', $can_edit, chkm_poster_url( $event ) ); ?>
+		<?php chkm_render_qr_panel( chkm_event_url( $event ), 'chkm_regenerate_event_key', array( 'event_id' => (string) $event->id ), 'chkm_regenerate_event_key', $can_edit, chkm_poster_url( $event ) ); ?>
 		<?php $chkm_counts = chkm_event_attendance_counts( $event->id ); ?>
 		<p>
 			<?php
@@ -643,8 +720,8 @@ function chkm_render_event_form( $event, $ws_id = 0 ) {
 			<tr>
 				<th scope="row"><label for="chkm-screening"><?php esc_html_e( 'Screening questions', 'checkmate-checkin' ); ?></label></th>
 				<td>
-					<textarea id="chkm-screening" name="screening_questions" rows="3" class="large-text" placeholder="<?php echo esc_attr( "Has anyone had a fever in the last 24 hours?
-Has everyone been free of vomiting since yesterday? | no" ); ?>"><?php echo esc_textarea( $event ? chkm_screening_questions_to_text( chkm_event_screening_questions( $event ) ) : '' ); ?></textarea>
+					<?php $screening_example = "Has anyone had a fever in the last 24 hours?\nHas everyone been free of vomiting since yesterday? | no"; ?>
+					<textarea id="chkm-screening" name="screening_questions" rows="3" class="large-text" placeholder="<?php echo esc_attr( $screening_example ); ?>"><?php echo esc_textarea( $event ? chkm_screening_questions_to_text( chkm_event_screening_questions( $event ) ) : '' ); ?></textarea>
 					<p class="description"><?php esc_html_e( 'Optional yes or no questions asked at every check-in, one per line. A Yes answer stops the check-in; add "| no" after a question when a No answer should stop it. Families are asked to see a staff member, and staff can let them in. Only the result is kept, for the days set under CheckMate → Settings.', 'checkmate-checkin' ); ?></p>
 				</td>
 			</tr>

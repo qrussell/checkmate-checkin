@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @return string CSS color.
  */
 function chkm_art_color( $key ) {
-	$fixed = [
+	$fixed = array(
 		'sun'   => '#ffd25a',
 		'ink'   => '#2b2d42',
 		'white' => '#ffffff',
@@ -29,7 +29,7 @@ function chkm_art_color( $key ) {
 		'flame' => '#ff8a3d',
 		'pink'  => '#f4a6b8',
 		'green' => '#5fb36b',
-	];
+	);
 	if ( isset( $fixed[ $key ] ) ) {
 		return $fixed[ $key ];
 	}
@@ -50,7 +50,7 @@ function chkm_art_color( $key ) {
  * @return string
  */
 function chkm_art_star_points( $cx, $cy, $outer, $inner, $points = 5 ) {
-	$out = [];
+	$out = array();
 	for ( $i = 0; $i < $points * 2; $i++ ) {
 		$r     = 0 === $i % 2 ? $outer : $inner;
 		$a     = M_PI * $i / $points - M_PI / 2;
@@ -92,7 +92,7 @@ function chkm_art_motif( $name, $color = 'c1', $seed = 0 ) {
 				. '<path d="M28 36q4-6 10-6" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".55"/>';
 		case 'rainbow':
 			$arcs = '';
-			foreach ( [ [ 'c1', 40 ], [ 'sun', 32 ], [ 'c2', 24 ], [ 'c3', 16 ] ] as $arc ) {
+			foreach ( array( array( 'c1', 40 ), array( 'sun', 32 ), array( 'c2', 24 ), array( 'c3', 16 ) ) as $arc ) {
 				$r     = $arc[1];
 				$arcs .= '<path d="M' . ( 50 - $r ) . ' 76a' . $r . ' ' . $r . ' 0 0 1 ' . ( 2 * $r ) . ' 0" fill="none" stroke="' . chkm_art_color( $arc[0] ) . '" stroke-width="8"/>';
 			}
@@ -109,8 +109,8 @@ function chkm_art_motif( $name, $color = 'c1', $seed = 0 ) {
 				. '<rect x="64" y="70" width="9" height="12" rx="4.5" fill="' . chkm_art_color( 't1' ) . '" stroke="' . $c . '" stroke-width="2"/>';
 		case 'kid':
 		case 'grownup':
-			$skins = [ '#f6cfa8', '#c68b5e', '#8d5a3b', '#eab991', '#a8714a' ];
-			$hairs = [ '#3a2a20', '#1f1a17', '#d9a441', '#7a3f1d', '#2b2d42' ];
+			$skins = array( '#f6cfa8', '#c68b5e', '#8d5a3b', '#eab991', '#a8714a' );
+			$hairs = array( '#3a2a20', '#1f1a17', '#d9a441', '#7a3f1d', '#2b2d42' );
 			$skin  = $skins[ $seed % count( $skins ) ];
 			$hair  = $hairs[ ( $seed * 3 + 1 ) % count( $hairs ) ];
 			$tall  = 'grownup' === $name;
@@ -144,7 +144,7 @@ function chkm_art_motif( $name, $color = 'c1', $seed = 0 ) {
 				. '<path d="M50 34c-9-7-30-6-30 18c0 22 16 40 30 34c14 6 30-12 30-34c0-24-21-25-30-18z" fill="' . $c . '"/>'
 				. '<ellipse cx="34" cy="48" rx="4" ry="8" fill="#fff" opacity=".4"/>';
 		case 'block':
-			$letters = [ 'A', 'B', 'C', '1', '2', '3' ];
+			$letters = array( 'A', 'B', 'C', '1', '2', '3' );
 			return '<rect x="14" y="14" width="72" height="72" rx="10" fill="' . $c . '"/><rect x="22" y="22" width="56" height="56" rx="6" fill="none" stroke="#fff" stroke-width="3" opacity=".7"/>'
 				. '<text x="50" y="66" text-anchor="middle" font-family="Arial Rounded MT Bold,Arial,sans-serif" font-weight="800" font-size="44" fill="#fff">' . $letters[ $seed % count( $letters ) ] . '</text>';
 		case 'book':

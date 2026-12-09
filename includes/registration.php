@@ -26,12 +26,12 @@ define( 'CHKM_MAX_PEOPLE_PER_REGISTRATION', 12 );
 
 /** Types of question an event's form can ask. */
 function chkm_form_field_types() {
-	return [ 'text', 'textarea', 'email', 'phone', 'number', 'select', 'checkbox' ];
+	return array( 'text', 'textarea', 'email', 'phone', 'number', 'select', 'checkbox' );
 }
 
 /** Values allowed in registrations.status. */
 function chkm_registration_statuses() {
-	return [ 'confirmed', 'waitlisted', 'cancelled' ];
+	return array( 'confirmed', 'waitlisted', 'cancelled' );
 }
 
 /**
@@ -48,8 +48,8 @@ function chkm_registration_statuses() {
  * @return array<int, array{key: string, label: string, type: string, required: bool, options: string[]}>
  */
 function chkm_parse_form_fields( $text ) {
-	$fields = [];
-	$keys   = [];
+	$fields = array();
+	$keys   = array();
 	foreach ( preg_split( '/\r\n|\r|\n/', (string) $text ) as $line ) {
 		$line = trim( $line );
 		if ( '' === $line || '#' === $line[0] ) {
@@ -62,8 +62,8 @@ function chkm_parse_form_fields( $text ) {
 		}
 		$type     = strtolower( $parts[1] ?? '' );
 		$type     = in_array( $type, chkm_form_field_types(), true ) ? $type : 'text';
-		$required = isset( $parts[2] ) && in_array( strtolower( $parts[2] ), [ 'required', 'yes', 'true', '1', '*' ], true );
-		$options  = [];
+		$required = isset( $parts[2] ) && in_array( strtolower( $parts[2] ), array( 'required', 'yes', 'true', '1', '*' ), true );
+		$options  = array();
 		if ( 'select' === $type && isset( $parts[3] ) ) {
 			foreach ( explode( ',', $parts[3] ) as $option ) {
 				$option = trim( wp_strip_all_tags( $option ) );
@@ -82,13 +82,13 @@ function chkm_parse_form_fields( $text ) {
 			$key = $base . '_' . $n;
 		}
 		$keys[]   = $key;
-		$fields[] = [
+		$fields[] = array(
 			'key'      => $key,
 			'label'    => mb_substr( $label, 0, 150 ),
 			'type'     => $type,
 			'required' => $required,
 			'options'  => $options,
-		];
+		);
 		if ( count( $fields ) >= 30 ) {
 			break;
 		}
@@ -103,9 +103,9 @@ function chkm_parse_form_fields( $text ) {
  * @return string
  */
 function chkm_form_fields_to_text( array $fields ) {
-	$lines = [];
+	$lines = array();
 	foreach ( $fields as $field ) {
-		$parts = [ $field['label'] ];
+		$parts = array( $field['label'] );
 		if ( 'text' !== $field['type'] || $field['required'] || $field['options'] ) {
 			$parts[] = $field['type'];
 		}
@@ -128,7 +128,7 @@ function chkm_form_fields_to_text( array $fields ) {
  */
 function chkm_event_form_fields( $event ) {
 	$fields = json_decode( (string) ( $event->form_fields ?? '' ), true );
-	return is_array( $fields ) ? $fields : [];
+	return is_array( $fields ) ? $fields : array();
 }
 
 /**
@@ -139,8 +139,8 @@ function chkm_event_form_fields( $event ) {
  * @return array{0: array<string, string>, 1: array<string, string>} Clean answers by key, and errors by key.
  */
 function chkm_validate_answers( array $fields, array $input ) {
-	$answers = [];
-	$errors  = [];
+	$answers = array();
+	$errors  = array();
 	foreach ( $fields as $field ) {
 		$key = $field['key'];
 		$raw = $input[ $key ] ?? '';
@@ -188,7 +188,7 @@ function chkm_validate_answers( array $fields, array $input ) {
 		}
 		$answers[ $key ] = $value;
 	}
-	return [ $answers, $errors ];
+	return array( $answers, $errors );
 }
 
 /**
@@ -243,11 +243,11 @@ function chkm_registration_state( $event, $now_utc ) {
  *         Errors are keyed by form field; errors for questions are keyed "q_<key>".
  */
 function chkm_registration_input( array $post, array $fields ) {
-	$errors  = [];
-	$name    = mb_substr( trim( wp_strip_all_tags( (string) ( $post['contact_name'] ?? '' ) ) ), 0, 191 );
-	$email   = trim( (string) ( $post['email'] ?? '' ) );
-	$phone   = chkm_normalize_phone( $post['phone'] ?? '' );
-	$method  = in_array( $post['contact_method'] ?? '', chkm_contact_methods(), true ) ? $post['contact_method'] : 'email';
+	$errors = array();
+	$name   = mb_substr( trim( wp_strip_all_tags( (string) ( $post['contact_name'] ?? '' ) ) ), 0, 191 );
+	$email  = trim( (string) ( $post['email'] ?? '' ) );
+	$phone  = chkm_normalize_phone( $post['phone'] ?? '' );
+	$method = in_array( $post['contact_method'] ?? '', chkm_contact_methods(), true ) ? $post['contact_method'] : 'email';
 	if ( '' === $name ) {
 		$errors['contact_name'] = __( 'Enter your name.', 'checkmate-checkin' );
 	}
@@ -265,8 +265,8 @@ function chkm_registration_input( array $post, array $fields ) {
 		$errors['phone'] = __( 'Enter a mobile number for your confirmation.', 'checkmate-checkin' );
 	}
 
-	$people = [];
-	$rows   = isset( $post['people'] ) && is_array( $post['people'] ) ? $post['people'] : [];
+	$people = array();
+	$rows   = isset( $post['people'] ) && is_array( $post['people'] ) ? $post['people'] : array();
 	foreach ( $rows as $row ) {
 		if ( ! is_array( $row ) ) {
 			continue;
@@ -280,13 +280,13 @@ function chkm_registration_input( array $post, array $fields ) {
 			$errors['people'] = __( 'Enter a first name for each person.', 'checkmate-checkin' );
 			continue;
 		}
-		$people[] = [
+		$people[] = array(
 			'first_name' => $first,
 			'last_name'  => $last,
-		];
+		);
 	}
 
-	$member_ids = [];
+	$member_ids = array();
 	if ( isset( $post['members'] ) && is_array( $post['members'] ) ) {
 		$member_ids = array_values( array_unique( array_filter( array_map( 'absint', $post['members'] ) ) ) );
 	}
@@ -300,20 +300,20 @@ function chkm_registration_input( array $post, array $fields ) {
 		$errors['people'] = sprintf( __( 'One registration can sign up at most %d people.', 'checkmate-checkin' ), CHKM_MAX_PEOPLE_PER_REGISTRATION );
 	}
 
-	list( $answers, $answer_errors ) = chkm_validate_answers( $fields, isset( $post['answers'] ) && is_array( $post['answers'] ) ? $post['answers'] : [] );
+	list( $answers, $answer_errors ) = chkm_validate_answers( $fields, isset( $post['answers'] ) && is_array( $post['answers'] ) ? $post['answers'] : array() );
 
-	return [
-		'contact'    => [
+	return array(
+		'contact'    => array(
 			'contact_name'   => $name,
 			'email'          => $email,
 			'phone'          => $phone,
 			'contact_method' => $method,
-		],
+		),
 		'people'     => $people,
 		'member_ids' => $member_ids,
 		'answers'    => $answers,
 		'errors'     => array_merge( $errors, chkm_prefix_keys( $answer_errors, 'q_' ) ),
-	];
+	);
 }
 
 /**
@@ -324,7 +324,7 @@ function chkm_registration_input( array $post, array $fields ) {
  * @return array
  */
 function chkm_prefix_keys( array $items, $prefix ) {
-	$out = [];
+	$out = array();
 	foreach ( $items as $key => $value ) {
 		$out[ $prefix . $key ] = $value;
 	}
@@ -390,12 +390,12 @@ function chkm_create_registration( $event, array $data ) {
 			$capacity = null !== $event->capacity ? (int) $event->capacity : null;
 			$status   = chkm_registration_decision( $capacity, chkm_count_confirmed_people( $event->id ), count( $people ), ! empty( $event->waitlist_enabled ) );
 			if ( 'full' === $status ) {
-				return [ 'status' => 'full' ];
+				return array( 'status' => 'full' );
 			}
 			$now = current_time( 'mysql', true );
 			$ok  = $wpdb->insert(
 				chkm_table( 'registrations' ),
-				[
+				array(
 					'event_id'          => (int) $event->id,
 					'workspace_id'      => (int) ( $event->workspace_id ?? 0 ),
 					'user_id'           => ! empty( $data['user_id'] ) ? absint( $data['user_id'] ) : null,
@@ -410,7 +410,7 @@ function chkm_create_registration( $event, array $data ) {
 					'answers'           => wp_json_encode( (object) $data['answers'] ),
 					'created_at'        => $now,
 					'updated_at'        => $now,
-				]
+				)
 			);
 			if ( ! $ok ) {
 				return false;
@@ -419,7 +419,7 @@ function chkm_create_registration( $event, array $data ) {
 			foreach ( $people as $person ) {
 				$wpdb->insert(
 					chkm_table( 'registration_people' ),
-					[
+					array(
 						'registration_id' => $id,
 						'event_id'        => (int) $event->id,
 						'member_id'       => ! empty( $person['member_id'] ) ? absint( $person['member_id'] ) : null,
@@ -427,13 +427,13 @@ function chkm_create_registration( $event, array $data ) {
 						'last_name'       => $person['last_name'],
 						'member_type'     => in_array( $person['member_type'] ?? '', chkm_member_types(), true ) ? $person['member_type'] : 'adult',
 						'created_at'      => $now,
-					]
+					)
 				);
 			}
-			return [
+			return array(
 				'status' => $status,
 				'id'     => $id,
-			];
+			);
 		}
 	);
 }
@@ -495,12 +495,12 @@ function chkm_get_event_registrations( $event_id ) {
 	$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$regs} WHERE event_id = %d ORDER BY created_at ASC, id ASC", absint( $event_id ) ) );
 	$all  = (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$people} WHERE event_id = %d ORDER BY id ASC", absint( $event_id ) ) );
 	// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-	$by_reg = [];
+	$by_reg = array();
 	foreach ( $all as $person ) {
 		$by_reg[ (int) $person->registration_id ][] = $person;
 	}
 	foreach ( $rows as $row ) {
-		$row->people = $by_reg[ (int) $row->id ] ?? [];
+		$row->people = $by_reg[ (int) $row->id ] ?? array();
 	}
 	return $rows;
 }
@@ -519,11 +519,11 @@ function chkm_set_registration_status( $id, $status ) {
 	}
 	return false !== $wpdb->update(
 		chkm_table( 'registrations' ),
-		[
+		array(
 			'status'     => $status,
 			'updated_at' => current_time( 'mysql', true ),
-		],
-		[ 'id' => absint( $id ) ]
+		),
+		array( 'id' => absint( $id ) )
 	);
 }
 
@@ -536,7 +536,7 @@ function chkm_set_registration_status( $id, $status ) {
  */
 function chkm_cancel_registration( $reg ) {
 	if ( 'cancelled' === $reg->status ) {
-		return [];
+		return array();
 	}
 	$event = chkm_get_event( $reg->event_id );
 	$moved = chkm_with_event_lock(
@@ -544,7 +544,7 @@ function chkm_cancel_registration( $reg ) {
 		function () use ( $reg, $event ) {
 			chkm_set_registration_status( $reg->id, 'cancelled' );
 			if ( 'confirmed' !== $reg->status || ! $event ) {
-				return [];
+				return array();
 			}
 			return chkm_promote_waitlist( $event );
 		}
@@ -572,7 +572,7 @@ function chkm_promote_waitlist( $event ) {
 		$capacity = (int) $event->capacity;
 	}
 	$taken = chkm_count_confirmed_people( $event->id );
-	$moved = [];
+	$moved = array();
 	foreach ( chkm_get_event_registrations( $event->id ) as $reg ) {
 		if ( 'waitlisted' !== $reg->status ) {
 			continue;
@@ -632,7 +632,7 @@ function chkm_add_household_member( $household_id, array $person ) {
 	$now = current_time( 'mysql', true );
 	$ok  = $wpdb->insert(
 		chkm_table( 'members' ),
-		[
+		array(
 			'household_id' => absint( $household_id ),
 			'member_type'  => in_array( $person['member_type'] ?? '', chkm_member_types(), true ) ? $person['member_type'] : 'adult',
 			'first_name'   => $person['first_name'],
@@ -640,7 +640,7 @@ function chkm_add_household_member( $household_id, array $person ) {
 			'active'       => 1,
 			'created_at'   => $now,
 			'updated_at'   => $now,
-		]
+		)
 	);
 	return $ok ? (int) $wpdb->insert_id : false;
 }

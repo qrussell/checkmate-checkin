@@ -25,25 +25,25 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @return array<string, array{label: string, description: string, allow_guests: bool, secure_checkout: bool}>
  */
 function chkm_event_presets() {
-	return [
-		'general' => [
+	return array(
+		'general' => array(
 			'label'           => __( 'General event', 'checkmate-checkin' ),
 			'description'     => __( 'Anyone can check in. Check-out is optional and needs no code.', 'checkmate-checkin' ),
 			'allow_guests'    => true,
 			'secure_checkout' => false,
-		],
-		'kids'    => [
+		),
+		'kids'    => array(
 			'label'           => __( "Kids' check-in", 'checkmate-checkin' ),
 			'description'     => __( 'Children are checked in by an adult who gets a pickup code. Check-out needs that code, or the household owner or an authorized adult signed in.', 'checkmate-checkin' ),
 			'allow_guests'    => true,
 			'secure_checkout' => true,
-		],
-	];
+		),
+	);
 }
 
 /** Values allowed in events.status. Only open events accept check-ins. */
 function chkm_event_statuses() {
-	return [ 'draft', 'open', 'closed' ];
+	return array( 'draft', 'open', 'closed' );
 }
 
 /**
@@ -84,7 +84,7 @@ function chkm_sanitize_event( array $data, \DateTimeZone $tz ) {
 	if ( '' !== $reg_opens && '' !== $reg_closes && $reg_closes < $reg_opens ) {
 		$reg_closes = '';
 	}
-	$clean = [
+	$clean = array(
 		'workspace_id'           => absint( $data['workspace_id'] ?? 0 ),
 		'organization_id'        => absint( $data['organization_id'] ?? 0 ),
 		'title'                  => mb_substr( $title, 0, 191 ),
@@ -106,10 +106,10 @@ function chkm_sanitize_event( array $data, \DateTimeZone $tz ) {
 		'confirmation_message'   => mb_substr( trim( wp_strip_all_tags( (string) ( $data['confirmation_message'] ?? '' ) ) ), 0, 1000 ),
 		'reminder_hours'         => isset( chkm_reminder_choices()[ (int) ( $data['reminder_hours'] ?? 0 ) ] ) ? (int) ( $data['reminder_hours'] ?? 0 ) : 0,
 		'screening_questions'    => wp_json_encode( chkm_parse_screening_questions( (string) ( $data['screening_questions'] ?? '' ) ) ),
-	];
+	);
 	if ( array_key_exists( 'checkin_mode', $data ) ) {
 		$mode                  = (string) $data['checkin_mode'];
-		$clean['checkin_mode'] = in_array( $mode, [ 'both', 'attendant', 'family' ], true ) ? $mode : 'both';
+		$clean['checkin_mode'] = in_array( $mode, array( 'both', 'attendant', 'family' ), true ) ? $mode : 'both';
 	}
 	return $clean;
 }
@@ -132,13 +132,13 @@ function chkm_create_event( array $data ) {
 	for ( $try = 0; $try < 5; $try++ ) {
 		$row = array_merge(
 			$data,
-			[
+			array(
 				'secret_key'       => chkm_generate_secret_key(),
 				'registration_key' => chkm_generate_secret_key(),
 				'created_by'       => get_current_user_id() ? get_current_user_id() : null,
 				'created_at'       => $now,
 				'updated_at'       => $now,
-			]
+			)
 		);
 		if ( $wpdb->insert( chkm_table( 'events' ), $row ) ) {
 			return (int) $wpdb->insert_id;
@@ -161,7 +161,7 @@ function chkm_update_event( $id, array $data ) {
 		$data['organization_id'] = chkm_default_organization_id();
 	}
 	$data['updated_at'] = current_time( 'mysql', true );
-	return false !== $wpdb->update( chkm_table( 'events' ), $data, [ 'id' => absint( $id ) ] );
+	return false !== $wpdb->update( chkm_table( 'events' ), $data, array( 'id' => absint( $id ) ) );
 }
 
 /**
@@ -224,11 +224,11 @@ function chkm_regenerate_registration_key( $id ) {
 	$key = chkm_generate_secret_key();
 	$ok  = $wpdb->update(
 		chkm_table( 'events' ),
-		[
+		array(
 			'registration_key' => $key,
 			'updated_at'       => current_time( 'mysql', true ),
-		],
-		[ 'id' => absint( $id ) ]
+		),
+		array( 'id' => absint( $id ) )
 	);
 	return $ok ? $key : false;
 }
@@ -240,7 +240,7 @@ function chkm_regenerate_registration_key( $id ) {
  *                    workspace_ids (only events in these workspaces).
  * @return object[]
  */
-function chkm_get_events( array $args = [] ) {
+function chkm_get_events( array $args = array() ) {
 	global $wpdb;
 	$table  = chkm_table( 'events' );
 	$limit  = max( 1, min( 500, absint( $args['limit'] ?? 200 ) ) );
@@ -249,7 +249,7 @@ function chkm_get_events( array $args = [] ) {
 	if ( isset( $args['workspace_ids'] ) ) {
 		$ids = array_filter( array_map( 'absint', (array) $args['workspace_ids'] ) );
 		if ( ! $ids ) {
-			return [];
+			return array();
 		}
 		$where .= ' AND workspace_id IN (' . implode( ',', $ids ) . ')';
 	}
@@ -269,11 +269,11 @@ function chkm_regenerate_event_key( $id ) {
 	$key = chkm_generate_secret_key();
 	$ok  = $wpdb->update(
 		chkm_table( 'events' ),
-		[
+		array(
 			'secret_key' => $key,
 			'updated_at' => current_time( 'mysql', true ),
-		],
-		[ 'id' => absint( $id ) ]
+		),
+		array( 'id' => absint( $id ) )
 	);
 	return $ok ? $key : false;
 }
@@ -303,7 +303,7 @@ function chkm_delete_event( $id ) {
 	if ( chkm_count_event_attendance( $id ) > 0 ) {
 		return false;
 	}
-	return (bool) $wpdb->delete( chkm_table( 'events' ), [ 'id' => absint( $id ) ] );
+	return (bool) $wpdb->delete( chkm_table( 'events' ), array( 'id' => absint( $id ) ) );
 }
 
 /** The site's time zone, for event dates typed and shown in the admin. */
@@ -330,7 +330,7 @@ function chkm_event_when( $event ) {
 		/* translators: 1: weekday, 2: time */
 		$out = sprintf( __( 'Every %1$s, %2$s', 'checkmate-checkin' ), wp_date( 'l', $start->getTimestamp(), $tz ), wp_date( $tf, $start->getTimestamp(), $tz ) );
 		if ( ! empty( $event->ends_at ) ) {
-			$end = new DateTime( $event->ends_at, new DateTimeZone( 'UTC' ) );
+			$end  = new DateTime( $event->ends_at, new DateTimeZone( 'UTC' ) );
 			$out .= ' – ' . wp_date( $tf, $end->getTimestamp(), $tz );
 		}
 		return $out;
@@ -416,14 +416,14 @@ function chkm_event_meets_today( $event, $now = null ) {
  */
 function chkm_event_upcoming_dates( $event, $count = 8, $now = null ) {
 	if ( empty( $event->starts_at ) ) {
-		return [];
+		return array();
 	}
 	$tz    = chkm_site_timezone();
 	$start = new DateTime( $event->starts_at, new DateTimeZone( 'UTC' ) );
 	$start->setTimezone( $tz );
 	$today = chkm_site_today( $now );
 	if ( empty( $event->repeat_weekly ) ) {
-		return $start->format( 'Y-m-d' ) >= $today ? [ $start->format( 'Y-m-d' ) ] : [];
+		return $start->format( 'Y-m-d' ) >= $today ? array( $start->format( 'Y-m-d' ) ) : array();
 	}
 	$day = new DateTime( $today . ' 00:00:00', $tz );
 	if ( $start->format( 'Y-m-d' ) > $today ) {
@@ -432,7 +432,7 @@ function chkm_event_upcoming_dates( $event, $count = 8, $now = null ) {
 	while ( $day->format( 'N' ) !== $start->format( 'N' ) ) {
 		$day->modify( '+1 day' );
 	}
-	$out = [];
+	$out = array();
 	for ( $i = 0; $i < max( 1, (int) $count ); $i++ ) {
 		$out[] = $day->format( 'Y-m-d' );
 		$day->modify( '+7 days' );

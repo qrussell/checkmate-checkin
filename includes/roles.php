@@ -46,20 +46,20 @@ define( 'CHKM_CAP_CHECK_IN', 'chkm_check_in' );
  * @return array<string, array{label: string|null, caps: string[]}>
  */
 function chkm_role_definitions() {
-	return [
-		'administrator' => [
+	return array(
+		'administrator' => array(
 			'label' => null, // Built-in role: left as it is, plugin caps are added.
-			'caps'  => [ CHKM_CAP_MANAGE_SETTINGS, CHKM_CAP_MANAGE_WORKSPACES, CHKM_CAP_MANAGE_PEOPLE, CHKM_CAP_CHECK_IN ],
-		],
-		'chkm_manager'  => [
+			'caps'  => array( CHKM_CAP_MANAGE_SETTINGS, CHKM_CAP_MANAGE_WORKSPACES, CHKM_CAP_MANAGE_PEOPLE, CHKM_CAP_CHECK_IN ),
+		),
+		'chkm_manager'  => array(
 			'label' => __( 'CheckMate Manager', 'checkmate-checkin' ),
-			'caps'  => [ CHKM_CAP_MANAGE_WORKSPACES, CHKM_CAP_MANAGE_PEOPLE, CHKM_CAP_CHECK_IN ],
-		],
-		'chkm_member'   => [
+			'caps'  => array( CHKM_CAP_MANAGE_WORKSPACES, CHKM_CAP_MANAGE_PEOPLE, CHKM_CAP_CHECK_IN ),
+		),
+		'chkm_member'   => array(
 			'label' => __( 'CheckMate Member', 'checkmate-checkin' ),
-			'caps'  => [ CHKM_CAP_CHECK_IN ],
-		],
-	];
+			'caps'  => array( CHKM_CAP_CHECK_IN ),
+		),
+	);
 }
 
 /**
@@ -69,15 +69,15 @@ function chkm_role_definitions() {
  * @return array{roles: string[], caps: string[]}
  */
 function chkm_obsolete_roles() {
-	return [
-		'roles' => [ 'chkm_coordinator' ],
-		'caps'  => [ 'chkm_manage_events', 'chkm_view_attendance', 'chkm_manage_households' ],
-	];
+	return array(
+		'roles' => array( 'chkm_coordinator' ),
+		'caps'  => array( 'chkm_manage_events', 'chkm_view_attendance', 'chkm_manage_households' ),
+	);
 }
 
 /** Every capability the plugin adds. */
 function chkm_all_caps() {
-	$caps = [];
+	$caps = array();
 	foreach ( chkm_role_definitions() as $def ) {
 		$caps = array_merge( $caps, $def['caps'] );
 	}
@@ -89,7 +89,7 @@ function chkm_install_roles() {
 	foreach ( chkm_role_definitions() as $slug => $def ) {
 		$role = get_role( $slug );
 		if ( ! $role && null !== $def['label'] ) {
-			$role = add_role( $slug, $def['label'], [ 'read' => true ] );
+			$role = add_role( $slug, $def['label'], array( 'read' => true ) );
 		}
 		if ( ! $role ) {
 			continue;
@@ -108,10 +108,10 @@ function chkm_remove_obsolete_roles() {
 	$old = chkm_obsolete_roles();
 	foreach ( $old['roles'] as $slug ) {
 		$users = get_users(
-			[
+			array(
 				'role'   => $slug,
 				'fields' => 'ID',
-			]
+			)
 		);
 		foreach ( $users as $user_id ) {
 			$user = new WP_User( $user_id );
@@ -138,18 +138,18 @@ function chkm_remove_obsolete_roles() {
 function chkm_remove_roles() {
 	$roles = chkm_role_definitions();
 	foreach ( chkm_obsolete_roles()['roles'] as $slug ) {
-		$roles[ $slug ] = [
+		$roles[ $slug ] = array(
 			'label' => $slug,
-			'caps'  => [],
-		];
+			'caps'  => array(),
+		);
 	}
 	foreach ( $roles as $slug => $def ) {
 		if ( null !== $def['label'] ) {
 			$users = get_users(
-				[
+				array(
 					'role'   => $slug,
 					'fields' => 'ID',
-				]
+				)
 			);
 			foreach ( $users as $user_id ) {
 				$user = new WP_User( $user_id );
@@ -176,7 +176,7 @@ function chkm_remove_roles() {
  * @return string[]
  */
 function chkm_checkmate_roles() {
-	return [ 'chkm_manager', 'chkm_member' ];
+	return array( 'chkm_manager', 'chkm_member' );
 }
 
 /**
@@ -205,10 +205,10 @@ function chkm_access_level( array $roles ) {
  */
 function chkm_roles_with_access( array $roles, $access ) {
 	$out = array_values( array_diff( $roles, chkm_checkmate_roles() ) );
-	if ( in_array( $access, [ 'manager', 'member' ], true ) ) {
+	if ( in_array( $access, array( 'manager', 'member' ), true ) ) {
 		$out[] = 'chkm_' . $access;
 	}
-	return $out ? $out : [ 'subscriber' ];
+	return $out ? $out : array( 'subscriber' );
 }
 
 /**

@@ -53,7 +53,7 @@ define( 'CHKM_WORKSPACE_ADMIN_ROLE', 'admin' );
  * @return array<string, string> Permission key => label.
  */
 function chkm_workspace_permissions() {
-	return [
+	return array(
 		'edit_workspace'       => __( 'Edit workspace settings, roles and templates', 'checkmate-checkin' ),
 		'assign_roles'         => __( 'Assign workspace roles to people', 'checkmate-checkin' ),
 		'manage_activities'    => __( 'Create and edit activities', 'checkmate-checkin' ),
@@ -68,7 +68,7 @@ function chkm_workspace_permissions() {
 		'view_reports'         => __( 'View reports, export CSV', 'checkmate-checkin' ),
 		'own_shifts'           => __( 'See own shifts, accept, decline, swap', 'checkmate-checkin' ),
 		'own_household'        => __( 'Register and check in own household', 'checkmate-checkin' ),
-	];
+	);
 }
 
 /**
@@ -77,7 +77,7 @@ function chkm_workspace_permissions() {
  * @return string[]
  */
 function chkm_admin_area_permissions() {
-	return [ 'edit_workspace', 'assign_roles', 'manage_activities', 'manage_registrations', 'schedule_volunteers', 'view_reports' ];
+	return array( 'edit_workspace', 'assign_roles', 'manage_activities', 'manage_registrations', 'schedule_volunteers', 'view_reports' );
 }
 
 /**
@@ -87,28 +87,28 @@ function chkm_admin_area_permissions() {
  */
 function chkm_default_workspace_roles() {
 	$all = array_keys( chkm_workspace_permissions() );
-	return [
-		CHKM_WORKSPACE_ADMIN_ROLE => [
+	return array(
+		CHKM_WORKSPACE_ADMIN_ROLE => array(
 			'label'       => __( 'Workspace admin', 'checkmate-checkin' ),
 			'permissions' => $all,
-		],
-		'coordinator'             => [
+		),
+		'coordinator'             => array(
 			'label'       => __( 'Coordinator', 'checkmate-checkin' ),
-			'permissions' => array_values( array_diff( $all, [ 'edit_workspace', 'assign_roles' ] ) ),
-		],
-		'staff'                   => [
+			'permissions' => array_values( array_diff( $all, array( 'edit_workspace', 'assign_roles' ) ) ),
+		),
+		'staff'                   => array(
 			'label'       => __( 'Staff', 'checkmate-checkin' ),
-			'permissions' => [ 'run_station', 'check_out', 'see_medical', 'own_shifts', 'own_household' ],
-		],
-		'volunteer'               => [
+			'permissions' => array( 'run_station', 'check_out', 'see_medical', 'own_shifts', 'own_household' ),
+		),
+		'volunteer'               => array(
 			'label'       => __( 'Volunteer', 'checkmate-checkin' ),
-			'permissions' => [ 'own_shifts', 'own_household' ],
-		],
-		'member'                  => [
+			'permissions' => array( 'own_shifts', 'own_household' ),
+		),
+		'member'                  => array(
 			'label'       => __( 'Member', 'checkmate-checkin' ),
-			'permissions' => [ 'own_household' ],
-		],
-	];
+			'permissions' => array( 'own_household' ),
+		),
+	);
 }
 
 /**
@@ -118,48 +118,48 @@ function chkm_default_workspace_roles() {
  * @return array<string, array{label: string, description: string, available: bool}>
  */
 function chkm_workspace_modules() {
-	return [
-		'registration'  => [
+	return array(
+		'registration'  => array(
 			'label'       => __( 'Registration', 'checkmate-checkin' ),
 			'description' => __( 'People sign up ahead of time, with questions, capacity and a waitlist.', 'checkmate-checkin' ),
 			'available'   => true,
-		],
-		'checkin'       => [
+		),
+		'checkin'       => array(
 			'label'       => __( 'Check-in', 'checkmate-checkin' ),
 			'description' => __( 'People check in and out from a phone with the QR code.', 'checkmate-checkin' ),
 			'available'   => true,
-		],
-		'secure_pickup' => [
+		),
+		'secure_pickup' => array(
 			'label'       => __( 'Secure pickup', 'checkmate-checkin' ),
 			'description' => __( 'Children get a pickup code at check-in that is needed to check them out.', 'checkmate-checkin' ),
 			'available'   => true,
-		],
-		'rooms'         => [
+		),
+		'rooms'         => array(
 			'label'       => __( 'Rooms and ratios', 'checkmate-checkin' ),
 			'description' => __( 'Rooms or groups with age or grade rules and capacity; children are placed at check-in.', 'checkmate-checkin' ),
 			'available'   => true,
-		],
-		'cards'         => [
+		),
+		'cards'         => array(
 			'label'       => __( 'Card numbers', 'checkmate-checkin' ),
 			'description' => __( 'The check-in table hands out numbered cards: each child\'s card number is entered at check-in, and staff can check a child out with it.', 'checkmate-checkin' ),
 			'available'   => true,
-		],
-		'volunteers'    => [
+		),
+		'volunteers'    => array(
 			'label'       => __( 'Volunteer shifts', 'checkmate-checkin' ),
 			'description' => __( 'Positions each activity needs, scheduling, accept or decline, reminders, blockout dates and swaps.', 'checkmate-checkin' ),
 			'available'   => true,
-		],
-		'labels'        => [
+		),
+		'labels'        => array(
 			'label'       => __( 'Labels', 'checkmate-checkin' ),
 			'description' => __( 'Name labels with alerts and pickup codes, printed from a station.', 'checkmate-checkin' ),
 			'available'   => true,
-		],
-		'messaging'     => [
+		),
+		'messaging'     => array(
 			'label'       => __( 'Messaging', 'checkmate-checkin' ),
 			'description' => __( 'Email and text people in the workspace.', 'checkmate-checkin' ),
 			'available'   => false,
-		],
-	];
+		),
+	);
 }
 
 /**
@@ -168,11 +168,11 @@ function chkm_workspace_modules() {
  * @return array<string, string>
  */
 function chkm_workspace_audiences() {
-	return [
+	return array(
 		'public'  => __( 'Anyone with the link', 'checkmate-checkin' ),
 		'members' => __( 'Signed-in site members', 'checkmate-checkin' ),
 		'invited' => __( 'Invited people only', 'checkmate-checkin' ),
-	];
+	);
 }
 
 /**
@@ -182,62 +182,62 @@ function chkm_workspace_audiences() {
  * @return array<string, array{label: string, example: string, modules: string[], audience: string, preset: string, color: string, icon: string}>
  */
 function chkm_workspace_types() {
-	return [
-		'kids'       => [
+	return array(
+		'kids'       => array(
 			'label'    => __( 'Kids check-in', 'checkmate-checkin' ),
 			'example'  => __( 'Sunday school, nursery, youth night', 'checkmate-checkin' ),
-			'modules'  => [ 'checkin', 'secure_pickup', 'rooms', 'labels' ],
+			'modules'  => array( 'checkin', 'secure_pickup', 'rooms', 'labels' ),
 			'audience' => 'public',
 			'preset'   => 'kids',
 			'color'    => '#2e7d32',
 			'icon'     => 'smiley',
-		],
-		'event'      => [
+		),
+		'event'      => array(
 			'label'    => __( 'Event registration', 'checkmate-checkin' ),
 			'example'  => __( 'VBS, retreat, banquet, class', 'checkmate-checkin' ),
-			'modules'  => [ 'registration', 'checkin' ],
+			'modules'  => array( 'registration', 'checkin' ),
 			'audience' => 'public',
 			'preset'   => 'general',
 			'color'    => '#1565c0',
 			'icon'     => 'tickets-alt',
-		],
-		'volunteer'  => [
+		),
+		'volunteer'  => array(
 			'label'    => __( 'Volunteer management', 'checkmate-checkin' ),
 			'example'  => __( 'Greeters, kitchen, kids team', 'checkmate-checkin' ),
-			'modules'  => [ 'checkin', 'volunteers' ],
+			'modules'  => array( 'checkin', 'volunteers' ),
 			'audience' => 'members',
 			'preset'   => 'general',
 			'color'    => '#6a1b9a',
 			'icon'     => 'groups',
-		],
-		'signup'     => [
+		),
+		'signup'     => array(
 			'label'    => __( 'Sign-up sheet', 'checkmate-checkin' ),
 			'example'  => __( 'Potluck dishes, carpool, meal train', 'checkmate-checkin' ),
-			'modules'  => [ 'registration' ],
+			'modules'  => array( 'registration' ),
 			'audience' => 'public',
 			'preset'   => 'general',
 			'color'    => '#ef6c00',
 			'icon'     => 'clipboard',
-		],
-		'roster'     => [
+		),
+		'roster'     => array(
 			'label'    => __( 'Membership roster', 'checkmate-checkin' ),
 			'example'  => __( 'Daycare, school class, club', 'checkmate-checkin' ),
-			'modules'  => [ 'checkin', 'secure_pickup', 'rooms' ],
+			'modules'  => array( 'checkin', 'secure_pickup', 'rooms' ),
 			'audience' => 'invited',
 			'preset'   => 'kids',
 			'color'    => '#00838f',
 			'icon'     => 'id-alt',
-		],
-		'attendance' => [
+		),
+		'attendance' => array(
 			'label'    => __( 'General attendance', 'checkmate-checkin' ),
 			'example'  => __( 'Small groups, classes, meetings', 'checkmate-checkin' ),
-			'modules'  => [ 'checkin' ],
+			'modules'  => array( 'checkin' ),
 			'audience' => 'public',
 			'preset'   => 'general',
 			'color'    => '#546e7a',
 			'icon'     => 'yes-alt',
-		],
-	];
+		),
+	);
 }
 
 /**
@@ -246,7 +246,7 @@ function chkm_workspace_types() {
  * @return string[]
  */
 function chkm_workspace_icons() {
-	return [ 'smiley', 'tickets-alt', 'groups', 'clipboard', 'id-alt', 'yes-alt', 'heart', 'calendar-alt', 'welcome-learn-more', 'star-filled', 'megaphone', 'food', 'admin-home', 'universal-access', 'book' ];
+	return array( 'smiley', 'tickets-alt', 'groups', 'clipboard', 'id-alt', 'yes-alt', 'heart', 'calendar-alt', 'welcome-learn-more', 'star-filled', 'megaphone', 'food', 'admin-home', 'universal-access', 'book' );
 }
 
 /**
@@ -254,7 +254,7 @@ function chkm_workspace_icons() {
  * self-serve and waits for approval; an archived workspace's links are off.
  */
 function chkm_workspace_statuses() {
-	return [ 'draft', 'active', 'archived', 'suspended' ];
+	return array( 'draft', 'active', 'archived', 'suspended' );
 }
 
 // ---------------------------------------------------------------------------
@@ -283,7 +283,7 @@ function chkm_sanitize_color( $color, $fallback = '#546e7a' ) {
  * @return string[]
  */
 function chkm_sanitize_permissions( $permissions ) {
-	$given = is_array( $permissions ) ? array_map( 'strval', $permissions ) : [];
+	$given = is_array( $permissions ) ? array_map( 'strval', $permissions ) : array();
 	return array_values( array_intersect( array_keys( chkm_workspace_permissions() ), $given ) );
 }
 
@@ -294,7 +294,7 @@ function chkm_sanitize_permissions( $permissions ) {
  * @return string[]
  */
 function chkm_sanitize_modules( $modules ) {
-	$given = is_array( $modules ) ? array_map( 'strval', $modules ) : [];
+	$given = is_array( $modules ) ? array_map( 'strval', $modules ) : array();
 	return array_values( array_intersect( array_keys( chkm_workspace_modules() ), $given ) );
 }
 
@@ -312,7 +312,7 @@ function chkm_sanitize_workspace( array $data ) {
 	$types = chkm_workspace_types();
 	$type  = array_key_exists( $data['ws_type'] ?? '', $types ) ? $data['ws_type'] : 'attendance';
 	$icon  = in_array( $data['icon'] ?? '', chkm_workspace_icons(), true ) ? $data['icon'] : $types[ $type ]['icon'];
-	return [
+	return array(
 		'name'     => mb_substr( $name, 0, 191 ),
 		'ws_type'  => $type,
 		'color'    => chkm_sanitize_color( $data['color'] ?? '', $types[ $type ]['color'] ),
@@ -320,7 +320,7 @@ function chkm_sanitize_workspace( array $data ) {
 		'audience' => array_key_exists( $data['audience'] ?? '', chkm_workspace_audiences() ) ? $data['audience'] : $types[ $type ]['audience'],
 		'modules'  => wp_json_encode( chkm_sanitize_modules( $data['modules'] ?? $types[ $type ]['modules'] ) ),
 		'status'   => in_array( $data['status'] ?? '', chkm_workspace_statuses(), true ) ? $data['status'] : 'active',
-	];
+	);
 }
 
 /**
@@ -331,7 +331,7 @@ function chkm_sanitize_workspace( array $data ) {
  */
 function chkm_workspace_module_list( $workspace ) {
 	$modules = json_decode( (string) ( $workspace->modules ?? '' ), true );
-	return chkm_sanitize_modules( is_array( $modules ) ? $modules : [] );
+	return chkm_sanitize_modules( is_array( $modules ) ? $modules : array() );
 }
 
 /**
@@ -353,7 +353,7 @@ function chkm_workspace_has_module( $workspace, $module ) {
  * @return array<string, int> Column => 0 for each rule that must be off.
  */
 function chkm_rules_forced_off( array $modules ) {
-	$off = [];
+	$off = array();
 	if ( ! in_array( 'registration', $modules, true ) ) {
 		$off['registration_enabled'] = 0;
 	}
@@ -423,29 +423,29 @@ function chkm_sanitize_template( $template ) {
 	if ( '' === $label || ! isset( $types[ $template['ws_type'] ?? '' ] ) ) {
 		return null;
 	}
-	$roles = [];
-	foreach ( (array) ( $template['roles'] ?? [] ) as $key => $role ) {
+	$roles = array();
+	foreach ( (array) ( $template['roles'] ?? array() ) as $key => $role ) {
 		$key = strtolower( (string) preg_replace( '/[^A-Za-z0-9_]/', '', (string) $key ) );
 		if ( '' === $key || ! is_array( $role ) ) {
 			continue;
 		}
 		$role_label    = trim( wp_strip_all_tags( (string) ( $role['label'] ?? '' ) ) );
-		$roles[ $key ] = [
+		$roles[ $key ] = array(
 			'label'       => '' !== $role_label ? mb_substr( $role_label, 0, 100 ) : $key,
-			'permissions' => CHKM_WORKSPACE_ADMIN_ROLE === $key ? array_keys( chkm_workspace_permissions() ) : chkm_sanitize_permissions( $role['permissions'] ?? [] ),
-		];
+			'permissions' => CHKM_WORKSPACE_ADMIN_ROLE === $key ? array_keys( chkm_workspace_permissions() ) : chkm_sanitize_permissions( $role['permissions'] ?? array() ),
+		);
 	}
 	if ( ! isset( $roles[ CHKM_WORKSPACE_ADMIN_ROLE ] ) ) {
 		$defaults = chkm_default_workspace_roles();
-		$roles    = [ CHKM_WORKSPACE_ADMIN_ROLE => $defaults[ CHKM_WORKSPACE_ADMIN_ROLE ] ] + $roles;
+		$roles    = array( CHKM_WORKSPACE_ADMIN_ROLE => $defaults[ CHKM_WORKSPACE_ADMIN_ROLE ] ) + $roles;
 	}
-	return [
+	return array(
 		'label'    => mb_substr( $label, 0, 100 ),
 		'ws_type'  => $template['ws_type'],
-		'modules'  => chkm_sanitize_modules( $template['modules'] ?? [] ),
+		'modules'  => chkm_sanitize_modules( $template['modules'] ?? array() ),
 		'audience' => array_key_exists( $template['audience'] ?? '', chkm_workspace_audiences() ) ? $template['audience'] : 'public',
 		'roles'    => $roles,
-	];
+	);
 }
 
 /**
@@ -458,17 +458,17 @@ function chkm_sanitize_template( $template ) {
  */
 function chkm_workspace_migration_plan( array $events ) {
 	$types = chkm_workspace_types();
-	$plan  = [];
+	$plan  = array();
 	foreach ( $events as $event ) {
 		$preset = 'kids' === $event->preset ? 'kids' : 'general';
 		if ( ! isset( $plan[ $preset ] ) ) {
 			$type            = 'kids' === $preset ? 'kids' : 'event';
-			$plan[ $preset ] = [
+			$plan[ $preset ] = array(
 				'ws_type'   => $type,
 				'name'      => 'kids' === $preset ? __( 'Kids check-in', 'checkmate-checkin' ) : __( 'Events', 'checkmate-checkin' ),
-				'event_ids' => [],
+				'event_ids' => array(),
 				'modules'   => $types[ $type ]['modules'],
-			];
+			);
 		}
 		$plan[ $preset ]['event_ids'][] = (int) $event->id;
 		if ( ! empty( $event->registration_enabled ) ) {
@@ -506,14 +506,14 @@ function chkm_create_workspace( array $data, $roles = null ) {
 	$id  = 0;
 	for ( $try = 0; $try < 5 && ! $id; $try++ ) {
 		$row = array_merge(
-			[ 'organization_id' => chkm_default_organization_id() ],
+			array( 'organization_id' => chkm_default_organization_id() ),
 			$data,
-			[
+			array(
 				'secret_key' => chkm_generate_secret_key(),
 				'created_by' => get_current_user_id() ? get_current_user_id() : null,
 				'created_at' => $now,
 				'updated_at' => $now,
-			]
+			)
 		);
 		if ( $wpdb->insert( chkm_table( 'workspaces' ), $row ) ) {
 			$id = (int) $wpdb->insert_id;
@@ -522,7 +522,7 @@ function chkm_create_workspace( array $data, $roles = null ) {
 	if ( ! $id ) {
 		return false;
 	}
-	chkm_log( 'workspace_created', $id, 'workspace', $id, [ 'name' => $data['name'] ] );
+	chkm_log( 'workspace_created', $id, 'workspace', $id, array( 'name' => $data['name'] ) );
 	$sort = 0;
 	foreach ( ( null === $roles ? chkm_default_workspace_roles() : $roles ) as $key => $role ) {
 		chkm_save_workspace_role( $id, $key, $role['label'], $role['permissions'], $sort++ );
@@ -543,23 +543,23 @@ function chkm_update_workspace( $id, array $data ) {
 	$before = chkm_get_workspace( $id );
 	unset( $data['secret_key'], $data['created_by'], $data['created_at'], $data['organization_id'] );
 	$data['updated_at'] = current_time( 'mysql', true );
-	$ok                 = false !== $wpdb->update( chkm_table( 'workspaces' ), $data, [ 'id' => absint( $id ) ] );
+	$ok                 = false !== $wpdb->update( chkm_table( 'workspaces' ), $data, array( 'id' => absint( $id ) ) );
 	if ( $ok && isset( $data['modules'] ) ) {
 		$modules = chkm_sanitize_modules( json_decode( (string) $data['modules'], true ) );
 		$off     = chkm_rules_forced_off( $modules );
 		if ( $off ) {
-			$wpdb->update( chkm_table( 'events' ), $off, [ 'workspace_id' => absint( $id ) ] );
+			$wpdb->update( chkm_table( 'events' ), $off, array( 'workspace_id' => absint( $id ) ) );
 		}
 		if ( $before && in_array( 'checkin', $modules, true ) && ! chkm_workspace_has_module( $before, 'checkin' ) ) {
 			// Check-in was switched back on: every activity takes check-ins again.
-			$wpdb->update( chkm_table( 'events' ), [ 'checkin_enabled' => 1 ], [ 'workspace_id' => absint( $id ) ] );
+			$wpdb->update( chkm_table( 'events' ), array( 'checkin_enabled' => 1 ), array( 'workspace_id' => absint( $id ) ) );
 		}
 	}
 	if ( $ok && $before ) {
-		$changes = [];
+		$changes = array();
 		foreach ( $data as $key => $value ) {
 			if ( 'updated_at' !== $key && isset( $before->$key ) && (string) $before->$key !== (string) $value ) {
-				$changes[ $key ] = [ (string) $before->$key, (string) $value ];
+				$changes[ $key ] = array( (string) $before->$key, (string) $value );
 			}
 		}
 		if ( $changes ) {
@@ -594,10 +594,10 @@ function chkm_get_workspace( $id ) {
  *                    them; 'only' returns only them).
  * @return object[]
  */
-function chkm_get_workspaces( array $args = [] ) {
+function chkm_get_workspaces( array $args = array() ) {
 	global $wpdb;
 	$table  = chkm_table( 'workspaces' );
-	$status = array_values( array_intersect( (array) ( $args['status'] ?? [] ), chkm_workspace_statuses() ) );
+	$status = array_values( array_intersect( (array) ( $args['status'] ?? array() ), chkm_workspace_statuses() ) );
 	$where  = $status ? "WHERE status IN ('" . implode( "','", $status ) . "')" : 'WHERE 1=1';
 	$prac   = (string) ( $args['practice'] ?? '' );
 	if ( 'any' !== $prac ) {
@@ -606,7 +606,7 @@ function chkm_get_workspaces( array $args = [] ) {
 	if ( isset( $args['ids'] ) ) {
 		$ids = array_filter( array_map( 'absint', (array) $args['ids'] ) );
 		if ( ! $ids ) {
-			return [];
+			return array();
 		}
 		$where .= ' AND id IN (' . implode( ',', $ids ) . ')';
 	}
@@ -651,12 +651,12 @@ function chkm_delete_workspace( $id ) {
 		return false;
 	}
 	$ws = chkm_get_workspace( $id );
-	$wpdb->delete( chkm_table( 'workspace_people' ), [ 'workspace_id' => $id ] );
-	$wpdb->delete( chkm_table( 'workspace_roles' ), [ 'workspace_id' => $id ] );
-	$ok = (bool) $wpdb->delete( chkm_table( 'workspaces' ), [ 'id' => $id ] );
+	$wpdb->delete( chkm_table( 'workspace_people' ), array( 'workspace_id' => $id ) );
+	$wpdb->delete( chkm_table( 'workspace_roles' ), array( 'workspace_id' => $id ) );
+	$ok = (bool) $wpdb->delete( chkm_table( 'workspaces' ), array( 'id' => $id ) );
 	if ( $ok ) {
 		chkm_reset_permission_cache();
-		chkm_log( 'workspace_deleted', null, 'workspace', $id, [ 'name' => $ws ? $ws->name : '' ] );
+		chkm_log( 'workspace_deleted', null, 'workspace', $id, array( 'name' => $ws ? $ws->name : '' ) );
 	}
 	return $ok;
 }
@@ -672,11 +672,11 @@ function chkm_regenerate_workspace_key( $id ) {
 	$key = chkm_generate_secret_key();
 	$ok  = $wpdb->update(
 		chkm_table( 'workspaces' ),
-		[
+		array(
 			'secret_key' => $key,
 			'updated_at' => current_time( 'mysql', true ),
-		],
-		[ 'id' => absint( $id ) ]
+		),
+		array( 'id' => absint( $id ) )
 	);
 	if ( $ok ) {
 		chkm_log( 'workspace_key_regenerated', $id, 'workspace', $id );
@@ -700,11 +700,11 @@ function chkm_get_workspace_roles( $workspace_id ) {
 	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table().
 	$rows     = (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} WHERE workspace_id = %d ORDER BY sort_order ASC, id ASC", absint( $workspace_id ) ) );
 	$defaults = chkm_default_workspace_roles();
-	$roles    = [];
+	$roles    = array();
 	foreach ( $rows as $row ) {
-		$perms            = json_decode( (string) $row->permissions, true );
-		$row->permissions = CHKM_WORKSPACE_ADMIN_ROLE === $row->role_key ? array_keys( chkm_workspace_permissions() ) : chkm_sanitize_permissions( is_array( $perms ) ? $perms : [] );
-		$row->is_custom   = ! isset( $defaults[ $row->role_key ] );
+		$perms                   = json_decode( (string) $row->permissions, true );
+		$row->permissions        = CHKM_WORKSPACE_ADMIN_ROLE === $row->role_key ? array_keys( chkm_workspace_permissions() ) : chkm_sanitize_permissions( is_array( $perms ) ? $perms : array() );
+		$row->is_custom          = ! isset( $defaults[ $row->role_key ] );
 		$roles[ $row->role_key ] = $row;
 	}
 	return $roles;
@@ -733,34 +733,34 @@ function chkm_save_workspace_role( $workspace_id, $key, $label, array $permissio
 	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table().
 	$existing = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE workspace_id = %d AND role_key = %s", absint( $workspace_id ), $key ) );
 	if ( $existing ) {
-		$row = [
+		$row = array(
 			'label'       => $label,
 			'permissions' => wp_json_encode( $perms ),
 			'updated_at'  => $now,
-		];
+		);
 		if ( null !== $sort ) {
 			$row['sort_order'] = (int) $sort;
 		}
-		$ok  = false !== $wpdb->update( $table, $row, [ 'id' => (int) $existing->id ] );
+		$ok  = false !== $wpdb->update( $table, $row, array( 'id' => (int) $existing->id ) );
 		$old = json_decode( (string) $existing->permissions, true );
-		if ( $ok && ( $label !== $existing->label || chkm_sanitize_permissions( is_array( $old ) ? $old : [] ) !== $perms ) ) {
+		if ( $ok && ( $label !== $existing->label || chkm_sanitize_permissions( is_array( $old ) ? $old : array() ) !== $perms ) ) {
 			chkm_log(
 				'role_updated',
 				$workspace_id,
 				'role',
 				(int) $existing->id,
-				[
+				array(
 					'role'    => $key,
 					'label'   => $label,
-					'added'   => array_values( array_diff( $perms, is_array( $old ) ? $old : [] ) ),
-					'removed' => array_values( array_diff( is_array( $old ) ? $old : [], $perms ) ),
-				]
+					'added'   => array_values( array_diff( $perms, is_array( $old ) ? $old : array() ) ),
+					'removed' => array_values( array_diff( is_array( $old ) ? $old : array(), $perms ) ),
+				)
 			);
 		}
 	} else {
 		$ok = (bool) $wpdb->insert(
 			$table,
-			[
+			array(
 				'workspace_id' => absint( $workspace_id ),
 				'role_key'     => $key,
 				'label'        => $label,
@@ -768,7 +768,7 @@ function chkm_save_workspace_role( $workspace_id, $key, $label, array $permissio
 				'sort_order'   => null !== $sort ? (int) $sort : 100,
 				'created_at'   => $now,
 				'updated_at'   => $now,
-			]
+			)
 		);
 		if ( $ok ) {
 			chkm_log(
@@ -776,11 +776,11 @@ function chkm_save_workspace_role( $workspace_id, $key, $label, array $permissio
 				$workspace_id,
 				'role',
 				(int) $wpdb->insert_id,
-				[
+				array(
 					'role'        => $key,
 					'label'       => $label,
 					'permissions' => $perms,
-				]
+				)
 			);
 		}
 	}
@@ -808,13 +808,13 @@ function chkm_delete_workspace_role( $workspace_id, $key ) {
 	}
 	$ok = (bool) $wpdb->delete(
 		chkm_table( 'workspace_roles' ),
-		[
+		array(
 			'workspace_id' => absint( $workspace_id ),
 			'role_key'     => $key,
-		]
+		)
 	);
 	if ( $ok ) {
-		chkm_log( 'role_deleted', $workspace_id, 'role', 0, [ 'role' => $key ] );
+		chkm_log( 'role_deleted', $workspace_id, 'role', 0, array( 'role' => $key ) );
 		chkm_reset_permission_cache();
 	}
 	return $ok;
@@ -864,23 +864,23 @@ function chkm_set_workspace_role( $workspace_id, $user_id, $role_key ) {
 		}
 		$ok = false !== $wpdb->update(
 			$table,
-			[
+			array(
 				'role_key'   => $role_key,
 				'updated_at' => $now,
-			],
-			[ 'id' => (int) $existing->id ]
+			),
+			array( 'id' => (int) $existing->id )
 		);
 	} else {
 		$ok = (bool) $wpdb->insert(
 			$table,
-			[
+			array(
 				'workspace_id' => $workspace_id,
 				'user_id'      => $user_id,
 				'role_key'     => $role_key,
 				'added_by'     => get_current_user_id() ? get_current_user_id() : null,
 				'created_at'   => $now,
 				'updated_at'   => $now,
-			]
+			)
 		);
 	}
 	if ( $ok ) {
@@ -889,10 +889,10 @@ function chkm_set_workspace_role( $workspace_id, $user_id, $role_key ) {
 			$workspace_id,
 			'user',
 			$user_id,
-			[
+			array(
 				'role' => $role_key,
 				'from' => $existing ? $existing->role_key : '',
-			]
+			)
 		);
 		chkm_reset_permission_cache();
 	}
@@ -910,10 +910,10 @@ function chkm_remove_workspace_person( $workspace_id, $user_id ) {
 	global $wpdb;
 	$ok = (bool) $wpdb->delete(
 		chkm_table( 'workspace_people' ),
-		[
+		array(
 			'workspace_id' => absint( $workspace_id ),
 			'user_id'      => absint( $user_id ),
-		]
+		)
 	);
 	if ( $ok ) {
 		chkm_log( 'role_removed', $workspace_id, 'user', $user_id );
@@ -928,8 +928,8 @@ function chkm_remove_workspace_person( $workspace_id, $user_id ) {
 
 /** Forget cached permissions, after roles or people change. */
 function chkm_reset_permission_cache() {
-	$GLOBALS['chkm_permission_cache'] = [];
-	$GLOBALS['chkm_org_admin_cache']  = [];
+	$GLOBALS['chkm_permission_cache'] = array();
+	$GLOBALS['chkm_org_admin_cache']  = array();
 }
 
 /**
@@ -946,7 +946,7 @@ function chkm_user_workspace_permissions( $user_id ) {
 	global $wpdb;
 	$user_id = absint( $user_id );
 	if ( ! $user_id ) {
-		return [];
+		return array();
 	}
 	if ( isset( $GLOBALS['chkm_permission_cache'][ $user_id ] ) ) {
 		return $GLOBALS['chkm_permission_cache'][ $user_id ];
@@ -959,12 +959,12 @@ function chkm_user_workspace_permissions( $user_id ) {
 	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names from chkm_table().
 	$sql  = $wpdb->prepare( "SELECT p.workspace_id, p.role_key, r.permissions FROM {$people} p JOIN {$roles} r ON r.workspace_id = p.workspace_id AND r.role_key = p.role_key JOIN {$spaces} w ON w.id = p.workspace_id WHERE p.user_id = %d AND w.status <> 'suspended'", $user_id );
 	$rows = (array) $wpdb->get_results( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- prepared above.
-	$out  = [];
+	$out  = array();
 	foreach ( $rows as $row ) {
-		$perms = json_decode( (string) $row->permissions, true );
-		$out[ (int) $row->workspace_id ] = CHKM_WORKSPACE_ADMIN_ROLE === $row->role_key ? $all : chkm_sanitize_permissions( is_array( $perms ) ? $perms : [] );
+		$perms                           = json_decode( (string) $row->permissions, true );
+		$out[ (int) $row->workspace_id ] = CHKM_WORKSPACE_ADMIN_ROLE === $row->role_key ? $all : chkm_sanitize_permissions( is_array( $perms ) ? $perms : array() );
 	}
-	$GLOBALS['chkm_grant_only'][ $user_id ] = [];
+	$GLOBALS['chkm_grant_only'][ $user_id ] = array();
 	foreach ( chkm_active_grant_workspaces( $user_id ) as $workspace_id ) {
 		if ( ! isset( $out[ $workspace_id ] ) ) {
 			$GLOBALS['chkm_grant_only'][ $user_id ][] = (int) $workspace_id;
@@ -1047,7 +1047,7 @@ function chkm_can( $permission, $workspace_id, $user_id = 0 ) {
 function chkm_emergency_only( $workspace_id, $user_id = 0 ) {
 	$user_id = $user_id ? absint( $user_id ) : get_current_user_id();
 	chkm_user_workspace_permissions( $user_id );
-	return in_array( absint( $workspace_id ), $GLOBALS['chkm_grant_only'][ $user_id ] ?? [], true );
+	return in_array( absint( $workspace_id ), $GLOBALS['chkm_grant_only'][ $user_id ] ?? array(), true );
 }
 
 /**
@@ -1058,7 +1058,7 @@ function chkm_emergency_only( $workspace_id, $user_id = 0 ) {
  */
 function chkm_is_write_request() {
 	$method = isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( sanitize_key( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) ) : 'GET';
-	return ! in_array( $method, [ 'GET', 'HEAD', 'OPTIONS' ], true );
+	return ! in_array( $method, array( 'GET', 'HEAD', 'OPTIONS' ), true );
 }
 
 add_action( 'shutdown', 'chkm_log_emergency_views' );
@@ -1071,11 +1071,11 @@ function chkm_log_emergency_views() {
 		return;
 	}
 	$uri = isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
-	$uri = remove_query_arg( [ '_wpnonce', 'chkm_notice', 'chkm_msg' ], $uri );
+	$uri = remove_query_arg( array( '_wpnonce', 'chkm_notice', 'chkm_msg' ), $uri );
 	foreach ( $GLOBALS['chkm_emergency_views'] as $workspace_id => $user_id ) {
-		chkm_log( 'emergency_view', (int) $workspace_id, 'user', (int) $user_id, [ 'page' => chkm_describe_viewed_page( $uri ) ] );
+		chkm_log( 'emergency_view', (int) $workspace_id, 'user', (int) $user_id, array( 'page' => chkm_describe_viewed_page( $uri ) ) );
 	}
-	$GLOBALS['chkm_emergency_views'] = [];
+	$GLOBALS['chkm_emergency_views'] = array();
 }
 
 /**
@@ -1086,10 +1086,10 @@ function chkm_log_emergency_views() {
  */
 function chkm_describe_viewed_page( $uri ) {
 	$parts = wp_parse_url( (string) $uri );
-	$query = [];
+	$query = array();
 	parse_str( (string) ( $parts['query'] ?? '' ), $query );
-	$keep = [];
-	foreach ( [ 'page', 'tab', 'action', 'workspace', 'event', 'household', 'chkm_view', 'view' ] as $key ) {
+	$keep = array();
+	foreach ( array( 'page', 'tab', 'action', 'workspace', 'event', 'household', 'chkm_view', 'view' ) as $key ) {
 		if ( isset( $query[ $key ] ) && is_scalar( $query[ $key ] ) ) {
 			$keep[] = $key . '=' . sanitize_text_field( (string) $query[ $key ] );
 		}
@@ -1106,7 +1106,7 @@ function chkm_describe_viewed_page( $uri ) {
  */
 function chkm_permissions_in( $workspace_id, $user_id = 0 ) {
 	$user_id = $user_id ? absint( $user_id ) : get_current_user_id();
-	return chkm_user_workspace_permissions( $user_id )[ absint( $workspace_id ) ] ?? [];
+	return chkm_user_workspace_permissions( $user_id )[ absint( $workspace_id ) ] ?? array();
 }
 
 /**
@@ -1154,7 +1154,7 @@ function chkm_workspace_is_draft( $workspace ) {
  * @return bool
  */
 function chkm_workspace_is_closed( $workspace ) {
-	return $workspace && in_array( $workspace->status, [ 'archived', 'suspended' ], true );
+	return $workspace && in_array( $workspace->status, array( 'archived', 'suspended' ), true );
 }
 
 /**
@@ -1179,9 +1179,9 @@ function chkm_can_in_event( $permission, $event, $user_id = 0 ) {
 function chkm_workspace_ids_where( $permissions, $user_id = 0 ) {
 	$user_id = $user_id ? absint( $user_id ) : get_current_user_id();
 	if ( ! $user_id ) {
-		return [];
+		return array();
 	}
-	$ids = [];
+	$ids = array();
 	foreach ( chkm_user_workspace_permissions( $user_id ) as $workspace_id => $perms ) {
 		if ( array_intersect( (array) $permissions, $perms ) ) {
 			$ids[] = (int) $workspace_id;
@@ -1264,7 +1264,7 @@ add_filter( 'user_has_cap', 'chkm_dynamic_caps', 10, 4 );
 function chkm_dynamic_caps( $allcaps, $caps, $args, $user ) {
 	foreach ( (array) $caps as $cap ) {
 		$cap = (string) $cap;
-		if ( ! in_array( $cap, [ 'chkm_admin_area', 'chkm_org_area', 'chkm_create_workspace' ], true ) && 0 !== strpos( $cap, 'chkm_any_' ) ) {
+		if ( ! in_array( $cap, array( 'chkm_admin_area', 'chkm_org_area', 'chkm_create_workspace' ), true ) && 0 !== strpos( $cap, 'chkm_any_' ) ) {
 			continue;
 		}
 		if ( ! empty( $allcaps[ CHKM_CAP_MANAGE_WORKSPACES ] ) && 0 !== strpos( $cap, 'chkm_any_' ) ) {
@@ -1291,7 +1291,7 @@ function chkm_dynamic_caps( $allcaps, $caps, $args, $user ) {
 			$allcaps[ $cap ] = true;
 			continue;
 		}
-		$wanted = 'chkm_admin_area' === $cap ? chkm_admin_area_permissions() : [ substr( $cap, strlen( 'chkm_any_' ) ) ];
+		$wanted = 'chkm_admin_area' === $cap ? chkm_admin_area_permissions() : array( substr( $cap, strlen( 'chkm_any_' ) ) );
 		foreach ( chkm_user_workspace_permissions( $user->ID ) as $perms ) {
 			if ( array_intersect( $wanted, $perms ) ) {
 				$allcaps[ $cap ] = true;
@@ -1314,7 +1314,7 @@ function chkm_dynamic_caps( $allcaps, $caps, $args, $user ) {
  * @return bool
  */
 function chkm_organizations_enabled() {
-	$saved = get_option( 'chkm_settings', [] );
+	$saved = get_option( 'chkm_settings', array() );
 	return is_array( $saved ) && ! empty( $saved['organizations'] );
 }
 
@@ -1351,7 +1351,7 @@ function chkm_org_admin_ids( $user_id = 0 ) {
 	global $wpdb;
 	$user_id = $user_id ? absint( $user_id ) : get_current_user_id();
 	if ( ! $user_id || ! chkm_organizations_enabled() ) {
-		return [];
+		return array();
 	}
 	if ( isset( $GLOBALS['chkm_org_admin_cache'][ $user_id ] ) ) {
 		return $GLOBALS['chkm_org_admin_cache'][ $user_id ];
@@ -1417,16 +1417,16 @@ function chkm_add_org_admin( $organization_id, $user_id ) {
 	}
 	$ok = (bool) $wpdb->insert(
 		chkm_table( 'organization_people' ),
-		[
+		array(
 			'organization_id' => $organization_id,
 			'user_id'         => $user_id,
 			'role_key'        => 'admin',
 			'added_by'        => get_current_user_id() ? get_current_user_id() : null,
 			'created_at'      => current_time( 'mysql', true ),
-		]
+		)
 	);
 	if ( $ok ) {
-		chkm_log( 'org_admin_added', null, 'user', $user_id, [ 'organization' => $organization_id ] );
+		chkm_log( 'org_admin_added', null, 'user', $user_id, array( 'organization' => $organization_id ) );
 		chkm_reset_permission_cache();
 	}
 	return $ok;
@@ -1443,13 +1443,13 @@ function chkm_remove_org_admin( $organization_id, $user_id ) {
 	global $wpdb;
 	$ok = (bool) $wpdb->delete(
 		chkm_table( 'organization_people' ),
-		[
+		array(
 			'organization_id' => absint( $organization_id ),
 			'user_id'         => absint( $user_id ),
-		]
+		)
 	);
 	if ( $ok ) {
-		chkm_log( 'org_admin_removed', null, 'user', $user_id, [ 'organization' => absint( $organization_id ) ] );
+		chkm_log( 'org_admin_removed', null, 'user', $user_id, array( 'organization' => absint( $organization_id ) ) );
 		chkm_reset_permission_cache();
 	}
 	return $ok;
@@ -1480,8 +1480,8 @@ function chkm_delete_organization( $organization_id ) {
 	if ( ! $organization_id || chkm_default_organization_id() === $organization_id || chkm_count_org_workspaces( $organization_id ) > 0 ) {
 		return false;
 	}
-	$wpdb->delete( chkm_table( 'organization_people' ), [ 'organization_id' => $organization_id ] );
-	$ok = (bool) $wpdb->delete( chkm_table( 'organizations' ), [ 'id' => $organization_id ] );
+	$wpdb->delete( chkm_table( 'organization_people' ), array( 'organization_id' => $organization_id ) );
+	$ok = (bool) $wpdb->delete( chkm_table( 'organizations' ), array( 'id' => $organization_id ) );
 	if ( $ok ) {
 		chkm_log( 'org_deleted', null, 'organization', $organization_id );
 		chkm_reset_permission_cache();
@@ -1499,12 +1499,12 @@ function chkm_delete_organization( $organization_id ) {
  * @return array{enabled: bool, limit: int}
  */
 function chkm_self_serve_settings() {
-	$saved = get_option( 'chkm_settings', [] );
-	$saved = is_array( $saved ) ? $saved : [];
-	return [
+	$saved = get_option( 'chkm_settings', array() );
+	$saved = is_array( $saved ) ? $saved : array();
+	return array(
 		'enabled' => ! empty( $saved['self_serve'] ),
 		'limit'   => max( 1, min( 20, absint( $saved['self_serve_limit'] ?? 2 ) ) ),
-	];
+	);
 }
 
 /**
@@ -1514,7 +1514,7 @@ function chkm_self_serve_settings() {
  * @return string[]
  */
 function chkm_kids_modules() {
-	return [ 'secure_pickup', 'rooms', 'labels', 'cards' ];
+	return array( 'secure_pickup', 'rooms', 'labels', 'cards' );
 }
 
 /**
@@ -1576,18 +1576,18 @@ function chkm_move_workspace( $workspace_id, $organization_id ) {
 	if ( (int) $ws->organization_id === (int) $org->id ) {
 		return true;
 	}
-	$ok = false !== $wpdb->update( chkm_table( 'workspaces' ), [ 'organization_id' => (int) $org->id ], [ 'id' => (int) $ws->id ] );
+	$ok = false !== $wpdb->update( chkm_table( 'workspaces' ), array( 'organization_id' => (int) $org->id ), array( 'id' => (int) $ws->id ) );
 	if ( $ok ) {
-		$wpdb->update( chkm_table( 'events' ), [ 'organization_id' => (int) $org->id ], [ 'workspace_id' => (int) $ws->id ] );
+		$wpdb->update( chkm_table( 'events' ), array( 'organization_id' => (int) $org->id ), array( 'workspace_id' => (int) $ws->id ) );
 		chkm_log(
 			'workspace_moved',
 			(int) $ws->id,
 			'workspace',
 			(int) $ws->id,
-			[
+			array(
 				'from' => (int) $ws->organization_id,
 				'to'   => (int) $org->id,
-			]
+			)
 		);
 		chkm_reset_permission_cache();
 	}
@@ -1609,19 +1609,19 @@ function chkm_approve_workspace( $workspace ) {
 	$modules = chkm_workspace_module_list( $workspace );
 	// The kids modules it asked for when it was started (a starter program
 	// can ask for other ones than its type), else its type's.
-	$wanted = chkm_draft_wanted_modules( (int) $workspace->id, true );
-	$wanted = null !== $wanted ? $wanted : ( $types[ $workspace->ws_type ]['modules'] ?? [] );
+	$wanted  = chkm_draft_wanted_modules( (int) $workspace->id, true );
+	$wanted  = null !== $wanted ? $wanted : ( $types[ $workspace->ws_type ]['modules'] ?? array() );
 	$modules = chkm_sanitize_modules( array_merge( $modules, array_intersect( $wanted, chkm_kids_modules() ) ) );
 	$ok      = false !== $wpdb->update(
 		chkm_table( 'workspaces' ),
-		[
+		array(
 			'status'      => 'active',
 			'modules'     => wp_json_encode( $modules ),
 			'approved_by' => get_current_user_id() ? get_current_user_id() : null,
 			'approved_at' => current_time( 'mysql', true ),
 			'updated_at'  => current_time( 'mysql', true ),
-		],
-		[ 'id' => (int) $workspace->id ]
+		),
+		array( 'id' => (int) $workspace->id )
 	);
 	if ( $ok ) {
 		chkm_log( 'workspace_approved', (int) $workspace->id, 'workspace', (int) $workspace->id );
@@ -1647,7 +1647,7 @@ function chkm_approve_workspace( $workspace ) {
  * @param string $url       Where to review it.
  */
 function chkm_notify_draft_created( $workspace, $url ) {
-	$to = [ (string) get_option( 'admin_email' ) ];
+	$to = array( (string) get_option( 'admin_email' ) );
 	foreach ( chkm_get_org_admins( (int) $workspace->organization_id ) as $admin ) {
 		$to[] = (string) $admin->user_email;
 	}
@@ -1687,7 +1687,7 @@ function chkm_overseen_workspace_ids( $user_id = 0 ) {
 	}
 	$orgs = chkm_org_admin_ids( $user_id );
 	if ( ! $orgs ) {
-		return [];
+		return array();
 	}
 	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table(); ids are integers.
 	return array_map( 'intval', (array) $wpdb->get_col( "SELECT id FROM {$table} WHERE organization_id IN (" . implode( ',', $orgs ) . ')' ) );
@@ -1702,7 +1702,7 @@ function chkm_overseen_workspace_ids( $user_id = 0 ) {
 function chkm_active_grant_workspaces( $user_id ) {
 	global $wpdb;
 	if ( ! function_exists( 'chkm_table' ) || ! isset( $wpdb ) || ! method_exists( $wpdb, 'get_col' ) ) {
-		return [];
+		return array();
 	}
 	$table = chkm_table( 'access_grants' );
 	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table().
@@ -1743,7 +1743,7 @@ define( 'CHKM_EMERGENCY_REQUEST_TTL', DAY_IN_SECONDS );
  * @return bool
  */
 function chkm_emergency_needs_approval() {
-	$saved = get_option( 'chkm_settings', [] );
+	$saved = get_option( 'chkm_settings', array() );
 	return is_array( $saved ) && ! empty( $saved['emergency_approval'] );
 }
 
@@ -1780,22 +1780,22 @@ function chkm_grant_emergency_access( $workspace, $reason ) {
 	$pending = chkm_emergency_needs_approval();
 	$ok      = $wpdb->insert(
 		chkm_table( 'access_grants' ),
-		[
+		array(
 			'workspace_id' => (int) $workspace->id,
 			'user_id'      => get_current_user_id(),
 			'reason'       => $reason,
 			'status'       => $pending ? 'pending' : 'active',
 			'created_at'   => gmdate( 'Y-m-d H:i:s', $now ),
 			'expires_at'   => gmdate( 'Y-m-d H:i:s', $now + ( $pending ? CHKM_EMERGENCY_REQUEST_TTL : CHKM_EMERGENCY_ACCESS_TTL ) ),
-		]
+		)
 	);
 	if ( ! $ok ) {
 		return '';
 	}
 	$who = wp_get_current_user();
 	if ( $pending ) {
-		chkm_log( 'emergency_requested', (int) $workspace->id, 'user', get_current_user_id(), [ 'reason' => $reason ] );
-		$to = [];
+		chkm_log( 'emergency_requested', (int) $workspace->id, 'user', get_current_user_id(), array( 'reason' => $reason ) );
+		$to = array();
 		foreach ( chkm_workspace_overseers( $workspace ) as $user ) {
 			if ( (int) $user->ID !== get_current_user_id() ) {
 				$to[] = (string) $user->user_email;
@@ -1813,7 +1813,7 @@ function chkm_grant_emergency_access( $workspace, $reason ) {
 		}
 		return 'pending';
 	}
-	chkm_log( 'emergency_access', (int) $workspace->id, 'user', get_current_user_id(), [ 'reason' => $reason ] );
+	chkm_log( 'emergency_access', (int) $workspace->id, 'user', get_current_user_id(), array( 'reason' => $reason ) );
 	chkm_reset_permission_cache();
 	chkm_notify_emergency_access( $workspace, $who, $reason );
 	return 'active';
@@ -1828,7 +1828,7 @@ function chkm_grant_emergency_access( $workspace, $reason ) {
  * @param string  $approver  Who approved it, if anyone.
  */
 function chkm_notify_emergency_access( $workspace, $who, $reason, $approver = '' ) {
-	$to = [];
+	$to = array();
 	foreach ( chkm_get_workspace_people( (int) $workspace->id ) as $person ) {
 		if ( CHKM_WORKSPACE_ADMIN_ROLE === $person->role_key || (int) $person->user_id === (int) $workspace->owner_id ) {
 			$to[] = (string) $person->user_email;
@@ -1856,7 +1856,7 @@ function chkm_notify_emergency_access( $workspace, $who, $reason, $approver = ''
  * @return WP_User[]
  */
 function chkm_workspace_overseers( $workspace ) {
-	$users = get_users( [ 'role__in' => [ 'administrator', 'chkm_manager' ] ] );
+	$users = get_users( array( 'role__in' => array( 'administrator', 'chkm_manager' ) ) );
 	if ( chkm_organizations_enabled() ) {
 		foreach ( chkm_get_org_admins( (int) $workspace->organization_id ) as $row ) {
 			$user = get_userdata( (int) $row->user_id );
@@ -1865,7 +1865,7 @@ function chkm_workspace_overseers( $workspace ) {
 			}
 		}
 	}
-	$out = [];
+	$out = array();
 	foreach ( $users as $user ) {
 		$out[ (int) $user->ID ] = $user;
 	}
@@ -1906,12 +1906,12 @@ function chkm_decide_emergency_request( $grant_id, $approve ) {
 	if ( ! $approve ) {
 		$wpdb->update(
 			$table,
-			[
+			array(
 				'status'      => 'declined',
 				'approved_by' => get_current_user_id(),
 				'ended_at'    => current_time( 'mysql', true ),
-			],
-			[ 'id' => (int) $grant->id ]
+			),
+			array( 'id' => (int) $grant->id )
 		);
 		chkm_log( 'emergency_declined', (int) $ws->id, 'user', (int) $grant->user_id );
 		if ( $asker ) {
@@ -1922,22 +1922,22 @@ function chkm_decide_emergency_request( $grant_id, $approve ) {
 	}
 	$wpdb->update(
 		$table,
-		[
+		array(
 			'status'      => 'active',
 			'approved_by' => get_current_user_id(),
 			'expires_at'  => gmdate( 'Y-m-d H:i:s', time() + CHKM_EMERGENCY_ACCESS_TTL ),
-		],
-		[ 'id' => (int) $grant->id ]
+		),
+		array( 'id' => (int) $grant->id )
 	);
 	chkm_log(
 		'emergency_access',
 		(int) $ws->id,
 		'user',
 		(int) $grant->user_id,
-		[
+		array(
 			'reason'      => $grant->reason,
 			'approved_by' => get_current_user_id(),
-		]
+		)
 	);
 	chkm_reset_permission_cache();
 	if ( $asker ) {
@@ -1968,7 +1968,7 @@ add_action( 'update_option_chkm_settings', 'chkm_report_emergency_setting_change
 add_action(
 	'add_option_chkm_settings',
 	function ( $option, $value ) {
-		chkm_report_emergency_setting_change( [], $value );
+		chkm_report_emergency_setting_change( array(), $value );
 	},
 	10,
 	2
@@ -1986,10 +1986,10 @@ function chkm_report_emergency_setting_change( $old, $new ) {
 	if ( $was === $now ) {
 		return;
 	}
-	chkm_log( 'emergency_setting', 0, 'setting', 0, [ 'on' => $now ] );
+	chkm_log( 'emergency_setting', 0, 'setting', 0, array( 'on' => $now ) );
 	$who = wp_get_current_user();
-	$to  = [];
-	foreach ( get_users( [ 'role__in' => [ 'administrator', 'chkm_manager' ] ] ) as $user ) {
+	$to  = array();
+	foreach ( get_users( array( 'role__in' => array( 'administrator', 'chkm_manager' ) ) ) as $user ) {
 		$to[] = (string) $user->user_email;
 	}
 	$to = array_values( array_unique( array_filter( $to, 'is_email' ) ) );
@@ -2018,7 +2018,7 @@ function chkm_end_emergency_access( $workspace_id ) {
 	if ( ! $grant ) {
 		return false;
 	}
-	$wpdb->update( chkm_table( 'access_grants' ), [ 'ended_at' => current_time( 'mysql', true ) ], [ 'id' => (int) $grant->id ] );
+	$wpdb->update( chkm_table( 'access_grants' ), array( 'ended_at' => current_time( 'mysql', true ) ), array( 'id' => (int) $grant->id ) );
 	chkm_log( 'emergency_access_ended', (int) $workspace_id, 'user', get_current_user_id() );
 	chkm_reset_permission_cache();
 	return true;
@@ -2036,9 +2036,9 @@ function chkm_suspend_workspace( $workspace, $reason = '' ) {
 	if ( ! $workspace || 'suspended' === $workspace->status ) {
 		return false;
 	}
-	chkm_update_workspace( (int) $workspace->id, [ 'status' => 'suspended' ] );
+	chkm_update_workspace( (int) $workspace->id, array( 'status' => 'suspended' ) );
 	update_option( 'chkm_suspended_from_' . (int) $workspace->id, (string) $workspace->status, false );
-	chkm_log( 'workspace_suspended', (int) $workspace->id, 'workspace', (int) $workspace->id, [ 'reason' => $reason ] );
+	chkm_log( 'workspace_suspended', (int) $workspace->id, 'workspace', (int) $workspace->id, array( 'reason' => $reason ) );
 	chkm_reset_permission_cache();
 	$owner = ! empty( $workspace->owner_id ) ? get_userdata( (int) $workspace->owner_id ) : null;
 	if ( $owner ) {
@@ -2065,8 +2065,8 @@ function chkm_unsuspend_workspace( $workspace ) {
 		return false;
 	}
 	$back = (string) get_option( 'chkm_suspended_from_' . (int) $workspace->id, 'active' );
-	$back = in_array( $back, [ 'draft', 'active', 'archived' ], true ) ? $back : 'active';
-	chkm_update_workspace( (int) $workspace->id, [ 'status' => $back ] );
+	$back = in_array( $back, array( 'draft', 'active', 'archived' ), true ) ? $back : 'active';
+	chkm_update_workspace( (int) $workspace->id, array( 'status' => $back ) );
 	delete_option( 'chkm_suspended_from_' . (int) $workspace->id );
 	chkm_log( 'workspace_unsuspended', (int) $workspace->id, 'workspace', (int) $workspace->id );
 	chkm_reset_permission_cache();
@@ -2092,7 +2092,7 @@ function chkm_set_workspace_owner( $workspace_id, $user_id ) {
 	if ( ! $ws || ! $user ) {
 		return false;
 	}
-	$wpdb->update( chkm_table( 'workspaces' ), [ 'owner_id' => (int) $user->ID ], [ 'id' => (int) $ws->id ] );
+	$wpdb->update( chkm_table( 'workspaces' ), array( 'owner_id' => (int) $user->ID ), array( 'id' => (int) $ws->id ) );
 	chkm_set_workspace_role( (int) $ws->id, (int) $user->ID, CHKM_WORKSPACE_ADMIN_ROLE );
 	if ( (int) $ws->owner_id !== (int) $user->ID ) {
 		chkm_log(
@@ -2100,7 +2100,7 @@ function chkm_set_workspace_owner( $workspace_id, $user_id ) {
 			(int) $ws->id,
 			'user',
 			(int) $user->ID,
-			[ 'from' => (int) $ws->owner_id ]
+			array( 'from' => (int) $ws->owner_id )
 		);
 	}
 	return true;
@@ -2121,13 +2121,13 @@ function chkm_assign_workspace_owners() {
 		return;
 	}
 	$admins = get_users(
-		[
+		array(
 			'role'    => 'administrator',
 			'orderby' => 'ID',
 			'order'   => 'ASC',
 			'number'  => 1,
 			'fields'  => 'ID',
-		]
+		)
 	);
 	foreach ( $rows as $row ) {
 		$owner = 0;
@@ -2159,9 +2159,9 @@ function chkm_assign_workspace_owners() {
  * @return array<string, array> Template id => template.
  */
 function chkm_get_workspace_templates() {
-	$saved = get_option( CHKM_TEMPLATES_OPTION, [] );
-	$out   = [];
-	foreach ( is_array( $saved ) ? $saved : [] as $id => $template ) {
+	$saved = get_option( CHKM_TEMPLATES_OPTION, array() );
+	$out   = array();
+	foreach ( is_array( $saved ) ? $saved : array() as $id => $template ) {
 		$clean = chkm_sanitize_template( $template );
 		if ( $clean ) {
 			$out[ (string) $id ] = $clean;
@@ -2178,28 +2178,28 @@ function chkm_get_workspace_templates() {
  * @return string|false Template id.
  */
 function chkm_save_workspace_template( $workspace, $label ) {
-	$roles = [];
+	$roles = array();
 	foreach ( chkm_get_workspace_roles( $workspace->id ) as $key => $role ) {
-		$roles[ $key ] = [
+		$roles[ $key ] = array(
 			'label'       => $role->label,
 			'permissions' => $role->permissions,
-		];
+		);
 	}
 	$template = chkm_sanitize_template(
-		[
+		array(
 			'label'    => $label,
 			'ws_type'  => $workspace->ws_type,
 			'modules'  => chkm_workspace_module_list( $workspace ),
 			'audience' => $workspace->audience,
 			'roles'    => $roles,
-		]
+		)
 	);
 	if ( ! $template ) {
 		return false;
 	}
-	$all = get_option( CHKM_TEMPLATES_OPTION, [] );
-	$all = is_array( $all ) ? $all : [];
-	$id  = 't' . substr( md5( $template['label'] . microtime() ), 0, 10 );
+	$all        = get_option( CHKM_TEMPLATES_OPTION, array() );
+	$all        = is_array( $all ) ? $all : array();
+	$id         = 't' . substr( md5( $template['label'] . microtime() ), 0, 10 );
 	$all[ $id ] = $template;
 	update_option( CHKM_TEMPLATES_OPTION, $all, false );
 	chkm_log(
@@ -2207,10 +2207,10 @@ function chkm_save_workspace_template( $workspace, $label ) {
 		$workspace->id,
 		'template',
 		0,
-		[
+		array(
 			'id'    => $id,
 			'label' => $template['label'],
-		]
+		)
 	);
 	return $id;
 }
@@ -2222,13 +2222,13 @@ function chkm_save_workspace_template( $workspace, $label ) {
  * @return bool
  */
 function chkm_delete_workspace_template( $id ) {
-	$all = get_option( CHKM_TEMPLATES_OPTION, [] );
+	$all = get_option( CHKM_TEMPLATES_OPTION, array() );
 	if ( ! is_array( $all ) || ! isset( $all[ $id ] ) ) {
 		return false;
 	}
 	unset( $all[ $id ] );
 	update_option( CHKM_TEMPLATES_OPTION, $all, false );
-	chkm_log( 'template_deleted', null, 'template', 0, [ 'id' => $id ] );
+	chkm_log( 'template_deleted', null, 'template', 0, array( 'id' => $id ) );
 	return true;
 }
 
@@ -2246,11 +2246,11 @@ function chkm_delete_workspace_template( $id ) {
  * @param array    $details      Anything worth keeping.
  * @return void
  */
-function chkm_log( $action, $workspace_id, $object_type, $object_id, array $details = [] ) {
+function chkm_log( $action, $workspace_id, $object_type, $object_id, array $details = array() ) {
 	global $wpdb;
 	$wpdb->insert(
 		chkm_table( 'audit_log' ),
-		[
+		array(
 			'workspace_id' => $workspace_id ? absint( $workspace_id ) : null,
 			'user_id'      => get_current_user_id() ? get_current_user_id() : null,
 			'action'       => mb_substr( sanitize_key( $action ), 0, 40 ),
@@ -2258,7 +2258,7 @@ function chkm_log( $action, $workspace_id, $object_type, $object_id, array $deta
 			'object_id'    => absint( $object_id ),
 			'details'      => $details ? wp_json_encode( $details ) : '',
 			'created_at'   => current_time( 'mysql', true ),
-		]
+		)
 	);
 }
 
@@ -2295,16 +2295,16 @@ function chkm_migrate_to_workspaces() {
 	$events_t = chkm_table( 'events' );
 	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table().
 	$events  = (array) $wpdb->get_results( "SELECT id, preset, registration_enabled, secure_checkout FROM {$events_t} WHERE workspace_id = 0" );
-	$created = [];
+	$created = array();
 	$types   = chkm_workspace_types();
 	foreach ( chkm_workspace_migration_plan( $events ) as $item ) {
 		$data = chkm_sanitize_workspace(
-			[
+			array(
 				'name'     => $item['name'],
 				'ws_type'  => $item['ws_type'],
 				'audience' => $types[ $item['ws_type'] ]['audience'],
 				'modules'  => $item['modules'],
-			]
+			)
 		);
 		$id   = chkm_create_workspace( $data );
 		if ( ! $id ) {
@@ -2315,17 +2315,17 @@ function chkm_migrate_to_workspaces() {
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table(); ids are integers.
 		$wpdb->query( $wpdb->prepare( "UPDATE {$events_t} SET workspace_id = %d WHERE id IN ({$ids}) AND workspace_id = 0", $id ) );
 	}
-	foreach ( [ 'attendance', 'registrations' ] as $name ) {
+	foreach ( array( 'attendance', 'registrations' ) as $name ) {
 		$table = chkm_table( $name );
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names from chkm_table().
 		$wpdb->query( "UPDATE {$table} t JOIN {$events_t} e ON e.id = t.event_id SET t.workspace_id = e.workspace_id WHERE t.workspace_id = 0" );
 	}
 
 	$coordinators = get_users(
-		[
+		array(
 			'role'   => 'chkm_coordinator',
 			'fields' => 'ID',
-		]
+		)
 	);
 	foreach ( $coordinators as $user_id ) {
 		foreach ( $created as $workspace_id ) {

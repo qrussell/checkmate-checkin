@@ -61,10 +61,10 @@ function chkm_get_workspace_by_key( $key ) {
  */
 function chkm_workspace_link_target( $workspace_id, $signed_in ) {
 	$screen = chkm_app_url(
-		[
+		array(
 			's'  => 'workspace',
 			'ws' => (int) $workspace_id,
-		]
+		)
 	);
 	return $signed_in ? $screen : chkm_signin_url( $screen );
 }
@@ -152,35 +152,35 @@ function chkm_render_app_workspace() {
 		echo '<p class="chkm-alert" role="status">' . esc_html__( 'This workspace is for invited people only. Ask its organizers to invite you, then open this link again.', 'checkmate-checkin' ) . '</p>';
 		return;
 	}
-	$links = [];
+	$links = array();
 	if ( chkm_can( 'run_station', $id ) ) {
-		$links[] = [ chkm_app_url( [ 's' => 'station' ] ), __( 'Station', 'checkmate-checkin' ) ];
+		$links[] = array( chkm_app_url( array( 's' => 'station' ) ), __( 'Station', 'checkmate-checkin' ) );
 	}
 	if ( array_filter( chkm_coordinator_permissions(), fn( $p ) => chkm_can( $p, $id ) ) ) {
-		$links[] = [ chkm_app_url( [ 's' => 'coordinator' ] ), __( 'Coordinator', 'checkmate-checkin' ) ];
+		$links[] = array( chkm_app_url( array( 's' => 'coordinator' ) ), __( 'Coordinator', 'checkmate-checkin' ) );
 	}
 	if ( array_filter( chkm_activity_permissions(), fn( $p ) => chkm_can( $p, $id ) ) ) {
-		$links[] = [
+		$links[] = array(
 			chkm_app_url(
-				[
+				array(
 					's'         => 'activities',
 					'workspace' => $id,
-				]
+				)
 			),
 			__( 'Manage activities', 'checkmate-checkin' ),
-		];
+		);
 	}
 	if ( chkm_app_may_manage_workspaces() && ( chkm_can( 'edit_workspace', $id ) || chkm_can( 'assign_roles', $id ) || chkm_oversees_workspace( $ws ) ) ) {
-		$links[] = [
+		$links[] = array(
 			chkm_app_url(
-				[
+				array(
 					's'         => 'workspaces',
 					'action'    => 'edit',
 					'workspace' => $id,
-				]
+				)
 			),
 			__( 'Manage workspace', 'checkmate-checkin' ),
-		];
+		);
 	}
 	if ( $links ) {
 		echo '<p class="chkm-app-manage-links">';

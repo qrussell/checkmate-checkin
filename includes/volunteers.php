@@ -30,12 +30,12 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @return array<string, string>
  */
 function chkm_shift_statuses() {
-	return [
+	return array(
 		'pending'  => __( 'Not answered yet', 'checkmate-checkin' ),
 		'accepted' => __( 'Accepted', 'checkmate-checkin' ),
 		'declined' => __( 'Declined', 'checkmate-checkin' ),
 		'swap'     => __( 'Looking for a swap', 'checkmate-checkin' ),
-	];
+	);
 }
 
 /**
@@ -49,11 +49,11 @@ function chkm_sanitize_position( array $data ) {
 	if ( '' === $name ) {
 		return false;
 	}
-	return [
+	return array(
 		'name'       => $name,
 		'needed'     => max( 1, min( 99, absint( $data['needed'] ?? 1 ) ) ),
 		'sort_order' => (int) ( $data['sort_order'] ?? 0 ),
-	];
+	);
 }
 
 /**
@@ -95,7 +95,7 @@ function chkm_blocked_out_on( array $blockouts, $date ) {
  * @return string[] Warnings, empty when there are none.
  */
 function chkm_shift_warnings( array $blockouts, array $shifts, $date ) {
-	$out = [];
+	$out = array();
 	if ( chkm_blocked_out_on( $blockouts, $date ) ) {
 		$out[] = __( 'blocked out that day', 'checkmate-checkin' );
 	}
@@ -178,15 +178,15 @@ function chkm_save_position( $event, array $data, $id = 0 ) {
 		if ( ! $row || (int) $row->event_id !== (int) $event->id ) {
 			return 0;
 		}
-		$wpdb->update( $table, $clean, [ 'id' => absint( $id ) ] );
+		$wpdb->update( $table, $clean, array( 'id' => absint( $id ) ) );
 		return absint( $id );
 	}
 	$ok = $wpdb->insert(
 		$table,
-		$clean + [
+		$clean + array(
 			'event_id'     => (int) $event->id,
 			'workspace_id' => (int) $event->workspace_id,
-		]
+		)
 	);
 	return $ok ? (int) $wpdb->insert_id : 0;
 }
@@ -201,7 +201,7 @@ function chkm_save_position( $event, array $data, $id = 0 ) {
  * @return string Notice key: positions_saved, or positions_name when a row needs a name.
  */
 function chkm_save_positions_table( $event, array $rows ) {
-	$existing = [];
+	$existing = array();
 	foreach ( chkm_get_positions( (int) $event->id ) as $position ) {
 		$existing[ (int) $position->id ] = $position;
 	}
@@ -236,7 +236,7 @@ function chkm_save_positions_table( $event, array $rows ) {
 		}
 		$saved = chkm_save_position( $event, $data, $id );
 		if ( $saved ) {
-			chkm_log( 'position_saved', (int) $event->workspace_id, 'position', $saved, [ 'name' => $clean['name'] ] );
+			chkm_log( 'position_saved', (int) $event->workspace_id, 'position', $saved, array( 'name' => $clean['name'] ) );
 		}
 	}
 	return $notice;
@@ -255,8 +255,8 @@ function chkm_delete_position( $event, $id ) {
 	if ( ! $row || (int) $row->event_id !== (int) $event->id ) {
 		return false;
 	}
-	$wpdb->delete( chkm_table( 'assignments' ), [ 'position_id' => (int) $row->id ] );
-	return (bool) $wpdb->delete( chkm_table( 'positions' ), [ 'id' => (int) $row->id ] );
+	$wpdb->delete( chkm_table( 'assignments' ), array( 'position_id' => (int) $row->id ) );
+	return (bool) $wpdb->delete( chkm_table( 'positions' ), array( 'id' => (int) $row->id ) );
 }
 
 // ---------------------------------------------------------------------------
@@ -269,13 +269,13 @@ function chkm_delete_position( $event, $id ) {
  * @param array $args event_id, workspace_ids, user_id, session_date, from (Y-m-d), statuses, exclude_user.
  * @return object[] Rows with position_name, event_title, display_name, user_email.
  */
-function chkm_get_shifts( array $args = [] ) {
+function chkm_get_shifts( array $args = array() ) {
 	global $wpdb;
 	$a     = chkm_table( 'assignments' );
 	$p     = chkm_table( 'positions' );
 	$e     = chkm_table( 'events' );
-	$where = [ '1=1' ];
-	$vals  = [];
+	$where = array( '1=1' );
+	$vals  = array();
 	if ( ! empty( $args['event_id'] ) ) {
 		$where[] = 'a.event_id = %d';
 		$vals[]  = absint( $args['event_id'] );
@@ -283,7 +283,7 @@ function chkm_get_shifts( array $args = [] ) {
 	if ( isset( $args['workspace_ids'] ) ) {
 		$ids = array_filter( array_map( 'absint', (array) $args['workspace_ids'] ) );
 		if ( ! $ids ) {
-			return [];
+			return array();
 		}
 		$where[] = 'a.workspace_id IN (' . implode( ',', $ids ) . ')';
 	}
@@ -306,7 +306,7 @@ function chkm_get_shifts( array $args = [] ) {
 	if ( ! empty( $args['statuses'] ) ) {
 		$statuses = array_intersect( (array) $args['statuses'], array_keys( chkm_shift_statuses() ) );
 		if ( ! $statuses ) {
-			return [];
+			return array();
 		}
 		$where[] = "a.status IN ('" . implode( "','", $statuses ) . "')";
 	}
@@ -330,9 +330,9 @@ function chkm_get_shifts( array $args = [] ) {
  */
 function chkm_get_shift( $id ) {
 	global $wpdb;
-	$a     = chkm_table( 'assignments' );
-	$p     = chkm_table( 'positions' );
-	$e     = chkm_table( 'events' );
+	$a = chkm_table( 'assignments' );
+	$p = chkm_table( 'positions' );
+	$e = chkm_table( 'events' );
 	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names from chkm_table() and $wpdb.
 	$sql = $wpdb->prepare( "SELECT a.*, p.name AS position_name, e.title AS event_title, e.starts_at AS event_starts_at, e.location AS event_location, u.display_name, u.user_email FROM {$a} a JOIN {$p} p ON p.id = a.position_id JOIN {$e} e ON e.id = a.event_id LEFT JOIN {$wpdb->users} u ON u.ID = a.user_id WHERE a.id = %d", absint( $id ) );
 	return $wpdb->get_row( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- prepared above.
@@ -387,17 +387,17 @@ function chkm_add_blockout( $user_id, $from, $to, $note = '' ) {
 		return new WP_Error( 'date', __( 'Choose a date.', 'checkmate-checkin' ) );
 	}
 	if ( $to < $from ) {
-		list( $from, $to ) = [ $to, $from ];
+		list( $from, $to ) = array( $to, $from );
 	}
 	$ok = $wpdb->insert(
 		chkm_table( 'blockouts' ),
-		[
+		array(
 			'user_id'    => absint( $user_id ),
 			'starts_on'  => $from,
 			'ends_on'    => $to,
 			'note'       => mb_substr( sanitize_text_field( (string) $note ), 0, 191 ),
 			'created_at' => current_time( 'mysql', true ),
-		]
+		)
 	);
 	return $ok ? (int) $wpdb->insert_id : new WP_Error( 'db', __( 'The date could not be saved.', 'checkmate-checkin' ) );
 }
@@ -413,10 +413,10 @@ function chkm_delete_blockout( $user_id, $id ) {
 	global $wpdb;
 	return (bool) $wpdb->delete(
 		chkm_table( 'blockouts' ),
-		[
+		array(
 			'id'      => absint( $id ),
 			'user_id' => absint( $user_id ),
-		]
+		)
 	);
 }
 
@@ -429,11 +429,11 @@ function chkm_delete_blockout( $user_id, $id ) {
  */
 function chkm_person_shift_warnings( $user_id, $date ) {
 	$shifts = chkm_get_shifts(
-		[
+		array(
 			'user_id'      => $user_id,
 			'session_date' => $date,
-			'statuses'     => [ 'pending', 'accepted', 'swap' ],
-		]
+			'statuses'     => array( 'pending', 'accepted', 'swap' ),
+		)
 	);
 	return chkm_shift_warnings( chkm_get_blockouts( $user_id ), $shifts, $date );
 }
@@ -457,11 +457,11 @@ function chkm_schedule_volunteer( $position, $user_id, $date ) {
 		return new WP_Error( 'person', __( 'That person does not volunteer in this workspace.', 'checkmate-checkin' ) );
 	}
 	foreach ( chkm_get_shifts(
-		[
+		array(
 			'event_id'     => $event->id,
 			'user_id'      => $user_id,
 			'session_date' => $date,
-		]
+		)
 	) as $shift ) {
 		if ( (int) $shift->position_id === (int) $position->id && 'declined' !== $shift->status ) {
 			return new WP_Error( 'twice', __( 'That person is already on this position that day.', 'checkmate-checkin' ) );
@@ -469,7 +469,7 @@ function chkm_schedule_volunteer( $position, $user_id, $date ) {
 	}
 	$ok = $wpdb->insert(
 		chkm_table( 'assignments' ),
-		[
+		array(
 			'position_id'  => (int) $position->id,
 			'event_id'     => (int) $event->id,
 			'workspace_id' => (int) $event->workspace_id,
@@ -478,7 +478,7 @@ function chkm_schedule_volunteer( $position, $user_id, $date ) {
 			'status'       => 'pending',
 			'assigned_by'  => get_current_user_id() ? get_current_user_id() : null,
 			'created_at'   => current_time( 'mysql', true ),
-		]
+		)
 	);
 	if ( ! $ok ) {
 		return new WP_Error( 'db', __( 'The shift could not be saved.', 'checkmate-checkin' ) );
@@ -489,11 +489,11 @@ function chkm_schedule_volunteer( $position, $user_id, $date ) {
 		(int) $event->workspace_id,
 		'shift',
 		$id,
-		[
+		array(
 			'user'     => absint( $user_id ),
 			'position' => $position->name,
 			'date'     => $date,
-		]
+		)
 	);
 	chkm_notify_shift( chkm_get_shift( $id ), 'assigned' );
 	return $id;
@@ -507,17 +507,17 @@ function chkm_schedule_volunteer( $position, $user_id, $date ) {
  */
 function chkm_remove_shift( $shift ) {
 	global $wpdb;
-	$ok = (bool) $wpdb->delete( chkm_table( 'assignments' ), [ 'id' => (int) $shift->id ] );
+	$ok = (bool) $wpdb->delete( chkm_table( 'assignments' ), array( 'id' => (int) $shift->id ) );
 	if ( $ok ) {
 		chkm_log(
 			'shift_removed',
 			(int) $shift->workspace_id,
 			'shift',
 			(int) $shift->id,
-			[
+			array(
 				'user' => (int) $shift->user_id,
 				'date' => $shift->session_date,
-			]
+			)
 		);
 		if ( $shift->session_date >= chkm_site_today() ) {
 			chkm_notify_shift( $shift, 'removed' );
@@ -535,16 +535,16 @@ function chkm_remove_shift( $shift ) {
  */
 function chkm_answer_shift( $shift, $answer ) {
 	global $wpdb;
-	if ( ! in_array( $answer, [ 'accepted', 'declined', 'swap' ], true ) || $shift->session_date < chkm_site_today() ) {
+	if ( ! in_array( $answer, array( 'accepted', 'declined', 'swap' ), true ) || $shift->session_date < chkm_site_today() ) {
 		return false;
 	}
 	$ok = false !== $wpdb->update(
 		chkm_table( 'assignments' ),
-		[
+		array(
 			'status'       => $answer,
 			'responded_at' => current_time( 'mysql', true ),
-		],
-		[ 'id' => (int) $shift->id ]
+		),
+		array( 'id' => (int) $shift->id )
 	);
 	if ( $ok ) {
 		chkm_log(
@@ -552,7 +552,7 @@ function chkm_answer_shift( $shift, $answer ) {
 			(int) $shift->workspace_id,
 			'shift',
 			(int) $shift->id,
-			[ 'date' => $shift->session_date ]
+			array( 'date' => $shift->session_date )
 		);
 	}
 	return $ok;
@@ -591,11 +591,11 @@ function chkm_take_swap( $shift, $user_id ) {
 		(int) $shift->workspace_id,
 		'shift',
 		(int) $shift->id,
-		[
+		array(
 			'from' => (int) $shift->user_id,
 			'to'   => absint( $user_id ),
 			'date' => $shift->session_date,
-		]
+		)
 	);
 	chkm_notify_shift( $shift, 'swapped' );
 	return true;
@@ -609,7 +609,7 @@ function chkm_take_swap( $shift, $user_id ) {
  * @return object[]
  */
 function chkm_open_swaps_for( $user_id ) {
-	$spaces = [];
+	$spaces = array();
 	foreach ( chkm_workspace_ids_where( 'own_shifts', $user_id ) as $ws_id ) {
 		$ws = chkm_get_workspace( $ws_id );
 		if ( $ws && ! chkm_workspace_is_closed( $ws ) && chkm_workspace_has_module( $ws, 'volunteers' ) ) {
@@ -617,12 +617,12 @@ function chkm_open_swaps_for( $user_id ) {
 		}
 	}
 	return chkm_get_shifts(
-		[
+		array(
 			'workspace_ids' => $spaces,
-			'statuses'      => [ 'swap' ],
+			'statuses'      => array( 'swap' ),
 			'from'          => chkm_site_today(),
 			'exclude_user'  => $user_id,
-		]
+		)
 	);
 }
 
@@ -661,7 +661,7 @@ function chkm_shift_message( $shift, $kind ) {
 		$time = wp_date( get_option( 'time_format' ), strtotime( $shift->event_starts_at . ' UTC' ), chkm_site_timezone() );
 	}
 	$what = trim( sprintf( '%s, %s %s', $shift->event_title, $date, $time ) );
-	$link = chkm_app_url( [ 's' => 'schedule' ] );
+	$link = chkm_app_url( array( 's' => 'schedule' ) );
 	switch ( $kind ) {
 		case 'reminder':
 			/* translators: %s: position */
@@ -687,10 +687,10 @@ function chkm_shift_message( $shift, $kind ) {
 			/* translators: 1: position, 2: activity and time, 3: link */
 			$body = sprintf( __( "You were scheduled as %1\$s at %2\$s.\n\nPlease accept or decline: %3\$s", 'checkmate-checkin' ), $shift->position_name, $what, $link );
 	}
-	return [
+	return array(
 		'subject' => $subject,
 		'body'    => $body,
-	];
+	);
 }
 
 /**
@@ -708,19 +708,19 @@ function chkm_notify_shift( $shift, $kind ) {
 	$msg = chkm_shift_message( $shift, $kind );
 	return chkm_message_sent(
 		chkm_send_message(
-			[
+			array(
 				'user_id' => (int) ( $shift->user_id ?? 0 ),
 				'email'   => (string) ( $shift->user_email ?? '' ),
-			],
-			[
+			),
+			array(
 				'subject'      => $msg['subject'],
 				'body'         => $msg['body'],
 				'short'        => strtok( $msg['body'], "\n" ),
-				'url'          => chkm_app_url( [ 's' => 'schedule' ] ),
+				'url'          => chkm_app_url( array( 's' => 'schedule' ) ),
 				'tag'          => 'chkm-shift-' . (int) $shift->id,
 				'workspace_id' => (int) ( $shift->workspace_id ?? 0 ),
 				'event_id'     => (int) ( $shift->event_id ?? 0 ),
-			]
+			)
 		)
 	);
 }
@@ -745,10 +745,10 @@ function chkm_send_shift_reminders( $now = null ) {
 	$tomorrow = chkm_site_today( ( null === $now ? time() : (int) $now ) + DAY_IN_SECONDS );
 	$sent     = 0;
 	foreach ( chkm_get_shifts(
-		[
+		array(
 			'session_date' => $tomorrow,
-			'statuses'     => [ 'pending', 'accepted' ],
-		]
+			'statuses'     => array( 'pending', 'accepted' ),
+		)
 	) as $shift ) {
 		if ( ! empty( $shift->reminded_at ) ) {
 			continue;
@@ -757,7 +757,7 @@ function chkm_send_shift_reminders( $now = null ) {
 		if ( ! $ws || chkm_workspace_is_closed( $ws ) || ! chkm_workspace_has_module( $ws, 'volunteers' ) ) {
 			continue;
 		}
-		$wpdb->update( chkm_table( 'assignments' ), [ 'reminded_at' => current_time( 'mysql', true ) ], [ 'id' => (int) $shift->id ] );
+		$wpdb->update( chkm_table( 'assignments' ), array( 'reminded_at' => current_time( 'mysql', true ) ), array( 'id' => (int) $shift->id ) );
 		if ( chkm_notify_shift( $shift, 'reminder' ) ) {
 			++$sent;
 		}

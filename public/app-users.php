@@ -20,8 +20,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @param array $args user, filter, q, paged, m.
  * @return string
  */
-function chkm_app_users_url( array $args = [] ) {
-	return chkm_app_url( array_merge( [ 's' => 'users' ], array_filter( $args, 'strlen' ) ) );
+function chkm_app_users_url( array $args = array() ) {
+	return chkm_app_url( array_merge( array( 's' => 'users' ), array_filter( $args, 'strlen' ) ) );
 }
 
 add_action( 'admin_post_chkm_users', 'chkm_handle_users' );
@@ -38,10 +38,10 @@ function chkm_handle_users() {
 	$back = function ( $msg, $gone = false ) use ( $user_id ) {
 		wp_safe_redirect(
 			chkm_app_users_url(
-				[
+				array(
 					'user' => $gone ? '' : (string) $user_id,
 					'm'    => $msg,
-				]
+				)
 			)
 		);
 		exit;
@@ -93,18 +93,18 @@ function chkm_handle_users() {
  * @return array<string, array{0: bool, 1: string}>
  */
 function chkm_app_users_messages() {
-	return [
-		'user_approved'    => [ true, __( 'Account approved. They got an email and can sign in now.', 'checkmate-checkin' ) ],
-		'user_declined'    => [ true, __( 'Account declined and deleted.', 'checkmate-checkin' ) ],
-		'user_resent'      => [ true, __( 'A new confirmation link is on its way to their email.', 'checkmate-checkin' ) ],
-		'user_resend_wait' => [ false, __( 'A link was sent a few minutes ago. Please wait 5 minutes before sending another.', 'checkmate-checkin' ) ],
-		'user_reset_sent'  => [ true, __( 'They got an email with a link to choose a new password.', 'checkmate-checkin' ) ],
-		'user_locked'      => [ true, __( 'Account locked and signed out everywhere. Their household and history are kept.', 'checkmate-checkin' ) ],
-		'user_unlocked'    => [ true, __( 'Account unlocked. They can sign in again.', 'checkmate-checkin' ) ],
-		'user_access'      => [ true, __( 'CheckMate access changed. Their WordPress role stays as it was.', 'checkmate-checkin' ) ],
-		'user_unchanged'   => [ true, __( 'Nothing changed.', 'checkmate-checkin' ) ],
-		'user_error'       => [ false, __( 'That could not be done.', 'checkmate-checkin' ) ],
-	];
+	return array(
+		'user_approved'    => array( true, __( 'Account approved. They got an email and can sign in now.', 'checkmate-checkin' ) ),
+		'user_declined'    => array( true, __( 'Account declined and deleted.', 'checkmate-checkin' ) ),
+		'user_resent'      => array( true, __( 'A new confirmation link is on its way to their email.', 'checkmate-checkin' ) ),
+		'user_resend_wait' => array( false, __( 'A link was sent a few minutes ago. Please wait 5 minutes before sending another.', 'checkmate-checkin' ) ),
+		'user_reset_sent'  => array( true, __( 'They got an email with a link to choose a new password.', 'checkmate-checkin' ) ),
+		'user_locked'      => array( true, __( 'Account locked and signed out everywhere. Their household and history are kept.', 'checkmate-checkin' ) ),
+		'user_unlocked'    => array( true, __( 'Account unlocked. They can sign in again.', 'checkmate-checkin' ) ),
+		'user_access'      => array( true, __( 'CheckMate access changed. Their WordPress role stays as it was.', 'checkmate-checkin' ) ),
+		'user_unchanged'   => array( true, __( 'Nothing changed.', 'checkmate-checkin' ) ),
+		'user_error'       => array( false, __( 'That could not be done.', 'checkmate-checkin' ) ),
+	);
 }
 
 /**
@@ -129,7 +129,7 @@ function chkm_app_user_form( $user, $op, $class = '' ) {
  * @return array<string, string> Class suffix => label.
  */
 function chkm_user_tags( $user ) {
-	$tags = [];
+	$tags = array();
 	if ( chkm_account_locked( $user->ID ) ) {
 		$tags['locked'] = __( 'Locked', 'checkmate-checkin' );
 	}
@@ -176,7 +176,7 @@ function chkm_render_app_users() {
 
 /** Hidden fields of a GET form that reloads the Users screen: the app address's own query args. */
 function chkm_app_users_get_fields() {
-	$fields = [];
+	$fields = array();
 	wp_parse_str( (string) wp_parse_url( chkm_app_url(), PHP_URL_QUERY ), $fields );
 	$fields['s'] = 'users';
 	foreach ( $fields as $name => $value ) {
@@ -194,11 +194,11 @@ function chkm_render_app_user_list() {
 	$filters = chkm_user_filters();
 	$filter  = isset( $filters[ $filter ] ) ? $filter : 'all';
 	$found   = chkm_find_users(
-		[
+		array(
 			'search' => $search,
 			'filter' => $filter,
 			'page'   => $page,
-		]
+		)
 	);
 	$counts  = chkm_workspace_counts( wp_list_pluck( $found['users'], 'ID' ) );
 	$levels  = chkm_access_labels();
@@ -217,7 +217,15 @@ function chkm_render_app_user_list() {
 	</form>
 	<nav class="chkm-user-filters" aria-label="<?php esc_attr_e( 'Show', 'checkmate-checkin' ); ?>">
 		<?php foreach ( $filters as $key => $label ) : ?>
-			<a href="<?php echo esc_url( chkm_app_users_url( [ 'filter' => 'all' === $key ? '' : $key, 'q' => $search ] ) ); ?>"<?php echo $key === $filter ? ' aria-current="page"' : ''; ?>>
+			<?php
+			$filter_url = chkm_app_users_url(
+				array(
+					'filter' => 'all' === $key ? '' : $key,
+					'q'      => $search,
+				)
+			);
+			?>
+			<a href="<?php echo esc_url( $filter_url ); ?>"<?php echo $key === $filter ? ' aria-current="page"' : ''; ?>>
 				<?php echo esc_html( $label ); ?>
 				<?php if ( 'pending' === $key && $pending ) : ?>
 					<span class="chkm-user-count"><?php echo esc_html( number_format_i18n( $pending ) ); ?></span>
@@ -242,15 +250,15 @@ function chkm_render_app_user_list() {
 			<?php
 			$level = chkm_access_level( (array) $user->roles );
 			$n     = $counts[ (int) $user->ID ] ?? 0;
-			$meta  = [
+			$meta  = array(
 				$user->user_email,
 				$levels[ $level ],
 				/* translators: %d: number of workspaces */
 				sprintf( _n( '%d workspace', '%d workspaces', $n, 'checkmate-checkin' ), $n ),
-			];
+			);
 			?>
 			<li>
-				<a href="<?php echo esc_url( chkm_app_users_url( [ 'user' => (string) $user->ID ] ) ); ?>">
+				<a href="<?php echo esc_url( chkm_app_users_url( array( 'user' => (string) $user->ID ) ) ); ?>">
 					<strong><?php echo esc_html( $user->display_name ); ?></strong>
 					<?php chkm_print_user_tags( chkm_user_tags( $user ) ); ?>
 					<span><?php echo esc_html( implode( ' · ', $meta ) ); ?></span>
@@ -261,17 +269,17 @@ function chkm_render_app_user_list() {
 	<?php if ( $found['pages'] > 1 ) : ?>
 		<nav class="chkm-user-pages" aria-label="<?php esc_attr_e( 'Pages', 'checkmate-checkin' ); ?>">
 			<?php
-			$args = [
+			$args = array(
 				'filter' => 'all' === $filter ? '' : $filter,
 				'q'      => $search,
-			];
+			);
 			if ( $page > 1 ) {
-				echo '<a href="' . esc_url( chkm_app_users_url( $args + [ 'paged' => (string) ( $page - 1 ) ] ) ) . '">' . esc_html__( 'Previous', 'checkmate-checkin' ) . '</a>';
+				echo '<a href="' . esc_url( chkm_app_users_url( $args + array( 'paged' => (string) ( $page - 1 ) ) ) ) . '">' . esc_html__( 'Previous', 'checkmate-checkin' ) . '</a>';
 			}
 			/* translators: 1: page, 2: number of pages */
 			echo '<span>' . esc_html( sprintf( __( 'Page %1$d of %2$d', 'checkmate-checkin' ), $page, $found['pages'] ) ) . '</span>';
 			if ( $page < $found['pages'] ) {
-				echo '<a href="' . esc_url( chkm_app_users_url( $args + [ 'paged' => (string) ( $page + 1 ) ] ) ) . '">' . esc_html__( 'Next', 'checkmate-checkin' ) . '</a>';
+				echo '<a href="' . esc_url( chkm_app_users_url( $args + array( 'paged' => (string) ( $page + 1 ) ) ) ) . '">' . esc_html__( 'Next', 'checkmate-checkin' ) . '</a>';
 			}
 			?>
 		</nav>
@@ -313,7 +321,7 @@ function chkm_render_app_user( $user ) {
 		<dt><?php esc_html_e( 'Signs in with', 'checkmate-checkin' ); ?></dt>
 		<dd>
 			<?php
-			$ways = [];
+			$ways = array();
 			if ( ! $no_pass ) {
 				$ways[] = __( 'Password', 'checkmate-checkin' );
 			}
@@ -331,7 +339,7 @@ function chkm_render_app_user( $user ) {
 			if ( ! $household ) {
 				esc_html_e( 'None yet', 'checkmate-checkin' );
 			} elseif ( current_user_can( 'chkm_admin_area' ) && chkm_user_can_see_household( (int) $household->id ) ) {
-				echo '<a href="' . esc_url( chkm_households_admin_url( [ 'household' => (int) $household->id ] ) ) . '">' . esc_html( $household->household_name ) . '</a>';
+				echo '<a href="' . esc_url( chkm_households_admin_url( array( 'household' => (int) $household->id ) ) ) . '">' . esc_html( $household->household_name ) . '</a>';
 			} else {
 				echo esc_html( $household->household_name );
 			}
@@ -358,7 +366,7 @@ function chkm_render_app_user( $user ) {
 					<strong><?php echo esc_html( $space['name'] ); ?></strong>
 					<span>
 						<?php
-						$bits = [ $space['role'] ];
+						$bits = array( $space['role'] );
 						if ( $space['owner'] ) {
 							$bits[] = __( 'Owner', 'checkmate-checkin' );
 						}
@@ -401,7 +409,7 @@ function chkm_render_app_user( $user ) {
 				<?php chkm_app_user_form( $user, 'access', 'chkm-form' ); ?>
 					<label><span><?php esc_html_e( 'CheckMate access', 'checkmate-checkin' ); ?></span>
 						<select name="access">
-							<?php foreach ( [ 'member', 'manager', 'none' ] as $key ) : ?>
+							<?php foreach ( array( 'member', 'manager', 'none' ) as $key ) : ?>
 								<option value="<?php echo esc_attr( $key ); ?>" <?php selected( $level, $key ); ?>><?php echo esc_html( $levels[ $key ] ); ?></option>
 							<?php endforeach; ?>
 						</select>
@@ -441,7 +449,7 @@ function chkm_render_app_user( $user ) {
 				?>
 				<li>
 					<time datetime="<?php echo esc_attr( gmdate( 'c', strtotime( $row->created_at . ' UTC' ) ) ); ?>"><?php echo esc_html( wp_date( $date . ' ' . get_option( 'time_format' ), strtotime( $row->created_at . ' UTC' ) ) ); ?></time>
-					<?php echo esc_html( chkm_describe_user_log( (string) $row->action, is_array( $details ) ? $details : [] ) ); ?>
+					<?php echo esc_html( chkm_describe_user_log( (string) $row->action, is_array( $details ) ? $details : array() ) ); ?>
 					<?php if ( '' !== $who ) : ?>
 						<?php /* translators: %s: person who did it */ ?>
 						<span class="chkm-meta"><?php echo esc_html( sprintf( __( 'by %s', 'checkmate-checkin' ), $who ) ); ?></span>
@@ -462,7 +470,7 @@ function chkm_render_app_user_links() {
 	?>
 	<?php if ( $pending ) : ?>
 		<p class="chkm-alert">
-			<a href="<?php echo esc_url( chkm_app_users_url( [ 'filter' => 'pending' ] ) ); ?>">
+			<a href="<?php echo esc_url( chkm_app_users_url( array( 'filter' => 'pending' ) ) ); ?>">
 				<?php
 				/* translators: %d: number of accounts */
 				echo esc_html( sprintf( _n( '%d new account is waiting for approval.', '%d new accounts are waiting for approval.', $pending, 'checkmate-checkin' ), $pending ) );

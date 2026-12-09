@@ -28,14 +28,14 @@ const CHKM_USERS_PER_PAGE = 25;
  * @return array<string, string>
  */
 function chkm_user_filters() {
-	return [
+	return array(
 		'all'        => __( 'Everyone', 'checkmate-checkin' ),
 		'pending'    => __( 'Waiting for approval', 'checkmate-checkin' ),
 		'unverified' => __( 'Email not confirmed', 'checkmate-checkin' ),
 		'locked'     => __( 'Locked', 'checkmate-checkin' ),
 		'managers'   => __( 'Managers and admins', 'checkmate-checkin' ),
 		'members'    => __( 'Members', 'checkmate-checkin' ),
-	];
+	);
 }
 
 /**
@@ -44,12 +44,12 @@ function chkm_user_filters() {
  * @return array<string, string>
  */
 function chkm_access_labels() {
-	return [
+	return array(
 		'admin'   => __( 'Administrator', 'checkmate-checkin' ),
 		'manager' => __( 'CheckMate Manager', 'checkmate-checkin' ),
 		'member'  => __( 'Member', 'checkmate-checkin' ),
 		'none'    => __( 'No CheckMate access', 'checkmate-checkin' ),
-	];
+	);
 }
 
 /**
@@ -69,7 +69,7 @@ function chkm_may_manage_users() {
  * @return bool
  */
 function chkm_has_wordpress_role( array $roles ) {
-	return (bool) array_diff( $roles, array_merge( chkm_checkmate_roles(), [ 'subscriber' ] ) );
+	return (bool) array_diff( $roles, array_merge( chkm_checkmate_roles(), array( 'subscriber' ) ) );
 }
 
 /**
@@ -89,7 +89,7 @@ function chkm_has_wordpress_role( array $roles ) {
  */
 function chkm_user_admin_ops( array $ctx ) {
 	$ctx = array_merge(
-		[
+		array(
 			'actor'      => 'manager',
 			'self'       => false,
 			'level'      => 'none',
@@ -97,16 +97,16 @@ function chkm_user_admin_ops( array $ctx ) {
 			'pending'    => false,
 			'unverified' => false,
 			'locked'     => false,
-		],
+		),
 		$ctx
 	);
-	if ( $ctx['self'] || 'admin' === $ctx['level'] || ! in_array( $ctx['actor'], [ 'admin', 'manager' ], true ) ) {
-		return [];
+	if ( $ctx['self'] || 'admin' === $ctx['level'] || ! in_array( $ctx['actor'], array( 'admin', 'manager' ), true ) ) {
+		return array();
 	}
 	$admin   = 'admin' === $ctx['actor'];
-	$plain   = in_array( $ctx['level'], [ 'member', 'none' ], true ) && ! $ctx['wp_role'];
+	$plain   = in_array( $ctx['level'], array( 'member', 'none' ), true ) && ! $ctx['wp_role'];
 	$may_act = $admin || $plain;
-	$ops     = [];
+	$ops     = array();
 	if ( $ctx['pending'] ) {
 		$ops[] = 'approve';
 		if ( $plain ) {
@@ -136,11 +136,11 @@ function chkm_user_admin_ops( array $ctx ) {
  */
 function chkm_user_ops_for( $user ) {
 	if ( ! chkm_may_manage_users() || ! $user || ! $user->exists() ) {
-		return [];
+		return array();
 	}
 	$roles = (array) $user->roles;
 	return chkm_user_admin_ops(
-		[
+		array(
 			'actor'      => chkm_can_set_access( $user->ID ) ? 'admin' : 'manager',
 			'self'       => get_current_user_id() === (int) $user->ID,
 			'level'      => chkm_access_level( $roles ),
@@ -148,7 +148,7 @@ function chkm_user_ops_for( $user ) {
 			'pending'    => (bool) get_user_meta( $user->ID, 'chkm_pending', true ),
 			'unverified' => (bool) get_user_meta( $user->ID, 'chkm_unverified', true ),
 			'locked'     => chkm_account_locked( $user->ID ),
-		]
+		)
 	);
 }
 
@@ -179,7 +179,7 @@ function chkm_lock_account( $user_id, $reason = '' ) {
 	update_user_meta( $user_id, 'chkm_locked', time() );
 	update_user_meta( $user_id, 'chkm_locked_reason', $reason );
 	WP_Session_Tokens::get_instance( $user_id )->destroy_all();
-	chkm_log( 'account_locked', null, 'user', $user_id, '' !== $reason ? [ 'reason' => $reason ] : [] );
+	chkm_log( 'account_locked', null, 'user', $user_id, '' !== $reason ? array( 'reason' => $reason ) : array() );
 	return true;
 }
 
@@ -229,10 +229,10 @@ function chkm_set_checkmate_access( $user_id, $access ) {
 		null,
 		'user',
 		$user_id,
-		[
+		array(
 			'from' => $from,
 			'to'   => $access,
-		]
+		)
 	);
 	return true;
 }
@@ -250,7 +250,7 @@ function chkm_decline_account( $user_id ) {
 		return false;
 	}
 	require_once ABSPATH . 'wp-admin/includes/user.php';
-	chkm_log( 'account_declined', null, 'user', $user_id, [ 'email' => $user->user_email ] );
+	chkm_log( 'account_declined', null, 'user', $user_id, array( 'email' => $user->user_email ) );
 	return (bool) wp_delete_user( $user_id );
 }
 
@@ -261,17 +261,17 @@ function chkm_decline_account( $user_id ) {
  * @return array{users: WP_User[], total: int, pages: int}
  */
 function chkm_find_users( array $args ) {
-	$query = [
+	$query  = array(
 		'number'      => CHKM_USERS_PER_PAGE,
 		'paged'       => max( 1, (int) ( $args['page'] ?? 1 ) ),
 		'orderby'     => 'display_name',
 		'order'       => 'ASC',
 		'count_total' => true,
-	];
+	);
 	$search = trim( (string) ( $args['search'] ?? '' ) );
 	if ( '' !== $search ) {
 		$query['search']         = '*' . $search . '*';
-		$query['search_columns'] = [ 'user_login', 'user_email', 'display_name' ];
+		$query['search_columns'] = array( 'user_login', 'user_email', 'display_name' );
 	}
 	// phpcs:disable WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- a few flagged accounts.
 	switch ( $args['filter'] ?? 'all' ) {
@@ -287,7 +287,7 @@ function chkm_find_users( array $args ) {
 			$query['meta_key'] = 'chkm_locked';
 			break;
 		case 'managers':
-			$query['role__in'] = [ 'administrator', 'chkm_manager' ];
+			$query['role__in'] = array( 'administrator', 'chkm_manager' );
 			break;
 		case 'members':
 			$query['role'] = 'chkm_member';
@@ -296,11 +296,11 @@ function chkm_find_users( array $args ) {
 	// phpcs:enable WordPress.DB.SlowDBQuery.slow_db_query_meta_key
 	$found = new WP_User_Query( $query );
 	$total = (int) $found->get_total();
-	return [
+	return array(
 		'users' => (array) $found->get_results(),
 		'total' => $total,
 		'pages' => (int) max( 1, ceil( $total / CHKM_USERS_PER_PAGE ) ),
-	];
+	);
 }
 
 /**
@@ -313,12 +313,12 @@ function chkm_workspace_counts( array $user_ids ) {
 	global $wpdb;
 	$ids = array_filter( array_map( 'absint', $user_ids ) );
 	if ( ! $ids ) {
-		return [];
+		return array();
 	}
 	$table = chkm_table( 'workspace_people' );
 	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- table name from chkm_table(); ids are integers.
 	$rows = (array) $wpdb->get_results( "SELECT user_id, COUNT(*) AS n FROM {$table} WHERE user_id IN (" . implode( ',', $ids ) . ') GROUP BY user_id' );
-	$out  = [];
+	$out  = array();
 	foreach ( $rows as $row ) {
 		$out[ (int) $row->user_id ] = (int) $row->n;
 	}
@@ -339,16 +339,16 @@ function chkm_user_workspace_list( $user_id ) {
 	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names from chkm_table().
 	$sql  = $wpdb->prepare( "SELECT w.id, w.name, w.status, w.color, w.owner_id, p.role_key FROM {$people} p JOIN {$spaces} w ON w.id = p.workspace_id WHERE p.user_id = %d ORDER BY w.name ASC", absint( $user_id ) );
 	$rows = (array) $wpdb->get_results( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- prepared above.
-	$out  = [];
+	$out  = array();
 	foreach ( $rows as $row ) {
-		$roles             = chkm_get_workspace_roles( (int) $row->id );
-		$out[ (int) $row->id ] = [
+		$roles                 = chkm_get_workspace_roles( (int) $row->id );
+		$out[ (int) $row->id ] = array(
 			'name'   => (string) $row->name,
 			'role'   => isset( $roles[ $row->role_key ] ) ? (string) $roles[ $row->role_key ]->label : (string) $row->role_key,
 			'status' => (string) $row->status,
 			'color'  => (string) $row->color,
 			'owner'  => (int) $row->owner_id === (int) $user_id,
-		];
+		);
 	}
 	return $out;
 }

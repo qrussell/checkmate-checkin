@@ -97,7 +97,7 @@ function chkm_table( $name ) {
 
 /** Table short names, in creation order. */
 function chkm_table_names() {
-	return [ 'organizations', 'organization_people', 'user_logins', 'invites', 'access_grants', 'stations', 'workspaces', 'workspace_roles', 'workspace_people', 'audit_log', 'households', 'members', 'authorized_adults', 'events', 'attendance', 'registrations', 'registration_people', 'rooms', 'positions', 'assignments', 'blockouts', 'alerts', 'alert_recipients' ];
+	return array( 'organizations', 'organization_people', 'user_logins', 'invites', 'access_grants', 'stations', 'workspaces', 'workspace_roles', 'workspace_people', 'audit_log', 'households', 'members', 'authorized_adults', 'events', 'attendance', 'registrations', 'registration_people', 'rooms', 'positions', 'assignments', 'blockouts', 'alerts', 'alert_recipients' );
 }
 
 /**
@@ -110,7 +110,7 @@ function chkm_table_names() {
  */
 function chkm_schema( $prefix, $collate ) {
 	$t = $prefix . 'chkm_';
-	return [
+	return array(
 		"CREATE TABLE {$t}organizations (
   id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   name varchar(191) NOT NULL,
@@ -511,12 +511,12 @@ function chkm_schema( $prefix, $collate ) {
   KEY alert_id (alert_id),
   KEY household_id (household_id)
 ) {$collate};",
-	];
+	);
 }
 
 /** Values allowed in attendance.action. */
 function chkm_attendance_actions() {
-	return [ 'check_in', 'check_out' ];
+	return array( 'check_in', 'check_out' );
 }
 
 /**
@@ -524,7 +524,7 @@ function chkm_attendance_actions() {
  * confirmation code, a pickup code (check-out), the guest form, or by staff.
  */
 function chkm_attendance_methods() {
-	return [ 'account', 'household_code', 'registration', 'pickup_code', 'guest', 'staff', 'offline' ];
+	return array( 'account', 'household_code', 'registration', 'pickup_code', 'guest', 'staff', 'offline' );
 }
 
 /** Create or update the tables. */
@@ -550,14 +550,14 @@ function chkm_create_organization( array $data ) {
 	$now  = current_time( 'mysql', true );
 	$ok   = $wpdb->insert(
 		chkm_table( 'organizations' ),
-		[
+		array(
 			'name'       => $name,
 			'org_type'   => $type,
 			'email'      => sanitize_email( $data['email'] ?? '' ),
 			'phone'      => chkm_normalize_phone( $data['phone'] ?? '' ),
 			'created_at' => $now,
 			'updated_at' => $now,
-		]
+		)
 	);
 	return $ok ? (int) $wpdb->insert_id : false;
 }
@@ -571,14 +571,14 @@ function chkm_create_organization( array $data ) {
  */
 function chkm_update_organization( $id, array $data ) {
 	global $wpdb;
-	$row = [ 'updated_at' => current_time( 'mysql', true ) ];
+	$row = array( 'updated_at' => current_time( 'mysql', true ) );
 	if ( isset( $data['name'] ) && '' !== sanitize_text_field( $data['name'] ) ) {
 		$row['name'] = sanitize_text_field( $data['name'] );
 	}
 	if ( isset( $data['org_type'] ) && array_key_exists( $data['org_type'], chkm_organization_types() ) ) {
 		$row['org_type'] = $data['org_type'];
 	}
-	return false !== $wpdb->update( chkm_table( 'organizations' ), $row, [ 'id' => absint( $id ) ] );
+	return false !== $wpdb->update( chkm_table( 'organizations' ), $row, array( 'id' => absint( $id ) ) );
 }
 
 /**
@@ -618,10 +618,10 @@ function chkm_default_organization_id() {
 	}
 	$name = get_bloginfo( 'name' );
 	$id   = chkm_create_organization(
-		[
+		array(
 			'name'     => '' !== $name ? $name : __( 'My organization', 'checkmate-checkin' ),
 			'org_type' => 'other',
-		]
+		)
 	);
 	if ( ! $id ) {
 		return 0;
@@ -643,7 +643,7 @@ function chkm_create_household( array $data ) {
 	for ( $try = 0; $try < 10; $try++ ) {
 		$ok = $wpdb->insert(
 			chkm_table( 'households' ),
-			[
+			array(
 				'household_name' => sanitize_text_field( $data['household_name'] ?? '' ),
 				'household_code' => chkm_generate_household_code(),
 				'owner_user_id'  => isset( $data['owner_user_id'] ) ? absint( $data['owner_user_id'] ) : null,
@@ -653,7 +653,7 @@ function chkm_create_household( array $data ) {
 				'created_by'     => get_current_user_id() ? get_current_user_id() : null,
 				'created_at'     => $now,
 				'updated_at'     => $now,
-			]
+			)
 		);
 		if ( $ok ) {
 			return (int) $wpdb->insert_id;
@@ -703,29 +703,29 @@ function chkm_record_attendance( array $entry ) {
 	}
 	$ok = $wpdb->insert(
 		chkm_table( 'attendance' ),
-		[
-			'event_id'     => absint( $entry['event_id'] ),
-			'workspace_id' => absint( $entry['workspace_id'] ?? 0 ),
-			'action'       => $entry['action'],
-			'method'       => $entry['method'],
-			'member_id'    => isset( $entry['member_id'] ) ? absint( $entry['member_id'] ) : null,
-			'member_name'  => mb_substr( sanitize_text_field( $entry['member_name'] ), 0, 201 ),
-			'member_type'  => in_array( $entry['member_type'] ?? '', chkm_member_types(), true ) ? $entry['member_type'] : 'adult',
+		array(
+			'event_id'               => absint( $entry['event_id'] ),
+			'workspace_id'           => absint( $entry['workspace_id'] ?? 0 ),
+			'action'                 => $entry['action'],
+			'method'                 => $entry['method'],
+			'member_id'              => isset( $entry['member_id'] ) ? absint( $entry['member_id'] ) : null,
+			'member_name'            => mb_substr( sanitize_text_field( $entry['member_name'] ), 0, 201 ),
+			'member_type'            => in_array( $entry['member_type'] ?? '', chkm_member_types(), true ) ? $entry['member_type'] : 'adult',
 			'registration_person_id' => isset( $entry['registration_person_id'] ) ? absint( $entry['registration_person_id'] ) : null,
-			'household_id' => isset( $entry['household_id'] ) ? absint( $entry['household_id'] ) : null,
-			'user_id'      => isset( $entry['user_id'] ) ? absint( $entry['user_id'] ) : null,
-			'signature'    => sanitize_text_field( $entry['signature'] ?? '' ),
-			'guest_phone'  => chkm_normalize_phone( $entry['guest_phone'] ?? '' ),
-			'pickup_code'  => chkm_normalize_pickup_code( $entry['pickup_code'] ?? '' ),
-			'card_number'  => substr( preg_replace( '/[^A-Z0-9]/', '', strtoupper( (string) ( $entry['card_number'] ?? '' ) ) ), 0, CHKM_CARD_MAX_LENGTH ),
-			'checkin_id'   => isset( $entry['checkin_id'] ) ? absint( $entry['checkin_id'] ) : null,
-			'session_date' => isset( $entry['session_date'] ) && preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) $entry['session_date'] ) ? $entry['session_date'] : null,
-			'room_id'      => ! empty( $entry['room_id'] ) ? absint( $entry['room_id'] ) : null,
-			'client_ref'   => ! empty( $entry['client_ref'] ) ? substr( preg_replace( '/[^A-Za-z0-9-]/', '', (string) $entry['client_ref'] ), 0, 40 ) : null,
-			'screening'    => in_array( $entry['screening'] ?? '', [ 'passed', 'override' ], true ) ? $entry['screening'] : '',
-			'screening_note' => mb_substr( sanitize_text_field( (string) ( $entry['screening_note'] ?? '' ) ), 0, 255 ),
-			'created_at'   => ! empty( $entry['created_at'] ) ? $entry['created_at'] : current_time( 'mysql', true ),
-		]
+			'household_id'           => isset( $entry['household_id'] ) ? absint( $entry['household_id'] ) : null,
+			'user_id'                => isset( $entry['user_id'] ) ? absint( $entry['user_id'] ) : null,
+			'signature'              => sanitize_text_field( $entry['signature'] ?? '' ),
+			'guest_phone'            => chkm_normalize_phone( $entry['guest_phone'] ?? '' ),
+			'pickup_code'            => chkm_normalize_pickup_code( $entry['pickup_code'] ?? '' ),
+			'card_number'            => substr( preg_replace( '/[^A-Z0-9]/', '', strtoupper( (string) ( $entry['card_number'] ?? '' ) ) ), 0, CHKM_CARD_MAX_LENGTH ),
+			'checkin_id'             => isset( $entry['checkin_id'] ) ? absint( $entry['checkin_id'] ) : null,
+			'session_date'           => isset( $entry['session_date'] ) && preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) $entry['session_date'] ) ? $entry['session_date'] : null,
+			'room_id'                => ! empty( $entry['room_id'] ) ? absint( $entry['room_id'] ) : null,
+			'client_ref'             => ! empty( $entry['client_ref'] ) ? substr( preg_replace( '/[^A-Za-z0-9-]/', '', (string) $entry['client_ref'] ), 0, 40 ) : null,
+			'screening'              => in_array( $entry['screening'] ?? '', array( 'passed', 'override' ), true ) ? $entry['screening'] : '',
+			'screening_note'         => mb_substr( sanitize_text_field( (string) ( $entry['screening_note'] ?? '' ) ), 0, 255 ),
+			'created_at'             => ! empty( $entry['created_at'] ) ? $entry['created_at'] : current_time( 'mysql', true ),
+		)
 	);
 	return $ok ? (int) $wpdb->insert_id : false;
 }

@@ -55,11 +55,11 @@ define( 'CHKM_GOOGLE_USERINFO_URL', 'https://openidconnect.googleapis.com/v1/use
  * @return array<string, string>
  */
 function chkm_signup_modes() {
-	return [
+	return array(
 		'open'     => __( 'Open: anyone can create an account (they confirm their email)', 'checkmate-checkin' ),
 		'approval' => __( 'Needs approval: new accounts wait until a CheckMate Manager approves them', 'checkmate-checkin' ),
 		'invite'   => __( 'Invite only: people need an invite from a workspace', 'checkmate-checkin' ),
-	];
+	);
 }
 
 /**
@@ -68,13 +68,13 @@ function chkm_signup_modes() {
  * @return array{signup_mode: string, google_client_id: string, google_client_secret: string}
  */
 function chkm_get_signin_settings() {
-	$saved = get_option( CHKM_SIGNIN_OPTION, [] );
-	$saved = is_array( $saved ) ? $saved : [];
-	return [
+	$saved = get_option( CHKM_SIGNIN_OPTION, array() );
+	$saved = is_array( $saved ) ? $saved : array();
+	return array(
 		'signup_mode'          => isset( chkm_signup_modes()[ $saved['signup_mode'] ?? '' ] ) ? $saved['signup_mode'] : 'open',
 		'google_client_id'     => (string) ( $saved['google_client_id'] ?? '' ),
 		'google_client_secret' => (string) ( $saved['google_client_secret'] ?? '' ),
-	];
+	);
 }
 
 /**
@@ -85,13 +85,13 @@ function chkm_get_signin_settings() {
  * @return array
  */
 function chkm_clean_signin_settings( $input, array $saved ) {
-	$input  = is_array( $input ) ? $input : [];
+	$input  = is_array( $input ) ? $input : array();
 	$secret = trim( (string) ( $input['google_client_secret'] ?? '' ) );
-	return [
+	return array(
 		'signup_mode'          => isset( chkm_signup_modes()[ $input['signup_mode'] ?? '' ] ) ? $input['signup_mode'] : 'open',
 		'google_client_id'     => preg_replace( '/[^A-Za-z0-9._\-]/', '', (string) ( $input['google_client_id'] ?? '' ) ),
 		'google_client_secret' => '' !== $secret ? preg_replace( '/[^A-Za-z0-9._\-]/', '', $secret ) : (string) ( $saved['google_client_secret'] ?? '' ),
-	];
+	);
 }
 
 /**
@@ -136,7 +136,7 @@ function chkm_pkce_challenge( $verifier ) {
  */
 function chkm_google_auth_url( $client_id, $redirect, $state, $verifier ) {
 	return CHKM_GOOGLE_AUTH_URL . '?' . http_build_query(
-		[
+		array(
 			'client_id'             => $client_id,
 			'redirect_uri'          => $redirect,
 			'response_type'         => 'code',
@@ -145,7 +145,7 @@ function chkm_google_auth_url( $client_id, $redirect, $state, $verifier ) {
 			'code_challenge'        => chkm_pkce_challenge( $verifier ),
 			'code_challenge_method' => 'S256',
 			'prompt'                => 'select_account',
-		],
+		),
 		'',
 		'&',
 		PHP_QUERY_RFC3986
@@ -199,7 +199,7 @@ function chkm_google_owns_email( $email, $hd ) {
 	if ( '' === $domain ) {
 		return false;
 	}
-	return in_array( $domain, [ 'gmail.com', 'googlemail.com' ], true ) || ( '' !== (string) $hd && strtolower( (string) $hd ) === $domain );
+	return in_array( $domain, array( 'gmail.com', 'googlemail.com' ), true ) || ( '' !== (string) $hd && strtolower( (string) $hd ) === $domain );
 }
 
 /**
@@ -251,7 +251,7 @@ function chkm_password_problem( $password ) {
  */
 function chkm_new_token() {
 	$token = wp_generate_password( 32, false, false );
-	return [ $token, hash( 'sha256', $token ) ];
+	return array( $token, hash( 'sha256', $token ) );
 }
 
 // ---------------------------------------------------------------------------
@@ -264,7 +264,7 @@ function chkm_new_token() {
  * @param array $args Query args.
  * @return string
  */
-function chkm_account_url( array $args = [] ) {
+function chkm_account_url( array $args = array() ) {
 	$base = get_option( 'permalink_structure' ) ? home_url( user_trailingslashit( CHKM_URL_BASE . '/account' ) ) : add_query_arg( 'chkm_account', 'main', home_url( '/' ) );
 	foreach ( $args as $key => $value ) {
 		$base = add_query_arg( $key, rawurlencode( (string) $value ), $base );
@@ -279,7 +279,7 @@ function chkm_account_url( array $args = [] ) {
  * @return string
  */
 function chkm_signin_url( $return = '' ) {
-	return '' === $return ? chkm_account_url() : chkm_account_url( [ 'redirect_to' => $return ] );
+	return '' === $return ? chkm_account_url() : chkm_account_url( array( 'redirect_to' => $return ) );
 }
 
 /**
@@ -303,7 +303,7 @@ function chkm_google_redirect_problems( $uri ) {
 	$parts = wp_parse_url( (string) $uri );
 	$host  = strtolower( (string) ( $parts['host'] ?? '' ) );
 	$local = 'localhost' === $host || '127.0.0.1' === $host || '[::1]' === $host;
-	$found = [];
+	$found = array();
 	if ( 'https' !== strtolower( (string) ( $parts['scheme'] ?? '' ) ) && ! $local ) {
 		$found[] = 'http';
 	}
@@ -311,7 +311,7 @@ function chkm_google_redirect_problems( $uri ) {
 		$found[] = 'ip';
 	} elseif ( ! $local && '' !== $host ) {
 		$tld = substr( (string) strrchr( '.' . $host, '.' ), 1 );
-		if ( false === strpos( $host, '.' ) || in_array( $tld, [ 'local', 'localhost', 'test', 'internal', 'lan', 'home', 'corp', 'invalid', 'example' ], true ) ) {
+		if ( false === strpos( $host, '.' ) || in_array( $tld, array( 'local', 'localhost', 'test', 'internal', 'lan', 'home', 'corp', 'invalid', 'example' ), true ) ) {
 			$found[] = 'private_host';
 		}
 	}
@@ -376,16 +376,16 @@ function chkm_link_login( $user_id, $provider, $provider_uid, $email ) {
 	}
 	$ok = (bool) $wpdb->insert(
 		chkm_table( 'user_logins' ),
-		[
+		array(
 			'user_id'      => absint( $user_id ),
 			'provider'     => $provider,
 			'provider_uid' => $provider_uid,
 			'email'        => sanitize_email( $email ),
 			'linked_at'    => current_time( 'mysql', true ),
-		]
+		)
 	);
 	if ( $ok ) {
-		chkm_log( 'login_linked', null, 'user', $user_id, [ 'provider' => $provider ] );
+		chkm_log( 'login_linked', null, 'user', $user_id, array( 'provider' => $provider ) );
 	}
 	return $ok;
 }
@@ -413,13 +413,13 @@ function chkm_unlink_login( $user_id, $provider ) {
 	}
 	$ok = (bool) $wpdb->delete(
 		chkm_table( 'user_logins' ),
-		[
+		array(
 			'user_id'  => absint( $user_id ),
 			'provider' => $provider,
-		]
+		)
 	);
 	if ( $ok ) {
-		chkm_log( 'login_unlinked', null, 'user', $user_id, [ 'provider' => $provider ] );
+		chkm_log( 'login_unlinked', null, 'user', $user_id, array( 'provider' => $provider ) );
 	}
 	return $ok;
 }
@@ -432,8 +432,8 @@ add_action( 'deleted_user', 'chkm_forget_deleted_user' );
  */
 function chkm_forget_deleted_user( $user_id ) {
 	global $wpdb;
-	foreach ( [ 'user_logins', 'workspace_people', 'organization_people' ] as $table ) {
-		$wpdb->delete( chkm_table( $table ), [ 'user_id' => absint( $user_id ) ] );
+	foreach ( array( 'user_logins', 'workspace_people', 'organization_people' ) as $table ) {
+		$wpdb->delete( chkm_table( $table ), array( 'user_id' => absint( $user_id ) ) );
 	}
 	chkm_reset_permission_cache();
 }
@@ -488,10 +488,10 @@ function chkm_client_ip() {
  * @return array{user: string, ip: string}
  */
 function chkm_signin_keys( $login ) {
-	return [
+	return array(
 		'user' => 'chkm_lf_u_' . md5( strtolower( trim( (string) $login ) ) . wp_salt( 'nonce' ) ),
 		'ip'   => 'chkm_lf_i_' . md5( chkm_client_ip() . wp_salt( 'nonce' ) ),
-	];
+	);
 }
 
 /**
@@ -633,7 +633,7 @@ function chkm_create_account( array $data, $verified, $pending ) {
 	$password = (string) ( $data['password'] ?? '' );
 	$no_pass  = '' === $password;
 	$user_id  = wp_insert_user(
-		[
+		array(
 			'user_login'   => chkm_username_from_email( $email, 'username_exists' ),
 			'user_email'   => $email,
 			'user_pass'    => $no_pass ? wp_generate_password( 32, true, true ) : $password,
@@ -642,7 +642,7 @@ function chkm_create_account( array $data, $verified, $pending ) {
 			'display_name' => trim( $first . ' ' . $last ) ? trim( $first . ' ' . $last ) : $email,
 			// Accounts waiting for approval get the Member role once approved.
 			'role'         => $pending ? '' : 'chkm_member',
-		]
+		)
 	);
 	if ( is_wp_error( $user_id ) ) {
 		return $user_id;
@@ -663,7 +663,7 @@ function chkm_create_account( array $data, $verified, $pending ) {
 		chkm_send_verification( get_userdata( $user_id ) );
 	}
 	$by = (string) ( $data['by'] ?? '' );
-	chkm_log( 'account_created', null, 'user', $user_id, [ 'by' => '' !== $by ? $by : ( $no_pass ? 'google' : 'password' ) ] );
+	chkm_log( 'account_created', null, 'user', $user_id, array( 'by' => '' !== $by ? $by : ( $no_pass ? 'google' : 'password' ) ) );
 	if ( $verified ) {
 		chkm_link_pending_pickups( get_userdata( $user_id ) );
 	}
@@ -678,7 +678,7 @@ function chkm_create_account( array $data, $verified, $pending ) {
 function chkm_send_verification( $user ) {
 	list( $token, $hash ) = chkm_new_token();
 	update_user_meta( $user->ID, 'chkm_unverified', $hash . '|' . ( time() + 2 * DAY_IN_SECONDS ) );
-	$url = chkm_account_url( [ 'chkm_verify' => $user->ID . '.' . $token ] );
+	$url = chkm_account_url( array( 'chkm_verify' => $user->ID . '.' . $token ) );
 	chkm_mail(
 		$user->user_email,
 		/* translators: %s: site name */
@@ -721,11 +721,11 @@ function chkm_verify_email( $value ) {
  */
 function chkm_pending_accounts() {
 	return get_users(
-		[
+		array(
 			'meta_key' => 'chkm_pending', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- small list of new accounts.
 			'orderby'  => 'registered',
 			'order'    => 'ASC',
-		]
+		)
 	);
 }
 
@@ -744,7 +744,19 @@ function chkm_notify_pending_signup( $user ) {
 		/* translators: %s: person */
 		sprintf( __( 'New CheckMate account waiting for approval: %s', 'checkmate-checkin' ), $user->display_name ),
 		/* translators: 1: person, 2: email, 3: link */
-		sprintf( __( "%1\$s (%2\$s) created an account. Approve or decline it in the CheckMate app under Users:\n\n%3\$s", 'checkmate-checkin' ), $user->display_name, $user->user_email, chkm_with_pass( chkm_app_url( [ 's' => 'users', 'filter' => 'pending' ] ) ) )
+		sprintf(
+			__( "%1\$s (%2\$s) created an account. Approve or decline it in the CheckMate app under Users:\n\n%3\$s", 'checkmate-checkin' ),
+			$user->display_name,
+			$user->user_email,
+			chkm_with_pass(
+				chkm_app_url(
+					array(
+						's'      => 'users',
+						'filter' => 'pending',
+					)
+				)
+			)
+		)
 	);
 }
 
@@ -819,7 +831,7 @@ function chkm_create_invite( $workspace_id, $email, $role_key ) {
 	$now                  = time();
 	$ok                   = $wpdb->insert(
 		chkm_table( 'invites' ),
-		[
+		array(
 			'token_hash'   => $hash,
 			'email'        => $email,
 			'workspace_id' => (int) $ws->id,
@@ -827,13 +839,22 @@ function chkm_create_invite( $workspace_id, $email, $role_key ) {
 			'invited_by'   => get_current_user_id() ? get_current_user_id() : null,
 			'created_at'   => gmdate( 'Y-m-d H:i:s', $now ),
 			'expires_at'   => gmdate( 'Y-m-d H:i:s', $now + 14 * DAY_IN_SECONDS ),
-		]
+		)
 	);
 	if ( ! $ok ) {
 		return false;
 	}
-	$url = chkm_account_url( [ 'chkm_invite' => $token ] );
-	chkm_log( 'invite_sent', (int) $ws->id, 'invite', (int) $wpdb->insert_id, [ 'email' => $email, 'role' => $role_key ] );
+	$url = chkm_account_url( array( 'chkm_invite' => $token ) );
+	chkm_log(
+		'invite_sent',
+		(int) $ws->id,
+		'invite',
+		(int) $wpdb->insert_id,
+		array(
+			'email' => $email,
+			'role'  => $role_key,
+		)
+	);
 	$from = wp_get_current_user();
 	chkm_mail(
 		$email,
@@ -888,19 +909,19 @@ function chkm_accept_invite( $invite, $user_id ) {
 	global $wpdb;
 	$claimed = $wpdb->update(
 		chkm_table( 'invites' ),
-		[
+		array(
 			'accepted_by' => absint( $user_id ),
 			'accepted_at' => current_time( 'mysql', true ),
-		],
-		[
+		),
+		array(
 			'id'          => (int) $invite->id,
 			'accepted_at' => null,
-		]
+		)
 	);
 	if ( ! $claimed ) {
 		return false;
 	}
-	chkm_log( 'invite_accepted', (int) $invite->workspace_id, 'user', $user_id, [ 'role' => $invite->role_key ] );
+	chkm_log( 'invite_accepted', (int) $invite->workspace_id, 'user', $user_id, array( 'role' => $invite->role_key ) );
 	return chkm_set_workspace_role( (int) $invite->workspace_id, absint( $user_id ), $invite->role_key );
 }
 
@@ -928,10 +949,10 @@ function chkm_revoke_invite( $workspace_id, $invite_id ) {
 	global $wpdb;
 	$ok = (bool) $wpdb->delete(
 		chkm_table( 'invites' ),
-		[
+		array(
 			'id'           => absint( $invite_id ),
 			'workspace_id' => absint( $workspace_id ),
-		]
+		)
 	);
 	if ( $ok ) {
 		chkm_log( 'invite_revoked', $workspace_id, 'invite', $invite_id );
@@ -954,17 +975,17 @@ function chkm_google_profile( $code, $verifier ) {
 	$s     = chkm_get_signin_settings();
 	$reply = wp_remote_post(
 		CHKM_GOOGLE_TOKEN_URL,
-		[
+		array(
 			'timeout' => 15,
-			'body'    => [
+			'body'    => array(
 				'code'          => $code,
 				'client_id'     => $s['google_client_id'],
 				'client_secret' => $s['google_client_secret'],
 				'redirect_uri'  => chkm_google_redirect_uri(),
 				'grant_type'    => 'authorization_code',
 				'code_verifier' => $verifier,
-			],
-		]
+			),
+		)
 	);
 	$token = is_wp_error( $reply ) ? null : json_decode( (string) wp_remote_retrieve_body( $reply ), true );
 	if ( empty( $token['access_token'] ) ) {
@@ -972,23 +993,23 @@ function chkm_google_profile( $code, $verifier ) {
 	}
 	$reply   = wp_remote_get(
 		CHKM_GOOGLE_USERINFO_URL,
-		[
+		array(
 			'timeout' => 15,
-			'headers' => [ 'Authorization' => 'Bearer ' . $token['access_token'] ],
-		]
+			'headers' => array( 'Authorization' => 'Bearer ' . $token['access_token'] ),
+		)
 	);
 	$profile = is_wp_error( $reply ) ? null : json_decode( (string) wp_remote_retrieve_body( $reply ), true );
 	if ( empty( $profile['sub'] ) || empty( $profile['email'] ) ) {
 		return new WP_Error( 'google', __( 'Google did not share your email address. Please try again.', 'checkmate-checkin' ) );
 	}
-	return [
+	return array(
 		'sub'            => preg_replace( '/[^0-9A-Za-z]/', '', (string) $profile['sub'] ),
 		'email'          => sanitize_email( (string) $profile['email'] ),
 		'email_verified' => true === $profile['email_verified'] || 'true' === $profile['email_verified'],
 		'given_name'     => sanitize_text_field( (string) ( $profile['given_name'] ?? '' ) ),
 		'family_name'    => sanitize_text_field( (string) ( $profile['family_name'] ?? '' ) ),
 		'hd'             => strtolower( preg_replace( '/[^A-Za-z0-9.\-]/', '', (string) ( $profile['hd'] ?? '' ) ) ),
-	];
+	);
 }
 
 /**

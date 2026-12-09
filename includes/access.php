@@ -59,13 +59,13 @@ define( 'CHKM_TURNSTILE_VERIFY', 'https://challenges.cloudflare.com/turnstile/v0
  * @return array{qr_only: bool, turnstile_site_key: string, turnstile_secret: string}
  */
 function chkm_get_access_settings() {
-	$saved = get_option( CHKM_ACCESS_OPTION, [] );
-	$saved = is_array( $saved ) ? $saved : [];
-	return [
+	$saved = get_option( CHKM_ACCESS_OPTION, array() );
+	$saved = is_array( $saved ) ? $saved : array();
+	return array(
 		'qr_only'            => ! empty( $saved['qr_only'] ),
 		'turnstile_site_key' => (string) ( $saved['turnstile_site_key'] ?? '' ),
 		'turnstile_secret'   => (string) ( $saved['turnstile_secret'] ?? '' ),
-	];
+	);
 }
 
 /**
@@ -76,13 +76,13 @@ function chkm_get_access_settings() {
  * @return array
  */
 function chkm_clean_access_settings( $input, array $saved ) {
-	$input  = is_array( $input ) ? $input : [];
+	$input  = is_array( $input ) ? $input : array();
 	$secret = trim( (string) ( $input['turnstile_secret'] ?? '' ) );
-	return [
+	return array(
 		'qr_only'            => ! empty( $input['qr_only'] ),
 		'turnstile_site_key' => preg_replace( '/[^A-Za-z0-9_\-]/', '', (string) ( $input['turnstile_site_key'] ?? '' ) ),
 		'turnstile_secret'   => '' !== $secret ? preg_replace( '/[^A-Za-z0-9_\-]/', '', $secret ) : (string) ( $saved['turnstile_secret'] ?? '' ),
-	];
+	);
 }
 
 /**
@@ -173,7 +173,7 @@ function chkm_pass_matches( $value ) {
 function chkm_access_link( $which, $qr_only = null, $key = null ) {
 	$qr_only = null === $qr_only ? chkm_qr_only() : $qr_only;
 	if ( ! $qr_only ) {
-		return 'signup' === $which ? chkm_account_url( [ 'view' => 'signup' ] ) : chkm_app_url();
+		return 'signup' === $which ? chkm_account_url( array( 'view' => 'signup' ) ) : chkm_app_url();
 	}
 	$key = null === $key ? chkm_get_access_key() : $key;
 	if ( get_option( 'permalink_structure' ) ) {
@@ -210,14 +210,14 @@ function chkm_grant_pass() {
 	setcookie(
 		CHKM_PASS_COOKIE,
 		chkm_current_pass(),
-		[
+		array(
 			'expires'  => time() + CHKM_PASS_TTL,
 			'path'     => COOKIEPATH ? COOKIEPATH : '/',
 			'domain'   => COOKIE_DOMAIN ? COOKIE_DOMAIN : '',
 			'secure'   => is_ssl(),
 			'httponly' => true,
 			'samesite' => 'Lax',
-		]
+		)
 	);
 }
 
@@ -345,7 +345,7 @@ function chkm_maybe_follow_access_link() {
 	chkm_grant_pass();
 	$signup = 'signup' === get_query_var( 'chkm_to' );
 	if ( $signup && ! is_user_logged_in() ) {
-		wp_safe_redirect( chkm_account_url( [ 'view' => 'signup' ] ) );
+		wp_safe_redirect( chkm_account_url( array( 'view' => 'signup' ) ) );
 	} else {
 		wp_safe_redirect( chkm_app_url() );
 	}
@@ -368,16 +368,16 @@ add_shortcode( 'checkmate_qr', 'chkm_qr_shortcode' );
  */
 function chkm_qr_shortcode( $atts ) {
 	$atts  = shortcode_atts(
-		[
+		array(
 			'link'  => 'signin',
 			'id'    => 0,
 			'size'  => 200,
 			'title' => '',
-		],
+		),
 		$atts,
 		'checkmate_qr'
 	);
-	$which = in_array( $atts['link'], [ 'signup', 'workspace' ], true ) ? $atts['link'] : 'signin';
+	$which = in_array( $atts['link'], array( 'signup', 'workspace' ), true ) ? $atts['link'] : 'signin';
 	$size  = max( 120, min( 600, absint( $atts['size'] ) ) );
 	if ( 'workspace' === $which ) {
 		$ws = chkm_get_workspace( absint( $atts['id'] ) );
@@ -479,16 +479,16 @@ function chkm_qr_path( $url, $margin = 2 ) {
 			}
 		}
 	}
-	return [
+	return array(
 		'path' => $path,
 		'box'  => $n + 2 * $m,
-	];
+	);
 }
 
 /** Load the QR code drawing for [checkmate_qr] and the settings page. */
 function chkm_enqueue_access_qr() {
-	wp_enqueue_script( 'chkm-qrcode', CHKM_URL . 'assets/vendor/qrcode.js', [], '1.4.4', true );
-	wp_enqueue_script( 'chkm-access-qr', CHKM_URL . 'assets/access-qr.js', [ 'chkm-qrcode' ], CHKM_VERSION, true );
+	wp_enqueue_script( 'chkm-qrcode', CHKM_URL . 'assets/vendor/qrcode.js', array(), '1.4.4', true );
+	wp_enqueue_script( 'chkm-access-qr', CHKM_URL . 'assets/access-qr.js', array( 'chkm-qrcode' ), CHKM_VERSION, true );
 }
 
 // ---------------------------------------------------------------------------
@@ -523,14 +523,14 @@ function chkm_turnstile_passed( array $post ) {
 	}
 	$res = wp_remote_post(
 		CHKM_TURNSTILE_VERIFY,
-		[
+		array(
 			'timeout' => 10,
-			'body'    => [
+			'body'    => array(
 				'secret'   => chkm_get_access_settings()['turnstile_secret'],
 				'response' => $token,
 				'remoteip' => chkm_client_ip(),
-			],
-		]
+			),
+		)
 	);
 	if ( is_wp_error( $res ) ) {
 		return false;

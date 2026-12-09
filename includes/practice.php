@@ -141,7 +141,7 @@ add_filter( 'chkm_message_dry_run', 'chkm_practice_message_dry_run', 10, 3 );
  * @param array $msg Message, with workspace_id (and event_id when known).
  * @return bool
  */
-function chkm_practice_message_dry_run( $dry, $to = [], $msg = [] ) {
+function chkm_practice_message_dry_run( $dry, $to = array(), $msg = array() ) {
 	if ( $dry || chkm_practice_mute() ) {
 		return true;
 	}
@@ -210,8 +210,8 @@ function chkm_practice_for( $workspace_id ) {
  * @return object[]
  */
 function chkm_practice_sources() {
-	$ids = chkm_workspace_ids_where( [ 'edit_workspace', 'manage_activities' ] );
-	return array_values( array_filter( $ids ? chkm_get_workspaces( [ 'ids' => $ids ] ) : [], 'chkm_may_run_practice' ) );
+	$ids = chkm_workspace_ids_where( array( 'edit_workspace', 'manage_activities' ) );
+	return array_values( array_filter( $ids ? chkm_get_workspaces( array( 'ids' => $ids ) ) : array(), 'chkm_may_run_practice' ) );
 }
 
 /**
@@ -222,11 +222,11 @@ function chkm_practice_sources() {
 function chkm_practice_workspaces_for_user() {
 	$ids = array_keys( chkm_user_workspace_permissions( get_current_user_id() ) );
 	return $ids ? chkm_get_workspaces(
-		[
+		array(
 			'ids'      => $ids,
 			'practice' => 'only',
-		]
-	) : [];
+		)
+	) : array();
 }
 
 /**
@@ -236,7 +236,7 @@ function chkm_practice_workspaces_for_user() {
  * @return object|null
  */
 function chkm_practice_event( $workspace_id ) {
-	$events = chkm_get_events( [ 'workspace_ids' => [ (int) $workspace_id ] ] );
+	$events = chkm_get_events( array( 'workspace_ids' => array( (int) $workspace_id ) ) );
 	return $events ? end( $events ) : null;
 }
 
@@ -251,118 +251,118 @@ function chkm_practice_event( $workspace_id ) {
  *                 notes), adults (name, relationship, blocked), checked_in.
  */
 function chkm_practice_families() {
-	return [
-		[
+	return array(
+		array(
 			'last'       => 'Garcia',
 			'parent'     => 'Ana Garcia',
 			'phone'      => '5550100101',
-			'kids'       => [
-				[
+			'kids'       => array(
+				array(
 					'first' => 'Sofia',
 					'age'   => 7,
 					'grade' => 2,
-				],
-				[
+				),
+				array(
 					'first' => 'Mateo',
 					'age'   => 4,
-				],
-			],
-			'adults'     => [
-				[
+				),
+			),
+			'adults'     => array(
+				array(
 					'name'         => 'Luis Garcia',
 					'relationship' => __( 'Grandfather', 'checkmate-checkin' ),
-				],
-			],
+				),
+			),
 			'checked_in' => false,
-		],
-		[
+		),
+		array(
 			'last'       => 'Kim',
 			'parent'     => 'Grace Kim',
 			'phone'      => '5550100102',
-			'kids'       => [
-				[
+			'kids'       => array(
+				array(
 					'first' => 'Ethan',
 					'age'   => 9,
 					'grade' => 4,
-				],
-			],
+				),
+			),
 			'checked_in' => true,
-		],
-		[
+		),
+		array(
 			'last'       => 'Thompson',
 			'parent'     => 'Megan Thompson',
 			'phone'      => '5550100103',
-			'kids'       => [
-				[
+			'kids'       => array(
+				array(
 					'first' => 'Lily',
 					'age'   => 5,
 					'grade' => 0,
-				],
-				[
+				),
+				array(
 					'first' => 'Jack',
 					'age'   => 8,
 					'grade' => 3,
-				],
-			],
-			'adults'     => [
-				[
+				),
+			),
+			'adults'     => array(
+				array(
 					'name'    => 'Rick Thompson',
 					'blocked' => true,
-				],
-			],
+				),
+			),
 			'checked_in' => true,
-		],
-		[
+		),
+		array(
 			'last'       => 'Bennett',
 			'parent'     => 'Chris Bennett',
 			'phone'      => '5550100104',
-			'kids'       => [
-				[
+			'kids'       => array(
+				array(
 					'first'  => 'Noah',
 					'age'    => 6,
 					'grade'  => 1,
 					'alerts' => __( 'Peanut allergy: no snacks with nuts', 'checkmate-checkin' ),
-				],
-			],
+				),
+			),
 			'checked_in' => false,
-		],
-		[
+		),
+		array(
 			'last'       => 'Okafor',
 			'parent'     => 'Ada Okafor',
 			'phone'      => '5550100105',
-			'kids'       => [
-				[
+			'kids'       => array(
+				array(
 					'first' => 'Zara',
 					'age'   => 2,
-				],
-				[
+				),
+				array(
 					'first'  => 'Tobi',
 					'age'    => 10,
 					'grade'  => 5,
 					'alerts' => __( 'Asthma: inhaler in backpack', 'checkmate-checkin' ),
-				],
-			],
+				),
+			),
 			'checked_in' => false,
-		],
-		[
+		),
+		array(
 			'last'       => 'Nguyen',
 			'parent'     => 'Linh Nguyen',
 			'phone'      => '5550100106',
-			'kids'       => [
-				[
+			'kids'       => array(
+				array(
 					'first' => 'Mia',
 					'age'   => 1,
-				],
-			],
-			'adults'     => [
-				[
+				),
+			),
+			'adults'     => array(
+				array(
 					'name'         => 'Tuan Nguyen',
 					'relationship' => __( 'Uncle', 'checkmate-checkin' ),
-				],
-			],
+				),
+			),
 			'checked_in' => false,
-		],
-	];
+		),
+	);
 }
 
 /**
@@ -378,47 +378,47 @@ function chkm_practice_seed( $workspace, $event ) {
 	$card  = 11;
 	foreach ( chkm_practice_families() as $family ) {
 		$hid = chkm_create_household(
-			[
+			array(
 				/* translators: %s: family name */
 				'household_name' => sprintf( __( '%s family', 'checkmate-checkin' ), $family['last'] ),
 				'email'          => strtolower( $family['last'] ) . '@' . CHKM_PRACTICE_EMAIL_DOMAIN,
 				'phone'          => $family['phone'],
 				'contact_method' => 'email',
-			]
+			)
 		);
 		if ( ! $hid ) {
 			continue;
 		}
 		$wpdb->update(
 			chkm_table( 'households' ),
-			[
+			array(
 				'practice_ws' => (int) $workspace->id,
 				'created_by'  => null,
-			],
-			[ 'id' => $hid ]
+			),
+			array( 'id' => $hid )
 		);
-		$people = [];
+		$people = array();
 		foreach ( $family['kids'] as $kid ) {
 			$mid = chkm_add_household_member(
 				$hid,
-				[
+				array(
 					'first_name'  => $kid['first'],
 					'last_name'   => $family['last'],
 					'member_type' => 'child',
-				]
+				)
 			);
 			if ( ! $mid ) {
 				continue;
 			}
 			chkm_update_household_member(
 				$mid,
-				[
+				array(
 					'birthdate' => chkm_birthdate_for_age( (string) $kid['age'], $today ),
 					'grade'     => isset( $kid['grade'] ) ? (string) $kid['grade'] : '',
 					'alerts'    => $kid['alerts'] ?? '',
-				]
+				)
 			);
-			$people[] = [
+			$people[] = array(
 				'first_name'   => $kid['first'],
 				'last_name'    => $family['last'],
 				'member_type'  => 'child',
@@ -426,25 +426,25 @@ function chkm_practice_seed( $workspace, $event ) {
 				'household_id' => $hid,
 				'birthdate'    => chkm_birthdate_for_age( (string) $kid['age'], $today ),
 				'grade'        => $kid['grade'] ?? null,
-			];
+			);
 		}
 		$parts = explode( ' ', $family['parent'], 2 );
 		chkm_add_household_member(
 			$hid,
-			[
+			array(
 				'first_name'  => $parts[0],
 				'last_name'   => $parts[1] ?? '',
 				'member_type' => 'adult',
-			]
+			)
 		);
-		foreach ( $family['adults'] ?? [] as $adult ) {
+		foreach ( $family['adults'] ?? array() as $adult ) {
 			chkm_add_authorized_adult(
 				$hid,
-				[
+				array(
 					'name'         => $adult['name'],
 					'relationship' => $adult['relationship'] ?? '',
 					'blocked'      => ! empty( $adult['blocked'] ),
-				]
+				)
 			);
 		}
 		if ( $family['checked_in'] && $people ) {
@@ -459,11 +459,11 @@ function chkm_practice_seed( $workspace, $event ) {
 			chkm_check_in(
 				$event,
 				$people,
-				[
+				array(
 					'method'       => 'household_code',
 					'household_id' => $hid,
 					'signature'    => $family['parent'],
-				]
+				)
 			);
 		}
 	}
@@ -487,17 +487,17 @@ function chkm_start_practice( $source ) {
 	if ( $existing ) {
 		return $existing;
 	}
-	$modules = array_values( array_unique( array_merge( chkm_workspace_module_list( $source ), [ 'checkin', 'secure_pickup' ] ) ) );
-	$modules = array_values( array_diff( $modules, [ 'registration', 'volunteers', 'messaging' ] ) );
-	$roles   = [];
+	$modules = array_values( array_unique( array_merge( chkm_workspace_module_list( $source ), array( 'checkin', 'secure_pickup' ) ) ) );
+	$modules = array_values( array_diff( $modules, array( 'registration', 'volunteers', 'messaging' ) ) );
+	$roles   = array();
 	foreach ( chkm_get_workspace_roles( (int) $source->id ) as $key => $role ) {
-		$roles[ $key ] = [
+		$roles[ $key ] = array(
 			'label'       => $role->label,
 			'permissions' => (array) $role->permissions,
-		];
+		);
 	}
 	$id = chkm_create_workspace(
-		[
+		array(
 			'organization_id' => (int) $source->organization_id,
 			/* translators: %s: workspace name */
 			'name'            => mb_substr( sprintf( __( 'Practice: %s', 'checkmate-checkin' ), $source->name ), 0, 191 ),
@@ -511,7 +511,7 @@ function chkm_start_practice( $source ) {
 			'owner_id'        => get_current_user_id() ? get_current_user_id() : null,
 			'is_practice'     => 1,
 			'practice_of'     => (int) $source->id,
-		],
+		),
 		$roles ? $roles : null
 	);
 	if ( ! $id ) {
@@ -527,7 +527,7 @@ function chkm_start_practice( $source ) {
 		}
 	} elseif ( in_array( 'rooms', $modules, true ) ) {
 		foreach ( chkm_practice_default_rooms() as $i => $room ) {
-			chkm_save_room( $id, $room + [ 'sort_order' => $i ] );
+			chkm_save_room( $id, $room + array( 'sort_order' => $i ) );
 		}
 	}
 	$workspace = chkm_get_workspace( $id );
@@ -545,26 +545,26 @@ function chkm_start_practice( $source ) {
  * @return array[]
  */
 function chkm_practice_default_rooms() {
-	return [
-		[
+	return array(
+		array(
 			'name'           => __( 'Nursery', 'checkmate-checkin' ),
 			'min_age_months' => 0,
 			'max_age_months' => 35,
 			'capacity'       => 8,
-		],
-		[
+		),
+		array(
 			'name'           => __( 'Preschool', 'checkmate-checkin' ),
 			'min_age_months' => 36,
 			'max_age_months' => 71,
 			'capacity'       => 12,
-		],
-		[
+		),
+		array(
 			'name'           => __( 'Elementary', 'checkmate-checkin' ),
 			'min_age_months' => 72,
 			'max_age_months' => 143,
 			'capacity'       => 20,
-		],
-	];
+		),
+	);
 }
 
 /**
@@ -575,7 +575,7 @@ function chkm_practice_default_rooms() {
  */
 function chkm_practice_add_event( $workspace ) {
 	$id = chkm_create_event(
-		[
+		array(
 			'organization_id' => (int) $workspace->organization_id,
 			'workspace_id'    => (int) $workspace->id,
 			'title'           => __( 'Practice Sunday', 'checkmate-checkin' ),
@@ -587,7 +587,7 @@ function chkm_practice_add_event( $workspace ) {
 			'allow_guests'    => 1,
 			'checkin_enabled' => 1,
 			'secure_checkout' => 1,
-		]
+		)
 	);
 	return $id ? chkm_get_event( $id ) : null;
 }
@@ -629,7 +629,7 @@ function chkm_practice_clear( $workspace_id ) {
 				chkm_delete_photo_file( (string) $photo );
 			}
 		}
-		foreach ( [ 'members', 'authorized_adults' ] as $table ) {
+		foreach ( array( 'members', 'authorized_adults' ) as $table ) {
 			$wpdb->query( 'DELETE FROM ' . chkm_table( $table ) . " WHERE household_id IN ({$in})" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- ids are integers.
 		}
 		$wpdb->query( 'DELETE FROM ' . chkm_table( 'households' ) . " WHERE id IN ({$in})" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- ids are integers.
@@ -640,8 +640,8 @@ function chkm_practice_clear( $workspace_id ) {
 		$wpdb->query( 'DELETE FROM ' . chkm_table( 'registration_people' ) . " WHERE event_id IN ({$in})" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- ids are integers.
 		$wpdb->query( 'DELETE FROM ' . chkm_table( 'attendance' ) . " WHERE event_id IN ({$in})" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- ids are integers.
 	}
-	foreach ( [ 'attendance', 'registrations', 'stations', 'positions', 'assignments', 'events', 'audit_log', 'invites', 'access_grants' ] as $table ) {
-		$wpdb->delete( chkm_table( $table ), [ 'workspace_id' => $workspace_id ] );
+	foreach ( array( 'attendance', 'registrations', 'stations', 'positions', 'assignments', 'events', 'audit_log', 'invites', 'access_grants' ) as $table ) {
+		$wpdb->delete( chkm_table( $table ), array( 'workspace_id' => $workspace_id ) );
 	}
 	/**
 	 * Practice data was cleared: delete rows other features keep for it.
@@ -687,18 +687,18 @@ function chkm_end_practice( $workspace ) {
 	if ( ! chkm_practice_clear( $id ) ) {
 		return false;
 	}
-	$wpdb->delete( chkm_table( 'rooms' ), [ 'workspace_id' => $id ] );
-	$wpdb->delete( chkm_table( 'workspace_people' ), [ 'workspace_id' => $id ] );
-	$wpdb->delete( chkm_table( 'workspace_roles' ), [ 'workspace_id' => $id ] );
+	$wpdb->delete( chkm_table( 'rooms' ), array( 'workspace_id' => $id ) );
+	$wpdb->delete( chkm_table( 'workspace_people' ), array( 'workspace_id' => $id ) );
+	$wpdb->delete( chkm_table( 'workspace_roles' ), array( 'workspace_id' => $id ) );
 	$ok = (bool) $wpdb->delete(
 		chkm_table( 'workspaces' ),
-		[
+		array(
 			'id'          => $id,
 			'is_practice' => 1,
-		]
+		)
 	);
 	// Its creation was logged under its own id; nothing about it stays.
-	$wpdb->delete( chkm_table( 'audit_log' ), [ 'workspace_id' => $id ] );
+	$wpdb->delete( chkm_table( 'audit_log' ), array( 'workspace_id' => $id ) );
 	chkm_reset_permission_cache();
 	return $ok;
 }
@@ -718,11 +718,11 @@ function chkm_handle_practice() {
 		wp_safe_redirect(
 			chkm_app_url(
 				array_filter(
-					[
+					array(
 						's'  => 'practice',
 						'ws' => $ws_id,
 						'm'  => $msg,
-					]
+					)
 				)
 			)
 		);
@@ -775,7 +775,7 @@ function chkm_practice_page_workspace( $event = null ) {
 	if ( isset( $_GET['event'] ) ) {
 		return chkm_practice_page_workspace( chkm_get_event( absint( $_GET['event'] ) ) );
 	}
-	foreach ( [ 'ws', 'workspace' ] as $key ) {
+	foreach ( array( 'ws', 'workspace' ) as $key ) {
 		if ( isset( $_GET[ $key ] ) ) {
 			$ws = chkm_get_workspace( absint( $_GET[ $key ] ) );
 			return chkm_is_practice_workspace( $ws ) ? $ws : null;
@@ -804,7 +804,15 @@ function chkm_render_practice_banner( $workspace ) {
 		<strong><?php esc_html_e( 'Practice', 'checkmate-checkin' ); ?></strong>
 		<span><?php esc_html_e( 'Sample families only. Nothing is emailed or texted, and nothing counts in real reports.', 'checkmate-checkin' ); ?></span>
 		<?php if ( $guide ) : ?>
-			<a href="<?php echo esc_url( chkm_app_url( [ 's' => 'practice', 'ws' => (int) $workspace->id ] ) ); ?>"><?php esc_html_e( 'Practice guide', 'checkmate-checkin' ); ?></a>
+			<?php
+			$guide_url = chkm_app_url(
+				array(
+					's'  => 'practice',
+					'ws' => (int) $workspace->id,
+				)
+			);
+			?>
+			<a href="<?php echo esc_url( $guide_url ); ?>"><?php esc_html_e( 'Practice guide', 'checkmate-checkin' ); ?></a>
 		<?php endif; ?>
 	</div>
 	<?php
@@ -826,7 +834,7 @@ function chkm_practice_form_fields( $op, $workspace_id ) {
 /** The Home card that leads to practice, for people who can use it. */
 function chkm_render_practice_home_card() {
 	$mine    = chkm_practice_workspaces_for_user();
-	$sources = $mine ? [] : chkm_practice_sources();
+	$sources = $mine ? array() : chkm_practice_sources();
 	if ( ! $mine && ! $sources ) {
 		return;
 	}
@@ -834,7 +842,7 @@ function chkm_render_practice_home_card() {
 	<div class="chkm-panel chkm-practice-card">
 		<h2><?php esc_html_e( 'Practice check-in', 'checkmate-checkin' ); ?></h2>
 		<p><?php echo $mine ? esc_html__( 'Practice is on. Try check-in and check-out with the sample families.', 'checkmate-checkin' ) : esc_html__( 'Rehearse check-in and check-out with sample families before a real Sunday.', 'checkmate-checkin' ); ?></p>
-		<a class="chkm-button" href="<?php echo esc_url( chkm_app_url( [ 's' => 'practice' ] ) ); ?>"><?php echo $mine ? esc_html__( 'Open practice', 'checkmate-checkin' ) : esc_html__( 'Set up practice', 'checkmate-checkin' ); ?></a>
+		<a class="chkm-button" href="<?php echo esc_url( chkm_app_url( array( 's' => 'practice' ) ) ); ?>"><?php echo $mine ? esc_html__( 'Open practice', 'checkmate-checkin' ) : esc_html__( 'Set up practice', 'checkmate-checkin' ); ?></a>
 	</div>
 	<?php
 }
@@ -845,18 +853,18 @@ function chkm_render_practice_home_card() {
  * @return array<string, array{0: bool, 1: string}>
  */
 function chkm_practice_messages() {
-	return [
-		'practice_started' => [ true, __( 'Practice is ready. Everyone on the team can open it from Home.', 'checkmate-checkin' ) ],
-		'practice_reset'   => [ true, __( 'Practice starts over: the sample families are back as they were.', 'checkmate-checkin' ) ],
-		'practice_ended'   => [ true, __( 'Practice ended. The sample families and everything done with them are deleted.', 'checkmate-checkin' ) ],
-		'practice_failed'  => [ false, __( 'That did not work. Please try again.', 'checkmate-checkin' ) ],
-	];
+	return array(
+		'practice_started' => array( true, __( 'Practice is ready. Everyone on the team can open it from Home.', 'checkmate-checkin' ) ),
+		'practice_reset'   => array( true, __( 'Practice starts over: the sample families are back as they were.', 'checkmate-checkin' ) ),
+		'practice_ended'   => array( true, __( 'Practice ended. The sample families and everything done with them are deleted.', 'checkmate-checkin' ) ),
+		'practice_failed'  => array( false, __( 'That did not work. Please try again.', 'checkmate-checkin' ) ),
+	);
 }
 
 /** App screen: practice guide, with start, start over and end. */
 function chkm_render_app_practice() {
-	$mine    = chkm_practice_workspaces_for_user();
-	$taken   = [];
+	$mine  = chkm_practice_workspaces_for_user();
+	$taken = array();
 	foreach ( $mine as $ws ) {
 		$taken[] = (int) $ws->practice_of;
 	}
@@ -908,17 +916,17 @@ function chkm_render_practice_workspace( $ws ) {
 	$source = chkm_get_workspace( (int) $ws->practice_of );
 	$admin  = $source ? chkm_may_run_practice( $source ) : chkm_can( 'edit_workspace', (int) $ws->id );
 	$homes  = chkm_practice_households( (int) $ws->id );
-	$open   = $event ? chkm_get_open_checkins( $event->id ) : [];
+	$open   = $event ? chkm_get_open_checkins( $event->id ) : array();
 	$cards  = $event ? chkm_event_card_settings( $event ) : null;
-	$here   = [];
+	$here   = array();
 	foreach ( $open as $row ) {
 		$here[ (int) $row->household_id ][] = $row;
 	}
 	$checkin_url = $event ? chkm_app_url(
-		[
+		array(
 			's'     => 'checkin',
 			'event' => (int) $event->id,
-		]
+		)
 	) : '';
 	$code_of     = function ( $last ) use ( $homes ) {
 		foreach ( $homes as $home ) {
@@ -956,14 +964,14 @@ function chkm_render_practice_workspace( $ws ) {
 			<li>
 				<?php
 				/* translators: %s: household code */
-				echo wp_kses( sprintf( __( 'Check in the Garcia family: open practice check-in, type their household code %s and pick both children. Note the pickup code you get.', 'checkmate-checkin' ), '<code>' . esc_html( $code_of( 'Garcia' ) ) . '</code>' ), [ 'code' => [] ] );
+				echo wp_kses( sprintf( __( 'Check in the Garcia family: open practice check-in, type their household code %s and pick both children. Note the pickup code you get.', 'checkmate-checkin' ), '<code>' . esc_html( $code_of( 'Garcia' ) ) . '</code>' ), array( 'code' => array() ) );
 				?>
 			</li>
 			<li><?php esc_html_e( 'Check in the Bennett family the same way, then find Noah\'s peanut allergy in Who\'s here.', 'checkmate-checkin' ); ?></li>
 			<li>
 				<?php
 				/* translators: %s: pickup code */
-				echo wp_kses( sprintf( __( 'Ethan Kim is already here. Check him out with pickup code %s, from Who\'s here or by typing it on the check-in screen.', 'checkmate-checkin' ), '<code>' . esc_html( $pickup_of( 'Kim' ) ) . '</code>' ), [ 'code' => [] ] );
+				echo wp_kses( sprintf( __( 'Ethan Kim is already here. Check him out with pickup code %s, from Who\'s here or by typing it on the check-in screen.', 'checkmate-checkin' ), '<code>' . esc_html( $pickup_of( 'Kim' ) ) . '</code>' ), array( 'code' => array() ) );
 				?>
 			</li>
 			<li><?php esc_html_e( 'Lily and Jack Thompson are here too. Rick Thompson may not pick them up: try checking them out with "Rick Thompson" as the person picking up, and see the warning.', 'checkmate-checkin' ); ?></li>
@@ -977,9 +985,9 @@ function chkm_render_practice_workspace( $ws ) {
 					sprintf(
 						/* translators: %s: link to the Station screen */
 						__( 'Make a phone or tablet a practice station from %s (choose this practice workspace), check a family in there, then leave station mode with your PIN.', 'checkmate-checkin' ),
-						'<a href="' . esc_url( chkm_app_url( [ 's' => 'station' ] ) ) . '">' . esc_html__( 'Station', 'checkmate-checkin' ) . '</a>'
+						'<a href="' . esc_url( chkm_app_url( array( 's' => 'station' ) ) ) . '">' . esc_html__( 'Station', 'checkmate-checkin' ) . '</a>'
 					),
-					[ 'a' => [ 'href' => [] ] ]
+					array( 'a' => array( 'href' => array() ) )
 				);
 				?>
 			</li>
@@ -1036,7 +1044,7 @@ function chkm_practice_households( $workspace_id ) {
 	$today = chkm_site_today();
 	foreach ( $homes as $home ) {
 		$home->last = ucfirst( (string) strtok( (string) $home->email, '@' ) );
-		$bits       = [];
+		$bits       = array();
 		foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . chkm_table( 'members' ) . " WHERE household_id = %d AND active = 1 AND member_type = 'child' ORDER BY id ASC", (int) $home->id ) ) as $kid ) { // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- table name from chkm_table().
 			$age  = $kid->birthdate ? (int) floor( chkm_age_in_months( $kid->birthdate, $today ) / 12 ) : null;
 			$line = null === $age ? $kid->first_name : sprintf( /* translators: 1: name, 2: age in years */ __( '%1$s (%2$d)', 'checkmate-checkin' ), $kid->first_name, $age );

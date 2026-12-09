@@ -26,13 +26,13 @@ const CHKM_REPORT_ROW_LIMIT = 50000;
 
 /** Date ranges a report offers, in weeks; 'custom' takes typed dates. */
 function chkm_report_presets() {
-	return [
+	return array(
 		'4w'     => __( 'Last 4 weeks', 'checkmate-checkin' ),
 		'12w'    => __( 'Last 12 weeks', 'checkmate-checkin' ),
 		'26w'    => __( 'Last 6 months', 'checkmate-checkin' ),
 		'52w'    => __( 'Last 12 months', 'checkmate-checkin' ),
 		'custom' => __( 'Dates I choose', 'checkmate-checkin' ),
-	];
+	);
 }
 
 /**
@@ -77,26 +77,26 @@ function chkm_report_range( array $input, $today ) {
 		$to   = isset( $input['to'] ) && is_scalar( $input['to'] ) ? trim( (string) $input['to'] ) : '';
 		if ( chkm_is_ymd( $from ) && chkm_is_ymd( $to ) ) {
 			if ( $to < $from ) {
-				list( $from, $to ) = [ $to, $from ];
+				list( $from, $to ) = array( $to, $from );
 			}
 			$to = min( $to, $today );
 			if ( $from > $to ) {
 				$from = $to;
 			}
 			$from = max( $from, chkm_add_days( $to, -730 ) );
-			return [
+			return array(
 				'range' => 'custom',
 				'from'  => $from,
 				'to'    => $to,
-			];
+			);
 		}
 		$range = '12w';
 	}
-	return [
+	return array(
 		'range' => $range,
 		'from'  => chkm_add_days( $today, 1 - 7 * (int) $range ),
 		'to'    => $today,
-	];
+	);
 }
 
 /**
@@ -153,7 +153,7 @@ function chkm_week_of( $ymd, $week_start ) {
  * @return string[] First day of each week.
  */
 function chkm_report_weeks( $from, $to, $week_start ) {
-	$weeks = [];
+	$weeks = array();
 	for ( $week = chkm_week_of( $from, $week_start ); $week <= $to; $week = chkm_add_days( $week, 7 ) ) {
 		$weeks[] = $week;
 	}
@@ -190,7 +190,7 @@ function chkm_capacity_share( $count, $capacity ) {
  */
 function chkm_summarize_attendance( array $rows, array $first_keys, $from, $to, $week_start, \DateTimeZone $tz ) {
 	$first   = array_fill_keys( $first_keys, true );
-	$out     = [
+	$out     = array(
 		'check_ins'  => 0,
 		'people'     => 0,
 		'first_time' => 0,
@@ -198,21 +198,21 @@ function chkm_summarize_attendance( array $rows, array $first_keys, $from, $to, 
 		'average'    => 0.0,
 		'children'   => 0,
 		'adults'     => 0,
-		'weeks'      => [],
-		'activities' => [],
-		'rooms'      => [],
-		'methods'    => [],
-		'newcomers'  => [],
-	];
-	$people  = [];
-	$session = [];
-	$by_room = [];
-	$act_ppl = [];
+		'weeks'      => array(),
+		'activities' => array(),
+		'rooms'      => array(),
+		'methods'    => array(),
+		'newcomers'  => array(),
+	);
+	$people  = array();
+	$session = array();
+	$by_room = array();
+	$act_ppl = array();
 	foreach ( chkm_report_weeks( $from, $to, $week_start ) as $week ) {
-		$out['weeks'][ $week ] = [
+		$out['weeks'][ $week ] = array(
 			'check_ins'  => 0,
 			'first_time' => 0,
-		];
+		);
 	}
 	usort(
 		$rows,
@@ -245,38 +245,38 @@ function chkm_summarize_attendance( array $rows, array $first_keys, $from, $to, 
 				if ( isset( $out['weeks'][ $week ] ) ) {
 					++$out['weeks'][ $week ]['first_time'];
 				}
-				$out['newcomers'][ $key ] = [
+				$out['newcomers'][ $key ] = array(
 					'name'     => (string) $row->member_name,
 					'date'     => $date,
 					'event_id' => $event,
-				];
+				);
 			}
 		}
 		$session[ $event ][ $date ] = ( $session[ $event ][ $date ] ?? 0 ) + 1;
 		$act_ppl[ $event ][ $key ]  = true;
 		if ( ! empty( $row->room_id ) ) {
-			$room                        = (int) $row->room_id;
+			$room                      = (int) $row->room_id;
 			$by_room[ $room ][ $date ] = ( $by_room[ $room ][ $date ] ?? 0 ) + 1;
 		}
 	}
 	$out['people'] = count( $people );
 	foreach ( $session as $event => $dates ) {
-		$peak_date = (string) array_search( max( $dates ), $dates, true );
-		$out['activities'][ $event ] = [
+		$peak_date                   = (string) array_search( max( $dates ), $dates, true );
+		$out['activities'][ $event ] = array(
 			'check_ins' => array_sum( $dates ),
 			'people'    => count( $act_ppl[ $event ] ),
 			'sessions'  => count( $dates ),
 			'peak'      => max( $dates ),
 			'peak_date' => $peak_date,
-		];
-		$out['sessions'] += count( $dates );
+		);
+		$out['sessions']            += count( $dates );
 	}
 	foreach ( $by_room as $room => $dates ) {
-		$out['rooms'][ $room ] = [
+		$out['rooms'][ $room ] = array(
 			'check_ins' => array_sum( $dates ),
 			'peak'      => max( $dates ),
 			'peak_date' => (string) array_search( max( $dates ), $dates, true ),
-		];
+		);
 	}
 	$out['average'] = $out['sessions'] ? round( $out['check_ins'] / $out['sessions'], 1 ) : 0.0;
 	return $out;
@@ -284,7 +284,7 @@ function chkm_summarize_attendance( array $rows, array $first_keys, $from, $to, 
 
 /** Labels of attendance methods, for reports. */
 function chkm_attendance_method_labels() {
-	return [
+	return array(
 		'account'        => __( 'Signed in', 'checkmate-checkin' ),
 		'household_code' => __( 'Household code', 'checkmate-checkin' ),
 		'registration'   => __( 'Confirmation code', 'checkmate-checkin' ),
@@ -292,7 +292,7 @@ function chkm_attendance_method_labels() {
 		'guest'          => __( 'Guest form', 'checkmate-checkin' ),
 		'staff'          => __( 'Staff', 'checkmate-checkin' ),
 		'offline'        => __( 'Offline station', 'checkmate-checkin' ),
-	];
+	);
 }
 
 /**
@@ -325,19 +325,19 @@ function chkm_format_utc( $utc, \DateTimeZone $tz, $format = 'Y-m-d H:i' ) {
 function chkm_attendance_csv_rows( array $rows, array $opts, \DateTimeZone $tz ) {
 	$methods  = chkm_attendance_method_labels();
 	$contacts = ! empty( $opts['contacts'] );
-	$events   = (array) ( $opts['events'] ?? [] );
-	$rooms    = (array) ( $opts['rooms'] ?? [] );
-	$first    = array_fill_keys( (array) ( $opts['first_keys'] ?? [] ), true );
-	$header   = [ __( 'Session', 'checkmate-checkin' ), __( 'Activity', 'checkmate-checkin' ), __( 'Name', 'checkmate-checkin' ), __( 'Type', 'checkmate-checkin' ), __( 'Room', 'checkmate-checkin' ), __( 'Checked in', 'checkmate-checkin' ), __( 'Checked in by', 'checkmate-checkin' ), __( 'Check-in method', 'checkmate-checkin' ), __( 'Checked out', 'checkmate-checkin' ), __( 'Picked up by', 'checkmate-checkin' ), __( 'Check-out method', 'checkmate-checkin' ), __( 'Household', 'checkmate-checkin' ), __( 'First time', 'checkmate-checkin' ), __( 'Card', 'checkmate-checkin' ) ];
+	$events   = (array) ( $opts['events'] ?? array() );
+	$rooms    = (array) ( $opts['rooms'] ?? array() );
+	$first    = array_fill_keys( (array) ( $opts['first_keys'] ?? array() ), true );
+	$header   = array( __( 'Session', 'checkmate-checkin' ), __( 'Activity', 'checkmate-checkin' ), __( 'Name', 'checkmate-checkin' ), __( 'Type', 'checkmate-checkin' ), __( 'Room', 'checkmate-checkin' ), __( 'Checked in', 'checkmate-checkin' ), __( 'Checked in by', 'checkmate-checkin' ), __( 'Check-in method', 'checkmate-checkin' ), __( 'Checked out', 'checkmate-checkin' ), __( 'Picked up by', 'checkmate-checkin' ), __( 'Check-out method', 'checkmate-checkin' ), __( 'Household', 'checkmate-checkin' ), __( 'First time', 'checkmate-checkin' ), __( 'Card', 'checkmate-checkin' ) );
 	if ( $contacts ) {
 		array_push( $header, __( 'Phone', 'checkmate-checkin' ), __( 'Email', 'checkmate-checkin' ) );
 	}
-	$out  = [ $header ];
-	$seen = [];
+	$out  = array( $header );
+	$seen = array();
 	foreach ( $rows as $row ) {
 		$key  = chkm_person_key( $row );
 		$new  = isset( $first[ $key ] ) && ! isset( $seen[ $key ] );
-		$line = [
+		$line = array(
 			chkm_row_session_date( $row, $tz ),
 			(string) ( $events[ (int) $row->event_id ] ?? '' ),
 			(string) $row->member_name,
@@ -352,7 +352,7 @@ function chkm_attendance_csv_rows( array $rows, array $opts, \DateTimeZone $tz )
 			(string) ( $row->household_name ?? '' ),
 			$new ? __( 'Yes', 'checkmate-checkin' ) : '',
 			(string) ( $row->card_number ?? '' ),
-		];
+		);
 		if ( $contacts ) {
 			$line[] = '' !== (string) ( $row->guest_phone ?? '' ) ? (string) $row->guest_phone : (string) ( $row->phone ?? '' );
 			$line[] = (string) ( $row->email ?? '' );
@@ -375,23 +375,23 @@ function chkm_attendance_csv_rows( array $rows, array $opts, \DateTimeZone $tz )
  * @return array<int, string[]>
  */
 function chkm_registrations_csv_rows( array $regs, array $fields, $contacts, \DateTimeZone $tz ) {
-	$header = [ __( 'Activity', 'checkmate-checkin' ), __( 'First name', 'checkmate-checkin' ), __( 'Last name', 'checkmate-checkin' ), __( 'Type', 'checkmate-checkin' ), __( 'Status', 'checkmate-checkin' ), __( 'Confirmation code', 'checkmate-checkin' ), __( 'Registered by', 'checkmate-checkin' ), __( 'Registered', 'checkmate-checkin' ) ];
+	$header = array( __( 'Activity', 'checkmate-checkin' ), __( 'First name', 'checkmate-checkin' ), __( 'Last name', 'checkmate-checkin' ), __( 'Type', 'checkmate-checkin' ), __( 'Status', 'checkmate-checkin' ), __( 'Confirmation code', 'checkmate-checkin' ), __( 'Registered by', 'checkmate-checkin' ), __( 'Registered', 'checkmate-checkin' ) );
 	if ( $contacts ) {
 		array_push( $header, __( 'Email', 'checkmate-checkin' ), __( 'Phone', 'checkmate-checkin' ) );
 	}
 	foreach ( $fields as $label ) {
 		$header[] = (string) $label;
 	}
-	$statuses = [
+	$statuses = array(
 		'confirmed'  => __( 'Confirmed', 'checkmate-checkin' ),
 		'waitlisted' => __( 'Waitlist', 'checkmate-checkin' ),
 		'cancelled'  => __( 'Cancelled', 'checkmate-checkin' ),
-	];
-	$out = [ $header ];
+	);
+	$out      = array( $header );
 	foreach ( $regs as $reg ) {
 		$answers = json_decode( (string) ( $reg->answers ?? '' ), true );
-		foreach ( (array) ( $reg->people ?? [] ) as $person ) {
-			$line = [
+		foreach ( (array) ( $reg->people ?? array() ) as $person ) {
+			$line = array(
 				(string) ( $reg->event_title ?? '' ),
 				(string) $person->first_name,
 				(string) $person->last_name,
@@ -400,7 +400,7 @@ function chkm_registrations_csv_rows( array $regs, array $fields, $contacts, \Da
 				(string) $reg->confirmation_code,
 				(string) $reg->contact_name,
 				chkm_format_utc( $reg->created_at, $tz ),
-			];
+			);
 			if ( $contacts ) {
 				$line[] = (string) $reg->email;
 				$line[] = (string) $reg->phone;
@@ -422,9 +422,9 @@ function chkm_registrations_csv_rows( array $regs, array $fields, $contacts, \Da
  * @return array<int, string[]>
  */
 function chkm_overview_csv_rows( array $lines ) {
-	$out = [ [ __( 'Workspace', 'checkmate-checkin' ), __( 'Organization', 'checkmate-checkin' ), __( 'Type', 'checkmate-checkin' ), __( 'Status', 'checkmate-checkin' ), __( 'Activities', 'checkmate-checkin' ), __( 'Sessions', 'checkmate-checkin' ), __( 'Check-ins', 'checkmate-checkin' ), __( 'People', 'checkmate-checkin' ), __( 'First-time', 'checkmate-checkin' ), __( 'Registered', 'checkmate-checkin' ) ] ];
+	$out = array( array( __( 'Workspace', 'checkmate-checkin' ), __( 'Organization', 'checkmate-checkin' ), __( 'Type', 'checkmate-checkin' ), __( 'Status', 'checkmate-checkin' ), __( 'Activities', 'checkmate-checkin' ), __( 'Sessions', 'checkmate-checkin' ), __( 'Check-ins', 'checkmate-checkin' ), __( 'People', 'checkmate-checkin' ), __( 'First-time', 'checkmate-checkin' ), __( 'Registered', 'checkmate-checkin' ) ) );
 	foreach ( $lines as $line ) {
-		$out[] = [
+		$out[] = array(
 			(string) $line['name'],
 			(string) $line['organization'],
 			(string) $line['type'],
@@ -435,7 +435,7 @@ function chkm_overview_csv_rows( array $lines ) {
 			(string) (int) $line['people'],
 			(string) (int) $line['first_time'],
 			(string) (int) $line['registered'],
-		];
+		);
 	}
 	return $out;
 }
@@ -481,7 +481,7 @@ function chkm_get_report_checkins( $workspace_id, $from, $to, $event_id = 0 ) {
 	$date  = chkm_session_date_sql( 'a.' );
 	$where = $event_id ? $wpdb->prepare( 'AND a.event_id = %d', absint( $event_id ) ) : '';
 	// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- table names from chkm_table(); $date fixed SQL; $where from prepare().
-	$sql = $wpdb->prepare(
+	$sql  = $wpdb->prepare(
 		"SELECT a.id, a.event_id, a.workspace_id, a.method, a.member_id, a.member_name, a.member_type, a.registration_person_id,
 			a.household_id, a.signature, a.guest_phone, a.card_number, a.session_date, a.room_id, a.created_at,
 			o.created_at AS out_at, o.signature AS out_signature, o.method AS out_method,
@@ -553,17 +553,17 @@ function chkm_get_report_registrations( $workspace_id, $from, $to, $event_id, \D
 	// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- table names from chkm_table(); $where from prepare().
 	$rows = (array) $wpdb->get_results( "SELECT r.*, e.title AS event_title FROM {$regs} r LEFT JOIN {$events} e ON e.id = r.event_id WHERE {$where} ORDER BY r.created_at ASC, r.id ASC LIMIT 20000" );
 	if ( ! $rows ) {
-		return [];
+		return array();
 	}
 	$ids = implode( ',', array_map( 'intval', wp_list_pluck( $rows, 'id' ) ) );
 	$all = (array) $wpdb->get_results( "SELECT * FROM {$people} WHERE registration_id IN ({$ids}) ORDER BY id ASC" );
 	// phpcs:enable
-	$by_reg = [];
+	$by_reg = array();
 	foreach ( $all as $person ) {
 		$by_reg[ (int) $person->registration_id ][] = $person;
 	}
 	foreach ( $rows as $row ) {
-		$row->people = $by_reg[ (int) $row->id ] ?? [];
+		$row->people = $by_reg[ (int) $row->id ] ?? array();
 	}
 	return $rows;
 }
@@ -577,12 +577,12 @@ function chkm_get_report_registrations( $workspace_id, $from, $to, $event_id, \D
 function chkm_registration_counts( array $event_ids ) {
 	global $wpdb;
 	$ids = array_values( array_filter( array_map( 'absint', $event_ids ) ) );
-	$out = [];
+	$out = array();
 	foreach ( $ids as $id ) {
-		$out[ $id ] = [
+		$out[ $id ] = array(
 			'confirmed'  => 0,
 			'waitlisted' => 0,
-		];
+		);
 	}
 	if ( ! $ids ) {
 		return $out;
@@ -611,16 +611,16 @@ function chkm_registration_counts( array $event_ids ) {
 function chkm_workspace_report_totals( array $workspace_ids, $from, $to, \DateTimeZone $tz ) {
 	global $wpdb;
 	$ids = array_values( array_filter( array_map( 'absint', $workspace_ids ) ) );
-	$out = [];
+	$out = array();
 	foreach ( $ids as $id ) {
-		$out[ $id ] = [
+		$out[ $id ] = array(
 			'activities' => 0,
 			'sessions'   => 0,
 			'check_ins'  => 0,
 			'people'     => 0,
 			'first_time' => 0,
 			'registered' => 0,
-		];
+		);
 	}
 	if ( ! $ids ) {
 		return $out;
@@ -635,14 +635,14 @@ function chkm_workspace_report_totals( array $workspace_ids, $from, $to, \DateTi
 	$start  = chkm_local_to_utc( $from . ' 00:00:00', $tz );
 	$end    = chkm_local_to_utc( $to . ' 23:59:59', $tz );
 	// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- table names from chkm_table(); ids are integers; $key and $date are fixed SQL.
-	$sets = [
+	$sets = array(
 		'activities' => "SELECT workspace_id, COUNT(*) AS n FROM {$events} WHERE workspace_id IN ({$in}) GROUP BY workspace_id",
 		'check_ins'  => $wpdb->prepare( "SELECT workspace_id, COUNT(*) AS n FROM {$att} WHERE workspace_id IN ({$in}) AND action = 'check_in' AND {$date} BETWEEN %s AND %s GROUP BY workspace_id", $from, $to ),
 		'people'     => $wpdb->prepare( "SELECT workspace_id, COUNT(DISTINCT {$key}) AS n FROM {$att} WHERE workspace_id IN ({$in}) AND action = 'check_in' AND {$date} BETWEEN %s AND %s GROUP BY workspace_id", $from, $to ),
 		'sessions'   => $wpdb->prepare( "SELECT workspace_id, COUNT(DISTINCT CONCAT(event_id, '/', {$date})) AS n FROM {$att} WHERE workspace_id IN ({$in}) AND action = 'check_in' AND {$date} BETWEEN %s AND %s GROUP BY workspace_id", $from, $to ),
 		'first_time' => $wpdb->prepare( "SELECT workspace_id, COUNT(*) AS n FROM (SELECT workspace_id, {$key} AS pkey, MIN({$date}) AS first_date FROM {$att} WHERE workspace_id IN ({$in}) AND action = 'check_in' GROUP BY workspace_id, pkey) t WHERE first_date BETWEEN %s AND %s GROUP BY workspace_id", $from, $to ),
 		'registered' => $wpdb->prepare( "SELECT r.workspace_id, COUNT(p.id) AS n FROM {$regs} r INNER JOIN {$people} p ON p.registration_id = r.id WHERE r.workspace_id IN ({$in}) AND r.status = 'confirmed' AND r.created_at BETWEEN %s AND %s GROUP BY r.workspace_id", $start, $end ),
-	];
+	);
 	foreach ( $sets as $field => $sql ) {
 		foreach ( (array) $wpdb->get_results( $sql ) as $row ) {
 			if ( isset( $out[ (int) $row->workspace_id ] ) ) {

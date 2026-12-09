@@ -144,7 +144,7 @@ function chkm_normalize_phone( $phone ) {
 
 /** Contact methods a household can choose. */
 function chkm_contact_methods() {
-	return [ 'email', 'phone' ];
+	return array( 'email', 'phone' );
 }
 
 /**
@@ -154,18 +154,18 @@ function chkm_contact_methods() {
  * @return array<string, string>
  */
 function chkm_organization_types() {
-	return [
+	return array(
 		'church'  => __( 'Church', 'checkmate-checkin' ),
 		'school'  => __( 'School', 'checkmate-checkin' ),
 		'daycare' => __( 'Daycare', 'checkmate-checkin' ),
 		'club'    => __( 'Club or association', 'checkmate-checkin' ),
 		'other'   => __( 'Other', 'checkmate-checkin' ),
-	];
+	);
 }
 
 /** Kinds of member: a child is checked out by an adult, an adult checks themselves out. */
 function chkm_member_types() {
-	return [ 'child', 'adult' ];
+	return array( 'child', 'adult' );
 }
 
 /**
@@ -181,8 +181,8 @@ function chkm_local_to_utc( $local, \DateTimeZone $tz ) {
 	if ( '' === $local ) {
 		return '';
 	}
-	foreach ( [ 'Y-m-d\TH:i', 'Y-m-d H:i', 'Y-m-d\TH:i:s', 'Y-m-d H:i:s' ] as $format ) {
-		$dt = \DateTime::createFromFormat( '!' . $format, $local, $tz );
+	foreach ( array( 'Y-m-d\TH:i', 'Y-m-d H:i', 'Y-m-d\TH:i:s', 'Y-m-d H:i:s' ) as $format ) {
+		$dt     = \DateTime::createFromFormat( '!' . $format, $local, $tz );
 		$errors = \DateTime::getLastErrors();
 		if ( $dt && ( false === $errors || ( 0 === $errors['warning_count'] && 0 === $errors['error_count'] ) ) ) {
 			$dt->setTimezone( new \DateTimeZone( 'UTC' ) );

@@ -36,7 +36,7 @@ $chkm_brand = chkm_branding( chkm_branding_org_id( $chkm_event ) );
 		<?php chkm_brand_masthead( $chkm_brand ); ?>
 		<h1><?php echo esc_html( $chkm_event->title ); ?></h1>
 		<?php if ( '' !== $chkm_when || '' !== $chkm_event->location ) : ?>
-			<p class="chkm-meta"><?php echo esc_html( implode( ' · ', array_filter( [ $chkm_when, $chkm_event->location ] ) ) ); ?></p>
+			<p class="chkm-meta"><?php echo esc_html( implode( ' · ', array_filter( array( $chkm_when, $chkm_event->location ) ) ) ); ?></p>
 		<?php endif; ?>
 		<?php chkm_render_registration( $chkm_event, chkm_registration_url( $chkm_event ) ); ?>
 	</main>
