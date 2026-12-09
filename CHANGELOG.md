@@ -2,6 +2,11 @@
 
 All notable changes to CheckMate. Each version's section is published word for word as the release notes on GitLab and GitHub.
 
+## Unreleased
+
+### Under the hood
+* **Author and plugin links.** The **Plugins** screen now shows the plugin as by **CieloCloud Plugins**, linking to https://cielocloud.org, and **Visit plugin site** opens https://checkmate.cielocloud.org.
+
 ## 0.1.0-beta.8 (2026-12-09)
 
 **The eighth preview of CheckMate 0.1.0**: marked as tested with WordPress 7.2, so WordPress 7.2 sites no longer warn that the plugin hasn't been tested with their version. The plugin's author on the WordPress **Plugins** screen is now **cielocloud plugins**, linking to https://checkmate.cielocloud.org. Try it on a test or staging site before you rely on it. Install it from Plugins → Add New Plugin → Upload Plugin with the `checkmate-checkin.zip` below, or over an earlier preview the same way (WordPress offers to replace the installed version). Sites running a preview are offered 0.1.0 as an update when it is released.
