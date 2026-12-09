@@ -2,9 +2,11 @@
 
 All notable changes to CheckMate. Each version's section is published word for word as the release notes on GitLab and GitHub.
 
-## Unreleased
+## 0.1.0-beta.9 (2026-12-09)
 
-### Fixed
+**The ninth preview of CheckMate 0.1.0**: no more PHP warning when a guest checks a child in on an activity with rooms, and the plugin's author on the WordPress **Plugins** screen is now **CieloCloud Plugins**. Try it on a test or staging site before you rely on it. Install it from Plugins → Add New Plugin → Upload Plugin with the `checkmate-checkin.zip` below, or over an earlier preview the same way (WordPress offers to replace the installed version). Sites running a preview are offered 0.1.0 as an update when it is released.
+
+### Fixes
 * **No PHP warning when a guest checks a child in.** Checking a child in without an account on an activity with rooms wrote an "Undefined array key" warning to the PHP error log. The child still got the right room; the warning is gone.
 
 ### Under the hood
