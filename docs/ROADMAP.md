@@ -1,6 +1,6 @@
 # CheckMate roadmap
 
-Last updated 2026-12-08 (an easy first Sunday: the plan toward 0.1.0 and after, from the comparison with KidCheck and Safehold). Each phase ends with a merge request reviewed before merge. The previews 0.1.0-beta.1 to 0.1.0-beta.7 were released on 2026-12-07 and 2026-12-08; 0.1.0 follows once it has been tried on real devices.
+Last updated 2026-12-09, after the preview 0.1.0-beta.10. Each step ends with a merge request reviewed before merge. Ten previews, 0.1.0-beta.1 to 0.1.0-beta.10, were released from 2026-12-07 to 2026-12-09, and everything marked done below is in them; the [changelog](../CHANGELOG.md) lists each preview's changes. 0.1.0 follows once it has been tried on real devices.
 
 Want something on this list sooner, or something that is missing? See [Reporting issues](CONTRIBUTING.md#asking-for-a-feature).
 
@@ -17,10 +17,11 @@ flowchart LR
     P4["Phase 4<br/>kids, volunteers,<br/>offline check-in"]:::done
     P5["Phase 5<br/>dashboard and reports"]:::done
     P6["Phase 6<br/>reminders, photos,<br/>screening"]:::done
-    E["Easy start<br/>setup wizard, templates,<br/>practice mode, emergency message"]:::now
-    N["Next<br/>try in the browser, permission slips,<br/>import, ratios, WordPress.org"]:::next
+    E["Easy start<br/>setup wizard, templates,<br/>practice mode, urgent message"]:::done
+    T["Toward 0.1.0<br/>real-device field test,<br/>coding standards"]:::now
+    N["Next<br/>import, permission slips,<br/>notify a parent, ratios"]:::now
     L["Later<br/>one at a time"]:::later
-    F --> R --> C --> P1 --> P2 --> P3 --> P4 --> P5 --> P6 --> E --> N --> L
+    F --> R --> C --> P1 --> P2 --> P3 --> P4 --> P5 --> P6 --> E --> T --> N --> L
 
     classDef done fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
     classDef now fill:#fff3c4,stroke:#f9a825,color:#5d4037
@@ -28,9 +29,9 @@ flowchart LR
     classDef later fill:#eceff1,stroke:#78909c,color:#37474f
 ```
 
-Green is merged, yellow is in progress, blue is planned, grey is later.
+Green is done and released in a preview, yellow is in progress, blue is planned, grey is later.
 
-## Done (merged, unreleased)
+## Done (released in the previews)
 
 | Step | What it added |
 |---|---|
@@ -43,6 +44,14 @@ Green is merged, yellow is in progress, blue is planned, grey is later.
 | Phase 4: kids, volunteers and offline check-in (!11) | See below |
 | Phase 5: dashboard and reports (!12) | See below |
 | Phase 6: reminders, photos and screening (!14) | See below |
+| Guest children's age at check-in (!15) | See below |
+| Spanish, and households shared by two parents (0.1.0-beta.2) | Spanish for Spain and for Mexico and Latin America; invite a co-parent to the household |
+| Run workspaces from the app (0.1.0-beta.3) | Workspace owners never need wp-admin; Install the app card; QR codes only mode; a layout for every screen |
+| A shorter first check-in (0.1.0-beta.4) | Sign in with an emailed code, pickup codes by email, branding on screens and emails, a simpler phone design, Light and Dark, card numbers, a Users screen, a QR code per workspace |
+| Pickup code in the app (0.1.0-beta.5) | Today's pickup code on Home, an Open the app to check in button, one Save button per table |
+| Easy start (0.1.0-beta.6) | See [Direction: an easy first Sunday](#direction-an-easy-first-sunday): setup wizard, ready-made programs, practice mode, urgent message to families, phone notifications first (Telnyx as a text option), quicker dates of birth |
+| Check in with the family's pass (0.1.0-beta.7) | Scan the family pass to check in and the pickup code QR to check out, a per-activity choice of who checks people in, QR scanning on iPhone, iPad and Firefox, printable QR posters |
+| Upkeep (0.1.0-beta.8 to 0.1.0-beta.10) | Tested with WordPress 7.2, a guest check-in warning fixed, the plugin's author shown as Cielo Cloud Plugins |
 
 ## Phase 1: Workspaces and permissions (merged)
 
@@ -129,7 +138,7 @@ Started 2026-12-07 with the first three items of the list below. Photos and heal
 - **Photos of children and pickup adults.** Off by default (CheckMate → Settings → Photos). Families add, change and remove photos in My household. Photos are shrunk to 480 pixels and saved as new JPEGs (which drops location and camera details) under random names in a private uploads folder that cannot be opened directly, outside the media library. They are shown only through a check that lets in the household itself, and staff or staff stations who can check people out in a workspace where that household has someone checked in today. Who's here shows the child's photo and the photos of who may and may not pick up. Photos are never in downloads, offline lists or labels, and are deleted with the person or when removed.
 - **Screening questions at check-in.** An activity can ask up to 10 yes or no questions (one per line; add `| no` when No is the answer that needs attention). Everyone checking in answers them. A self check-in kiosk, a member or a guest whose answer needs attention is asked to see a staff member and is not checked in; staff (on a staff station or signed in) may let them in by ticking that they spoke with them. Only the result is kept with the check-in: passed, or let in by staff with the questions that needed attention. Answers are never stored. Results show to staff with the medical notes permission on Who's here, are never in downloads, and are cleared after 14 days (CheckMate → Settings, 1 to 90). Offline stations ask the same questions; a kiosk cannot record a staff let-in.
 
-## Guest children's age at check-in (in review)
+## Guest children's age at check-in (released)
 
 Asked for on 2026-12-07: a first-time guest's child used to get "No room" because their age was not known.
 
@@ -137,7 +146,7 @@ Asked for on 2026-12-07: a first-time guest's child used to get "No room" becaus
 - The age is turned into a stand-in date of birth halfway through that year of age (so 3 fits rooms for 2 to 3 and for 3 to 5), used to choose the room and then dropped: it is not stored.
 - A child no room fits is still checked in with the warning, as before.
 
-## Urgent message to families (merged)
+## Urgent message to families (released)
 
 Asked for on 2026-12-08 (KidCheck includes it on its cheapest plan). Merge request !52.
 
@@ -154,29 +163,38 @@ Decided 2026-12-08, after comparing CheckMate with two hosted check-in services,
 - **The value is a church managing its own events, safely, on its own WordPress site,** with no per-device or per-room fees.
 - **Installing is free and quick, so the real cost is the learning curve** for staff and families. Work that shortens it comes first.
 
-Today, activating CheckMate creates no workspace, activity or rooms, so a new admin starts on empty screens. The items below start there.
+Activating CheckMate used to create no workspace, activity or rooms, so a new admin started on empty screens. The setup wizard, ready-made programs, practice mode and the urgent message, all released in 0.1.0-beta.6, started there.
+
+## Done: an easy start (0.1.0-beta.6)
+
+| Item | Why |
+|---|---|
+| First-run setup wizard: church name and logo, who can join, a ready-made program, invite staff by email, then share or print the QR code; ends on a "Getting ready" checklist on the app's Home | A working check-in in minutes, without reading the guide |
+| Ready-made church programs: Sunday kids, VBS, youth group, volunteer team, small groups, each with rooms, days and times | Nobody has to design a workspace from scratch |
+| Practice mode: a practice workspace with sample families and a live session; nothing there emails or texts anyone; one tap removes it | Staff rehearse on Saturday instead of learning on Sunday |
+| Urgent message to families of everyone checked in (merge request !52, see above) | Expected by churches; KidCheck includes it on its cheapest plan |
+
+"Rooms from age presets" as a separate editor was not built: the ready-made programs bring their rooms with them.
 
 ## Now: toward 0.1.0
 
 | Item | Why |
 |---|---|
-| First-run setup wizard: church name and logo, a starter program, rooms from age presets, invite staff by email, then share or print the QR code; ends on a "You're ready" checklist on the app's Home | A working check-in in minutes, without reading the guide |
-| Starter templates for church programs: Sunday kids (nursery, preschool, elementary rooms, pickup codes, alerts), VBS (registration, grade rooms, permission questions), youth group, volunteer team, small-group attendance | Built on the existing workspace templates; nobody has to design a workspace from scratch |
-| Practice mode: one tap adds a practice workspace with sample families and a live session; nothing there emails or texts anyone; one tap removes it | Staff rehearse on Saturday instead of learning on Sunday |
-| ~~Emergency message to everyone checked in~~ Done: Urgent message to families (merge request !52, see below) | Expected by churches; KidCheck includes it on its cheapest plan |
-| Field test on real phones and tablets: the installed app on iPhone and Android, offline check-in on a tablet, camera pass scanning, screening questions offline | 0.1.0 follows once these are tried |
+| Field test on real phones and tablets: the installed app on iPhone and Android, app notifications on both, offline check-in on a tablet, scanning the family pass and pickup code with the camera (iPhone and iPad especially), screening questions offline, printing the QR posters | 0.1.0 follows once these are tried |
+| Coding standards: bring the code closer to the WordPress coding standards and Plugin Check, a little at a time, without removing the GitHub updater | Fewer surprises for site owners and reviewers, and an easier path to WordPress.org later |
 
 ## Next
+
+Started 2026-12-09.
 
 | Item | Why |
 |---|---|
 | Try it in the browser: a WordPress Playground demo on the website, a ready church with sample data, opened from one link | Lets a church try CheckMate before installing anything |
 | Signed permission slips: forms on an activity or registration, signed on the parent's phone with name and time, signed or pending shown on Who's here, with reminders | Paperless consent; Safehold's main feature |
 | Import families from a spreadsheet: CSV with column mapping, and ready-made mappings for KidCheck and Planning Center exports | Switching should not mean retyping every family |
-| Notify a parent from Who's here: push notification to the installed app, text as fallback (replaces the earlier "Text a parent from the station" and "Push notifications" items) | The paperless pager |
+| Notify a parent from Who's here: a notification to the installed app, text as fallback, built on the phone notifications released in 0.1.0-beta.6 | The paperless pager |
 | Staff-to-child ratios per room, with an out-of-ratio warning on Who's here | Most church safety policies ask for it |
 | Short how-to videos (about 30 seconds per job) in the guide and behind the ? hints, and an in-app quick card for volunteers | Training a team in 15 minutes |
-| WordPress.org listing: pass Plugin Check, a directory build without the GitHub updater (the directory does not allow one), screenshots and FAQ | Found from Plugins → Add New; the strongest trust signal for a church |
 | Limit a role to certain rooms (a nursery volunteer sees only the nursery) | Kids; Safehold already does this |
 
 ## Later, one at a time
@@ -195,6 +213,7 @@ Ranked roughly by value. Order can change with feedback.
 | Follow-up steps for first-time guests | Attendance |
 | Room and resource booking with clash warnings | All |
 | Bulk check-out of a room at the end of a service | Kids |
+| WordPress.org listing: a directory build without the GitHub updater (the directory does not allow one), screenshots and FAQ. Not planned for now: CheckMate stays on GitHub releases with its updater | Found from Plugins → Add New |
 | Optional thermal label printing (Brother QL, DYMO) for churches that want stickers | Kids |
 | Hosted, subscription-based portal where each customer is an organization | Organizations that do not run WordPress |
 
