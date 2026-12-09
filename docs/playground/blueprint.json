@@ -1,0 +1,41 @@
+{
+	"$schema": "https://playground.wordpress.net/blueprint-schema.json",
+	"meta": {
+		"title": "CheckMate demo",
+		"description": "CheckMate 0.1.0-beta.10 with a Sunday kids workspace, sample families and two families checked in.",
+		"author": "Cielo Cloud Plugins",
+		"categories": [
+			"Check-in"
+		]
+	},
+	"landingPage": "/checkmate/app/",
+	"preferredVersions": {
+		"php": "8.3",
+		"wp": "latest"
+	},
+	"login": true,
+	"steps": [
+		{
+			"step": "setSiteOptions",
+			"options": {
+				"blogname": "Grace Fellowship (CheckMate demo)",
+				"permalink_structure": "/%postname%/",
+				"timezone_string": "America/Chicago"
+			}
+		},
+		{
+			"step": "installPlugin",
+			"pluginData": {
+				"resource": "url",
+				"url": "https://github.com/qrussell/checkmate-checkin/releases/download/v0.1.0-beta.10/checkmate-checkin.zip"
+			},
+			"options": {
+				"activate": true
+			}
+		},
+		{
+			"step": "runPHP",
+			"code": "<?php\n/**\n * Sample data for the CheckMate demo in WordPress Playground\n * (playground/blueprint.json runs it once, after the plugin is active).\n *\n * Makes the setup wizard's result by hand: a \"Sunday kids\" workspace with its\n * rooms, an activity open every day, the practice sample families (as real\n * families of this demo site), two of them checked in, and a parent account\n * \"ana\" (password \"demo\") for the family side of the app.\n *\n * Not part of the plugin zip. Locally: CHKM_WP_LOAD=/path/to/wp-load.php php playground/seed.php\n *\n * @package CheckMate\n */\n\n// phpcs:disable WordPress.WP.GlobalVariablesOverride.Prohibited -- a stand-alone script.\n$_SERVER['HTTP_HOST']   = $_SERVER['HTTP_HOST'] ?? 'localhost';\n$_SERVER['REQUEST_URI'] = $_SERVER['REQUEST_URI'] ?? '/';\nrequire getenv( 'CHKM_WP_LOAD' ) ? getenv( 'CHKM_WP_LOAD' ) : '/wordpress/wp-load.php';\n\nif ( ! function_exists( 'chkm_apply_starter' ) ) {\n\texit( \"CheckMate is not active.\\n\" );\n}\nif ( get_option( 'chkm_demo_seeded' ) ) {\n\texit( \"Already seeded.\\n\" );\n}\n\n$admin_id = 1;\nwp_set_current_user( $admin_id );\nchkm_maybe_upgrade();\n\n// The organization and the app's look.\nchkm_update_organization(\n\tchkm_default_organization_id(),\n\tarray(\n\t\t'name'     => 'Grace Fellowship',\n\t\t'org_type' => 'church',\n\t)\n);\n\n// A \"Sunday kids\" workspace from the setup wizard's ready-made program.\n$chkm_data                    = chkm_starter_workspace_data( 'sunday_kids', 'Sunday kids' );\n$chkm_data['organization_id'] = chkm_default_organization_id();\n$chkm_ws_id                   = (int) chkm_create_workspace( $chkm_data );\nchkm_set_workspace_owner( $chkm_ws_id, $admin_id );\nchkm_apply_starter( $chkm_ws_id, 'sunday_kids' );\n$chkm_ws = chkm_get_workspace( $chkm_ws_id );\n\n// An activity open every day, so the demo works whenever it is opened.\n$chkm_event_id = chkm_create_event(\n\tarray(\n\t\t'organization_id' => (int) $chkm_ws->organization_id,\n\t\t'workspace_id'    => $chkm_ws_id,\n\t\t'title'           => 'Kids church (open every day in this demo)',\n\t\t'preset'          => 'kids',\n\t\t'status'          => 'open',\n\t\t'starts_at'       => null,\n\t\t'repeat_weekly'   => 0,\n\t\t'location'        => \"Children's wing\",\n\t\t'allow_guests'    => 1,\n\t\t'checkin_enabled' => 1,\n\t\t'secure_checkout' => 1,\n\t)\n);\n$chkm_event    = chkm_get_event( $chkm_event_id );\n\n// The practice sample families, as real families of this demo site.\n$chkm_today = chkm_site_today();\nforeach ( chkm_practice_families() as $chkm_family ) {\n\t$chkm_hid = chkm_create_household(\n\t\tarray(\n\t\t\t'household_name' => $chkm_family['last'] . ' family',\n\t\t\t'email'          => strtolower( $chkm_family['last'] ) . '@example.com',\n\t\t\t'phone'          => $chkm_family['phone'],\n\t\t\t'contact_method' => 'email',\n\t\t)\n\t);\n\tif ( ! $chkm_hid ) {\n\t\tcontinue;\n\t}\n\t$chkm_people = array();\n\tforeach ( $chkm_family['kids'] as $chkm_kid ) {\n\t\t$chkm_mid = chkm_add_household_member(\n\t\t\t$chkm_hid,\n\t\t\tarray(\n\t\t\t\t'first_name'  => $chkm_kid['first'],\n\t\t\t\t'last_name'   => $chkm_family['last'],\n\t\t\t\t'member_type' => 'child',\n\t\t\t)\n\t\t);\n\t\tif ( ! $chkm_mid ) {\n\t\t\tcontinue;\n\t\t}\n\t\t$chkm_birth = chkm_birthdate_for_age( (string) $chkm_kid['age'], $chkm_today );\n\t\tchkm_update_household_member(\n\t\t\t$chkm_mid,\n\t\t\tarray(\n\t\t\t\t'birthdate' => $chkm_birth,\n\t\t\t\t'grade'     => isset( $chkm_kid['grade'] ) ? (string) $chkm_kid['grade'] : '',\n\t\t\t\t'alerts'    => $chkm_kid['alerts'] ?? '',\n\t\t\t)\n\t\t);\n\t\t$chkm_people[] = array(\n\t\t\t'first_name'   => $chkm_kid['first'],\n\t\t\t'last_name'    => $chkm_family['last'],\n\t\t\t'member_type'  => 'child',\n\t\t\t'member_id'    => $chkm_mid,\n\t\t\t'household_id' => $chkm_hid,\n\t\t\t'birthdate'    => $chkm_birth,\n\t\t\t'grade'        => $chkm_kid['grade'] ?? null,\n\t\t);\n\t}\n\t$chkm_parts = explode( ' ', $chkm_family['parent'], 2 );\n\tchkm_add_household_member(\n\t\t$chkm_hid,\n\t\tarray(\n\t\t\t'first_name'  => $chkm_parts[0],\n\t\t\t'last_name'   => $chkm_parts[1] ?? '',\n\t\t\t'member_type' => 'adult',\n\t\t)\n\t);\n\tforeach ( $chkm_family['adults'] ?? array() as $chkm_adult ) {\n\t\tchkm_add_authorized_adult(\n\t\t\t$chkm_hid,\n\t\t\tarray(\n\t\t\t\t'name'         => $chkm_adult['name'],\n\t\t\t\t'relationship' => $chkm_adult['relationship'] ?? '',\n\t\t\t\t'blocked'      => ! empty( $chkm_adult['blocked'] ),\n\t\t\t)\n\t\t);\n\t}\n\tif ( function_exists( 'chkm_add_household_to_workspace' ) ) {\n\t\tchkm_add_household_to_workspace( $chkm_hid, $chkm_ws_id );\n\t}\n\tif ( 'Garcia' === $chkm_family['last'] && ! username_exists( 'ana' ) ) {\n\t\t// A parent account for the family side of the app.\n\t\t$chkm_user = wp_insert_user(\n\t\t\tarray(\n\t\t\t\t'user_login'   => 'ana',\n\t\t\t\t'user_pass'    => 'demo',\n\t\t\t\t'user_email'   => 'ana@example.com',\n\t\t\t\t'first_name'   => 'Ana',\n\t\t\t\t'last_name'    => 'Garcia',\n\t\t\t\t'display_name' => 'Ana Garcia',\n\t\t\t\t'role'         => get_role( 'chkm_member' ) ? 'chkm_member' : 'subscriber',\n\t\t\t)\n\t\t);\n\t\tif ( ! is_wp_error( $chkm_user ) ) {\n\t\t\tglobal $wpdb;\n\t\t\t$wpdb->update( chkm_table( 'households' ), array( 'owner_user_id' => (int) $chkm_user ), array( 'id' => (int) $chkm_hid ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery\n\t\t}\n\t}\n\tif ( $chkm_family['checked_in'] && $chkm_people && $chkm_event ) {\n\t\tchkm_check_in(\n\t\t\t$chkm_event,\n\t\t\t$chkm_people,\n\t\t\tarray(\n\t\t\t\t'method'       => 'household_code',\n\t\t\t\t'household_id' => $chkm_hid,\n\t\t\t\t'signature'    => $chkm_family['parent'],\n\t\t\t)\n\t\t);\n\t}\n}\n\nif ( function_exists( 'chkm_update_setup_state' ) ) {\n\tchkm_update_setup_state(\n\t\tarray(\n\t\t\t'completed'  => true,\n\t\t\t'org'        => true,\n\t\t\t'workspace'  => $chkm_ws_id,\n\t\t\t'starter'    => 'sunday_kids',\n\t\t\t'shared'     => true,\n\t\t\t'hide_ready' => true,\n\t\t)\n\t);\n}\nupdate_option( 'chkm_demo_seeded', 1, false );\necho \"CheckMate demo ready.\\n\";\n"
+		}
+	]
+}

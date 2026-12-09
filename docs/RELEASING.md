@@ -44,7 +44,7 @@ All code changes for the release must already be merged. Do the bump in a `relea
 
 The build fails if the tag doesn't match the `Version:` header, `CHKM_VERSION` or the `Stable tag`.
 
-5. Once both release pages show the zip, point the project website at it in a `docs/website-X.Y.Z` merge request: in `docs/index.html`, set `data-version` and the two `js-version` labels to `X.Y.Z`, and the **Download the plugin** link to `https://github.com/qrussell/checkmate-checkin/releases/download/vX.Y.Z/checkmate-checkin.zip`. This comes after the tag, not in the release commit, because the download link only works once the GitHub release exists.
+5. Once both release pages show the zip, point the project website at it in a `docs/website-X.Y.Z` merge request: in `docs/index.html`, set `data-version` and the two `js-version` labels to `X.Y.Z`, and the **Download the plugin** link to `https://github.com/qrussell/checkmate-checkin/releases/download/vX.Y.Z/checkmate-checkin.zip`. This comes after the tag, not in the release commit, because the download link only works once the GitHub release exists. In the same merge request run `python3 bin/build-playground.py`, which points the WordPress Playground demo (`docs/playground/blueprint.json`, the website's **Try it in your browser** button) at the new release zip.
 
 To build a zip locally, run `bin/build-zip.sh` on Linux, macOS or Git Bash, or `build-zip.ps1` on Windows. To run the checks: `composer install`, then `composer test`, `composer lint` and `composer lint:wpcs`.
 

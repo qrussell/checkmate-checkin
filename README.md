@@ -4,7 +4,7 @@
 
 CheckMate is a free WordPress plugin for churches, schools, daycares, clubs and any organization that runs programs. Families scan a QR code at the door and check their children in from their own phone. Staff see who is here, room by room, with allergies and pickup rules. Children go home only with the pickup code. No clipboards, no paper unless you want labels, no app store, and no monthly fee: everything stays on your website.
 
-[Website](https://checkmate.cielocloud.org) · [Help guide](docs/guide/README.md) · [Setups by program](docs/guide/scenarios.md) · [Download the latest release](https://github.com/qrussell/checkmate-checkin/releases) · [Install](docs/INSTALL.md) · [Report an issue](https://github.com/qrussell/checkmate-checkin/issues)
+[Website](https://checkmate.cielocloud.org) · [Try it in your browser](https://playground.wordpress.net/?blueprint-url=https://checkmate.cielocloud.org/playground/blueprint.json) · [Help guide](docs/guide/README.md) · [Setups by program](docs/guide/scenarios.md) · [Download the latest release](https://github.com/qrussell/checkmate-checkin/releases) · [Install](docs/INSTALL.md) · [Report an issue](https://github.com/qrussell/checkmate-checkin/issues)
 
 ![CheckMate on phones: a check-in page, a family checked in with its pickup code, the Coordinator screen and My household](docs/assets/readme-phones.png)
 
