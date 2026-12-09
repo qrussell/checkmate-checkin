@@ -145,6 +145,7 @@ require_once dirname( __DIR__ ) . '/includes/offline.php';
 require_once dirname( __DIR__ ) . '/includes/reports.php';
 require_once dirname( __DIR__ ) . '/includes/reminders.php';
 require_once dirname( __DIR__ ) . '/includes/screening.php';
+require_once dirname( __DIR__ ) . '/includes/door-check.php';
 require_once dirname( __DIR__ ) . '/includes/photos.php';
 require_once dirname( __DIR__ ) . '/includes/ui.php';
 require_once dirname( __DIR__ ) . '/includes/branding.php';

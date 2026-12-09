@@ -114,6 +114,7 @@ function chkm_handle_save_event() {
 	if ( $id ) {
 		$raw['allow_guests']    = ! empty( $post['allow_guests'] );
 		$raw['secure_checkout'] = ! empty( $post['secure_checkout'] );
+		$raw['door_check']      = ! empty( $post['door_check'] );
 		$raw['checkin_enabled'] = ! empty( $post['checkin_enabled'] );
 		if ( isset( $post['checkin_mode'] ) ) {
 			$raw['checkin_mode'] = sanitize_key( (string) $post['checkin_mode'] );
@@ -699,7 +700,10 @@ function chkm_render_event_form( $event, $ws_id = 0 ) {
 					<?php endif; ?>
 					<label><input type="checkbox" name="allow_guests" value="1" <?php checked( (int) $event->allow_guests, 1 ); ?>> <?php esc_html_e( 'Guests can check in and register without an account', 'checkmate-checkin' ); ?></label><br>
 					<?php if ( $has_pickup ) : ?>
-						<label><input type="checkbox" name="secure_checkout" value="1" <?php checked( (int) $event->secure_checkout, 1 ); ?>> <?php esc_html_e( 'Secure check-out: hand out a pickup code at check-in and require it (or a signed-in household adult) at check-out', 'checkmate-checkin' ); ?></label>
+						<label><input type="checkbox" name="secure_checkout" value="1" <?php checked( (int) $event->secure_checkout, 1 ); ?>> <?php esc_html_e( 'Secure check-out: hand out a pickup code at check-in and require it (or a signed-in household adult) at check-out', 'checkmate-checkin' ); ?></label><br>
+					<?php endif; ?>
+					<?php if ( $has_checkin ) : ?>
+						<label><input type="checkbox" name="door_check" value="1" <?php checked( (int) ( $event->door_check ?? 0 ), 1 ); ?>> <?php esc_html_e( 'Door check: staff verify children that families check in themselves, at the room door (from Who\'s here or by scanning the family\'s pass)', 'checkmate-checkin' ); ?></label>
 					<?php endif; ?>
 					<?php if ( $has_checkin ) : ?>
 						<p><label for="chkm-checkin-mode"><?php esc_html_e( 'Who checks people in', 'checkmate-checkin' ); ?></label><br>

@@ -57,6 +57,30 @@ For each person you see:
 - alerts (in red) and, if your role allows it, private **Notes** for staff;
 - a check-out form.
 
+## Verifying children at the door
+
+When a family checks a child in on their own phone, with their household code, as a guest or at a self check-in kiosk, nobody on the team has seen the child yet. With **Door check** on (it is on for kids' activities), the staff member at the classroom door checks each of those children in again before letting them in. Children that staff check in themselves count as verified straight away.
+
+**Say which door you are at.** At the top of **Who's here**, choose your room under **I'm at the door of** and tap **Set**. Your phone or tablet remembers it.
+
+<img src="images/staff-door-bar.png" alt="I'm at the door of: Elementary, and the filters Everyone and Not verified at the door (2)" width="300">
+
+**Scan the family's pass.** Tap **Scan a pass** (or **Scan pickup code**) and scan the code on the parent's **My pass**. The family's children show first, under **At the door**, in large colours:
+
+- green **OK to enter Elementary**: checked in for your room. Tap **Verify and let in**;
+- yellow **Checked in for Preschool**: checked in, but for another room. Send them to the right door;
+- red **Not checked in**: do not let them in until they are checked in.
+
+<img src="images/staff-door-scan.png" alt="At the door after scanning a pass: Leo Diaz OK to enter Elementary in green, Sofia Diaz checked in for Preschool in yellow, and Verify and let in" width="300">
+
+**Or find them on the list.** In **Who's here**, tap **Not verified at the door** to see only the children nobody has verified yet, then tap **Verify at the door** under the child. Each child shows **Not verified at the door yet** or **Verified by** who and when. The **Station** screen and the check-in page show how many are still waiting.
+
+<img src="images/staff-door-whos-here.png" alt="Leo Diaz in Who's here: Not verified at the door yet, then Verify at the door and Check out" width="300">
+
+When you verify a child, their parents hear that the child arrived, in the way each of them chose (see [For families](families.md)). At pickup, a child who was never verified shows a red warning: check that they were in class before you hand them over. The check-out still goes ahead.
+
+Turn the door check on or off for an activity under **Check-in rules** → **Door check**.
+
 ## Checking children out
 
 There are two ways to check a child out of a kids' activity.

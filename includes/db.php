@@ -79,7 +79,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** Bump when the schema below changes; chkm_maybe_upgrade() then runs dbDelta. */
-define( 'CHKM_DB_VERSION', '14' );
+define( 'CHKM_DB_VERSION', '15' );
 
 /** Option that holds the id of the organization new events belong to by default. */
 define( 'CHKM_DEFAULT_ORG_OPTION', 'chkm_default_organization_id' );
@@ -327,6 +327,7 @@ function chkm_schema( $prefix, $collate ) {
   checkin_enabled tinyint(1) NOT NULL DEFAULT 1,
   secure_checkout tinyint(1) NOT NULL DEFAULT 0,
   checkin_mode varchar(10) NOT NULL DEFAULT 'both',
+  door_check tinyint(1) NOT NULL DEFAULT 0,
   secret_key char(32) NOT NULL,
   registration_enabled tinyint(1) NOT NULL DEFAULT 0,
   registration_key char(32) DEFAULT NULL,
@@ -369,6 +370,11 @@ function chkm_schema( $prefix, $collate ) {
   client_ref varchar(40) DEFAULT NULL,
   screening varchar(10) NOT NULL DEFAULT '',
   screening_note varchar(255) NOT NULL DEFAULT '',
+  door_status varchar(10) NOT NULL DEFAULT '',
+  verified_at datetime DEFAULT NULL,
+  verified_by bigint(20) unsigned DEFAULT NULL,
+  verified_by_name varchar(191) NOT NULL DEFAULT '',
+  verified_room_id bigint(20) unsigned DEFAULT NULL,
   created_at datetime NOT NULL,
   PRIMARY KEY  (id),
   UNIQUE KEY client_ref (client_ref),
@@ -688,6 +694,8 @@ function chkm_get_household_by_code( $code ) {
  *                     workspace_id, member_id, member_type, registration_person_id,
  *                     household_id, user_id, signature, guest_phone,
  *                     pickup_code, card_number, checkin_id, session_date (Y-m-d), room_id,
+ *                     door_status, verified_at, verified_by, verified_by_name,
+ *                     verified_room_id (see includes/door-check.php),
  *                     client_ref (an offline check-in's own id, so a resent
  *                     one is not recorded twice) and created_at (UTC, for
  *                     check-ins made offline).
@@ -724,6 +732,11 @@ function chkm_record_attendance( array $entry ) {
 			'client_ref'             => ! empty( $entry['client_ref'] ) ? substr( preg_replace( '/[^A-Za-z0-9-]/', '', (string) $entry['client_ref'] ), 0, 40 ) : null,
 			'screening'              => in_array( $entry['screening'] ?? '', array( 'passed', 'override' ), true ) ? $entry['screening'] : '',
 			'screening_note'         => mb_substr( sanitize_text_field( (string) ( $entry['screening_note'] ?? '' ) ), 0, 255 ),
+			'door_status'            => in_array( $entry['door_status'] ?? '', array( 'waiting', 'verified' ), true ) ? $entry['door_status'] : '',
+			'verified_at'            => ! empty( $entry['verified_at'] ) ? $entry['verified_at'] : null,
+			'verified_by'            => ! empty( $entry['verified_by'] ) ? absint( $entry['verified_by'] ) : null,
+			'verified_by_name'       => mb_substr( sanitize_text_field( (string) ( $entry['verified_by_name'] ?? '' ) ), 0, 191 ),
+			'verified_room_id'       => ! empty( $entry['verified_room_id'] ) ? absint( $entry['verified_room_id'] ) : null,
 			'created_at'             => ! empty( $entry['created_at'] ) ? $entry['created_at'] : current_time( 'mysql', true ),
 		)
 	);

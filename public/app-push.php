@@ -51,6 +51,7 @@ function chkm_render_app_notifications() {
 	<?php if ( ! chkm_push_ready() ) : ?>
 		<p class="chkm-note"><?php esc_html_e( 'This site cannot send app notifications yet, so messages come by email.', 'checkmate-checkin' ); ?></p>
 		<?php
+		chkm_render_received_choice();
 		return;
 	endif;
 	?>
@@ -67,6 +68,7 @@ function chkm_render_app_notifications() {
 		?>
 	</section>
 	<?php
+	chkm_render_received_choice();
 	$devices = chkm_push_devices( $user_id );
 	if ( ! $devices ) {
 		return;

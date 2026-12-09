@@ -54,6 +54,7 @@ require_once CHKM_DIR . 'includes/offline.php';
 require_once CHKM_DIR . 'includes/reports.php';
 require_once CHKM_DIR . 'includes/reminders.php';
 require_once CHKM_DIR . 'includes/screening.php';
+require_once CHKM_DIR . 'includes/door-check.php';
 require_once CHKM_DIR . 'includes/photos.php';
 require_once CHKM_DIR . 'includes/practice.php';
 require_once CHKM_DIR . 'includes/alerts.php';
@@ -147,6 +148,7 @@ function chkm_maybe_upgrade() {
 		return;
 	}
 	chkm_install_tables();
+	chkm_door_check_upgrade();
 	chkm_install_roles();
 	chkm_default_organization_id();
 	chkm_fill_missing_registration_keys();

@@ -794,7 +794,7 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <li><strong>Repeats: Every week</strong> makes a weekly activity, such as Sunday school, with one QR code for every week. Check-in opens on that weekday only, and Who's here and the counts show only today.</li>
 <li><strong>Capacity</strong>: leave empty for no limit.</li>
 <li><strong>Status</strong>: only <strong>Open</strong> activities take check-ins.</li>
-<li><strong>Check-in rules</strong>: whether people can check in and out with the QR code, whether guests can check in and register without an account, whether check-out needs the pickup code (or a signed-in household adult) with <strong>Secure check-out</strong>, and <strong>Who checks people in</strong>: <strong>Families on their phones, or an attendant</strong> (the default), <strong>An attendant: families show their pass</strong> (families' phones show their pass; only staff and staff stations check people in and out), or <strong>Families on their phones (no attendant)</strong>.</li>
+<li><strong>Check-in rules</strong>: whether people can check in and out with the QR code, whether guests can check in and register without an account, whether check-out needs the pickup code (or a signed-in household adult) with <strong>Secure check-out</strong>, and <strong>Who checks people in</strong>: <strong>Families on their phones, or an attendant</strong> (the default), <strong>An attendant: families show their pass</strong> (families' phones show their pass; only staff and staff stations check people in and out), or <strong>Families on their phones (no attendant)</strong>. <strong>Door check</strong> (on for kids' activities) asks staff at the classroom door to verify each child a family checked in themselves; see <a href="#staff--verifying-children-at-the-door">Verifying children at the door</a>.</li>
 </ul>
 <p>Click <strong>Save activity</strong>.</p>
 <h3 id="admins--6-registration">6. Registration</h3>
@@ -949,6 +949,21 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <li>alerts (in red) and, if your role allows it, private <strong>Notes</strong> for staff;</li>
 <li>a check-out form.</li>
 </ul>
+<h3 id="staff--verifying-children-at-the-door">Verifying children at the door</h3>
+<p>When a family checks a child in on their own phone, with their household code, as a guest or at a self check-in kiosk, nobody on the team has seen the child yet. With <strong>Door check</strong> on (it is on for kids' activities), the staff member at the classroom door checks each of those children in again before letting them in. Children that staff check in themselves count as verified straight away.</p>
+<p><strong>Say which door you are at.</strong> At the top of <strong>Who's here</strong>, choose your room under <strong>I'm at the door of</strong> and tap <strong>Set</strong>. Your phone or tablet remembers it.</p>
+<figure class="ck-fig"><img loading="lazy" src="images/staff-door-bar.png" alt="I'm at the door of: Elementary, and the filters Everyone and Not verified at the door (2)" width="300"></figure>
+<p><strong>Scan the family's pass.</strong> Tap <strong>Scan a pass</strong> (or <strong>Scan pickup code</strong>) and scan the code on the parent's <strong>My pass</strong>. The family's children show first, under <strong>At the door</strong>, in large colours:</p>
+<ul>
+<li>green <strong>OK to enter Elementary</strong>: checked in for your room. Tap <strong>Verify and let in</strong>;</li>
+<li>yellow <strong>Checked in for Preschool</strong>: checked in, but for another room. Send them to the right door;</li>
+<li>red <strong>Not checked in</strong>: do not let them in until they are checked in.</li>
+</ul>
+<figure class="ck-fig"><img loading="lazy" src="images/staff-door-scan.png" alt="At the door after scanning a pass: Leo Diaz OK to enter Elementary in green, Sofia Diaz checked in for Preschool in yellow, and Verify and let in" width="300"></figure>
+<p><strong>Or find them on the list.</strong> In <strong>Who's here</strong>, tap <strong>Not verified at the door</strong> to see only the children nobody has verified yet, then tap <strong>Verify at the door</strong> under the child. Each child shows <strong>Not verified at the door yet</strong> or <strong>Verified by</strong> who and when. The <strong>Station</strong> screen and the check-in page show how many are still waiting.</p>
+<figure class="ck-fig"><img loading="lazy" src="images/staff-door-whos-here.png" alt="Leo Diaz in Who's here: Not verified at the door yet, then Verify at the door and Check out" width="300"></figure>
+<p>When you verify a child, their parents hear that the child arrived, in the way each of them chose (see <a href="#families">For families</a>). At pickup, a child who was never verified shows a red warning: check that they were in class before you hand them over. The check-out still goes ahead.</p>
+<p>Turn the door check on or off for an activity under <strong>Check-in rules</strong> → <strong>Door check</strong>.</p>
 <h3 id="staff--checking-children-out">Checking children out</h3>
 <p>There are two ways to check a child out of a kids' activity.</p>
 <p><strong>With the pickup code (usual).</strong> The parent shows the yellow pickup code card on their <strong>My pass</strong> (or tells you the 4-character code). In <strong>Who's here</strong>, tap <strong>Scan pickup code</strong> and point the camera at it, or type the code and tap <strong>Find and check out</strong>. The children checked in with that code are listed with their photos and alerts. Tick who is going home, tap who is picking up (a parent or someone on the family's pickup list, or type another name), and tap <strong>Check out</strong>. If a parent shows the household pass instead, ask for the yellow pickup code: the household pass checks children in only.</p>
@@ -1160,6 +1175,10 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 </ul>
 <p><img loading="lazy" src="images/member-notifications-card.png" alt="The Get notifications on this phone card on Home, with a Turn on notifications button" width="300"> <img loading="lazy" src="images/member-notifications.png" alt="The Notifications screen: notifications on for this device, Send a test, Turn off, and My devices with a Remove button" width="300"></p>
 <ul>
+<li><strong>Received at the door</strong>: when staff check your children in at the classroom door, you hear that they arrived. On the Notifications screen, choose how: <strong>App notification</strong> (the default; by your family's email or text setting when this phone has notifications off), <strong>Email</strong>, <strong>Text message</strong> (when your organization sends texts) or <strong>Don't tell me</strong>. Each parent on a household chooses for themselves.</li>
+</ul>
+<figure class="ck-fig"><img loading="lazy" src="images/member-door-received.png" alt="Received at the door on the Notifications screen: App notification, Email, Text message or Don't tell me" width="300"></figure>
+<ul>
 <li>No notifications on a phone? Messages come by email, or by text if you chose texts under Household. <strong>Urgent messages</strong> from your organization always come by email (and text) too, as well as a notification.</li>
 </ul>
 <h3 id="families--your-household">Your household</h3>
@@ -1216,6 +1235,7 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <p>Tick who is checking in and tap <strong>Check in</strong>. (<strong>Check out</strong> works the same way when you leave.)</p>
 <figure class="ck-fig"><img loading="lazy" src="images/member-checkin-done.png" alt="Checked in: Leo to Elementary, Sofia to Preschool, and the pickup code UCT9" width="300"></figure>
 <p>At a kids' activity you see which room each child goes to, and a <strong>pickup code</strong>. You need the pickup code to collect your children. With notifications on, it arrives on your phone as a notification. Without them, we email it to you, so you can find it again later, and text it too if you chose text messages under Household. While your children are checked in, the code also shows at the top of <strong>Home</strong> and <strong>My pass</strong> in the app, and on your account page. Tap <strong>Share code</strong> to send it to whoever picks them up.</p>
+<p><strong>At the classroom door.</strong> At many kids' activities a staff member checks your children in again at the classroom door, by scanning your pass or finding them on their list. Until then your children show <strong>Staff check at the door</strong> on the check-in page; afterwards they show <strong>Received in class</strong>, and you hear that they arrived (see <a href="#families--notifications-on-your-phone">Notifications on your phone</a>).</p>
 <h4 id="families--with-your-household-code">With your household code</h4>
 <p>If you are not signed in (or are using a check-in station), type your <strong>household code</strong> under <strong>Have a code?</strong> and tap <strong>Continue</strong>. Tick who is checking in, type your name and tap <strong>Check in</strong>.</p>
 <figure class="ck-fig"><img loading="lazy" src="images/member-code-household.png" alt="After typing a household code: choose who is checking in, and your name" width="300"></figure>

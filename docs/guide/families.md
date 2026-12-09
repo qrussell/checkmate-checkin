@@ -55,6 +55,10 @@ Turn on notifications and your pickup code, check-in confirmations, volunteer re
 
 <img src="images/member-notifications-card.png" alt="The Get notifications on this phone card on Home, with a Turn on notifications button" width="300"> <img src="images/member-notifications.png" alt="The Notifications screen: notifications on for this device, Send a test, Turn off, and My devices with a Remove button" width="300">
 
+- **Received at the door**: when staff check your children in at the classroom door, you hear that they arrived. On the Notifications screen, choose how: **App notification** (the default; by your family's email or text setting when this phone has notifications off), **Email**, **Text message** (when your organization sends texts) or **Don't tell me**. Each parent on a household chooses for themselves.
+
+<img src="images/member-door-received.png" alt="Received at the door on the Notifications screen: App notification, Email, Text message or Don't tell me" width="300">
+
 - No notifications on a phone? Messages come by email, or by text if you chose texts under Household. **Urgent messages** from your organization always come by email (and text) too, as well as a notification.
 
 ## Your household
@@ -134,6 +138,8 @@ Tick who is checking in and tap **Check in**. (**Check out** works the same way 
 <img src="images/member-checkin-done.png" alt="Checked in: Leo to Elementary, Sofia to Preschool, and the pickup code UCT9" width="300">
 
 At a kids' activity you see which room each child goes to, and a **pickup code**. You need the pickup code to collect your children. With notifications on, it arrives on your phone as a notification. Without them, we email it to you, so you can find it again later, and text it too if you chose text messages under Household. While your children are checked in, the code also shows at the top of **Home** and **My pass** in the app, and on your account page. Tap **Share code** to send it to whoever picks them up.
+
+**At the classroom door.** At many kids' activities a staff member checks your children in again at the classroom door, by scanning your pass or finding them on their list. Until then your children show **Staff check at the door** on the check-in page; afterwards they show **Received in class**, and you hear that they arrived (see [Notifications on your phone](#notifications-on-your-phone)).
 
 ### With your household code
 

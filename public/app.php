@@ -775,7 +775,7 @@ function chkm_render_app_station() {
 					)
 				);
 				/* translators: %d: people here now */
-				return '<p class="chkm-chips chkm-app-staff-links"><a class="chkm-chip chkm-chip-out" href="' . esc_url( $url ) . '">' . esc_html__( 'Check out', 'checkmate-checkin' ) . '</a><a class="chkm-app-sub" href="' . esc_url( $url ) . '">' . esc_html( sprintf( __( "Who's here (%d)", 'checkmate-checkin' ), $counts['here'] ) ) . '</a></p>';
+				return '<p class="chkm-chips chkm-app-staff-links"><a class="chkm-chip chkm-chip-out" href="' . esc_url( $url ) . '">' . esc_html__( 'Check out', 'checkmate-checkin' ) . '</a><a class="chkm-app-sub" href="' . esc_url( $url ) . '">' . esc_html( sprintf( __( "Who's here (%d)", 'checkmate-checkin' ), $counts['here'] ) ) . '</a>' . chkm_door_waiting_link( $event, $url ) . '</p>';
 			}
 		);
 		?>
