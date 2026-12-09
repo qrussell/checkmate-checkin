@@ -214,7 +214,7 @@ function chkm_handle_account() {
 	$post   = wp_unslash( $_POST );
 	$op     = sanitize_key( $post['op'] ?? '' );
 	$return = chkm_safe_return( $post['redirect_to'] ?? '' );
-	$keep   = array( 'redirect_to' => $return === chkm_account_url() ? '' : $return );
+	$keep   = array( 'redirect_to' => chkm_account_url() === $return ? '' : $return );
 	$invite = sanitize_text_field( (string) ( $post['invite'] ?? '' ) );
 	if ( '' !== $invite ) {
 		$keep['chkm_invite'] = $invite;
@@ -276,7 +276,7 @@ function chkm_handle_account() {
 				)
 			);
 			update_user_meta( $user->ID, 'chkm_phone', chkm_normalize_phone( $post['phone'] ?? '' ) );
-			update_user_meta( $user->ID, 'chkm_contact_pref', 'text' === ( $post['contact_pref'] ?? '' ) ? 'text' : 'email' );
+			update_user_meta( $user->ID, 'chkm_contact_pref', ( 'text' === ( $post['contact_pref'] ?? '' ) ) ? 'text' : 'email' );
 			chkm_account_redirect( 'saved' );
 			break;
 
@@ -324,9 +324,9 @@ function chkm_handle_account() {
  *
  * @param array  $post   Posted values.
  * @param array  $keep   Query args to keep on errors.
- * @param string $return Where to go after.
+ * @param string $return_url Where to go after.
  */
-function chkm_account_signin( array $post, array $keep, $return ) {
+function chkm_account_signin( array $post, array $keep, $return_url ) {
 	$login = sanitize_text_field( (string) ( $post['login'] ?? '' ) );
 	$user  = wp_signon(
 		array(
@@ -345,7 +345,7 @@ function chkm_account_signin( array $post, array $keep, $return ) {
 		wp_safe_redirect( chkm_account_url( array( 'chkm_invite' => $keep['chkm_invite'] ) ) );
 		exit;
 	}
-	wp_safe_redirect( $return );
+	wp_safe_redirect( $return_url );
 	exit;
 }
 
@@ -354,9 +354,9 @@ function chkm_account_signin( array $post, array $keep, $return ) {
  *
  * @param array  $post   Posted values.
  * @param array  $keep   Query args to keep on errors.
- * @param string $return Where to go after.
+ * @param string $return_url Where to go after.
  */
-function chkm_account_code_start( array $post, array $keep, $return ) {
+function chkm_account_code_start( array $post, array $keep, $return_url ) {
 	$new   = ! empty( $post['new'] );
 	$typed = array(
 		'email'      => (string) ( $post['email'] ?? '' ),
@@ -392,7 +392,7 @@ function chkm_account_code_start( array $post, array $keep, $return ) {
 	}
 	$token = chkm_email_code_start(
 		$typed + array(
-			'redirect' => $return,
+			'redirect' => $return_url,
 			'invite'   => $keep['chkm_invite'] ?? '',
 		)
 	);
@@ -439,7 +439,7 @@ function chkm_account_code_finish( $token, $code ) {
 		exit;
 	}
 	$to = chkm_safe_return( $flow['redirect'] );
-	if ( 'create' === $outcome && $to === chkm_account_url() ) {
+	if ( 'create' === $outcome && chkm_account_url() === $to ) {
 		$to = chkm_account_url( array( 'chkm_msg' => get_user_meta( $user_id, 'chkm_pending', true ) ? 'welcome_pending' : 'welcome' ) );
 	}
 	wp_safe_redirect( $to );

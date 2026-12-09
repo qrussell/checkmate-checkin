@@ -735,7 +735,7 @@ function chkm_render_workspaces_list( array $ids, $notice, array $overseen = arr
 				<?php
 				$role_key = '';
 				foreach ( chkm_get_workspace_people( $space->id ) as $person ) {
-					if ( (int) $person->user_id === get_current_user_id() ) {
+					if ( get_current_user_id() === (int) $person->user_id ) {
 						$role_key = $person->role_key;
 					}
 				}
@@ -1578,7 +1578,7 @@ function chkm_render_workspace_oversight_tab( $ws ) {
 	<h2><?php esc_html_e( 'Emergency access', 'checkmate-checkin' ); ?></h2>
 	<?php foreach ( chkm_pending_grants( (int) $ws->id ) as $request ) : ?>
 		<?php
-		if ( (int) $request->user_id === get_current_user_id() ) {
+		if ( get_current_user_id() === (int) $request->user_id ) {
 			continue;
 		}
 		$asker = get_userdata( (int) $request->user_id );

@@ -381,13 +381,13 @@ function chkm_brand_head( array $brand ) {
  * Echo the logo (and the name, unless the logo replaces it).
  *
  * @param array  $brand From chkm_branding().
- * @param string $class Extra class.
+ * @param string $css_class Extra class.
  */
-function chkm_brand_logo( array $brand, $class = '' ) {
+function chkm_brand_logo( array $brand, $css_class = '' ) {
 	if ( '' === $brand['logo'] ) {
 		return;
 	}
-	echo '<img class="chkm-brand-logo ' . esc_attr( $class ) . '" src="' . esc_url( $brand['logo'] ) . '" alt="' . esc_attr( $brand['show_name'] ? '' : $brand['name'] ) . '">';
+	echo '<img class="chkm-brand-logo ' . esc_attr( $css_class ) . '" src="' . esc_url( $brand['logo'] ) . '" alt="' . esc_attr( $brand['show_name'] ? '' : $brand['name'] ) . '">';
 }
 
 /**

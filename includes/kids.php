@@ -638,6 +638,6 @@ function chkm_get_attendance_rows( array $ids ) {
 		return array();
 	}
 	$table = chkm_table( 'attendance' );
-	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table(); ids are integers.
-	return (array) $wpdb->get_results( "SELECT * FROM {$table} WHERE id IN (" . implode( ',', $ids ) . ') ORDER BY id ASC' );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table().
+	return (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} WHERE id IN (" . implode( ',', array_fill( 0, count( $ids ), '%d' ) ) . ') ORDER BY id ASC', $ids ) );
 }

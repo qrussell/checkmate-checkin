@@ -402,8 +402,10 @@ function chkm_new_role_key( $label, array $taken ) {
 		$base = 'role';
 	}
 	$key = $base;
-	for ( $n = 2; in_array( $key, $taken, true ); $n++ ) {
+	$n   = 2;
+	while ( in_array( $key, $taken, true ) ) {
 		$key = $base . '_' . $n;
+		++$n;
 	}
 	return $key;
 }
@@ -1689,8 +1691,8 @@ function chkm_overseen_workspace_ids( $user_id = 0 ) {
 	if ( ! $orgs ) {
 		return array();
 	}
-	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table(); ids are integers.
-	return array_map( 'intval', (array) $wpdb->get_col( "SELECT id FROM {$table} WHERE organization_id IN (" . implode( ',', $orgs ) . ')' ) );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table().
+	return array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT id FROM {$table} WHERE organization_id IN (" . implode( ',', array_fill( 0, count( $orgs ), '%d' ) ) . ')', $orgs ) ) );
 }
 
 /**
@@ -1797,7 +1799,7 @@ function chkm_grant_emergency_access( $workspace, $reason ) {
 		chkm_log( 'emergency_requested', (int) $workspace->id, 'user', get_current_user_id(), array( 'reason' => $reason ) );
 		$to = array();
 		foreach ( chkm_workspace_overseers( $workspace ) as $user ) {
-			if ( (int) $user->ID !== get_current_user_id() ) {
+			if ( get_current_user_id() !== (int) $user->ID ) {
 				$to[] = (string) $user->user_email;
 			}
 		}
@@ -1957,7 +1959,7 @@ function chkm_decide_emergency_request( $grant_id, $approve ) {
  */
 function chkm_own_pending_grant( $workspace_id ) {
 	foreach ( chkm_pending_grants( $workspace_id ) as $grant ) {
-		if ( (int) $grant->user_id === get_current_user_id() ) {
+		if ( get_current_user_id() === (int) $grant->user_id ) {
 			return $grant;
 		}
 	}
@@ -1978,11 +1980,11 @@ add_action(
  * when someone turns second-admin approval for emergency access on or off.
  *
  * @param mixed $old Old settings.
- * @param mixed $new New settings.
+ * @param mixed $new_value New settings.
  */
-function chkm_report_emergency_setting_change( $old, $new ) {
+function chkm_report_emergency_setting_change( $old, $new_value ) {
 	$was = is_array( $old ) && ! empty( $old['emergency_approval'] );
-	$now = is_array( $new ) && ! empty( $new['emergency_approval'] );
+	$now = is_array( $new_value ) && ! empty( $new_value['emergency_approval'] );
 	if ( $was === $now ) {
 		return;
 	}

@@ -20,9 +20,9 @@ $chkm_brand = chkm_branding( chkm_branding_org_id( $chkm_event ) );
 	<meta name="robots" content="noindex, nofollow">
 	<meta name="referrer" content="no-referrer">
 	<title><?php echo esc_html( $chkm_event->title ); ?></title>
-	<link rel="stylesheet" href="<?php echo esc_url( CHKM_URL . 'assets/checkin.css?ver=' . CHKM_VERSION ); ?>">
-	<link rel="stylesheet" href="<?php echo esc_url( CHKM_URL . 'assets/register.css?ver=' . CHKM_VERSION ); ?>">
-	<link rel="stylesheet" href="<?php echo esc_url( chkm_ui_css_url() ); ?>">
+	<?php chkm_page_style( CHKM_URL . 'assets/checkin.css?ver=' . CHKM_VERSION ); ?>
+	<?php chkm_page_style( CHKM_URL . 'assets/register.css?ver=' . CHKM_VERSION ); ?>
+	<?php chkm_page_style( chkm_ui_css_url() ); ?>
 	<?php chkm_brand_head( $chkm_brand ); ?>
 </head>
 <body class="chkm-checkin chkm-register-page">
@@ -40,7 +40,7 @@ $chkm_brand = chkm_branding( chkm_branding_org_id( $chkm_event ) );
 		<?php endif; ?>
 		<?php chkm_render_registration( $chkm_event, chkm_registration_url( $chkm_event ) ); ?>
 	</main>
-	<script src="<?php echo esc_url( CHKM_URL . 'assets/register.js?ver=' . CHKM_VERSION ); ?>"></script>
+	<?php chkm_page_script( CHKM_URL . 'assets/register.js?ver=' . CHKM_VERSION ); ?>
 	<?php chkm_theme_script(); ?>
 </body>
 </html>

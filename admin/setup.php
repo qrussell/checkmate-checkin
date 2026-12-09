@@ -607,7 +607,7 @@ function chkm_render_setup_look() {
 			</div>
 		</div>
 		<?php if ( $in_app ) : ?>
-			<script src="<?php echo esc_url( chkm_app_file_url( 'branding-admin.js' ) ); ?>" defer></script>
+			<?php chkm_page_script( chkm_app_file_url( 'branding-admin.js' ), true ); ?>
 		<?php endif; ?>
 		<?php chkm_setup_actions( 'look' ); ?>
 	</form>
@@ -859,7 +859,7 @@ function chkm_render_setup_share() {
 		return;
 	}
 	?>
-	<script src="<?php echo esc_url( chkm_app_file_url( 'setup.js' ) ); ?>" defer></script>
+	<?php chkm_page_script( chkm_app_file_url( 'setup.js' ), true ); ?>
 	<?php
 }
 
@@ -938,7 +938,7 @@ function chkm_render_ready_checklist( $in_app = false ) {
 	chkm_manage_in_app( $in_app );
 	$items = chkm_ready_items();
 	$done  = count( array_filter( wp_list_pluck( $items, 'done' ) ) );
-	$all   = $done === count( $items );
+	$all   = count( $items ) === $done;
 	?>
 	<section class="chkm-ready<?php echo $all ? ' chkm-ready-all' : ''; ?>">
 		<h2>

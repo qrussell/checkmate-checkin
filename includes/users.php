@@ -316,8 +316,8 @@ function chkm_workspace_counts( array $user_ids ) {
 		return array();
 	}
 	$table = chkm_table( 'workspace_people' );
-	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- table name from chkm_table(); ids are integers.
-	$rows = (array) $wpdb->get_results( "SELECT user_id, COUNT(*) AS n FROM {$table} WHERE user_id IN (" . implode( ',', $ids ) . ') GROUP BY user_id' );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- table name from chkm_table().
+	$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT user_id, COUNT(*) AS n FROM {$table} WHERE user_id IN (" . implode( ',', array_fill( 0, count( $ids ), '%d' ) ) . ') GROUP BY user_id', $ids ) );
 	$out  = array();
 	foreach ( $rows as $row ) {
 		$out[ (int) $row->user_id ] = (int) $row->n;

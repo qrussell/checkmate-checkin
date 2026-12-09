@@ -217,7 +217,8 @@ function chkm_summarize_attendance( array $rows, array $first_keys, $from, $to, 
 	usort(
 		$rows,
 		function ( $a, $b ) {
-			return strcmp( (string) $a->created_at, (string) $b->created_at ) ?: ( (int) $a->id <=> (int) $b->id );
+			$order = strcmp( (string) $a->created_at, (string) $b->created_at );
+			return 0 !== $order ? $order : ( (int) $a->id <=> (int) $b->id );
 		}
 	);
 	foreach ( $rows as $row ) {

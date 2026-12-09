@@ -304,9 +304,9 @@ function chkm_handle_household_photo() {
  * @param string $kind   member or adult.
  * @param object $row    Member or authorized adult row.
  * @param string $name   The person's name.
- * @param string $return Where to come back to.
+ * @param string $return_url Where to come back to.
  */
-function chkm_render_photo_form( $kind, $row, $name, $return ) {
+function chkm_render_photo_form( $kind, $row, $name, $return_url ) {
 	if ( ! chkm_photos_enabled() ) {
 		return;
 	}
@@ -317,7 +317,7 @@ function chkm_render_photo_form( $kind, $row, $name, $return ) {
 			<input type="hidden" name="action" value="chkm_household_photo">
 			<input type="hidden" name="kind" value="<?php echo esc_attr( $kind ); ?>">
 			<input type="hidden" name="id" value="<?php echo esc_attr( (string) $row->id ); ?>">
-			<input type="hidden" name="return" value="<?php echo esc_url( $return ); ?>">
+			<input type="hidden" name="return" value="<?php echo esc_url( $return_url ); ?>">
 			<?php wp_nonce_field( 'chkm_household' ); ?>
 			<label><span><?php echo empty( $row->photo ) ? esc_html__( 'Add a photo', 'checkmate-checkin' ) : esc_html__( 'Change photo', 'checkmate-checkin' ); ?></span>
 				<input type="file" name="photo" accept="image/jpeg,image/png,image/webp,image/heic" required></label>
@@ -329,7 +329,7 @@ function chkm_render_photo_form( $kind, $row, $name, $return ) {
 				<input type="hidden" name="kind" value="<?php echo esc_attr( $kind ); ?>">
 				<input type="hidden" name="id" value="<?php echo esc_attr( (string) $row->id ); ?>">
 				<input type="hidden" name="remove" value="1">
-				<input type="hidden" name="return" value="<?php echo esc_url( $return ); ?>">
+				<input type="hidden" name="return" value="<?php echo esc_url( $return_url ); ?>">
 				<?php wp_nonce_field( 'chkm_household' ); ?>
 				<button type="submit" class="chkm-link-button chkm-danger"><?php esc_html_e( 'Remove photo', 'checkmate-checkin' ); ?></button>
 			</form>

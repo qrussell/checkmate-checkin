@@ -333,7 +333,7 @@ function chkm_offline_sync( $event, array $access, array $items ) {
 	$groups = array();
 	foreach ( $ins as $item ) {
 		$member = chkm_get_member( absint( $item['member'] ?? 0 ) );
-		if ( ! $member || empty( $member->active ) || (int) $member->household_id !== absint( $item['household'] ?? 0 ) ) {
+		if ( ! $member || empty( $member->active ) || absint( $item['household'] ?? 0 ) !== (int) $member->household_id ) {
 			$out['failed'][ $item['ref'] ] = 'person';
 			continue;
 		}

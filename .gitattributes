@@ -21,6 +21,7 @@
 /dist            export-ignore
 /phpunit.xml.dist export-ignore
 /phpcs.xml.dist  export-ignore
+/phpcs-wpcs.xml.dist export-ignore
 /bin             export-ignore
 /build-zip.ps1   export-ignore
 /CHANGELOG.md    export-ignore

@@ -91,7 +91,7 @@ function chkm_render_app_workspaces() {
 	if ( ! chkm_app_may_manage_workspaces() ) {
 		return;
 	}
-	require_once ABSPATH . 'wp-admin/includes/template.php'; // submit_button().
+	require_once ABSPATH . 'wp-admin/includes/template.php'; // For submit_button.
 	chkm_manage_in_app( true );
 	echo '<div class="chkm-manage">';
 	chkm_render_workspaces_page();
@@ -157,7 +157,7 @@ function chkm_render_app_activities() {
 	if ( ! chkm_app_may_manage_activities() ) {
 		return;
 	}
-	require_once ABSPATH . 'wp-admin/includes/template.php'; // submit_button().
+	require_once ABSPATH . 'wp-admin/includes/template.php'; // For submit_button.
 	chkm_manage_in_app( true );
 	echo '<div class="chkm-manage">';
 	chkm_render_events_page();
@@ -167,8 +167,8 @@ function chkm_render_app_activities() {
 	if ( $event && isset( $_GET['action'] ) && 'edit' === $_GET['action'] ) {
 		$data = chkm_qr_script_data( chkm_event_url( $event ), $event->title, 'checkmate-' . sanitize_title( $event->title ) . '-qr' );
 		echo '<script>window.CHKM_ADMIN = ' . wp_json_encode( $data, JSON_UNESCAPED_SLASHES ) . ';</script>';
-		echo '<script src="' . esc_url( CHKM_URL . 'assets/vendor/qrcode.js?ver=1.4.4' ) . '"></script>';
-		echo '<script src="' . esc_url( chkm_app_file_url( 'admin.js' ) ) . '"></script>';
+		chkm_page_script( CHKM_URL . 'assets/vendor/qrcode.js?ver=1.4.4' );
+		chkm_page_script( chkm_app_file_url( 'admin.js' ) );
 	}
 	chkm_manage_in_app( false );
 }

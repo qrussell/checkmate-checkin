@@ -332,8 +332,8 @@ function chkm_image_palette( $file, $max = 3 ) {
 	if ( is_array( $cached ) ) {
 		return $cached;
 	}
-	// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local upload.
-	$img = @imagecreatefromstring( (string) file_get_contents( $file ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- not an image.
+	// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents,WordPress.PHP.NoSilencedErrors.Discouraged -- local upload; a file that is not an image just gets no palette.
+	$img = @imagecreatefromstring( (string) file_get_contents( $file ) );
 	if ( ! $img ) {
 		return array();
 	}
@@ -452,7 +452,7 @@ function chkm_poster_logo( $org_id, array $brand ) {
 	if ( '' !== $local && filesize( $local ) <= 2 * MB_IN_BYTES ) {
 		$type = wp_check_filetype( $local );
 		if ( in_array( $type['type'], array( 'image/png', 'image/jpeg', 'image/gif', 'image/webp', 'image/svg+xml' ), true ) ) {
-			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local upload.
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents,WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- local upload, inlined as a data: URL so the poster prints offline.
 			$out['data'] = 'data:' . $type['type'] . ';base64,' . base64_encode( (string) file_get_contents( $local ) );
 			if ( ! $out['width'] && 'image/svg+xml' !== $type['type'] ) {
 				$size          = @getimagesize( $local ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
@@ -1059,7 +1059,7 @@ function chkm_render_poster_page() {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title><?php echo esc_html( sprintf( /* translators: %s: activity name */ __( 'QR poster: %s', 'checkmate-checkin' ), $event->title ) ); ?></title>
-<link rel="stylesheet" href="<?php echo esc_url( CHKM_URL . 'assets/poster.css?ver=' . CHKM_VERSION ); ?>">
+	<?php chkm_page_style( CHKM_URL . 'assets/poster.css?ver=' . CHKM_VERSION ); ?>
 <style>@page{size:<?php echo esc_html( $papers[ $paper ]['css'] ); ?>;margin:0}</style>
 </head>
 <body class="chkm-poster-page">
@@ -1101,7 +1101,7 @@ function chkm_render_poster_page() {
 	<?php echo $svg; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built and escaped in chkm_poster_svg(). ?>
 </main>
 <script>window.CHKM_POSTER = <?php echo wp_json_encode( chkm_poster_script_data( $file, $paper ), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ); ?>;</script>
-<script src="<?php echo esc_url( CHKM_URL . 'assets/poster.js?ver=' . CHKM_VERSION ); ?>"></script>
+	<?php chkm_page_script( CHKM_URL . 'assets/poster.js?ver=' . CHKM_VERSION ); ?>
 </body>
 </html>
 	<?php

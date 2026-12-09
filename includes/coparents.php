@@ -403,7 +403,7 @@ function chkm_accept_any_invite( $invite, $user_id ) {
  */
 function chkm_remove_coparent( $household, $adult_id ) {
 	foreach ( chkm_get_coparents( (int) $household->id ) as $row ) {
-		if ( (int) $row->id !== absint( $adult_id ) ) {
+		if ( absint( $adult_id ) !== (int) $row->id ) {
 			continue;
 		}
 		chkm_remove_authorized_adult( (int) $household->id, (int) $row->id );
@@ -477,7 +477,7 @@ function chkm_leave_household( $household, $user_id ) {
  */
 function chkm_pass_household_to( $household, $user_id ) {
 	foreach ( chkm_get_coparents( (int) $household->id ) as $row ) {
-		if ( (int) $row->user_id === absint( $user_id ) ) {
+		if ( absint( $user_id ) === (int) $row->user_id ) {
 			chkm_remove_authorized_adult( (int) $household->id, (int) $row->id );
 		}
 	}

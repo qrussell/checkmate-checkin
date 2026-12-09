@@ -412,7 +412,7 @@ function chkm_render_org_edit( $org, $notice ) {
 			<button type="submit" class="button"><?php esc_html_e( 'Add admin', 'checkmate-checkin' ); ?></button>
 		</form>
 
-		<?php if ( (int) $org->id !== chkm_default_organization_id() ) : ?>
+		<?php if ( chkm_default_organization_id() !== (int) $org->id ) : ?>
 			<h2><?php esc_html_e( 'Delete', 'checkmate-checkin' ); ?></h2>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-inline-form">
 				<?php chkm_org_form_fields( 'delete', (int) $org->id ); ?>

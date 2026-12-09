@@ -635,9 +635,11 @@ function chkm_get_recent_alerts( array $workspace_ids, $limit = 10 ) {
 	if ( ! $ids ) {
 		return array();
 	}
-	$table = chkm_table( 'alerts' );
-	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names from chkm_table() and $wpdb; ids are integers.
-	$sql = $wpdb->prepare( "SELECT a.*, u.display_name AS sender_name FROM {$table} a LEFT JOIN {$wpdb->users} u ON u.ID = a.sent_by WHERE a.workspace_id IN (" . implode( ',', $ids ) . ') ORDER BY a.id DESC LIMIT %d', max( 1, min( 100, absint( $limit ) ) ) );
+	$table  = chkm_table( 'alerts' );
+	$args   = array_values( $ids );
+	$args[] = max( 1, min( 100, absint( $limit ) ) );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names from chkm_table() and $wpdb.
+	$sql = $wpdb->prepare( "SELECT a.*, u.display_name AS sender_name FROM {$table} a LEFT JOIN {$wpdb->users} u ON u.ID = a.sent_by WHERE a.workspace_id IN (" . implode( ',', array_fill( 0, count( $ids ), '%d' ) ) . ') ORDER BY a.id DESC LIMIT %d', $args );
 	return (array) $wpdb->get_results( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- prepared above.
 }
 
@@ -682,7 +684,7 @@ function chkm_active_alerts_for_user( $user_id ) {
 function chkm_mark_alert_seen( $recipient_id, $user_id ) {
 	global $wpdb;
 	foreach ( chkm_active_alerts_for_user( $user_id ) as $row ) {
-		if ( (int) $row->id === absint( $recipient_id ) ) {
+		if ( absint( $recipient_id ) === (int) $row->id ) {
 			return (bool) $wpdb->update(
 				chkm_table( 'alert_recipients' ),
 				array(

@@ -283,17 +283,17 @@ function chkm_households_notice( $notice ) {
  *
  * @param string $op           Operation.
  * @param int    $household_id Household id (0 to create).
- * @param string $class        Extra CSS class.
+ * @param string $css_class        Extra CSS class.
  * @param string $form_id      Form id, for inputs elsewhere in a table row that join it with form="".
  */
-function chkm_admin_household_form( $op, $household_id, $class = '', $form_id = '' ) {
-	$rows = 'chkm-rows-form' === $class ? sprintf(
+function chkm_admin_household_form( $op, $household_id, $css_class = '', $form_id = '' ) {
+	$rows = 'chkm-rows-form' === $css_class ? sprintf(
 		' data-chkm-rows-form data-unsaved="%s" data-removed="%s" data-undo="%s"',
 		esc_attr__( 'You have changes to this household that are not saved yet.', 'checkmate-checkin' ),
 		esc_attr__( 'Removed when you save.', 'checkmate-checkin' ),
 		esc_attr__( 'Undo', 'checkmate-checkin' )
 	) : '';
-	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="' . esc_attr( $class ) . '"' . ( '' !== $form_id ? ' id="' . esc_attr( $form_id ) . '"' : '' ) . $rows . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $rows is escaped above.
+	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="' . esc_attr( $css_class ) . '"' . ( '' !== $form_id ? ' id="' . esc_attr( $form_id ) . '"' : '' ) . $rows . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $rows is escaped above.
 	echo '<input type="hidden" name="action" value="chkm_admin_household">';
 	echo '<input type="hidden" name="op" value="' . esc_attr( $op ) . '">';
 	echo '<input type="hidden" name="household_id" value="' . esc_attr( (string) $household_id ) . '">';

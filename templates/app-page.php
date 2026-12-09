@@ -35,9 +35,9 @@ if ( in_array( $chkm_state['screen'], array( 'workspaces', 'activities' ), true 
 	<title><?php echo esc_html( $chkm_org_name ); ?></title>
 	<link rel="manifest" href="<?php echo esc_url( chkm_app_manifest_url() ); ?>">
 	<link rel="apple-touch-icon" href="<?php echo esc_url( '' !== $chkm_icon ? $chkm_icon : CHKM_URL . 'assets/app-icon-192.png' ); ?>">
-	<link rel="stylesheet" href="<?php echo esc_url( includes_url( 'css/dashicons.min.css' ) ); ?>">
+	<?php wp_print_styles( 'dashicons' ); ?>
 	<?php foreach ( $chkm_css as $chkm_file ) : ?>
-		<link rel="stylesheet" href="<?php echo esc_url( chkm_app_file_url( $chkm_file ) ); ?>">
+		<?php chkm_page_style( chkm_app_file_url( $chkm_file ) ); ?>
 	<?php endforeach; ?>
 	<?php chkm_brand_head( $chkm_brand ); ?>
 </head>
@@ -90,14 +90,14 @@ if ( in_array( $chkm_state['screen'], array( 'workspaces', 'activities' ), true 
 		<script>window.chkmOffline = <?php echo wp_json_encode( $chkm_offline_page, JSON_UNESCAPED_SLASHES ); ?>;</script>
 	<?php endif; ?>
 	<?php if ( 'pass' === $chkm_state['screen'] ) : ?>
-		<script src="<?php echo esc_url( CHKM_URL . 'assets/vendor/qrcode.js?ver=1.4.4' ); ?>"></script>
+		<?php chkm_page_script( CHKM_URL . 'assets/vendor/qrcode.js?ver=1.4.4' ); ?>
 	<?php endif; ?>
-	<script src="<?php echo esc_url( chkm_app_file_url( 'register.js' ) ); ?>"></script>
-	<script src="<?php echo esc_url( chkm_app_file_url( 'app.js' ) ); ?>"></script>
-	<script src="<?php echo esc_url( chkm_app_file_url( 'offline.js' ) ); ?>"></script>
+	<?php chkm_page_script( chkm_app_file_url( 'register.js' ) ); ?>
+	<?php chkm_page_script( chkm_app_file_url( 'app.js' ) ); ?>
+	<?php chkm_page_script( chkm_app_file_url( 'offline.js' ) ); ?>
 	<?php if ( is_user_logged_in() && ! $chkm_state['station'] && in_array( $chkm_state['screen'], array( 'home', 'notifications' ), true ) && chkm_push_ready() ) : ?>
 		<script>window.chkmPush = <?php echo wp_json_encode( chkm_push_client_config(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ); ?>;</script>
-		<script src="<?php echo esc_url( chkm_app_file_url( 'push.js' ) ); ?>"></script>
+		<?php chkm_page_script( chkm_app_file_url( 'push.js' ) ); ?>
 	<?php endif; ?>
 	<?php
 	if ( ! $chkm_state['station'] && 'offline' !== $chkm_state['screen'] ) {

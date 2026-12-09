@@ -693,7 +693,7 @@ function chkm_add_authorized_adult( $household_id, array $data ) {
 function chkm_remove_authorized_adult( $household_id, $id ) {
 	global $wpdb;
 	$row = function_exists( 'chkm_photo_owner_row' ) ? chkm_photo_owner_row( 'adult', $id ) : null;
-	if ( $row && (int) $row->household_id === absint( $household_id ) ) {
+	if ( $row && absint( $household_id ) === (int) $row->household_id ) {
 		chkm_set_photo( 'adult', $id, '' );
 	}
 	return (bool) $wpdb->delete(
@@ -862,13 +862,13 @@ function chkm_household_handover_adults( $household_id ) {
 		return $out;
 	}
 	$seen   = array();
-	$add    = function ( $list, $row ) use ( &$out, &$seen ) {
+	$add    = function ( $items, $row ) use ( &$out, &$seen ) {
 		$key = strtolower( trim( (string) $row->name ) );
 		if ( '' === $key || isset( $seen[ $key ] ) ) {
 			return;
 		}
-		$seen[ $key ]   = true;
-		$out[ $list ][] = $row;
+		$seen[ $key ]    = true;
+		$out[ $items ][] = $row;
 	};
 	$adults = chkm_get_authorized_adults( (int) $household->id );
 	foreach ( $adults as $adult ) {
