@@ -1,13 +1,13 @@
 <?php
 /**
  * Plugin Name: CheckMate
- * Plugin URI:  https://checkmate.cielocloud.org
+ * Plugin URI:  https://checkmate.cielocloud.org/
  * Description: Check-in, registration and volunteer workspaces for churches, schools, daycares and any organization that hosts programs, from phones. Each workspace has its own roles, and each activity its own secret QR code link.
  * Version:     0.1.0-beta.9
  * Requires at least: 6.4
  * Requires PHP: 7.4
- * Author:      CieloCloud Plugins
- * Author URI:  https://cielocloud.org
+ * Author:      Cielo Cloud Plugins
+ * Author URI:  https://cielocloud.org/
  * License:     GPL v2 or later
  * Text Domain: checkmate-checkin
  * Domain Path: /languages

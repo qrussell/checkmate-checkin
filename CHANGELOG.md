@@ -2,6 +2,11 @@
 
 All notable changes to CheckMate. Each version's section is published word for word as the release notes on GitLab and GitHub.
 
+## Unreleased
+
+### Under the hood
+* **Author name.** The **Plugins** screen now shows the plugin as by **Cielo Cloud Plugins** (two words), linking to https://cielocloud.org/.
+
 ## 0.1.0-beta.9 (2026-12-09)
 
 **The ninth preview of CheckMate 0.1.0**: no more PHP warning when a guest checks a child in on an activity with rooms, and the plugin's author on the WordPress **Plugins** screen is now **CieloCloud Plugins**. Try it on a test or staging site before you rely on it. Install it from Plugins → Add New Plugin → Upload Plugin with the `checkmate-checkin.zip` below, or over an earlier preview the same way (WordPress offers to replace the installed version). Sites running a preview are offered 0.1.0 as an update when it is released.
