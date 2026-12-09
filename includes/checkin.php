@@ -398,6 +398,7 @@ function chkm_check_in( $event, array $people, array $ctx ) {
 						'verified_by'            => 'verified' === $door ? $actor['id'] : null,
 						'verified_by_name'       => 'verified' === $door ? $actor['name'] : '',
 						'verified_room_id'       => 'verified' === $door ? ( $person['room_id'] ?? null ) : null,
+						'slip'                   => $child ? (string) ( $person['slip'] ?? '' ) : '',
 					)
 				);
 				if ( $id ) {

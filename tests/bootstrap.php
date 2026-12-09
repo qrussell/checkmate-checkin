@@ -59,6 +59,9 @@ function sanitize_key( $key ) {
 function sanitize_text_field( $s ) {
 	return trim( preg_replace( '/\s+/', ' ', strip_tags( (string) $s ) ) );
 }
+function sanitize_textarea_field( $s ) {
+	return trim( preg_replace( '/[ \t]+/', ' ', strip_tags( (string) $s ) ) );
+}
 function wp_unslash( $value ) {
 	return is_string( $value ) ? stripslashes( $value ) : $value;
 }
@@ -146,6 +149,7 @@ require_once dirname( __DIR__ ) . '/includes/reports.php';
 require_once dirname( __DIR__ ) . '/includes/reminders.php';
 require_once dirname( __DIR__ ) . '/includes/screening.php';
 require_once dirname( __DIR__ ) . '/includes/door-check.php';
+require_once dirname( __DIR__ ) . '/includes/slips.php';
 require_once dirname( __DIR__ ) . '/includes/photos.php';
 require_once dirname( __DIR__ ) . '/includes/ui.php';
 require_once dirname( __DIR__ ) . '/includes/branding.php';

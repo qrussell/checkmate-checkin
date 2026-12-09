@@ -22,6 +22,7 @@ Where things live in the plugin, for people changing the code. To report a bug o
 * `admin/organizations.php`: CheckMate → Organizations, only when the optional organization layer is on (organizations, their admins, drafts waiting for approval)
 * `admin/events.php`: CheckMate → Activities (list, add, edit, per-activity QR code), checked against the activity's workspace
 * `includes/notify-parent.php`: "Message parent" on Who's here (templates, chkm_send_message(), logged as parent_messaged against the check-in)
+* `includes/slips.php`: permission slips (events.slip_text, slips table keyed by a hash of the text, attendance.slip signed|on_file|staff), checked like screening in the check-in handlers
 * `includes/ratios.php`: staff-to-child ratios (rooms.ratio, rooms.min_staff), "I'm in this room" (room_staff) and room-limited roles (workspace_people.room_ids) used by Who's here and the Coordinator screen
 * `includes/import.php` and `admin/import.php`: a workspace's Import tab (CSV of families from KidCheck, Planning Center or any spreadsheet: column guessing, grouping into households, matching by email or phone, `household_workspaces`, claiming an imported household on sign-up)
 * `admin/households.php`: CheckMate → People (households of one's own workspaces, CSV export, accounts waiting for approval)

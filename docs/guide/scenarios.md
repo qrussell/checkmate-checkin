@@ -236,9 +236,10 @@ Offline, a station checks people in by household code and (on a staff station) o
 
 ## Screening questions and photos
 
-Both are optional, and both are off until you switch them on.
+All three are optional, and all are off until you switch them on.
 
 - **Screening questions** (on the activity): up to 10 yes or no questions, such as "Has anyone had a fever in the last 24 hours?". If an answer needs attention, the family is asked to see a staff member, and staff decide whether to let them in. Only the result is kept, never the answers, and it is cleared after the number of days set in **Settings → Screening answers**.
+- **Permission slip** (on the activity): the text parents agree to, such as "I give permission for my child to join the trip to the park". The first time each child checks in to that activity, the parent reads it on their phone, ticks that they agree and types their name to sign. One signature covers the child for as long as the text stays the same; change the text and parents sign again. Who's here shows who signed each child, and **No permission slip** in red for a child checked in without one. Staff at a station can check a child in without it (a paper slip, or a call to the parent), which the workspace **Log** records.
 - **Photos** (in **Settings**): families add photos of their children and of the people who may, or may not, pick them up, in **My household**. Staff see them on Who's here only while that family has someone checked in, to match a child with the adult collecting them. Photos are kept outside the media library and never appear in downloads, labels or emails.
 
 ---

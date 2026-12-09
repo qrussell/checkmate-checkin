@@ -640,7 +640,7 @@ function chkm_practice_clear( $workspace_id ) {
 		$wpdb->query( 'DELETE FROM ' . chkm_table( 'registration_people' ) . " WHERE event_id IN ({$in})" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- ids are integers.
 		$wpdb->query( 'DELETE FROM ' . chkm_table( 'attendance' ) . " WHERE event_id IN ({$in})" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- ids are integers.
 	}
-	foreach ( array( 'attendance', 'registrations', 'stations', 'positions', 'assignments', 'events', 'audit_log', 'invites', 'access_grants' ) as $table ) {
+	foreach ( array( 'attendance', 'slips', 'registrations', 'stations', 'positions', 'assignments', 'events', 'audit_log', 'invites', 'access_grants' ) as $table ) {
 		$wpdb->delete( chkm_table( $table ), array( 'workspace_id' => $workspace_id ) );
 	}
 	/**

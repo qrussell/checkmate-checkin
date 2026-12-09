@@ -2055,6 +2055,9 @@ function chkm_describe_log_entry( $row, array $roles ) {
 		case 'parent_messaged':
 			/* translators: 1: family, 2: person checked in, 3: how it arrived, 4: message */
 			return sprintf( __( 'Messaged %1$s about %2$s (%3$s): "%4$s"', 'checkmate-checkin' ), $d['family'] ?? '', $d['person'] ?? '', $d['how'] ?? '', $d['message'] ?? '' );
+		case 'slip_waived':
+			/* translators: %d: children */
+			return sprintf( _n( 'Checked in %d child without a signed permission slip.', 'Checked in %d children without a signed permission slip.', (int) ( $d['people'] ?? 0 ), 'checkmate-checkin' ), (int) ( $d['people'] ?? 0 ) );
 		case 'rooms_limited':
 			$names = array();
 			foreach ( chkm_parse_room_ids( (string) ( $d['rooms'] ?? '' ) ) as $room_id ) {

@@ -44,6 +44,10 @@
  *                    (checkin_id); a check-in with no check-out is "here".
  *                    Children checked in at a secure event carry the pickup
  *                    code needed to check them out.
+ * slips              Signed permission slips: who signed for which child,
+ *                    for which activity, and a hash of the slip's text, so a
+ *                    changed slip is signed again. attendance.slip says how
+ *                    each check-in stood (signed, on_file, staff).
  * registrations      One sign-up for an event: who to contact, answers to the
  *                    event's form, status (confirmed, waitlisted, cancelled), a
  *                    confirmation code and a secret token for the manage link.
@@ -87,7 +91,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** Bump when the schema below changes; chkm_maybe_upgrade() then runs dbDelta. */
-define( 'CHKM_DB_VERSION', '17' );
+define( 'CHKM_DB_VERSION', '18' );
 
 /** Option that holds the id of the organization new events belong to by default. */
 define( 'CHKM_DEFAULT_ORG_OPTION', 'chkm_default_organization_id' );
@@ -105,7 +109,7 @@ function chkm_table( $name ) {
 
 /** Table short names, in creation order. */
 function chkm_table_names() {
-	return array( 'organizations', 'organization_people', 'user_logins', 'invites', 'access_grants', 'stations', 'workspaces', 'workspace_roles', 'workspace_people', 'audit_log', 'households', 'members', 'authorized_adults', 'household_workspaces', 'events', 'attendance', 'registrations', 'registration_people', 'rooms', 'room_staff', 'positions', 'assignments', 'blockouts', 'alerts', 'alert_recipients' );
+	return array( 'organizations', 'organization_people', 'user_logins', 'invites', 'access_grants', 'stations', 'workspaces', 'workspace_roles', 'workspace_people', 'audit_log', 'households', 'members', 'authorized_adults', 'household_workspaces', 'events', 'attendance', 'slips', 'registrations', 'registration_people', 'rooms', 'room_staff', 'positions', 'assignments', 'blockouts', 'alerts', 'alert_recipients' );
 }
 
 /**
@@ -357,6 +361,7 @@ function chkm_schema( $prefix, $collate ) {
   confirmation_message text NULL,
   reminder_hours smallint(5) unsigned NOT NULL DEFAULT 0,
   screening_questions text NULL,
+  slip_text text NULL,
   created_by bigint(20) unsigned DEFAULT NULL,
   created_at datetime NOT NULL,
   updated_at datetime NOT NULL,
@@ -394,6 +399,7 @@ function chkm_schema( $prefix, $collate ) {
   verified_by bigint(20) unsigned DEFAULT NULL,
   verified_by_name varchar(191) NOT NULL DEFAULT '',
   verified_room_id bigint(20) unsigned DEFAULT NULL,
+  slip varchar(10) NOT NULL DEFAULT '',
   created_at datetime NOT NULL,
   PRIMARY KEY  (id),
   UNIQUE KEY client_ref (client_ref),
@@ -405,6 +411,22 @@ function chkm_schema( $prefix, $collate ) {
   KEY household_id (household_id),
   KEY checkin_id (checkin_id),
   KEY registration_person_id (registration_person_id)
+) {$collate};",
+		"CREATE TABLE {$t}slips (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  event_id bigint(20) unsigned NOT NULL,
+  workspace_id bigint(20) unsigned NOT NULL DEFAULT 0,
+  member_id bigint(20) unsigned DEFAULT NULL,
+  household_id bigint(20) unsigned DEFAULT NULL,
+  member_name varchar(201) NOT NULL,
+  signer_name varchar(191) NOT NULL,
+  signer_user_id bigint(20) unsigned DEFAULT NULL,
+  text_hash char(40) NOT NULL,
+  ip varchar(45) NOT NULL DEFAULT '',
+  signed_at datetime NOT NULL,
+  PRIMARY KEY  (id),
+  KEY event_member (event_id,member_id),
+  KEY household_id (household_id)
 ) {$collate};",
 		"CREATE TABLE {$t}registrations (
   id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
@@ -771,6 +793,7 @@ function chkm_record_attendance( array $entry ) {
 			'verified_by'            => ! empty( $entry['verified_by'] ) ? absint( $entry['verified_by'] ) : null,
 			'verified_by_name'       => mb_substr( sanitize_text_field( (string) ( $entry['verified_by_name'] ?? '' ) ), 0, 191 ),
 			'verified_room_id'       => ! empty( $entry['verified_room_id'] ) ? absint( $entry['verified_room_id'] ) : null,
+			'slip'                   => in_array( $entry['slip'] ?? '', array( 'signed', 'on_file', 'staff' ), true ) ? $entry['slip'] : '',
 			'created_at'             => ! empty( $entry['created_at'] ) ? $entry['created_at'] : current_time( 'mysql', true ),
 		)
 	);

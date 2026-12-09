@@ -55,6 +55,7 @@ For each person you see:
 - **Checked in by**: the name typed or the account that checked them in;
 - **May pick up**: the household's authorized adults;
 - alerts (in red) and, if your role allows it, private **Notes** for staff;
+- for an activity with a permission slip, who signed it for each child, or **No permission slip** in red;
 - a check-out form.
 
 **Message a parent.** Tap **Message parent** under a person to reach their family without leaving the room: **Please come to the room**, **Ready to be picked up**, **Bring supplies**, or your own words. It goes to the family's app first, and by text or email when they have no app notifications. The row then shows when you sent it, how it arrived and what it said, and the workspace **Log** keeps it. You need a role that may message people; a role limited to some rooms can message only those rooms' families.
