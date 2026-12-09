@@ -2052,6 +2052,9 @@ function chkm_describe_log_entry( $row, array $roles ) {
 		case 'emergency_declined':
 			/* translators: %s: person */
 			return sprintf( __( 'Emergency access for %s was declined.', 'checkmate-checkin' ), $who );
+		case 'parent_messaged':
+			/* translators: 1: family, 2: person checked in, 3: how it arrived, 4: message */
+			return sprintf( __( 'Messaged %1$s about %2$s (%3$s): "%4$s"', 'checkmate-checkin' ), $d['family'] ?? '', $d['person'] ?? '', $d['how'] ?? '', $d['message'] ?? '' );
 		case 'rooms_limited':
 			$names = array();
 			foreach ( chkm_parse_room_ids( (string) ( $d['rooms'] ?? '' ) ) as $room_id ) {

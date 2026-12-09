@@ -533,3 +533,41 @@ details.chkm-section > summary h2 {
 	padding-top: 12px;
 	border-top: 1px dashed rgba(127, 127, 127, 0.35);
 }
+
+/* Message parent (includes/notify-parent.php) */
+.chkm-parent-message {
+	margin: 8px 0;
+}
+
+.chkm-parent-message > summary {
+	cursor: pointer;
+	list-style: none;
+}
+
+.chkm-parent-message > summary::-webkit-details-marker {
+	display: none;
+}
+
+.chkm-parent-message[open] > summary {
+	margin-bottom: 8px;
+}
+
+.chkm-parent-message fieldset {
+	margin: 0 0 8px;
+	padding: 0;
+	border: 0;
+}
+
+.chkm-parent-message legend {
+	font-weight: 600;
+}
+
+.chkm-parent-sent {
+	margin: 6px 0;
+}
+
+.chkm-parent-fresh {
+	padding: 6px 10px;
+	border-left: 4px solid #1a7f37;
+	background: color-mix(in srgb, #1a7f37 10%, transparent);
+}

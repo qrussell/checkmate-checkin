@@ -1982,8 +1982,12 @@ function chkm_render_checkin_roster( $event ) {
 			)
 		);
 	}
-	$cards    = chkm_event_card_settings( $event );
-	$card_out = $cards && $cards['checkout'];
+	$can_message = $me && ! chkm_acting_station() && chkm_can_in_event( 'message_people', $event );
+	$messaged    = $can_message ? chkm_parent_messages_for( (int) $event->workspace_id, wp_list_pluck( $open, 'id' ) ) : array();
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which row to point at after a send.
+	$just_sent = isset( $_GET['chkm_msg'] ) ? absint( $_GET['chkm_msg'] ) : 0;
+	$cards     = chkm_event_card_settings( $event );
+	$card_out  = $cards && $cards['checkout'];
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a search box.
 	$find = $cards && isset( $_GET['chkm_card'] ) ? chkm_normalize_card_number( wp_unslash( $_GET['chkm_card'] ), $cards ) : '';
 	$find = is_string( $find ) ? $find : '';
@@ -2007,6 +2011,14 @@ function chkm_render_checkin_roster( $event ) {
 			echo esc_html( sprintf( __( "Who's here (%d)", 'checkmate-checkin' ), $here_count ) );
 			?>
 		</h2>
+		<?php if ( $just_sent && isset( $messaged[ $just_sent ] ) ) : ?>
+			<p class="<?php echo empty( $messaged[ $just_sent ]->d['ok'] ) ? 'chkm-alert' : 'chkm-ok'; ?>" role="status">
+				<?php
+				/* translators: 1: family, 2: how it arrived */
+				echo esc_html( sprintf( __( 'Message to %1$s: %2$s.', 'checkmate-checkin' ), (string) ( $messaged[ $just_sent ]->d['family'] ?? '' ), (string) ( $messaged[ $just_sent ]->d['how'] ?? '' ) ) );
+				?>
+			</p>
+		<?php endif; ?>
 		<?php if ( $here_count && 'open' === $event->status ) : ?>
 			<?php chkm_render_alert_button( $event, 'chkm-roster-alert' ); ?>
 		<?php endif; ?>
@@ -2185,6 +2197,9 @@ function chkm_render_checkin_roster( $event ) {
 							<?php endif; ?>
 							<button type="submit" class="chkm-button chkm-door-verify"><?php esc_html_e( 'Verify at the door', 'checkmate-checkin' ); ?></button>
 						</form>
+					<?php endif; ?>
+					<?php if ( $can_message ) : ?>
+						<?php chkm_render_parent_message( $event, $row, $messaged[ (int) $row->id ] ?? null, $just_sent === (int) $row->id ); ?>
 					<?php endif; ?>
 					<?php if ( $can_out ) : ?>
 						<details class="chkm-roster-out-toggle">
