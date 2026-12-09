@@ -263,7 +263,7 @@ final class WorkspacesTest extends TestCase {
 		}
 		$this->assertStringContainsString( 'UNIQUE KEY workspace_user (workspace_id,user_id)', $sql );
 		$this->assertStringContainsString( 'UNIQUE KEY workspace_role (workspace_id,role_key)', $sql );
-		$this->assertSame( 3, substr_count( $sql, 'workspace_id bigint(20) unsigned NOT NULL DEFAULT 0,' ) );
+		$this->assertSame( 4, substr_count( $sql, 'workspace_id bigint(20) unsigned NOT NULL DEFAULT 0,' ) );
 		$this->assertStringContainsString( 'checkin_enabled tinyint(1) NOT NULL DEFAULT 1,', $sql );
 	}
 

@@ -55,6 +55,7 @@ require_once CHKM_DIR . 'includes/reports.php';
 require_once CHKM_DIR . 'includes/reminders.php';
 require_once CHKM_DIR . 'includes/screening.php';
 require_once CHKM_DIR . 'includes/door-check.php';
+require_once CHKM_DIR . 'includes/slips.php';
 require_once CHKM_DIR . 'includes/photos.php';
 require_once CHKM_DIR . 'includes/practice.php';
 require_once CHKM_DIR . 'includes/alerts.php';

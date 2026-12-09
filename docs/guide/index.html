@@ -468,9 +468,10 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <p>Offline, a station checks people in by household code and (on a staff station) out by pickup code. New families and guests wait for the connection. When it is back, what was done offline is sent and then deleted from the tablet. See <a href="https://github.com/qrussell/checkmate-checkin/blob/main/docs/STATIONS.md#when-the-internet-goes-down" target="_top">When the internet goes down</a>.</p>
 <figure class="ck-fig"><img loading="lazy" alt="Settings: Offline check-in with its warning, and Photos" src="images/admin-settings-offline.png" /></figure>
 <h3 id="programs--screening-questions-and-photos">Screening questions and photos</h3>
-<p>Both are optional, and both are off until you switch them on.</p>
+<p>All three are optional, and all are off until you switch them on.</p>
 <ul>
 <li><strong>Screening questions</strong> (on the activity): up to 10 yes or no questions, such as "Has anyone had a fever in the last 24 hours?". If an answer needs attention, the family is asked to see a staff member, and staff decide whether to let them in. Only the result is kept, never the answers, and it is cleared after the number of days set in <strong>Settings → Screening answers</strong>.</li>
+<li><strong>Permission slip</strong> (on the activity): the text parents agree to, such as "I give permission for my child to join the trip to the park". The first time each child checks in to that activity, the parent reads it on their phone, ticks that they agree and types their name to sign. One signature covers the child for as long as the text stays the same; change the text and parents sign again. Who's here shows who signed each child, and <strong>No permission slip</strong> in red for a child checked in without one. Staff at a station can check a child in without it (a paper slip, or a call to the parent), which the workspace <strong>Log</strong> records.</li>
 <li><strong>Photos</strong> (in <strong>Settings</strong>): families add photos of their children and of the people who may, or may not, pick them up, in <strong>My household</strong>. Staff see them on Who's here only while that family has someone checked in, to match a child with the adult collecting them. Photos are kept outside the media library and never appear in downloads, labels or emails.</li>
 </ul>
 <hr />
@@ -969,6 +970,7 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <li><strong>Checked in by</strong>: the name typed or the account that checked them in;</li>
 <li><strong>May pick up</strong>: the household's authorized adults;</li>
 <li>alerts (in red) and, if your role allows it, private <strong>Notes</strong> for staff;</li>
+<li>for an activity with a permission slip, who signed it for each child, or <strong>No permission slip</strong> in red;</li>
 <li>a check-out form.</li>
 </ul>
 <p><strong>Message a parent.</strong> Tap <strong>Message parent</strong> under a person to reach their family without leaving the room: <strong>Please come to the room</strong>, <strong>Ready to be picked up</strong>, <strong>Bring supplies</strong>, or your own words. It goes to the family's app first, and by text or email when they have no app notifications. The row then shows when you sent it, how it arrived and what it said, and the workspace <strong>Log</strong> keeps it. You need a role that may message people; a role limited to some rooms can message only those rooms' families.</p>
@@ -1259,6 +1261,8 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <h4 id="families--when-you-are-signed-in">When you are signed in</h4>
 <figure class="ck-fig"><img loading="lazy" src="images/member-checkin-select.png" alt="The check-in page for a signed-in parent: tick Leo and Sofia, then Check in" width="300"></figure>
 <p>Tick who is checking in and tap <strong>Check in</strong>. (<strong>Check out</strong> works the same way when you leave.)</p>
+<p><strong>Permission slip.</strong> Some activities ask a parent to sign a permission slip the first time each child comes. Read it in the box under the names, tick <strong>I am the parent or guardian and I agree</strong>, check your name under <strong>Type your full name to sign</strong> and tap <strong>Check in</strong>. You sign once per child for that activity; you are asked again only if the activity changes the slip's text.</p>
+<figure class="ck-fig"><img loading="lazy" src="images/member-permission-slip.png" alt="The check-in page with a permission slip under the names: the slip's text, an I agree tick box and the parent's typed name" width="300"></figure>
 <figure class="ck-fig"><img loading="lazy" src="images/member-checkin-done.png" alt="Checked in: Leo to Elementary, Sofia to Preschool, and the pickup code UCT9" width="300"></figure>
 <p>At a kids' activity you see which room each child goes to, and a <strong>pickup code</strong>. You need the pickup code to collect your children. With notifications on, it arrives on your phone as a notification. Without them, we email it to you, so you can find it again later, and text it too if you chose text messages under Household. While your children are checked in, the code also shows at the top of <strong>Home</strong> and <strong>My pass</strong> in the app, and on your account page. Tap <strong>Share code</strong> to send it to whoever picks them up.</p>
 <p><strong>At the classroom door.</strong> At many kids' activities a staff member checks your children in again at the classroom door, by scanning your pass or finding them on their list. Until then your children show <strong>Staff check at the door</strong> on the check-in page; afterwards they show <strong>Received in class</strong>, and you hear that they arrived (see <a href="#families--notifications-on-your-phone">Notifications on your phone</a>).</p>

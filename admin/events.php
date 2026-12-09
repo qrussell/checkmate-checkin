@@ -109,6 +109,7 @@ function chkm_handle_save_event() {
 		'confirmation_message'   => $post['confirmation_message'] ?? '',
 		'reminder_hours'         => $post['reminder_hours'] ?? 0,
 		'screening_questions'    => $post['screening_questions'] ?? '',
+		'slip_text'              => $post['slip_text'] ?? '',
 	);
 	// New events take their rules from the preset; edits keep what was ticked.
 	if ( $id ) {
@@ -729,8 +730,16 @@ function chkm_render_event_form( $event, $ws_id = 0 ) {
 					<p class="description"><?php esc_html_e( 'Optional yes or no questions asked at every check-in, one per line. A Yes answer stops the check-in; add "| no" after a question when a No answer should stop it. Families are asked to see a staff member, and staff can let them in. Only the result is kept, for the days set under CheckMate → Settings.', 'checkmate-checkin' ); ?></p>
 				</td>
 			</tr>
+			<tr>
+				<th scope="row"><label for="chkm-slip"><?php esc_html_e( 'Permission slip', 'checkmate-checkin' ); ?></label></th>
+				<td>
+					<textarea id="chkm-slip" name="slip_text" rows="4" class="large-text" placeholder="<?php esc_attr_e( 'I give permission for my child to take part in this activity, including the trip to the park. In an emergency, staff may seek medical treatment for my child.', 'checkmate-checkin' ); ?>"><?php echo esc_textarea( $event ? (string) ( $event->slip_text ?? '' ) : '' ); ?></textarea>
+					<p class="description"><?php esc_html_e( 'Optional. When filled in, a parent signs it on their phone (typing their name) the first time each child checks in to this activity, and again if you change the text. Staff see on Who\'s here who signed, and can check a child in without it.', 'checkmate-checkin' ); ?></p>
+				</td>
+			</tr>
 			<?php else : ?>
 				<input type="hidden" name="screening_questions" value="<?php echo esc_attr( $event ? chkm_screening_questions_to_text( chkm_event_screening_questions( $event ) ) : '' ); ?>">
+				<input type="hidden" name="slip_text" value="<?php echo esc_attr( $event ? (string) ( $event->slip_text ?? '' ) : '' ); ?>">
 			<?php endif; ?>
 		</table>
 

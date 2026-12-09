@@ -135,6 +135,10 @@ Everyone you type is saved to your household, so next time you only tick their n
 
 Tick who is checking in and tap **Check in**. (**Check out** works the same way when you leave.)
 
+**Permission slip.** Some activities ask a parent to sign a permission slip the first time each child comes. Read it in the box under the names, tick **I am the parent or guardian and I agree**, check your name under **Type your full name to sign** and tap **Check in**. You sign once per child for that activity; you are asked again only if the activity changes the slip's text.
+
+<img src="images/member-permission-slip.png" alt="The check-in page with a permission slip under the names: the slip's text, an I agree tick box and the parent's typed name" width="300">
+
 <img src="images/member-checkin-done.png" alt="Checked in: Leo to Elementary, Sofia to Preschool, and the pickup code UCT9" width="300">
 
 At a kids' activity you see which room each child goes to, and a **pickup code**. You need the pickup code to collect your children. With notifications on, it arrives on your phone as a notification. Without them, we email it to you, so you can find it again later, and text it too if you chose text messages under Household. While your children are checked in, the code also shows at the top of **Home** and **My pass** in the app, and on your account page. Tap **Share code** to send it to whoever picks them up.
