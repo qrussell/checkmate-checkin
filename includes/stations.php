@@ -28,10 +28,10 @@ define( 'CHKM_STATION_IDLE_TTL', 90 * DAY_IN_SECONDS );
  * @return array<string, string>
  */
 function chkm_station_modes() {
-	return [
+	return array(
 		'staff' => __( 'Staff station: check in and out, see notes for staff', 'checkmate-checkin' ),
 		'self'  => __( 'Self check-in kiosk: families check in, never out', 'checkmate-checkin' ),
-	];
+	);
 }
 
 /**
@@ -44,9 +44,9 @@ function chkm_station_modes() {
  */
 function chkm_station_permissions( $mode, array $creator ) {
 	if ( 'staff' !== $mode ) {
-		return [];
+		return array();
 	}
-	return array_values( array_intersect( [ 'run_station', 'check_out', 'see_medical' ], $creator ) );
+	return array_values( array_intersect( array( 'run_station', 'check_out', 'see_medical' ), $creator ) );
 }
 
 /**
@@ -104,7 +104,7 @@ function chkm_create_station( $workspace, array $data ) {
 	$now   = current_time( 'mysql', true );
 	$ok    = $wpdb->insert(
 		chkm_table( 'stations' ),
-		[
+		array(
 			'workspace_id' => (int) $workspace->id,
 			'event_id'     => $event_id ? $event_id : null,
 			'label'        => '' !== $label ? $label : $workspace->name,
@@ -115,7 +115,7 @@ function chkm_create_station( $workspace, array $data ) {
 			'created_by'   => get_current_user_id(),
 			'created_at'   => $now,
 			'last_seen_at' => $now,
-		]
+		)
 	);
 	if ( ! $ok ) {
 		return new WP_Error( 'db', __( 'The station could not be saved. Please try again.', 'checkmate-checkin' ) );
@@ -126,15 +126,15 @@ function chkm_create_station( $workspace, array $data ) {
 		(int) $workspace->id,
 		'station',
 		$id,
-		[
+		array(
 			'label' => '' !== $label ? $label : $workspace->name,
 			'mode'  => $mode,
-		]
+		)
 	);
-	return [
+	return array(
 		'id'    => $id,
 		'token' => $token,
-	];
+	);
 }
 
 /**
@@ -164,7 +164,7 @@ function chkm_current_station() {
 		return null;
 	}
 	if ( strtotime( $row->last_seen_at . ' UTC' ) < time() - HOUR_IN_SECONDS ) {
-		$wpdb->update( $table, [ 'last_seen_at' => current_time( 'mysql', true ) ], [ 'id' => (int) $row->id ] );
+		$wpdb->update( $table, array( 'last_seen_at' => current_time( 'mysql', true ) ), array( 'id' => (int) $row->id ) );
 	}
 	$GLOBALS['chkm_station_cache'] = $row;
 	return $row;
@@ -202,14 +202,14 @@ function chkm_station_can( $station, $permission, $workspace_id ) {
  * @param string $token Token, or '' to clear.
  */
 function chkm_set_station_cookie( $token ) {
-	$args = [
+	$args = array(
 		'expires'  => '' === $token ? time() - DAY_IN_SECONDS : time() + CHKM_STATION_IDLE_TTL,
 		'path'     => COOKIEPATH ? COOKIEPATH : '/',
 		'domain'   => COOKIE_DOMAIN ? COOKIE_DOMAIN : '',
 		'secure'   => is_ssl(),
 		'httponly' => true,
 		'samesite' => 'Strict',
-	];
+	);
 	setcookie( CHKM_STATION_COOKIE, $token, $args );
 	unset( $GLOBALS['chkm_station_cache'] );
 }
@@ -263,14 +263,14 @@ function chkm_revoke_station( $workspace_id, $station_id, $action = 'station_rev
 	$label = (string) $wpdb->get_var( $wpdb->prepare( "SELECT label FROM {$table} WHERE id = %d AND workspace_id = %d AND revoked_at IS NULL", absint( $station_id ), absint( $workspace_id ) ) );
 	$done  = (bool) $wpdb->update(
 		chkm_table( 'stations' ),
-		[ 'revoked_at' => current_time( 'mysql', true ) ],
-		[
+		array( 'revoked_at' => current_time( 'mysql', true ) ),
+		array(
 			'id'           => absint( $station_id ),
 			'workspace_id' => absint( $workspace_id ),
-		]
+		)
 	);
 	if ( $done ) {
-		chkm_log( 'station_exited' === $action ? 'station_exited' : 'station_revoked', (int) $workspace_id, 'station', (int) $station_id, [ 'label' => $label ] );
+		chkm_log( 'station_exited' === $action ? 'station_exited' : 'station_revoked', (int) $workspace_id, 'station', (int) $station_id, array( 'label' => $label ) );
 	}
 	return $done;
 }

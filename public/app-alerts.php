@@ -30,7 +30,7 @@ function chkm_render_alert_button( $event = null, $class = '' ) {
 	if ( $event ? ! chkm_may_send_alerts( (int) $event->workspace_id ) : ! chkm_app_may_send_alerts() ) {
 		return;
 	}
-	$args = [ 's' => 'alert' ];
+	$args = array( 's' => 'alert' );
 	if ( $event ) {
 		$args['event'] = (int) $event->id;
 	}
@@ -64,14 +64,14 @@ function chkm_render_app_alert() {
 	}
 	if ( isset( $_GET['event'] ) || isset( $_GET['ws'] ) ) {
 		chkm_render_alert_compose(
-			[
+			array(
 				'event_id'     => isset( $_GET['event'] ) ? absint( $_GET['event'] ) : 0,
 				'workspace_id' => isset( $_GET['ws'] ) ? absint( $_GET['ws'] ) : 0,
 				'scope'        => isset( $_GET['scope'] ) ? sanitize_key( wp_unslash( $_GET['scope'] ) ) : ( isset( $_GET['event'] ) ? 'event' : 'workspace' ),
 				'room_id'      => isset( $_GET['room'] ) ? absint( $_GET['room'] ) : 0,
 				'template'     => isset( $_GET['template'] ) ? sanitize_key( wp_unslash( $_GET['template'] ) ) : '',
 				'edit'         => isset( $_GET['edit'] ) ? sanitize_key( wp_unslash( $_GET['edit'] ) ) : '',
-			]
+			)
 		);
 		return;
 	}
@@ -84,10 +84,10 @@ function chkm_render_alert_start() {
 	$ids = chkm_workspace_ids_where( 'send_alerts' );
 	?>
 	<h1><?php esc_html_e( 'Urgent message', 'checkmate-checkin' ); ?></h1>
-	<?php chkm_hint( [ __( 'Reach the families of everyone checked in right now, by email, by text when texts are set up, and with a banner in their app.', 'checkmate-checkin' ), __( 'Choose the activity first. You can then choose one room, or everyone checked in across the workspace.', 'checkmate-checkin' ) ] ); ?>
+	<?php chkm_hint( array( __( 'Reach the families of everyone checked in right now, by email, by text when texts are set up, and with a banner in their app.', 'checkmate-checkin' ), __( 'Choose the activity first. You can then choose one room, or everyone checked in across the workspace.', 'checkmate-checkin' ) ) ); ?>
 	<?php
 	$any = false;
-	foreach ( chkm_get_workspaces( [ 'ids' => $ids, 'practice' => 'any' ] ) as $ws ) {
+	foreach ( chkm_get_workspaces( array( 'ids' => $ids, 'practice' => 'any' ) ) as $ws ) {
 		if ( chkm_workspace_is_closed( $ws ) || ! chkm_may_send_alerts( (int) $ws->id ) ) {
 			continue;
 		}
@@ -98,7 +98,7 @@ function chkm_render_alert_start() {
 			}
 			$any = true;
 			?>
-			<a class="chkm-alert-pick" href="<?php echo esc_url( chkm_app_url( [ 's' => 'alert', 'event' => (int) $event->id ] ) ); ?>">
+			<a class="chkm-alert-pick" href="<?php echo esc_url( chkm_app_url( array( 's' => 'alert', 'event' => (int) $event->id ) ) ); ?>">
 				<strong><?php echo esc_html( $event->title ); ?></strong>
 				<span>
 					<?php
@@ -132,7 +132,7 @@ function chkm_render_recent_alerts( array $workspace_ids ) {
 	<ul class="chkm-alert-history">
 		<?php foreach ( $rows as $row ) : ?>
 			<li>
-				<a href="<?php echo esc_url( chkm_app_url( [ 's' => 'alert', 'id' => (int) $row->id ] ) ); ?>">
+				<a href="<?php echo esc_url( chkm_app_url( array( 's' => 'alert', 'id' => (int) $row->id ) ) ); ?>">
 					<strong><?php echo esc_html( wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), strtotime( $row->created_at . ' UTC' ), $tz ) ); ?></strong>
 					<?php if ( ! empty( $row->practice ) ) : ?>
 						<span class="chkm-alert-badge"><?php esc_html_e( 'Practice', 'checkmate-checkin' ); ?></span>
@@ -171,30 +171,30 @@ function chkm_render_alert_compose( array $args ) {
 	$event = $target['event'] ? $target['event'] : ( ! empty( $args['event_id'] ) ? chkm_get_event( absint( $args['event_id'] ) ) : null );
 
 	// Who: this activity, one of its rooms, or the whole workspace.
-	$choices = [];
+	$choices = array();
 	if ( $event ) {
-		$t = chkm_alert_target( [ 'scope' => 'event', 'event_id' => (int) $event->id ] );
-		$choices[] = [ 'event', 0, $event->title, chkm_alert_summary( chkm_alert_recipients( $t ) ) ];
+		$t         = chkm_alert_target( array( 'scope' => 'event', 'event_id' => (int) $event->id ) );
+		$choices[] = array( 'event', 0, $event->title, chkm_alert_summary( chkm_alert_recipients( $t ) ) );
 		$open      = chkm_get_open_checkins( (int) $event->id );
 		$in_room   = chkm_room_counts( $open );
 		foreach ( chkm_event_rooms( $event ) as $room ) {
 			if ( empty( $in_room[ (int) $room->id ] ) ) {
 				continue;
 			}
-			$t = chkm_alert_target( [ 'scope' => 'room', 'event_id' => (int) $event->id, 'room_id' => (int) $room->id ] );
+			$t = chkm_alert_target( array( 'scope' => 'room', 'event_id' => (int) $event->id, 'room_id' => (int) $room->id ) );
 			/* translators: %s: room name */
-			$choices[] = [ 'room', (int) $room->id, sprintf( __( 'Only %s', 'checkmate-checkin' ), $room->name ), chkm_alert_summary( chkm_alert_recipients( $t ) ) ];
+			$choices[] = array( 'room', (int) $room->id, sprintf( __( 'Only %s', 'checkmate-checkin' ), $room->name ), chkm_alert_summary( chkm_alert_recipients( $t ) ) );
 		}
 	}
 	if ( count( chkm_alert_open_events( (int) $ws->id ) ) > 1 || ! $event ) {
-		$t = chkm_alert_target( [ 'scope' => 'workspace', 'workspace_id' => (int) $ws->id ] );
+		$t = chkm_alert_target( array( 'scope' => 'workspace', 'workspace_id' => (int) $ws->id ) );
 		/* translators: %s: workspace name */
-		$choices[] = [ 'workspace', 0, sprintf( __( 'Everyone checked in across %s', 'checkmate-checkin' ), $ws->name ), chkm_alert_summary( chkm_alert_recipients( $t ) ) ];
+		$choices[] = array( 'workspace', 0, sprintf( __( 'Everyone checked in across %s', 'checkmate-checkin' ), $ws->name ), chkm_alert_summary( chkm_alert_recipients( $t ) ) );
 	}
 	$templates = chkm_alert_templates();
 	$practice  = chkm_alert_is_practice( (int) $ws->id );
 	?>
-	<p><a href="<?php echo esc_url( chkm_app_url( [ 's' => 'alert' ] ) ); ?>">&larr; <?php esc_html_e( 'Urgent message', 'checkmate-checkin' ); ?></a></p>
+	<p><a href="<?php echo esc_url( chkm_app_url( array( 's' => 'alert' ) ) ); ?>">&larr; <?php esc_html_e( 'Urgent message', 'checkmate-checkin' ); ?></a></p>
 	<h1><?php esc_html_e( 'Urgent message to families', 'checkmate-checkin' ); ?></h1>
 	<?php if ( $practice ) : ?>
 		<p class="chkm-note chkm-alert-practice"><?php esc_html_e( 'Practice workspace: nothing will be sent. The message is only recorded so you can see how it works.', 'checkmate-checkin' ); ?></p>
@@ -243,7 +243,7 @@ function chkm_render_alert_compose( array $args ) {
 			<label for="chkm-alert-message"><?php esc_html_e( 'Message', 'checkmate-checkin' ); ?></label>
 			<textarea id="chkm-alert-message" name="message" rows="6" maxlength="<?php echo esc_attr( (string) CHKM_ALERT_MAX_LENGTH ); ?>" placeholder="<?php esc_attr_e( 'Choose a message above, or write your own. Say what is happening and what parents should do.', 'checkmate-checkin' ); ?>"><?php echo esc_textarea( $message ); ?></textarea>
 		</p>
-		<?php chkm_hint( [ __( 'Keep it short and calm. Say what is happening, that the children are with staff, and what parents should do now.', 'checkmate-checkin' ), __( 'Nothing is sent yet. The next step shows how many families get it, and you send it from there.', 'checkmate-checkin' ) ] ); ?>
+		<?php chkm_hint( array( __( 'Keep it short and calm. Say what is happening, that the children are with staff, and what parents should do now.', 'checkmate-checkin' ), __( 'Nothing is sent yet. The next step shows how many families get it, and you send it from there.', 'checkmate-checkin' ) ) ); ?>
 		<p class="chkm-button-row"><button type="submit" class="chkm-button"><?php esc_html_e( 'Review', 'checkmate-checkin' ); ?></button></p>
 	</form>
 	<script>
@@ -282,13 +282,13 @@ function chkm_render_alert_review( $token ) {
 		echo '<p class="chkm-alert" role="status">' . esc_html__( 'That activity is not open to you here.', 'checkmate-checkin' ) . '</p>';
 		return;
 	}
-	$recipients = chkm_alert_recipients( $target );
-	$sum        = chkm_alert_summary( $recipients );
-	$practice   = chkm_alert_is_practice( (int) $target['workspace']->id );
-	$edit       = [
+	$recipients                                = chkm_alert_recipients( $target );
+	$sum                                       = chkm_alert_summary( $recipients );
+	$practice                                  = chkm_alert_is_practice( (int) $target['workspace']->id );
+	$edit                                      = array(
 		's'    => 'alert',
 		'edit' => $token,
-	];
+	);
 	$edit[ $target['event'] ? 'event' : 'ws' ] = $target['event'] ? (int) $target['event']->id : (int) $target['workspace']->id;
 	?>
 	<h1><?php esc_html_e( 'Check and send', 'checkmate-checkin' ); ?></h1>
@@ -389,11 +389,11 @@ function chkm_render_alert_log( $id ) {
 	$tz     = chkm_site_timezone();
 	$fmt    = get_option( 'date_format' ) . ' ' . get_option( 'time_format' );
 	$seen   = count( array_filter( wp_list_pluck( $rows, 'seen_at' ) ) );
-	$again  = [
+	$again  = array(
 		's'        => 'alert',
 		'scope'    => $alert->scope,
 		'template' => 'all_clear',
-	];
+	);
 	if ( (int) $alert->event_id ) {
 		$again['event'] = (int) $alert->event_id;
 	} else {
@@ -403,7 +403,7 @@ function chkm_render_alert_log( $id ) {
 		$again['room'] = (int) $alert->room_id;
 	}
 	?>
-	<p><a href="<?php echo esc_url( chkm_app_url( [ 's' => 'alert' ] ) ); ?>">&larr; <?php esc_html_e( 'Urgent message', 'checkmate-checkin' ); ?></a></p>
+	<p><a href="<?php echo esc_url( chkm_app_url( array( 's' => 'alert' ) ) ); ?>">&larr; <?php esc_html_e( 'Urgent message', 'checkmate-checkin' ); ?></a></p>
 	<h1><?php esc_html_e( 'Message sent', 'checkmate-checkin' ); ?></h1>
 	<?php if ( ! empty( $alert->practice ) ) : ?>
 		<p class="chkm-note chkm-alert-practice"><?php esc_html_e( 'Practice: nothing was sent.', 'checkmate-checkin' ); ?></p>
@@ -437,7 +437,7 @@ function chkm_render_alert_log( $id ) {
 	<h2><?php esc_html_e( 'Each family', 'checkmate-checkin' ); ?></h2>
 	<ul class="chkm-alert-families">
 		<?php foreach ( $rows as $r ) : ?>
-			<?php $bad = in_array( $r->email_status, [ 'failed', 'none' ], true ) && in_array( $r->text_status, [ 'failed', 'none', 'off' ], true ) && ! in_array( $r->push_status ?? 'none', [ 'sent', 'partial' ], true ) && ! $r->seen_at; ?>
+			<?php $bad = in_array( $r->email_status, array( 'failed', 'none' ), true ) && in_array( $r->text_status, array( 'failed', 'none', 'off' ), true ) && ! in_array( $r->push_status ?? 'none', array( 'sent', 'partial' ), true ) && ! $r->seen_at; ?>
 			<li class="<?php echo $bad ? 'chkm-alert-family-bad' : ''; ?>">
 				<strong><?php echo esc_html( $r->label ); ?></strong>
 				<?php if ( $r->people !== $r->label ) : ?>

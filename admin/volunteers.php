@@ -34,12 +34,12 @@ function chkm_may_schedule( $event ) {
 function chkm_volunteers_admin_url( $event, $date = '', $notice = '' ) {
 	return chkm_events_admin_url(
 		array_filter(
-			[
+			array(
 				'action'      => 'edit',
 				'event'       => (int) $event->id,
 				'vdate'       => $date,
 				'chkm_notice' => $notice,
-			]
+			)
 		)
 	) . '#chkm-volunteers';
 }
@@ -61,7 +61,7 @@ function chkm_handle_volunteers() {
 	};
 	switch ( $op ) {
 		case 'save_positions':
-			$back( chkm_save_positions_table( $event, is_array( $post['positions'] ?? null ) ? $post['positions'] : [] ) );
+			$back( chkm_save_positions_table( $event, is_array( $post['positions'] ?? null ) ? $post['positions'] : array() ) );
 			break;
 		case 'assign':
 			$position = chkm_get_position( absint( $post['position_id'] ?? 0 ) );
@@ -88,17 +88,17 @@ function chkm_handle_volunteers() {
  * @return array<string, array{0: string, 1: string}>
  */
 function chkm_volunteer_notices() {
-	return [
-		'positions_saved'  => [ 'success', __( 'Positions saved.', 'checkmate-checkin' ) ],
-		'positions_name'   => [ 'error', __( 'Positions saved, except a row with no name: give it a name and save again.', 'checkmate-checkin' ) ],
-		'shift_assigned'   => [ 'success', __( 'Scheduled. They were emailed to accept or decline.', 'checkmate-checkin' ) ],
-		'shift_removed'    => [ 'success', __( 'Taken off the schedule. They were told.', 'checkmate-checkin' ) ],
-		'shift_date'       => [ 'error', __( 'The activity does not meet that day.', 'checkmate-checkin' ) ],
-		'shift_person'     => [ 'error', __( 'That person does not volunteer in this workspace.', 'checkmate-checkin' ) ],
-		'shift_twice'      => [ 'error', __( 'That person is already on this position that day.', 'checkmate-checkin' ) ],
-		'shift_db'         => [ 'error', __( 'The shift could not be saved.', 'checkmate-checkin' ) ],
-		'shift_error'      => [ 'error', __( 'That position is not part of this activity.', 'checkmate-checkin' ) ],
-	];
+	return array(
+		'positions_saved' => array( 'success', __( 'Positions saved.', 'checkmate-checkin' ) ),
+		'positions_name'  => array( 'error', __( 'Positions saved, except a row with no name: give it a name and save again.', 'checkmate-checkin' ) ),
+		'shift_assigned'  => array( 'success', __( 'Scheduled. They were emailed to accept or decline.', 'checkmate-checkin' ) ),
+		'shift_removed'   => array( 'success', __( 'Taken off the schedule. They were told.', 'checkmate-checkin' ) ),
+		'shift_date'      => array( 'error', __( 'The activity does not meet that day.', 'checkmate-checkin' ) ),
+		'shift_person'    => array( 'error', __( 'That person does not volunteer in this workspace.', 'checkmate-checkin' ) ),
+		'shift_twice'     => array( 'error', __( 'That person is already on this position that day.', 'checkmate-checkin' ) ),
+		'shift_db'        => array( 'error', __( 'The shift could not be saved.', 'checkmate-checkin' ) ),
+		'shift_error'     => array( 'error', __( 'That position is not part of this activity.', 'checkmate-checkin' ) ),
+	);
 }
 
 /**
@@ -204,10 +204,10 @@ function chkm_render_event_volunteers( $event ) {
 	</form>
 	<?php
 	$shifts   = chkm_get_shifts(
-		[
+		array(
 			'event_id'     => (int) $event->id,
 			'session_date' => $date,
-		]
+		)
 	);
 	$people   = chkm_schedulable_people( (int) $event->workspace_id );
 	$statuses = chkm_shift_statuses();

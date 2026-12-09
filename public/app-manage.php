@@ -64,10 +64,10 @@ function chkm_note_app_post() {
  * @param string $app_screen App screen.
  */
 function chkm_screen_get_fields( $admin_page, $app_screen ) {
-	$fields = [ 'page' => $admin_page ];
+	$fields = array( 'page' => $admin_page );
 	if ( chkm_manage_in_app() ) {
 		$query  = (string) wp_parse_url( chkm_app_url(), PHP_URL_QUERY );
-		$fields = [];
+		$fields = array();
 		wp_parse_str( $query, $fields );
 		$fields['s'] = $app_screen;
 	}
@@ -111,7 +111,7 @@ function chkm_render_app_manage_links() {
 	?>
 	<?php if ( $pending ) : ?>
 		<p class="chkm-alert">
-			<a href="<?php echo esc_url( chkm_app_url( [ 's' => 'workspaces' ] ) . '#chkm-pending' ); ?>">
+			<a href="<?php echo esc_url( chkm_app_url( array( 's' => 'workspaces' ) ) . '#chkm-pending' ); ?>">
 				<?php
 				/* translators: %d: number of draft workspaces */
 				echo esc_html( sprintf( _n( '%d new workspace is waiting for your approval.', '%d new workspaces are waiting for your approval.', count( $pending ), 'checkmate-checkin' ), count( $pending ) ) );
@@ -121,10 +121,10 @@ function chkm_render_app_manage_links() {
 	<?php endif; ?>
 	<p class="chkm-app-manage-links">
 		<?php if ( $manages || $pending ) : ?>
-			<a class="chkm-button chkm-button-secondary" href="<?php echo esc_url( chkm_app_url( [ 's' => 'workspaces' ] ) ); ?>"><?php esc_html_e( 'Manage workspaces', 'checkmate-checkin' ); ?></a>
+			<a class="chkm-button chkm-button-secondary" href="<?php echo esc_url( chkm_app_url( array( 's' => 'workspaces' ) ) ); ?>"><?php esc_html_e( 'Manage workspaces', 'checkmate-checkin' ); ?></a>
 		<?php endif; ?>
 		<?php if ( current_user_can( 'chkm_create_workspace' ) ) : ?>
-			<a class="chkm-button chkm-button-secondary" href="<?php echo esc_url( chkm_app_url( [ 's' => 'workspaces', 'action' => 'new' ] ) ); ?>"><?php esc_html_e( 'New workspace', 'checkmate-checkin' ); ?></a>
+			<a class="chkm-button chkm-button-secondary" href="<?php echo esc_url( chkm_app_url( array( 's' => 'workspaces', 'action' => 'new' ) ) ); ?>"><?php esc_html_e( 'New workspace', 'checkmate-checkin' ); ?></a>
 		<?php endif; ?>
 	</p>
 	<?php
@@ -132,7 +132,7 @@ function chkm_render_app_manage_links() {
 
 /** Permissions that open the app's Activities screen. */
 function chkm_activity_permissions() {
-	return [ 'manage_activities', 'manage_registrations', 'schedule_volunteers' ];
+	return array( 'manage_activities', 'manage_registrations', 'schedule_volunteers' );
 }
 
 /**

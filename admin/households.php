@@ -13,8 +13,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** Admin URL of the households screen, with optional query args. */
-function chkm_households_admin_url( array $args = [] ) {
-	return add_query_arg( array_merge( [ 'page' => 'chkm-households' ], $args ), admin_url( 'admin.php' ) );
+function chkm_households_admin_url( array $args = array() ) {
+	return add_query_arg( array_merge( array( 'page' => 'chkm-households' ), $args ), admin_url( 'admin.php' ) );
 }
 
 add_action( 'admin_post_chkm_admin_household', 'chkm_handle_admin_household' );
@@ -26,7 +26,7 @@ add_action( 'admin_enqueue_scripts', 'chkm_people_assets' );
  */
 function chkm_people_assets( $hook ) {
 	if ( chkm_admin_hook( 'people' ) === $hook ) {
-		wp_enqueue_style( 'chkm-admin', CHKM_URL . 'assets/admin.css', [], CHKM_VERSION );
+		wp_enqueue_style( 'chkm-admin', CHKM_URL . 'assets/admin.css', array(), CHKM_VERSION );
 	}
 }
 
@@ -42,8 +42,8 @@ function chkm_handle_admin_household() {
 	$done = function ( $household_id, $notice ) {
 		wp_safe_redirect(
 			$household_id
-				? chkm_households_admin_url( [ 'household' => $household_id, 'chkm_notice' => $notice ] )
-				: chkm_households_admin_url( [ 'chkm_notice' => $notice ] )
+				? chkm_households_admin_url( array( 'household' => $household_id, 'chkm_notice' => $notice ) )
+				: chkm_households_admin_url( array( 'chkm_notice' => $notice ) )
 		);
 		exit;
 	};
@@ -54,11 +54,11 @@ function chkm_handle_admin_household() {
 			$done( 0, 'need_name' );
 		}
 		$new = chkm_create_household(
-			[
+			array(
 				'household_name' => $name,
 				'email'          => (string) ( $post['email'] ?? '' ),
 				'phone'          => (string) ( $post['phone'] ?? '' ),
-			]
+			)
 		);
 		$done( $new ? $new : 0, $new ? 'created' : 'error' );
 	}
@@ -71,12 +71,12 @@ function chkm_handle_admin_household() {
 		case 'details':
 			chkm_update_household(
 				$id,
-				[
+				array(
 					'household_name' => (string) ( $post['household_name'] ?? '' ),
 					'email'          => (string) ( $post['email'] ?? '' ),
 					'phone'          => (string) ( $post['phone'] ?? '' ),
 					'contact_method' => (string) ( $post['contact_method'] ?? 'email' ),
-				]
+				)
 			);
 			$done( $id, 'saved' );
 			break;
@@ -102,21 +102,21 @@ function chkm_handle_admin_household() {
 			$done( $id, 'new_code' );
 			break;
 		case 'save_members':
-			$done( $id, chkm_admin_save_members_table( $id, is_array( $post['members'] ?? null ) ? $post['members'] : [] ) );
+			$done( $id, chkm_admin_save_members_table( $id, is_array( $post['members'] ?? null ) ? $post['members'] : array() ) );
 			break;
 		case 'add_adult':
 			$email   = sanitize_email( (string) ( $post['email'] ?? '' ) );
 			$account = '' !== $email ? get_user_by( 'email', $email ) : false;
 			$new     = chkm_add_authorized_adult(
 				$id,
-				[
+				array(
 					'name'         => (string) ( $post['name'] ?? '' ),
 					'phone'        => (string) ( $post['phone'] ?? '' ),
 					'relationship' => (string) ( $post['relationship'] ?? '' ),
 					'user_id'      => $account && empty( $post['blocked'] ) ? $account->ID : 0,
 					'email'        => ! $account && empty( $post['blocked'] ) ? $email : '',
 					'blocked'      => ! empty( $post['blocked'] ),
-				]
+				)
 			);
 			if ( ! $new ) {
 				$done( $id, 'need_name' );
@@ -141,27 +141,27 @@ function chkm_handle_export_households() {
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- verified above.
 	$query = isset( $_GET['q'] ) ? sanitize_text_field( wp_unslash( $_GET['q'] ) ) : '';
 	$found = chkm_search_households( $query, 100000, 0, get_current_user_id() );
-	$rows  = [ [ __( 'Household', 'checkmate-checkin' ), __( 'Household code', 'checkmate-checkin' ), __( 'Owner account', 'checkmate-checkin' ), __( 'Email', 'checkmate-checkin' ), __( 'Phone', 'checkmate-checkin' ), __( 'Contact by', 'checkmate-checkin' ), __( 'First name', 'checkmate-checkin' ), __( 'Last name', 'checkmate-checkin' ), __( 'Type', 'checkmate-checkin' ), __( 'Date of birth', 'checkmate-checkin' ), __( 'Grade', 'checkmate-checkin' ), __( 'Alerts', 'checkmate-checkin' ), __( 'Notes', 'checkmate-checkin' ), __( 'Authorized adults', 'checkmate-checkin' ), __( 'Not allowed to pick up', 'checkmate-checkin' ) ] ];
+	$rows  = array( array( __( 'Household', 'checkmate-checkin' ), __( 'Household code', 'checkmate-checkin' ), __( 'Owner account', 'checkmate-checkin' ), __( 'Email', 'checkmate-checkin' ), __( 'Phone', 'checkmate-checkin' ), __( 'Contact by', 'checkmate-checkin' ), __( 'First name', 'checkmate-checkin' ), __( 'Last name', 'checkmate-checkin' ), __( 'Type', 'checkmate-checkin' ), __( 'Date of birth', 'checkmate-checkin' ), __( 'Grade', 'checkmate-checkin' ), __( 'Alerts', 'checkmate-checkin' ), __( 'Notes', 'checkmate-checkin' ), __( 'Authorized adults', 'checkmate-checkin' ), __( 'Not allowed to pick up', 'checkmate-checkin' ) ) );
 	foreach ( $found['rows'] as $household ) {
-		$owner  = $household->owner_user_id ? get_userdata( (int) $household->owner_user_id ) : false;
-		$adults  = [];
-		$blocked = [];
+		$owner   = $household->owner_user_id ? get_userdata( (int) $household->owner_user_id ) : false;
+		$adults  = array();
+		$blocked = array();
 		foreach ( chkm_get_authorized_adults( $household->id ) as $adult ) {
-			$line = trim( $adult->name . ' ' . implode( ' ', array_filter( [ $adult->relationship ? '(' . $adult->relationship . ')' : '', $adult->phone ] ) ) );
+			$line = trim( $adult->name . ' ' . implode( ' ', array_filter( array( $adult->relationship ? '(' . $adult->relationship . ')' : '', $adult->phone ) ) ) );
 			if ( empty( $adult->blocked ) ) {
 				$adults[] = $line;
 			} else {
 				$blocked[] = $line;
 			}
 		}
-		$grades = chkm_grades();
-		$base    = [ $household->household_name, $household->household_code, $owner ? $owner->user_email : '', $household->email, $household->phone, $household->contact_method ];
+		$grades  = chkm_grades();
+		$base    = array( $household->household_name, $household->household_code, $owner ? $owner->user_email : '', $household->email, $household->phone, $household->contact_method );
 		$members = chkm_get_household_members( $household->id );
 		if ( ! $members ) {
-			$rows[] = array_merge( $base, [ '', '', '', '', '', '', '', implode( '; ', $adults ), implode( '; ', $blocked ) ] );
+			$rows[] = array_merge( $base, array( '', '', '', '', '', '', '', implode( '; ', $adults ), implode( '; ', $blocked ) ) );
 		}
 		foreach ( $members as $member ) {
-			$rows[] = array_merge( $base, [ $member->first_name, $member->last_name, $member->member_type, (string) $member->birthdate, null !== $member->grade && '' !== $member->grade ? $grades[ (int) $member->grade ] ?? '' : '', (string) $member->alerts, (string) $member->notes, implode( '; ', $adults ), implode( '; ', $blocked ) ] );
+			$rows[] = array_merge( $base, array( $member->first_name, $member->last_name, $member->member_type, (string) $member->birthdate, null !== $member->grade && '' !== $member->grade ? $grades[ (int) $member->grade ] ?? '' : '', (string) $member->alerts, (string) $member->notes, implode( '; ', $adults ), implode( '; ', $blocked ) ) );
 		}
 	}
 	nocache_headers();
@@ -197,7 +197,7 @@ function chkm_handle_signup_review() {
 			$notice = chkm_decline_account( $user_id ) ? 'account_declined' : 'error';
 		}
 	}
-	wp_safe_redirect( chkm_households_admin_url( [ 'chkm_notice' => $notice ] ) );
+	wp_safe_redirect( chkm_households_admin_url( array( 'chkm_notice' => $notice ) ) );
 	exit;
 }
 
@@ -209,7 +209,7 @@ function chkm_render_pending_accounts() {
 	}
 	?>
 	<h2><?php esc_html_e( 'New accounts waiting for approval', 'checkmate-checkin' ); ?></h2>
-	<p class="description"><a href="<?php echo esc_url( chkm_app_url( [ 's' => 'users', 'filter' => 'pending' ] ) ); ?>"><?php esc_html_e( 'Manage all accounts in the CheckMate app (Users)', 'checkmate-checkin' ); ?></a></p>
+	<p class="description"><a href="<?php echo esc_url( chkm_app_url( array( 's' => 'users', 'filter' => 'pending' ) ) ); ?>"><?php esc_html_e( 'Manage all accounts in the CheckMate app (Users)', 'checkmate-checkin' ); ?></a></p>
 	<table class="widefat striped chkm-narrow-table">
 		<tbody>
 		<?php foreach ( $pending as $user ) : ?>
@@ -217,7 +217,7 @@ function chkm_render_pending_accounts() {
 				<td><strong><?php echo esc_html( $user->display_name ); ?></strong><br><span class="description"><?php echo esc_html( $user->user_email . ' · ' . (string) get_user_meta( $user->ID, 'chkm_phone', true ) ); ?></span></td>
 				<td><?php echo esc_html( get_user_meta( $user->ID, 'chkm_unverified', true ) ? __( 'Email not confirmed yet', 'checkmate-checkin' ) : __( 'Email confirmed', 'checkmate-checkin' ) ); ?></td>
 				<td>
-					<?php foreach ( [ 'approve' => __( 'Approve', 'checkmate-checkin' ), 'decline' => __( 'Decline and delete', 'checkmate-checkin' ) ] as $op => $label ) : ?>
+					<?php foreach ( array( 'approve' => __( 'Approve', 'checkmate-checkin' ), 'decline' => __( 'Decline and delete', 'checkmate-checkin' ) ) as $op => $label ) : ?>
 						<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-inline-form">
 							<input type="hidden" name="action" value="chkm_signup_review">
 							<input type="hidden" name="op" value="<?php echo esc_attr( $op ); ?>">
@@ -236,25 +236,25 @@ function chkm_render_pending_accounts() {
 
 /** Notice text for a chkm_notice flag on the households screen. */
 function chkm_households_notice( $notice ) {
-	$messages = [
-		'created'          => [ 'success', __( 'Household added. Add its people below.', 'checkmate-checkin' ) ],
-		'saved'            => [ 'success', __( 'Saved.', 'checkmate-checkin' ) ],
-		'owner_set'        => [ 'success', __( 'Owner set. They can now keep this household and check it in from their account.', 'checkmate-checkin' ) ],
-		'owner_cleared'    => [ 'success', __( 'This household no longer has an owner account.', 'checkmate-checkin' ) ],
-		'no_user'          => [ 'error', __( 'No account uses that email address.', 'checkmate-checkin' ) ],
-		'owner_taken'      => [ 'error', __( 'That account already owns another household. Add them as an authorized adult instead, or clear the other household\'s owner first.', 'checkmate-checkin' ) ],
-		'new_code'         => [ 'success', __( 'New household code made. The old code no longer works.', 'checkmate-checkin' ) ],
-		'members_saved'    => [ 'success', __( 'People saved.', 'checkmate-checkin' ) ],
-		'members_name'     => [ 'error', __( 'People saved, except a row with no first name: give it a name and save again.', 'checkmate-checkin' ) ],
-		'members_birthdate' => [ 'error', __( 'People saved, but a date of birth was left as it was: choose its month, day and year (a date that has passed).', 'checkmate-checkin' ) ],
-		'adult_added'      => [ 'success', __( 'Authorized adult added.', 'checkmate-checkin' ) ],
-		'adult_no_account' => [ 'warning', __( 'Authorized adult added. No account uses that email yet: they are linked when they create one with it and confirm the address.', 'checkmate-checkin' ) ],
-		'adult_removed'    => [ 'success', __( 'Authorized adult removed.', 'checkmate-checkin' ) ],
-		'need_name'        => [ 'error', __( 'Enter a name.', 'checkmate-checkin' ) ],
-		'account_approved' => [ 'success', __( 'Account approved. They got an email and can sign in now.', 'checkmate-checkin' ) ],
-		'account_declined' => [ 'success', __( 'Account declined and deleted.', 'checkmate-checkin' ) ],
-		'error'            => [ 'error', __( 'That could not be done.', 'checkmate-checkin' ) ],
-	];
+	$messages = array(
+		'created'           => array( 'success', __( 'Household added. Add its people below.', 'checkmate-checkin' ) ),
+		'saved'             => array( 'success', __( 'Saved.', 'checkmate-checkin' ) ),
+		'owner_set'         => array( 'success', __( 'Owner set. They can now keep this household and check it in from their account.', 'checkmate-checkin' ) ),
+		'owner_cleared'     => array( 'success', __( 'This household no longer has an owner account.', 'checkmate-checkin' ) ),
+		'no_user'           => array( 'error', __( 'No account uses that email address.', 'checkmate-checkin' ) ),
+		'owner_taken'       => array( 'error', __( 'That account already owns another household. Add them as an authorized adult instead, or clear the other household\'s owner first.', 'checkmate-checkin' ) ),
+		'new_code'          => array( 'success', __( 'New household code made. The old code no longer works.', 'checkmate-checkin' ) ),
+		'members_saved'     => array( 'success', __( 'People saved.', 'checkmate-checkin' ) ),
+		'members_name'      => array( 'error', __( 'People saved, except a row with no first name: give it a name and save again.', 'checkmate-checkin' ) ),
+		'members_birthdate' => array( 'error', __( 'People saved, but a date of birth was left as it was: choose its month, day and year (a date that has passed).', 'checkmate-checkin' ) ),
+		'adult_added'       => array( 'success', __( 'Authorized adult added.', 'checkmate-checkin' ) ),
+		'adult_no_account'  => array( 'warning', __( 'Authorized adult added. No account uses that email yet: they are linked when they create one with it and confirm the address.', 'checkmate-checkin' ) ),
+		'adult_removed'     => array( 'success', __( 'Authorized adult removed.', 'checkmate-checkin' ) ),
+		'need_name'         => array( 'error', __( 'Enter a name.', 'checkmate-checkin' ) ),
+		'account_approved'  => array( 'success', __( 'Account approved. They got an email and can sign in now.', 'checkmate-checkin' ) ),
+		'account_declined'  => array( 'success', __( 'Account declined and deleted.', 'checkmate-checkin' ) ),
+		'error'             => array( 'error', __( 'That could not be done.', 'checkmate-checkin' ) ),
+	);
 	if ( isset( $messages[ $notice ] ) ) {
 		printf( '<div class="notice notice-%1$s is-dismissible"><p>%2$s</p></div>', esc_attr( $messages[ $notice ][0] ), esc_html( $messages[ $notice ][1] ) );
 	}
@@ -315,7 +315,7 @@ function chkm_render_households_list( $notice ) {
 	$pages = max( 1, (int) ceil( $found['total'] / $per ) );
 	?>
 	<h1 class="wp-heading-inline"><?php esc_html_e( 'People', 'checkmate-checkin' ); ?></h1>
-	<a class="page-title-action" href="<?php echo esc_url( wp_nonce_url( add_query_arg( array_filter( [ 'action' => 'chkm_export_households', 'q' => $query ] ), admin_url( 'admin-post.php' ) ), 'chkm_export_households' ) ); ?>"><?php esc_html_e( 'Export CSV', 'checkmate-checkin' ); ?></a>
+	<a class="page-title-action" href="<?php echo esc_url( wp_nonce_url( add_query_arg( array_filter( array( 'action' => 'chkm_export_households', 'q' => $query ) ), admin_url( 'admin-post.php' ) ), 'chkm_export_households' ) ); ?>"><?php esc_html_e( 'Export CSV', 'checkmate-checkin' ); ?></a>
 	<hr class="wp-header-end">
 	<p class="description"><?php esc_html_e( 'You see the households of the workspaces you belong to (their owner or one of their people has a role there, or they signed up or checked in there), and the ones you added.', 'checkmate-checkin' ); ?></p>
 	<?php chkm_households_notice( $notice ); ?>
@@ -344,11 +344,11 @@ function chkm_render_households_list( $notice ) {
 			<?php foreach ( $found['rows'] as $row ) : ?>
 				<?php $owner = $row->owner_user_id ? get_userdata( (int) $row->owner_user_id ) : false; ?>
 				<tr>
-					<td><strong><a href="<?php echo esc_url( chkm_households_admin_url( [ 'household' => $row->id ] ) ); ?>"><?php echo esc_html( '' !== $row->household_name ? $row->household_name : __( '(no name)', 'checkmate-checkin' ) ); ?></a></strong></td>
+					<td><strong><a href="<?php echo esc_url( chkm_households_admin_url( array( 'household' => $row->id ) ) ); ?>"><?php echo esc_html( '' !== $row->household_name ? $row->household_name : __( '(no name)', 'checkmate-checkin' ) ); ?></a></strong></td>
 					<td><code><?php echo esc_html( $row->household_code ); ?></code></td>
 					<td class="num"><?php echo esc_html( (string) (int) $row->member_count ); ?></td>
 					<td><?php echo $owner ? esc_html( $owner->display_name ) : '&mdash;'; ?></td>
-					<td><?php echo esc_html( implode( ' · ', array_filter( [ $row->email, $row->phone ] ) ) ); ?></td>
+					<td><?php echo esc_html( implode( ' · ', array_filter( array( $row->email, $row->phone ) ) ) ); ?></td>
 				</tr>
 			<?php endforeach; ?>
 			</tbody>
@@ -358,12 +358,12 @@ function chkm_render_households_list( $notice ) {
 				<?php
 				echo wp_kses_post(
 					paginate_links(
-						[
-							'base'    => add_query_arg( 'paged', '%#%', chkm_households_admin_url( array_filter( [ 'q' => $query ] ) ) ),
+						array(
+							'base'    => add_query_arg( 'paged', '%#%', chkm_households_admin_url( array_filter( array( 'q' => $query ) ) ) ),
 							'format'  => '',
 							'current' => $paged,
 							'total'   => $pages,
-						]
+						)
 					)
 				);
 				?>
@@ -580,7 +580,7 @@ function chkm_admin_member_age_fields( $member, $prefix ) {
  * @return string Notice key: members_saved, or members_name when a row needs a name.
  */
 function chkm_admin_save_members_table( $household_id, array $rows ) {
-	$existing = [];
+	$existing = array();
 	foreach ( chkm_get_household_members( $household_id ) as $member ) {
 		$existing[ (int) $member->id ] = $member;
 	}
@@ -610,7 +610,7 @@ function chkm_admin_save_members_table( $household_id, array $rows ) {
 		$first = mb_substr( trim( sanitize_text_field( (string) ( $data['first_name'] ?? '' ) ) ), 0, 100 );
 		if ( '' === $first ) {
 			$typed = array_filter(
-				array_intersect_key( $data, array_flip( [ 'last_name', 'birthdate', 'grade', 'alerts', 'notes' ] ) ),
+				array_intersect_key( $data, array_flip( array( 'last_name', 'birthdate', 'grade', 'alerts', 'notes' ) ) ),
 				function ( $v ) {
 					return '' !== trim( (string) $v );
 				}
@@ -620,11 +620,11 @@ function chkm_admin_save_members_table( $household_id, array $rows ) {
 			}
 			continue;
 		}
-		$fields = [
+		$fields = array(
 			'first_name'  => $first,
 			'last_name'   => (string) ( $data['last_name'] ?? '' ),
 			'member_type' => (string) ( $data['member_type'] ?? 'child' ),
-		];
+		);
 		if ( $is_new ) {
 			$member_id = chkm_add_household_member( $household_id, $fields );
 			if ( $member_id ) {
@@ -649,13 +649,13 @@ function chkm_admin_save_members_table( $household_id, array $rows ) {
  * @return bool
  */
 function chkm_admin_member_changed( $member, array $data ) {
-	$new = [
+	$new = array(
 		'first_name'  => mb_substr( sanitize_text_field( $data['first_name'] ), 0, 100 ),
 		'last_name'   => mb_substr( sanitize_text_field( $data['last_name'] ), 0, 100 ),
 		'member_type' => in_array( $data['member_type'], chkm_member_types(), true ) ? $data['member_type'] : $member->member_type,
 		'notes'       => mb_substr( sanitize_textarea_field( $data['notes'] ), 0, 1000 ),
 		'alerts'      => mb_substr( sanitize_text_field( $data['alerts'] ), 0, 255 ),
-	];
+	);
 	if ( array_key_exists( 'birthdate', $data ) ) {
 		$new['birthdate'] = chkm_sanitize_birthdate( $data['birthdate'], chkm_site_today() );
 	}

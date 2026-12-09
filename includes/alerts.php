@@ -44,28 +44,28 @@ define( 'CHKM_ALERT_MAX_LENGTH', 600 );
  * @return array<string, array{label: string, text: string}>
  */
 function chkm_alert_templates() {
-	return [
-		'lockdown'  => [
+	return array(
+		'lockdown'  => array(
 			'label' => __( 'Lockdown', 'checkmate-checkin' ),
 			'text'  => __( 'We are in a lockdown at {place}. Your children are safe with our staff. Please do not come to the building until we tell you it is safe. We will send an update.', 'checkmate-checkin' ),
-		],
-		'weather'   => [
+		),
+		'weather'   => array(
 			'label' => __( 'Severe weather', 'checkmate-checkin' ),
 			'text'  => __( 'Severe weather: everyone at {place} is sheltering in a safe area with our staff. Please wait for an update before you come.', 'checkmate-checkin' ),
-		],
-		'come_now'  => [
+		),
+		'come_now'  => array(
 			'label' => __( 'Please come now', 'checkmate-checkin' ),
 			'text'  => __( 'Please come to {place} now to pick up your children. Our staff will meet you there.', 'checkmate-checkin' ),
-		],
-		'all_clear' => [
+		),
+		'all_clear' => array(
 			'label' => __( 'All clear', 'checkmate-checkin' ),
 			'text'  => __( 'All clear at {place}. Everything is back to normal. Thank you for your patience.', 'checkmate-checkin' ),
-		],
-		'custom'    => [
+		),
+		'custom'    => array(
 			'label' => __( 'Write my own', 'checkmate-checkin' ),
 			'text'  => '',
-		],
-	];
+		),
+	);
 }
 
 /**
@@ -87,7 +87,7 @@ function chkm_alert_fill( $text, $place ) {
  * @return string
  */
 function chkm_alert_clean_message( $text ) {
-	$text  = str_replace( [ "\r\n", "\r" ], "\n", wp_strip_all_tags( (string) $text ) );
+	$text  = str_replace( array( "\r\n", "\r" ), "\n", wp_strip_all_tags( (string) $text ) );
 	$lines = array_map(
 		function ( $line ) {
 			return trim( preg_replace( '/[ \t]+/', ' ', $line ) );
@@ -107,20 +107,20 @@ function chkm_alert_clean_message( $text ) {
  *         Keyed "h<id>" or "g<phone>" (or "a<attendance id>" for a guest with no phone).
  */
 function chkm_alert_group_checkins( array $rows ) {
-	$out = [];
+	$out = array();
 	foreach ( $rows as $row ) {
 		$hid   = (int) ( $row->household_id ?? 0 );
 		$phone = chkm_normalize_phone( (string) ( $row->guest_phone ?? '' ) );
 		$key   = $hid ? 'h' . $hid : ( '' !== $phone ? 'g' . $phone : 'a' . (int) $row->id );
 		if ( ! isset( $out[ $key ] ) ) {
-			$out[ $key ] = [
+			$out[ $key ] = array(
 				'household_id'   => $hid,
-				'people'         => [],
-				'user_ids'       => [],
-				'phones'         => [],
-				'attendance_ids' => [],
-				'event_ids'      => [],
-			];
+				'people'         => array(),
+				'user_ids'       => array(),
+				'phones'         => array(),
+				'attendance_ids' => array(),
+				'event_ids'      => array(),
+			);
 		}
 		$name = (string) ( $row->member_name ?? '' );
 		if ( '' !== $name && ! in_array( $name, $out[ $key ]['people'], true ) ) {
@@ -148,7 +148,7 @@ function chkm_alert_group_checkins( array $rows ) {
  * @return string[]
  */
 function chkm_alert_unique_emails( array $emails ) {
-	$out = [];
+	$out = array();
 	foreach ( $emails as $email ) {
 		$email = trim( (string) $email );
 		if ( '' !== $email && is_email( $email ) && ! isset( $out[ strtolower( $email ) ] ) ) {
@@ -165,7 +165,7 @@ function chkm_alert_unique_emails( array $emails ) {
  * @return string[]
  */
 function chkm_alert_unique_phones( array $phones ) {
-	$out = [];
+	$out = array();
 	foreach ( $phones as $phone ) {
 		$phone = chkm_normalize_phone( (string) $phone );
 		if ( strlen( preg_replace( '/\D/', '', $phone ) ) >= 7 && ! isset( $out[ chkm_e164( $phone ) ] ) ) {
@@ -211,7 +211,7 @@ function chkm_alert_delivery_status( array $results ) {
  * @return array<string, string>
  */
 function chkm_alert_status_labels() {
-	return [
+	return array(
 		'sent'     => __( 'Sent', 'checkmate-checkin' ),
 		'partial'  => __( 'Partly sent', 'checkmate-checkin' ),
 		'failed'   => __( 'Failed', 'checkmate-checkin' ),
@@ -219,7 +219,7 @@ function chkm_alert_status_labels() {
 		'off'      => __( 'Texts not set up', 'checkmate-checkin' ),
 		'nodevice' => __( 'Notifications off', 'checkmate-checkin' ),
 		'practice' => __( 'Practice, not sent', 'checkmate-checkin' ),
-	];
+	);
 }
 
 // ---------------------------------------------------------------------------
@@ -248,7 +248,7 @@ function chkm_may_send_alerts( $workspace_id ) {
  * @return array{scope: string, event: object|null, room: object|null, workspace: object|null, place: string}|WP_Error
  */
 function chkm_alert_target( array $args ) {
-	$scope = in_array( $args['scope'] ?? '', [ 'event', 'room', 'workspace' ], true ) ? $args['scope'] : 'event';
+	$scope = in_array( $args['scope'] ?? '', array( 'event', 'room', 'workspace' ), true ) ? $args['scope'] : 'event';
 	$event = ! empty( $args['event_id'] ) ? chkm_get_event( absint( $args['event_id'] ) ) : null;
 	$ws    = $event ? chkm_event_workspace( $event ) : ( ! empty( $args['workspace_id'] ) ? chkm_get_workspace( absint( $args['workspace_id'] ) ) : null );
 	if ( ! $ws || ( 'workspace' !== $scope && ! $event ) ) {
@@ -262,13 +262,13 @@ function chkm_alert_target( array $args ) {
 		}
 	}
 	$place = 'workspace' === $scope ? $ws->name : ( $room ? $event->title . ', ' . $room->name : $event->title );
-	return [
+	return array(
 		'scope'     => $scope,
 		'event'     => 'workspace' === $scope ? null : $event,
 		'room'      => $room,
 		'workspace' => $ws,
 		'place'     => $place,
-	];
+	);
 }
 
 /**
@@ -279,10 +279,10 @@ function chkm_alert_target( array $args ) {
  */
 function chkm_alert_open_events( $workspace_id ) {
 	return chkm_get_events(
-		[
+		array(
 			'status'        => 'open',
-			'workspace_ids' => [ absint( $workspace_id ) ],
-		]
+			'workspace_ids' => array( absint( $workspace_id ) ),
+		)
 	);
 }
 
@@ -293,8 +293,8 @@ function chkm_alert_open_events( $workspace_id ) {
  * @return object[]
  */
 function chkm_alert_open_checkins( array $target ) {
-	$events = $target['event'] ? [ $target['event'] ] : chkm_alert_open_events( (int) $target['workspace']->id );
-	$rows   = [];
+	$events = $target['event'] ? array( $target['event'] ) : chkm_alert_open_events( (int) $target['workspace']->id );
+	$rows   = array();
 	foreach ( $events as $event ) {
 		foreach ( chkm_get_open_checkins( (int) $event->id ) as $row ) {
 			if ( $target['room'] && (int) $row->room_id !== (int) $target['room']->id ) {
@@ -314,9 +314,9 @@ function chkm_alert_open_checkins( array $target ) {
  * @return array[] Each: household_id, label, people, emails, phones, user_ids, attendance_ids.
  */
 function chkm_alert_recipients( array $target ) {
-	$out = [];
+	$out = array();
 	foreach ( chkm_alert_group_checkins( chkm_alert_open_checkins( $target ) ) as $group ) {
-		$emails   = [];
+		$emails   = array();
 		$phones   = $group['phones'];
 		$user_ids = $group['user_ids'];
 		$label    = '';
@@ -341,7 +341,7 @@ function chkm_alert_recipients( array $target ) {
 				$emails[] = (string) $user->user_email;
 			}
 		}
-		$out[] = [
+		$out[] = array(
 			'household_id'   => $group['household_id'],
 			'label'          => '' !== $label ? $label : implode( ', ', $group['people'] ),
 			'people'         => $group['people'],
@@ -349,7 +349,7 @@ function chkm_alert_recipients( array $target ) {
 			'phones'         => chkm_alert_unique_phones( $phones ),
 			'user_ids'       => $user_ids,
 			'attendance_ids' => $group['attendance_ids'],
-		];
+		);
 	}
 	return $out;
 }
@@ -362,18 +362,18 @@ function chkm_alert_recipients( array $target ) {
  */
 function chkm_alert_summary( array $recipients ) {
 	$texts = chkm_can_send_texts();
-	$sum   = [
+	$sum   = array(
 		'families'    => count( $recipients ),
 		'people'      => 0,
 		'emails'      => 0,
 		'phones'      => 0,
 		'devices'     => 0,
 		'unreachable' => 0,
-	];
+	);
 	foreach ( $recipients as $r ) {
-		$sum['people'] += count( $r['people'] );
-		$sum['emails'] += count( $r['emails'] );
-		$sum['phones'] += $texts ? count( $r['phones'] ) : 0;
+		$sum['people']  += count( $r['people'] );
+		$sum['emails']  += count( $r['emails'] );
+		$sum['phones']  += $texts ? count( $r['phones'] ) : 0;
 		$sum['devices'] += chkm_alert_push_devices( $r['user_ids'] );
 		if ( ! $r['emails'] && ( ! $texts || ! $r['phones'] ) && ! $r['user_ids'] ) {
 			++$sum['unreachable'];
@@ -461,7 +461,7 @@ function chkm_send_alert( array $target, $message, $template = 'custom' ) {
 	$now      = current_time( 'mysql', true );
 	$wpdb->insert(
 		chkm_table( 'alerts' ),
-		[
+		array(
 			'workspace_id' => (int) $ws->id,
 			'event_id'     => $target['event'] ? (int) $target['event']->id : 0,
 			'room_id'      => $target['room'] ? (int) $target['room']->id : null,
@@ -474,7 +474,7 @@ function chkm_send_alert( array $target, $message, $template = 'custom' ) {
 			'families'     => count( $recipients ),
 			'created_at'   => $now,
 			'expires_at'   => gmdate( 'Y-m-d H:i:s', time() + CHKM_ALERT_BANNER_SECONDS ),
-		]
+		)
 	);
 	$alert_id = (int) $wpdb->insert_id;
 	if ( ! $alert_id ) {
@@ -490,15 +490,15 @@ function chkm_send_alert( array $target, $message, $template = 'custom' ) {
 	$tz      = chkm_site_timezone();
 	$time    = wp_date( get_option( 'time_format' ), time(), $tz );
 	$sms     = chkm_alert_text_body( $ws->name, $message );
-	$totals  = [
+	$totals  = array(
 		'emails' => 0,
 		'texts'  => 0,
 		'pushes' => 0,
 		'failed' => 0,
-	];
+	);
 	foreach ( $recipients as $r ) {
-		$email_results = [];
-		$text_results  = [];
+		$email_results = array();
+		$text_results  = array();
 		$devices       = chkm_alert_push_devices( $r['user_ids'] );
 		$pushed        = 0;
 		if ( ! $practice ) {
@@ -506,16 +506,16 @@ function chkm_send_alert( array $target, $message, $template = 'custom' ) {
 			foreach ( array_unique( array_map( 'absint', $r['user_ids'] ) ) as $uid ) {
 				$pushed += chkm_push_to_user(
 					$uid,
-					[
+					array(
 						'title' => $subject,
 						'body'  => $message,
 						'url'   => chkm_app_url(),
 						'tag'   => 'chkm-alert-' . $alert_id,
-					],
-					[
+					),
+					array(
 						'urgent' => true,
 						'ttl'    => CHKM_ALERT_BANNER_SECONDS,
-					]
+					)
 				);
 			}
 			/* translators: 1: names of the people checked in, 2: place */
@@ -524,7 +524,7 @@ function chkm_send_alert( array $target, $message, $template = 'custom' ) {
 			$by   = sprintf( __( 'Sent by %1$s at %2$s.', 'checkmate-checkin' ), $sender->display_name, $time );
 			$body = $message . "\n\n" . $why . "\n\n" . $by . "\n\n" . chkm_app_url();
 			foreach ( $r['emails'] as $email ) {
-				$email_results[] = chkm_mail( $email, $subject, $body, [ 'X-Priority: 1 (Highest)', 'Importance: High' ], [], $org_id );
+				$email_results[] = chkm_mail( $email, $subject, $body, array( 'X-Priority: 1 (Highest)', 'Importance: High' ), array(), $org_id );
 			}
 			if ( $texts ) {
 				foreach ( $r['phones'] as $phone ) {
@@ -532,16 +532,16 @@ function chkm_send_alert( array $target, $message, $template = 'custom' ) {
 				}
 			}
 		}
-		$email_status = $practice ? 'practice' : chkm_alert_delivery_status( $email_results );
-		$text_status  = $practice ? 'practice' : ( $texts ? chkm_alert_delivery_status( $text_results ) : ( $r['phones'] ? 'off' : 'none' ) );
-		$push_status  = $practice ? 'practice' : chkm_alert_push_status( $devices, $pushed );
+		$email_status      = $practice ? 'practice' : chkm_alert_delivery_status( $email_results );
+		$text_status       = $practice ? 'practice' : ( $texts ? chkm_alert_delivery_status( $text_results ) : ( $r['phones'] ? 'off' : 'none' ) );
+		$push_status       = $practice ? 'practice' : chkm_alert_push_status( $devices, $pushed );
 		$totals['pushes'] += $pushed;
 		$totals['emails'] += count( array_filter( $email_results ) );
 		$totals['texts']  += count( array_filter( $text_results ) );
 		$totals['failed'] += count( $email_results ) - count( array_filter( $email_results ) ) + count( $text_results ) - count( array_filter( $text_results ) );
 		$wpdb->insert(
 			chkm_table( 'alert_recipients' ),
-			[
+			array(
 				'alert_id'     => $alert_id,
 				'household_id' => $r['household_id'] ? $r['household_id'] : null,
 				'label'        => mb_substr( $r['label'], 0, 191 ),
@@ -553,25 +553,25 @@ function chkm_send_alert( array $target, $message, $template = 'custom' ) {
 				'text_status'  => $text_status,
 				'push_status'  => $push_status,
 				'push_devices' => $devices,
-			]
+			)
 		);
 	}
 	$wpdb->update(
 		chkm_table( 'alerts' ),
-		[
+		array(
 			'emails_sent' => $totals['emails'],
 			'texts_sent'  => $totals['texts'],
 			'pushes_sent' => $totals['pushes'],
 			'failed'      => $totals['failed'],
-		],
-		[ 'id' => $alert_id ]
+		),
+		array( 'id' => $alert_id )
 	);
 	chkm_log(
 		$practice ? 'alert_practice' : 'alert_sent',
 		(int) $ws->id,
 		'alert',
 		$alert_id,
-		[
+		array(
 			'place'    => $target['place'],
 			'template' => $template,
 			'families' => count( $recipients ),
@@ -579,7 +579,7 @@ function chkm_send_alert( array $target, $message, $template = 'custom' ) {
 			'texts'    => $totals['texts'],
 			'pushes'   => $totals['pushes'],
 			'failed'   => $totals['failed'],
-		]
+		)
 	);
 	/**
 	 * After an urgent message was sent (or recorded as practice).
@@ -633,7 +633,7 @@ function chkm_get_recent_alerts( array $workspace_ids, $limit = 10 ) {
 	global $wpdb;
 	$ids = array_filter( array_map( 'absint', $workspace_ids ) );
 	if ( ! $ids ) {
-		return [];
+		return array();
 	}
 	$table = chkm_table( 'alerts' );
 	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names from chkm_table() and $wpdb; ids are integers.
@@ -652,9 +652,9 @@ function chkm_active_alerts_for_user( $user_id ) {
 	global $wpdb;
 	$user_id = absint( $user_id );
 	if ( ! $user_id ) {
-		return [];
+		return array();
 	}
-	$household_ids = [];
+	$household_ids = array();
 	foreach ( chkm_get_households_for_user( $user_id ) as $home ) {
 		if ( $home->is_owner ) {
 			$household_ids[] = (int) $home->id;
@@ -685,11 +685,11 @@ function chkm_mark_alert_seen( $recipient_id, $user_id ) {
 		if ( (int) $row->id === absint( $recipient_id ) ) {
 			return (bool) $wpdb->update(
 				chkm_table( 'alert_recipients' ),
-				[
+				array(
 					'seen_at' => current_time( 'mysql', true ),
 					'seen_by' => absint( $user_id ),
-				],
-				[ 'id' => (int) $row->id ]
+				),
+				array( 'id' => (int) $row->id )
 			);
 		}
 	}
@@ -709,10 +709,10 @@ function chkm_grant_send_alerts_to_messengers() {
 	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table().
 	foreach ( (array) $wpdb->get_results( "SELECT id, permissions FROM {$table}" ) as $row ) {
 		$perms = json_decode( (string) $row->permissions, true );
-		$perms = is_array( $perms ) ? $perms : [];
+		$perms = is_array( $perms ) ? $perms : array();
 		if ( in_array( 'message_people', $perms, true ) && ! in_array( 'send_alerts', $perms, true ) ) {
 			$perms[] = 'send_alerts';
-			$wpdb->update( $table, [ 'permissions' => wp_json_encode( chkm_sanitize_permissions( $perms ) ) ], [ 'id' => (int) $row->id ] );
+			$wpdb->update( $table, array( 'permissions' => wp_json_encode( chkm_sanitize_permissions( $perms ) ) ), array( 'id' => (int) $row->id ) );
 		}
 	}
 	update_option( 'chkm_send_alerts_granted', 1, false );
@@ -746,7 +746,7 @@ function chkm_handle_alert() {
 		if ( 0 === strpos( $who, 'room:' ) ) {
 			$post['scope']   = 'room';
 			$post['room_id'] = absint( substr( $who, 5 ) );
-		} elseif ( in_array( $who, [ 'event', 'workspace' ], true ) ) {
+		} elseif ( in_array( $who, array( 'event', 'workspace' ), true ) ) {
 			$post['scope'] = $who;
 		}
 		$target = chkm_alert_target( $post );
@@ -760,10 +760,10 @@ function chkm_handle_alert() {
 		if ( '' === $message && 'custom' !== $template ) {
 			$message = chkm_alert_fill( $templates[ $template ]['text'], $target['place'] );
 		}
-		$back = [
+		$back = array(
 			's'     => 'alert',
 			'scope' => $target['scope'],
-		];
+		);
 		if ( $target['event'] ) {
 			$back['event'] = (int) $target['event']->id;
 		} else {
@@ -773,23 +773,23 @@ function chkm_handle_alert() {
 			$back['room'] = (int) $target['room']->id;
 		}
 		if ( '' === $message ) {
-			wp_safe_redirect( chkm_app_url( array_merge( $back, [ 'm' => 'alert_empty' ] ) ) );
+			wp_safe_redirect( chkm_app_url( array_merge( $back, array( 'm' => 'alert_empty' ) ) ) );
 			exit;
 		}
 		$token = strtolower( chkm_random_string( 20, 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789' ) );
 		set_transient(
 			'chkm_alert_' . $uid . '_' . $token,
-			[
+			array(
 				'scope'        => $target['scope'],
 				'event_id'     => $target['event'] ? (int) $target['event']->id : 0,
 				'room_id'      => $target['room'] ? (int) $target['room']->id : 0,
 				'workspace_id' => (int) $target['workspace']->id,
 				'template'     => $template,
 				'message'      => $message,
-			],
+			),
 			30 * MINUTE_IN_SECONDS
 		);
-		wp_safe_redirect( chkm_app_url( [ 's' => 'alert', 'review' => $token ] ) );
+		wp_safe_redirect( chkm_app_url( array( 's' => 'alert', 'review' => $token ) ) );
 		exit;
 	}
 
@@ -798,7 +798,7 @@ function chkm_handle_alert() {
 		$draft = '' !== $token ? get_transient( 'chkm_alert_' . $uid . '_' . $token ) : false;
 		if ( ! is_array( $draft ) ) {
 			// Sent already (a second tap), or too old.
-			wp_safe_redirect( chkm_app_url( [ 's' => 'alert', 'm' => 'alert_gone' ] ) );
+			wp_safe_redirect( chkm_app_url( array( 's' => 'alert', 'm' => 'alert_gone' ) ) );
 			exit;
 		}
 		delete_transient( 'chkm_alert_' . $uid . '_' . $token );
@@ -808,10 +808,10 @@ function chkm_handle_alert() {
 		}
 		$id = chkm_send_alert( $target, $draft['message'], $draft['template'] );
 		if ( is_wp_error( $id ) ) {
-			wp_safe_redirect( chkm_app_url( [ 's' => 'alert', 'm' => 'alert_' . $id->get_error_code() ] ) );
+			wp_safe_redirect( chkm_app_url( array( 's' => 'alert', 'm' => 'alert_' . $id->get_error_code() ) ) );
 			exit;
 		}
-		wp_safe_redirect( chkm_app_url( [ 's' => 'alert', 'id' => $id, 'm' => 'alert_sent' ] ) );
+		wp_safe_redirect( chkm_app_url( array( 's' => 'alert', 'id' => $id, 'm' => 'alert_sent' ) ) );
 		exit;
 	}
 	wp_safe_redirect( chkm_app_url() );
@@ -824,12 +824,12 @@ function chkm_handle_alert() {
  * @return array<string, array{0: bool, 1: string}>
  */
 function chkm_alert_messages() {
-	return [
-		'alert_sent'   => [ true, __( 'Sent. Here is what happened for each family.', 'checkmate-checkin' ) ],
-		'alert_empty'  => [ false, __( 'Write a message first.', 'checkmate-checkin' ) ],
-		'alert_gone'   => [ false, __( 'That message was already sent or is too old. Check the list below before you send again.', 'checkmate-checkin' ) ],
-		'alert_nobody' => [ false, __( 'Nobody is checked in there right now.', 'checkmate-checkin' ) ],
-		'alert_db'     => [ false, __( 'The message could not be saved. Please try again.', 'checkmate-checkin' ) ],
-		'alert_target' => [ false, __( 'That activity is not open to you here.', 'checkmate-checkin' ) ],
-	];
+	return array(
+		'alert_sent'   => array( true, __( 'Sent. Here is what happened for each family.', 'checkmate-checkin' ) ),
+		'alert_empty'  => array( false, __( 'Write a message first.', 'checkmate-checkin' ) ),
+		'alert_gone'   => array( false, __( 'That message was already sent or is too old. Check the list below before you send again.', 'checkmate-checkin' ) ),
+		'alert_nobody' => array( false, __( 'Nobody is checked in there right now.', 'checkmate-checkin' ) ),
+		'alert_db'     => array( false, __( 'The message could not be saved. Please try again.', 'checkmate-checkin' ) ),
+		'alert_target' => array( false, __( 'That activity is not open to you here.', 'checkmate-checkin' ) ),
+	);
 }

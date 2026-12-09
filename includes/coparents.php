@@ -74,18 +74,18 @@ function chkm_household_leave_plan( $is_owner, array $coparent_users, $user_id )
 		)
 	);
 	if ( ! $is_owner ) {
-		return [
+		return array(
 			'action'    => 'remove_coparent',
 			'new_owner' => 0,
-		];
+		);
 	}
-	return $others ? [
+	return $others ? array(
 		'action'    => 'transfer',
 		'new_owner' => $others[0],
-	] : [
+	) : array(
 		'action'    => 'refuse',
 		'new_owner' => 0,
-	];
+	);
 }
 
 // ---------------------------------------------------------------------------
@@ -152,15 +152,15 @@ function chkm_delete_empty_household( $household_id ) {
 	if ( ! chkm_household_is_empty( $household_id ) ) {
 		return false;
 	}
-	foreach ( [ 'attendance', 'registrations' ] as $name ) {
+	foreach ( array( 'attendance', 'registrations' ) as $name ) {
 		$table = chkm_table( $name );
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table().
 		if ( (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$table} WHERE household_id = %d", $household_id ) ) ) {
 			return false;
 		}
 	}
-	$wpdb->delete( chkm_table( 'members' ), [ 'household_id' => $household_id ] ); // Removed (inactive) people.
-	return (bool) $wpdb->delete( chkm_table( 'households' ), [ 'id' => $household_id ] );
+	$wpdb->delete( chkm_table( 'members' ), array( 'household_id' => $household_id ) ); // Removed (inactive) people.
+	return (bool) $wpdb->delete( chkm_table( 'households' ), array( 'id' => $household_id ) );
 }
 
 // ---------------------------------------------------------------------------
@@ -181,7 +181,7 @@ function chkm_invite_coparent( $household, $email ) {
 	if ( ! $household || ! is_email( $email ) ) {
 		return 'bad_email';
 	}
-	$keepers = array_merge( [ (int) $household->owner_user_id ], array_map( 'intval', wp_list_pluck( chkm_get_coparents( (int) $household->id ), 'user_id' ) ) );
+	$keepers = array_merge( array( (int) $household->owner_user_id ), array_map( 'intval', wp_list_pluck( chkm_get_coparents( (int) $household->id ), 'user_id' ) ) );
 	foreach ( $keepers as $uid ) {
 		$keeper = $uid ? get_userdata( $uid ) : false;
 		if ( $keeper && 0 === strcasecmp( $keeper->user_email, $email ) ) {
@@ -196,7 +196,7 @@ function chkm_invite_coparent( $household, $email ) {
 	$now                  = time();
 	$ok                   = $wpdb->insert(
 		$table,
-		[
+		array(
 			'token_hash'   => $hash,
 			'email'        => $email,
 			'workspace_id' => 0,
@@ -205,12 +205,12 @@ function chkm_invite_coparent( $household, $email ) {
 			'invited_by'   => get_current_user_id() ? get_current_user_id() : null,
 			'created_at'   => gmdate( 'Y-m-d H:i:s', $now ),
 			'expires_at'   => gmdate( 'Y-m-d H:i:s', $now + CHKM_COPARENT_INVITE_DAYS * DAY_IN_SECONDS ),
-		]
+		)
 	);
 	if ( ! $ok ) {
 		return 'bad_email';
 	}
-	chkm_log( 'coparent_invited', null, 'household', (int) $household->id, [ 'email' => $email ] );
+	chkm_log( 'coparent_invited', null, 'household', (int) $household->id, array( 'email' => $email ) );
 	$from = wp_get_current_user();
 	$name = chkm_household_display_name( $household );
 	chkm_mail(
@@ -222,7 +222,7 @@ function chkm_invite_coparent( $household, $email ) {
 			__( "%1\$s invited you to keep %2\$s with them: check the children in and out, and edit the household's people, pickups and contact details.\n\nOpen this link to sign in, or create your account with this email address, and join:\n\n%3\$s\n\nThe link works for %4\$d days. If you don't know who this is, ignore this email.", 'checkmate-checkin' ),
 			$from->exists() ? $from->display_name : get_bloginfo( 'name' ),
 			$name,
-			chkm_account_url( [ 'chkm_invite' => $token ] ),
+			chkm_account_url( array( 'chkm_invite' => $token ) ),
 			CHKM_COPARENT_INVITE_DAYS
 		)
 	);
@@ -263,13 +263,13 @@ function chkm_revoke_household_invite( $household_id, $invite_id ) {
 	global $wpdb;
 	$ok = (bool) $wpdb->delete(
 		chkm_table( 'invites' ),
-		[
+		array(
 			'id'           => absint( $invite_id ),
 			'household_id' => absint( $household_id ),
-		]
+		)
 	);
 	if ( $ok ) {
-		chkm_log( 'coparent_invite_revoked', null, 'household', absint( $household_id ), [ 'invite' => absint( $invite_id ) ] );
+		chkm_log( 'coparent_invite_revoked', null, 'household', absint( $household_id ), array( 'invite' => absint( $invite_id ) ) );
 	}
 	return $ok;
 }
@@ -308,19 +308,19 @@ function chkm_join_household( $invite, $user_id ) {
 		$own && 'owner' === chkm_household_role( $own, $user->ID ) && chkm_household_is_empty( (int) $own->id ),
 		(int) $household->id
 	);
-	if ( in_array( $decision, [ 'wrong_email', 'has_household' ], true ) ) {
+	if ( in_array( $decision, array( 'wrong_email', 'has_household' ), true ) ) {
 		return $decision;
 	}
 	$claimed = $wpdb->update(
 		chkm_table( 'invites' ),
-		[
+		array(
 			'accepted_by' => $user->ID,
 			'accepted_at' => current_time( 'mysql', true ),
-		],
-		[
+		),
+		array(
 			'id'          => (int) $invite->id,
 			'accepted_at' => null,
-		]
+		)
 	);
 	if ( ! $claimed ) {
 		return 'bad_invite';
@@ -338,18 +338,18 @@ function chkm_join_household( $invite, $user_id ) {
 	if ( $row ) {
 		$wpdb->update(
 			$table,
-			[
+			array(
 				'user_id'      => $user->ID,
 				'email'        => '',
 				'co_parent'    => 1,
 				'relationship' => '' !== (string) $row->relationship ? $row->relationship : __( 'Parent', 'checkmate-checkin' ),
-			],
-			[ 'id' => (int) $row->id ]
+			),
+			array( 'id' => (int) $row->id )
 		);
 	} else {
 		$wpdb->insert(
 			$table,
-			[
+			array(
 				'household_id' => (int) $household->id,
 				'user_id'      => $user->ID,
 				'name'         => mb_substr( $user->display_name, 0, 191 ),
@@ -358,10 +358,10 @@ function chkm_join_household( $invite, $user_id ) {
 				'co_parent'    => 1,
 				'added_by'     => $invite->invited_by ? (int) $invite->invited_by : null,
 				'created_at'   => current_time( 'mysql', true ),
-			]
+			)
 		);
 	}
-	chkm_log( 'coparent_joined', null, 'household', (int) $household->id, [ 'user' => $user->ID ] );
+	chkm_log( 'coparent_joined', null, 'household', (int) $household->id, array( 'user' => $user->ID ) );
 	$inviter = $invite->invited_by ? get_userdata( (int) $invite->invited_by ) : false;
 	if ( $inviter ) {
 		chkm_mail(
@@ -407,7 +407,7 @@ function chkm_remove_coparent( $household, $adult_id ) {
 			continue;
 		}
 		chkm_remove_authorized_adult( (int) $household->id, (int) $row->id );
-		chkm_log( 'coparent_removed', null, 'household', (int) $household->id, [ 'user' => (int) $row->user_id ] );
+		chkm_log( 'coparent_removed', null, 'household', (int) $household->id, array( 'user' => (int) $row->user_id ) );
 		$gone = get_userdata( (int) $row->user_id );
 		if ( $gone ) {
 			chkm_mail(
@@ -447,7 +447,7 @@ function chkm_leave_household( $household, $user_id ) {
 			}
 		}
 	}
-	chkm_log( 'coparent_left', null, 'household', (int) $household->id, [ 'user' => $user_id ] );
+	chkm_log( 'coparent_left', null, 'household', (int) $household->id, array( 'user' => $user_id ) );
 	$owner = get_userdata( 'transfer' === $plan['action'] ? $plan['new_owner'] : (int) $household->owner_user_id );
 	$who   = get_userdata( $user_id );
 	if ( $owner && $who ) {
@@ -482,7 +482,7 @@ function chkm_pass_household_to( $household, $user_id ) {
 		}
 	}
 	chkm_set_household_owner( (int) $household->id, absint( $user_id ) );
-	chkm_log( 'household_owner_changed', null, 'household', (int) $household->id, [ 'user' => absint( $user_id ) ] );
+	chkm_log( 'household_owner_changed', null, 'household', (int) $household->id, array( 'user' => absint( $user_id ) ) );
 }
 
 add_action( 'deleted_user', 'chkm_households_forget_user' );
@@ -508,11 +508,11 @@ function chkm_households_forget_user( $user_id ) {
 	}
 	$wpdb->update(
 		chkm_table( 'authorized_adults' ),
-		[
+		array(
 			'user_id'   => null,
 			'co_parent' => 0,
-		],
-		[ 'user_id' => $user_id ]
+		),
+		array( 'user_id' => $user_id )
 	);
 }
 
@@ -536,7 +536,7 @@ function chkm_link_pending_pickups( $user ) {
 	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table().
 	$n = (int) $wpdb->query( $wpdb->prepare( "UPDATE {$table} SET user_id = %d, email = '' WHERE user_id IS NULL AND blocked = 0 AND email = %s", $user->ID, $user->user_email ) );
 	if ( $n ) {
-		chkm_log( 'pickups_linked', null, 'user', $user->ID, [ 'rows' => $n ] );
+		chkm_log( 'pickups_linked', null, 'user', $user->ID, array( 'rows' => $n ) );
 	}
 	return $n;
 }

@@ -19,7 +19,7 @@ function chkm_render_push_controls( $with_test = true ) {
 	<p class="chkm-push-status" data-push-status aria-live="polite"><?php esc_html_e( 'Checking this device…', 'checkmate-checkin' ); ?></p>
 	<p class="chkm-push-buttons">
 		<button type="button" class="chkm-button" data-push-on hidden><?php esc_html_e( 'Turn on notifications', 'checkmate-checkin' ); ?></button>
-		<a class="chkm-button" data-push-install hidden href="<?php echo esc_url( chkm_app_url( [ 'install' => '1' ] ) ); ?>"><?php esc_html_e( 'How to add the app', 'checkmate-checkin' ); ?></a>
+		<a class="chkm-button" data-push-install hidden href="<?php echo esc_url( chkm_app_url( array( 'install' => '1' ) ) ); ?>"><?php esc_html_e( 'How to add the app', 'checkmate-checkin' ); ?></a>
 		<?php if ( $with_test ) : ?>
 			<button type="button" class="chkm-button chkm-button-secondary" data-push-test hidden><?php esc_html_e( 'Send a test', 'checkmate-checkin' ); ?></button>
 		<?php endif; ?>
@@ -59,10 +59,10 @@ function chkm_render_app_notifications() {
 		<?php chkm_render_push_controls(); ?>
 		<?php
 		chkm_hint(
-			[
+			array(
 				__( 'With notifications on, pickup codes, check-in confirmations, volunteer reminders, registration messages and urgent messages come to this device. Without them, they come by email (or text, if you chose texts). Urgent messages always come by email too.', 'checkmate-checkin' ),
 				__( 'On iPhone and iPad, add the app to your Home Screen and open it from there first: Safari shows notifications only for installed apps. Signing out on a device turns its notifications off.', 'checkmate-checkin' ),
-			]
+			)
 		);
 		?>
 	</section>

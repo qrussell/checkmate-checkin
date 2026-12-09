@@ -32,12 +32,12 @@ define( 'CHKM_CARD_MAX_LENGTH', 10 );
  * @return array{mode: string, format: string, length: int, checkout: bool}
  */
 function chkm_card_defaults() {
-	return [
+	return array(
 		'mode'     => 'optional',
 		'format'   => 'digits',
 		'length'   => 2,
 		'checkout' => true,
-	];
+	);
 }
 
 /**
@@ -46,10 +46,10 @@ function chkm_card_defaults() {
  * @return array<string, string>
  */
 function chkm_card_formats() {
-	return [
+	return array(
 		'digits'  => __( 'Numbers only', 'checkmate-checkin' ),
 		'letters' => __( 'Letters and numbers', 'checkmate-checkin' ),
-	];
+	);
 }
 
 /**
@@ -62,9 +62,9 @@ function chkm_sanitize_card_settings( $raw ) {
 	if ( is_string( $raw ) ) {
 		$raw = json_decode( $raw, true );
 	}
-	$raw = is_array( $raw ) ? $raw : [];
+	$raw = is_array( $raw ) ? $raw : array();
 	$out = chkm_card_defaults();
-	if ( isset( $raw['mode'] ) && in_array( $raw['mode'], [ 'optional', 'required' ], true ) ) {
+	if ( isset( $raw['mode'] ) && in_array( $raw['mode'], array( 'optional', 'required' ), true ) ) {
 		$out['mode'] = $raw['mode'];
 	}
 	if ( isset( $raw['format'] ) && isset( chkm_card_formats()[ $raw['format'] ] ) ) {
@@ -153,16 +153,16 @@ function chkm_card_family_key( $household_id, $guest_phone, $fallback ) {
  * @return string[] Taken card numbers.
  */
 function chkm_card_conflicts( array $open, array $cards, $key ) {
-	$holders = [];
+	$holders = array();
 	foreach ( $open as $row ) {
 		$card = (string) ( $row->card_number ?? '' );
 		if ( '' !== $card ) {
 			$holders[ $card ][] = chkm_card_family_key( $row->household_id ?? 0, (string) ( $row->guest_phone ?? '' ), 'row' . ( $row->id ?? '' ) );
 		}
 	}
-	$taken = [];
+	$taken = array();
 	foreach ( array_unique( array_filter( array_map( 'strval', $cards ), 'strlen' ) ) as $card ) {
-		foreach ( $holders[ $card ] ?? [] as $holder ) {
+		foreach ( $holders[ $card ] ?? array() as $holder ) {
 			if ( $holder !== $key ) {
 				$taken[] = $card;
 				break;
@@ -196,8 +196,8 @@ function chkm_workspace_card_settings( $workspace ) {
  * @return array|null
  */
 function chkm_event_card_settings( $event ) {
-	static $cache = [];
-	$id = (int) ( $event->workspace_id ?? 0 );
+	static $cache = array();
+	$id           = (int) ( $event->workspace_id ?? 0 );
 	if ( ! array_key_exists( $id, $cache ) ) {
 		$cache[ $id ] = chkm_workspace_card_settings( chkm_event_workspace( $event ) );
 	}
@@ -216,7 +216,7 @@ function chkm_event_card_settings( $event ) {
 function chkm_attach_card_numbers( $event, array $people, array $typed, $key_of = null ) {
 	$settings = chkm_event_card_settings( $event );
 	if ( ! $settings ) {
-		return [ $people, '' ];
+		return array( $people, '' );
 	}
 	foreach ( $people as $i => $person ) {
 		if ( 'child' !== ( $person['member_type'] ?? '' ) ) {
@@ -226,15 +226,15 @@ function chkm_attach_card_numbers( $event, array $people, array $typed, $key_of 
 		$card = chkm_normalize_card_number( $typed[ $key ] ?? '', $settings );
 		if ( false === $card ) {
 			/* translators: 1: name, 2: what a card number looks like */
-			return [ $people, sprintf( __( 'Check the card number for %1$s. %2$s', 'checkmate-checkin' ), $person['first_name'], chkm_card_format_hint( $settings ) ) ];
+			return array( $people, sprintf( __( 'Check the card number for %1$s. %2$s', 'checkmate-checkin' ), $person['first_name'], chkm_card_format_hint( $settings ) ) );
 		}
 		if ( '' === $card && 'required' === $settings['mode'] ) {
 			/* translators: %s: name */
-			return [ $people, sprintf( __( 'Enter the number on the card handed out for %s.', 'checkmate-checkin' ), $person['first_name'] ) ];
+			return array( $people, sprintf( __( 'Enter the number on the card handed out for %s.', 'checkmate-checkin' ), $person['first_name'] ) );
 		}
 		$people[ $i ]['card_number'] = $card;
 	}
-	return [ $people, '' ];
+	return array( $people, '' );
 }
 
 /**
@@ -295,13 +295,13 @@ function chkm_set_card_number( $event, $checkin, $card ) {
 					return (int) $row->id !== (int) $checkin->id;
 				}
 			);
-			$key   = chkm_card_family_key( $checkin->household_id, (string) $checkin->guest_phone, 'row' . $checkin->id );
-			$taken = '' === $card ? [] : chkm_card_conflicts( $others, [ $card ], $key );
+			$key    = chkm_card_family_key( $checkin->household_id, (string) $checkin->guest_phone, 'row' . $checkin->id );
+			$taken  = '' === $card ? array() : chkm_card_conflicts( $others, array( $card ), $key );
 			if ( $taken ) {
 				return chkm_card_taken_message( $taken );
 			}
-			$wpdb->update( chkm_table( 'attendance' ), [ 'card_number' => $card ], [ 'id' => (int) $checkin->id ] );
-			chkm_log( 'card_set', (int) ( $event->workspace_id ?? 0 ), 'attendance', (int) $checkin->id, [ 'card' => [ (string) $checkin->card_number, $card ] ] );
+			$wpdb->update( chkm_table( 'attendance' ), array( 'card_number' => $card ), array( 'id' => (int) $checkin->id ) );
+			chkm_log( 'card_set', (int) ( $event->workspace_id ?? 0 ), 'attendance', (int) $checkin->id, array( 'card' => array( (string) $checkin->card_number, $card ) ) );
 			return '';
 		}
 	);

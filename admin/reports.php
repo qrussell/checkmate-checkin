@@ -15,8 +15,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** Admin URL of CheckMate → Reports, with optional query args. */
-function chkm_reports_admin_url( array $args = [] ) {
-	return add_query_arg( array_merge( [ 'page' => 'chkm-reports' ], $args ), admin_url( 'admin.php' ) );
+function chkm_reports_admin_url( array $args = array() ) {
+	return add_query_arg( array_merge( array( 'page' => 'chkm-reports' ), $args ), admin_url( 'admin.php' ) );
 }
 
 /** The report date range asked for in this request. */
@@ -52,13 +52,13 @@ function chkm_report_date( $ymd, $format = '' ) {
  * @return string
  */
 function chkm_report_export_url( $kind, $workspace_id, array $range, $event_id = 0 ) {
-	$args = [
+	$args = array(
 		'action'    => 'chkm_report_export',
 		'kind'      => $kind,
 		'workspace' => (int) $workspace_id,
 		'event'     => (int) $event_id,
 		'range'     => $range['range'],
-	];
+	);
 	if ( 'custom' === $range['range'] ) {
 		$args['from'] = $range['from'];
 		$args['to']   = $range['to'];
@@ -79,11 +79,11 @@ function chkm_render_report_range_form( array $keep, array $range ) {
 	if ( chkm_manage_in_app() ) {
 		// In the app the same form reloads the app's screen (public/app-manage.php).
 		$action = chkm_app_url();
-		$query  = [];
+		$query  = array();
 		wp_parse_str( (string) wp_parse_url( $action, PHP_URL_QUERY ), $query );
 		$screen = 'chkm-events' === ( $keep['page'] ?? '' ) ? 'activities' : 'workspaces';
 		unset( $keep['page'] );
-		$keep = array_merge( $query, [ 's' => $screen ], $keep );
+		$keep = array_merge( $query, array( 's' => $screen ), $keep );
 	}
 	?>
 	<form method="get" action="<?php echo esc_url( $action ); ?>" class="chkm-report-range">
@@ -186,14 +186,14 @@ function chkm_render_workspace_dashboard_tab( $ws ) {
 	if ( ! chkm_can( 'view_reports', $ws->id ) ) {
 		return;
 	}
-	$tz      = chkm_site_timezone();
-	$range   = chkm_requested_report_range();
-	$rows    = chkm_get_report_checkins( $ws->id, $range['from'], $range['to'] );
-	$first   = chkm_get_first_time_keys( $ws->id, $range['from'], $range['to'] );
-	$sum     = chkm_summarize_attendance( $rows, $first, $range['from'], $range['to'], chkm_report_week_start(), $tz );
-	$events  = [];
-	$listed  = [];
-	foreach ( chkm_get_events( [ 'workspace_ids' => [ (int) $ws->id ] ] ) as $event ) {
+	$tz     = chkm_site_timezone();
+	$range  = chkm_requested_report_range();
+	$rows   = chkm_get_report_checkins( $ws->id, $range['from'], $range['to'] );
+	$first  = chkm_get_first_time_keys( $ws->id, $range['from'], $range['to'] );
+	$sum    = chkm_summarize_attendance( $rows, $first, $range['from'], $range['to'], chkm_report_week_start(), $tz );
+	$events = array();
+	$listed = array();
+	foreach ( chkm_get_events( array( 'workspace_ids' => array( (int) $ws->id ) ) ) as $event ) {
 		$events[ (int) $event->id ] = $event;
 		if ( isset( $sum['activities'][ (int) $event->id ] ) || 'open' === $event->status ) {
 			$listed[] = $event;
@@ -201,16 +201,16 @@ function chkm_render_workspace_dashboard_tab( $ws ) {
 	}
 	$regs    = chkm_registration_counts( wp_list_pluck( $listed, 'id' ) );
 	$has_reg = (bool) array_filter( $listed, function ( $e ) { return ! empty( $e->registration_enabled ); } ); // phpcs:ignore Generic.Functions.OpeningFunctionBraceKernighanRitchie.ContentAfterBrace,Generic.WhiteSpace.ScopeIndent.Incorrect -- short callback.
-	$rooms   = chkm_workspace_has_module( $ws, 'rooms' ) ? chkm_get_rooms( $ws->id ) : [];
+	$rooms   = chkm_workspace_has_module( $ws, 'rooms' ) ? chkm_get_rooms( $ws->id ) : array();
 	$methods = chkm_attendance_method_labels();
 	$limited = count( $rows ) >= CHKM_REPORT_ROW_LIMIT;
 	chkm_render_report_range_form(
-		[
+		array(
 			'page'      => 'chkm-workspaces',
 			'action'    => 'edit',
 			'workspace' => (int) $ws->id,
 			'tab'       => 'dashboard',
-		],
+		),
 		$range
 	);
 	if ( $limited ) {
@@ -374,7 +374,7 @@ function chkm_render_event_downloads( $event ) {
 	if ( ! $ws_id || ! chkm_can( 'view_reports', $ws_id ) || chkm_emergency_only( $ws_id ) ) {
 		return;
 	}
-	$range = chkm_report_range( [], chkm_site_today() );
+	$range = chkm_report_range( array(), chkm_site_today() );
 	?>
 	<p class="chkm-event-downloads">
 		<strong><?php esc_html_e( 'Download:', 'checkmate-checkin' ); ?></strong>
@@ -382,7 +382,7 @@ function chkm_render_event_downloads( $event ) {
 		<?php if ( ! empty( $event->registration_enabled ) ) : ?>
 			· <a href="<?php echo esc_url( chkm_report_export_url( 'registrations', $ws_id, $range, (int) $event->id ) ); ?>"><?php esc_html_e( 'Registrations (CSV)', 'checkmate-checkin' ); ?></a>
 		<?php endif; ?>
-		· <a href="<?php echo esc_url( chkm_workspaces_admin_url( [ 'action' => 'edit', 'workspace' => $ws_id, 'tab' => 'dashboard' ] ) ); ?>"><?php esc_html_e( 'Workspace dashboard', 'checkmate-checkin' ); ?></a>
+		· <a href="<?php echo esc_url( chkm_workspaces_admin_url( array( 'action' => 'edit', 'workspace' => $ws_id, 'tab' => 'dashboard' ) ) ); ?>"><?php esc_html_e( 'Workspace dashboard', 'checkmate-checkin' ); ?></a>
 	</p>
 	<?php
 }
@@ -423,7 +423,7 @@ function chkm_handle_report_export() {
 		chkm_send_csv( 'checkmate-overview-' . $range['from'] . '-to-' . $range['to'] . '.csv', chkm_overview_csv_rows( chkm_report_overview_lines( $range ) ) );
 	}
 	$ws = chkm_get_workspace( $ws_id );
-	if ( ! $ws || ! in_array( $kind, [ 'attendance', 'registrations' ], true ) || ! chkm_can( 'view_reports', $ws_id ) || chkm_emergency_only( $ws_id ) ) {
+	if ( ! $ws || ! in_array( $kind, array( 'attendance', 'registrations' ), true ) || ! chkm_can( 'view_reports', $ws_id ) || chkm_emergency_only( $ws_id ) ) {
 		chkm_forbidden();
 	}
 	$activity = $event ? chkm_get_event( $event ) : null;
@@ -438,35 +438,35 @@ function chkm_handle_report_export() {
 	$slug     = sanitize_title( $activity ? $activity->title : $ws->name );
 	$covers   = $activity ? $activity->title : $range['from'] . ' – ' . $range['to'];
 	if ( 'attendance' === $kind ) {
-		$titles = [];
-		foreach ( chkm_get_events( [ 'workspace_ids' => [ $ws_id ] ] ) as $e ) {
+		$titles = array();
+		foreach ( chkm_get_events( array( 'workspace_ids' => array( $ws_id ) ) ) as $e ) {
 			$titles[ (int) $e->id ] = $e->title;
 		}
-		$rooms = [];
+		$rooms = array();
 		foreach ( chkm_get_rooms( $ws_id ) as $room ) {
 			$rooms[ (int) $room->id ] = $room->name;
 		}
 		$rows = chkm_attendance_csv_rows(
 			chkm_get_report_checkins( $ws_id, $range['from'], $range['to'], $event ),
-			[
+			array(
 				'contacts'   => $contacts,
 				'events'     => $titles,
 				'rooms'      => $rooms,
-				'first_keys' => $activity ? [] : chkm_get_first_time_keys( $ws_id, $range['from'], $range['to'] ),
-			],
+				'first_keys' => $activity ? array() : chkm_get_first_time_keys( $ws_id, $range['from'], $range['to'] ),
+			),
 			$tz
 		);
 	} else {
 		$regs   = chkm_get_report_registrations( $ws_id, $range['from'], $range['to'], $event, $tz );
-		$fields = [];
-		$seen   = [];
+		$fields = array();
+		$seen   = array();
 		foreach ( $regs as $reg ) {
 			if ( isset( $seen[ (int) $reg->event_id ] ) ) {
 				continue;
 			}
 			$seen[ (int) $reg->event_id ] = true;
 			$e                            = chkm_get_event( (int) $reg->event_id );
-			foreach ( $e ? chkm_event_form_fields( $e ) : [] as $field ) {
+			foreach ( $e ? chkm_event_form_fields( $e ) : array() as $field ) {
 				if ( ! isset( $fields[ $field['key'] ] ) ) {
 					$fields[ $field['key'] ] = $field['label'];
 				}
@@ -479,12 +479,12 @@ function chkm_handle_report_export() {
 		$ws_id,
 		'workspace',
 		$ws_id,
-		[
+		array(
 			'kind'     => $kind,
 			'covers'   => $covers,
 			'rows'     => count( $rows ) - 1,
 			'contacts' => $contacts,
-		]
+		)
 	);
 	chkm_send_csv( 'checkmate-' . $kind . '-' . $slug . '-' . ( $activity ? chkm_site_today() : $range['from'] . '-to-' . $range['to'] ) . '.csv', $rows );
 }
@@ -497,7 +497,7 @@ function chkm_handle_report_export() {
  */
 function chkm_report_overview_workspaces() {
 	$ids = array_unique( array_merge( chkm_overseen_workspace_ids(), chkm_workspace_ids_where( 'view_reports' ) ) );
-	return $ids ? chkm_get_workspaces( [ 'ids' => $ids ] ) : [];
+	return $ids ? chkm_get_workspaces( array( 'ids' => $ids ) ) : array();
 }
 
 /**
@@ -509,8 +509,8 @@ function chkm_report_overview_workspaces() {
 function chkm_report_overview_lines( array $range ) {
 	$spaces = chkm_report_overview_workspaces();
 	$totals = chkm_workspace_report_totals( wp_list_pluck( $spaces, 'id' ), $range['from'], $range['to'], chkm_site_timezone() );
-	$orgs   = [];
-	$lines  = [];
+	$orgs   = array();
+	$lines  = array();
 	foreach ( $spaces as $ws ) {
 		$org_id = (int) $ws->organization_id;
 		if ( ! isset( $orgs[ $org_id ] ) ) {
@@ -519,13 +519,13 @@ function chkm_report_overview_lines( array $range ) {
 		}
 		$lines[ (int) $ws->id ] = array_merge(
 			$totals[ (int) $ws->id ],
-			[
+			array(
 				'ws'           => $ws,
 				'name'         => (string) $ws->name,
 				'organization' => $orgs[ $org_id ],
 				'type'         => chkm_workspace_type_label( $ws->ws_type ),
 				'status'       => chkm_workspace_status_label( $ws->status ),
-			]
+			)
 		);
 	}
 	return $lines;
@@ -536,14 +536,14 @@ function chkm_render_reports_page() {
 	$range = chkm_requested_report_range();
 	$lines = chkm_report_overview_lines( $range );
 	$orgs  = chkm_organizations_enabled();
-	$sum   = [
+	$sum   = array(
 		'activities' => 0,
 		'sessions'   => 0,
 		'check_ins'  => 0,
 		'people'     => 0,
 		'first_time' => 0,
 		'registered' => 0,
-	];
+	);
 	foreach ( $lines as $line ) {
 		foreach ( array_keys( $sum ) as $key ) {
 			$sum[ $key ] += $line[ $key ];
@@ -557,7 +557,7 @@ function chkm_render_reports_page() {
 		<?php endif; ?>
 		<hr class="wp-header-end">
 		<p class="description"><?php esc_html_e( 'Totals for each workspace you oversee or report on. Only numbers are shown here, never names. A workspace\'s own Dashboard, with names, is open to the people in it whose role includes reports.', 'checkmate-checkin' ); ?></p>
-		<?php chkm_render_report_range_form( [ 'page' => 'chkm-reports' ], $range ); ?>
+		<?php chkm_render_report_range_form( array( 'page' => 'chkm-reports' ), $range ); ?>
 		<?php if ( ! $lines ) : ?>
 			<p><?php esc_html_e( 'You do not oversee or report on any workspace.', 'checkmate-checkin' ); ?></p>
 		<?php else : ?>
@@ -582,14 +582,14 @@ function chkm_render_reports_page() {
 							<?php if ( chkm_can( 'view_reports', $id ) ) : ?>
 								<?php
 								$dash = chkm_workspaces_admin_url(
-									[
+									array(
 										'action'    => 'edit',
 										'workspace' => $id,
 										'tab'       => 'dashboard',
 										'range'     => $range['range'],
 										'from'      => $range['from'],
 										'to'        => $range['to'],
-									]
+									)
 								);
 								?>
 								<a href="<?php echo esc_url( $dash ); ?>"><?php chkm_render_workspace_badge( $line['ws'] ); ?></a>
@@ -601,7 +601,7 @@ function chkm_render_reports_page() {
 							<td><?php echo esc_html( $line['organization'] ); ?></td>
 						<?php endif; ?>
 						<td><?php echo esc_html( $line['status'] ); ?></td>
-						<?php foreach ( [ 'activities', 'sessions', 'check_ins', 'people', 'first_time', 'registered' ] as $key ) : ?>
+						<?php foreach ( array( 'activities', 'sessions', 'check_ins', 'people', 'first_time', 'registered' ) as $key ) : ?>
 							<td class="num"><?php echo esc_html( number_format_i18n( $line[ $key ] ) ); ?></td>
 						<?php endforeach; ?>
 					</tr>

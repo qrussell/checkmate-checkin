@@ -74,12 +74,12 @@ function chkm_store_photo( array $file ) {
 	if ( (int) $file['size'] > CHKM_PHOTO_MAX_BYTES ) {
 		return new WP_Error( 'size', __( 'That photo is too large (10 MB at most).', 'checkmate-checkin' ) );
 	}
-	$type = wp_check_filetype_and_ext( $file['tmp_name'], (string) ( $file['name'] ?? '' ), [
+	$type = wp_check_filetype_and_ext( $file['tmp_name'], (string) ( $file['name'] ?? '' ), array(
 		'jpg|jpeg' => 'image/jpeg',
 		'png'      => 'image/png',
 		'webp'     => 'image/webp',
 		'heic'     => 'image/heic',
-	] );
+	) );
 	$info = @getimagesize( $file['tmp_name'] ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- not an image is an expected answer.
 	if ( empty( $type['type'] ) && empty( $info['mime'] ) ) {
 		return new WP_Error( 'type', __( 'Choose a photo (JPEG, PNG or WebP).', 'checkmate-checkin' ) );
@@ -152,7 +152,7 @@ function chkm_set_photo( $kind, $id, $name ) {
 	if ( '' !== (string) $row->photo && $row->photo !== $name ) {
 		chkm_delete_photo_file( $row->photo );
 	}
-	return false !== $wpdb->update( 'adult' === $kind ? chkm_table( 'authorized_adults' ) : chkm_table( 'members' ), [ 'photo' => chkm_valid_photo_name( $name ) ? $name : '' ], [ 'id' => (int) $row->id ] );
+	return false !== $wpdb->update( 'adult' === $kind ? chkm_table( 'authorized_adults' ) : chkm_table( 'members' ), array( 'photo' => chkm_valid_photo_name( $name ) ? $name : '' ), array( 'id' => (int) $row->id ) );
 }
 
 /**
@@ -174,7 +174,7 @@ function chkm_may_view_household_photos( $household_id ) {
 	}
 	$station = $user_id ? null : chkm_acting_station();
 	if ( $station ) {
-		$spaces = chkm_station_can( $station, 'check_out', (int) $station->workspace_id ) ? [ (int) $station->workspace_id ] : [];
+		$spaces = chkm_station_can( $station, 'check_out', (int) $station->workspace_id ) ? array( (int) $station->workspace_id ) : array();
 	} else {
 		$spaces = chkm_workspace_ids_where( 'check_out' );
 		// Emergency access is for looking at records, not for staff work at a station.
@@ -208,12 +208,12 @@ function chkm_photo_url( $kind, $row ) {
 		return '';
 	}
 	return add_query_arg(
-		[
+		array(
 			'action' => 'chkm_photo',
 			'kind'   => 'adult' === $kind ? 'adult' : 'member',
 			'id'     => (int) $row->id,
 			'v'      => substr( $row->photo, 0, 8 ),
-		],
+		),
 		admin_url( 'admin-post.php' )
 	);
 }
@@ -269,10 +269,10 @@ add_action( 'admin_post_chkm_household_photo', 'chkm_handle_household_photo' );
 /** Form handler: a household's owner adds, replaces or removes a photo. */
 function chkm_handle_household_photo() {
 	check_admin_referer( 'chkm_household' );
-	$post = wp_unslash( $_POST );
-	$back = wp_validate_redirect( (string) ( $post['return'] ?? '' ), home_url( '/' ) );
-	$back = remove_query_arg( [ 'chkm_hh', 'chkm_form' ], $back );
-	$done = function ( $notice ) use ( $back ) {
+	$post      = wp_unslash( $_POST );
+	$back      = wp_validate_redirect( (string) ( $post['return'] ?? '' ), home_url( '/' ) );
+	$back      = remove_query_arg( array( 'chkm_hh', 'chkm_form' ), $back );
+	$done      = function ( $notice ) use ( $back ) {
 		wp_safe_redirect( add_query_arg( 'chkm_hh', $notice, $back ) . '#chkm-household' );
 		exit;
 	};
@@ -286,7 +286,7 @@ function chkm_handle_household_photo() {
 		chkm_set_photo( $kind, (int) $row->id, '' );
 		$done( 'photo_removed' );
 	}
-	$stored = chkm_store_photo( isset( $_FILES['photo'] ) && is_array( $_FILES['photo'] ) ? $_FILES['photo'] : [] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- checked and re-encoded by chkm_store_photo().
+	$stored = chkm_store_photo( isset( $_FILES['photo'] ) && is_array( $_FILES['photo'] ) ? $_FILES['photo'] : array() ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- checked and re-encoded by chkm_store_photo().
 	if ( is_wp_error( $stored ) ) {
 		$done( 'photo_failed' );
 	}

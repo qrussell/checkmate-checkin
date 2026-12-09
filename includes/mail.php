@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @param int             $org_id      Organization, 0 for the site.
  * @return bool
  */
-function chkm_mail( $to, $subject, $message, $headers = '', $attachments = [], $org_id = 0 ) {
+function chkm_mail( $to, $subject, $message, $headers = '', $attachments = array(), $org_id = 0 ) {
 	if ( function_exists( 'chkm_practice_blocks_mail' ) && chkm_practice_blocks_mail( $to ) ) {
 		// Practice: nothing leaves the site. Reported as sent, so practice runs like the real thing.
 		return true;

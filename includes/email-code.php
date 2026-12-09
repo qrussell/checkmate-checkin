@@ -164,11 +164,11 @@ function chkm_email_code_put( $token, array $flow ) {
  * @return string Flow token.
  */
 function chkm_email_code_start( array $data ) {
-	$email = strtolower( sanitize_email( (string) ( $data['email'] ?? '' ) ) );
-	$token = wp_generate_password( 32, false, false );
-	$code  = chkm_email_code_generate();
-	$user  = get_user_by( 'email', $email );
-	$flow  = [
+	$email    = strtolower( sanitize_email( (string) ( $data['email'] ?? '' ) ) );
+	$token    = wp_generate_password( 32, false, false );
+	$code     = chkm_email_code_generate();
+	$user     = get_user_by( 'email', $email );
+	$flow     = array(
 		'email'      => $email,
 		'first_name' => mb_substr( sanitize_text_field( (string) ( $data['first_name'] ?? '' ) ), 0, 100 ),
 		'last_name'  => mb_substr( sanitize_text_field( (string) ( $data['last_name'] ?? '' ) ), 0, 100 ),
@@ -178,7 +178,7 @@ function chkm_email_code_start( array $data ) {
 		'expires'    => time() + CHKM_EMAIL_CODE_TTL,
 		'tries'      => 0,
 		'verified'   => false,
-	];
+	);
 	$sent_key = 'chkm_ecm_' . md5( $email . wp_salt( 'nonce' ) );
 	$sent     = (int) get_transient( $sent_key );
 	if ( $sent >= CHKM_EMAIL_CODE_PER_EMAIL ) {
@@ -195,15 +195,15 @@ function chkm_email_code_start( array $data ) {
 			/* translators: %s: site name */
 			sprintf( __( '[%s] Sign in with your password', 'checkmate-checkin' ), $site ),
 			/* translators: 1: sign-in link, 2: reset password link */
-			sprintf( __( "Someone asked for a sign-in code for this email address. This account can change the website, so it signs in with its password only:\n\n%1\$s\n\nForgot your password? Reset it here:\n\n%2\$s\n\nIf it was not you, ignore this email: nothing changes.", 'checkmate-checkin' ), chkm_with_pass( chkm_account_url( [ 'view' => 'signin' ] ) ), wp_lostpassword_url() )
+			sprintf( __( "Someone asked for a sign-in code for this email address. This account can change the website, so it signs in with its password only:\n\n%1\$s\n\nForgot your password? Reset it here:\n\n%2\$s\n\nIf it was not you, ignore this email: nothing changes.", 'checkmate-checkin' ), chkm_with_pass( chkm_account_url( array( 'view' => 'signin' ) ) ), wp_lostpassword_url() )
 		);
 	} else {
 		$link = chkm_with_pass(
 			chkm_account_url(
-				[
+				array(
 					'chkm_ec'   => $token,
 					'chkm_code' => $code,
-				]
+				)
 			)
 		);
 		chkm_mail(
@@ -258,7 +258,7 @@ function chkm_email_code_check( $token, $typed ) {
 function chkm_email_code_complete( $token ) {
 	$flow = chkm_email_code_get( $token );
 	if ( ! $flow || empty( $flow['verified'] ) ) {
-		return [ 'bad', 0 ];
+		return array( 'bad', 0 );
 	}
 	$user        = get_user_by( 'email', $flow['email'] );
 	$invite      = '' !== $flow['invite'] ? chkm_get_invite( $flow['invite'] ) : null;
@@ -273,33 +273,33 @@ function chkm_email_code_complete( $token ) {
 			chkm_log( 'email_verified', null, 'user', $user->ID );
 			chkm_link_pending_pickups( $user );
 		}
-		if ( get_user_meta( $user->ID, 'chkm_pending', true ) && [ 'chkm_member' ] === array_values( $user->roles ) ) {
+		if ( get_user_meta( $user->ID, 'chkm_pending', true ) && array( 'chkm_member' ) === array_values( $user->roles ) ) {
 			$user->set_role( '' ); // Made before approvals held the role back: it comes with the approval.
 		}
 		chkm_sign_user_in( $user );
 		chkm_log( 'signed_in_by_code', null, 'user', $user->ID );
-		return [ 'signin', (int) $user->ID ];
+		return array( 'signin', (int) $user->ID );
 	}
 	if ( 'create' !== $outcome ) {
-		return [ $outcome, 0 ];
+		return array( $outcome, 0 );
 	}
 	$user_id = chkm_create_account(
-		[
+		array(
 			'first_name' => $flow['first_name'],
 			'last_name'  => $flow['last_name'],
 			'email'      => $flow['email'],
 			'password'   => '',
 			'by'         => 'email_code',
-		],
+		),
 		true,
 		'approval' === $mode && ! $invite_fits
 	);
 	if ( is_wp_error( $user_id ) ) {
-		return [ 'bad', 0 ];
+		return array( 'bad', 0 );
 	}
 	delete_transient( chkm_email_code_key( $token ) );
 	chkm_sign_user_in( get_userdata( $user_id ) );
-	return [ 'create', (int) $user_id ];
+	return array( 'create', (int) $user_id );
 }
 
 /**

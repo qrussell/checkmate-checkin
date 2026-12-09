@@ -18,8 +18,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** Admin URL of the organizations screen, with optional query args. */
-function chkm_orgs_admin_url( array $args = [] ) {
-	return add_query_arg( array_merge( [ 'page' => 'chkm-organizations' ], $args ), admin_url( 'admin.php' ) );
+function chkm_orgs_admin_url( array $args = array() ) {
+	return add_query_arg( array_merge( array( 'page' => 'chkm-organizations' ), $args ), admin_url( 'admin.php' ) );
 }
 
 add_action( 'admin_enqueue_scripts', 'chkm_orgs_assets' );
@@ -30,7 +30,7 @@ add_action( 'admin_enqueue_scripts', 'chkm_orgs_assets' );
  */
 function chkm_orgs_assets( $hook ) {
 	if ( '' !== chkm_admin_hook( 'orgs' ) && chkm_admin_hook( 'orgs' ) === $hook ) {
-		wp_enqueue_style( 'chkm-admin', CHKM_URL . 'assets/admin.css', [], CHKM_VERSION );
+		wp_enqueue_style( 'chkm-admin', CHKM_URL . 'assets/admin.css', array(), CHKM_VERSION );
 		chkm_enqueue_branding_admin();
 	}
 }
@@ -42,7 +42,7 @@ function chkm_orgs_assets( $hook ) {
  * @param string $notice Notice flag.
  */
 function chkm_org_redirect( $org_id, $notice ) {
-	$args = [ 'chkm_notice' => $notice ];
+	$args = array( 'chkm_notice' => $notice );
 	if ( $org_id ) {
 		$args['org'] = $org_id;
 	}
@@ -80,13 +80,13 @@ function chkm_handle_org() {
 			chkm_forbidden();
 		}
 		$new = chkm_create_organization(
-			[
+			array(
 				'name'     => $post['name'] ?? '',
 				'org_type' => sanitize_key( $post['org_type'] ?? '' ),
-			]
+			)
 		);
 		if ( $new ) {
-			chkm_log( 'org_created', null, 'organization', $new, [ 'name' => sanitize_text_field( $post['name'] ?? '' ) ] );
+			chkm_log( 'org_created', null, 'organization', $new, array( 'name' => sanitize_text_field( $post['name'] ?? '' ) ) );
 		}
 		chkm_org_redirect( (int) $new, $new ? 'created' : 'no_name' );
 	}
@@ -104,10 +104,10 @@ function chkm_handle_org() {
 			}
 			chkm_update_organization(
 				$org_id,
-				[
+				array(
 					'name'     => $post['name'] ?? '',
 					'org_type' => sanitize_key( $post['org_type'] ?? '' ),
-				]
+				)
 			);
 			if ( isset( $post['branding'] ) ) {
 				chkm_save_org_branding_settings( $org_id, $post['branding'] );
@@ -157,19 +157,19 @@ function chkm_handle_org() {
 
 /** Notice text for a chkm_notice flag. */
 function chkm_orgs_notice( $notice ) {
-	$messages = [
-		'created'       => [ 'success', __( 'Organization added. Give it an admin below; they can then add its workspaces.', 'checkmate-checkin' ) ],
-		'saved'         => [ 'success', __( 'Organization saved.', 'checkmate-checkin' ) ],
-		'admin_added'   => [ 'success', __( 'Organization admin added.', 'checkmate-checkin' ) ],
-		'admin_removed' => [ 'success', __( 'Organization admin removed.', 'checkmate-checkin' ) ],
-		'already'       => [ 'error', __( 'That person is already an admin of this organization.', 'checkmate-checkin' ) ],
-		'approved'      => [ 'success', __( 'Workspace approved. It is live now.', 'checkmate-checkin' ) ],
-		'deleted'       => [ 'success', __( 'Organization deleted.', 'checkmate-checkin' ) ],
-		'not_deleted'   => [ 'error', __( 'Only an organization with no workspaces, other than the main one, can be deleted. Move or delete its workspaces first.', 'checkmate-checkin' ) ],
-		'no_name'       => [ 'error', __( 'Give it a name.', 'checkmate-checkin' ) ],
-		'no_user'       => [ 'error', __( 'No account has that username or email. The person needs an account first.', 'checkmate-checkin' ) ],
-		'error'         => [ 'error', __( 'That could not be saved.', 'checkmate-checkin' ) ],
-	];
+	$messages = array(
+		'created'       => array( 'success', __( 'Organization added. Give it an admin below; they can then add its workspaces.', 'checkmate-checkin' ) ),
+		'saved'         => array( 'success', __( 'Organization saved.', 'checkmate-checkin' ) ),
+		'admin_added'   => array( 'success', __( 'Organization admin added.', 'checkmate-checkin' ) ),
+		'admin_removed' => array( 'success', __( 'Organization admin removed.', 'checkmate-checkin' ) ),
+		'already'       => array( 'error', __( 'That person is already an admin of this organization.', 'checkmate-checkin' ) ),
+		'approved'      => array( 'success', __( 'Workspace approved. It is live now.', 'checkmate-checkin' ) ),
+		'deleted'       => array( 'success', __( 'Organization deleted.', 'checkmate-checkin' ) ),
+		'not_deleted'   => array( 'error', __( 'Only an organization with no workspaces, other than the main one, can be deleted. Move or delete its workspaces first.', 'checkmate-checkin' ) ),
+		'no_name'       => array( 'error', __( 'Give it a name.', 'checkmate-checkin' ) ),
+		'no_user'       => array( 'error', __( 'No account has that username or email. The person needs an account first.', 'checkmate-checkin' ) ),
+		'error'         => array( 'error', __( 'That could not be saved.', 'checkmate-checkin' ) ),
+	);
 	if ( isset( $messages[ $notice ] ) ) {
 		printf( '<div class="notice notice-%1$s is-dismissible"><p>%2$s</p></div>', esc_attr( $messages[ $notice ][0] ), esc_html( $messages[ $notice ][1] ) );
 	}
@@ -263,7 +263,7 @@ function chkm_render_orgs_list( array $ids, $notice ) {
 			?>
 			<tr>
 				<td>
-					<a href="<?php echo esc_url( chkm_orgs_admin_url( [ 'org' => $org->id ] ) ); ?>"><strong><?php echo esc_html( $org->name ); ?></strong></a>
+					<a href="<?php echo esc_url( chkm_orgs_admin_url( array( 'org' => $org->id ) ) ); ?>"><strong><?php echo esc_html( $org->name ); ?></strong></a>
 					<?php if ( (int) $org->id === $main ) : ?>
 						<span class="description"><?php esc_html_e( '(main)', 'checkmate-checkin' ); ?></span>
 					<?php endif; ?>
@@ -324,7 +324,7 @@ function chkm_render_org_edit( $org, $notice ) {
 
 	<h2><?php esc_html_e( 'Workspaces', 'checkmate-checkin' ); ?></h2>
 	<?php if ( ! $spaces ) : ?>
-		<p><?php esc_html_e( 'No workspaces yet.', 'checkmate-checkin' ); ?> <a href="<?php echo esc_url( chkm_workspaces_admin_url( [ 'action' => 'new' ] ) ); ?>"><?php esc_html_e( 'Add one', 'checkmate-checkin' ); ?></a></p>
+		<p><?php esc_html_e( 'No workspaces yet.', 'checkmate-checkin' ); ?> <a href="<?php echo esc_url( chkm_workspaces_admin_url( array( 'action' => 'new' ) ) ); ?>"><?php esc_html_e( 'Add one', 'checkmate-checkin' ); ?></a></p>
 	<?php else : ?>
 		<table class="widefat striped chkm-narrow-table">
 			<thead><tr>
@@ -336,7 +336,7 @@ function chkm_render_org_edit( $org, $notice ) {
 			<tbody>
 			<?php foreach ( $spaces as $ws ) : ?>
 				<tr>
-					<td><a href="<?php echo esc_url( chkm_workspaces_admin_url( [ 'action' => 'edit', 'workspace' => $ws->id ] ) ); ?>"><?php chkm_render_workspace_badge( $ws ); ?></a></td>
+					<td><a href="<?php echo esc_url( chkm_workspaces_admin_url( array( 'action' => 'edit', 'workspace' => $ws->id ) ) ); ?>"><?php chkm_render_workspace_badge( $ws ); ?></a></td>
 					<td>
 						<?php
 						$owner = ! empty( $ws->owner_id ) ? get_userdata( (int) $ws->owner_id ) : null;

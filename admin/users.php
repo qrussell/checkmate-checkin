@@ -15,11 +15,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /** CheckMate access choices, by key. */
 function chkm_access_choices() {
-	return [
+	return array(
 		'none'    => __( 'None', 'checkmate-checkin' ),
 		'member'  => __( 'CheckMate Member: their household, check-in, and any workspace roles', 'checkmate-checkin' ),
 		'manager' => __( 'CheckMate Manager: oversees every workspace, keeps the People directory of their own workspaces (no WordPress admin rights)', 'checkmate-checkin' ),
-	];
+	);
 }
 
 /**
@@ -109,14 +109,14 @@ function chkm_users_column_value( $output, $column, $user_id ) {
 		return $output;
 	}
 	$user   = get_userdata( $user_id );
-	$labels = [
+	$labels = array(
 		'admin'   => __( 'Full (Administrator)', 'checkmate-checkin' ),
 		'manager' => __( 'Manager', 'checkmate-checkin' ),
 		'member'  => __( 'Member', 'checkmate-checkin' ),
 		'none'    => '—',
-	];
-	$out  = esc_html( $labels[ chkm_access_level( $user ? (array) $user->roles : [] ) ] );
-	$hold = chkm_account_hold( $user_id );
+	);
+	$out    = esc_html( $labels[ chkm_access_level( $user ? (array) $user->roles : array() ) ] );
+	$hold   = chkm_account_hold( $user_id );
 	if ( 'locked_account' === $hold ) {
 		$out .= '<br><em>' . esc_html__( 'Locked', 'checkmate-checkin' ) . '</em>';
 	} elseif ( 'pending' === $hold ) {

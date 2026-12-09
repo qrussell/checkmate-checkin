@@ -22,26 +22,26 @@ define( 'CHKM_TEXT_OPTION', 'chkm_text_settings' );
  * @return array{provider: string, twilio_sid: string, twilio_token: string, twilio_from: string, telnyx_key: string, telnyx_from: string}
  */
 function chkm_get_text_settings() {
-	$saved = get_option( CHKM_TEXT_OPTION, [] );
+	$saved = get_option( CHKM_TEXT_OPTION, array() );
 	return array_merge(
-		[
+		array(
 			'provider'     => '',
 			'twilio_sid'   => '',
 			'twilio_token' => '',
 			'twilio_from'  => '',
 			'telnyx_key'   => '',
 			'telnyx_from'  => '',
-		],
-		is_array( $saved ) ? $saved : []
+		),
+		is_array( $saved ) ? $saved : array()
 	);
 }
 
 /** Text message providers CheckMate sends through itself, by key. */
 function chkm_text_providers() {
-	return [
+	return array(
 		'twilio' => 'Twilio',
 		'telnyx' => 'Telnyx',
-	];
+	);
 }
 
 /**
@@ -100,36 +100,36 @@ function chkm_send_text( $to, $body ) {
 	if ( 'telnyx' === $s['provider'] ) {
 		$response = wp_remote_post(
 			'https://api.telnyx.com/v2/messages',
-			[
+			array(
 				'timeout' => 15,
-				'headers' => [
+				'headers' => array(
 					'Authorization' => 'Bearer ' . $s['telnyx_key'],
 					'Content-Type'  => 'application/json',
-				],
+				),
 				'body'    => wp_json_encode(
-					[
+					array(
 						'from' => chkm_e164( $s['telnyx_from'] ),
 						'to'   => chkm_e164( $to ),
 						'text' => $body,
-					]
+					)
 				),
-			]
+			)
 		);
 	} else {
 		$response = wp_remote_post(
 			'https://api.twilio.com/2010-04-01/Accounts/' . rawurlencode( $s['twilio_sid'] ) . '/Messages.json',
-			[
+			array(
 				'timeout' => 15,
-				'headers' => [
+				'headers' => array(
 					// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- HTTP Basic auth.
 					'Authorization' => 'Basic ' . base64_encode( $s['twilio_sid'] . ':' . $s['twilio_token'] ),
-				],
-				'body'    => [
+				),
+				'body'    => array(
 					'To'   => chkm_e164( $to ),
 					'From' => chkm_e164( $s['twilio_from'] ),
 					'Body' => $body,
-				],
-			]
+				),
+			)
 		);
 	}
 	$code = is_wp_error( $response ) ? 0 : (int) wp_remote_retrieve_response_code( $response );
@@ -189,7 +189,7 @@ function chkm_registration_message( $kind, array $vars, $short = false ) {
 			$lead    = __( 'Your registration is confirmed.', 'checkmate-checkin' );
 	}
 
-	$lines = [];
+	$lines = array();
 	if ( $short ) {
 		$lines[] = $vars['org'] . ': ' . $subject . '.';
 		$lines[] = $lead;
@@ -204,16 +204,16 @@ function chkm_registration_message( $kind, array $vars, $short = false ) {
 			/* translators: %s: link */
 			$lines[] = sprintf( __( 'View or cancel: %s', 'checkmate-checkin' ), $vars['manage_url'] );
 		}
-		return [
+		return array(
 			'subject' => $subject,
 			'body'    => implode( "\n", $lines ),
-		];
+		);
 	}
 
 	$lines[] = $lead;
 	$lines[] = '';
 	$lines[] = $event;
-	foreach ( [ 'when', 'location' ] as $key ) {
+	foreach ( array( 'when', 'location' ) as $key ) {
 		if ( '' !== $vars[ $key ] ) {
 			$lines[] = $vars[ $key ];
 		}
@@ -241,10 +241,10 @@ function chkm_registration_message( $kind, array $vars, $short = false ) {
 	}
 	$lines[] = '';
 	$lines[] = $vars['org'];
-	return [
+	return array(
 		'subject' => $subject,
 		'body'    => implode( "\n", $lines ),
-	];
+	);
 }
 
 /**
@@ -262,11 +262,11 @@ function chkm_notify_registration( $reg, $event, $kind, $start = null ) {
 	if ( function_exists( 'chkm_event_is_practice' ) && chkm_event_is_practice( $event ) ) {
 		return false; // Practice sign-ups are never messaged.
 	}
-	$people = [];
+	$people = array();
 	foreach ( chkm_get_registration_people( $reg->id ) as $person ) {
 		$people[] = trim( $person->first_name . ' ' . $person->last_name );
 	}
-	$vars  = [
+	$vars   = array(
 		'org'        => chkm_organization_name(),
 		'event'      => $event->title,
 		'when'       => null === $start ? chkm_event_when( $event ) : wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $start, chkm_site_timezone() ),
@@ -275,17 +275,17 @@ function chkm_notify_registration( $reg, $event, $kind, $start = null ) {
 		'people'     => $people,
 		'manage_url' => chkm_registration_manage_url( $event, $reg ),
 		'extra'      => (string) $event->confirmation_message,
-	];
-	$long  = chkm_registration_message( $kind, $vars );
-	$short = chkm_registration_message( $kind, $vars, true );
+	);
+	$long   = chkm_registration_message( $kind, $vars );
+	$short  = chkm_registration_message( $kind, $vars, true );
 	$result = chkm_send_message(
-		[
+		array(
 			'user_id' => (int) $reg->user_id,
 			'email'   => (string) $reg->email,
 			'phone'   => (string) $reg->phone,
 			'prefers' => (string) $reg->contact_method,
-		],
-		[
+		),
+		array(
 			'subject'      => $long['subject'],
 			'body'         => $long['body'],
 			'short'        => $short['body'],
@@ -296,7 +296,7 @@ function chkm_notify_registration( $reg, $event, $kind, $start = null ) {
 			'workspace_id' => (int) ( $reg->workspace_id ?? 0 ),
 			'event_id'     => (int) $event->id,
 			'org_id'       => chkm_mail_org_for_event( $event ),
-		]
+		)
 	);
 	return chkm_message_sent( $result );
 }

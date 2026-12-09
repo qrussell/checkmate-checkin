@@ -20,9 +20,9 @@ define( 'CHKM_SETTINGS_OPTION', 'chkm_settings' );
  * @return array{delete_on_uninstall: bool, self_serve: bool, self_serve_limit: int, offline: bool, offline_days: int, photos: bool, screening_days: int}
  */
 function chkm_get_settings() {
-	$saved = get_option( CHKM_SETTINGS_OPTION, [] );
+	$saved = get_option( CHKM_SETTINGS_OPTION, array() );
 	return array_merge(
-		[
+		array(
 			'delete_on_uninstall' => false,
 			'self_serve'          => false,
 			'organizations'       => false,
@@ -32,8 +32,8 @@ function chkm_get_settings() {
 			'offline_days'        => 7,
 			'photos'              => false,
 			'screening_days'      => 14,
-		],
-		is_array( $saved ) ? $saved : []
+		),
+		is_array( $saved ) ? $saved : array()
 	);
 }
 
@@ -51,7 +51,7 @@ add_action( 'admin_menu', 'chkm_admin_menu' );
  * is for Administrators and CheckMate Managers, Settings for Administrators.
  */
 function chkm_admin_menu() {
-	$hooks = [];
+	$hooks = array();
 	add_menu_page(
 		__( 'CheckMate', 'checkmate-checkin' ),
 		__( 'CheckMate', 'checkmate-checkin' ),
@@ -95,7 +95,7 @@ function chkm_admin_menu() {
 			'chkm_render_organizations_page'
 		);
 	}
-	$hooks['people']     = add_submenu_page(
+	$hooks['people']             = add_submenu_page(
 		'chkm-workspaces',
 		__( 'People', 'checkmate-checkin' ),
 		__( 'People', 'checkmate-checkin' ),
@@ -103,7 +103,7 @@ function chkm_admin_menu() {
 		'chkm-households',
 		'chkm_render_households_page'
 	);
-	$hooks['settings']   = add_submenu_page(
+	$hooks['settings']           = add_submenu_page(
 		'chkm-workspaces',
 		__( 'CheckMate Settings', 'checkmate-checkin' ),
 		__( 'Settings', 'checkmate-checkin' ),
@@ -130,47 +130,47 @@ function chkm_register_settings() {
 	register_setting(
 		'chkm_settings_group',
 		CHKM_SETTINGS_OPTION,
-		[
+		array(
 			'type'              => 'array',
 			'sanitize_callback' => 'chkm_sanitize_settings',
-			'default'           => [],
-		]
+			'default'           => array(),
+		)
 	);
 	register_setting(
 		'chkm_settings_group',
 		CHKM_SIGNIN_OPTION,
-		[
+		array(
 			'type'              => 'array',
 			'sanitize_callback' => 'chkm_sanitize_signin_settings',
-			'default'           => [],
-		]
+			'default'           => array(),
+		)
 	);
 	register_setting(
 		'chkm_settings_group',
 		CHKM_ACCESS_OPTION,
-		[
+		array(
 			'type'              => 'array',
 			'sanitize_callback' => 'chkm_sanitize_access_settings',
-			'default'           => [],
-		]
+			'default'           => array(),
+		)
 	);
 	register_setting(
 		'chkm_settings_group',
 		CHKM_BRANDING_OPTION,
-		[
+		array(
 			'type'              => 'array',
 			'sanitize_callback' => 'chkm_clean_branding',
-			'default'           => [],
-		]
+			'default'           => array(),
+		)
 	);
 	register_setting(
 		'chkm_settings_group',
 		CHKM_TEXT_OPTION,
-		[
+		array(
 			'type'              => 'array',
 			'sanitize_callback' => 'chkm_sanitize_text_settings',
-			'default'           => [],
-		]
+			'default'           => array(),
+		)
 	);
 }
 
@@ -202,19 +202,19 @@ function chkm_sanitize_access_settings( $input ) {
  * @return array
  */
 function chkm_sanitize_text_settings( $input ) {
-	$input    = is_array( $input ) ? $input : [];
+	$input    = is_array( $input ) ? $input : array();
 	$saved    = chkm_get_text_settings();
 	$token    = trim( (string) ( $input['twilio_token'] ?? '' ) );
 	$key      = trim( (string) ( $input['telnyx_key'] ?? '' ) );
 	$provider = (string) ( $input['provider'] ?? '' );
-	return [
+	return array(
 		'provider'     => array_key_exists( $provider, chkm_text_providers() ) ? $provider : '',
 		'twilio_sid'   => preg_replace( '/[^A-Za-z0-9]/', '', (string) ( $input['twilio_sid'] ?? '' ) ),
 		'twilio_token' => '' !== $token ? preg_replace( '/[^A-Za-z0-9]/', '', $token ) : $saved['twilio_token'],
 		'twilio_from'  => chkm_normalize_phone( $input['twilio_from'] ?? '' ),
 		'telnyx_key'   => '' !== $key ? preg_replace( '/[^A-Za-z0-9_\-]/', '', $key ) : $saved['telnyx_key'],
 		'telnyx_from'  => chkm_normalize_phone( $input['telnyx_from'] ?? '' ),
-	];
+	);
 }
 
 /**
@@ -225,21 +225,21 @@ function chkm_sanitize_text_settings( $input ) {
  * @return array
  */
 function chkm_sanitize_settings( $input ) {
-	$input = is_array( $input ) ? $input : [];
+	$input = is_array( $input ) ? $input : array();
 	if ( isset( $input['organization_name'] ) || isset( $input['organization_type'] ) ) {
 		chkm_update_organization(
 			chkm_default_organization_id(),
-			[
+			array(
 				'name'     => (string) ( $input['organization_name'] ?? '' ),
 				'org_type' => (string) ( $input['organization_type'] ?? '' ),
-			]
+			)
 		);
 	}
 	$orgs_on = ! empty( $input['organizations'] );
 	if ( $orgs_on && ! chkm_organizations_enabled() ) {
 		chkm_assign_workspaces_to_main_org();
 	}
-	return [
+	return array(
 		'organizations'       => $orgs_on,
 		'delete_on_uninstall' => ! empty( $input['delete_on_uninstall'] ),
 		'self_serve'          => ! empty( $input['self_serve'] ),
@@ -249,7 +249,7 @@ function chkm_sanitize_settings( $input ) {
 		'offline_days'        => max( 1, min( 30, absint( $input['offline_days'] ?? 7 ) ) ),
 		'photos'              => ! empty( $input['photos'] ),
 		'screening_days'      => max( 1, min( 90, absint( $input['screening_days'] ?? 14 ) ) ),
-	];
+	);
 }
 
 // The option_page_capability filter lets chkm_manage_settings save the form,
@@ -269,9 +269,9 @@ add_filter(
  * @param string $filename Download file name, without extension.
  */
 function chkm_enqueue_qr_assets( $url, $title, $filename ) {
-	wp_enqueue_style( 'chkm-admin', CHKM_URL . 'assets/admin.css', [], CHKM_VERSION );
-	wp_enqueue_script( 'chkm-qrcode', CHKM_URL . 'assets/vendor/qrcode.js', [], '1.4.4', true );
-	wp_enqueue_script( 'chkm-admin', CHKM_URL . 'assets/admin.js', [ 'chkm-qrcode' ], CHKM_VERSION, true );
+	wp_enqueue_style( 'chkm-admin', CHKM_URL . 'assets/admin.css', array(), CHKM_VERSION );
+	wp_enqueue_script( 'chkm-qrcode', CHKM_URL . 'assets/vendor/qrcode.js', array(), '1.4.4', true );
+	wp_enqueue_script( 'chkm-admin', CHKM_URL . 'assets/admin.js', array( 'chkm-qrcode' ), CHKM_VERSION, true );
 	wp_localize_script( 'chkm-admin', 'CHKM_ADMIN', chkm_qr_script_data( $url, $title, $filename ) );
 }
 
@@ -284,16 +284,16 @@ function chkm_enqueue_qr_assets( $url, $title, $filename ) {
  * @return array
  */
 function chkm_qr_script_data( $url, $title, $filename ) {
-	return [
+	return array(
 		'url'      => $url,
 		'title'    => $title,
 		'filename' => $filename,
-		'i18n'     => [
+		'i18n'     => array(
 			'copied'  => __( 'Copied', 'checkmate-checkin' ),
 			'confirm' => __( 'Make a new secret URL? The current URL and every printed QR code will stop working right away.', 'checkmate-checkin' ),
 			'scan'    => __( 'Scan to check in', 'checkmate-checkin' ),
-		],
-	];
+		),
+	);
 }
 
 add_action( 'admin_enqueue_scripts', 'chkm_settings_assets' );
@@ -403,10 +403,10 @@ function chkm_render_access_links() {
 	<div style="display:flex;flex-wrap:wrap;gap:32px;margin:16px 0">
 		<?php
 		foreach (
-			[
+			array(
 				'signin' => __( 'Sign in (opens the app)', 'checkmate-checkin' ),
 				'signup' => __( 'Create an account', 'checkmate-checkin' ),
-			] as $which => $label
+			) as $which => $label
 		) :
 			$url = chkm_access_link( $which );
 			?>
@@ -466,7 +466,7 @@ function chkm_render_settings_page() {
 		<p class="description">
 			<?php esc_html_e( 'This code opens a page listing every open event, so one printed sign works for all of them. Each event also has its own QR code under CheckMate → Events. The address contains a secret key, so keep it off public web pages.', 'checkmate-checkin' ); ?>
 		</p>
-		<?php chkm_render_qr_panel( chkm_checkin_url(), 'chkm_regenerate_key', [], 'chkm_regenerate_key' ); ?>
+		<?php chkm_render_qr_panel( chkm_checkin_url(), 'chkm_regenerate_key', array(), 'chkm_regenerate_key' ); ?>
 
 		<?php chkm_render_access_links(); ?>
 
@@ -677,7 +677,7 @@ function chkm_render_settings_page() {
 						<?php esc_html_e( 'Keep the result of screening questions for', 'checkmate-checkin' ); ?>
 						<input type="number" min="1" max="90" id="chkm-screening-days" class="small-text" name="<?php echo esc_attr( CHKM_SETTINGS_OPTION ); ?>[screening_days]" value="<?php echo esc_attr( (string) $settings['screening_days'] ); ?>">
 						<?php esc_html_e( 'days', 'checkmate-checkin' ); ?>
-						<p class="description"><?php esc_html_e( "Activities can ask yes or no health or screening questions at check-in. Only the result is kept with each check-in (passed, or let in by staff with the question that was flagged), shown to staff who may see medical notes, and wiped after this many days. Individual answers are never stored.", 'checkmate-checkin' ); ?></p>
+						<p class="description"><?php esc_html_e( 'Activities can ask yes or no health or screening questions at check-in. Only the result is kept with each check-in (passed, or let in by staff with the question that was flagged), shown to staff who may see medical notes, and wiped after this many days. Individual answers are never stored.', 'checkmate-checkin' ); ?></p>
 					</td>
 				</tr>
 				<tr>
@@ -722,11 +722,11 @@ function chkm_render_settings_page() {
  */
 function chkm_render_google_redirect_help() {
 	$uri      = chkm_google_redirect_uri();
-	$messages = [
+	$messages = array(
 		'http'         => __( 'This site\'s address starts with http://, and Google only accepts https:// redirect URIs. Turn on HTTPS for the site (and set the WordPress Address and Site Address under Settings → General to https://) before setting up Google sign-in.', 'checkmate-checkin' ),
 		'ip'           => __( 'This site\'s address is an IP address, and Google only accepts a domain name. Give the site a domain name first.', 'checkmate-checkin' ),
 		'private_host' => __( 'This site\'s address does not end in a public domain (such as .org or .com), and Google will refuse it. Google sign-in works once the site is on its public address.', 'checkmate-checkin' ),
-	];
+	);
 	echo '<p class="description">' . esc_html__( 'Authorized redirect URI. Copy it exactly as shown:', 'checkmate-checkin' ) . '</p>';
 	echo '<p class="chkm-url-row"><input type="text" id="chkm-google-redirect" class="code" readonly value="' . esc_attr( $uri ) . '" onfocus="this.select()"> ';
 	echo '<button type="button" class="button chkm-copy-field" data-target="chkm-google-redirect">' . esc_html__( 'Copy', 'checkmate-checkin' ) . '</button></p>';

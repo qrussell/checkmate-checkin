@@ -12,13 +12,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /** How long before an activity its reminder goes out, in hours; 0 is off. */
 function chkm_reminder_choices() {
-	return [
+	return array(
 		0   => __( 'No reminder', 'checkmate-checkin' ),
 		2   => __( '2 hours before', 'checkmate-checkin' ),
 		24  => __( '1 day before', 'checkmate-checkin' ),
 		48  => __( '2 days before', 'checkmate-checkin' ),
 		168 => __( '1 week before', 'checkmate-checkin' ),
-	];
+	);
 }
 
 /**
@@ -51,10 +51,10 @@ function chkm_reminder_due( $event, $now, \DateTimeZone $tz ) {
 	if ( $at <= $now || $at - $now > $hours * 3600 ) {
 		return null;
 	}
-	return [
+	return array(
 		'date'  => $start->format( 'Y-m-d' ),
 		'start' => $at,
-	];
+	);
 }
 
 add_action( 'init', 'chkm_schedule_registration_reminders' );

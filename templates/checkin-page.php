@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 $chkm_brand    = chkm_branding( $chkm_event ? chkm_branding_org_id( $chkm_event ) : 0 );
 $chkm_org_name = $chkm_brand['name'];
 $chkm_title    = $chkm_event ? $chkm_event->title : $chkm_org_name;
-$chkm_open     = $chkm_event ? [] : array_values( array_filter( chkm_get_events( [ 'status' => 'open' ] ), 'chkm_event_listed' ) );
+$chkm_open     = $chkm_event ? array() : array_values( array_filter( chkm_get_events( array( 'status' => 'open' ) ), 'chkm_event_listed' ) );
 ?><!DOCTYPE html>
 <html <?php language_attributes(); ?>>
 <head>
@@ -47,7 +47,7 @@ $chkm_open     = $chkm_event ? [] : array_values( array_filter( chkm_get_events(
 			<h1><?php echo esc_html( $chkm_event->title ); ?></h1>
 			<?php $chkm_when = chkm_event_when( $chkm_event ); ?>
 			<?php if ( '' !== $chkm_when || '' !== $chkm_event->location ) : ?>
-				<p class="chkm-meta"><?php echo esc_html( implode( ' · ', array_filter( [ $chkm_when, $chkm_event->location ] ) ) ); ?></p>
+				<p class="chkm-meta"><?php echo esc_html( implode( ' · ', array_filter( array( $chkm_when, $chkm_event->location ) ) ) ); ?></p>
 			<?php endif; ?>
 			<?php chkm_render_checkin( $chkm_event ); ?>
 		<?php else : ?>

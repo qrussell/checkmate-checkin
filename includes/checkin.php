@@ -135,9 +135,9 @@ function chkm_person_name( $first, $last ) {
  * @return array{0: array<int, array{first_name: string, last_name: string}>, 1: string} People, and an error ('' if none).
  */
 function chkm_parse_people_rows( $rows ) {
-	$people = [];
+	$people = array();
 	$error  = '';
-	foreach ( is_array( $rows ) ? $rows : [] as $row ) {
+	foreach ( is_array( $rows ) ? $rows : array() as $row ) {
 		if ( ! is_array( $row ) ) {
 			continue;
 		}
@@ -150,12 +150,12 @@ function chkm_parse_people_rows( $rows ) {
 			$error = __( 'Enter a first name for each person.', 'checkmate-checkin' );
 			continue;
 		}
-		$person = [
+		$person = array(
 			'first_name' => $first,
 			'last_name'  => $last,
-		];
+		);
 		// A guest child's age and grade, only to find their room, and their card number.
-		foreach ( [ 'age', 'grade', 'card' ] as $key ) {
+		foreach ( array( 'age', 'grade', 'card' ) as $key ) {
 			if ( isset( $row[ $key ] ) && is_scalar( $row[ $key ] ) && '' !== trim( (string) $row[ $key ] ) ) {
 				$person[ $key ] = trim( (string) $row[ $key ] );
 			}
@@ -166,7 +166,7 @@ function chkm_parse_people_rows( $rows ) {
 		/* translators: %d: number of people */
 		$error = sprintf( __( 'Check in at most %d people at a time.', 'checkmate-checkin' ), CHKM_MAX_PEOPLE_PER_CHECKIN );
 	}
-	return [ $people, $error ];
+	return array( $people, $error );
 }
 
 /**
@@ -179,9 +179,9 @@ function chkm_parse_people_rows( $rows ) {
  * @return array{0: array, 1: string} People, and an error message or ''.
  */
 function chkm_parse_family_rows( $rows, $today ) {
-	$people = [];
+	$people = array();
 	$error  = '';
-	foreach ( is_array( $rows ) ? $rows : [] as $row ) {
+	foreach ( is_array( $rows ) ? $rows : array() as $row ) {
 		if ( ! is_array( $row ) ) {
 			continue;
 		}
@@ -198,19 +198,19 @@ function chkm_parse_family_rows( $rows, $today ) {
 			/* translators: %s: first name */
 			$error = sprintf( __( "Check %s's date of birth: choose the month, day and year.", 'checkmate-checkin' ), $first );
 		}
-		$people[] = [
+		$people[] = array(
 			'first_name' => $first,
 			'last_name'  => $last,
 			'birthdate'  => chkm_sanitize_birthdate( $row['birthdate'] ?? '', $today ),
 			'grade'      => chkm_sanitize_grade( $row['grade'] ?? '' ),
 			'alerts'     => mb_substr( trim( wp_strip_all_tags( (string) ( $row['alerts'] ?? '' ) ) ), 0, 255 ),
-		];
+		);
 	}
 	if ( count( $people ) > CHKM_MAX_PEOPLE_PER_CHECKIN ) {
 		/* translators: %d: number of people */
 		$error = sprintf( __( 'Check in at most %d people at a time.', 'checkmate-checkin' ), CHKM_MAX_PEOPLE_PER_CHECKIN );
 	}
-	return [ $people, $error ];
+	return array( $people, $error );
 }
 
 // ---------------------------------------------------------------------------
@@ -269,7 +269,7 @@ function chkm_get_attendance( $id ) {
  * @return array<int, object>
  */
 function chkm_open_checkins_by_member( array $open ) {
-	$out = [];
+	$out = array();
 	foreach ( $open as $row ) {
 		if ( ! empty( $row->member_id ) ) {
 			$out[ (int) $row->member_id ] = $row;
@@ -285,7 +285,7 @@ function chkm_open_checkins_by_member( array $open ) {
  * @return array<int, object>
  */
 function chkm_open_checkins_by_registration_person( array $open ) {
-	$out = [];
+	$out = array();
 	foreach ( $open as $row ) {
 		if ( ! empty( $row->registration_person_id ) ) {
 			$out[ (int) $row->registration_person_id ] = $row;
@@ -315,13 +315,13 @@ function chkm_check_in( $event, array $people, array $ctx ) {
 			$open      = chkm_get_open_checkins( $event->id );
 			$by_member = chkm_open_checkins_by_member( $open );
 			$by_rp     = chkm_open_checkins_by_registration_person( $open );
-			$result    = [
-				'checked_in'  => [],
-				'skipped'     => [],
+			$result    = array(
+				'checked_in'  => array(),
+				'skipped'     => array(),
 				'pickup_code' => '',
-				'ids'         => [],
-			];
-			$new = [];
+				'ids'         => array(),
+			);
+			$new       = array();
 			foreach ( $people as $person ) {
 				$name = chkm_person_name( $person['first_name'], $person['last_name'] ?? '' );
 				// Sample families check in only to practice, real families only to real activities.
@@ -334,10 +334,10 @@ function chkm_check_in( $event, array $people, array $ctx ) {
 					$result['skipped'][] = $name;
 					continue;
 				}
-				$new[] = $person + [ 'name' => $name ];
+				$new[] = $person + array( 'name' => $name );
 			}
 			// A card another family holds stops the whole check-in, before anyone is recorded.
-			$cards = [];
+			$cards = array();
 			foreach ( $new as $person ) {
 				if ( 'child' === ( $person['member_type'] ?? '' ) && '' !== (string) ( $person['card_number'] ?? '' ) ) {
 					$cards[] = (string) $person['card_number'];
@@ -353,7 +353,7 @@ function chkm_check_in( $event, array $people, array $ctx ) {
 			}
 			$result['no_room'] = chkm_assign_rooms( $event, $new, $open );
 			if ( chkm_batch_needs_pickup_code( $event, $new ) ) {
-				$in_use = [];
+				$in_use = array();
 				foreach ( $open as $row ) {
 					if ( '' !== (string) $row->pickup_code ) {
 						$in_use[] = (string) $row->pickup_code;
@@ -366,7 +366,7 @@ function chkm_check_in( $event, array $people, array $ctx ) {
 			foreach ( $new as $person ) {
 				$child = 'child' === ( $person['member_type'] ?? '' );
 				$id    = chkm_record_attendance(
-					[
+					array(
 						'event_id'               => $event->id,
 						'workspace_id'           => $event->workspace_id ?? 0,
 						'action'                 => 'check_in',
@@ -387,7 +387,7 @@ function chkm_check_in( $event, array $people, array $ctx ) {
 						'created_at'             => $ctx['created_at'] ?? null,
 						'screening'              => $ctx['screening'] ?? '',
 						'screening_note'         => $ctx['screening_note'] ?? '',
-					]
+					)
 				);
 				if ( $id ) {
 					$result['ids'][]        = $id;
@@ -413,8 +413,8 @@ function chkm_check_out( $event, array $checkins, array $ctx ) {
 	return chkm_with_event_lock(
 		$event->id,
 		function () use ( $event, $checkins, $ctx ) {
-			$open  = [];
-			$names = [];
+			$open  = array();
+			$names = array();
 			foreach ( chkm_get_open_checkins( $event->id ) as $row ) {
 				$open[ (int) $row->id ] = true;
 			}
@@ -423,7 +423,7 @@ function chkm_check_out( $event, array $checkins, array $ctx ) {
 					continue;
 				}
 				$ok = chkm_record_attendance(
-					[
+					array(
 						'event_id'               => $event->id,
 						'workspace_id'           => $event->workspace_id ?? 0,
 						'action'                 => 'check_out',
@@ -440,7 +440,7 @@ function chkm_check_out( $event, array $checkins, array $ctx ) {
 						'room_id'                => $checkin->room_id ?? null,
 						'client_ref'             => $ctx['client_ref'] ?? null,
 						'created_at'             => $ctx['created_at'] ?? null,
-					]
+					)
 				);
 				if ( $ok ) {
 					$names[] = $checkin->member_name;
@@ -465,10 +465,10 @@ function chkm_event_attendance_counts( $event_id ) {
 	$session = chkm_session_filter_sql( $event_id );
 	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table(); $session from prepare().
 	$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT action, COUNT(*) AS n FROM {$table} WHERE event_id = %d {$session} GROUP BY action", absint( $event_id ) ) );
-	$out  = [
+	$out  = array(
 		'check_in'  => 0,
 		'check_out' => 0,
-	];
+	);
 	foreach ( $rows as $row ) {
 		if ( isset( $out[ $row->action ] ) ) {
 			$out[ $row->action ] = (int) $row->n;
@@ -504,7 +504,7 @@ function chkm_get_household( $id ) {
  */
 function chkm_update_household( $id, array $data ) {
 	global $wpdb;
-	$row = [ 'updated_at' => current_time( 'mysql', true ) ];
+	$row = array( 'updated_at' => current_time( 'mysql', true ) );
 	if ( isset( $data['household_name'] ) ) {
 		$row['household_name'] = mb_substr( sanitize_text_field( $data['household_name'] ), 0, 191 );
 	}
@@ -517,7 +517,7 @@ function chkm_update_household( $id, array $data ) {
 	if ( isset( $data['contact_method'] ) && in_array( $data['contact_method'], chkm_contact_methods(), true ) ) {
 		$row['contact_method'] = $data['contact_method'];
 	}
-	return false !== $wpdb->update( chkm_table( 'households' ), $row, [ 'id' => absint( $id ) ] );
+	return false !== $wpdb->update( chkm_table( 'households' ), $row, array( 'id' => absint( $id ) ) );
 }
 
 /**
@@ -532,11 +532,11 @@ function chkm_regenerate_household_code( $id ) {
 		$code = chkm_generate_household_code();
 		$ok   = $wpdb->update(
 			chkm_table( 'households' ),
-			[
+			array(
 				'household_code' => $code,
 				'updated_at'     => current_time( 'mysql', true ),
-			],
-			[ 'id' => absint( $id ) ]
+			),
+			array( 'id' => absint( $id ) )
 		);
 		if ( $ok ) {
 			return $code;
@@ -568,13 +568,13 @@ function chkm_get_members_by_ids( array $ids ) {
 	global $wpdb;
 	$ids = array_values( array_unique( array_filter( array_map( 'absint', $ids ) ) ) );
 	if ( ! $ids ) {
-		return [];
+		return array();
 	}
 	$table        = chkm_table( 'members' );
 	$placeholders = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
 	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- table name from chkm_table(); one %d per id.
 	$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} WHERE id IN ({$placeholders})", ...$ids ) );
-	$out  = [];
+	$out  = array();
 	foreach ( $rows as $row ) {
 		$out[ (int) $row->id ] = $row;
 	}
@@ -591,7 +591,7 @@ function chkm_get_members_by_ids( array $ids ) {
  */
 function chkm_update_household_member( $id, array $data ) {
 	global $wpdb;
-	$row = [ 'updated_at' => current_time( 'mysql', true ) ];
+	$row = array( 'updated_at' => current_time( 'mysql', true ) );
 	if ( isset( $data['first_name'] ) && '' !== trim( $data['first_name'] ) ) {
 		$row['first_name'] = mb_substr( sanitize_text_field( $data['first_name'] ), 0, 100 );
 	}
@@ -613,7 +613,7 @@ function chkm_update_household_member( $id, array $data ) {
 	if ( array_key_exists( 'grade', $data ) ) {
 		$row['grade'] = chkm_sanitize_grade( $data['grade'] );
 	}
-	return false !== $wpdb->update( chkm_table( 'members' ), $row, [ 'id' => absint( $id ) ] );
+	return false !== $wpdb->update( chkm_table( 'members' ), $row, array( 'id' => absint( $id ) ) );
 }
 
 /**
@@ -629,11 +629,11 @@ function chkm_remove_household_member( $id ) {
 	}
 	return false !== $wpdb->update(
 		chkm_table( 'members' ),
-		[
+		array(
 			'active'     => 0,
 			'updated_at' => current_time( 'mysql', true ),
-		],
-		[ 'id' => absint( $id ) ]
+		),
+		array( 'id' => absint( $id ) )
 	);
 }
 
@@ -668,7 +668,7 @@ function chkm_add_authorized_adult( $household_id, array $data ) {
 	}
 	$ok = $wpdb->insert(
 		chkm_table( 'authorized_adults' ),
-		[
+		array(
 			'household_id' => absint( $household_id ),
 			'user_id'      => ! empty( $data['user_id'] ) ? absint( $data['user_id'] ) : null,
 			'email'        => empty( $data['user_id'] ) && ! empty( $data['email'] ) && is_email( $data['email'] ) ? mb_substr( sanitize_email( $data['email'] ), 0, 191 ) : '',
@@ -678,7 +678,7 @@ function chkm_add_authorized_adult( $household_id, array $data ) {
 			'blocked'      => empty( $data['blocked'] ) ? 0 : 1,
 			'added_by'     => get_current_user_id() ? get_current_user_id() : null,
 			'created_at'   => current_time( 'mysql', true ),
-		]
+		)
 	);
 	return $ok ? (int) $wpdb->insert_id : false;
 }
@@ -698,10 +698,10 @@ function chkm_remove_authorized_adult( $household_id, $id ) {
 	}
 	return (bool) $wpdb->delete(
 		chkm_table( 'authorized_adults' ),
-		[
+		array(
 			'id'           => absint( $id ),
 			'household_id' => absint( $household_id ),
-		]
+		)
 	);
 }
 
@@ -717,7 +717,7 @@ function chkm_remove_authorized_adult( $household_id, $id ) {
 function chkm_get_households_for_user( $user_id ) {
 	global $wpdb;
 	if ( ! $user_id ) {
-		return [];
+		return array();
 	}
 	$households = chkm_table( 'households' );
 	$adults     = chkm_table( 'authorized_adults' );
@@ -801,11 +801,11 @@ function chkm_count_code_failure() {
  * @return array<string, string> Mode => label.
  */
 function chkm_checkin_modes() {
-	return [
+	return array(
 		'both'      => __( 'Families on their phones, or an attendant', 'checkmate-checkin' ),
 		'attendant' => __( 'An attendant: families show their pass', 'checkmate-checkin' ),
 		'family'    => __( 'Families on their phones (no attendant)', 'checkmate-checkin' ),
-	];
+	);
 }
 
 /**
@@ -852,17 +852,17 @@ function chkm_self_checkin_allowed( $event ) {
  *         it has an id (for its photo).
  */
 function chkm_household_handover_adults( $household_id ) {
-	$out       = [
-		'parents' => [],
-		'pickup'  => [],
-		'blocked' => [],
-	];
+	$out       = array(
+		'parents' => array(),
+		'pickup'  => array(),
+		'blocked' => array(),
+	);
 	$household = $household_id ? chkm_get_household( (int) $household_id ) : null;
 	if ( ! $household ) {
 		return $out;
 	}
-	$seen = [];
-	$add  = function ( $list, $row ) use ( &$out, &$seen ) {
+	$seen   = array();
+	$add    = function ( $list, $row ) use ( &$out, &$seen ) {
 		$key = strtolower( trim( (string) $row->name ) );
 		if ( '' === $key || isset( $seen[ $key ] ) ) {
 			return;
@@ -880,12 +880,12 @@ function chkm_household_handover_adults( $household_id ) {
 	if ( $owner ) {
 		$add(
 			'parents',
-			(object) [
+			(object) array(
 				'id'           => 0,
 				'name'         => (string) $owner->display_name,
 				'relationship' => '',
 				'photo'        => '',
-			]
+			)
 		);
 	}
 	foreach ( $adults as $adult ) {
@@ -901,12 +901,12 @@ function chkm_household_handover_adults( $household_id ) {
 		if ( 'child' !== $member->member_type ) {
 			$add(
 				'parents',
-				(object) [
+				(object) array(
 					'id'           => 0,
 					'name'         => chkm_person_name( $member->first_name, $member->last_name ),
 					'relationship' => '',
 					'photo'        => '',
-				]
+				)
 			);
 		}
 	}

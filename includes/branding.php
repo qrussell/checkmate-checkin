@@ -25,7 +25,7 @@ define( 'CHKM_DEFAULT_PRIMARY', '#2f6fde' );
  * @return array<string,string>
  */
 function chkm_branding_sources( $for_org = false ) {
-	$out = [];
+	$out = array();
 	if ( $for_org ) {
 		$out['inherit'] = __( 'Same as the site', 'checkmate-checkin' );
 	}
@@ -43,19 +43,19 @@ function chkm_branding_sources( $for_org = false ) {
  * @return array{source:string,logo_id:int,primary:string,header:string,show_name:bool}
  */
 function chkm_clean_branding( $input, $for_org = false ) {
-	$input   = is_array( $input ) ? $input : [];
+	$input   = is_array( $input ) ? $input : array();
 	$sources = chkm_branding_sources( $for_org );
 	$source  = (string) ( $input['source'] ?? '' );
 	if ( ! isset( $sources[ $source ] ) ) {
 		$source = $for_org ? 'inherit' : 'default';
 	}
-	return [
+	return array(
 		'source'    => $source,
 		'logo_id'   => absint( $input['logo_id'] ?? 0 ),
 		'primary'   => chkm_clean_hex( $input['primary'] ?? '' ),
 		'header'    => chkm_clean_hex( $input['header'] ?? '' ),
 		'show_name' => ! isset( $input['show_name'] ) || ! empty( $input['show_name'] ),
-	];
+	);
 }
 
 /**
@@ -78,7 +78,7 @@ function chkm_clean_hex( $value ) {
  * @return array
  */
 function chkm_get_branding_settings() {
-	return chkm_clean_branding( get_option( CHKM_BRANDING_OPTION, [] ) );
+	return chkm_clean_branding( get_option( CHKM_BRANDING_OPTION, array() ) );
 }
 
 /**
@@ -88,9 +88,9 @@ function chkm_get_branding_settings() {
  * @return array
  */
 function chkm_get_org_branding_settings( $org_id ) {
-	$all = get_option( CHKM_ORG_BRANDING_OPTION, [] );
-	$all = is_array( $all ) ? $all : [];
-	return chkm_clean_branding( $all[ absint( $org_id ) ] ?? [], true );
+	$all = get_option( CHKM_ORG_BRANDING_OPTION, array() );
+	$all = is_array( $all ) ? $all : array();
+	return chkm_clean_branding( $all[ absint( $org_id ) ] ?? array(), true );
 }
 
 /**
@@ -100,8 +100,8 @@ function chkm_get_org_branding_settings( $org_id ) {
  * @param mixed $input  Raw values.
  */
 function chkm_save_org_branding_settings( $org_id, $input ) {
-	$all = get_option( CHKM_ORG_BRANDING_OPTION, [] );
-	$all = is_array( $all ) ? $all : [];
+	$all                      = get_option( CHKM_ORG_BRANDING_OPTION, array() );
+	$all                      = is_array( $all ) ? $all : array();
 	$all[ absint( $org_id ) ] = chkm_clean_branding( $input, true );
 	update_option( CHKM_ORG_BRANDING_OPTION, $all, false );
 }
@@ -123,10 +123,10 @@ function chkm_site_brand() {
 	if ( '' === $logo ) {
 		$logo = (string) get_site_icon_url( 192 );
 	}
-	$palette = [];
+	$palette = array();
 	if ( function_exists( 'wp_get_global_settings' ) ) {
-		$colors = wp_get_global_settings( [ 'color', 'palette' ] );
-		foreach ( [ 'custom', 'theme' ] as $origin ) {
+		$colors = wp_get_global_settings( array( 'color', 'palette' ) );
+		foreach ( array( 'custom', 'theme' ) as $origin ) {
 			if ( ! empty( $colors[ $origin ] ) && is_array( $colors[ $origin ] ) ) {
 				foreach ( $colors[ $origin ] as $entry ) {
 					$hex = chkm_clean_hex( $entry['color'] ?? '' );
@@ -138,7 +138,7 @@ function chkm_site_brand() {
 		}
 	}
 	// Classic themes keep their colors as Customizer settings.
-	foreach ( [ 'primary_color', 'accent_color', 'link_color', 'header_textcolor' ] as $mod ) {
+	foreach ( array( 'primary_color', 'accent_color', 'link_color', 'header_textcolor' ) as $mod ) {
 		$hex = chkm_clean_hex( (string) get_theme_mod( $mod, '' ) );
 		if ( '' === $hex && 'header_textcolor' === $mod ) {
 			$hex = chkm_clean_hex( '#' . ltrim( (string) get_theme_mod( $mod, '' ), '#' ) );
@@ -147,10 +147,10 @@ function chkm_site_brand() {
 			$palette[ $mod ] = $hex;
 		}
 	}
-	return [
+	return array(
 		'logo'    => $logo,
 		'primary' => chkm_pick_brand_color( $palette ),
-	];
+	);
 }
 
 /**
@@ -160,7 +160,7 @@ function chkm_site_brand() {
  * @return string '' if none fits.
  */
 function chkm_pick_brand_color( array $palette ) {
-	foreach ( [ 'primary', 'brand', 'primary_color', 'accent', 'accent_color', 'secondary', 'vivid-cyan-blue', 'link_color' ] as $slug ) {
+	foreach ( array( 'primary', 'brand', 'primary_color', 'accent', 'accent_color', 'secondary', 'vivid-cyan-blue', 'link_color' ) as $slug ) {
 		if ( isset( $palette[ $slug ] ) && chkm_color_is_usable( $palette[ $slug ] ) ) {
 			return $palette[ $slug ];
 		}
@@ -205,9 +205,9 @@ function chkm_color_is_usable( $hex ) {
 function chkm_hex_rgb( $hex ) {
 	$hex = chkm_clean_hex( $hex );
 	if ( '' === $hex ) {
-		return [];
+		return array();
 	}
-	return [ hexdec( substr( $hex, 1, 2 ) ), hexdec( substr( $hex, 3, 2 ) ), hexdec( substr( $hex, 5, 2 ) ) ];
+	return array( hexdec( substr( $hex, 1, 2 ) ), hexdec( substr( $hex, 3, 2 ) ), hexdec( substr( $hex, 5, 2 ) ) );
 }
 
 /**
@@ -294,8 +294,8 @@ function chkm_branding_org_id( $event = null, $workspace = 0 ) {
  * @return array{source:string,logo:string,name:string,show_name:bool,primary:string,primary_ink:string,header:string,header_ink:string}
  */
 function chkm_branding( $org_id = 0 ) {
-	static $cache = [];
-	$org_id = absint( $org_id );
+	static $cache = array();
+	$org_id       = absint( $org_id );
 	if ( isset( $cache[ $org_id ] ) ) {
 		return $cache[ $org_id ];
 	}
@@ -328,7 +328,7 @@ function chkm_branding( $org_id = 0 ) {
 	// Buttons, links and headings sit on white: darken a light brand color
 	// until it reads there (WCAG AA, 4.5:1). The top bar keeps it as chosen.
 	$primary = chkm_readable_on_white( $primary );
-	$brand   = [
+	$brand   = array(
 		'source'      => $settings['source'],
 		'logo'        => $logo,
 		'name'        => $name,
@@ -337,7 +337,7 @@ function chkm_branding( $org_id = 0 ) {
 		'primary_ink' => chkm_ink_for( $primary ),
 		'header'      => $header,
 		'header_ink'  => chkm_ink_for( $header ),
-	];
+	);
 	/**
 	 * Filter the branding a CheckMate page shows.
 	 *
@@ -475,6 +475,6 @@ function chkm_render_branding_fields( $name, array $settings, $for_org = false )
  */
 function chkm_enqueue_branding_admin() {
 	wp_enqueue_media();
-	wp_enqueue_script( 'chkm-branding-admin', CHKM_URL . 'assets/branding-admin.js', [ 'jquery' ], CHKM_VERSION, true );
-	wp_enqueue_style( 'chkm-admin', CHKM_URL . 'assets/admin.css', [], CHKM_VERSION );
+	wp_enqueue_script( 'chkm-branding-admin', CHKM_URL . 'assets/branding-admin.js', array( 'jquery' ), CHKM_VERSION, true );
+	wp_enqueue_style( 'chkm-admin', CHKM_URL . 'assets/admin.css', array(), CHKM_VERSION );
 }

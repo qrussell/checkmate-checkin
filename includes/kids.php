@@ -26,11 +26,11 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @return array<int, string>
  */
 function chkm_grades() {
-	$out = [
+	$out = array(
 		-2 => __( 'Preschool (3)', 'checkmate-checkin' ),
 		-1 => __( 'Pre-K', 'checkmate-checkin' ),
 		0  => __( 'Kindergarten', 'checkmate-checkin' ),
-	];
+	);
 	for ( $g = 1; $g <= 12; $g++ ) {
 		/* translators: %d: school grade */
 		$out[ $g ] = sprintf( __( 'Grade %d', 'checkmate-checkin' ), $g );
@@ -64,8 +64,8 @@ function chkm_birthdate_from_input( $value ) {
 	if ( ! is_array( $value ) ) {
 		return is_scalar( $value ) ? trim( (string) $value ) : '';
 	}
-	$parts = [];
-	foreach ( [ 'y', 'm', 'd' ] as $key ) {
+	$parts = array();
+	foreach ( array( 'y', 'm', 'd' ) as $key ) {
 		$parts[ $key ] = isset( $value[ $key ] ) && is_scalar( $value[ $key ] ) ? preg_replace( '/\D/', '', (string) $value[ $key ] ) : '';
 	}
 	$chosen = array_filter( $parts, 'strlen' );
@@ -102,30 +102,30 @@ function chkm_birthdate_problem( $value, $today ) {
 function chkm_birthdate_field( $name, $value, $show_label = true ) {
 	global $wp_locale;
 	if ( is_array( $value ) ) {
-		$parts = [
+		$parts = array(
 			'y' => (int) ( $value['y'] ?? 0 ),
 			'm' => (int) ( $value['m'] ?? 0 ),
 			'd' => (int) ( $value['d'] ?? 0 ),
-		];
+		);
 	} elseif ( preg_match( '/^(\d{4})-(\d{2})-(\d{2})$/', (string) $value, $m ) ) {
-		$parts = [
+		$parts = array(
 			'y' => (int) $m[1],
 			'm' => (int) $m[2],
 			'd' => (int) $m[3],
-		];
+		);
 	} else {
-		$parts = [
+		$parts = array(
 			'y' => 0,
 			'm' => 0,
 			'd' => 0,
-		];
+		);
 	}
 	$this_year = (int) substr( chkm_site_today(), 0, 4 );
 	$oldest    = max( 1900, $this_year - 110 );
 	if ( $parts['y'] && $parts['y'] < $oldest && $parts['y'] >= 1900 ) {
 		$oldest = $parts['y'];
 	}
-	$lists = [];
+	$lists = array();
 	ob_start();
 	?>
 	<select name="<?php echo esc_attr( $name . '[m]' ); ?>" class="chkm-dob-m" aria-label="<?php esc_attr_e( 'Month', 'checkmate-checkin' ); ?>">
@@ -158,8 +158,8 @@ function chkm_birthdate_field( $name, $value, $show_label = true ) {
 	$lists['y'] = ob_get_clean();
 	/* translators: Order of the month (m), day (d) and year (y) lists for a date of birth, separated by spaces. English: "m d y"; Spanish: "d m y". */
 	$order = preg_split( '/\s+/', trim( _x( 'm d y', 'date of birth order', 'checkmate-checkin' ) ) );
-	if ( count( array_intersect( $order, [ 'm', 'd', 'y' ] ) ) !== 3 ) {
-		$order = [ 'm', 'd', 'y' ];
+	if ( count( array_intersect( $order, array( 'm', 'd', 'y' ) ) ) !== 3 ) {
+		$order = array( 'm', 'd', 'y' );
 	}
 	echo '<div class="chkm-dob-field" role="group" aria-label="' . esc_attr__( 'Date of birth', 'checkmate-checkin' ) . '">';
 	if ( $show_label ) {
@@ -214,10 +214,10 @@ function chkm_birthdate_for_age( $years, $today ) {
  * @return array{age: bool, grade: bool}
  */
 function chkm_rooms_ask( array $rooms ) {
-	$ask = [
+	$ask = array(
 		'age'   => false,
 		'grade' => false,
-	];
+	);
 	foreach ( $rooms as $room ) {
 		$ask['age']   = $ask['age'] || null !== $room->min_age_months || null !== $room->max_age_months;
 		$ask['grade'] = $ask['grade'] || null !== $room->min_grade || null !== $room->max_grade;
@@ -258,8 +258,8 @@ function chkm_sanitize_room( array $data ) {
 		$v = str_replace( ',', '.', trim( (string) $v ) );
 		return '' !== $v && is_numeric( $v ) && (float) $v >= 0 ? (int) round( (float) $v * 12 ) : null;
 	};
-	$cap = absint( $data['capacity'] ?? 0 );
-	$row = [
+	$cap   = absint( $data['capacity'] ?? 0 );
+	$row   = array(
 		'name'           => mb_substr( $name, 0, 100 ),
 		'capacity'       => $cap > 0 ? $cap : null,
 		'min_age_months' => $years( $data['min_age'] ?? '' ),
@@ -267,8 +267,8 @@ function chkm_sanitize_room( array $data ) {
 		'min_grade'      => chkm_sanitize_grade( $data['min_grade'] ?? null ),
 		'max_grade'      => chkm_sanitize_grade( $data['max_grade'] ?? null ),
 		'sort_order'     => (int) ( $data['sort_order'] ?? 0 ),
-	];
-	foreach ( [ [ 'min_age_months', 'max_age_months' ], [ 'min_grade', 'max_grade' ] ] as $pair ) {
+	);
+	foreach ( array( array( 'min_age_months', 'max_age_months' ), array( 'min_grade', 'max_grade' ) ) as $pair ) {
 		if ( null !== $row[ $pair[0] ] && null !== $row[ $pair[1] ] && $row[ $pair[1] ] < $row[ $pair[0] ] ) {
 			$row[ $pair[1] ] = $row[ $pair[0] ];
 		}
@@ -329,15 +329,15 @@ function chkm_pick_room( array $rooms, array $child, array $counts, $today ) {
 			$full = true;
 			continue;
 		}
-		return [
+		return array(
 			'room' => $room,
 			'full' => false,
-		];
+		);
 	}
-	return [
+	return array(
 		'room' => null,
 		'full' => $full,
-	];
+	);
 }
 
 /**
@@ -347,7 +347,7 @@ function chkm_pick_room( array $rooms, array $child, array $counts, $today ) {
  * @return string
  */
 function chkm_room_rules_text( $room ) {
-	$parts  = [];
+	$parts  = array();
 	$grades = chkm_grades();
 	$age    = function ( $m ) {
 		return 0 === $m % 12 ? (string) ( $m / 12 ) : rtrim( rtrim( number_format( $m / 12, 1 ), '0' ), '.' );
@@ -378,7 +378,7 @@ function chkm_blocked_name_match( $typed, array $blocked ) {
 	$norm = function ( $s ) {
 		return trim( (string) preg_replace( '/[^a-z0-9]+/', ' ', strtolower( remove_accents( (string) $s ) ) ) );
 	};
-	$t = $norm( $typed );
+	$t    = $norm( $typed );
 	if ( '' === $t ) {
 		return '';
 	}
@@ -422,17 +422,17 @@ function chkm_save_room( $workspace_id, array $data, $id = 0 ) {
 		$ok = false !== $wpdb->update(
 			chkm_table( 'rooms' ),
 			$data,
-			[
+			array(
 				'id'           => absint( $id ),
 				'workspace_id' => absint( $workspace_id ),
-			]
+			)
 		);
 		return $ok ? (int) $id : false;
 	}
-	$ok = $wpdb->insert( chkm_table( 'rooms' ), $data + [
+	$ok = $wpdb->insert( chkm_table( 'rooms' ), $data + array(
 		'workspace_id' => absint( $workspace_id ),
 		'created_at'   => current_time( 'mysql', true ),
-	] );
+	) );
 	return $ok ? (int) $wpdb->insert_id : false;
 }
 
@@ -448,7 +448,7 @@ function chkm_save_room( $workspace_id, array $data, $id = 0 ) {
  */
 function chkm_save_rooms_table( $workspace_id, array $rows ) {
 	$workspace_id = absint( $workspace_id );
-	$existing     = [];
+	$existing     = array();
 	foreach ( chkm_get_rooms( $workspace_id ) as $room ) {
 		$existing[ (int) $room->id ] = $room;
 	}
@@ -470,7 +470,7 @@ function chkm_save_rooms_table( $workspace_id, array $rows ) {
 		$room = chkm_sanitize_room( $data );
 		if ( ! $room ) {
 			$filled = array_filter(
-				array_intersect_key( $data, array_flip( [ 'name', 'capacity', 'min_age', 'max_age', 'min_grade', 'max_grade' ] ) ),
+				array_intersect_key( $data, array_flip( array( 'name', 'capacity', 'min_age', 'max_age', 'min_grade', 'max_grade' ) ) ),
 				function ( $v ) {
 					return '' !== trim( (string) $v );
 				}
@@ -481,7 +481,7 @@ function chkm_save_rooms_table( $workspace_id, array $rows ) {
 			continue;
 		}
 		if ( ! $is_new ) {
-			$old = $existing[ $id ];
+			$old  = $existing[ $id ];
 			$same = true;
 			foreach ( $room as $field => $value ) {
 				if ( ( null === $value ? null : (string) $value ) !== ( null === $old->$field ? null : (string) $old->$field ) ) {
@@ -495,7 +495,7 @@ function chkm_save_rooms_table( $workspace_id, array $rows ) {
 		}
 		$saved = chkm_save_room( $workspace_id, $room, $id );
 		if ( $saved ) {
-			chkm_log( 'room_saved', $workspace_id, 'room', (int) $saved, [ 'name' => $room['name'] ] );
+			chkm_log( 'room_saved', $workspace_id, 'room', (int) $saved, array( 'name' => $room['name'] ) );
 		}
 	}
 	return $notice;
@@ -512,10 +512,10 @@ function chkm_delete_room( $workspace_id, $id ) {
 	global $wpdb;
 	return (bool) $wpdb->delete(
 		chkm_table( 'rooms' ),
-		[
+		array(
 			'id'           => absint( $id ),
 			'workspace_id' => absint( $workspace_id ),
-		]
+		)
 	);
 }
 
@@ -529,7 +529,7 @@ function chkm_delete_room( $workspace_id, $id ) {
 function chkm_event_rooms( $event ) {
 	$ws = chkm_event_workspace( $event );
 	if ( ! $ws || ! chkm_workspace_has_module( $ws, 'rooms' ) ) {
-		return [];
+		return array();
 	}
 	return chkm_get_rooms( (int) $ws->id );
 }
@@ -541,7 +541,7 @@ function chkm_event_rooms( $event ) {
  * @return array<int, int>
  */
 function chkm_room_counts( array $open ) {
-	$out = [];
+	$out = array();
 	foreach ( $open as $row ) {
 		if ( ! empty( $row->room_id ) ) {
 			$out[ (int) $row->room_id ] = ( $out[ (int) $row->room_id ] ?? 0 ) + 1;
@@ -562,12 +562,12 @@ function chkm_room_counts( array $open ) {
 function chkm_assign_rooms( $event, array &$people, array $open ) {
 	$rooms = chkm_event_rooms( $event );
 	if ( ! $rooms ) {
-		return [];
+		return array();
 	}
 	$counts  = chkm_room_counts( $open );
 	$today   = chkm_event_session_date( $event );
 	$members = chkm_get_members_by_ids( array_filter( array_map( 'absint', array_column( $people, 'member_id' ) ) ) );
-	$none    = [];
+	$none    = array();
 	foreach ( $people as $i => $person ) {
 		if ( 'child' !== ( $person['member_type'] ?? '' ) ) {
 			continue;
@@ -575,16 +575,16 @@ function chkm_assign_rooms( $event, array &$people, array $open ) {
 		$member = ! empty( $person['member_id'] ) ? ( $members[ (int) $person['member_id'] ] ?? null ) : null;
 		$pick   = chkm_pick_room(
 			$rooms,
-			[
+			array(
 				'birthdate' => $member ? (string) $member->birthdate : (string) ( $person['birthdate'] ?? '' ),
 				'grade'     => $member ? $member->grade : ( $person['grade'] ?? null ),
-			],
+			),
 			$counts,
 			$today
 		);
 		if ( $pick['room'] ) {
-			$people[ $i ]['room_id']   = (int) $pick['room']->id;
-			$people[ $i ]['room_name'] = $pick['room']->name;
+			$people[ $i ]['room_id']           = (int) $pick['room']->id;
+			$people[ $i ]['room_name']         = $pick['room']->name;
 			$counts[ (int) $pick['room']->id ] = ( $counts[ (int) $pick['room']->id ] ?? 0 ) + 1;
 		} else {
 			$none[] = chkm_person_name( $person['first_name'], $person['last_name'] ?? '' );
@@ -600,8 +600,8 @@ function chkm_assign_rooms( $event, array &$people, array $open ) {
  * @return string[]
  */
 function chkm_blocked_pickup_names( $household_id ) {
-	$out = [];
-	foreach ( $household_id ? chkm_get_authorized_adults( (int) $household_id ) : [] as $row ) {
+	$out = array();
+	foreach ( $household_id ? chkm_get_authorized_adults( (int) $household_id ) : array() as $row ) {
 		if ( ! empty( $row->blocked ) ) {
 			$out[] = (string) $row->name;
 		}
@@ -632,7 +632,7 @@ function chkm_get_attendance_rows( array $ids ) {
 	global $wpdb;
 	$ids = array_values( array_filter( array_map( 'absint', $ids ) ) );
 	if ( ! $ids ) {
-		return [];
+		return array();
 	}
 	$table = chkm_table( 'attendance' );
 	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table(); ids are integers.

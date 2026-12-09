@@ -26,18 +26,18 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @return array<int, array{key: string, label: string, stop: string}> At most 10.
  */
 function chkm_parse_screening_questions( $text ) {
-	$out = [];
+	$out = array();
 	foreach ( preg_split( '/\r\n|\r|\n/', (string) $text ) as $line ) {
 		$parts = array_map( 'trim', explode( '|', $line ) );
 		$label = mb_substr( trim( preg_replace( '/\s+/', ' ', wp_strip_all_tags( $parts[0] ) ) ), 0, 200 );
 		if ( '' === $label || '#' === $label[0] ) {
 			continue;
 		}
-		$out[] = [
+		$out[] = array(
 			'key'   => 'q' . ( count( $out ) + 1 ),
 			'label' => $label,
 			'stop'  => isset( $parts[1] ) && 'no' === strtolower( $parts[1] ) ? 'no' : 'yes',
-		];
+		);
 		if ( count( $out ) >= 10 ) {
 			break;
 		}
@@ -52,7 +52,7 @@ function chkm_parse_screening_questions( $text ) {
  * @return string
  */
 function chkm_screening_questions_to_text( array $questions ) {
-	$lines = [];
+	$lines = array();
 	foreach ( $questions as $q ) {
 		$lines[] = $q['label'] . ( 'no' === $q['stop'] ? ' | no' : '' );
 	}
@@ -69,28 +69,28 @@ function chkm_screening_questions_to_text( array $questions ) {
  */
 function chkm_screening_result( array $questions, array $answers ) {
 	if ( ! $questions ) {
-		return [
+		return array(
 			'status'  => 'none',
-			'flagged' => [],
-		];
+			'flagged' => array(),
+		);
 	}
-	$flagged = [];
+	$flagged = array();
 	foreach ( $questions as $q ) {
 		$answer = isset( $answers[ $q['key'] ] ) && is_scalar( $answers[ $q['key'] ] ) ? strtolower( (string) $answers[ $q['key'] ] ) : '';
-		if ( ! in_array( $answer, [ 'yes', 'no' ], true ) ) {
-			return [
+		if ( ! in_array( $answer, array( 'yes', 'no' ), true ) ) {
+			return array(
 				'status'  => 'missing',
-				'flagged' => [],
-			];
+				'flagged' => array(),
+			);
 		}
 		if ( $answer === $q['stop'] ) {
 			$flagged[] = $q['label'];
 		}
 	}
-	return [
+	return array(
 		'status'  => $flagged ? 'flagged' : 'passed',
 		'flagged' => $flagged,
-	];
+	);
 }
 
 /**
@@ -101,7 +101,7 @@ function chkm_screening_result( array $questions, array $answers ) {
  */
 function chkm_event_screening_questions( $event ) {
 	$questions = json_decode( (string) ( $event->screening_questions ?? '' ), true );
-	return is_array( $questions ) ? $questions : [];
+	return is_array( $questions ) ? $questions : array();
 }
 
 /**
@@ -114,34 +114,34 @@ function chkm_event_screening_questions( $event ) {
  * @param array  $args  Query args for the page shown on failure.
  * @return array{screening: string, screening_note: string} For chkm_check_in()'s ctx.
  */
-function chkm_checkin_screening( $event, array $post, array $args = [] ) {
+function chkm_checkin_screening( $event, array $post, array $args = array() ) {
 	$questions = chkm_event_screening_questions( $event );
-	$result    = chkm_screening_result( $questions, isset( $post['screening'] ) && is_array( $post['screening'] ) ? $post['screening'] : [] );
+	$result    = chkm_screening_result( $questions, isset( $post['screening'] ) && is_array( $post['screening'] ) ? $post['screening'] : array() );
 	if ( 'none' === $result['status'] ) {
-		return [
+		return array(
 			'screening'      => '',
 			'screening_note' => '',
-		];
+		);
 	}
 	if ( 'missing' === $result['status'] ) {
 		chkm_checkin_fail( $event, __( 'Please answer every question before checking in.', 'checkmate-checkin' ), $post, $args );
 	}
 	if ( 'flagged' === $result['status'] ) {
 		if ( ! chkm_screening_staff( $event ) ) {
-			chkm_checkin_fail( $event, __( 'Please see a staff member before checking in. Thank you for letting us know.', 'checkmate-checkin' ), [], $args );
+			chkm_checkin_fail( $event, __( 'Please see a staff member before checking in. Thank you for letting us know.', 'checkmate-checkin' ), array(), $args );
 		}
 		if ( empty( $post['screening_override'] ) ) {
 			chkm_checkin_fail( $event, __( 'A screening answer needs a staff decision. Tick that you have spoken with them and they may come in, or do not check them in.', 'checkmate-checkin' ), $post, $args );
 		}
-		return [
+		return array(
 			'screening'      => 'override',
 			'screening_note' => implode( '; ', $result['flagged'] ),
-		];
+		);
 	}
-	return [
+	return array(
 		'screening'      => 'passed',
 		'screening_note' => '',
-	];
+	);
 }
 
 /**
@@ -161,12 +161,12 @@ function chkm_screening_staff( $event ) {
  * @param object $event Event row.
  * @param array  $old   Values typed before an error.
  */
-function chkm_render_screening_questions( $event, array $old = [] ) {
+function chkm_render_screening_questions( $event, array $old = array() ) {
 	$questions = chkm_event_screening_questions( $event );
 	if ( ! $questions ) {
 		return;
 	}
-	$given = isset( $old['screening'] ) && is_array( $old['screening'] ) ? $old['screening'] : [];
+	$given = isset( $old['screening'] ) && is_array( $old['screening'] ) ? $old['screening'] : array();
 	?>
 	<fieldset class="chkm-fieldset chkm-screening">
 		<legend><?php esc_html_e( 'Before checking in', 'checkmate-checkin' ); ?></legend>
@@ -174,7 +174,7 @@ function chkm_render_screening_questions( $event, array $old = [] ) {
 		<?php foreach ( $questions as $q ) : ?>
 			<div class="chkm-screening-q" role="radiogroup" aria-label="<?php echo esc_attr( $q['label'] ); ?>">
 				<p><?php echo esc_html( $q['label'] ); ?></p>
-				<?php foreach ( [ 'yes' => __( 'Yes', 'checkmate-checkin' ), 'no' => __( 'No', 'checkmate-checkin' ) ] as $value => $label ) : ?>
+				<?php foreach ( array( 'yes' => __( 'Yes', 'checkmate-checkin' ), 'no' => __( 'No', 'checkmate-checkin' ) ) as $value => $label ) : ?>
 					<label class="chkm-check"><input type="radio" name="screening[<?php echo esc_attr( $q['key'] ); ?>]" value="<?php echo esc_attr( $value ); ?>" <?php checked( (string) ( $given[ $q['key'] ] ?? '' ), $value ); ?>> <?php echo esc_html( $label ); ?></label>
 				<?php endforeach; ?>
 			</div>

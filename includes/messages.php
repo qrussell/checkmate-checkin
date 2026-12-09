@@ -32,17 +32,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 function chkm_message_fallback_plan( $pushed, array $to, array $msg, $can_text ) {
 	$urgent = ! empty( $msg['urgent'] );
 	if ( ! empty( $msg['push_only'] ) || ( $pushed > 0 && ! $urgent ) ) {
-		return [
+		return array(
 			'text'  => false,
 			'email' => false,
-		];
+		);
 	}
 	$phone = '' !== (string) ( $to['phone'] ?? '' );
 	$email = '' !== (string) ( $to['email'] ?? '' );
-	return [
+	return array(
 		'text'  => $can_text && $phone && ( $urgent || 'phone' === ( $to['prefers'] ?? '' ) ),
 		'email' => $email,
-	];
+	);
 }
 
 /**
@@ -60,17 +60,17 @@ function chkm_message_fallback_plan( $pushed, array $to, array $msg, $can_text )
  */
 function chkm_send_message( array $to, array $msg ) {
 	$to  = array_merge(
-		[
+		array(
 			'user_id'  => 0,
-			'user_ids' => [],
+			'user_ids' => array(),
 			'email'    => '',
 			'phone'    => '',
 			'prefers'  => 'email',
-		],
+		),
 		$to
 	);
 	$msg = array_merge(
-		[
+		array(
 			'subject'      => '',
 			'body'         => '',
 			'short'        => '',
@@ -83,15 +83,15 @@ function chkm_send_message( array $to, array $msg ) {
 			'urgent'       => false,
 			'push_only'    => false,
 			'email_too'    => false,
-		],
+		),
 		$msg
 	);
-	$out = [
+	$out = array(
 		'push'    => 0,
 		'text'    => false,
 		'email'   => false,
 		'dry_run' => false,
-	];
+	);
 
 	$dry = $msg['workspace_id'] && function_exists( 'chkm_is_practice_workspace' ) && chkm_is_practice_workspace( (int) $msg['workspace_id'] );
 	/**
@@ -107,18 +107,18 @@ function chkm_send_message( array $to, array $msg ) {
 	}
 
 	$short = '' !== $msg['short'] ? $msg['short'] : $msg['subject'];
-	$users = array_unique( array_filter( array_map( 'absint', array_merge( (array) $to['user_ids'], [ $to['user_id'] ] ) ) ) );
+	$users = array_unique( array_filter( array_map( 'absint', array_merge( (array) $to['user_ids'], array( $to['user_id'] ) ) ) ) );
 	if ( $users && chkm_push_ready() ) {
 		foreach ( $users as $user_id ) {
 			$out['push'] += chkm_push_to_user(
 				$user_id,
-				[
+				array(
 					'title' => $msg['subject'],
 					'body'  => '' !== $msg['push'] ? $msg['push'] : ( $short !== $msg['subject'] ? $short : '' ),
 					'url'   => $msg['url'],
 					'tag'   => $msg['tag'],
-				],
-				[ 'urgent' => ! empty( $msg['urgent'] ) ]
+				),
+				array( 'urgent' => ! empty( $msg['urgent'] ) )
 			);
 		}
 	}
@@ -128,7 +128,7 @@ function chkm_send_message( array $to, array $msg ) {
 		$out['text'] = chkm_send_text( $to['phone'], $short );
 	}
 	if ( $plan['email'] && ( ! $out['text'] || ! empty( $msg['urgent'] ) || ! empty( $msg['email_too'] ) ) ) {
-		$out['email'] = (bool) chkm_mail( $to['email'], $msg['subject'], '' !== $msg['body'] ? $msg['body'] : $short, '', [], $msg['org_id'] );
+		$out['email'] = (bool) chkm_mail( $to['email'], $msg['subject'], '' !== $msg['body'] ? $msg['body'] : $short, '', array(), $msg['org_id'] );
 	}
 	return $out;
 }
@@ -152,9 +152,9 @@ function chkm_message_sent( array $result ) {
 function chkm_household_user_ids( $household_id ) {
 	$household = $household_id ? chkm_get_household( (int) $household_id ) : null;
 	if ( ! $household ) {
-		return [];
+		return array();
 	}
-	$ids = $household->owner_user_id ? [ (int) $household->owner_user_id ] : [];
+	$ids = $household->owner_user_id ? array( (int) $household->owner_user_id ) : array();
 	foreach ( chkm_get_coparents( (int) $household->id ) as $row ) {
 		$ids[] = (int) $row->user_id;
 	}

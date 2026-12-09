@@ -33,54 +33,54 @@ define( 'CHKM_DRAFT_WANTED_OPTION', 'chkm_draft_wanted_modules' );
  * @return array<string, array{label: string, summary: string, name: string, ws_type: string, modules: string[], audience: string, color: string, icon: string, rooms: array, activities: array, next: string[]}>
  */
 function chkm_starter_templates() {
-	return [
-		'sunday_kids' => [
+	return array(
+		'sunday_kids'  => array(
 			'label'      => __( 'Sunday kids', 'checkmate-checkin' ),
 			'summary'    => __( 'Nursery to 5th grade on Sunday mornings: rooms by age and grade, parents check in from their phone and get a pickup code, and children are checked out only with that code.', 'checkmate-checkin' ),
 			'name'       => __( 'Sunday kids', 'checkmate-checkin' ),
 			'ws_type'    => 'kids',
-			'modules'    => [ 'checkin', 'secure_pickup', 'rooms' ],
+			'modules'    => array( 'checkin', 'secure_pickup', 'rooms' ),
 			'audience'   => 'public',
 			'color'      => '#2e7d32',
 			'icon'       => 'smiley',
-			'rooms'      => [
-				[ 'name' => __( 'Nursery', 'checkmate-checkin' ), 'min_age' => 0, 'max_age' => 1, 'capacity' => 8 ],
-				[ 'name' => __( 'Toddlers', 'checkmate-checkin' ), 'min_age' => 2, 'max_age' => 3, 'capacity' => 10 ],
-				[ 'name' => __( 'Preschool', 'checkmate-checkin' ), 'min_age' => 4, 'max_age' => 4, 'min_grade' => -2, 'max_grade' => -1, 'capacity' => 12 ],
-				[ 'name' => __( 'Kindergarten to 2nd grade', 'checkmate-checkin' ), 'min_age' => 5, 'max_age' => 7, 'min_grade' => 0, 'max_grade' => 2, 'capacity' => 15 ],
-				[ 'name' => __( '3rd to 5th grade', 'checkmate-checkin' ), 'min_age' => 8, 'max_age' => 10, 'min_grade' => 3, 'max_grade' => 5, 'capacity' => 15 ],
-			],
-			'activities' => [
-				[
+			'rooms'      => array(
+				array( 'name' => __( 'Nursery', 'checkmate-checkin' ), 'min_age' => 0, 'max_age' => 1, 'capacity' => 8 ),
+				array( 'name' => __( 'Toddlers', 'checkmate-checkin' ), 'min_age' => 2, 'max_age' => 3, 'capacity' => 10 ),
+				array( 'name' => __( 'Preschool', 'checkmate-checkin' ), 'min_age' => 4, 'max_age' => 4, 'min_grade' => -2, 'max_grade' => -1, 'capacity' => 12 ),
+				array( 'name' => __( 'Kindergarten to 2nd grade', 'checkmate-checkin' ), 'min_age' => 5, 'max_age' => 7, 'min_grade' => 0, 'max_grade' => 2, 'capacity' => 15 ),
+				array( 'name' => __( '3rd to 5th grade', 'checkmate-checkin' ), 'min_age' => 8, 'max_age' => 10, 'min_grade' => 3, 'max_grade' => 5, 'capacity' => 15 ),
+			),
+			'activities' => array(
+				array(
 					'title'   => __( 'Sunday morning', 'checkmate-checkin' ),
 					'preset'  => 'kids',
 					'weekday' => 7,
 					'start'   => '09:00',
 					'end'     => '12:00',
-				],
-			],
-			'next'       => [
+				),
+			),
+			'next'       => array(
 				__( 'Check the room names, ages and sizes under Rooms, and the times of Sunday morning under Activities.', 'checkmate-checkin' ),
 				__( 'Show the check-in QR code at the welcome desk, or on the screen before the service.', 'checkmate-checkin' ),
-			],
-		],
-		'vbs'         => [
+			),
+		),
+		'vbs'          => array(
 			'label'      => __( 'Vacation Bible School (VBS)', 'checkmate-checkin' ),
 			'summary'    => __( 'A week in summer: families sign up ahead with T-shirt size and photo permission, children are placed by grade, and pickup codes keep check-out safe.', 'checkmate-checkin' ),
 			'name'       => __( 'VBS', 'checkmate-checkin' ),
 			'ws_type'    => 'event',
-			'modules'    => [ 'registration', 'checkin', 'secure_pickup', 'rooms' ],
+			'modules'    => array( 'registration', 'checkin', 'secure_pickup', 'rooms' ),
 			'audience'   => 'public',
 			'color'      => '#ef6c00',
 			'icon'       => 'star-filled',
-			'rooms'      => [
-				[ 'name' => __( 'Preschool', 'checkmate-checkin' ), 'min_age' => 3, 'max_age' => 4, 'min_grade' => -2, 'max_grade' => -1, 'capacity' => 15 ],
-				[ 'name' => __( 'Kindergarten and 1st grade', 'checkmate-checkin' ), 'min_age' => 5, 'max_age' => 6, 'min_grade' => 0, 'max_grade' => 1, 'capacity' => 20 ],
-				[ 'name' => __( '2nd and 3rd grade', 'checkmate-checkin' ), 'min_age' => 7, 'max_age' => 8, 'min_grade' => 2, 'max_grade' => 3, 'capacity' => 20 ],
-				[ 'name' => __( '4th and 5th grade', 'checkmate-checkin' ), 'min_age' => 9, 'max_age' => 10, 'min_grade' => 4, 'max_grade' => 5, 'capacity' => 20 ],
-			],
-			'activities' => [
-				[
+			'rooms'      => array(
+				array( 'name' => __( 'Preschool', 'checkmate-checkin' ), 'min_age' => 3, 'max_age' => 4, 'min_grade' => -2, 'max_grade' => -1, 'capacity' => 15 ),
+				array( 'name' => __( 'Kindergarten and 1st grade', 'checkmate-checkin' ), 'min_age' => 5, 'max_age' => 6, 'min_grade' => 0, 'max_grade' => 1, 'capacity' => 20 ),
+				array( 'name' => __( '2nd and 3rd grade', 'checkmate-checkin' ), 'min_age' => 7, 'max_age' => 8, 'min_grade' => 2, 'max_grade' => 3, 'capacity' => 20 ),
+				array( 'name' => __( '4th and 5th grade', 'checkmate-checkin' ), 'min_age' => 9, 'max_age' => 10, 'min_grade' => 4, 'max_grade' => 5, 'capacity' => 20 ),
+			),
+			'activities' => array(
+				array(
 					'title'           => __( 'Vacation Bible School', 'checkmate-checkin' ),
 					'preset'          => 'kids',
 					'weekday'         => 'vbs',
@@ -90,102 +90,102 @@ function chkm_starter_templates() {
 					'checkin_enabled' => false,
 					'form_fields'     => implode(
 						"\n",
-						[
+						array(
 							__( 'T-shirt size | select | required | Youth S, Youth M, Youth L, Adult S, Adult M, Adult L', 'checkmate-checkin' ),
 							__( 'Photos of my child may be shared by the church | checkbox', 'checkmate-checkin' ),
 							__( 'Friend to be in a group with | text', 'checkmate-checkin' ),
-						]
+						)
 					),
-				],
-			],
-			'next'       => [
+				),
+			),
+			'next'       => array(
 				__( 'Set the real dates of VBS under Activities: it starts as a week in late June.', 'checkmate-checkin' ),
 				__( 'Share the sign-up QR code now. Check-in is off until you switch it on for VBS week.', 'checkmate-checkin' ),
-			],
-		],
-		'youth'       => [
+			),
+		),
+		'youth'        => array(
 			'label'      => __( 'Youth group', 'checkmate-checkin' ),
 			'summary'    => __( 'Middle and high school on a weeknight: students check themselves in from their own phone, with no pickup code, and you see who came and who is new.', 'checkmate-checkin' ),
 			'name'       => __( 'Youth group', 'checkmate-checkin' ),
 			'ws_type'    => 'attendance',
-			'modules'    => [ 'checkin', 'rooms' ],
+			'modules'    => array( 'checkin', 'rooms' ),
 			'audience'   => 'public',
 			'color'      => '#1565c0',
 			'icon'       => 'megaphone',
-			'rooms'      => [
-				[ 'name' => __( 'Middle school', 'checkmate-checkin' ), 'min_age' => 11, 'max_age' => 13, 'min_grade' => 6, 'max_grade' => 8 ],
-				[ 'name' => __( 'High school', 'checkmate-checkin' ), 'min_age' => 14, 'max_age' => 17, 'min_grade' => 9, 'max_grade' => 12 ],
-			],
-			'activities' => [
-				[
+			'rooms'      => array(
+				array( 'name' => __( 'Middle school', 'checkmate-checkin' ), 'min_age' => 11, 'max_age' => 13, 'min_grade' => 6, 'max_grade' => 8 ),
+				array( 'name' => __( 'High school', 'checkmate-checkin' ), 'min_age' => 14, 'max_age' => 17, 'min_grade' => 9, 'max_grade' => 12 ),
+			),
+			'activities' => array(
+				array(
 					'title'   => __( 'Youth night', 'checkmate-checkin' ),
 					'preset'  => 'general',
 					'weekday' => 3,
 					'start'   => '18:30',
 					'end'     => '20:30',
-				],
-			],
-			'next'       => [
+				),
+			),
+			'next'       => array(
 				__( 'Change the night and times of Youth night under Activities if it meets on another day.', 'checkmate-checkin' ),
 				__( 'Put the check-in QR code on the screen as students arrive.', 'checkmate-checkin' ),
-			],
-		],
-		'volunteers'  => [
+			),
+		),
+		'volunteers'   => array(
 			'label'      => __( 'Volunteer team', 'checkmate-checkin' ),
 			'summary'    => __( 'The Sunday serving team: greeters, kids check-in desk, nursery and teachers. Schedule people to positions, they accept or decline on their phone and get reminders.', 'checkmate-checkin' ),
 			'name'       => __( 'Sunday serving team', 'checkmate-checkin' ),
 			'ws_type'    => 'volunteer',
-			'modules'    => [ 'checkin', 'volunteers' ],
+			'modules'    => array( 'checkin', 'volunteers' ),
 			'audience'   => 'members',
 			'color'      => '#6a1b9a',
 			'icon'       => 'groups',
-			'rooms'      => [],
-			'activities' => [
-				[
+			'rooms'      => array(),
+			'activities' => array(
+				array(
 					'title'        => __( 'Sunday serving', 'checkmate-checkin' ),
 					'preset'       => 'general',
 					'weekday'      => 7,
 					'start'        => '08:30',
 					'end'          => '12:30',
 					'allow_guests' => false,
-					'positions'    => [
-						[ 'name' => __( 'Greeters', 'checkmate-checkin' ), 'needed' => 2 ],
-						[ 'name' => __( 'Kids check-in desk', 'checkmate-checkin' ), 'needed' => 2 ],
-						[ 'name' => __( 'Nursery', 'checkmate-checkin' ), 'needed' => 2 ],
-						[ 'name' => __( 'Kids teachers', 'checkmate-checkin' ), 'needed' => 4 ],
-						[ 'name' => __( 'Hallway safety', 'checkmate-checkin' ), 'needed' => 1 ],
-						[ 'name' => __( 'Coffee and hospitality', 'checkmate-checkin' ), 'needed' => 2 ],
-					],
-				],
-			],
-			'next'       => [
+					'positions'    => array(
+						array( 'name' => __( 'Greeters', 'checkmate-checkin' ), 'needed' => 2 ),
+						array( 'name' => __( 'Kids check-in desk', 'checkmate-checkin' ), 'needed' => 2 ),
+						array( 'name' => __( 'Nursery', 'checkmate-checkin' ), 'needed' => 2 ),
+						array( 'name' => __( 'Kids teachers', 'checkmate-checkin' ), 'needed' => 4 ),
+						array( 'name' => __( 'Hallway safety', 'checkmate-checkin' ), 'needed' => 1 ),
+						array( 'name' => __( 'Coffee and hospitality', 'checkmate-checkin' ), 'needed' => 2 ),
+					),
+				),
+			),
+			'next'       => array(
 				__( 'Invite your volunteers, then schedule them under Activities → Sunday serving → Schedule.', 'checkmate-checkin' ),
-			],
-		],
-		'small_groups' => [
+			),
+		),
+		'small_groups' => array(
 			'label'      => __( 'Small groups', 'checkmate-checkin' ),
 			'summary'    => __( 'A weekly group or class: members check in with one tap and leaders see attendance over time.', 'checkmate-checkin' ),
 			'name'       => __( 'Small groups', 'checkmate-checkin' ),
 			'ws_type'    => 'attendance',
-			'modules'    => [ 'checkin' ],
+			'modules'    => array( 'checkin' ),
 			'audience'   => 'members',
 			'color'      => '#00838f',
 			'icon'       => 'book',
-			'rooms'      => [],
-			'activities' => [
-				[
+			'rooms'      => array(),
+			'activities' => array(
+				array(
 					'title'   => __( 'Small group', 'checkmate-checkin' ),
 					'preset'  => 'general',
 					'weekday' => 4,
 					'start'   => '19:00',
 					'end'     => '20:30',
-				],
-			],
-			'next'       => [
+				),
+			),
+			'next'       => array(
 				__( 'Add one activity per group under Activities, each with its own day and QR code.', 'checkmate-checkin' ),
-			],
-		],
-	];
+			),
+		),
+	);
 }
 
 /**
@@ -237,7 +237,7 @@ function chkm_starter_activity_data( array $activity, $workspace_id, $today ) {
 		$start_day = chkm_starter_vbs_monday( $today );
 		$end_day   = ( new DateTimeImmutable( $start_day . ' 12:00:00', new DateTimeZone( 'UTC' ) ) )->modify( '+4 days' )->format( 'Y-m-d' );
 	}
-	$data = [
+	$data = array(
 		'workspace_id'  => (int) $workspace_id,
 		'title'         => $activity['title'],
 		'preset'        => $activity['preset'],
@@ -245,7 +245,7 @@ function chkm_starter_activity_data( array $activity, $workspace_id, $today ) {
 		'starts_at'     => $start_day . 'T' . $activity['start'],
 		'ends_at'       => $end_day . 'T' . $activity['end'],
 		'repeat_weekly' => $weekly ? 1 : 0,
-	];
+	);
 	if ( array_key_exists( 'allow_guests', $activity ) ) {
 		$data['allow_guests'] = $activity['allow_guests'] ? 1 : 0;
 	}
@@ -274,14 +274,14 @@ function chkm_starter_workspace_data( $key, $name = '' ) {
 	}
 	$s = $starters[ $key ];
 	return chkm_sanitize_workspace(
-		[
+		array(
 			'name'     => '' !== trim( (string) $name ) ? $name : $s['name'],
 			'ws_type'  => $s['ws_type'],
 			'modules'  => $s['modules'],
 			'audience' => $s['audience'],
 			'color'    => $s['color'],
 			'icon'     => $s['icon'],
-		]
+		)
 	);
 }
 
@@ -295,18 +295,18 @@ function chkm_starter_workspace_data( $key, $name = '' ) {
 function chkm_apply_starter( $workspace_id, $key ) {
 	$starters = chkm_starter_templates();
 	if ( ! isset( $starters[ $key ] ) || ! chkm_get_workspace( $workspace_id ) ) {
-		return [];
+		return array();
 	}
 	$s = $starters[ $key ];
 	foreach ( $s['rooms'] as $i => $room ) {
-		$clean = chkm_sanitize_room( $room + [ 'sort_order' => $i ] );
+		$clean = chkm_sanitize_room( $room + array( 'sort_order' => $i ) );
 		if ( $clean ) {
 			chkm_save_room( $workspace_id, $clean );
 		}
 	}
 	$tz    = chkm_site_timezone();
 	$today = chkm_site_today();
-	$made  = [];
+	$made  = array();
 	foreach ( $s['activities'] as $activity ) {
 		$data = chkm_sanitize_event( chkm_starter_activity_data( $activity, $workspace_id, $today ), $tz );
 		$id   = $data ? chkm_create_event( $data ) : false;
@@ -315,11 +315,11 @@ function chkm_apply_starter( $workspace_id, $key ) {
 		}
 		$made[] = (int) $id;
 		$event  = chkm_get_event( $id );
-		foreach ( $activity['positions'] ?? [] as $i => $position ) {
-			chkm_save_position( $event, $position + [ 'sort_order' => $i ] );
+		foreach ( $activity['positions'] ?? array() as $i => $position ) {
+			chkm_save_position( $event, $position + array( 'sort_order' => $i ) );
 		}
 	}
-	chkm_log( 'starter_applied', $workspace_id, 'workspace', $workspace_id, [ 'starter' => $key ] );
+	chkm_log( 'starter_applied', $workspace_id, 'workspace', $workspace_id, array( 'starter' => $key ) );
 	return $made;
 }
 
@@ -332,8 +332,8 @@ function chkm_apply_starter( $workspace_id, $key ) {
  * @param string[] $modules      Requested modules.
  */
 function chkm_remember_draft_modules( $workspace_id, array $modules ) {
-	$all = get_option( CHKM_DRAFT_WANTED_OPTION, [] );
-	$all = is_array( $all ) ? $all : [];
+	$all                        = get_option( CHKM_DRAFT_WANTED_OPTION, array() );
+	$all                        = is_array( $all ) ? $all : array();
 	$all[ (int) $workspace_id ] = array_values( array_intersect( chkm_sanitize_modules( $modules ), chkm_kids_modules() ) );
 	update_option( CHKM_DRAFT_WANTED_OPTION, $all, false );
 }
@@ -347,8 +347,8 @@ function chkm_remember_draft_modules( $workspace_id, array $modules ) {
  * @return string[]|null
  */
 function chkm_draft_wanted_modules( $workspace_id, $forget = false ) {
-	$all = get_option( CHKM_DRAFT_WANTED_OPTION, [] );
-	$all = is_array( $all ) ? $all : [];
+	$all = get_option( CHKM_DRAFT_WANTED_OPTION, array() );
+	$all = is_array( $all ) ? $all : array();
 	if ( ! array_key_exists( (int) $workspace_id, $all ) ) {
 		return null;
 	}

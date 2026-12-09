@@ -37,9 +37,9 @@ define( 'CHKM_SETUP_OPTION', 'chkm_setup' );
  * @return array{completed: bool, org: bool, workspace: int, starter: string, invited: bool, shared: bool, hide_ready: bool}
  */
 function chkm_setup_state() {
-	$saved = get_option( CHKM_SETUP_OPTION, [] );
-	$saved = is_array( $saved ) ? $saved : [];
-	return [
+	$saved = get_option( CHKM_SETUP_OPTION, array() );
+	$saved = is_array( $saved ) ? $saved : array();
+	return array(
 		'completed'  => ! empty( $saved['completed'] ),
 		'org'        => ! empty( $saved['org'] ),
 		'workspace'  => absint( $saved['workspace'] ?? 0 ),
@@ -47,7 +47,7 @@ function chkm_setup_state() {
 		'invited'    => ! empty( $saved['invited'] ),
 		'shared'     => ! empty( $saved['shared'] ),
 		'hide_ready' => ! empty( $saved['hide_ready'] ),
-	];
+	);
 }
 
 /**
@@ -65,14 +65,14 @@ function chkm_update_setup_state( array $changes ) {
  * @return array<string, string> Step key => short label.
  */
 function chkm_setup_steps() {
-	return [
+	return array(
 		'org'     => __( 'Organization', 'checkmate-checkin' ),
 		'look'    => __( 'Look', 'checkmate-checkin' ),
 		'join'    => __( 'Who can join', 'checkmate-checkin' ),
 		'program' => __( 'First program', 'checkmate-checkin' ),
 		'team'    => __( 'Team', 'checkmate-checkin' ),
 		'share'   => __( 'Share', 'checkmate-checkin' ),
-	];
+	);
 }
 
 /**
@@ -126,13 +126,13 @@ function chkm_setup_needed() {
  * @param array     $more   More query args.
  * @return string
  */
-function chkm_setup_url( $step = '', $in_app = null, array $more = [] ) {
+function chkm_setup_url( $step = '', $in_app = null, array $more = array() ) {
 	$in_app = null === $in_app ? chkm_manage_in_app() : $in_app;
-	$args   = array_merge( '' !== $step ? [ 'step' => $step ] : [], $more );
+	$args   = array_merge( '' !== $step ? array( 'step' => $step ) : array(), $more );
 	if ( $in_app ) {
-		return chkm_app_url( array_merge( [ 's' => 'setup' ], $args ) );
+		return chkm_app_url( array_merge( array( 's' => 'setup' ), $args ) );
 	}
-	return add_query_arg( array_merge( [ 'page' => 'chkm-setup' ], $args ), admin_url( 'admin.php' ) );
+	return add_query_arg( array_merge( array( 'page' => 'chkm-setup' ), $args ), admin_url( 'admin.php' ) );
 }
 
 /**
@@ -186,10 +186,10 @@ add_action( 'admin_enqueue_scripts', 'chkm_setup_assets' );
 function chkm_setup_assets( $hook ) {
 	if ( chkm_admin_hook( 'setup' ) === $hook ) {
 		chkm_enqueue_branding_admin();
-		wp_enqueue_style( 'chkm-setup', CHKM_URL . 'assets/setup.css', [], CHKM_VERSION );
-		wp_enqueue_script( 'chkm-setup', CHKM_URL . 'assets/setup.js', [], CHKM_VERSION, true );
+		wp_enqueue_style( 'chkm-setup', CHKM_URL . 'assets/setup.css', array(), CHKM_VERSION );
+		wp_enqueue_script( 'chkm-setup', CHKM_URL . 'assets/setup.js', array(), CHKM_VERSION, true );
 	} elseif ( chkm_admin_hook( 'workspaces' ) === $hook ) {
-		wp_enqueue_style( 'chkm-setup', CHKM_URL . 'assets/setup.css', [], CHKM_VERSION );
+		wp_enqueue_style( 'chkm-setup', CHKM_URL . 'assets/setup.css', array(), CHKM_VERSION );
 	}
 }
 
@@ -270,11 +270,11 @@ function chkm_handle_setup() {
 	chkm_manage_in_app( $in_app );
 	$step = sanitize_key( (string) ( $post['step'] ?? '' ) );
 	$skip = ! empty( $post['skip'] );
-	$more = [];
+	$more = array();
 
 	switch ( $step ) {
 		case 'hide_ready':
-			chkm_update_setup_state( [ 'hide_ready' => true ] );
+			chkm_update_setup_state( array( 'hide_ready' => true ) );
 			wp_safe_redirect( $in_app ? chkm_app_url() : chkm_workspaces_wp_admin_url() );
 			exit;
 
@@ -283,18 +283,18 @@ function chkm_handle_setup() {
 			chkm_update_organization(
 				chkm_default_organization_id(),
 				array_filter(
-					[
+					array(
 						'name'     => $name,
 						'org_type' => sanitize_key( (string) ( $post['org_type'] ?? '' ) ),
-					]
+					)
 				)
 			);
-			chkm_update_setup_state( [ 'org' => true ] );
+			chkm_update_setup_state( array( 'org' => true ) );
 			break;
 
 		case 'look':
 			$saved = chkm_get_branding_settings();
-			$input = is_array( $post['chkm_branding'] ?? null ) ? $post['chkm_branding'] : [];
+			$input = is_array( $post['chkm_branding'] ?? null ) ? $post['chkm_branding'] : array();
 			update_option( CHKM_BRANDING_OPTION, chkm_clean_branding( array_merge( $saved, $input ) ) );
 			break;
 
@@ -317,22 +317,22 @@ function chkm_handle_setup() {
 			}
 			$data = chkm_starter_workspace_data( sanitize_key( $choice ), (string) ( $post['name'] ?? '' ) );
 			if ( ! $data || ! chkm_oversees_all_workspaces() ) {
-				wp_safe_redirect( chkm_setup_url( 'program', $in_app, [ 'chkm_notice' => 'pick' ] ) );
+				wp_safe_redirect( chkm_setup_url( 'program', $in_app, array( 'chkm_notice' => 'pick' ) ) );
 				exit;
 			}
 			$data['organization_id'] = chkm_default_organization_id();
 			$id                      = chkm_create_workspace( $data );
 			if ( ! $id ) {
-				wp_safe_redirect( chkm_setup_url( 'program', $in_app, [ 'chkm_notice' => 'error' ] ) );
+				wp_safe_redirect( chkm_setup_url( 'program', $in_app, array( 'chkm_notice' => 'error' ) ) );
 				exit;
 			}
 			chkm_set_workspace_owner( (int) $id, get_current_user_id() );
 			chkm_apply_starter( (int) $id, sanitize_key( $choice ) );
 			chkm_update_setup_state(
-				[
+				array(
 					'workspace' => (int) $id,
 					'starter'   => sanitize_key( $choice ),
-				]
+				)
 			);
 			break;
 
@@ -353,35 +353,35 @@ function chkm_handle_setup() {
 				}
 			}
 			if ( $sent ) {
-				chkm_update_setup_state( [ 'invited' => true ] );
+				chkm_update_setup_state( array( 'invited' => true ) );
 			}
 			if ( $bad ) {
-				wp_safe_redirect( chkm_setup_url( 'team', $in_app, [ 'chkm_notice' => 'bad_email', 'sent' => $sent ] ) );
+				wp_safe_redirect( chkm_setup_url( 'team', $in_app, array( 'chkm_notice' => 'bad_email', 'sent' => $sent ) ) );
 				exit;
 			}
-			$more = [ 'sent' => $sent ];
+			$more = array( 'sent' => $sent );
 			break;
 
 		case 'share':
 			chkm_update_setup_state(
-				[
+				array(
 					'completed' => true,
 					'shared'    => true,
-				]
+				)
 			);
 			if ( $in_app ) {
-				wp_safe_redirect( chkm_app_url( [ 'm' => 'setup_done' ] ) );
+				wp_safe_redirect( chkm_app_url( array( 'm' => 'setup_done' ) ) );
 				exit;
 			}
 			$ws = chkm_get_workspace( chkm_setup_state()['workspace'] );
 			wp_safe_redirect(
 				$ws ? chkm_workspaces_wp_admin_url(
-					[
+					array(
 						'action'      => 'edit',
 						'workspace'   => (int) $ws->id,
 						'chkm_notice' => 'setup_done',
-					]
-				) : chkm_workspaces_wp_admin_url( [ 'chkm_notice' => 'setup_done' ] )
+					)
+				) : chkm_workspaces_wp_admin_url( array( 'chkm_notice' => 'setup_done' ) )
 			);
 			exit;
 
@@ -453,12 +453,12 @@ function chkm_render_setup_wizard() {
 			<?php endforeach; ?>
 		</ol>
 		<?php
-		$messages = [
+		$messages = array(
 			'pick'      => __( 'Choose a program, or skip this step.', 'checkmate-checkin' ),
 			'error'     => __( 'Something went wrong. Please try again.', 'checkmate-checkin' ),
 			/* translators: %d: invites sent */
 			'bad_email' => sprintf( _n( '%d invite sent. Some addresses were not valid: check them and send again.', '%d invites sent. Some addresses were not valid: check them and send again.', $sent, 'checkmate-checkin' ), $sent ),
-		];
+		);
 		if ( isset( $messages[ $notice ] ) ) {
 			echo '<p class="chkm-alert" role="alert">' . esc_html( $messages[ $notice ] ) . '</p>';
 		}
@@ -501,7 +501,7 @@ function chkm_render_setup_org() {
 	$type = $org ? (string) $org->org_type : 'church';
 	$type = 'other' === $type && ! chkm_setup_state()['org'] ? 'church' : $type;
 	$tz   = wp_timezone_string();
-	$utc  = in_array( $tz, [ 'UTC', '+00:00' ], true );
+	$utc  = in_array( $tz, array( 'UTC', '+00:00' ), true );
 	?>
 	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-setup-form">
 		<?php chkm_setup_form_fields( 'org' ); ?>
@@ -609,11 +609,11 @@ function chkm_render_setup_look() {
 function chkm_render_setup_join() {
 	$signin  = chkm_get_signin_settings();
 	$qr_only = 'unset' === get_option( CHKM_ACCESS_OPTION, 'unset' ) ? true : chkm_qr_only();
-	$hints   = [
+	$hints   = array(
 		'open'     => __( 'Best for most churches. Families confirm their email with a code; nobody gets staff access until you add them to a workspace.', 'checkmate-checkin' ),
 		'approval' => __( 'You or a CheckMate Manager approve each new account. Families can still check their own children in while they wait.', 'checkmate-checkin' ),
 		'invite'   => __( 'Only people invited from a workspace can make an account. Guests can still check in without one.', 'checkmate-checkin' ),
-	];
+	);
 	?>
 	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-setup-form">
 		<?php chkm_setup_form_fields( 'join' ); ?>
@@ -750,12 +750,12 @@ function chkm_render_setup_team() {
 			</p>
 			<?php
 			chkm_hint(
-				[
+				array(
 					__( 'Coordinator: runs the program, its activities, sign-ups and reports.', 'checkmate-checkin' ),
 					__( 'Staff: checks children in and out, sees allergies and Who\'s here, and can run a check-in tablet.', 'checkmate-checkin' ),
 					__( 'Volunteer: sees and answers their own serving schedule.', 'checkmate-checkin' ),
 					__( 'Invite people with different roles one group at a time, or change roles later under People.', 'checkmate-checkin' ),
-				],
+				),
 				__( 'Which role?', 'checkmate-checkin' )
 			);
 			?>
@@ -795,10 +795,10 @@ function chkm_render_setup_qr_card( $title, $text, $url ) {
 /** Step 6: the QR codes, then done. */
 function chkm_render_setup_share() {
 	$ws       = chkm_get_workspace( chkm_setup_state()['workspace'] );
-	$events   = $ws ? chkm_get_events( [ 'workspace_ids' => [ (int) $ws->id ] ] ) : [];
+	$events   = $ws ? chkm_get_events( array( 'workspace_ids' => array( (int) $ws->id ) ) ) : array();
 	$starters = chkm_starter_templates();
 	$key      = chkm_setup_state()['starter'];
-	$next     = $ws && isset( $starters[ $key ] ) ? $starters[ $key ]['next'] : [];
+	$next     = $ws && isset( $starters[ $key ] ) ? $starters[ $key ]['next'] : array();
 	?>
 	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-setup-form">
 		<?php chkm_setup_form_fields( 'share' ); ?>
@@ -840,7 +840,7 @@ function chkm_render_setup_share() {
 					<li><?php echo esc_html( $line ); ?></li>
 				<?php endforeach; ?>
 				<li><?php esc_html_e( 'Check your own family in once, then check them out, so you know what families will see.', 'checkmate-checkin' ); ?></li>
-				<li><a href="<?php echo esc_url( chkm_app_url( [ 's' => 'practice' ] ) ); ?>"><?php esc_html_e( 'Rehearse with your team in practice mode, with sample families and nothing sent to anyone.', 'checkmate-checkin' ); ?></a></li>
+				<li><a href="<?php echo esc_url( chkm_app_url( array( 's' => 'practice' ) ) ); ?>"><?php esc_html_e( 'Rehearse with your team in practice mode, with sample families and nothing sent to anyone.', 'checkmate-checkin' ); ?></a></li>
 			</ul>
 		<?php endif; ?>
 		<?php chkm_setup_actions( 'share', __( 'Finish', 'checkmate-checkin' ) ); ?>
@@ -874,45 +874,45 @@ function chkm_ready_items() {
 	$tried = (bool) $wpdb->get_var( "SELECT id FROM {$table} LIMIT 1" );
 	$try   = chkm_app_url();
 	if ( $any ) {
-		foreach ( chkm_get_events( [ 'workspace_ids' => [ (int) $any->id ] ] ) as $event ) {
+		foreach ( chkm_get_events( array( 'workspace_ids' => array( (int) $any->id ) ) ) as $event ) {
 			if ( chkm_checkin_is_open( $event ) ) {
 				$try = chkm_app_url(
-					[
+					array(
 						's'     => 'checkin',
 						'event' => (int) $event->id,
-					]
+					)
 				);
 				break;
 			}
 		}
 	}
-	return [
-		[
+	return array(
+		array(
 			'label' => __( 'Name your church and choose its look', 'checkmate-checkin' ),
 			'done'  => $state['org'] || $state['completed'],
 			'url'   => chkm_setup_url( 'org' ),
-		],
-		[
+		),
+		array(
 			'label' => __( 'Make your first program', 'checkmate-checkin' ),
 			'done'  => (bool) $any,
 			'url'   => chkm_setup_url( 'program' ),
-		],
-		[
+		),
+		array(
 			'label' => __( 'Invite your team', 'checkmate-checkin' ),
 			'done'  => $team,
 			'url'   => chkm_setup_url( 'team' ),
-		],
-		[
+		),
+		array(
 			'label' => __( 'Share the QR code', 'checkmate-checkin' ),
 			'done'  => $state['shared'],
 			'url'   => chkm_setup_url( 'share' ),
-		],
-		[
+		),
+		array(
 			'label' => __( 'Try a check-in with your own family', 'checkmate-checkin' ),
 			'done'  => $tried,
 			'url'   => $try,
-		],
-	];
+		),
+	);
 }
 
 /**
