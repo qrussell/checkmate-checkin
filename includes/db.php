@@ -53,6 +53,10 @@
  * rooms              A workspace's rooms or groups (Nursery, K-2), with
  *                    capacity and age or grade rules. Children are placed in
  *                    the first room that fits and has space.
+ * room_staff         Staff who said they are working in a room during an
+ *                    activity (joined_at, left_at), so Who's here can show
+ *                    each room's adults and warn when a room is short of its
+ *                    staff-to-child ratio (rooms.ratio, rooms.min_staff).
  * positions          Volunteer positions an activity needs (Greeter x 3).
  * assignments        A volunteer scheduled to a position on a date, and
  *                    whether they accepted, declined or asked for a swap.
@@ -83,7 +87,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** Bump when the schema below changes; chkm_maybe_upgrade() then runs dbDelta. */
-define( 'CHKM_DB_VERSION', '16' );
+define( 'CHKM_DB_VERSION', '17' );
 
 /** Option that holds the id of the organization new events belong to by default. */
 define( 'CHKM_DEFAULT_ORG_OPTION', 'chkm_default_organization_id' );
@@ -101,7 +105,7 @@ function chkm_table( $name ) {
 
 /** Table short names, in creation order. */
 function chkm_table_names() {
-	return array( 'organizations', 'organization_people', 'user_logins', 'invites', 'access_grants', 'stations', 'workspaces', 'workspace_roles', 'workspace_people', 'audit_log', 'households', 'members', 'authorized_adults', 'household_workspaces', 'events', 'attendance', 'registrations', 'registration_people', 'rooms', 'positions', 'assignments', 'blockouts', 'alerts', 'alert_recipients' );
+	return array( 'organizations', 'organization_people', 'user_logins', 'invites', 'access_grants', 'stations', 'workspaces', 'workspace_roles', 'workspace_people', 'audit_log', 'households', 'members', 'authorized_adults', 'household_workspaces', 'events', 'attendance', 'registrations', 'registration_people', 'rooms', 'room_staff', 'positions', 'assignments', 'blockouts', 'alerts', 'alert_recipients' );
 }
 
 /**
@@ -183,6 +187,7 @@ function chkm_schema( $prefix, $collate ) {
   workspace_id bigint(20) unsigned NOT NULL,
   user_id bigint(20) unsigned NOT NULL,
   role_key varchar(40) NOT NULL,
+  room_ids varchar(255) NOT NULL DEFAULT '',
   added_by bigint(20) unsigned DEFAULT NULL,
   created_at datetime NOT NULL,
   updated_at datetime NOT NULL,
@@ -448,10 +453,25 @@ function chkm_schema( $prefix, $collate ) {
   max_age_months int(10) unsigned DEFAULT NULL,
   min_grade tinyint(4) DEFAULT NULL,
   max_grade tinyint(4) DEFAULT NULL,
+  ratio smallint(5) unsigned DEFAULT NULL,
+  min_staff tinyint(3) unsigned DEFAULT NULL,
   sort_order int(10) NOT NULL DEFAULT 0,
   created_at datetime NOT NULL,
   PRIMARY KEY  (id),
   KEY workspace_id (workspace_id)
+) {$collate};",
+		"CREATE TABLE {$t}room_staff (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  workspace_id bigint(20) unsigned NOT NULL,
+  event_id bigint(20) unsigned NOT NULL,
+  session_date date DEFAULT NULL,
+  room_id bigint(20) unsigned NOT NULL,
+  user_id bigint(20) unsigned NOT NULL,
+  joined_at datetime NOT NULL,
+  left_at datetime DEFAULT NULL,
+  PRIMARY KEY  (id),
+  KEY event_room (event_id,room_id),
+  KEY user_id (user_id)
 ) {$collate};",
 		"CREATE TABLE {$t}positions (
   id bigint(20) unsigned NOT NULL AUTO_INCREMENT,

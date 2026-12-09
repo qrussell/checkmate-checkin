@@ -243,10 +243,57 @@ details.chkm-section > summary h2 {
 }
 
 .chkm-room-counts li {
-	padding: 4px 10px;
-	border-radius: 999px;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 8px;
+	padding: 6px 10px;
+	border-radius: 12px;
 	border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
 	font-size: 0.9rem;
+}
+
+/* A room with a ratio or staff takes a whole line. */
+.chkm-room-counts li:has(.chkm-room-staff) {
+	flex: 1 1 100%;
+}
+
+.chkm-room-staff {
+	opacity: 0.8;
+}
+
+.chkm-room-short {
+	font-weight: 700;
+	color: #b32d2e;
+}
+
+.chkm-room-counts .chkm-short {
+	border-color: #b32d2e;
+	background: color-mix(in srgb, #b32d2e 8%, transparent);
+}
+
+.chkm-room-join {
+	margin: 0 0 0 auto;
+}
+
+.chkm-room-join .chkm-chip {
+	border: 0;
+	cursor: pointer;
+	font-family: inherit;
+	font-size: 0.85rem;
+}
+
+.chkm-room-join .chkm-chip-on {
+	background: var(--chkm-primary, #2f6fde);
+	color: #fff;
+}
+
+.chkm-coord-short {
+	margin: 6px 0;
+	padding: 6px 10px;
+	border-left: 4px solid #b32d2e;
+	background: color-mix(in srgb, #b32d2e 8%, transparent);
+	font-weight: 600;
 }
 
 .chkm-room-counts .chkm-full {

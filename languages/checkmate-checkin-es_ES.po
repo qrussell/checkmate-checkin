@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: CheckMate 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/qrussell/checkmate-checkin/issues\n"
-"POT-Creation-Date: 2026-12-09T23:10:12+00:00\n"
+"POT-Creation-Date: 2026-12-09T23:12:49+00:00\n"
 "PO-Revision-Date: 2026-12-07 00:00+0000\n"
 "Last-Translator: CheckMate\n"
 "Language-Team: Spanish\n"
@@ -67,9 +67,9 @@ msgstr "Cerrada"
 #: admin/settings.php:381 admin/setup.php:240 admin/setup.php:266
 #: admin/volunteers.php:54 admin/workspaces.php:113 includes/alerts.php:736
 #: includes/alerts.php:756 includes/alerts.php:823 includes/posters.php:1034
-#: includes/practice.php:738 public/app-alerts.php:48 public/app-member.php:46
-#: public/app-users.php:36 public/app.php:383 public/checkin.php:941
-#: public/checkin.php:1007
+#: includes/practice.php:738 includes/ratios.php:276 includes/ratios.php:282
+#: public/app-alerts.php:48 public/app-member.php:46 public/app-users.php:36
+#: public/app.php:383 public/checkin.php:941 public/checkin.php:1011
 msgid "You are not allowed to do that."
 msgstr "No tienes permiso para hacer eso."
 
@@ -174,7 +174,7 @@ msgstr "Aún no hay inscripciones."
 #: admin/events.php:350 admin/households.php:335 admin/households.php:368
 #: admin/households.php:434 admin/reports.php:234 admin/reports.php:256
 #: admin/reports.php:588 admin/settings.php:100 admin/settings.php:101
-#: admin/workspaces.php:1124 includes/reports.php:426 public/checkin.php:2465
+#: admin/workspaces.php:1139 includes/reports.php:426 public/checkin.php:2528
 msgid "People"
 msgstr "Personas"
 
@@ -183,8 +183,8 @@ msgid "Contact"
 msgstr "Contacto"
 
 #: admin/events.php:352 admin/events.php:504 admin/events.php:684
-#: admin/organizations.php:333 admin/reports.php:584 admin/workspaces.php:918
-#: admin/workspaces.php:1533 includes/reports.php:379 includes/reports.php:426
+#: admin/organizations.php:333 admin/reports.php:584 admin/workspaces.php:933
+#: admin/workspaces.php:1555 includes/reports.php:379 includes/reports.php:426
 msgid "Status"
 msgstr "Estado"
 
@@ -199,8 +199,8 @@ msgstr "Inscrito"
 
 #: admin/events.php:358 admin/households.php:474 admin/households.php:500
 #: admin/organizations.php:334 admin/volunteers.php:167
-#: admin/workspaces.php:822 admin/workspaces.php:882 admin/workspaces.php:1415
-#: admin/workspaces.php:1711 admin/workspaces.php:1740 public/app-users.php:386
+#: admin/workspaces.php:837 admin/workspaces.php:897 admin/workspaces.php:1437
+#: admin/workspaces.php:1734 admin/workspaces.php:1763 public/app-users.php:386
 msgid "Actions"
 msgstr "Acciones"
 
@@ -245,7 +245,7 @@ msgstr ""
 msgid "Add a workspace"
 msgstr "Añadir un espacio de trabajo"
 
-#: admin/events.php:487 admin/workspaces.php:996 admin/workspaces.php:1151
+#: admin/events.php:487 admin/workspaces.php:1011 admin/workspaces.php:1166
 msgid "All workspaces"
 msgstr "Todos los espacios de trabajo"
 
@@ -261,19 +261,19 @@ msgid "Activity"
 msgstr "Actividad"
 
 #: admin/events.php:501 admin/events.php:636 admin/organizations.php:331
-#: admin/reports.php:580 admin/workspaces.php:880 admin/workspaces.php:913
+#: admin/reports.php:580 admin/workspaces.php:895 admin/workspaces.php:928
 #: includes/reports.php:426 public/app.php:800
 msgid "Workspace"
 msgstr "Espacio de trabajo"
 
-#: admin/events.php:502 admin/workspaces.php:2014
+#: admin/events.php:502 admin/workspaces.php:2095
 msgid "When"
 msgstr "Cuándo"
 
 #: admin/events.php:503 admin/events.php:647 admin/households.php:149
 #: admin/households.php:446 admin/households.php:470
 #: admin/organizations.php:286 admin/organizations.php:317
-#: admin/workspaces.php:1258 admin/workspaces.php:1529 includes/reports.php:332
+#: admin/workspaces.php:1273 admin/workspaces.php:1551 includes/reports.php:332
 #: includes/reports.php:379 includes/reports.php:426
 msgid "Type"
 msgstr "Tipo"
@@ -317,9 +317,9 @@ msgstr "Detalles"
 
 #: admin/events.php:631 admin/households.php:496 admin/households.php:536
 #: admin/organizations.php:284 admin/organizations.php:313
-#: admin/reports.php:319 admin/setup.php:520 admin/workspaces.php:1017
-#: admin/workspaces.php:1254 admin/workspaces.php:1839 includes/reports.php:332
-#: public/checkin.php:1711 public/checkin.php:2529
+#: admin/reports.php:319 admin/setup.php:520 admin/workspaces.php:1032
+#: admin/workspaces.php:1269 admin/workspaces.php:1912 includes/reports.php:332
+#: public/checkin.php:1719 public/checkin.php:2592
 msgid "Name"
 msgstr "Nombre"
 
@@ -358,7 +358,7 @@ msgstr ""
 msgid "Location"
 msgstr "Lugar"
 
-#: admin/events.php:679 admin/workspaces.php:1376 admin/workspaces.php:1411
+#: admin/events.php:679 admin/workspaces.php:1391 admin/workspaces.php:1431
 msgid "Capacity"
 msgstr "Capacidad"
 
@@ -544,7 +544,7 @@ msgid "Household"
 msgstr "Familia"
 
 #: admin/households.php:149 admin/households.php:575 includes/offline.php:536
-#: includes/reports.php:290 public/checkin.php:2452
+#: includes/reports.php:290 public/checkin.php:2515
 msgid "Household code"
 msgstr "Código familiar"
 
@@ -553,18 +553,18 @@ msgid "Owner account"
 msgstr "Cuenta titular"
 
 #: admin/households.php:149 admin/households.php:408 admin/households.php:555
-#: admin/households.php:561 admin/workspaces.php:1699
+#: admin/households.php:561 admin/workspaces.php:1722
 #: includes/door-check.php:73 includes/import.php:45 includes/reports.php:334
 #: includes/reports.php:381 public/account.php:974 public/account.php:989
 #: public/account.php:1249 public/app-alerts.php:484 public/app-users.php:311
-#: public/checkin.php:2573 public/checkin.php:2578 public/registration.php:501
+#: public/checkin.php:2636 public/checkin.php:2641 public/registration.php:501
 #: public/registration.php:510
 msgid "Email"
 msgstr "Correo electrónico"
 
 #: admin/households.php:149 admin/households.php:410 admin/households.php:498
 #: admin/households.php:557 includes/import.php:46 includes/reports.php:334
-#: includes/reports.php:381 public/app-users.php:314 public/checkin.php:2087
+#: includes/reports.php:381 public/app-users.php:314 public/checkin.php:2150
 msgid "Phone"
 msgstr "Teléfono"
 
@@ -574,16 +574,16 @@ msgstr "Contactar por"
 
 #: admin/households.php:149 admin/households.php:443 admin/households.php:468
 #: includes/import.php:39 includes/reports.php:379 public/account.php:969
-#: public/account.php:1049 public/account.php:1239 public/checkin.php:1310
-#: public/checkin.php:1546 public/checkin.php:2478 public/checkin.php:2496
+#: public/account.php:1049 public/account.php:1239 public/checkin.php:1318
+#: public/checkin.php:1554 public/checkin.php:2541 public/checkin.php:2559
 #: public/registration.php:483
 msgid "First name"
 msgstr "Nombre"
 
 #: admin/households.php:149 admin/households.php:444 admin/households.php:469
 #: includes/import.php:40 includes/reports.php:379 public/account.php:971
-#: public/account.php:1051 public/account.php:1241 public/checkin.php:1312
-#: public/checkin.php:1548 public/checkin.php:2479 public/checkin.php:2497
+#: public/account.php:1051 public/account.php:1241 public/checkin.php:1320
+#: public/checkin.php:1556 public/checkin.php:2542 public/checkin.php:2560
 #: public/registration.php:485
 msgid "Last name"
 msgstr "Apellidos"
@@ -601,7 +601,7 @@ msgstr "Curso"
 msgid "Alerts"
 msgstr "Alertas"
 
-#: admin/households.php:149 public/checkin.php:2091
+#: admin/households.php:149 public/checkin.php:2154
 msgid "Notes"
 msgstr "Notas"
 
@@ -610,7 +610,7 @@ msgid "Authorized adults"
 msgstr "Adultos autorizados"
 
 #: admin/households.php:149 admin/households.php:512 admin/households.php:540
-#: public/checkin.php:2540
+#: public/checkin.php:2603
 msgid "Not allowed to pick up"
 msgstr "No autorizado para recoger"
 
@@ -631,7 +631,7 @@ msgid "Email confirmed"
 msgstr "Correo electrónico confirmado"
 
 #: admin/households.php:235 admin/organizations.php:373
-#: admin/workspaces.php:893 admin/workspaces.php:1610
+#: admin/workspaces.php:908 admin/workspaces.php:1632
 msgid "Approve"
 msgstr "Aprobar"
 
@@ -644,7 +644,7 @@ msgid "Household added. Add its people below."
 msgstr "Familia añadida. Añade abajo a sus miembros."
 
 #: admin/households.php:259 includes/door-check.php:449 public/account.php:120
-#: public/checkin.php:2390
+#: public/checkin.php:2453
 msgid "Saved."
 msgstr "Guardado."
 
@@ -711,7 +711,7 @@ msgstr ""
 msgid "Authorized adult removed."
 msgstr "Adulto autorizado quitado."
 
-#: admin/households.php:271 public/checkin.php:2396
+#: admin/households.php:271 public/checkin.php:2459
 msgid "Enter a name."
 msgstr "Escribe un nombre."
 
@@ -732,11 +732,11 @@ msgstr "No se pudo hacer."
 msgid "You have changes to this household that are not saved yet."
 msgstr "Tienes cambios en esta familia que aún no están guardados."
 
-#: admin/households.php:293 admin/workspaces.php:1406
+#: admin/households.php:293 admin/workspaces.php:1426
 msgid "Removed when you save."
 msgstr "Se quitará al guardar."
 
-#: admin/households.php:294 admin/volunteers.php:160 admin/workspaces.php:1406
+#: admin/households.php:294 admin/volunteers.php:160 admin/workspaces.php:1426
 msgid "Undo"
 msgstr "Deshacer"
 
@@ -779,8 +779,8 @@ msgstr ""
 "desde la página de entrada, o añade una abajo."
 
 #: admin/households.php:369 admin/organizations.php:332
-#: admin/workspaces.php:881 admin/workspaces.php:917 admin/workspaces.php:1025
-#: admin/workspaces.php:1519 public/app-users.php:371
+#: admin/workspaces.php:896 admin/workspaces.php:932 admin/workspaces.php:1040
+#: admin/workspaces.php:1541 public/app-users.php:371
 msgid "Owner"
 msgstr "Titular"
 
@@ -793,7 +793,7 @@ msgid "Add a household"
 msgstr "Añadir una familia"
 
 #: admin/households.php:406 admin/households.php:553 includes/import.php:38
-#: public/checkin.php:2426 public/checkin.php:2572
+#: public/checkin.php:2489 public/checkin.php:2635
 msgid "Household name"
 msgstr "Nombre de la familia"
 
@@ -806,12 +806,12 @@ msgid "All households"
 msgstr "Todas las familias"
 
 #: admin/households.php:447 admin/import.php:328 includes/reports.php:345
-#: includes/reports.php:399 public/checkin.php:2664
+#: includes/reports.php:399 public/checkin.php:2727
 msgid "Child"
 msgstr "Niño"
 
 #: admin/households.php:448 admin/import.php:328 includes/reports.php:345
-#: includes/reports.php:399 public/checkin.php:2665
+#: includes/reports.php:399 public/checkin.php:2728
 msgid "Adult"
 msgstr "Adulto"
 
@@ -829,10 +829,10 @@ msgstr "Notas privadas para el personal"
 
 #: admin/households.php:456 admin/households.php:458 admin/households.php:529
 #: admin/organizations.php:396 admin/volunteers.php:153
-#: admin/volunteers.php:261 admin/workspaces.php:1396 admin/workspaces.php:1398
-#: admin/workspaces.php:1769 public/app-member.php:220 public/app-push.php:95
-#: public/checkin.php:2487 public/checkin.php:2519 public/checkin.php:2551
-#: public/checkin.php:2622
+#: admin/volunteers.php:261 admin/workspaces.php:1415 admin/workspaces.php:1417
+#: admin/workspaces.php:1795 public/app-member.php:220 public/app-push.php:95
+#: public/checkin.php:2550 public/checkin.php:2582 public/checkin.php:2614
+#: public/checkin.php:2685
 msgid "Remove"
 msgstr "Quitar"
 
@@ -840,7 +840,7 @@ msgstr "Quitar"
 msgid "Date of birth and grade"
 msgstr "Fecha de nacimiento y curso"
 
-#: admin/households.php:485 public/checkin.php:1343 public/checkin.php:1570
+#: admin/households.php:485 public/checkin.php:1351 public/checkin.php:1578
 #: public/registration.php:490
 msgid "+ Add another person"
 msgstr "+ Añadir otra persona"
@@ -875,7 +875,7 @@ msgstr ""
 "alguien que nunca debe recoger a los niños (una orden de custodia): se avisa "
 "al personal al registrar la salida."
 
-#: admin/households.php:497 public/checkin.php:2530
+#: admin/households.php:497 public/checkin.php:2593
 msgid "Relationship"
 msgstr "Parentesco"
 
@@ -901,13 +901,13 @@ msgstr "Abuelo/a"
 msgid "Account email (optional)"
 msgstr "Correo de la cuenta (opcional)"
 
-#: admin/households.php:543 admin/workspaces.php:1689 public/app-member.php:235
-#: public/checkin.php:2501 public/checkin.php:2533 public/checkin.php:2563
+#: admin/households.php:543 admin/workspaces.php:1712 public/app-member.php:235
+#: public/checkin.php:2564 public/checkin.php:2596 public/checkin.php:2626
 msgid "Add"
 msgstr "Añadir"
 
 #: admin/households.php:562 includes/door-check.php:74 public/account.php:1250
-#: public/checkin.php:2579 public/registration.php:511
+#: public/checkin.php:2642 public/registration.php:511
 msgid "Text message"
 msgstr "Mensaje de texto"
 
@@ -936,7 +936,7 @@ msgid "Make a new household code? The old code stops working."
 msgstr ""
 "¿Crear un nuevo código familiar? El código anterior dejará de funcionar."
 
-#: admin/households.php:578 public/checkin.php:2456
+#: admin/households.php:578 public/checkin.php:2519
 msgid "Make a new code"
 msgstr "Crear un nuevo código"
 
@@ -944,8 +944,8 @@ msgstr "Crear un nuevo código"
 msgid "Use this if the code was shared with someone who should not have it."
 msgstr "Úsalo si el código se compartió con alguien que no debería tenerlo."
 
-#: admin/households.php:593 includes/import.php:44 public/checkin.php:1326
-#: public/checkin.php:1556 public/checkin.php:2699
+#: admin/households.php:593 includes/import.php:44 public/checkin.php:1334
+#: public/checkin.php:1564 public/checkin.php:2762
 msgid "School grade"
 msgstr "Curso escolar"
 
@@ -1266,7 +1266,7 @@ msgstr "Cancelar y borrar el archivo subido"
 msgid "This organization was not found."
 msgstr "No se encontró esta organización."
 
-#: admin/organizations.php:155 admin/workspaces.php:596 public/account.php:225
+#: admin/organizations.php:155 admin/workspaces.php:610 public/account.php:225
 #: public/account.php:319
 msgid "Unknown request."
 msgstr "Solicitud desconocida."
@@ -1294,7 +1294,7 @@ msgstr "Administrador de la organización quitado."
 msgid "That person is already an admin of this organization."
 msgstr "Esa persona ya es administradora de esta organización."
 
-#: admin/organizations.php:166 admin/workspaces.php:623
+#: admin/organizations.php:166 admin/workspaces.php:637
 msgid "Workspace approved. It is live now."
 msgstr "Espacio de trabajo aprobado. Ya está activo."
 
@@ -1310,18 +1310,18 @@ msgstr ""
 "Solo se puede eliminar una organización sin espacios de trabajo, salvo la "
 "principal. Mueve o elimina primero sus espacios de trabajo."
 
-#: admin/organizations.php:169 admin/workspaces.php:634
+#: admin/organizations.php:169 admin/workspaces.php:648
 msgid "Give it a name."
 msgstr "Ponle un nombre."
 
-#: admin/organizations.php:170 admin/workspaces.php:635
+#: admin/organizations.php:170 admin/workspaces.php:649
 msgid ""
 "No account has that username or email. The person needs an account first."
 msgstr ""
 "Ninguna cuenta tiene ese nombre de usuario o correo. La persona necesita una "
 "cuenta primero."
 
-#: admin/organizations.php:171 admin/workspaces.php:648
+#: admin/organizations.php:171 admin/workspaces.php:663
 msgid "That could not be saved."
 msgstr "No se pudo guardar."
 
@@ -1340,8 +1340,8 @@ msgstr ""
 "familias se comparten en todo el sitio."
 
 #: admin/organizations.php:246 admin/reports.php:582 admin/setup.php:69
-#: admin/workspaces.php:915 admin/workspaces.php:1034 admin/workspaces.php:1264
-#: admin/workspaces.php:1524 admin/workspaces.php:1555
+#: admin/workspaces.php:930 admin/workspaces.php:1049 admin/workspaces.php:1279
+#: admin/workspaces.php:1546 admin/workspaces.php:1577
 #: includes/posters.php:1125 includes/reports.php:426
 msgid "Organization"
 msgstr "Organización"
@@ -1351,12 +1351,12 @@ msgid "Admins"
 msgstr "Administradores"
 
 #: admin/organizations.php:248 admin/organizations.php:325
-#: admin/settings.php:66 admin/settings.php:67 admin/workspaces.php:726
+#: admin/settings.php:66 admin/settings.php:67 admin/workspaces.php:741
 #: public/app-users.php:358
 msgid "Workspaces"
 msgstr "Espacios de trabajo"
 
-#: admin/organizations.php:249 admin/users.php:123 admin/workspaces.php:876
+#: admin/organizations.php:249 admin/users.php:123 admin/workspaces.php:891
 #: includes/users.php:33 public/app-users.php:137
 msgid "Waiting for approval"
 msgstr "Pendiente de aprobación"
@@ -1393,8 +1393,8 @@ msgstr "Aún no hay espacios de trabajo."
 msgid "Add one"
 msgstr "Añadir uno"
 
-#: admin/organizations.php:358 admin/workspaces.php:793
-#: admin/workspaces.php:950
+#: admin/organizations.php:358 admin/workspaces.php:808
+#: admin/workspaces.php:965
 msgid "Draft, waiting for approval"
 msgstr "Borrador, pendiente de aprobación"
 
@@ -1404,12 +1404,12 @@ msgstr "Borrador, pendiente de aprobación"
 msgid "Started by %s"
 msgstr "Creado por %s"
 
-#: admin/organizations.php:364 admin/workspaces.php:787
-#: admin/workspaces.php:951
+#: admin/organizations.php:364 admin/workspaces.php:802
+#: admin/workspaces.php:966
 msgid "Archived"
 msgstr "Archivado"
 
-#: admin/organizations.php:364 admin/workspaces.php:949
+#: admin/organizations.php:364 admin/workspaces.php:964
 msgid "Live"
 msgstr "Activo"
 
@@ -1438,8 +1438,8 @@ msgstr ""
 "Aún no hay administradores de la organización. Los administradores del sitio "
 "y los gestores de CheckMate la gestionan hasta que se añada uno."
 
-#: admin/organizations.php:410 admin/workspaces.php:1546
-#: admin/workspaces.php:1686
+#: admin/organizations.php:410 admin/workspaces.php:1568
+#: admin/workspaces.php:1709
 msgid "Username or email"
 msgstr "Nombre de usuario o correo electrónico"
 
@@ -1448,7 +1448,7 @@ msgid "Add admin"
 msgstr "Añadir administrador"
 
 #: admin/organizations.php:416 admin/volunteers.php:151
-#: admin/workspaces.php:834
+#: admin/workspaces.php:849
 msgid "Delete"
 msgstr "Eliminar"
 
@@ -1574,7 +1574,7 @@ msgstr "Sesiones"
 msgid "Busiest session"
 msgstr "Sesión con más asistencia"
 
-#: admin/reports.php:293 admin/workspaces.php:1130
+#: admin/reports.php:293 admin/workspaces.php:1145
 msgid "Rooms"
 msgstr "Salas"
 
@@ -1689,7 +1689,7 @@ msgstr ""
 msgid "CheckMate Settings"
 msgstr "Ajustes de CheckMate"
 
-#: admin/settings.php:109 admin/workspaces.php:1121
+#: admin/settings.php:109 admin/workspaces.php:1136
 msgid "Settings"
 msgstr "Ajustes"
 
@@ -2128,7 +2128,7 @@ msgstr ""
 msgid "Most self-serve workspaces per person"
 msgstr "Máximo de espacios de trabajo propios por persona"
 
-#: admin/settings.php:639 admin/workspaces.php:1592 public/app.php:698
+#: admin/settings.php:639 admin/workspaces.php:1614 public/app.php:698
 msgid "Emergency access"
 msgstr "Acceso de emergencia"
 
@@ -2306,9 +2306,9 @@ msgstr ""
 "espacio: quien crea un espacio de trabajo es su titular, y nadie más ve a "
 "sus personas salvo que el titular le añada."
 
-#: admin/settings.php:706 admin/workspaces.php:1688 admin/workspaces.php:1701
-#: admin/workspaces.php:1710 admin/workspaces.php:1739
-#: admin/workspaces.php:1759 admin/workspaces.php:1863
+#: admin/settings.php:706 admin/workspaces.php:1711 admin/workspaces.php:1724
+#: admin/workspaces.php:1733 admin/workspaces.php:1762
+#: admin/workspaces.php:1782 admin/workspaces.php:1936
 msgid "Role"
 msgstr "Rol"
 
@@ -2547,11 +2547,11 @@ msgstr[0] "%d invitación enviada."
 msgstr[1] "%d invitaciones enviadas."
 
 #: admin/setup.php:496 public/account.php:1054 public/account.php:1071
-#: public/checkin.php:1269
+#: public/checkin.php:1277
 msgid "Continue"
 msgstr "Continuar"
 
-#: admin/setup.php:501 public/checkin.php:2808
+#: admin/setup.php:501 public/checkin.php:2871
 msgid "Back"
 msgstr "Volver"
 
@@ -2567,7 +2567,7 @@ msgstr ""
 "Las familias ven este nombre arriba en la app, en las pantallas de entrada y "
 "en cada correo."
 
-#: admin/setup.php:524 admin/workspaces.php:1454
+#: admin/setup.php:524 admin/workspaces.php:1476
 msgid "Kind"
 msgstr "Tipo"
 
@@ -2712,7 +2712,7 @@ msgid "Go on to the next step without making another one."
 msgstr "Pasar al siguiente paso sin crear otro."
 
 #. translators: %s: room names
-#: admin/setup.php:698
+#: admin/setup.php:698 admin/workspaces.php:1829 admin/workspaces.php:1837
 #, php-format
 msgid "Rooms: %s"
 msgstr "Salas: %s"
@@ -2816,7 +2816,7 @@ msgstr "Copiar enlace"
 msgid "Show full screen"
 msgstr "Mostrar en pantalla completa"
 
-#: admin/setup.php:797 includes/posters.php:1093 public/checkin.php:2807
+#: admin/setup.php:797 includes/posters.php:1093 public/checkin.php:2870
 msgid "Print"
 msgstr "Imprimir"
 
@@ -2943,7 +2943,7 @@ msgstr "Ocultar"
 msgid "Hide this list"
 msgstr "Ocultar esta lista"
 
-#: admin/users.php:19 admin/workspaces.php:1843 public/checkin.php:2701
+#: admin/users.php:19 admin/workspaces.php:1916 public/checkin.php:2764
 msgid "None"
 msgstr "Ninguno"
 
@@ -3074,8 +3074,8 @@ msgstr "Nuevo puesto"
 msgid "People needed"
 msgstr "Personas necesarias"
 
-#: admin/volunteers.php:148 admin/volunteers.php:166 admin/workspaces.php:1393
-#: admin/workspaces.php:1414
+#: admin/volunteers.php:148 admin/volunteers.php:166 admin/workspaces.php:1412
+#: admin/workspaces.php:1436
 msgid "Order"
 msgstr "Orden"
 
@@ -3142,7 +3142,7 @@ msgid "Nobody in this workspace has a role that sees their own shifts."
 msgstr ""
 "Nadie en este espacio de trabajo tiene un rol que vea sus propios turnos."
 
-#: admin/volunteers.php:274 admin/workspaces.php:1738
+#: admin/volunteers.php:274 admin/workspaces.php:1761
 msgid "Person"
 msgstr "Persona"
 
@@ -3164,7 +3164,7 @@ msgstr "Sin espacio de trabajo"
 msgid "This workspace was not found."
 msgstr "No se encontró este espacio de trabajo."
 
-#: admin/workspaces.php:606
+#: admin/workspaces.php:620
 msgid ""
 "Workspace created with its default roles, and you are its owner and "
 "Workspace admin. Add people under People, and activities under Activities."
@@ -3173,7 +3173,7 @@ msgstr ""
 "Administrador del espacio. Añade personas en Personas y actividades en "
 "Actividades."
 
-#: admin/workspaces.php:607
+#: admin/workspaces.php:621
 msgid ""
 "Workspace created. Its owner is its Workspace admin; you see it here by name "
 "and status only."
@@ -3181,15 +3181,15 @@ msgstr ""
 "Espacio de trabajo creado. Su titular es su Administrador del espacio; tú "
 "solo ves aquí su nombre y estado."
 
-#: admin/workspaces.php:608
+#: admin/workspaces.php:622
 msgid "Owner changed. The new owner is a Workspace admin now."
 msgstr "Titular cambiado. El nuevo titular ahora es Administrador del espacio."
 
-#: admin/workspaces.php:609
+#: admin/workspaces.php:623
 msgid "Workspace moved to the other organization."
 msgstr "Espacio de trabajo movido a la otra organización."
 
-#: admin/workspaces.php:610
+#: admin/workspaces.php:624
 msgid ""
 "Write the reason you need to look inside (at least a sentence). It is sent "
 "to the owner and kept in the log."
@@ -3197,7 +3197,7 @@ msgstr ""
 "Escribe el motivo por el que necesitas verlo por dentro (al menos una "
 "frase). Se envía al titular y se guarda en el registro."
 
-#: admin/workspaces.php:611
+#: admin/workspaces.php:625
 msgid ""
 "Emergency access is open for one hour. The owner was told why, and it is in "
 "the log."
@@ -3205,11 +3205,11 @@ msgstr ""
 "El acceso de emergencia está abierto durante una hora. Se avisó al titular "
 "del motivo y quedó en el registro."
 
-#: admin/workspaces.php:612
+#: admin/workspaces.php:626
 msgid "Emergency access ended."
 msgstr "El acceso de emergencia terminó."
 
-#: admin/workspaces.php:613
+#: admin/workspaces.php:627
 msgid ""
 "Workspace suspended. Its links and screens are closed to everyone until a "
 "site admin lifts it, and its owner was told."
@@ -3218,31 +3218,31 @@ msgstr ""
 "todos hasta que un administrador del sitio levante la suspensión, y se avisó "
 "a su titular."
 
-#: admin/workspaces.php:614
+#: admin/workspaces.php:628
 msgid "New workspace link made. The old link and its QR codes no longer work."
 msgstr ""
 "Se creó un nuevo enlace del espacio de trabajo. El enlace anterior y sus "
 "códigos QR ya no funcionan."
 
-#: admin/workspaces.php:615
+#: admin/workspaces.php:629
 msgid "Rooms saved."
 msgstr "Salas guardadas."
 
-#: admin/workspaces.php:616
+#: admin/workspaces.php:630
 msgid "Rooms saved, except a row with no name: give it a name and save again."
 msgstr ""
 "Salas guardadas, salvo una fila sin nombre: ponle un nombre y vuelve a "
 "guardar."
 
-#: admin/workspaces.php:617
+#: admin/workspaces.php:631
 msgid "Station revoked. That device is not a station any more."
 msgstr "Estación revocada. Ese dispositivo ya no es una estación."
 
-#: admin/workspaces.php:618
+#: admin/workspaces.php:632
 msgid "Suspension lifted. The workspace works again."
 msgstr "Suspensión levantada. El espacio de trabajo vuelve a funcionar."
 
-#: admin/workspaces.php:619
+#: admin/workspaces.php:633
 msgid ""
 "Request sent. Another admin must approve it before you can look inside; they "
 "were emailed."
@@ -3250,17 +3250,17 @@ msgstr ""
 "Solicitud enviada. Otro administrador debe aprobarla antes de que puedas "
 "verlo por dentro; se le envió un correo."
 
-#: admin/workspaces.php:620
+#: admin/workspaces.php:634
 msgid ""
 "Approved. They have emergency access for one hour, and the owner was told."
 msgstr ""
 "Aprobado. Tiene acceso de emergencia durante una hora, y se avisó al titular."
 
-#: admin/workspaces.php:621
+#: admin/workspaces.php:635
 msgid "Request declined. They were told."
 msgstr "Solicitud rechazada. Se le avisó."
 
-#: admin/workspaces.php:622
+#: admin/workspaces.php:636
 msgid ""
 "Draft workspace created, and you are its Workspace admin. Only signed-in "
 "people can open it, and kids check-in features stay off, until it is "
@@ -3271,7 +3271,7 @@ msgstr ""
 "de niños siguen desactivadas hasta que se apruebe. Se avisó por correo a "
 "quienes lo aprueban."
 
-#: admin/workspaces.php:624
+#: admin/workspaces.php:638
 msgid ""
 "You have reached the most workspaces you can start yourself. Archive one, or "
 "ask a CheckMate Manager."
@@ -3279,7 +3279,7 @@ msgstr ""
 "Has llegado al máximo de espacios de trabajo que puedes crear por tu cuenta. "
 "Archiva uno o pídeselo a un gestor de CheckMate."
 
-#: admin/workspaces.php:625
+#: admin/workspaces.php:639
 msgid ""
 "That role holds permissions you do not have, so you cannot hand it out or "
 "change it."
@@ -3287,36 +3287,36 @@ msgstr ""
 "Ese rol tiene permisos que tú no tienes, así que no puedes asignarlo ni "
 "cambiarlo."
 
-#: admin/workspaces.php:626
+#: admin/workspaces.php:640
 msgid "Workspace saved."
 msgstr "Espacio de trabajo guardado."
 
-#: admin/workspaces.php:627
+#: admin/workspaces.php:641
 msgid ""
 "Workspace archived. Its links stop working until it is made active again."
 msgstr ""
 "Espacio de trabajo archivado. Sus enlaces dejan de funcionar hasta que "
 "vuelva a activarse."
 
-#: admin/workspaces.php:628
+#: admin/workspaces.php:642
 msgid "Workspace is active again."
 msgstr "El espacio de trabajo vuelve a estar activo."
 
-#: admin/workspaces.php:629
+#: admin/workspaces.php:643
 msgid "Workspace deleted."
 msgstr "Espacio de trabajo eliminado."
 
-#: admin/workspaces.php:630
+#: admin/workspaces.php:644
 msgid "This workspace has activities, so it was kept. Archive it instead."
 msgstr ""
 "Este espacio de trabajo tiene actividades, así que se ha conservado. "
 "Archívalo."
 
-#: admin/workspaces.php:631
+#: admin/workspaces.php:645
 msgid "Saved as a template. It is offered when adding a workspace."
 msgstr "Guardado como plantilla. Se ofrece al añadir un espacio de trabajo."
 
-#: admin/workspaces.php:632
+#: admin/workspaces.php:646
 msgid ""
 "CheckMate is set up. Here is your first program: check its rooms and "
 "activities, and add more programs from Workspaces → Add workspace."
@@ -3325,11 +3325,11 @@ msgstr ""
 "y actividades, y añade más programas desde Espacios de trabajo → Añadir "
 "espacio de trabajo."
 
-#: admin/workspaces.php:633
+#: admin/workspaces.php:647
 msgid "Template deleted."
 msgstr "Plantilla eliminada."
 
-#: admin/workspaces.php:636
+#: admin/workspaces.php:650
 msgid ""
 "You cannot change your own role. Ask another Workspace admin, or the person "
 "who oversees this workspace to transfer it."
@@ -3337,11 +3337,11 @@ msgstr ""
 "No puedes cambiar tu propio rol. Pídeselo a otro Administrador del espacio, "
 "o pide a quien supervisa este espacio de trabajo que lo transfiera."
 
-#: admin/workspaces.php:637
+#: admin/workspaces.php:651
 msgid "Person added."
 msgstr "Persona añadida."
 
-#: admin/workspaces.php:638
+#: admin/workspaces.php:652
 msgid ""
 "Invite sent. They join with this role when they open the link and sign in or "
 "create their account."
@@ -3349,51 +3349,59 @@ msgstr ""
 "Invitación enviada. Se unirá con este rol cuando abra el enlace e inicie "
 "sesión o cree su cuenta."
 
-#: admin/workspaces.php:639
+#: admin/workspaces.php:653
 msgid "Invite withdrawn. Its link no longer works."
 msgstr "Invitación retirada. Su enlace ya no funciona."
 
-#: admin/workspaces.php:640
+#: admin/workspaces.php:654
 msgid "That email already has an account: add them under Add a person instead."
 msgstr "Ese correo ya tiene una cuenta: añádela en Añadir una persona."
 
-#: admin/workspaces.php:641 includes/accounts.php:628
+#: admin/workspaces.php:655 includes/accounts.php:628
 #: includes/registration.php:257 public/account.php:933 public/checkin.php:882
-#: public/checkin.php:2403
+#: public/checkin.php:2466
 msgid "Enter a valid email address."
 msgstr "Escribe un correo electrónico válido."
 
-#: admin/workspaces.php:642
+#: admin/workspaces.php:656
 msgid "Person removed from this workspace."
 msgstr "Persona quitada de este espacio de trabajo."
 
-#: admin/workspaces.php:643
+#: admin/workspaces.php:657
 msgid "Role changed."
 msgstr "Rol cambiado."
 
-#: admin/workspaces.php:644
+#: admin/workspaces.php:658
+msgid ""
+"Rooms saved. On Who's here they see and check out only the children in their "
+"rooms."
+msgstr ""
+"Salas guardadas. En Quién está aquí solo ve y entrega a los niños de sus "
+"salas."
+
+#: admin/workspaces.php:659
 msgid "Roles saved."
 msgstr "Roles guardados."
 
-#: admin/workspaces.php:645
+#: admin/workspaces.php:660
 msgid "Role added. Tick its permissions below and save."
 msgstr "Rol añadido. Marca abajo sus permisos y guarda."
 
-#: admin/workspaces.php:646
+#: admin/workspaces.php:661
 msgid "Role deleted."
 msgstr "Rol eliminado."
 
-#: admin/workspaces.php:647
+#: admin/workspaces.php:662
 msgid "Default roles, and roles people still hold, cannot be deleted."
 msgstr ""
 "No se pueden eliminar los roles predeterminados ni los roles que aún tiene "
 "alguien."
 
-#: admin/workspaces.php:728 admin/workspaces.php:995
+#: admin/workspaces.php:743 admin/workspaces.php:1010
 msgid "Add workspace"
 msgstr "Añadir espacio de trabajo"
 
-#: admin/workspaces.php:737
+#: admin/workspaces.php:752
 msgid ""
 "Each workspace is one program, such as Sunday school check-in, VBS "
 "registration or a volunteer team, with its own activities, links, staff and "
@@ -3404,31 +3412,31 @@ msgstr ""
 "voluntarios, con sus propias actividades, enlaces, personal y roles. Las "
 "familias se comparten entre todos los espacios de trabajo."
 
-#: admin/workspaces.php:739
+#: admin/workspaces.php:754
 msgid "You do not belong to any workspace yet."
 msgstr "Aún no perteneces a ningún espacio de trabajo."
 
 #. translators: 1: number of activities, 2: number of people
-#: admin/workspaces.php:771
+#: admin/workspaces.php:786
 #, php-format
 msgid "%1$d activities · %2$d people"
 msgstr "Actividades: %1$d · personas: %2$d"
 
 #. translators: %s: workspace role
-#: admin/workspaces.php:782
+#: admin/workspaces.php:797
 #, php-format
 msgid "Your role: %s"
 msgstr "Tu rol: %s"
 
-#: admin/workspaces.php:784
+#: admin/workspaces.php:799
 msgid "Emergency access open"
 msgstr "Acceso de emergencia abierto"
 
-#: admin/workspaces.php:790
+#: admin/workspaces.php:805
 msgid "Suspended"
 msgstr "Suspendido"
 
-#: admin/workspaces.php:804
+#: admin/workspaces.php:819
 msgid ""
 "Suspending and transferring workspaces you oversee, emergency access and "
 "saved templates are in wp-admin."
@@ -3436,15 +3444,15 @@ msgstr ""
 "La suspensión y transferencia de los espacios de trabajo que supervisas, el "
 "acceso de emergencia y las plantillas guardadas están en wp-admin."
 
-#: admin/workspaces.php:805
+#: admin/workspaces.php:820
 msgid "Open in wp-admin"
 msgstr "Abrir en wp-admin"
 
-#: admin/workspaces.php:810
+#: admin/workspaces.php:825
 msgid "Workspaces you oversee"
 msgstr "Espacios de trabajo que supervisas"
 
-#: admin/workspaces.php:811
+#: admin/workspaces.php:826
 msgid ""
 "Each workspace is private to its members. Here you see only its name, owner "
 "and status, and can approve, archive, transfer or delete it. To look inside, "
@@ -3456,29 +3464,29 @@ msgstr ""
 "eliminarlo. Para verlo por dentro, pide al titular que te añada o usa el "
 "acceso de emergencia, que avisa al titular y queda registrado."
 
-#: admin/workspaces.php:816
+#: admin/workspaces.php:831
 msgid "Saved templates"
 msgstr "Plantillas guardadas"
 
-#: admin/workspaces.php:819
+#: admin/workspaces.php:834
 msgid "Template"
 msgstr "Plantilla"
 
-#: admin/workspaces.php:820
+#: admin/workspaces.php:835
 msgid "Based on"
 msgstr "Basada en"
 
-#: admin/workspaces.php:821 admin/workspaces.php:1127
+#: admin/workspaces.php:836 admin/workspaces.php:1142
 msgid "Roles"
 msgstr "Roles"
 
-#: admin/workspaces.php:834
+#: admin/workspaces.php:849
 msgid "Delete this template? Workspaces made from it are not changed."
 msgstr ""
 "¿Eliminar esta plantilla? Los espacios de trabajo creados a partir de ella "
 "no cambian."
 
-#: admin/workspaces.php:877
+#: admin/workspaces.php:892
 msgid ""
 "Approving makes a draft live for its audience and emails its owner. You see "
 "only its name, owner and type, not its people."
@@ -3487,24 +3495,24 @@ msgstr ""
 "propietario por correo. Solo ves su nombre, propietario y tipo, no a sus "
 "personas."
 
-#: admin/workspaces.php:889 admin/workspaces.php:937
+#: admin/workspaces.php:904 admin/workspaces.php:952
 msgid "No owner"
 msgstr "Sin titular"
 
-#: admin/workspaces.php:952
+#: admin/workspaces.php:967
 msgid "Suspended by a site admin"
 msgstr "Suspendido por un administrador del sitio"
 
-#: admin/workspaces.php:966
+#: admin/workspaces.php:981
 msgid "Color"
 msgstr "Color"
 
-#: admin/workspaces.php:970
+#: admin/workspaces.php:985
 msgid "Icon"
 msgstr "Icono"
 
 #. translators: %d: most self-serve workspaces per person
-#: admin/workspaces.php:1003
+#: admin/workspaces.php:1018
 #, php-format
 msgid ""
 "A workspace you start yourself is a draft until it is approved: only signed-"
@@ -3517,25 +3525,25 @@ msgstr ""
 "página pública de entrada y las funciones de entrada de niños (recogida "
 "segura, salas, etiquetas) siguen desactivadas. Puedes crear hasta %d."
 
-#: admin/workspaces.php:1008
+#: admin/workspaces.php:1023
 msgid "Workspaces in an organization you run go live at once."
 msgstr ""
 "Los espacios de trabajo de una organización que administras se activan de "
 "inmediato."
 
-#: admin/workspaces.php:1019
+#: admin/workspaces.php:1034
 msgid "Sunday school"
 msgstr "Escuela dominical"
 
-#: admin/workspaces.php:1020
+#: admin/workspaces.php:1035
 msgid "Leave empty to use the name of the ready-made program."
 msgstr "Déjalo vacío para usar el nombre del programa listo para usar."
 
-#: admin/workspaces.php:1027
+#: admin/workspaces.php:1042
 msgid "Username or email (empty: you)"
 msgstr "Nombre de usuario o correo (vacío: tú)"
 
-#: admin/workspaces.php:1028
+#: admin/workspaces.php:1043
 msgid ""
 "The owner becomes its Workspace admin and runs it. They do not need to be a "
 "WordPress admin. If you set someone else, you see the workspace by name and "
@@ -3545,19 +3553,19 @@ msgstr ""
 "necesita ser administrador de WordPress. Si eliges a otra persona, tú solo "
 "ves el nombre y el estado del espacio de trabajo."
 
-#: admin/workspaces.php:1042
+#: admin/workspaces.php:1057
 msgid "(draft, needs approval)"
 msgstr "(borrador, necesita aprobación)"
 
-#: admin/workspaces.php:1052 public/app-alerts.php:269
+#: admin/workspaces.php:1067 public/app-alerts.php:269
 msgid "Start from"
 msgstr "Empezar con"
 
-#: admin/workspaces.php:1055
+#: admin/workspaces.php:1070
 msgid "Ready-made programs"
 msgstr "Programas listos para usar"
 
-#: admin/workspaces.php:1056
+#: admin/workspaces.php:1071
 msgid ""
 "Comes with rooms by age and grade, the activity with its day and times, and "
 "sign-up questions or volunteer positions where they fit. Change anything "
@@ -3567,28 +3575,28 @@ msgstr ""
 "preguntas de inscripción o puestos de voluntarios cuando corresponde. Cambia "
 "lo que quieras después."
 
-#: admin/workspaces.php:1068
+#: admin/workspaces.php:1083
 msgid "Start empty, by kind"
 msgstr "Empezar vacío, por tipo"
 
 #. translators: 1: examples, 2: modules switched on
-#: admin/workspaces.php:1080
+#: admin/workspaces.php:1095
 #, php-format
 msgid "%1$s. Starts with: %2$s."
 msgstr "%1$s. Empieza con: %2$s."
 
 #. translators: %s: workspace type
-#: admin/workspaces.php:1092
+#: admin/workspaces.php:1107
 #, php-format
 msgid "Saved template, based on %s, with its own roles."
 msgstr "Plantilla guardada, basada en %s, con sus propios roles."
 
-#: admin/workspaces.php:1098
+#: admin/workspaces.php:1113
 msgid "This only sets where you start. You can change any of it afterwards."
 msgstr ""
 "Esto solo fija el punto de partida. Puedes cambiar cualquier cosa después."
 
-#: admin/workspaces.php:1102
+#: admin/workspaces.php:1117
 msgid ""
 "The workspace starts with the color and icon of its type; change them under "
 "Settings."
@@ -3596,39 +3604,39 @@ msgstr ""
 "El espacio de trabajo empieza con el color y el icono de su tipo; cámbialos "
 "en Ajustes."
 
-#: admin/workspaces.php:1103
+#: admin/workspaces.php:1118
 msgid "Create workspace"
 msgstr "Crear espacio de trabajo"
 
-#: admin/workspaces.php:1118 public/app.php:939
+#: admin/workspaces.php:1133 public/app.php:944
 msgid "Dashboard"
 msgstr "Panel"
 
-#: admin/workspaces.php:1133
+#: admin/workspaces.php:1148
 msgid "Import"
 msgstr "Importar"
 
-#: admin/workspaces.php:1136
+#: admin/workspaces.php:1151
 msgid "Log"
 msgstr "Registro"
 
-#: admin/workspaces.php:1139
+#: admin/workspaces.php:1154
 msgid "Oversight"
 msgstr "Supervisión"
 
 #. translators: %d: number of activities
-#: admin/workspaces.php:1156
+#: admin/workspaces.php:1171
 #, php-format
 msgid "Activities (%d)"
 msgstr "Actividades (%d)"
 
-#: admin/workspaces.php:1162
+#: admin/workspaces.php:1177
 msgid "This workspace is archived: its check-in and sign-up links do not work."
 msgstr ""
 "Este espacio de trabajo está archivado: sus enlaces de entrada e inscripción "
 "no funcionan."
 
-#: admin/workspaces.php:1165
+#: admin/workspaces.php:1180
 msgid ""
 "This workspace is suspended by a site admin: its links and screens are "
 "closed to its members until the suspension is lifted."
@@ -3637,7 +3645,7 @@ msgstr ""
 "enlaces y pantallas están cerrados para sus miembros hasta que se levante la "
 "suspensión."
 
-#: admin/workspaces.php:1168
+#: admin/workspaces.php:1183
 msgid ""
 "You are looking with emergency access: view only. Nothing can be changed, "
 "and every page you open here is recorded in the workspace's Log."
@@ -3646,17 +3654,17 @@ msgstr ""
 "nada, y cada página que abras aquí queda anotada en el Registro del espacio "
 "de trabajo."
 
-#: admin/workspaces.php:1173
+#: admin/workspaces.php:1188
 msgid "Draft, waiting for approval."
 msgstr "Borrador, pendiente de aprobación."
 
 #. translators: %s: person
-#: admin/workspaces.php:1178
+#: admin/workspaces.php:1193
 #, php-format
 msgid "Started by %s."
 msgstr "Creado por %s."
 
-#: admin/workspaces.php:1180
+#: admin/workspaces.php:1195
 msgid ""
 "Only signed-in people can open its links, it is left off the public check-in "
 "page, and kids check-in features stay off until it is approved."
@@ -3665,29 +3673,29 @@ msgstr ""
 "página pública de entrada y las funciones de entrada de niños siguen "
 "desactivadas hasta que se apruebe."
 
-#: admin/workspaces.php:1186
+#: admin/workspaces.php:1201
 msgid "Approve and make live"
 msgstr "Aprobar y activar"
 
-#: admin/workspaces.php:1235
+#: admin/workspaces.php:1250
 msgid ""
 "Open Activities to manage this workspace's activities and registrations."
 msgstr ""
 "Abre Actividades para gestionar las actividades e inscripciones de este "
 "espacio de trabajo."
 
-#: admin/workspaces.php:1260
+#: admin/workspaces.php:1275
 msgid ""
 "The type only set the starting modules and roles; change them here and under "
 "Roles."
 msgstr ""
 "El tipo solo fijó los módulos y roles iniciales; cámbialos aquí y en Roles."
 
-#: admin/workspaces.php:1270
+#: admin/workspaces.php:1285
 msgid "Who can use its links"
 msgstr "Quién puede usar sus enlaces"
 
-#: admin/workspaces.php:1277
+#: admin/workspaces.php:1292
 msgid ""
 "Anyone: guests can check in and sign up where an activity allows guests. "
 "Signed-in members: people must sign in first. Invited only: people must hold "
@@ -3700,19 +3708,19 @@ msgstr ""
 "en este espacio de trabajo un rol que les permita inscribir y registrar la "
 "entrada de su familia."
 
-#: admin/workspaces.php:1281
+#: admin/workspaces.php:1296
 msgid "Modules"
 msgstr "Módulos"
 
-#: admin/workspaces.php:1290
+#: admin/workspaces.php:1305
 msgid "(after approval)"
 msgstr "(tras la aprobación)"
 
-#: admin/workspaces.php:1292
+#: admin/workspaces.php:1307
 msgid "(coming in a later update)"
 msgstr "(llegará en una próxima actualización)"
 
-#: admin/workspaces.php:1298
+#: admin/workspaces.php:1313
 msgid ""
 "Switching Registration, Check-in or Secure pickup off turns it off on every "
 "activity in this workspace."
@@ -3720,11 +3728,11 @@ msgstr ""
 "Desactivar Inscripción, Entrada o Recogida segura lo desactiva en todas las "
 "actividades de este espacio de trabajo."
 
-#: admin/workspaces.php:1303 includes/workspaces.php:143
+#: admin/workspaces.php:1318 includes/workspaces.php:143
 msgid "Card numbers"
 msgstr "Números de tarjeta"
 
-#: admin/workspaces.php:1305
+#: admin/workspaces.php:1320
 msgid ""
 "Used when the Card numbers module is on. Siblings can share one card by "
 "entering the same number; two families can never hold the same card at once."
@@ -3733,32 +3741,32 @@ msgstr ""
 "pueden compartir una tarjeta si se escribe el mismo número; dos familias "
 "nunca pueden tener la misma tarjeta a la vez."
 
-#: admin/workspaces.php:1307
+#: admin/workspaces.php:1322
 msgid "Card number at check-in"
 msgstr "Número de tarjeta al registrar la entrada"
 
-#: admin/workspaces.php:1308
+#: admin/workspaces.php:1323
 msgid "Optional: enter a card number when one is handed out"
 msgstr "Opcional: escribe un número de tarjeta cuando se entregue una"
 
-#: admin/workspaces.php:1309
+#: admin/workspaces.php:1324
 msgid "Required: every child checked in needs a card number"
 msgstr ""
 "Obligatorio: cada niño que registra su entrada necesita un número de tarjeta"
 
-#: admin/workspaces.php:1312
+#: admin/workspaces.php:1327
 msgid "Card numbers are"
 msgstr "Los números de tarjeta son"
 
-#: admin/workspaces.php:1318
+#: admin/workspaces.php:1333
 msgid "up to"
 msgstr "de hasta"
 
-#: admin/workspaces.php:1320
+#: admin/workspaces.php:1335
 msgid "characters long"
 msgstr "caracteres"
 
-#: admin/workspaces.php:1322
+#: admin/workspaces.php:1337
 msgid ""
 "Staff can check a child out with their card (Who's here and staff stations), "
 "in place of the pickup code"
@@ -3766,7 +3774,7 @@ msgstr ""
 "El personal puede registrar la salida de un niño con su tarjeta (Quién está "
 "aquí y estaciones del personal), en lugar del código de recogida"
 
-#: admin/workspaces.php:1323
+#: admin/workspaces.php:1338
 msgid ""
 "Families never check out with a card from their own phone: a short number is "
 "too easy to guess."
@@ -3774,23 +3782,23 @@ msgstr ""
 "Las familias nunca registran la salida con una tarjeta desde su propio "
 "teléfono: un número corto es demasiado fácil de adivinar."
 
-#: admin/workspaces.php:1327
+#: admin/workspaces.php:1342
 msgid "Save workspace"
 msgstr "Guardar espacio de trabajo"
 
-#: admin/workspaces.php:1333
+#: admin/workspaces.php:1348
 msgid "Save as a template"
 msgstr "Guardar como plantilla"
 
-#: admin/workspaces.php:1336
+#: admin/workspaces.php:1351
 msgid "Template name"
 msgstr "Nombre de la plantilla"
 
-#: admin/workspaces.php:1338
+#: admin/workspaces.php:1353
 msgid "Save as template"
 msgstr "Guardar como plantilla"
 
-#: admin/workspaces.php:1339
+#: admin/workspaces.php:1354
 msgid ""
 "Keeps this workspace's modules, audience and roles, so new workspaces can "
 "start from them."
@@ -3798,39 +3806,47 @@ msgstr ""
 "Conserva los módulos, el público y los roles de este espacio de trabajo, "
 "para que los nuevos espacios puedan empezar con ellos."
 
-#: admin/workspaces.php:1345 admin/workspaces.php:1583
+#: admin/workspaces.php:1360 admin/workspaces.php:1605
 msgid "Archive or delete"
 msgstr "Archivar o eliminar"
 
-#: admin/workspaces.php:1349 admin/workspaces.php:1587
+#: admin/workspaces.php:1364 admin/workspaces.php:1609
 msgid "Make active again"
 msgstr "Volver a activar"
 
-#: admin/workspaces.php:1349 admin/workspaces.php:1587
+#: admin/workspaces.php:1364 admin/workspaces.php:1609
 msgid "Archive workspace"
 msgstr "Archivar espacio de trabajo"
 
-#: admin/workspaces.php:1375 admin/workspaces.php:1410
+#: admin/workspaces.php:1390 admin/workspaces.php:1430
 msgid "Room or group"
 msgstr "Sala o grupo"
 
-#: admin/workspaces.php:1378
+#: admin/workspaces.php:1393
 msgid "Youngest age"
 msgstr "Edad mínima"
 
-#: admin/workspaces.php:1380
+#: admin/workspaces.php:1395
 msgid "Oldest age"
 msgstr "Edad máxima"
 
-#: admin/workspaces.php:1385
+#: admin/workspaces.php:1400
 msgid "Highest grade"
 msgstr "Curso más alto"
 
-#: admin/workspaces.php:1385
+#: admin/workspaces.php:1400
 msgid "Lowest grade"
 msgstr "Curso más bajo"
 
-#: admin/workspaces.php:1405
+#: admin/workspaces.php:1409 admin/workspaces.php:1434
+msgid "Children per adult"
+msgstr "Niños por adulto"
+
+#: admin/workspaces.php:1411 admin/workspaces.php:1435
+msgid "Adults at least"
+msgstr "Adultos como mínimo"
+
+#: admin/workspaces.php:1424
 msgid ""
 "At check-in, each child goes to the first room, from the top, whose ages or "
 "grades fit and that has space. Ages come from the child's date of birth, "
@@ -3845,27 +3861,40 @@ msgstr ""
 "que no encaja en ninguna sala, o cuyas salas están llenas, se registra "
 "igualmente, con un aviso."
 
-#: admin/workspaces.php:1406
+#: admin/workspaces.php:1425
+msgid ""
+"Children per adult and Adults at least set the staff-to-child ratio: for a 1 "
+"to 4 nursery with a two-adult rule, type 4 and 2. Staff tap \"I'm in this "
+"room\" on Who's here, which then warns when a room has fewer adults than it "
+"needs. To limit someone to some rooms, use the People tab."
+msgstr ""
+"Niños por adulto y Adultos como mínimo fijan la proporción de personal por "
+"niño: para una sala cuna de 1 adulto por cada 4 con la regla de dos adultos, "
+"escribe 4 y 2. El personal toca \"Estoy en esta sala\" en Quién está aquí, "
+"que avisa cuando una sala tiene menos adultos de los que necesita. Para "
+"limitar a alguien a algunas salas, usa la pestaña Personas."
+
+#: admin/workspaces.php:1426
 msgid "You have changes to the rooms that are not saved yet."
 msgstr "Tienes cambios en las salas que aún no están guardados."
 
-#: admin/workspaces.php:1412
+#: admin/workspaces.php:1432
 msgid "Ages (years)"
 msgstr "Edades (años)"
 
-#: admin/workspaces.php:1413
+#: admin/workspaces.php:1433
 msgid "Grades"
 msgstr "Cursos"
 
-#: admin/workspaces.php:1426
+#: admin/workspaces.php:1448
 msgid "+ Add another room"
 msgstr "+ Añadir otra sala"
 
-#: admin/workspaces.php:1427
+#: admin/workspaces.php:1449 admin/workspaces.php:1847
 msgid "Save rooms"
 msgstr "Guardar salas"
 
-#: admin/workspaces.php:1429
+#: admin/workspaces.php:1451
 msgid ""
 "Type a new room in the empty row at the bottom. Nothing changes until you "
 "press Save rooms."
@@ -3873,11 +3902,11 @@ msgstr ""
 "Escribe una sala nueva en la fila vacía de abajo. Nada cambia hasta que "
 "pulses Guardar salas."
 
-#: admin/workspaces.php:1444
+#: admin/workspaces.php:1466
 msgid "Check-in stations"
 msgstr "Estaciones de entrada"
 
-#: admin/workspaces.php:1446
+#: admin/workspaces.php:1468
 msgid ""
 "No devices are stations. People who run check-in can make a shared tablet a "
 "station in the app, under Station."
@@ -3885,38 +3914,38 @@ msgstr ""
 "Ningún dispositivo es una estación. Quienes gestionan las entradas pueden "
 "convertir una tableta compartida en estación desde la app, en Estación."
 
-#: admin/workspaces.php:1453 includes/practice.php:988
+#: admin/workspaces.php:1475 includes/practice.php:988
 #: includes/workspace-link.php:157 public/app.php:267 public/app.php:758
 #: templates/app-page.php:50
 msgid "Station"
 msgstr "Estación"
 
-#: admin/workspaces.php:1455
+#: admin/workspaces.php:1477
 msgid "Set up by"
 msgstr "Configurada por"
 
-#: admin/workspaces.php:1456
+#: admin/workspaces.php:1478
 msgid "Last used"
 msgstr "Último uso"
 
-#: admin/workspaces.php:1457 admin/workspaces.php:1471
+#: admin/workspaces.php:1479 admin/workspaces.php:1493
 msgid "Revoke"
 msgstr "Revocar"
 
-#: admin/workspaces.php:1490
+#: admin/workspaces.php:1512
 msgid "Delete this workspace with its roles and people list?"
 msgstr ""
 "¿Eliminar este espacio de trabajo con sus roles y su lista de personas?"
 
-#: admin/workspaces.php:1490
+#: admin/workspaces.php:1512
 msgid "Delete workspace"
 msgstr "Eliminar espacio de trabajo"
 
-#: admin/workspaces.php:1491
+#: admin/workspaces.php:1513
 msgid "Only workspaces with no activities can be deleted."
 msgstr "Solo se pueden eliminar los espacios de trabajo sin actividades."
 
-#: admin/workspaces.php:1516
+#: admin/workspaces.php:1538
 msgid ""
 "This workspace is private to its members. You see its name, owner and "
 "status, and can approve, move, archive, transfer or delete it. To see its "
@@ -3928,54 +3957,54 @@ msgstr ""
 "eliminarlo. Para ver sus personas y entradas, pide al titular que te añada o "
 "abre abajo el acceso de emergencia."
 
-#: admin/workspaces.php:1520
+#: admin/workspaces.php:1542
 msgid "Nobody"
 msgstr "Nadie"
 
-#: admin/workspaces.php:1537
+#: admin/workspaces.php:1559
 msgid "Started"
 msgstr "Creado"
 
-#: admin/workspaces.php:1542
+#: admin/workspaces.php:1564
 msgid "Transfer ownership"
 msgstr "Transferir la titularidad"
 
-#: admin/workspaces.php:1545
+#: admin/workspaces.php:1567
 msgid "New owner"
 msgstr "Nuevo titular"
 
-#: admin/workspaces.php:1547
+#: admin/workspaces.php:1569
 msgid "Make owner"
 msgstr "Hacer titular"
 
-#: admin/workspaces.php:1548
+#: admin/workspaces.php:1570
 msgid ""
 "The new owner becomes a Workspace admin. Everyone else keeps their role."
 msgstr ""
 "El nuevo titular pasa a ser Administrador del espacio. Los demás conservan "
 "su rol."
 
-#: admin/workspaces.php:1552
+#: admin/workspaces.php:1574
 msgid "Move to another organization"
 msgstr "Mover a otra organización"
 
-#: admin/workspaces.php:1561
+#: admin/workspaces.php:1583
 msgid "Move"
 msgstr "Mover"
 
-#: admin/workspaces.php:1565
+#: admin/workspaces.php:1587
 msgid "Suspend"
 msgstr "Suspender"
 
-#: admin/workspaces.php:1569
+#: admin/workspaces.php:1591
 msgid "Lift suspension"
 msgstr "Levantar la suspensión"
 
-#: admin/workspaces.php:1574
+#: admin/workspaces.php:1596
 msgid "Reason (sent to the owner, optional)"
 msgstr "Motivo (se envía al titular, opcional)"
 
-#: admin/workspaces.php:1576
+#: admin/workspaces.php:1598
 msgid ""
 "Closes its links and screens to everyone, the owner included, until you lift "
 "it. Unlike archiving, only a site admin can undo it. Nothing is deleted."
@@ -3984,28 +4013,28 @@ msgstr ""
 "levantes la suspensión. A diferencia de archivar, solo un administrador del "
 "sitio puede deshacerlo. No se borra nada."
 
-#: admin/workspaces.php:1577
+#: admin/workspaces.php:1599
 msgid "Suspend workspace"
 msgstr "Suspender espacio de trabajo"
 
 #. translators: 1: person, 2: reason
-#: admin/workspaces.php:1604
+#: admin/workspaces.php:1626
 #, php-format
 msgid "%1$s asks for emergency access. Reason: %2$s"
 msgstr "%1$s pide acceso de emergencia. Motivo: %2$s"
 
-#: admin/workspaces.php:1615 public/app-member.php:174
+#: admin/workspaces.php:1637 public/app-member.php:174
 msgid "Decline"
 msgstr "Rechazar"
 
-#: admin/workspaces.php:1620
+#: admin/workspaces.php:1642
 msgid ""
 "You asked for emergency access. It opens when another admin approves it."
 msgstr ""
 "Pediste acceso de emergencia. Se abrirá cuando otro administrador lo apruebe."
 
 #. translators: %s: time
-#: admin/workspaces.php:1625
+#: admin/workspaces.php:1647
 #, php-format
 msgid ""
 "You have emergency access until %s. The owner was told and it is in the log."
@@ -4013,15 +4042,15 @@ msgstr ""
 "Tienes acceso de emergencia hasta las %s. Se avisó al titular y quedó en el "
 "registro."
 
-#: admin/workspaces.php:1630
+#: admin/workspaces.php:1652
 msgid "End emergency access"
 msgstr "Terminar el acceso de emergencia"
 
-#: admin/workspaces.php:1635
+#: admin/workspaces.php:1657
 msgid "Why do you need to look inside?"
 msgstr "¿Por qué necesitas verlo por dentro?"
 
-#: admin/workspaces.php:1639
+#: admin/workspaces.php:1661
 msgid ""
 "For a safeguarding concern or when the owner cannot be reached. Access lasts "
 "one hour as a Workspace admin. The owner and the workspace admins get an "
@@ -4032,35 +4061,35 @@ msgstr ""
 "y los administradores del espacio reciben un correo con tu motivo, y queda "
 "en el registro."
 
-#: admin/workspaces.php:1641
+#: admin/workspaces.php:1663
 msgid "On this site another admin must approve it first."
 msgstr "En este sitio, otro administrador debe aprobarlo primero."
 
-#: admin/workspaces.php:1645
+#: admin/workspaces.php:1667
 msgid "Open emergency access"
 msgstr "Abrir el acceso de emergencia"
 
-#: admin/workspaces.php:1683
+#: admin/workspaces.php:1706
 msgid "Add a person"
 msgstr "Añadir una persona"
 
-#: admin/workspaces.php:1691
+#: admin/workspaces.php:1714
 msgid "You can hand out only roles whose permissions you hold yourself."
 msgstr "Solo puedes asignar roles cuyos permisos tengas tú."
 
-#: admin/workspaces.php:1693
+#: admin/workspaces.php:1716
 msgid "For someone who already has an account on this site."
 msgstr "Para alguien que ya tiene una cuenta en este sitio."
 
-#: admin/workspaces.php:1696
+#: admin/workspaces.php:1719
 msgid "Invite by email"
 msgstr "Invitar por correo electrónico"
 
-#: admin/workspaces.php:1702 public/checkin.php:2645
+#: admin/workspaces.php:1725 public/checkin.php:2708
 msgid "Send invite"
 msgstr "Enviar invitación"
 
-#: admin/workspaces.php:1703
+#: admin/workspaces.php:1726
 msgid ""
 "For someone without an account yet. The link lets them create one, even when "
 "new accounts are invite only, and works for 14 days."
@@ -4069,45 +4098,61 @@ msgstr ""
 "incluso cuando las cuentas nuevas son solo con invitación, y funciona "
 "durante 14 días."
 
-#: admin/workspaces.php:1709
+#: admin/workspaces.php:1732
 msgid "Invited"
 msgstr "Invitado"
 
-#: admin/workspaces.php:1722
+#: admin/workspaces.php:1745
 msgid "Withdraw"
 msgstr "Retirar"
 
-#: admin/workspaces.php:1731
+#: admin/workspaces.php:1754
 msgid "People in this workspace"
 msgstr "Personas en este espacio de trabajo"
 
-#: admin/workspaces.php:1733
+#: admin/workspaces.php:1756
 msgid ""
 "No one has a role here yet. Add the owner as Workspace admin under Oversight."
 msgstr ""
 "Aquí todavía nadie tiene un rol. Añade al titular como Administrador del "
 "espacio en Supervisión."
 
-#: admin/workspaces.php:1754
+#: admin/workspaces.php:1777
 msgid "Your own role"
 msgstr "Tu propio rol"
 
-#: admin/workspaces.php:1754
+#: admin/workspaces.php:1777
 msgid "Holds more than you can grant"
 msgstr "Tiene más de lo que puedes asignar"
 
-#: admin/workspaces.php:1760
+#: admin/workspaces.php:1783
 msgid "Change"
 msgstr "Cambiar"
 
-#: admin/workspaces.php:1769
+#: admin/workspaces.php:1795
 msgid ""
 "Remove this person from the workspace? Their account and household stay."
 msgstr ""
 "¿Quitar a esta persona del espacio de trabajo? Su cuenta y su familia se "
 "conservan."
 
-#: admin/workspaces.php:1794
+#: admin/workspaces.php:1823
+msgid "All rooms"
+msgstr "Todas las salas"
+
+#: admin/workspaces.php:1825
+msgid "All rooms (can edit the workspace)"
+msgstr "Todas las salas (puede editar el espacio de trabajo)"
+
+#: admin/workspaces.php:1846
+msgid ""
+"They see and check out only the children of the rooms ticked here on Who's "
+"here. Tick none for every room."
+msgstr ""
+"En Quién está aquí solo ve y entrega a los niños de las salas marcadas aquí. "
+"No marques ninguna para todas las salas."
+
+#: admin/workspaces.php:1867
 msgid ""
 "A role is a bundle of permissions. Tick what each role can do in this "
 "workspace. The server checks these on every request; the app only hides what "
@@ -4117,23 +4162,23 @@ msgstr ""
 "espacio de trabajo. El servidor los comprueba en cada solicitud; la app solo "
 "oculta lo que una persona no puede usar."
 
-#: admin/workspaces.php:1800
+#: admin/workspaces.php:1873
 msgid "Permission"
 msgstr "Permiso"
 
-#: admin/workspaces.php:1806
+#: admin/workspaces.php:1879
 msgid "Role name"
 msgstr "Nombre del rol"
 
 #. translators: %d: number of people
-#: admin/workspaces.php:1812
+#: admin/workspaces.php:1885
 #, php-format
 msgid "%d person"
 msgid_plural "%d people"
 msgstr[0] "%d persona"
 msgstr[1] "%d personas"
 
-#: admin/workspaces.php:1832
+#: admin/workspaces.php:1905
 msgid ""
 "Workspace admin always holds every permission, so a workspace can never be "
 "left without someone who can manage it. You can tick or untick only "
@@ -4143,210 +4188,222 @@ msgstr ""
 "espacio de trabajo nunca se quede sin alguien que pueda gestionarlo. Solo "
 "puedes marcar o desmarcar los permisos que tienes tú."
 
-#: admin/workspaces.php:1833
+#: admin/workspaces.php:1906
 msgid "Save roles"
 msgstr "Guardar roles"
 
-#: admin/workspaces.php:1836
+#: admin/workspaces.php:1909
 msgid "Add a role"
 msgstr "Añadir un rol"
 
-#: admin/workspaces.php:1840
+#: admin/workspaces.php:1913
 msgid "Nursery lead"
 msgstr "Responsable de cuna"
 
-#: admin/workspaces.php:1841
+#: admin/workspaces.php:1914
 msgid "Start with the permissions of"
 msgstr "Empezar con los permisos de"
 
-#: admin/workspaces.php:1848
+#: admin/workspaces.php:1921
 msgid "Add role"
 msgstr "Añadir rol"
 
-#: admin/workspaces.php:1860
+#: admin/workspaces.php:1933
 msgid "Delete a role"
 msgstr "Eliminar un rol"
 
-#: admin/workspaces.php:1864
+#: admin/workspaces.php:1937
 msgid "Delete role"
 msgstr "Eliminar rol"
 
-#: admin/workspaces.php:1865
+#: admin/workspaces.php:1938
 msgid "Only custom roles that nobody holds can be deleted."
 msgstr "Solo se pueden eliminar los roles personalizados que no tiene nadie."
 
-#: admin/workspaces.php:1899
+#: admin/workspaces.php:1972
 msgid "Created the workspace."
 msgstr "Creó el espacio de trabajo."
 
 #. translators: %s: changed fields
-#: admin/workspaces.php:1902
+#: admin/workspaces.php:1975
 #, php-format
 msgid "Changed %s."
 msgstr "Cambió %s."
 
-#: admin/workspaces.php:1904
+#: admin/workspaces.php:1977
 msgid "Made a new workspace link."
 msgstr "Creó un nuevo enlace del espacio de trabajo."
 
 #. translators: 1: person, 2: old role, 3: new role
-#: admin/workspaces.php:1907
+#: admin/workspaces.php:1980
 #, php-format
 msgid "Changed %1$s from %2$s to %3$s."
 msgstr "Cambió a %1$s de %2$s a %3$s."
 
 #. translators: 1: person, 2: old role, 3: new role
-#: admin/workspaces.php:1908
+#: admin/workspaces.php:1981
 #, php-format
 msgid "Gave %1$s the role %2$s."
 msgstr "Dio a %1$s el rol %2$s."
 
 #. translators: %s: person
-#: admin/workspaces.php:1911
+#: admin/workspaces.php:1984
 #, php-format
 msgid "Removed %s from the workspace."
 msgstr "Quitó a %s del espacio de trabajo."
 
 #. translators: %s: role
-#: admin/workspaces.php:1914
+#: admin/workspaces.php:1987
 #, php-format
 msgid "Added the role %s."
 msgstr "Añadió el rol %s."
 
 #. translators: %s: permissions
-#: admin/workspaces.php:1919
+#: admin/workspaces.php:1992
 #, php-format
 msgid "added %s"
 msgstr "añadió %s"
 
 #. translators: %s: permissions
-#: admin/workspaces.php:1923
+#: admin/workspaces.php:1996
 #, php-format
 msgid "removed %s"
 msgstr "quitó %s"
 
 #. translators: 1: role, 2: changes
-#: admin/workspaces.php:1926
+#: admin/workspaces.php:1999
 #, php-format
 msgid "Changed the role %1$s: %2$s."
 msgstr "Cambió el rol %1$s: %2$s."
 
-#: admin/workspaces.php:1926
+#: admin/workspaces.php:1999
 msgid "renamed"
 msgstr "le cambió el nombre"
 
 #. translators: %s: role key
-#: admin/workspaces.php:1929
+#: admin/workspaces.php:2002
 #, php-format
 msgid "Deleted the role %s."
 msgstr "Eliminó el rol %s."
 
-#: admin/workspaces.php:1931
+#: admin/workspaces.php:2004
 msgid "Approved the draft. It went live."
 msgstr "Aprobó el borrador. Se activó."
 
 #. translators: 1: old organization, 2: new organization
-#: admin/workspaces.php:1936
+#: admin/workspaces.php:2009
 #, php-format
 msgid "Moved from %1$s to %2$s."
 msgstr "Lo movió de %1$s a %2$s."
 
 #. translators: 1: email, 2: role
-#: admin/workspaces.php:1939
+#: admin/workspaces.php:2012
 #, php-format
 msgid "Invited %1$s as %2$s."
 msgstr "Invitó a %1$s como %2$s."
 
 #. translators: 1: person, 2: role
-#: admin/workspaces.php:1942
+#: admin/workspaces.php:2015
 #, php-format
 msgid "%1$s accepted an invite as %2$s."
 msgstr "%1$s aceptó una invitación como %2$s."
 
-#: admin/workspaces.php:1944
+#: admin/workspaces.php:2017
 msgid "Withdrew an invite."
 msgstr "Retiró una invitación."
 
 #. translators: %s: person
-#: admin/workspaces.php:1947
+#: admin/workspaces.php:2020
 #, php-format
 msgid "Made %s the owner."
 msgstr "Hizo titular a %s."
 
 #. translators: 1: person, 2: reason
-#: admin/workspaces.php:1950
+#: admin/workspaces.php:2023
 #, php-format
 msgid "%1$s opened emergency access. Reason: %2$s"
 msgstr "%1$s abrió el acceso de emergencia. Motivo: %2$s"
 
 #. translators: %s: person
-#: admin/workspaces.php:1953
+#: admin/workspaces.php:2026
 #, php-format
 msgid "%s ended emergency access."
 msgstr "%s terminó el acceso de emergencia."
 
 #. translators: 1: person, 2: page
-#: admin/workspaces.php:1956
+#: admin/workspaces.php:2029
 #, php-format
 msgid "%1$s viewed %2$s with emergency access."
 msgstr "%1$s vio %2$s con acceso de emergencia."
 
 #. translators: %s: reason
-#: admin/workspaces.php:1959
+#: admin/workspaces.php:2032
 #, php-format
 msgid "Suspended by a site admin. Reason: %s"
 msgstr "Suspendido por un administrador del sitio. Motivo: %s"
 
-#: admin/workspaces.php:1959
+#: admin/workspaces.php:2032
 msgid "Suspended by a site admin."
 msgstr "Suspendido por un administrador del sitio."
 
-#: admin/workspaces.php:1961
+#: admin/workspaces.php:2034
 msgid "Suspension lifted."
 msgstr "Suspensión levantada."
 
 #. translators: %s: room name
-#: admin/workspaces.php:1964
+#: admin/workspaces.php:2037
 #, php-format
 msgid "Saved the room %s."
 msgstr "Guardó la sala %s."
 
-#: admin/workspaces.php:1966
+#: admin/workspaces.php:2039
 msgid "Removed a room."
 msgstr "Quitó una sala."
 
 #. translators: %s: station name
-#: admin/workspaces.php:1969
+#: admin/workspaces.php:2042
 #, php-format
 msgid "Made a device the check-in station %s."
 msgstr "Convirtió un dispositivo en la estación de entrada %s."
 
 #. translators: %s: station name
-#: admin/workspaces.php:1972
+#: admin/workspaces.php:2045
 #, php-format
 msgid "Revoked the check-in station %s."
 msgstr "Revocó la estación de entrada %s."
 
 #. translators: %s: station name
-#: admin/workspaces.php:1975
+#: admin/workspaces.php:2048
 #, php-format
 msgid "The check-in station %s was ended on its device with its PIN."
 msgstr "La estación de entrada %s se terminó en su dispositivo con su PIN."
 
 #. translators: 1: person, 2: reason
-#: admin/workspaces.php:1978
+#: admin/workspaces.php:2051
 #, php-format
 msgid "%1$s asked for emergency access. Reason: %2$s"
 msgstr "%1$s pidió acceso de emergencia. Motivo: %2$s"
 
 #. translators: %s: person
-#: admin/workspaces.php:1981
+#: admin/workspaces.php:2054
 #, php-format
 msgid "Emergency access for %s was declined."
 msgstr "Se rechazó el acceso de emergencia de %s."
 
+#. translators: 1: person, 2: rooms
+#: admin/workspaces.php:2062
+#, php-format
+msgid "Limited %1$s to the rooms %2$s."
+msgstr "Limitó a %1$s a las salas %2$s."
+
+#. translators: %s: person
+#: admin/workspaces.php:2062
+#, php-format
+msgid "Let %s work in every room."
+msgstr "Permitió a %s trabajar en todas las salas."
+
 #. translators: 1: new households, 2: households that got new details, 3: people added
-#: admin/workspaces.php:1984
+#: admin/workspaces.php:2065
 #, php-format
 msgid ""
 "Imported families from a CSV file: %1$d new households, %2$d updated, %3$d "
@@ -4355,39 +4412,39 @@ msgstr ""
 "Importó familias desde un archivo CSV: %1$d familias nuevas, %2$d "
 "actualizadas, %3$d personas añadidas."
 
-#: admin/workspaces.php:1987
+#: admin/workspaces.php:2068
 msgid "attendance"
 msgstr "asistencia"
 
-#: admin/workspaces.php:1988
+#: admin/workspaces.php:2069
 msgid "registrations"
 msgstr "inscripciones"
 
 #. translators: 1: attendance or registrations, 2: what the file covers, 3: number of rows
-#: admin/workspaces.php:1991
+#: admin/workspaces.php:2072
 #, php-format
 msgid "Exported %1$s as CSV (%2$s, %3$d rows)."
 msgstr "Exportó %1$s como CSV (%2$s, filas: %3$d)."
 
 #. translators: %s: template name
-#: admin/workspaces.php:1994
+#: admin/workspaces.php:2075
 #, php-format
 msgid "Saved as the template %s."
 msgstr "Lo guardó como la plantilla %s."
 
-#: admin/workspaces.php:2008
+#: admin/workspaces.php:2089
 msgid "No changes yet."
 msgstr "Aún no hay cambios."
 
-#: admin/workspaces.php:2015
+#: admin/workspaces.php:2096
 msgid "Who"
 msgstr "Quién"
 
-#: admin/workspaces.php:2016
+#: admin/workspaces.php:2097
 msgid "What"
 msgstr "Qué"
 
-#: admin/workspaces.php:2022 includes/ui.php:140
+#: admin/workspaces.php:2103 includes/ui.php:140
 msgid "System"
 msgstr "Sistema"
 
@@ -4858,7 +4915,7 @@ msgstr[0] "La tarjeta %s ya se le dio a otra familia aquí. Usa otra tarjeta."
 msgstr[1] ""
 "Las tarjetas %s ya se les dieron a otras familias aquí. Usa otras tarjetas."
 
-#: includes/cards.php:321 includes/offline.php:548 public/checkin.php:1156
+#: includes/cards.php:321 includes/offline.php:548 public/checkin.php:1164
 msgid "Card number"
 msgid_plural "Card numbers"
 msgstr[0] "Número de tarjeta"
@@ -5000,7 +5057,7 @@ msgstr "%1$s dejó %2$s. Ya no puede verla ni editarla."
 msgid "%1$s left %2$s"
 msgstr "%1$s dejó %2$s"
 
-#: includes/db.php:642
+#: includes/db.php:662
 msgid "My organization"
 msgstr "Mi organización"
 
@@ -5066,8 +5123,8 @@ msgstr ""
 "Cuando este teléfono tiene las notificaciones apagadas, llega por el correo "
 "o mensaje de texto que eligió tu familia."
 
-#: includes/door-check.php:465 public/account.php:1252 public/checkin.php:2483
-#: public/checkin.php:2582
+#: includes/door-check.php:465 public/account.php:1252 public/checkin.php:2546
+#: public/checkin.php:2645
 msgid "Save"
 msgstr "Guardar"
 
@@ -5284,7 +5341,7 @@ msgstr "Otra"
 msgid "Family or household ID"
 msgstr "ID de familia"
 
-#: includes/import.php:41 public/checkin.php:2561
+#: includes/import.php:41 public/checkin.php:2624
 msgid "Full name"
 msgstr "Nombre completo"
 
@@ -5347,18 +5404,18 @@ msgid "m d y"
 msgstr "d m y"
 
 #. translators: 1: youngest age, 2: oldest age
-#: includes/kids.php:358
+#: includes/kids.php:362
 #, php-format
 msgid "Ages %1$s–%2$s"
 msgstr "Edades %1$s–%2$s"
 
 #. translators: 1: youngest age, 2: oldest age
-#: includes/kids.php:359
+#: includes/kids.php:363
 #, php-format
 msgid "Ages %s and up"
 msgstr "Edades desde %s"
 
-#: includes/kids.php:366
+#: includes/kids.php:370
 msgid "Anyone"
 msgstr "Cualquiera"
 
@@ -5491,7 +5548,7 @@ msgid "Sign in again to send the check-ins this device kept."
 msgstr ""
 "Vuelve a iniciar sesión para enviar las entradas que guardó este dispositivo."
 
-#: includes/offline.php:537 public/checkin.php:2192
+#: includes/offline.php:537 public/checkin.php:2255
 msgid "Find"
 msgstr "Buscar"
 
@@ -5504,8 +5561,8 @@ msgstr ""
 "la entrada por nombre cuando vuelva el sitio."
 
 #: includes/offline.php:539 includes/workspace-link.php:195 public/app.php:708
-#: public/checkin.php:1359 public/checkin.php:1447 public/checkin.php:1577
-#: public/checkin.php:1877
+#: public/checkin.php:1367 public/checkin.php:1455 public/checkin.php:1585
+#: public/checkin.php:1885
 msgid "Check in"
 msgstr "Registrar entrada"
 
@@ -5521,7 +5578,7 @@ msgid ""
 msgstr "Entrada registrada: %s. Se enviará al sitio cuando vuelva la conexión."
 
 #: includes/offline.php:543 includes/reports.php:292 public/app-member.php:322
-#: public/checkin.php:1198 public/checkin.php:2139
+#: public/checkin.php:1206 public/checkin.php:2202
 msgid "Pickup code"
 msgstr "Código de recogida"
 
@@ -5530,10 +5587,10 @@ msgid "Keep this code: it is needed to pick the children up."
 msgstr "Guarda este código: hace falta para recoger a los niños."
 
 #. translators: %d: people here now
-#: includes/offline.php:545 public/app.php:778 public/app.php:889
-#: public/checkin.php:1448 public/checkin.php:1875 public/checkin.php:1879
-#: public/checkin.php:2128 public/checkin.php:2148 public/checkin.php:2884
-#: public/checkin.php:2910
+#: includes/offline.php:545 public/app.php:778 public/app.php:894
+#: public/checkin.php:1456 public/checkin.php:1883 public/checkin.php:1887
+#: public/checkin.php:2191 public/checkin.php:2211 public/checkin.php:2947
+#: public/checkin.php:2973
 msgid "Check out"
 msgstr "Registrar salida"
 
@@ -5546,12 +5603,12 @@ msgid "Type the pickup code or card number"
 msgstr "Escribe el código de recogida o el número de tarjeta"
 
 #. translators: %s: card number
-#: includes/offline.php:551 public/checkin.php:1730
+#: includes/offline.php:551 public/checkin.php:1738
 #, php-format
 msgid "Card %s"
 msgstr "Tarjeta %s"
 
-#: includes/offline.php:552 public/checkin.php:1740
+#: includes/offline.php:552 public/checkin.php:1748
 msgid ""
 "Enter the number on the card the check-in table gave each child. Brothers "
 "and sisters can share one card: enter the same number."
@@ -5585,8 +5642,8 @@ msgstr "Salida registrada: %s."
 
 #. translators: %s: names
 #. translators: %s: name
-#: includes/offline.php:561 includes/practice.php:1058 public/checkin.php:1691
-#: public/checkin.php:2074
+#: includes/offline.php:561 includes/practice.php:1058 public/checkin.php:1699
+#: public/checkin.php:2137
 #, php-format
 msgid "Not allowed to pick up: %s"
 msgstr "No autorizado para recoger: %s"
@@ -6064,8 +6121,8 @@ msgid "Open practice check-in"
 msgstr "Abrir el registro de práctica"
 
 #. translators: %d: people here now
-#: includes/practice.php:956 public/app.php:778 public/checkin.php:1377
-#: public/checkin.php:1387 public/checkin.php:1982 public/checkin.php:2888
+#: includes/practice.php:956 public/app.php:778 public/checkin.php:1385
+#: public/checkin.php:1395 public/checkin.php:2007 public/checkin.php:2951
 #, php-format
 msgid "Who's here (%d)"
 msgstr "Quién está aquí (%d)"
@@ -6275,6 +6332,30 @@ msgstr "Un momento…"
 msgid "That did not work. Try again."
 msgstr "No funcionó. Inténtalo de nuevo."
 
+#. translators: %d: children per adult
+#: includes/ratios.php:59
+#, php-format
+msgid "1 adult for every %d child"
+msgid_plural "1 adult for every %d children"
+msgstr[0] "1 adulto por cada %d niño"
+msgstr[1] "1 adulto por cada %d niños"
+
+#. translators: %d: adults
+#: includes/ratios.php:63
+#, php-format
+msgid "at least %d adult"
+msgid_plural "at least %d adults"
+msgstr[0] "al menos %d adulto"
+msgstr[1] "al menos %d adultos"
+
+#. translators: 1: room, 2: number of adults missing, 3: children, 4: adults
+#: includes/ratios.php:267
+#, php-format
+msgid "%1$s needs %2$d more adult (%3$d children, %4$d adults)."
+msgid_plural "%1$s needs %2$d more adults (%3$d children, %4$d adults)."
+msgstr[0] "%1$s necesita %2$d adulto más (%3$d niños, %4$d adultos)."
+msgstr[1] "%1$s necesita %2$d adultos más (%3$d niños, %4$d adultos)."
+
 #. translators: %s: question
 #: includes/registration.php:165
 #, php-format
@@ -6390,11 +6471,11 @@ msgstr "Estación sin conexión"
 msgid "Session"
 msgstr "Sesión"
 
-#: includes/reports.php:332 public/checkin.php:1144
+#: includes/reports.php:332 public/checkin.php:1152
 msgid "Checked in"
 msgstr "Entrada"
 
-#: includes/reports.php:332 public/checkin.php:2080
+#: includes/reports.php:332 public/checkin.php:2143
 msgid "Checked in by"
 msgstr "Entrada registrada por"
 
@@ -6402,11 +6483,11 @@ msgstr "Entrada registrada por"
 msgid "Check-in method"
 msgstr "Método de entrada"
 
-#: includes/reports.php:332 public/checkin.php:1144
+#: includes/reports.php:332 public/checkin.php:1152
 msgid "Checked out"
 msgstr "Salida"
 
-#: includes/reports.php:332 public/checkin.php:2135
+#: includes/reports.php:332 public/checkin.php:2198
 msgid "Picked up by"
 msgstr "Recogido por"
 
@@ -6704,7 +6785,7 @@ msgstr "Oscuro"
 msgid "Appearance"
 msgstr "Apariencia"
 
-#: includes/users.php:32 public/checkin.php:2007
+#: includes/users.php:32 public/checkin.php:2070
 msgid "Everyone"
 msgstr "Todos"
 
@@ -7672,7 +7753,7 @@ msgid "I'm new"
 msgstr "Soy nuevo"
 
 #: public/account.php:951 public/account.php:984 public/account.php:1002
-#: public/checkin.php:2383 public/registration.php:321
+#: public/checkin.php:2446 public/registration.php:321
 #: templates/account-page.php:18
 msgid "Sign in"
 msgstr "Iniciar sesión"
@@ -7811,7 +7892,7 @@ msgstr ""
 "Tus actividades aparecen en la app cuando se abre el registro de entrada."
 
 #. translators: %s: person's name
-#: public/account.php:1192 public/app.php:664 public/checkin.php:1437
+#: public/account.php:1192 public/app.php:664 public/checkin.php:1445
 #, php-format
 msgid "Hi, %s"
 msgstr "Hola, %s"
@@ -7863,12 +7944,12 @@ msgstr "Escritorio de WordPress"
 msgid "Signed in as %1$s (%2$s)."
 msgstr "Sesión iniciada como %1$s (%2$s)."
 
-#: public/account.php:1235 public/checkin.php:1346 public/registration.php:497
+#: public/account.php:1235 public/checkin.php:1354 public/registration.php:497
 msgid "Your details"
 msgstr "Tus datos"
 
-#: public/account.php:1245 public/checkin.php:1351 public/checkin.php:2531
-#: public/checkin.php:2574 public/registration.php:504
+#: public/account.php:1245 public/checkin.php:1359 public/checkin.php:2594
+#: public/checkin.php:2637 public/registration.php:504
 msgid "Mobile phone"
 msgstr "Teléfono móvil"
 
@@ -8238,16 +8319,16 @@ msgid "Set up your household first. Your pass then shows here."
 msgstr "Configura primero tu familia. Después tu pase aparecerá aquí."
 
 #. translators: %s: person's name
-#: public/app-member.php:92 public/checkin.php:1485 public/checkin.php:2428
+#: public/app-member.php:92 public/checkin.php:1493 public/checkin.php:2491
 msgid "Set up my household"
 msgstr "Configurar mi familia"
 
-#: public/app-member.php:102 public/app.php:562 public/checkin.php:1370
-#: public/checkin.php:1495 public/checkin.php:2423 public/checkin.php:2449
+#: public/app-member.php:102 public/app.php:562 public/checkin.php:1378
+#: public/checkin.php:1503 public/checkin.php:2486 public/checkin.php:2512
 msgid "My household"
 msgstr "Mi familia"
 
-#: public/app-member.php:103 public/checkin.php:1496
+#: public/app-member.php:103 public/checkin.php:1504
 msgid "QR code of your household code"
 msgstr "Código QR de tu código familiar"
 
@@ -8699,7 +8780,7 @@ msgstr "Ese turno ha cambiado. Este es el calendario tal como está ahora."
 msgid "Saved. Schedulers will see you cannot serve then."
 msgstr "Guardado. Quienes programan verán que no puedes servir esos días."
 
-#: public/app.php:430 public/checkin.php:2395
+#: public/app.php:430 public/checkin.php:2458
 msgid "Removed."
 msgstr "Quitado."
 
@@ -8796,60 +8877,60 @@ msgstr "No hay actividades abiertas ni próximas."
 msgid "Here now"
 msgstr "Aquí ahora"
 
-#: public/app.php:911
+#: public/app.php:916
 msgid "Who's here"
 msgstr "Quién está aquí"
 
-#: public/app.php:926
+#: public/app.php:931
 msgid "Edit and registrations"
 msgstr "Editar e inscripciones"
 
-#: public/app.php:971
+#: public/app.php:976
 msgid "Nothing is open for check-in at this station right now."
 msgstr ""
 "Ahora mismo no hay nada abierto para registrar la entrada en esta estación."
 
-#: public/app.php:979
+#: public/app.php:984
 msgid "Choose your activity."
 msgstr "Elige tu actividad."
 
-#: public/app.php:990 public/app.php:996
+#: public/app.php:995 public/app.php:1001
 msgid "Leave station mode"
 msgstr "Salir del modo estación"
 
-#: public/app.php:994
+#: public/app.php:999
 msgid "PIN"
 msgstr "PIN"
 
 #. translators: %s: station name
-#: public/app.php:1001
+#: public/app.php:1006
 #, php-format
 msgid "This ends the station %s on this device."
 msgstr "Esto termina la estación %s en este dispositivo."
 
-#: public/app.php:1018
+#: public/app.php:1023
 msgid "Lock this tablet in the app (kiosk mode)"
 msgstr "Bloquea esta tableta en la app (modo quiosco)"
 
-#: public/app.php:1020
+#: public/app.php:1025
 msgid "iPad or iPhone: Guided Access"
 msgstr "iPad o iPhone: Acceso guiado"
 
-#: public/app.php:1022
+#: public/app.php:1027
 msgid "Open Settings, then Accessibility, then Guided Access, and turn it on."
 msgstr "Abre Ajustes, luego Accesibilidad, luego Acceso guiado, y actívalo."
 
-#: public/app.php:1023
+#: public/app.php:1028
 msgid "Tap Passcode Settings and set a passcode that only staff know."
 msgstr "Toca Ajustes del código y pon un código que solo conozca el personal."
 
-#: public/app.php:1024
+#: public/app.php:1029
 msgid "In the same Guided Access screen, set Display Auto-Lock to Never."
 msgstr ""
 "En esa misma pantalla de Acceso guiado, pon Bloqueo automático de la "
 "pantalla en Nunca."
 
-#: public/app.php:1025
+#: public/app.php:1030
 msgid ""
 "Come back to this app, triple-click the top button (or the Home button), and "
 "tap Start."
@@ -8857,18 +8938,18 @@ msgstr ""
 "Vuelve a esta app, pulsa tres veces el botón superior (o el botón de inicio) "
 "y toca Iniciar."
 
-#: public/app.php:1026
+#: public/app.php:1031
 msgid ""
 "To leave: triple-click again, type the Guided Access passcode, and tap End."
 msgstr ""
 "Para salir: pulsa tres veces otra vez, escribe el código de Acceso guiado y "
 "toca Finalizar."
 
-#: public/app.php:1030
+#: public/app.php:1035
 msgid "Android: app pinning"
 msgstr "Android: fijar aplicaciones"
 
-#: public/app.php:1032
+#: public/app.php:1037
 msgid ""
 "Open Settings, then Security (on some tablets Security and privacy, then "
 "More security settings), and turn on App pinning (also called Screen pinning "
@@ -8878,17 +8959,17 @@ msgstr ""
 "luego Más ajustes de seguridad), y activa Fijar aplicaciones (también "
 "llamado Fijar pantalla o Fijar app)."
 
-#: public/app.php:1033
+#: public/app.php:1038
 msgid "Turn on asking for the PIN, pattern or password before unpinning."
 msgstr ""
 "Activa que se pida el PIN, el patrón o la contraseña antes de dejar de fijar."
 
-#: public/app.php:1034
+#: public/app.php:1039
 msgid "In Settings, then Display, set Screen timeout to the longest time."
 msgstr ""
 "En Ajustes, luego Pantalla, pon Tiempo de espera de pantalla en el máximo."
 
-#: public/app.php:1035
+#: public/app.php:1040
 msgid ""
 "Come back to this app, open the recent apps screen, tap this app's icon at "
 "the top of its card, and tap Pin."
@@ -8896,7 +8977,7 @@ msgstr ""
 "Vuelve a esta app, abre la pantalla de apps recientes, toca el icono de esta "
 "app en la parte superior de su tarjeta y toca Fijar."
 
-#: public/app.php:1036
+#: public/app.php:1041
 msgid ""
 "To leave: touch and hold Back and Recent apps together (or swipe up and "
 "hold), then unlock the tablet."
@@ -8904,7 +8985,7 @@ msgstr ""
 "Para salir: mantén pulsados a la vez Atrás y Aplicaciones recientes (o "
 "desliza hacia arriba y mantén), y desbloquea la tableta."
 
-#: public/app.php:1042
+#: public/app.php:1047
 msgid ""
 "Keep the tablet plugged in: a screen that stays on uses the battery quickly. "
 "The station PIN and the tablet's Guided Access or unpinning code are "
@@ -8916,7 +8997,7 @@ msgstr ""
 "fijar de la tableta son distintos: el primero termina el modo estación, el "
 "segundo permite salir de la app."
 
-#: public/app.php:1043
+#: public/app.php:1048
 msgid ""
 "For a tablet that starts in this app even after a restart, use a device "
 "management tool: Single App Mode on iPad (Apple Configurator or an MDM), or "
@@ -8927,7 +9008,7 @@ msgstr ""
 "(Apple Configurator o un MDM), o una app de quiosco como Fully Kiosk Browser "
 "o un modo quiosco gestionado en Android."
 
-#: public/app.php:1045
+#: public/app.php:1050
 msgid "Tips"
 msgstr "Consejos"
 
@@ -8939,11 +9020,11 @@ msgstr "No se encontró este evento."
 msgid "This check-in is only for people invited to it."
 msgstr "Esta entrada es solo para las personas invitadas."
 
-#: public/checkin.php:186 public/checkin.php:721 public/checkin.php:1076
+#: public/checkin.php:186 public/checkin.php:721 public/checkin.php:1084
 msgid "Please sign in to check in."
 msgstr "Inicia sesión para registrar tu entrada."
 
-#: public/checkin.php:189 public/checkin.php:1086
+#: public/checkin.php:189 public/checkin.php:1094
 msgid "Check-in for this event is not open."
 msgstr "La entrada a este evento no está abierta."
 
@@ -9055,7 +9136,7 @@ msgid "We couldn't find that code for this event. Check it and try again."
 msgstr ""
 "No encontramos ese código para este evento. Revísalo y vuelve a intentarlo."
 
-#: public/checkin.php:496 public/checkin.php:1419
+#: public/checkin.php:496 public/checkin.php:1427
 msgid "Your household"
 msgstr "Tu familia"
 
@@ -9069,7 +9150,7 @@ msgstr "Inscripción de %s"
 msgid "Pick up"
 msgstr "Recoger"
 
-#: public/checkin.php:556 public/checkin.php:1126
+#: public/checkin.php:556 public/checkin.php:1134
 msgid "That code has timed out. Please type it again."
 msgstr "Ese código ha caducado. Escríbelo otra vez."
 
@@ -9106,7 +9187,7 @@ msgstr ""
 "con nosotros."
 
 #. translators: %s: person's name
-#: public/checkin.php:762 public/checkin.php:2223 public/checkin.php:2427
+#: public/checkin.php:762 public/checkin.php:2286 public/checkin.php:2490
 #: public/registration.php:210
 #, php-format
 msgid "%s household"
@@ -9136,19 +9217,27 @@ msgstr ""
 msgid "Enter each child's age, so we can take them to the right room."
 msgstr "Escribe la edad de cada niño, para llevarlo a la sala correcta."
 
-#: public/checkin.php:946 public/checkin.php:1014
+#: public/checkin.php:946 public/checkin.php:1018
 msgid "That check-in was not found."
 msgstr "No se encontró esa entrada."
 
-#: public/checkin.php:958
+#: public/checkin.php:950 public/checkin.php:1022
+msgid ""
+"This child is in a room you are not working in. Ask staff of that room or a "
+"coordinator."
+msgstr ""
+"Este niño está en una sala en la que no trabajas. Pide ayuda al personal de "
+"esa sala o a un coordinador."
+
+#: public/checkin.php:962
 msgid "That pickup code or card number doesn't match."
 msgstr "Ese código de recogida o número de tarjeta no coincide."
 
-#: public/checkin.php:958
+#: public/checkin.php:962
 msgid "That pickup code doesn't match."
 msgstr "Ese código de recogida no coincide."
 
-#: public/checkin.php:961
+#: public/checkin.php:965
 msgid ""
 "Enter the pickup code, or tick that you checked who is picking up another "
 "way."
@@ -9156,12 +9245,12 @@ msgstr ""
 "Escribe el código de recogida, o marca que comprobaste de otra forma quién "
 "recoge."
 
-#: public/checkin.php:964
+#: public/checkin.php:968
 msgid "That card number doesn't match."
 msgstr "Ese número de tarjeta no coincide."
 
 #. translators: %s: name
-#: public/checkin.php:972
+#: public/checkin.php:976
 #, php-format
 msgid ""
 "%s is on the list of people not allowed to pick up this child. Do not "
@@ -9170,7 +9259,7 @@ msgstr ""
 "%s está en la lista de personas no autorizadas para recoger a este niño. No "
 "entregues al niño; pregunta a un coordinador."
 
-#: public/checkin.php:975
+#: public/checkin.php:979
 msgid ""
 "This child has people who are not allowed to pick up. Type who is picking "
 "up, check their ID, and tick that they are not on the list."
@@ -9179,29 +9268,29 @@ msgstr ""
 "recoge, comprueba su identificación y marca que no está en la lista."
 
 #. translators: %s: station name
-#: public/checkin.php:984
+#: public/checkin.php:988
 #, php-format
 msgid "Station %s"
 msgstr "Estación %s"
 
 #. translators: 1: person picking up, 2: staff member
-#: public/checkin.php:994
+#: public/checkin.php:998
 #, php-format
 msgid "%1$s (by %2$s)"
 msgstr "%1$s (por %2$s)"
 
-#: public/checkin.php:1072
+#: public/checkin.php:1080
 msgid ""
 "This check-in is only for people invited to it. Ask the organizer to add you."
 msgstr ""
 "Esta entrada es solo para las personas invitadas. Pide al organizador que te "
 "añada."
 
-#: public/checkin.php:1115 public/checkin.php:1977
+#: public/checkin.php:1123 public/checkin.php:2002
 msgid "Back to check-in"
 msgstr "Volver a la entrada"
 
-#: public/checkin.php:1175
+#: public/checkin.php:1183
 msgid ""
 "At the classroom door, a staff member checks your children in again. Show "
 "your pass there, or give your family name."
@@ -9210,36 +9299,36 @@ msgstr ""
 "Muestra tu pase allí o di el nombre de tu familia."
 
 #. translators: %s: names
-#: public/checkin.php:1181
+#: public/checkin.php:1189
 #, php-format
 msgid "No room fits or has space for %s. Please see a staff member."
 msgstr ""
 "Ninguna sala encaja o tiene sitio para %s. Habla con alguien del personal."
 
 #. translators: %s: names
-#: public/checkin.php:1189
+#: public/checkin.php:1197
 #, php-format
 msgid "Already checked in: %s."
 msgstr "Ya tienen la entrada registrada: %s."
 
-#: public/checkin.php:1194
+#: public/checkin.php:1202
 msgid "Nothing changed: they were already checked out."
 msgstr "No cambió nada: ya tenían la salida registrada."
 
-#: public/checkin.php:1203
+#: public/checkin.php:1211
 msgid ""
 "We sent this code to your phone as a notification. You need it to pick up."
 msgstr ""
 "Te enviamos este código al teléfono como notificación. Lo necesitas para la "
 "recogida."
 
-#: public/checkin.php:1206
+#: public/checkin.php:1214
 msgid "We texted and emailed you this code. You need it to pick up."
 msgstr ""
 "Te enviamos este código por mensaje y por correo. Lo necesitas para "
 "recogerlos."
 
-#: public/checkin.php:1207
+#: public/checkin.php:1215
 msgid ""
 "We emailed you this code, so you can find it again later. You need it to "
 "pick up."
@@ -9247,7 +9336,7 @@ msgstr ""
 "Te enviamos este código por correo, para que puedas encontrarlo más tarde. "
 "Lo necesitas para recogerlos."
 
-#: public/checkin.php:1210
+#: public/checkin.php:1218
 msgid ""
 "We texted you this code. You need it to pick up, so keep it or take a "
 "screenshot."
@@ -9255,20 +9344,20 @@ msgstr ""
 "Te enviamos este código por mensaje de texto. Lo necesitas para recoger, así "
 "que guárdalo o haz una captura de pantalla."
 
-#: public/checkin.php:1211
+#: public/checkin.php:1219
 msgid "You need this code to pick up. Write it down or take a screenshot."
 msgstr ""
 "Necesitas este código para recoger. Apúntalo o haz una captura de pantalla."
 
-#: public/checkin.php:1219
+#: public/checkin.php:1227
 msgid "Print labels"
 msgstr "Imprimir etiquetas"
 
-#: public/checkin.php:1229
+#: public/checkin.php:1237
 msgid "Done"
 msgstr "Listo"
 
-#: public/checkin.php:1252
+#: public/checkin.php:1260
 msgid ""
 "Practice: type a sample family's household code below, or check in a made-up "
 "family as guests."
@@ -9276,94 +9365,94 @@ msgstr ""
 "Práctica: escribe abajo el código familiar de una familia de ejemplo, o "
 "registra la entrada de una familia inventada como invitados."
 
-#: public/checkin.php:1256
+#: public/checkin.php:1264
 msgid "Or show your pass to an attendant"
 msgstr "O muestra tu pase a un encargado"
 
-#: public/checkin.php:1266
+#: public/checkin.php:1274
 msgid "Have a code?"
 msgstr "¿Tienes un código?"
 
-#: public/checkin.php:1267
+#: public/checkin.php:1275
 msgid "Household code, confirmation code, or pickup code"
 msgstr "Código familiar, código de confirmación o código de recogida"
 
-#: public/checkin.php:1267 public/checkin.php:2911
+#: public/checkin.php:1275 public/checkin.php:2974
 msgid "Household code or confirmation code"
 msgstr "Código familiar o código de confirmación"
 
-#: public/checkin.php:1271
+#: public/checkin.php:1279
 msgid "Scan a pass"
 msgstr "Escanear un pase"
 
-#: public/checkin.php:1290
+#: public/checkin.php:1298
 msgid "Check in someone else"
 msgstr "Registrar la entrada de otra persona"
 
-#: public/checkin.php:1292
+#: public/checkin.php:1300
 msgid "New here? Check in as a guest"
 msgstr "¿Eres nuevo? Registra tu entrada como visitante"
 
-#: public/checkin.php:1294
+#: public/checkin.php:1302
 msgid "Check in as a guest, without an account"
 msgstr "Registra tu entrada como visitante, sin cuenta"
 
-#: public/checkin.php:1300
+#: public/checkin.php:1308
 msgid "Nothing is saved: you type everyone again next time."
 msgstr "No se guarda nada: la próxima vez vuelves a escribir a todos."
 
-#: public/checkin.php:1306 public/checkin.php:1541
+#: public/checkin.php:1314 public/checkin.php:1549
 msgid "Children checking in"
 msgstr "Niños que entran"
 
-#: public/checkin.php:1306 public/checkin.php:1541
+#: public/checkin.php:1314 public/checkin.php:1549
 msgid "Who is checking in?"
 msgstr "¿Quién entra?"
 
-#: public/checkin.php:1316
+#: public/checkin.php:1324
 msgid "Age"
 msgstr "Edad"
 
-#: public/checkin.php:1320
+#: public/checkin.php:1328
 msgid "Under 1"
 msgstr "Menos de 1"
 
-#: public/checkin.php:1326 public/checkin.php:1556
+#: public/checkin.php:1334 public/checkin.php:1564
 msgid "School grade (if in school)"
 msgstr "Curso escolar (si va a la escuela)"
 
-#: public/checkin.php:1346
+#: public/checkin.php:1354
 msgid "Contact (optional)"
 msgstr "Contacto (opcional)"
 
-#: public/checkin.php:1348 public/checkin.php:1849 public/registration.php:498
+#: public/checkin.php:1356 public/checkin.php:1857 public/registration.php:498
 msgid "Your name"
 msgstr "Tu nombre"
 
-#: public/checkin.php:1354
+#: public/checkin.php:1362
 msgid "Email (optional: we send your pickup code there too)"
 msgstr ""
 "Correo electrónico (opcional: también te enviamos ahí el código de recogida)"
 
-#: public/checkin.php:1361
+#: public/checkin.php:1369
 msgid "You'll get a pickup code. You need it to check your children out."
 msgstr ""
 "Recibirás un código de recogida. Lo necesitas para registrar la salida de "
 "tus hijos."
 
-#: public/checkin.php:1421
+#: public/checkin.php:1429
 msgid "authorized pickup"
 msgstr "recogida autorizada"
 
-#: public/checkin.php:1469
+#: public/checkin.php:1477
 msgid "Here an attendant checks everyone in and out."
 msgstr "Aquí un encargado registra la entrada y la salida de todos."
 
-#: public/checkin.php:1471
+#: public/checkin.php:1479
 msgid "Please ask the attendant to check you in."
 msgstr "Pide al encargado que registre tu entrada."
 
-#: public/checkin.php:1475
+#: public/checkin.php:1483
 msgid ""
 "Sign in, or sign up if you are new, to get your family pass. First visit? "
 "The attendant can also check you in as a guest."
@@ -9372,7 +9461,7 @@ msgstr ""
 "familia. ¿Primera visita? El encargado también puede registrar tu entrada "
 "como invitado."
 
-#: public/checkin.php:1484
+#: public/checkin.php:1492
 msgid ""
 "Add your children to your household first. Your pass then shows here for the "
 "attendant to scan."
@@ -9380,7 +9469,7 @@ msgstr ""
 "Primero agrega a tus hijos a tu familia. Luego tu pase aparece aquí para que "
 "el encargado lo escanee."
 
-#: public/checkin.php:1501
+#: public/checkin.php:1509
 msgid ""
 "Show this to the attendant. They scan it, choose who is here and check them "
 "in. At pickup, show the yellow pickup code."
@@ -9388,7 +9477,7 @@ msgstr ""
 "Muestra esto al encargado. Lo escanea, elige quién está aquí y registra su "
 "entrada. Al recoger, muestra el código de recogida amarillo."
 
-#: public/checkin.php:1539
+#: public/checkin.php:1547
 msgid ""
 "Add your children once. We'll remember them, so next time you just tick "
 "their names."
@@ -9396,7 +9485,7 @@ msgstr ""
 "Añade a tus hijos una sola vez. Los recordaremos, así que la próxima vez "
 "solo marcas sus nombres."
 
-#: public/checkin.php:1539
+#: public/checkin.php:1547
 msgid ""
 "Who's checking in? We'll remember them, so next time you just tick their "
 "names."
@@ -9404,15 +9493,15 @@ msgstr ""
 "¿Quién registra su entrada? Los recordaremos, así que la próxima vez solo "
 "marcas sus nombres."
 
-#: public/checkin.php:1564
+#: public/checkin.php:1572
 msgid "Allergies or medical alerts (optional)"
 msgstr "Alergias o alertas médicas (opcional)"
 
-#: public/checkin.php:1573
+#: public/checkin.php:1581
 msgid "Your mobile phone"
 msgstr "Tu teléfono móvil"
 
-#: public/checkin.php:1579
+#: public/checkin.php:1587
 msgid ""
 "You'll get a pickup code. You need it to check your children out. Add pickup "
 "people and more details later under My household."
@@ -9421,39 +9510,39 @@ msgstr ""
 "tus hijos. Más tarde puedes añadir quién los recoge y más datos en Mi "
 "familia."
 
-#: public/checkin.php:1617
+#: public/checkin.php:1625
 msgid "Here"
 msgstr "Aquí"
 
-#: public/checkin.php:1619
+#: public/checkin.php:1627
 msgid "Staff check at the door"
 msgstr "El personal verifica en la puerta"
 
-#: public/checkin.php:1621
+#: public/checkin.php:1629
 msgid "Received in class"
 msgstr "Recibido en clase"
 
-#: public/checkin.php:1673 public/checkin.php:1849
+#: public/checkin.php:1681 public/checkin.php:1857
 msgid "Who is picking up?"
 msgstr "¿Quién recoge?"
 
-#: public/checkin.php:1673
+#: public/checkin.php:1681
 msgid "Who is dropping off?"
 msgstr "¿Quién los deja?"
 
-#: public/checkin.php:1706 public/checkin.php:2617
+#: public/checkin.php:1714 public/checkin.php:2680
 msgid "parent"
 msgstr "padre/madre"
 
-#: public/checkin.php:1706
+#: public/checkin.php:1714
 msgid "may pick up"
 msgstr "puede recoger"
 
-#: public/checkin.php:1711
+#: public/checkin.php:1719
 msgid "Someone else (name)"
 msgstr "Otra persona (nombre)"
 
-#: public/checkin.php:1715
+#: public/checkin.php:1723
 msgid ""
 "Only hand children to a parent or someone on this list, unless a parent "
 "tells you otherwise."
@@ -9461,23 +9550,23 @@ msgstr ""
 "Entrega a los niños solo a uno de los padres o a alguien de esta lista, "
 "salvo que uno de los padres te indique otra cosa."
 
-#: public/checkin.php:1813
+#: public/checkin.php:1821
 msgid "Choose who you are picking up."
 msgstr "Elige a quién vienes a recoger."
 
-#: public/checkin.php:1832
+#: public/checkin.php:1840
 msgid "There is no one on this list yet."
 msgstr "Aún no hay nadie en esta lista."
 
-#: public/checkin.php:1834
+#: public/checkin.php:1842
 msgid "Choose who is checking in or out."
 msgstr "Elige quién registra su entrada o salida."
 
-#: public/checkin.php:1856
+#: public/checkin.php:1864
 msgid "Pickup code (to check children out)"
 msgstr "Código de recogida (para registrar la salida de los niños)"
 
-#: public/checkin.php:1860
+#: public/checkin.php:1868
 msgid ""
 "This is the family's household pass, which checks children in only. To check "
 "out, scan the yellow pickup code on their My pass, or type it here."
@@ -9487,7 +9576,7 @@ msgstr ""
 "pase, o escríbelo aquí."
 
 #. translators: %s: names
-#: public/checkin.php:1869
+#: public/checkin.php:1877
 #, php-format
 msgid ""
 "Never verified at the door: %s. Make sure they were in class before you hand "
@@ -9496,54 +9585,88 @@ msgstr ""
 "Nunca se verificó en la puerta: %s. Asegúrate de que estuvieron en clase "
 "antes de entregarlos."
 
-#: public/checkin.php:1883
+#: public/checkin.php:1891
 msgid "Not you? Start over"
 msgstr "¿No eres tú? Empezar de nuevo"
 
 #. translators: 1: check-ins, 2: check-outs
-#: public/checkin.php:1991
+#: public/checkin.php:2016
 #, php-format
 msgid "%1$d check-ins and %2$d check-outs so far."
 msgstr "Entradas: %1$d, salidas: %2$d hasta ahora."
 
+#. translators: %s: rooms
+#: public/checkin.php:2024
+#, php-format
+msgid "You see the children of your rooms: %s."
+msgstr "Ves a los niños de tus salas: %s."
+
+#. translators: 1: number of adults, 2: their names
+#: public/checkin.php:2042
+#, php-format
+msgid "%1$d adult: %2$s"
+msgid_plural "%1$d adults: %2$s"
+msgstr[0] "%1$d adulto: %2$s"
+msgstr[1] "%1$d adultos: %2$s"
+
+#: public/checkin.php:2042
+msgid "No adults yet"
+msgstr "Aún no hay adultos"
+
+#. translators: %d: adults missing
+#: public/checkin.php:2050
+#, php-format
+msgid "Needs %d more adult"
+msgid_plural "Needs %d more adults"
+msgstr[0] "Necesita %d adulto más"
+msgstr[1] "Necesita %d adultos más"
+
+#: public/checkin.php:2058
+msgid "Leave room"
+msgstr "Salir de la sala"
+
+#: public/checkin.php:2058
+msgid "I'm in this room"
+msgstr "Estoy en esta sala"
+
 #. translators: %d: children waiting for a door check
-#: public/checkin.php:2011
+#: public/checkin.php:2074
 #, php-format
 msgid "Not verified at the door (%d)"
 msgstr "Sin verificar en la puerta (%d)"
 
-#: public/checkin.php:2021
+#: public/checkin.php:2084
 msgid "Everyone checked in has been verified at the door."
 msgstr "Todos los registrados ya se verificaron en la puerta."
 
 #. translators: %s: card number
-#: public/checkin.php:2023
+#: public/checkin.php:2086
 #, php-format
 msgid "No one here has card %s."
 msgstr "Nadie aquí tiene la tarjeta %s."
 
 #. translators: %s: card number
-#: public/checkin.php:2023
+#: public/checkin.php:2086
 msgid "No one is checked in right now."
 msgstr "Ahora mismo nadie tiene la entrada registrada."
 
-#: public/checkin.php:2040 public/checkin.php:2473
+#: public/checkin.php:2103 public/checkin.php:2536
 msgid "child"
 msgstr "niño"
 
-#: public/checkin.php:2046
+#: public/checkin.php:2109
 msgid "No room"
 msgstr "Sin sala"
 
-#: public/checkin.php:2095
+#: public/checkin.php:2158
 msgid "May pick up"
 msgstr "Puede recoger"
 
-#: public/checkin.php:2123
+#: public/checkin.php:2186
 msgid "Verify at the door"
 msgstr "Verificar en la puerta"
 
-#: public/checkin.php:2133
+#: public/checkin.php:2196
 msgid ""
 "This child was never verified at the door. Make sure they were in class "
 "before you hand them over."
@@ -9551,78 +9674,78 @@ msgstr ""
 "Este niño nunca se verificó en la puerta. Asegúrate de que estuvo en clase "
 "antes de entregarlo."
 
-#: public/checkin.php:2139
+#: public/checkin.php:2202
 msgid "Card number (optional)"
 msgstr "Número de tarjeta (opcional)"
 
-#: public/checkin.php:2139
+#: public/checkin.php:2202
 msgid "Pickup code or card number"
 msgstr "Código de recogida o número de tarjeta"
 
-#: public/checkin.php:2143
+#: public/checkin.php:2206
 msgid "No code: I checked who is picking up another way"
 msgstr "Sin código: comprobé de otra forma quién recoge"
 
-#: public/checkin.php:2146
+#: public/checkin.php:2209
 msgid ""
 "The person picking up is not on the \"not allowed\" list (I checked their ID)"
 msgstr ""
 "La persona que recoge no está en la lista de \"no autorizados\" (comprobé su "
 "identificación)"
 
-#: public/checkin.php:2154
+#: public/checkin.php:2217
 msgid "Change card number"
 msgstr "Cambiar número de tarjeta"
 
-#: public/checkin.php:2154
+#: public/checkin.php:2217
 msgid "Add card number"
 msgstr "Añadir número de tarjeta"
 
-#: public/checkin.php:2159
+#: public/checkin.php:2222
 msgid "Save card"
 msgstr "Guardar tarjeta"
 
-#: public/checkin.php:2190
+#: public/checkin.php:2253
 msgid "Check out by card: type the card number"
 msgstr "Registrar la salida con tarjeta: escribe el número de tarjeta"
 
-#: public/checkin.php:2190
+#: public/checkin.php:2253
 msgid "Find by card number"
 msgstr "Buscar por número de tarjeta"
 
-#: public/checkin.php:2194
+#: public/checkin.php:2257
 msgid "Show everyone"
 msgstr "Mostrar a todos"
 
-#: public/checkin.php:2382
+#: public/checkin.php:2445
 msgid "Sign in to keep your household and check everyone in with one tap."
 msgstr ""
 "Inicia sesión para guardar tu familia y registrar la entrada de todos con un "
 "toque."
 
-#: public/checkin.php:2389
+#: public/checkin.php:2452
 msgid "Your household is set up. Add the people in it below."
 msgstr "Tu familia está configurada. Añade abajo a sus miembros."
 
-#: public/checkin.php:2391
+#: public/checkin.php:2454
 msgid "Your household has a new code. The old one no longer works."
 msgstr "Tu familia tiene un código nuevo. El anterior ya no funciona."
 
-#: public/checkin.php:2392
+#: public/checkin.php:2455
 msgid "Added."
 msgstr "Añadido."
 
-#: public/checkin.php:2393
+#: public/checkin.php:2456
 msgid "Removed from your household."
 msgstr "Quitado de tu familia."
 
-#: public/checkin.php:2394
+#: public/checkin.php:2457
 msgid "Added. Staff will see this person as allowed to pick up your children."
 msgstr ""
 "Añadido. El personal verá que esta persona está autorizada para recoger a "
 "tus hijos."
 
-#: public/checkin.php:2397
+#: public/checkin.php:2460
 msgid ""
 "Nothing was saved: choose the month, day and year of the date of birth (a "
 "date that has passed), or leave all three empty."
@@ -9630,15 +9753,15 @@ msgstr ""
 "No se ha guardado nada: elige el mes, el día y el año de la fecha de "
 "nacimiento (una fecha que ya haya pasado), o deja los tres vacíos."
 
-#: public/checkin.php:2398
+#: public/checkin.php:2461
 msgid "Photo saved."
 msgstr "Foto guardada."
 
-#: public/checkin.php:2399
+#: public/checkin.php:2462
 msgid "Photo removed."
 msgstr "Foto quitada."
 
-#: public/checkin.php:2400
+#: public/checkin.php:2463
 msgid ""
 "That photo could not be used. Choose a JPEG, PNG or WebP photo of 10 MB or "
 "less."
@@ -9646,7 +9769,7 @@ msgstr ""
 "No se pudo usar esa foto. Elige una foto JPEG, PNG o WebP de 10 MB como "
 "máximo."
 
-#: public/checkin.php:2401
+#: public/checkin.php:2464
 msgid ""
 "Invite sent. They join when they open the link and sign in, or create their "
 "account, with that email address."
@@ -9654,23 +9777,23 @@ msgstr ""
 "Invitación enviada. Se une cuando abra el enlace e inicie sesión, o cree su "
 "cuenta, con esa dirección de correo."
 
-#: public/checkin.php:2402
+#: public/checkin.php:2465
 msgid "That person already keeps this household."
 msgstr "Esa persona ya lleva esta familia."
 
-#: public/checkin.php:2404
+#: public/checkin.php:2467
 msgid "Invite cancelled. Its link no longer works."
 msgstr "Invitación cancelada. Su enlace ya no funciona."
 
-#: public/checkin.php:2405
+#: public/checkin.php:2468
 msgid "Removed. They can no longer see or edit your household."
 msgstr "Quitado. Ya no puede ver ni editar tu familia."
 
-#: public/checkin.php:2406
+#: public/checkin.php:2469
 msgid "You left the household. Its people are no longer on your account."
 msgstr "Dejaste la familia. Sus personas ya no están en tu cuenta."
 
-#: public/checkin.php:2407
+#: public/checkin.php:2470
 msgid ""
 "You are the only parent keeping this household, so you can't leave it. "
 "Invite another parent first."
@@ -9678,7 +9801,7 @@ msgstr ""
 "Eres el único padre o madre que lleva esta familia, así que no puedes "
 "dejarla. Invita primero a otro padre o madre."
 
-#: public/checkin.php:2424
+#: public/checkin.php:2487
 msgid ""
 "Set up your household once: add your children and anyone else who comes with "
 "you, and who may pick the children up."
@@ -9686,7 +9809,7 @@ msgstr ""
 "Configura tu familia una vez: añade a tus hijos y a cualquier otra persona "
 "que venga contigo, y quién puede recoger a los niños."
 
-#: public/checkin.php:2454
+#: public/checkin.php:2517
 msgid ""
 "Type this at check-in when you are not signed in. Share it only with people "
 "you trust to check your household in."
@@ -9695,31 +9818,31 @@ msgstr ""
 "Compártelo solo con personas de confianza para registrar la entrada de tu "
 "familia."
 
-#: public/checkin.php:2456
+#: public/checkin.php:2519
 msgid "Make a new household code? The old one stops working."
 msgstr "¿Crear un nuevo código familiar? El anterior dejará de funcionar."
 
-#: public/checkin.php:2467
+#: public/checkin.php:2530
 msgid "No one yet."
 msgstr "Aún nadie."
 
-#: public/checkin.php:2473
+#: public/checkin.php:2536
 msgid "adult"
 msgstr "adulto"
 
-#: public/checkin.php:2487
+#: public/checkin.php:2550
 msgid "Remove this person from your household?"
 msgstr "¿Quitar a esta persona de tu familia?"
 
-#: public/checkin.php:2493
+#: public/checkin.php:2556
 msgid "+ Add a person"
 msgstr "+ Añadir una persona"
 
-#: public/checkin.php:2508
+#: public/checkin.php:2571
 msgid "Who else may pick up the children"
 msgstr "Quién más puede recoger a los niños"
 
-#: public/checkin.php:2508
+#: public/checkin.php:2571
 msgid ""
 "Staff see this list at check-out. Enter the email someone signs in with (or "
 "will sign up with) and they can also check your children in and out from "
@@ -9731,19 +9854,19 @@ msgstr ""
 "entrada y la salida de tus niños desde su propio móvil. Para compartir la "
 "edición de la familia, invítalo como padre o madre más arriba."
 
-#: public/checkin.php:2527
+#: public/checkin.php:2590
 msgid "+ Add someone who may pick up"
 msgstr "+ Añadir a alguien que puede recoger"
 
-#: public/checkin.php:2530
+#: public/checkin.php:2593
 msgid "Grandparent, neighbor…"
 msgstr "Abuelo/a, vecino/a…"
 
-#: public/checkin.php:2532
+#: public/checkin.php:2595
 msgid "Their account email (optional)"
 msgstr "Correo de su cuenta (opcional)"
 
-#: public/checkin.php:2540
+#: public/checkin.php:2603
 msgid ""
 "For a custody order or anyone else who must never collect your children. "
 "Staff see a warning at check-out and must check the ID of whoever picks up."
@@ -9752,31 +9875,31 @@ msgstr ""
 "tus hijos. El personal ve un aviso al registrar la salida y debe comprobar "
 "la identificación de quien recoge."
 
-#: public/checkin.php:2559
+#: public/checkin.php:2622
 msgid "+ Add someone who may not pick up"
 msgstr "+ Añadir a alguien que no puede recoger"
 
-#: public/checkin.php:2562
+#: public/checkin.php:2625
 msgid "Note for staff (optional)"
 msgstr "Nota para el personal (opcional)"
 
-#: public/checkin.php:2562
+#: public/checkin.php:2625
 msgid "Court order, call 911…"
 msgstr "Orden judicial, llamar al 911…"
 
-#: public/checkin.php:2570
+#: public/checkin.php:2633
 msgid "Contact details"
 msgstr "Datos de contacto"
 
-#: public/checkin.php:2577
+#: public/checkin.php:2640
 msgid "Send messages and pickup codes by"
 msgstr "Enviar mensajes y códigos de recogida por"
 
-#: public/checkin.php:2603
+#: public/checkin.php:2666
 msgid "Parents"
 msgstr "Padres"
 
-#: public/checkin.php:2603
+#: public/checkin.php:2666
 msgid ""
 "Parents keep this household together: each signs in with their own account, "
 "checks the children in and out, and can change everything here."
@@ -9785,19 +9908,19 @@ msgstr ""
 "cuenta, registra la entrada y la salida de los niños y puede cambiar todo lo "
 "de aquí."
 
-#: public/checkin.php:2609
+#: public/checkin.php:2672
 msgid "you, owner"
 msgstr "tú, titular"
 
-#: public/checkin.php:2609
+#: public/checkin.php:2672
 msgid "owner"
 msgstr "titular"
 
-#: public/checkin.php:2617
+#: public/checkin.php:2680
 msgid "you, parent"
 msgstr "tú, padre/madre"
 
-#: public/checkin.php:2622
+#: public/checkin.php:2685
 msgid ""
 "Remove this parent? They will no longer see or edit your household, or check "
 "the children in and out from their account."
@@ -9805,23 +9928,23 @@ msgstr ""
 "¿Quitar a este padre o madre? Ya no podrá ver ni editar tu familia, ni "
 "registrar la entrada y la salida de los niños desde su cuenta."
 
-#: public/checkin.php:2631
+#: public/checkin.php:2694
 msgid "invited, not joined yet"
 msgstr "invitado, aún no se ha unido"
 
-#: public/checkin.php:2635
+#: public/checkin.php:2698
 msgid "Cancel invite"
 msgstr "Cancelar invitación"
 
-#: public/checkin.php:2641
+#: public/checkin.php:2704
 msgid "+ Invite another parent"
 msgstr "+ Invitar a otro padre o madre"
 
-#: public/checkin.php:2643
+#: public/checkin.php:2706
 msgid "Their email address"
 msgstr "Su dirección de correo"
 
-#: public/checkin.php:2644
+#: public/checkin.php:2707
 msgid ""
 "We email them a link. They join by signing in, or creating an account, with "
 "this address. Invite only someone you trust with your children: they can "
@@ -9831,7 +9954,7 @@ msgstr ""
 "cuenta, con esta dirección. Invita solo a alguien a quien confíes tus niños: "
 "puede cambiar quién puede recogerlos."
 
-#: public/checkin.php:2650
+#: public/checkin.php:2713
 msgid ""
 "Leave this household? The other parent becomes its owner, and you will no "
 "longer see or edit it."
@@ -9839,7 +9962,7 @@ msgstr ""
 "¿Dejar esta familia? El otro padre o madre pasa a ser su titular, y ya no "
 "podrás verla ni editarla."
 
-#: public/checkin.php:2650
+#: public/checkin.php:2713
 msgid ""
 "Leave this household? You will no longer see or edit it, or check the "
 "children in and out from your account."
@@ -9847,45 +9970,45 @@ msgstr ""
 "¿Dejar esta familia? Ya no podrás verla ni editarla, ni registrar la entrada "
 "y la salida de los niños desde tu cuenta."
 
-#: public/checkin.php:2650
+#: public/checkin.php:2713
 msgid "Leave this household"
 msgstr "Dejar esta familia"
 
-#: public/checkin.php:2707
+#: public/checkin.php:2770
 msgid "Allergies or medical alerts (shown to staff and printed on name labels)"
 msgstr ""
 "Alergias o alertas médicas (visibles para el personal e impresas en las "
 "etiquetas)"
 
-#: public/checkin.php:2708
+#: public/checkin.php:2771
 msgid "Peanut allergy, EpiPen in bag"
 msgstr "Alergia al cacahuete, EpiPen en la mochila"
 
-#: public/checkin.php:2709
+#: public/checkin.php:2772
 msgid "Private notes for staff (never printed)"
 msgstr "Notas privadas para el personal (nunca se imprimen)"
 
-#: public/checkin.php:2838
+#: public/checkin.php:2901
 msgid "Pickup"
 msgstr "Recogida"
 
-#: public/checkin.php:2840
+#: public/checkin.php:2903
 msgid "Show this to pick up your children."
 msgstr "Muestra esto para recoger a tus hijos."
 
-#: public/checkin.php:2911
+#: public/checkin.php:2974
 msgid "Pickup code or household code"
 msgstr "Código de recogida o código familiar"
 
-#: public/checkin.php:2913
+#: public/checkin.php:2976
 msgid "Find and check out"
 msgstr "Buscar y registrar salida"
 
-#: public/checkin.php:2915
+#: public/checkin.php:2978
 msgid "Scan pickup code"
 msgstr "Escanear código de recogida"
 
-#: public/checkin.php:2917
+#: public/checkin.php:2980
 msgid ""
 "Scan the yellow pickup code on the family's phone, or type the code from "
 "their phone, email or label. Or find the child in the list below and tap "

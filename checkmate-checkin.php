@@ -60,6 +60,7 @@ require_once CHKM_DIR . 'includes/practice.php';
 require_once CHKM_DIR . 'includes/alerts.php';
 require_once CHKM_DIR . 'includes/posters.php';
 require_once CHKM_DIR . 'includes/import.php';
+require_once CHKM_DIR . 'includes/ratios.php';
 require_once CHKM_DIR . 'public/registration.php';
 require_once CHKM_DIR . 'public/checkin.php';
 require_once CHKM_DIR . 'public/account.php';

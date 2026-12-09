@@ -154,3 +154,4 @@ require_once dirname( __DIR__ ) . '/includes/practice.php';
 require_once dirname( __DIR__ ) . '/includes/alerts.php';
 require_once dirname( __DIR__ ) . '/includes/posters.php';
 require_once dirname( __DIR__ ) . '/includes/import.php';
+require_once dirname( __DIR__ ) . '/includes/ratios.php';

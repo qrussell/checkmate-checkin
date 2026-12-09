@@ -198,6 +198,12 @@ With the rooms module on, the **Rooms** tab lists the rooms children are placed 
 
 At check-in each child goes to the first room that fits and has space. Guests are asked each child's age, or grade when your rooms go by grade, so their children are placed too; the age is used only to choose the room and is not kept. A household child whose age and grade are unknown, a child no room fits, or one whose rooms are all full is still checked in, and the screen tells the family to see a staff member. Families add a child's date of birth and grade under **My household**; you can also do it in the People directory.
 
+### Staff-to-child ratios and room-limited roles
+
+- **Children per adult** and **Adults at least** on the Rooms tab set a room's ratio. For a nursery with one adult for every 4 babies and a two-adult rule, type **4** and **2**. Leave both empty for no rule.
+- Staff tap **I'm in this room** on **Who's here** (and **Leave room** when they go). Each room shows its adults, and a room with children and fewer adults than it needs turns red with **Needs 1 more adult**. The **Coordinator** screen lists the rooms that are short, such as "Preschool needs 2 more adults (5 children, 0 adults)".
+- To keep a volunteer to their own rooms, open the **People** tab, tap **Rooms: All rooms** under their role, tick their rooms and tap **Save rooms**. On **Who's here** they then see, check out and join only those rooms' children. Tick none for every room. People who can edit the workspace, and check-in stations, always see every room. The change is recorded in the **Log**.
+
 ## 5. Activities and QR codes
 
 Go to **CheckMate → Activities**, or click **Activities** on a workspace.

@@ -945,6 +945,10 @@ function chkm_handle_checkin_staff() {
 	if ( ! $checkin || (int) $checkin->event_id !== (int) $event->id || 'check_in' !== $checkin->action ) {
 		chkm_checkin_fail( $event, __( 'That check-in was not found.', 'checkmate-checkin' ), array(), $args );
 	}
+	$limits = chkm_event_room_limits( $event );
+	if ( $limits && ! in_array( (int) $checkin->room_id, $limits, true ) ) {
+		chkm_checkin_fail( $event, __( 'This child is in a room you are not working in. Ask staff of that room or a coordinator.', 'checkmate-checkin' ), array(), $args );
+	}
 	$typed = trim( (string) ( $post['pickup_code'] ?? '' ) );
 	// The child's card, taken back by staff, stands in for the pickup code where the workspace allows it.
 	$by_card = '' !== $typed && chkm_card_checkout_allowed( $event ) && chkm_card_matches( $typed, $checkin, $event );
@@ -1012,6 +1016,10 @@ function chkm_handle_checkin_card() {
 	$open     = $checkin ? chkm_open_checkins_by_id( $event ) : array();
 	if ( ! $settings || ! $checkin || ! isset( $open[ (int) $checkin->id ] ) || 'child' !== $checkin->member_type ) {
 		chkm_checkin_fail( $event, __( 'That check-in was not found.', 'checkmate-checkin' ), array(), $args );
+	}
+	$limits = chkm_event_room_limits( $event );
+	if ( $limits && ! in_array( (int) $checkin->room_id, $limits, true ) ) {
+		chkm_checkin_fail( $event, __( 'This child is in a room you are not working in. Ask staff of that room or a coordinator.', 'checkmate-checkin' ), array(), $args );
 	}
 	$card = chkm_normalize_card_number( $post['card'] ?? '', $settings );
 	if ( false === $card ) {
@@ -1935,8 +1943,25 @@ function chkm_render_checkin_roster( $event ) {
 			}
 		);
 	}
+	$limits = $rooms ? chkm_event_room_limits( $event ) : array();
+	if ( $limits ) {
+		// A role limited to some rooms sees only their children.
+		$rooms = array_intersect_key( $rooms, array_flip( $limits ) );
+		$open  = array_values(
+			array_filter(
+				$open,
+				function ( $row ) use ( $rooms ) {
+					return isset( $rooms[ (int) $row->room_id ] );
+				}
+			)
+		);
+	}
 	$room_counts = chkm_room_counts( $open );
 	$here_count  = count( $open );
+	$room_staff  = $rooms ? chkm_room_staff_now( $event ) : array();
+	$ratios      = $rooms ? chkm_room_ratio_status( $rooms, $open, $room_staff ) : array();
+	$me          = get_current_user_id();
+	$can_join    = $me && ! chkm_acting_station();
 	// Door check: children families checked in themselves, waiting for staff at the door.
 	$door_check = chkm_event_door_check( $event );
 	$door_room  = $door_check ? chkm_door_room( $event ) : null;
@@ -1992,10 +2017,48 @@ function chkm_render_checkin_roster( $event ) {
 			?>
 		</p>
 		<?php if ( $rooms ) : ?>
+			<?php if ( $limits ) : ?>
+				<p class="chkm-note">
+					<?php
+					/* translators: %s: rooms */
+					echo esc_html( sprintf( __( 'You see the children of your rooms: %s.', 'checkmate-checkin' ), implode( ', ', wp_list_pluck( $rooms, 'name' ) ) ) );
+					?>
+				</p>
+			<?php endif; ?>
 			<ul class="chkm-room-counts">
 				<?php foreach ( $rooms as $room ) : ?>
-					<?php $n = $room_counts[ (int) $room->id ] ?? 0; ?>
-					<li class="<?php echo ! empty( $room->capacity ) && $n >= (int) $room->capacity ? 'chkm-full' : ''; ?>"><strong><?php echo esc_html( $room->name ); ?></strong> <?php echo esc_html( ! empty( $room->capacity ) ? $n . ' / ' . $room->capacity : (string) $n ); ?></li>
+					<?php
+					$n      = $room_counts[ (int) $room->id ] ?? 0;
+					$status = $ratios[ (int) $room->id ];
+					$in     = isset( $room_staff[ (int) $room->id ][ $me ] );
+					$class  = trim( ( ! empty( $room->capacity ) && $n >= (int) $room->capacity ? 'chkm-full' : '' ) . ( $status['short'] ? ' chkm-short' : '' ) );
+					?>
+					<li class="<?php echo esc_attr( $class ); ?>">
+						<strong><?php echo esc_html( $room->name ); ?></strong> <?php echo esc_html( ! empty( $room->capacity ) ? $n . ' / ' . $room->capacity : (string) $n ); ?>
+						<?php if ( $status['staff'] || $status['needed'] || ! empty( $room->ratio ) || ! empty( $room->min_staff ) ) : ?>
+							<span class="chkm-room-staff">
+								<?php
+								/* translators: 1: number of adults, 2: their names */
+								echo esc_html( $status['staff'] ? sprintf( _n( '%1$d adult: %2$s', '%1$d adults: %2$s', count( $status['staff'] ), 'checkmate-checkin' ), count( $status['staff'] ), implode( ', ', $status['staff'] ) ) : __( 'No adults yet', 'checkmate-checkin' ) );
+								?>
+							</span>
+						<?php endif; ?>
+						<?php if ( $status['short'] ) : ?>
+							<span class="chkm-room-short">
+								<?php
+								/* translators: %d: adults missing */
+								echo esc_html( sprintf( _n( 'Needs %d more adult', 'Needs %d more adults', $status['short'], 'checkmate-checkin' ), $status['short'] ) );
+								?>
+							</span>
+						<?php endif; ?>
+						<?php if ( $can_join ) : ?>
+							<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-room-join">
+								<?php chkm_checkin_form_fields( $event, 'chkm_room_staff' ); ?>
+								<input type="hidden" name="room_id" value="<?php echo esc_attr( $in ? '0' : (string) $room->id ); ?>">
+								<button type="submit" class="chkm-chip<?php echo $in ? ' chkm-chip-on' : ''; ?>"><?php echo $in ? esc_html__( 'Leave room', 'checkmate-checkin' ) : esc_html__( "I'm in this room", 'checkmate-checkin' ); ?></button>
+							</form>
+						<?php endif; ?>
+					</li>
 				<?php endforeach; ?>
 			</ul>
 		<?php endif; ?>
