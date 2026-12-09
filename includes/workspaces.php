@@ -1980,7 +1980,7 @@ add_action(
  * when someone turns second-admin approval for emergency access on or off.
  *
  * @param mixed $old Old settings.
- * @param mixed $new New settings.
+ * @param mixed $new_value New settings.
  */
 function chkm_report_emergency_setting_change( $old, $new_value ) {
 	$was = is_array( $old ) && ! empty( $old['emergency_approval'] );

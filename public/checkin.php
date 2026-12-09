@@ -2296,7 +2296,7 @@ function chkm_household_shortcode() {
  * "My household": the household code, contact details, people, and who else
  * may pick up the children.
  *
- * @param string $return URL of the page it is on.
+ * @param string $return_url URL of the page it is on.
  */
 function chkm_render_household_manager( $return_url ) {
 	$user = wp_get_current_user();

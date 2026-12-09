@@ -381,7 +381,7 @@ function chkm_brand_head( array $brand ) {
  * Echo the logo (and the name, unless the logo replaces it).
  *
  * @param array  $brand From chkm_branding().
- * @param string $class Extra class.
+ * @param string $css_class Extra class.
  */
 function chkm_brand_logo( array $brand, $css_class = '' ) {
 	if ( '' === $brand['logo'] ) {

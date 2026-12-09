@@ -24,7 +24,7 @@ function chkm_app_may_send_alerts() {
  * The red "Urgent message" button, for one activity or for the screen's list.
  *
  * @param object|null $event Event row, or null for the list of activities.
- * @param string      $class Extra class.
+ * @param string      $css_class Extra class.
  */
 function chkm_render_alert_button( $event = null, $css_class = '' ) {
 	if ( $event ? ! chkm_may_send_alerts( (int) $event->workspace_id ) : ! chkm_app_may_send_alerts() ) {

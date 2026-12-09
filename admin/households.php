@@ -283,7 +283,7 @@ function chkm_households_notice( $notice ) {
  *
  * @param string $op           Operation.
  * @param int    $household_id Household id (0 to create).
- * @param string $class        Extra CSS class.
+ * @param string $css_class        Extra CSS class.
  * @param string $form_id      Form id, for inputs elsewhere in a table row that join it with form="".
  */
 function chkm_admin_household_form( $op, $household_id, $css_class = '', $form_id = '' ) {

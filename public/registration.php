@@ -98,7 +98,7 @@ function chkm_registration_rate_limited() {
  * the event's sign-up page.
  *
  * @param object $event  Event row.
- * @param string $return Submitted return URL.
+ * @param string $return_url Submitted return URL.
  * @return string
  */
 function chkm_registration_return_url( $event, $return_url ) {
@@ -112,7 +112,7 @@ function chkm_registration_return_url( $event, $return_url ) {
  * who can't open the account page (a sign-up on an ordinary website page),
  * a note to use the sign-in QR code or link instead.
  *
- * @param string $return Where to come back to.
+ * @param string $return_url Where to come back to.
  * @param string $label  Link text.
  * @param bool   $button Show it as a button.
  */
@@ -296,7 +296,7 @@ function chkm_register_shortcode( $atts ) {
  * has a manage token, otherwise the sign-up form or why it is closed.
  *
  * @param object $event  Event row.
- * @param string $return URL of the page the form is on.
+ * @param string $return_url URL of the page the form is on.
  */
 function chkm_render_registration( $event, $return_url ) {
 	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- display-only.
@@ -395,7 +395,7 @@ function chkm_render_registration_status( $event, $reg, $done ) {
  * The sign-up form.
  *
  * @param object $event  Event row.
- * @param string $return URL of the page the form is on.
+ * @param string $return_url URL of the page the form is on.
  */
 function chkm_render_registration_form( $event, $return_url ) {
 	$account = chkm_registration_account();

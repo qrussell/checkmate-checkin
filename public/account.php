@@ -324,7 +324,7 @@ function chkm_handle_account() {
  *
  * @param array  $post   Posted values.
  * @param array  $keep   Query args to keep on errors.
- * @param string $return Where to go after.
+ * @param string $return_url Where to go after.
  */
 function chkm_account_signin( array $post, array $keep, $return_url ) {
 	$login = sanitize_text_field( (string) ( $post['login'] ?? '' ) );
@@ -354,7 +354,7 @@ function chkm_account_signin( array $post, array $keep, $return_url ) {
  *
  * @param array  $post   Posted values.
  * @param array  $keep   Query args to keep on errors.
- * @param string $return Where to go after.
+ * @param string $return_url Where to go after.
  */
 function chkm_account_code_start( array $post, array $keep, $return_url ) {
 	$new   = ! empty( $post['new'] );

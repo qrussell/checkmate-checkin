@@ -304,7 +304,7 @@ function chkm_handle_household_photo() {
  * @param string $kind   member or adult.
  * @param object $row    Member or authorized adult row.
  * @param string $name   The person's name.
- * @param string $return Where to come back to.
+ * @param string $return_url Where to come back to.
  */
 function chkm_render_photo_form( $kind, $row, $name, $return_url ) {
 	if ( ! chkm_photos_enabled() ) {

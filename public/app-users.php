@@ -112,7 +112,7 @@ function chkm_app_users_messages() {
  *
  * @param WP_User $user  The account.
  * @param string  $op    Action.
- * @param string  $class Extra class.
+ * @param string  $css_class Extra class.
  */
 function chkm_app_user_form( $user, $op, $css_class = '' ) {
 	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="chkm-user-action ' . esc_attr( $css_class ) . '">';

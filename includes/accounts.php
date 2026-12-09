@@ -277,7 +277,7 @@ function chkm_account_url( array $args = array() ) {
 /**
  * Sign in, then come back to $return.
  *
- * @param string $return Where to go after signing in.
+ * @param string $return_url Where to go after signing in.
  * @return string
  */
 function chkm_signin_url( $return_url = '' ) {

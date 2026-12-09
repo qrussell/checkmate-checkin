@@ -356,7 +356,7 @@ function chkm_count_confirmed_people( $event_id ) {
  * registering at once can't both take the last place.
  *
  * @param int      $event_id Event id.
- * @param callable $fn       Work to do.
+ * @param callable $callback       Work to do.
  * @return mixed What $fn returns.
  */
 function chkm_with_event_lock( $event_id, callable $callback ) {
