@@ -23,6 +23,7 @@
 /phpcs.xml.dist  export-ignore
 /phpcs-wpcs.xml.dist export-ignore
 /bin             export-ignore
+/playground      export-ignore
 /build-zip.ps1   export-ignore
 /CHANGELOG.md    export-ignore
 /release-notes   export-ignore
