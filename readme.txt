@@ -82,6 +82,7 @@ Open the event (or Settings, for the front door code) and use "Make a new secret
 = 0.1.0-beta.8 =
 * Preview release of 0.1.0 for testing.
 * Tested up to WordPress 7.2.
+* Change: the plugin's author is now cielocloud plugins (https://checkmate.cielocloud.org).
 
 = 0.1.0-beta.7 =
 * Preview release of 0.1.0 for testing. Still not tried on real devices: camera scanning of the family pass and pickup code, printed QR posters, app notifications, offline check-in, label printing.

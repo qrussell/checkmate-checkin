@@ -5,8 +5,8 @@
     "license": "GPL-2.0-or-later",
     "authors": [
         {
-            "name": "cielocloud.org",
-            "homepage": "https://cielocloud.org"
+            "name": "cielocloud plugins",
+            "homepage": "https://checkmate.cielocloud.org"
         }
     ],
     "require": {
