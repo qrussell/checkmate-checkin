@@ -57,6 +57,10 @@ For each person you see:
 - alerts (in red) and, if your role allows it, private **Notes** for staff;
 - a check-out form.
 
+**Message a parent.** Tap **Message parent** under a person to reach their family without leaving the room: **Please come to the room**, **Ready to be picked up**, **Bring supplies**, or your own words. It goes to the family's app first, and by text or email when they have no app notifications. The row then shows when you sent it, how it arrived and what it said, and the workspace **Log** keeps it. You need a role that may message people; a role limited to some rooms can message only those rooms' families.
+
+<img src="images/staff-message-parent.png" alt="Who's here after messaging the Patel family: Message to Patel family: email, and under Riya Patel when it was sent and what it said" width="300">
+
 **Rooms and ratios.** When you start working in a room, tap **I'm in this room** next to it (tap **Leave room** when you go, or tap another room to move). Each room shows the adults in it, and turns red with **Needs 1 more adult** when it has fewer adults than its ratio needs. If your role is limited to some rooms, Who's here shows only those rooms' children, and you can check out only them.
 
 <img src="images/staff-room-ratio.png" alt="Who's here for a volunteer limited to Preschool: 5 children, 1 adult (Jordan Lee), Needs 1 more adult, and a Leave room button" width="300">
