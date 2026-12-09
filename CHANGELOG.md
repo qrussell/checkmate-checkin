@@ -2,7 +2,9 @@
 
 All notable changes to CheckMate. Each version's section is published word for word as the release notes on GitLab and GitHub.
 
-## Unreleased
+## 0.1.0-beta.8 (2026-12-09)
+
+**The eighth preview of CheckMate 0.1.0**: marked as tested with WordPress 7.2, so WordPress 7.2 sites no longer warn that the plugin hasn't been tested with their version. No other changes since 0.1.0-beta.7. Try it on a test or staging site before you rely on it. Install it from Plugins → Add New Plugin → Upload Plugin with the `checkmate-checkin.zip` below, or over an earlier preview the same way (WordPress offers to replace the installed version). Sites running a preview are offered 0.1.0 as an update when it is released.
 
 ### Under the hood
 * **Tested with WordPress 7.2.** The plugin now says it is tested up to WordPress 7.2, so WordPress stops warning that it hasn't been tested with your version.
