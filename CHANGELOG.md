@@ -4,6 +4,9 @@ All notable changes to CheckMate. Each version's section is published word for w
 
 ## Unreleased
 
+### Fixed
+* **No PHP warning when a guest checks a child in.** Checking a child in without an account on an activity with rooms wrote an "Undefined array key" warning to the PHP error log. The child still got the right room; the warning is gone.
+
 ### Under the hood
 * **Author and plugin links.** The **Plugins** screen now shows the plugin as by **CieloCloud Plugins**, linking to https://cielocloud.org, and **Visit plugin site** opens https://checkmate.cielocloud.org.
 

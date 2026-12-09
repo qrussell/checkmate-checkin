@@ -566,7 +566,7 @@ function chkm_assign_rooms( $event, array &$people, array $open ) {
 	}
 	$counts  = chkm_room_counts( $open );
 	$today   = chkm_event_session_date( $event );
-	$members = chkm_get_members_by_ids( array_filter( array_map( 'absint', wp_list_pluck( $people, 'member_id' ) ) ) );
+	$members = chkm_get_members_by_ids( array_filter( array_map( 'absint', array_column( $people, 'member_id' ) ) ) );
 	$none    = [];
 	foreach ( $people as $i => $person ) {
 		if ( 'child' !== ( $person['member_type'] ?? '' ) ) {
