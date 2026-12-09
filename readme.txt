@@ -2,7 +2,7 @@
 Contributors: qrussell
 Tags: check-in, event registration, attendance, qr code, kids check-in
 Requires at least: 6.4
-Tested up to: 7.0
+Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 0.1.0-beta.7
 License: GPLv2 or later
