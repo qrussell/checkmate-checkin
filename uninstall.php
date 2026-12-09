@@ -35,7 +35,7 @@ if ( empty( $chkm_opts['delete_on_uninstall'] ) ) {
 }
 
 global $wpdb;
-foreach ( array( 'organizations', 'organization_people', 'user_logins', 'invites', 'access_grants', 'stations', 'workspaces', 'workspace_roles', 'workspace_people', 'audit_log', 'households', 'members', 'authorized_adults', 'events', 'attendance', 'registrations', 'registration_people', 'rooms', 'positions', 'assignments', 'blockouts', 'alerts', 'alert_recipients' ) as $chkm_table ) {
+foreach ( array( 'organizations', 'organization_people', 'user_logins', 'invites', 'access_grants', 'stations', 'workspaces', 'workspace_roles', 'workspace_people', 'audit_log', 'households', 'members', 'authorized_adults', 'household_workspaces', 'events', 'attendance', 'registrations', 'registration_people', 'rooms', 'positions', 'assignments', 'blockouts', 'alerts', 'alert_recipients' ) as $chkm_table ) {
 	$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}chkm_{$chkm_table}" ); // phpcs:ignore WordPress.DB.PreparedSQL,WordPress.DB.DirectDatabaseQuery,WordPress.DB.DirectDatabaseQuery.SchemaChange
 }
 $chkm_up  = wp_upload_dir( null, false );

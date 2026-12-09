@@ -522,7 +522,8 @@ function chkm_households_forget_user( $user_id ) {
 
 /**
  * Link pickup rows that were added with this person's email before they had
- * an account. Called once the address is known to be theirs.
+ * an account, and claim a household imported with this email. Called once
+ * the address is known to be theirs.
  *
  * @param WP_User $user The user.
  * @return int Rows linked.
@@ -538,5 +539,7 @@ function chkm_link_pending_pickups( $user ) {
 	if ( $n ) {
 		chkm_log( 'pickups_linked', null, 'user', $user->ID, array( 'rows' => $n ) );
 	}
+	// A family a workspace imported becomes theirs too (includes/import.php).
+	chkm_claim_imported_household( $user );
 	return $n;
 }

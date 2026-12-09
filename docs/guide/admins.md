@@ -293,6 +293,23 @@ The volunteer gets an email, answers in **My schedule** in their app, and gets a
 
 Families normally keep their own details up to date under My household in the app.
 
+### Bring families in from another system (CSV import)
+
+Moving from KidCheck, Planning Center or a spreadsheet? A workspace's **Import** tab (Workspace admins, in the app or in wp-admin) brings everyone in at once.
+
+1. Export a CSV with one person per row. KidCheck: **Reports → Database Export**. Planning Center: **People → gear menu → Export** (include Household ID, Household Name, Child, Birthdate, Grade, Medical Notes, email and mobile phone). Another CheckMate site: **People → Export CSV**.
+2. Open the workspace, tap **Import**, choose the file and tap **Upload and preview**.
+3. CheckMate guesses what each column holds from its header and shows an example from the file. Fix any that are wrong and tap **Update preview**.
+4. Check the preview: each household with its people, child or adult, date of birth, grade and allergies. **Already here** means a household with the same email or phone exists; only the people and details it lacks are added, nothing it has is changed. Rows without a name are listed and skipped.
+5. Tap **Import**.
+
+![The Import tab on a phone: column choices, then the households that will be added](images/admin-import-preview.png)
+
+- People are grouped into households by the family or household ID column. Without one, by household name, then email, then phone, then last name.
+- Someone is a child when a Child column says yes (or an IsGuardian column says no), when a type column says child or student, or else when they are under 18 or have a school grade.
+- Imported households show in the workspace's People directory. When a family signs up with their household's email, the household becomes theirs, with their children already listed. If that email already has an account with no household, it is linked right away.
+- The uploaded file waits on the site for an hour at most while you check it, and is deleted when you import or cancel. The import is recorded in the workspace's **Log**.
+
 ### Accounts: the Users screen in the app
 
 Administrators and CheckMate Managers manage every account from a phone, without wp-admin. On the app's **Home**, tap **Manage users**. Home also says how many new accounts are waiting for approval, and the "waiting for approval" email links straight there.

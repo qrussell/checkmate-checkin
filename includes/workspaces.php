@@ -655,6 +655,7 @@ function chkm_delete_workspace( $id ) {
 	$ws = chkm_get_workspace( $id );
 	$wpdb->delete( chkm_table( 'workspace_people' ), array( 'workspace_id' => $id ) );
 	$wpdb->delete( chkm_table( 'workspace_roles' ), array( 'workspace_id' => $id ) );
+	$wpdb->delete( chkm_table( 'household_workspaces' ), array( 'workspace_id' => $id ) );
 	$ok = (bool) $wpdb->delete( chkm_table( 'workspaces' ), array( 'id' => $id ) );
 	if ( $ok ) {
 		chkm_reset_permission_cache();

@@ -57,6 +57,10 @@
  * assignments        A volunteer scheduled to a position on a date, and
  *                    whether they accepted, declined or asked for a swap.
  * blockouts          Dates a volunteer cannot serve; schedulers are warned.
+ * household_workspaces
+ *                    Households a workspace brought in itself (a CSV import):
+ *                    the workspace's People directory shows them, and the
+ *                    family claims one when they sign up with its email.
  * alerts             Urgent messages sent to the families of everyone checked
  *                    in to an activity, a room or a workspace (see
  *                    includes/alerts.php), with totals.
@@ -79,7 +83,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** Bump when the schema below changes; chkm_maybe_upgrade() then runs dbDelta. */
-define( 'CHKM_DB_VERSION', '15' );
+define( 'CHKM_DB_VERSION', '16' );
 
 /** Option that holds the id of the organization new events belong to by default. */
 define( 'CHKM_DEFAULT_ORG_OPTION', 'chkm_default_organization_id' );
@@ -97,7 +101,7 @@ function chkm_table( $name ) {
 
 /** Table short names, in creation order. */
 function chkm_table_names() {
-	return array( 'organizations', 'organization_people', 'user_logins', 'invites', 'access_grants', 'stations', 'workspaces', 'workspace_roles', 'workspace_people', 'audit_log', 'households', 'members', 'authorized_adults', 'events', 'attendance', 'registrations', 'registration_people', 'rooms', 'positions', 'assignments', 'blockouts', 'alerts', 'alert_recipients' );
+	return array( 'organizations', 'organization_people', 'user_logins', 'invites', 'access_grants', 'stations', 'workspaces', 'workspace_roles', 'workspace_people', 'audit_log', 'households', 'members', 'authorized_adults', 'household_workspaces', 'events', 'attendance', 'registrations', 'registration_people', 'rooms', 'positions', 'assignments', 'blockouts', 'alerts', 'alert_recipients' );
 }
 
 /**
@@ -310,6 +314,16 @@ function chkm_schema( $prefix, $collate ) {
   PRIMARY KEY  (id),
   KEY household_id (household_id),
   KEY user_id (user_id)
+) {$collate};",
+		"CREATE TABLE {$t}household_workspaces (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  household_id bigint(20) unsigned NOT NULL,
+  workspace_id bigint(20) unsigned NOT NULL,
+  added_by bigint(20) unsigned DEFAULT NULL,
+  created_at datetime NOT NULL,
+  PRIMARY KEY  (id),
+  UNIQUE KEY household_workspace (household_id,workspace_id),
+  KEY workspace_id (workspace_id)
 ) {$collate};",
 		"CREATE TABLE {$t}events (
   id bigint(20) unsigned NOT NULL AUTO_INCREMENT,

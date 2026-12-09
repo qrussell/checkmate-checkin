@@ -377,6 +377,13 @@ function chkm_handle_workspace() {
 			chkm_workspace_redirect( $id, 'oversight', 'suspend' === $op ? 'suspended' : 'unsuspended' );
 			break;
 
+		case 'import_upload':
+		case 'import_preview':
+		case 'import_run':
+		case 'import_cancel':
+			chkm_handle_import_op( $op, $ws, $post );
+			break;
+
 		case 'save_rooms':
 			if ( ! chkm_can( 'edit_workspace', $id ) ) {
 				chkm_forbidden();
@@ -595,7 +602,7 @@ function chkm_handle_workspace() {
 
 /** Notice text for a chkm_notice flag. */
 function chkm_workspaces_notice( $notice ) {
-	$messages = array(
+	$messages  = array(
 		'created'             => array( 'success', __( 'Workspace created with its default roles, and you are its owner and Workspace admin. Add people under People, and activities under Activities.', 'checkmate-checkin' ) ),
 		'created_for'         => array( 'success', __( 'Workspace created. Its owner is its Workspace admin; you see it here by name and status only.', 'checkmate-checkin' ) ),
 		'transferred'         => array( 'success', __( 'Owner changed. The new owner is a Workspace admin now.', 'checkmate-checkin' ) ),
@@ -640,6 +647,7 @@ function chkm_workspaces_notice( $notice ) {
 		'role_not_deleted'    => array( 'error', __( 'Default roles, and roles people still hold, cannot be deleted.', 'checkmate-checkin' ) ),
 		'error'               => array( 'error', __( 'That could not be saved.', 'checkmate-checkin' ) ),
 	);
+	$messages += chkm_import_notices();
 	if ( isset( $messages[ $notice ] ) ) {
 		printf( '<div class="notice notice-%1$s is-dismissible"><p>%2$s</p></div>', esc_attr( $messages[ $notice ][0] ), esc_html( $messages[ $notice ][1] ) );
 	}
@@ -1121,6 +1129,9 @@ function chkm_render_workspace_edit( $ws, $tab, $notice ) {
 	if ( chkm_can( 'edit_workspace', $ws->id ) && chkm_workspace_has_module( $ws, 'rooms' ) ) {
 		$tabs['rooms'] = __( 'Rooms', 'checkmate-checkin' );
 	}
+	if ( chkm_may_import_families( $ws ) ) {
+		$tabs['import'] = __( 'Import', 'checkmate-checkin' );
+	}
 	if ( chkm_can( 'edit_workspace', $ws->id ) || chkm_can( 'assign_roles', $ws->id ) ) {
 		$tabs['log'] = __( 'Log', 'checkmate-checkin' );
 	}
@@ -1213,6 +1224,9 @@ function chkm_render_workspace_edit( $ws, $tab, $notice ) {
 			break;
 		case 'rooms':
 			chkm_render_workspace_rooms_tab( $ws );
+			break;
+		case 'import':
+			chkm_render_workspace_import_tab( $ws );
 			break;
 		case 'oversight':
 			chkm_render_workspace_oversight_tab( $ws );
@@ -1965,6 +1979,9 @@ function chkm_describe_log_entry( $row, array $roles ) {
 		case 'emergency_declined':
 			/* translators: %s: person */
 			return sprintf( __( 'Emergency access for %s was declined.', 'checkmate-checkin' ), $who );
+		case 'families_imported':
+			/* translators: 1: new households, 2: households that got new details, 3: people added */
+			return sprintf( __( 'Imported families from a CSV file: %1$d new households, %2$d updated, %3$d people added.', 'checkmate-checkin' ), (int) ( $d['created'] ?? 0 ), (int) ( $d['updated'] ?? 0 ), (int) ( $d['people'] ?? 0 ) );
 		case 'report_exported':
 			$kinds = array(
 				'attendance'    => __( 'attendance', 'checkmate-checkin' ),
