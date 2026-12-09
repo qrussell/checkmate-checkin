@@ -471,10 +471,12 @@ function chkm_push_subscribe( $user_id, $endpoint, $p256dh, $auth, $label = '' )
 		'last_ok'  => 0,
 		'fails'    => 0,
 	);
-	while ( count( $subs ) > CHKM_PUSH_MAX_DEVICES ) {
+	$total         = count( $subs );
+	while ( $total > CHKM_PUSH_MAX_DEVICES ) {
 		$oldest = array_keys( $subs )[0];
 		unset( $subs[ $oldest ] );
 		delete_user_meta( (int) $user_id, CHKM_PUSH_INDEX_META, $oldest );
+		--$total;
 	}
 	chkm_push_save_devices( $user_id, $subs );
 	add_user_meta( (int) $user_id, CHKM_PUSH_INDEX_META, $hash );

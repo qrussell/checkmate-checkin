@@ -1904,9 +1904,10 @@ function chkm_render_checkin_roster( $event ) {
 		usort(
 			$open,
 			function ( $a, $b ) use ( $order ) {
-				$ra = isset( $order[ (int) $a->room_id ] ) ? $order[ (int) $a->room_id ] : PHP_INT_MAX;
-				$rb = isset( $order[ (int) $b->room_id ] ) ? $order[ (int) $b->room_id ] : PHP_INT_MAX;
-				return $ra <=> $rb ?: strcmp( (string) $a->created_at, (string) $b->created_at );
+				$ra  = isset( $order[ (int) $a->room_id ] ) ? $order[ (int) $a->room_id ] : PHP_INT_MAX;
+				$rb  = isset( $order[ (int) $b->room_id ] ) ? $order[ (int) $b->room_id ] : PHP_INT_MAX;
+				$cmp = $ra <=> $rb;
+				return 0 !== $cmp ? $cmp : strcmp( (string) $a->created_at, (string) $b->created_at );
 			}
 		);
 	}
@@ -2297,12 +2298,12 @@ function chkm_household_shortcode() {
  *
  * @param string $return URL of the page it is on.
  */
-function chkm_render_household_manager( $return ) {
+function chkm_render_household_manager( $return_url ) {
 	$user = wp_get_current_user();
 	echo '<div class="chkm-household" id="chkm-household">';
 	if ( ! $user->exists() ) {
 		echo '<p>' . esc_html__( 'Sign in to keep your household and check everyone in with one tap.', 'checkmate-checkin' ) . '</p>';
-		echo '<p><a class="chkm-button" href="' . esc_url( chkm_signin_url( $return ) ) . '">' . esc_html__( 'Sign in', 'checkmate-checkin' ) . '</a></p></div>';
+		echo '<p><a class="chkm-button" href="' . esc_url( chkm_signin_url( $return_url ) ) . '">' . esc_html__( 'Sign in', 'checkmate-checkin' ) . '</a></p></div>';
 		return;
 	}
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only notice flag.
@@ -2333,11 +2334,11 @@ function chkm_render_household_manager( $return ) {
 		echo '<p class="' . esc_attr( $class ) . '" role="status">' . esc_html( $notices[ $notice ] ) . '</p>';
 	}
 	$household = chkm_get_household_for_user( $user->ID );
-	$form      = function ( $op, $extra = '' ) use ( $return ) {
+	$form      = function ( $op, $extra = '' ) use ( $return_url ) {
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="chkm-form ' . esc_attr( $extra ) . '">';
 		echo '<input type="hidden" name="action" value="chkm_household">';
 		echo '<input type="hidden" name="op" value="' . esc_attr( $op ) . '">';
-		echo '<input type="hidden" name="return" value="' . esc_url( $return ) . '">';
+		echo '<input type="hidden" name="return" value="' . esc_url( $return_url ) . '">';
 		wp_nonce_field( 'chkm_household' );
 	};
 	if ( ! $household ) {
@@ -2408,7 +2409,7 @@ function chkm_render_household_manager( $return ) {
 				<input type="hidden" name="member_id" value="<?php echo esc_attr( (string) $member->id ); ?>">
 				<button type="submit" class="chkm-small-button chkm-danger" onclick="return window.confirm(this.getAttribute('data-confirm'));" data-confirm="<?php esc_attr_e( 'Remove this person from your household?', 'checkmate-checkin' ); ?>"><?php esc_html_e( 'Remove', 'checkmate-checkin' ); ?></button>
 			</form>
-			<?php chkm_render_photo_form( 'member', $member, chkm_person_name( $member->first_name, $member->last_name ), $return ); ?>
+			<?php chkm_render_photo_form( 'member', $member, chkm_person_name( $member->first_name, $member->last_name ), $return_url ); ?>
 		</details>
 	<?php endforeach; ?>
 	<details class="chkm-add" <?php echo $members ? '' : 'open'; ?>>
@@ -2440,7 +2441,7 @@ function chkm_render_household_manager( $return ) {
 						<input type="hidden" name="adult_id" value="<?php echo esc_attr( (string) $adult->id ); ?>">
 						<button type="submit" class="chkm-small-button chkm-danger"><?php esc_html_e( 'Remove', 'checkmate-checkin' ); ?></button>
 					</form>
-					<?php chkm_render_photo_form( 'adult', $adult, $adult->name, $return ); ?>
+					<?php chkm_render_photo_form( 'adult', $adult, $adult->name, $return_url ); ?>
 				</li>
 			<?php endforeach; ?>
 		</ul>
@@ -2472,7 +2473,7 @@ function chkm_render_household_manager( $return ) {
 						<input type="hidden" name="adult_id" value="<?php echo esc_attr( (string) $adult->id ); ?>">
 						<button type="submit" class="chkm-small-button chkm-danger"><?php esc_html_e( 'Remove', 'checkmate-checkin' ); ?></button>
 					</form>
-					<?php chkm_render_photo_form( 'adult', $adult, $adult->name, $return ); ?>
+					<?php chkm_render_photo_form( 'adult', $adult, $adult->name, $return_url ); ?>
 				</li>
 			<?php endforeach; ?>
 		</ul>

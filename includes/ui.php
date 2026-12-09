@@ -66,6 +66,47 @@ function chkm_heading_hint( $title, $text, $tag = 'h3' ) {
 }
 
 /**
+ * Prints a stylesheet <link> right here, through WordPress's style queue.
+ *
+ * CheckMate's own full pages (app, check-in, sign-up, account, poster) skip
+ * wp_head() on purpose, so they print their files where the page needs them.
+ *
+ * @param string $src The file's URL, with its own ?ver=.
+ */
+function chkm_page_style( $src ) {
+	$handle = chkm_page_asset_handle( $src );
+	if ( ! wp_style_is( $handle, 'registered' ) ) {
+		wp_register_style( $handle, $src, array(), null ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- the URL carries its own ?ver=.
+	}
+	wp_print_styles( $handle );
+}
+
+/**
+ * Prints a <script src> right here, through WordPress's script queue (see chkm_page_style()).
+ *
+ * @param string $src   The file's URL, with its own ?ver=.
+ * @param bool   $defer Load it with defer.
+ */
+function chkm_page_script( $src, $defer = false ) {
+	$handle = chkm_page_asset_handle( $src );
+	if ( ! wp_script_is( $handle, 'registered' ) ) {
+		$args = $defer ? array( 'strategy' => 'defer' ) : array();
+		wp_register_script( $handle, $src, array(), null, $args + array( 'in_footer' => true ) ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- the URL carries its own ?ver=.
+	}
+	wp_print_scripts( $handle );
+}
+
+/**
+ * The queue handle for a file printed by chkm_page_style() or chkm_page_script().
+ *
+ * @param string $src The file's URL.
+ * @return string Such as chkm-page-app.
+ */
+function chkm_page_asset_handle( $src ) {
+	return 'chkm-page-' . sanitize_key( pathinfo( (string) wp_parse_url( $src, PHP_URL_PATH ), PATHINFO_FILENAME ) );
+}
+
+/**
  * The design system stylesheet's URL, for pages that print their own <link>s.
  *
  * @return string
@@ -125,7 +166,7 @@ function chkm_theme_switch( $compact = false ) {
  * The switch's script tag.
  */
 function chkm_theme_script() {
-	echo '<script src="' . esc_url( chkm_app_file_url( 'theme.js' ) ) . '"></script>' . "\n";
+	chkm_page_script( chkm_app_file_url( 'theme.js' ) );
 }
 
 /**
@@ -139,6 +180,6 @@ function chkm_rows_form_script() {
 		return;
 	}
 	$done = true;
-	// phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedScript -- shared by wp-admin and the app, which prints no footer scripts.
-	echo '<script src="' . esc_url( CHKM_URL . 'assets/rows-form.js?ver=' . CHKM_VERSION ) . '"></script>' . "\n";
+	// Shared by wp-admin and the app, which prints no footer scripts.
+	chkm_page_script( CHKM_URL . 'assets/rows-form.js?ver=' . CHKM_VERSION );
 }

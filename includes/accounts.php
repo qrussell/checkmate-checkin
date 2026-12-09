@@ -224,8 +224,10 @@ function chkm_username_from_email( $email, $exists ) {
 	$base = strtolower( (string) preg_replace( '/[^A-Za-z0-9._-]/', '', strstr( (string) $email, '@', true ) ) );
 	$base = '' !== $base ? substr( $base, 0, 50 ) : 'member';
 	$name = $base;
-	for ( $n = 2; $exists( $name ); $n++ ) {
+	$n    = 2;
+	while ( $exists( $name ) ) {
 		$name = $base . $n;
+		++$n;
 	}
 	return $name;
 }
@@ -278,8 +280,8 @@ function chkm_account_url( array $args = array() ) {
  * @param string $return Where to go after signing in.
  * @return string
  */
-function chkm_signin_url( $return = '' ) {
-	return '' === $return ? chkm_account_url() : chkm_account_url( array( 'redirect_to' => $return ) );
+function chkm_signin_url( $return_url = '' ) {
+	return '' === $return_url ? chkm_account_url() : chkm_account_url( array( 'redirect_to' => $return_url ) );
 }
 
 /**
@@ -651,7 +653,7 @@ function chkm_create_account( array $data, $verified, $pending ) {
 	if ( '' !== $phone ) {
 		update_user_meta( $user_id, 'chkm_phone', $phone );
 	}
-	update_user_meta( $user_id, 'chkm_contact_pref', 'text' === ( $data['contact_pref'] ?? '' ) ? 'text' : 'email' );
+	update_user_meta( $user_id, 'chkm_contact_pref', ( 'text' === ( $data['contact_pref'] ?? '' ) ) ? 'text' : 'email' );
 	if ( $no_pass ) {
 		update_user_meta( $user_id, 'chkm_no_password', 1 );
 	}

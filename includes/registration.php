@@ -78,8 +78,10 @@ function chkm_parse_form_fields( $text ) {
 		$base = trim( (string) preg_replace( '/[^a-z0-9]+/', '_', strtolower( $label ) ), '_' );
 		$base = '' !== $base ? substr( $base, 0, 40 ) : 'field';
 		$key  = $base;
-		for ( $n = 2; in_array( $key, $keys, true ); $n++ ) {
+		$n    = 2;
+		while ( in_array( $key, $keys, true ) ) {
 			$key = $base . '_' . $n;
+			++$n;
 		}
 		$keys[]   = $key;
 		$fields[] = array(
@@ -357,12 +359,12 @@ function chkm_count_confirmed_people( $event_id ) {
  * @param callable $fn       Work to do.
  * @return mixed What $fn returns.
  */
-function chkm_with_event_lock( $event_id, callable $fn ) {
+function chkm_with_event_lock( $event_id, callable $callback ) {
 	global $wpdb;
 	$name = $wpdb->prefix . 'chkm_event_' . absint( $event_id );
 	$got  = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 10)', $name ) );
 	try {
-		return $fn();
+		return $callback();
 	} finally {
 		if ( $got ) {
 			$wpdb->query( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $name ) );

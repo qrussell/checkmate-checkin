@@ -47,4 +47,4 @@ $chkm_share_icon   = '<svg class="chkm-install-share" viewBox="0 0 24 24" width=
 	</div>
 	<button type="button" class="chkm-install-close" aria-label="<?php esc_attr_e( 'Not now', 'checkmate-checkin' ); ?>">&times;</button>
 </aside>
-<script src="<?php echo esc_url( chkm_app_file_url( 'install.js' ) ); ?>"></script>
+<?php chkm_page_script( chkm_app_file_url( 'install.js' ) ); ?>

@@ -6,9 +6,9 @@
   - The WordPress Coding Standards' security and API checks that matter most:
     escaped output, safe redirects, prepared SQL placeholders, no debug,
     deprecated or restricted functions.
-  The full WordPress-Extra style report (spacing, Yoda conditions and so on, ~2,800
-  findings today, mostly fixable with phpcbf) runs as a separate, non-blocking job
-  (composer lint:wpcs) until the code is brought in line with it.
+  The full WordPress-Extra report (phpcs-wpcs.xml.dist, composer lint:wpcs) runs
+  as a separate, non-blocking job. It has no findings since December 2026;
+  keep it there.
 -->
 <ruleset name="CheckMate">
     <description>Blocking PHP checks for the CheckMate plugin.</description>

@@ -26,7 +26,7 @@ function chkm_app_may_send_alerts() {
  * @param object|null $event Event row, or null for the list of activities.
  * @param string      $class Extra class.
  */
-function chkm_render_alert_button( $event = null, $class = '' ) {
+function chkm_render_alert_button( $event = null, $css_class = '' ) {
 	if ( $event ? ! chkm_may_send_alerts( (int) $event->workspace_id ) : ! chkm_app_may_send_alerts() ) {
 		return;
 	}
@@ -36,7 +36,7 @@ function chkm_render_alert_button( $event = null, $class = '' ) {
 	}
 	printf(
 		'<a class="chkm-button chkm-button-danger chkm-alert-button %1$s" href="%2$s"><span class="dashicons dashicons-megaphone" aria-hidden="true"></span> %3$s</a>',
-		esc_attr( $class ),
+		esc_attr( $css_class ),
 		esc_url( chkm_app_url( $args ) ),
 		esc_html__( 'Urgent message to families', 'checkmate-checkin' )
 	);
@@ -248,7 +248,7 @@ function chkm_render_alert_compose( array $args ) {
 			<legend><?php esc_html_e( 'Who gets it', 'checkmate-checkin' ); ?></legend>
 			<?php foreach ( $choices as $i => $c ) : ?>
 				<?php
-				$checked = $c[0] === $target['scope'] && ( 'room' !== $c[0] || (int) $c[1] === (int) ( $target['room']->id ?? 0 ) );
+				$checked = $target['scope'] === $c[0] && ( 'room' !== $c[0] || (int) ( $target['room']->id ?? 0 ) === (int) $c[1] );
 				$value   = 'room' === $c[0] ? 'room:' . $c[1] : $c[0];
 				?>
 				<label class="chkm-choice">

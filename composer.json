@@ -26,6 +26,6 @@
     "scripts": {
         "test": "phpunit",
         "lint": "phpcs",
-        "lint:wpcs": "phpcs --standard=WordPress-Extra --report=summary --report-full=wpcs-report.txt --runtime-set ignore_warnings_on_exit 1 --ignore=*/plugin-update-checker/*,*/vendor/*,*/tests/*,*/dist/* --extensions=php ."
+        "lint:wpcs": "phpcs --standard=phpcs-wpcs.xml.dist --report=summary --report-full=wpcs-report.txt --runtime-set ignore_warnings_on_exit 1"
     }
 }

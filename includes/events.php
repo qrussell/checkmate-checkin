@@ -432,8 +432,9 @@ function chkm_event_upcoming_dates( $event, $count = 8, $now = null ) {
 	while ( $day->format( 'N' ) !== $start->format( 'N' ) ) {
 		$day->modify( '+1 day' );
 	}
-	$out = array();
-	for ( $i = 0; $i < max( 1, (int) $count ); $i++ ) {
+	$out   = array();
+	$weeks = max( 1, (int) $count );
+	for ( $i = 0; $i < $weeks; $i++ ) {
 		$out[] = $day->format( 'Y-m-d' );
 		$day->modify( '+7 days' );
 	}

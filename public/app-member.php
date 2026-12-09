@@ -286,7 +286,7 @@ function chkm_household_pickup_codes( $household_id ) {
 		if ( ! $event || 'open' !== $event->status ) {
 			continue;
 		}
-		if ( ! empty( $event->repeat_weekly ) && (string) $row->session_date !== chkm_event_session_date( $event ) ) {
+		if ( ! empty( $event->repeat_weekly ) && chkm_event_session_date( $event ) !== (string) $row->session_date ) {
 			continue;
 		}
 		$key = (int) $event->id . ':' . $row->pickup_code;
@@ -331,6 +331,6 @@ function chkm_render_pickup_code_cards() {
 	static $script = false;
 	if ( ! $script ) {
 		$script = true;
-		echo '<script src="' . esc_url( chkm_app_file_url( 'share.js' ) ) . '" defer></script>' . "\n";
+		chkm_page_script( chkm_app_file_url( 'share.js' ), true );
 	}
 }
