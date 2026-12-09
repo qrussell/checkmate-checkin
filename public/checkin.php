@@ -1171,6 +1171,9 @@ function chkm_render_checkin_result( $event, array $result, $staff ) {
 				<?php endforeach; ?>
 			</ul>
 		<?php endif; ?>
+		<?php if ( $in && ! $staff && ! empty( $result['ids'] ) && in_array( 'waiting', wp_list_pluck( chkm_get_attendance_rows( $result['ids'] ), 'door_status' ), true ) ) : ?>
+			<p class="chkm-note chkm-door-next"><?php esc_html_e( 'At the classroom door, a staff member checks your children in again. Show your pass there, or give your family name.', 'checkmate-checkin' ); ?></p>
+		<?php endif; ?>
 		<?php if ( ! empty( $result['no_room'] ) ) : ?>
 			<p class="chkm-alert" role="alert">
 				<?php
@@ -1612,6 +1615,11 @@ function chkm_render_people_choices( array $people, array $open, $kind, $cards =
 			<?php chkm_render_member_staff_info( $info, $medical ); ?>
 			<?php if ( $here ) : ?>
 				<span class="chkm-tag chkm-tag-here"><?php esc_html_e( 'Here', 'checkmate-checkin' ); ?></span>
+				<?php if ( 'waiting' === (string) ( $here->door_status ?? '' ) ) : ?>
+					<span class="chkm-tag chkm-door-tag chkm-door-waiting"><?php esc_html_e( 'Staff check at the door', 'checkmate-checkin' ); ?></span>
+				<?php elseif ( 'verified' === (string) ( $here->door_status ?? '' ) ) : ?>
+					<span class="chkm-tag chkm-door-tag chkm-door-ok"><?php esc_html_e( 'Received in class', 'checkmate-checkin' ); ?></span>
+				<?php endif; ?>
 				<?php if ( '' !== (string) ( $here->card_number ?? '' ) ) : ?>
 					<span class="chkm-tag chkm-card-tag"><?php echo esc_html( chkm_card_label( $here->card_number ) ); ?></span>
 				<?php endif; ?>
@@ -1788,6 +1796,14 @@ function chkm_render_checkin_session( $event, array $session, array $scope, arra
 			}
 		}
 	}
+	$unverified = array();
+	foreach ( $scope['open'] as $row ) {
+		if ( 'waiting' === (string) ( $row->door_status ?? '' ) ) {
+			$unverified[] = (string) $row->member_name;
+		}
+	}
+	// Staff who scanned a family's pass at a classroom door see first whether each child may go in.
+	chkm_render_door_panel( $event, $session, $scope );
 	?>
 	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-form chkm-section">
 		<?php chkm_checkin_form_fields( $event, 'chkm_checkin_session' ); ?>
@@ -1846,6 +1862,14 @@ function chkm_render_checkin_session( $event, array $session, array $scope, arra
 			?>
 		<?php endif; ?>
 
+		<?php if ( $staff && $unverified && ( $pickup || $scope['open'] ) ) : ?>
+			<p class="chkm-alert-tag chkm-door-warn">
+				<?php
+				/* translators: %s: names */
+				echo esc_html( sprintf( __( 'Never verified at the door: %s. Make sure they were in class before you hand them over.', 'checkmate-checkin' ), implode( ', ', $unverified ) ) );
+				?>
+			</p>
+		<?php endif; ?>
 		<div class="chkm-actions">
 			<?php if ( $pickup ) : ?>
 				<button type="submit" name="do" value="check_out" class="chkm-button"><?php esc_html_e( 'Check out', 'checkmate-checkin' ); ?></button>
@@ -1913,8 +1937,28 @@ function chkm_render_checkin_roster( $event ) {
 	}
 	$room_counts = chkm_room_counts( $open );
 	$here_count  = count( $open );
-	$cards       = chkm_event_card_settings( $event );
-	$card_out    = $cards && $cards['checkout'];
+	// Door check: children families checked in themselves, waiting for staff at the door.
+	$door_check = chkm_event_door_check( $event );
+	$door_room  = $door_check ? chkm_door_room( $event ) : null;
+	$door_room  = $door_room ? (int) $door_room->id : 0;
+	$waiting    = 0;
+	foreach ( $open as $row ) {
+		$waiting += 'waiting' === (string) $row->door_status ? 1 : 0;
+	}
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a filter link.
+	$only_waiting = $door_check && ! empty( $_GET['chkm_wait'] );
+	if ( $only_waiting ) {
+		$open = array_values(
+			array_filter(
+				$open,
+				function ( $row ) {
+					return 'waiting' === (string) $row->door_status;
+				}
+			)
+		);
+	}
+	$cards    = chkm_event_card_settings( $event );
+	$card_out = $cards && $cards['checkout'];
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a search box.
 	$find = $cards && isset( $_GET['chkm_card'] ) ? chkm_normalize_card_number( wp_unslash( $_GET['chkm_card'] ), $cards ) : '';
 	$find = is_string( $find ) ? $find : '';
@@ -1955,10 +1999,27 @@ function chkm_render_checkin_roster( $event ) {
 				<?php endforeach; ?>
 			</ul>
 		<?php endif; ?>
+		<?php if ( $door_check ) : ?>
+			<div class="chkm-door-bar">
+				<?php chkm_render_door_done_notice(); ?>
+				<?php chkm_render_door_room_picker( $event, $rooms, $door_room, $only_waiting ? array( 'waiting' => 1 ) : array() ); ?>
+				<p class="chkm-chips">
+					<a class="chkm-chip"<?php echo $only_waiting ? '' : ' aria-current="page"'; ?> href="<?php echo esc_url( chkm_staff_checkout_url( $event ) ); ?>"><?php esc_html_e( 'Everyone', 'checkmate-checkin' ); ?></a>
+					<a class="chkm-chip chkm-door-waiting-chip"<?php echo $only_waiting ? ' aria-current="page"' : ''; ?> href="<?php echo esc_url( add_query_arg( 'chkm_wait', 1, chkm_staff_checkout_url( $event ) ) ); ?>">
+						<?php
+						/* translators: %d: children waiting for a door check */
+						echo esc_html( sprintf( __( 'Not verified at the door (%d)', 'checkmate-checkin' ), $waiting ) );
+						?>
+					</a>
+				</p>
+			</div>
+		<?php endif; ?>
 		<?php if ( $cards ) : ?>
 			<?php chkm_render_card_search( $event, $find, $card_out && $can_out ); ?>
 		<?php endif; ?>
-		<?php if ( ! $open ) : ?>
+		<?php if ( ! $open && $only_waiting ) : ?>
+			<p><?php esc_html_e( 'Everyone checked in has been verified at the door.', 'checkmate-checkin' ); ?></p>
+		<?php elseif ( ! $open ) : ?>
 			<p><?php echo '' !== $find ? esc_html( sprintf( /* translators: %s: card number */ __( 'No one here has card %s.', 'checkmate-checkin' ), $find ) ) : esc_html__( 'No one is checked in right now.', 'checkmate-checkin' ); ?></p>
 		<?php endif; ?>
 		<ul class="chkm-roster">
@@ -1986,6 +2047,9 @@ function chkm_render_checkin_roster( $event ) {
 						<?php endif; ?>
 						<span class="chkm-time"><?php echo esc_html( wp_date( get_option( 'time_format' ), $time->getTimestamp(), $tz ) ); ?></span>
 					</div>
+					<?php if ( $door_check && 'child' === $row->member_type ) : ?>
+						<p class="chkm-door-status"><?php chkm_render_door_tag( $row, $door_room, $rooms ); ?></p>
+					<?php endif; ?>
 					<?php if ( $member && '' !== (string) $member->alerts ) : ?>
 						<p class="chkm-alert-tag"><?php echo esc_html( $member->alerts ); ?></p>
 					<?php endif; ?>
@@ -2049,12 +2113,25 @@ function chkm_render_checkin_roster( $event ) {
 							</dd>
 						<?php endif; ?>
 					</dl>
+					<?php if ( $door_check && 'waiting' === (string) $row->door_status ) : ?>
+						<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-form chkm-door-verify-form">
+							<?php chkm_checkin_form_fields( $event, 'chkm_door_verify' ); ?>
+							<input type="hidden" name="checkin_ids[]" value="<?php echo esc_attr( (string) $row->id ); ?>">
+							<?php if ( $only_waiting ) : ?>
+								<input type="hidden" name="waiting" value="1">
+							<?php endif; ?>
+							<button type="submit" class="chkm-button chkm-door-verify"><?php esc_html_e( 'Verify at the door', 'checkmate-checkin' ); ?></button>
+						</form>
+					<?php endif; ?>
 					<?php if ( $can_out ) : ?>
 						<details class="chkm-roster-out-toggle">
 						<summary class="chkm-button chkm-button-out"><?php esc_html_e( 'Check out', 'checkmate-checkin' ); ?></summary>
 						<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-form chkm-roster-out">
 							<?php chkm_checkin_form_fields( $event, 'chkm_checkin_staff' ); ?>
 							<input type="hidden" name="checkin_id" value="<?php echo esc_attr( (string) $row->id ); ?>">
+							<?php if ( 'waiting' === (string) $row->door_status ) : ?>
+								<p class="chkm-alert-tag chkm-door-warn"><?php esc_html_e( 'This child was never verified at the door. Make sure they were in class before you hand them over.', 'checkmate-checkin' ); ?></p>
+							<?php endif; ?>
 							<label><span><?php esc_html_e( 'Picked up by', 'checkmate-checkin' ); ?></span>
 								<input type="text" name="signature" autocomplete="off"></label>
 							<?php $with_card = $card_out && '' !== (string) $row->card_number; ?>
@@ -2811,6 +2888,7 @@ function chkm_render_staff_checkout_entry( $event ) {
 			echo esc_html( sprintf( __( "Who's here (%d)", 'checkmate-checkin' ), $counts['here'] ) );
 			?>
 		</a>
+		<?php echo chkm_door_waiting_link( $event, chkm_staff_checkout_url( $event ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in chkm_door_waiting_link(). ?>
 	</div>
 	<?php
 }

@@ -2,6 +2,15 @@
 
 All notable changes to CheckMate. Each version's section is published word for word as the release notes on GitLab and GitHub.
 
+## Unreleased
+
+### New
+* **Verify children at the classroom door.** When a family checks a child in themselves (on their phone, with their household code, as a guest or at a self check-in kiosk), the child now waits for a staff member at the classroom door. Staff choose which room's door they are at, then scan the family's pass: each child shows in large colours as **OK to enter** this room (green), **checked in for another room** (yellow) or **not checked in** (red), and one tap on **Verify and let in** records who verified them, when, and into which room. **Who's here** shows each child's door status, a **Not verified at the door** filter and a **Verify at the door** button; the **Station** screen and the check-in page count the children still waiting. Children staff check in are verified straight away. Checking out a child who was never verified shows a warning but is not blocked. Turn it on or off per activity under **Check-in rules** → **Door check**: it is on for new kids' activities, and the update turns it on for activities that already use secure check-out. In English and Spanish.
+* **"Received" message to parents.** When staff verify a child at the door, each parent on the household hears that the child arrived, in the way they chose on the app's **Notifications** screen under **Received at the door**: app notification (the default, falling back to the family's email or text setting), email, text message, or not at all. The family's check-in page shows **Received in class**.
+
+### Fixes
+* **Notification and urgent-message screens look as designed again.** A stylesheet mix-up since 0.1.0-beta.6 left the **Get notifications** card, the **Notifications** screen and parts of the urgent-message screens without their layout.
+
 ## 0.1.0-beta.10 (2026-12-09)
 
 **The tenth preview of CheckMate 0.1.0**: the plugin's author on the WordPress **Plugins** screen is now **Cielo Cloud Plugins**. No other changes since 0.1.0-beta.9. Try it on a test or staging site before you rely on it. Install it from Plugins → Add New Plugin → Upload Plugin with the `checkmate-checkin.zip` below, or over an earlier preview the same way (WordPress offers to replace the installed version). Sites running a preview are offered 0.1.0 as an update when it is released.

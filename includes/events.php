@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *          by an adult, who gets a pickup code; check-out needs that code, or a
  *          logged-in household owner or authorized adult.
  *
- * @return array<string, array{label: string, description: string, allow_guests: bool, secure_checkout: bool}>
+ * @return array<string, array{label: string, description: string, allow_guests: bool, secure_checkout: bool, door_check: bool}>
  */
 function chkm_event_presets() {
 	return array(
@@ -31,12 +31,14 @@ function chkm_event_presets() {
 			'description'     => __( 'Anyone can check in. Check-out is optional and needs no code.', 'checkmate-checkin' ),
 			'allow_guests'    => true,
 			'secure_checkout' => false,
+			'door_check'      => false,
 		),
 		'kids'    => array(
 			'label'           => __( "Kids' check-in", 'checkmate-checkin' ),
 			'description'     => __( 'Children are checked in by an adult who gets a pickup code. Check-out needs that code, or the household owner or an authorized adult signed in.', 'checkmate-checkin' ),
 			'allow_guests'    => true,
 			'secure_checkout' => true,
+			'door_check'      => true,
 		),
 	);
 }
@@ -54,6 +56,8 @@ function chkm_event_statuses() {
  *                            starts_at/ends_at (local "Y-m-d\TH:i"), repeat_weekly
  *                            (needs a start), location,
  *                            capacity, allow_guests, checkin_enabled, secure_checkout,
+ *                            door_check (staff verify children families checked in
+ *                            themselves, see includes/door-check.php),
  *                            registration_enabled, registration_opens_at,
  *                            registration_closes_at (local), waitlist_enabled,
  *                            form_fields (typed text, see chkm_parse_form_fields()),
@@ -98,6 +102,7 @@ function chkm_sanitize_event( array $data, \DateTimeZone $tz ) {
 		'allow_guests'           => array_key_exists( 'allow_guests', $data ) ? (int) ! empty( $data['allow_guests'] ) : (int) $presets[ $preset ]['allow_guests'],
 		'checkin_enabled'        => array_key_exists( 'checkin_enabled', $data ) ? (int) ! empty( $data['checkin_enabled'] ) : 1,
 		'secure_checkout'        => array_key_exists( 'secure_checkout', $data ) ? (int) ! empty( $data['secure_checkout'] ) : (int) $presets[ $preset ]['secure_checkout'],
+		'door_check'             => array_key_exists( 'door_check', $data ) ? (int) ! empty( $data['door_check'] ) : (int) $presets[ $preset ]['door_check'],
 		'registration_enabled'   => (int) ! empty( $data['registration_enabled'] ),
 		'registration_opens_at'  => '' !== $reg_opens ? $reg_opens : null,
 		'registration_closes_at' => '' !== $reg_closes ? $reg_closes : null,

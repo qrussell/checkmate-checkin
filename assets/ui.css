@@ -1160,50 +1160,6 @@ details.chkm-section[open] > summary {
 .chkm-alert-families,
 .chkm-alert-reach {
 	margin: 10px 0;
-/* App notifications (public/app-push.php). */
-.chkm-push-card {
-	position: relative;
-}
-
-.chkm-push-card .chkm-install-close {
-	position: absolute;
-	top: 10px;
-	right: 10px;
-	margin: 0;
-}
-
-.chkm-push-card h2 {
-	margin-top: 0;
-	padding-right: 36px;
-	font-size: 1.15rem;
-}
-
-.chkm-push-card .dashicons {
-	color: var(--chkm-accent);
-}
-
-.chkm-push-status {
-	font-weight: 600;
-}
-
-[data-state="blocked"] .chkm-push-status,
-[data-state="unsupported"] .chkm-push-status {
-	font-weight: 400;
-}
-
-.chkm-push-buttons {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 8px;
-	align-items: center;
-}
-
-.chkm-push-buttons [hidden] {
-	display: none;
-}
-
-.chkm-push-devices {
-	margin: 0;
 	padding: 0;
 	list-style: none;
 }
@@ -1249,7 +1205,8 @@ details.chkm-section[open] > summary {
 	font-weight: 700;
 }
 
-.chkm-choice {
+/* Radio cards (a label each); a div.chkm-choice that only groups radios keeps its own look. */
+label.chkm-choice {
 	display: flex;
 	align-items: flex-start;
 	gap: 10px;
@@ -1260,12 +1217,12 @@ details.chkm-section[open] > summary {
 	cursor: pointer;
 }
 
-.chkm-choice:has(input:checked) {
+label.chkm-choice:has(input:checked) {
 	border-color: var(--chkm-primary);
 	background: var(--chkm-primary-soft);
 }
 
-.chkm-choice input {
+label.chkm-choice input {
 	width: 22px;
 	height: 22px;
 	margin: 2px 0 0;
@@ -1279,7 +1236,7 @@ details.chkm-section[open] > summary {
 	font-weight: 400;
 }
 
-.chkm-choice small {
+label.chkm-choice small {
 	color: var(--chkm-muted);
 }
 
@@ -1414,6 +1371,56 @@ details.chkm-section[open] > summary {
 	padding: 10px 14px;
 	border-radius: var(--chkm-radius);
 	background: var(--chkm-out-soft);
+}
+
+/* App notifications (public/app-push.php). */
+.chkm-push-card {
+	position: relative;
+}
+
+.chkm-push-card .chkm-install-close {
+	position: absolute;
+	top: 10px;
+	right: 10px;
+	margin: 0;
+}
+
+.chkm-push-card h2 {
+	margin-top: 0;
+	padding-right: 36px;
+	font-size: 1.15rem;
+}
+
+.chkm-push-card .dashicons {
+	color: var(--chkm-accent);
+}
+
+.chkm-push-status {
+	font-weight: 600;
+}
+
+[data-state="blocked"] .chkm-push-status,
+[data-state="unsupported"] .chkm-push-status {
+	font-weight: 400;
+}
+
+.chkm-push-buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: center;
+}
+
+.chkm-push-buttons [hidden] {
+	display: none;
+}
+
+.chkm-push-devices {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
 .chkm-push-devices li {
 	display: flex;
 	gap: 12px;
@@ -1433,4 +1440,113 @@ details.chkm-section[open] > summary {
 
 .chkm-push-devices form {
 	margin: 0;
+}
+
+/* ---------- Door check: staff verify children families checked in ---------- */
+
+.chkm-door-tag.chkm-door-waiting,
+.chkm-door-waiting-chip {
+	background: var(--chkm-out-soft);
+	color: var(--chkm-out-ink);
+	box-shadow: inset 0 0 0 1px var(--chkm-out);
+}
+
+.chkm-door-tag.chkm-door-ok {
+	background: var(--chkm-in-soft);
+	color: var(--chkm-in);
+}
+
+.chkm-door-tag.chkm-door-other {
+	background: var(--chkm-out);
+	color: var(--chkm-out-ink);
+}
+
+.chkm-door-bar .chkm-chips a[aria-current="page"] {
+	background: var(--chkm-primary);
+	color: var(--chkm-primary-ink);
+}
+
+.chkm-door-bar .chkm-chips a.chkm-door-waiting-chip[aria-current="page"] {
+	background: var(--chkm-out);
+	color: var(--chkm-out-ink);
+}
+
+.chkm-door-room select {
+	min-height: 40px;
+}
+
+.chkm-door-verify-form {
+	margin: 8px 0;
+}
+
+.chkm-door-verify {
+	background: var(--chkm-in);
+	color: var(--chkm-in-ink);
+}
+
+.chkm-door-list {
+	display: grid;
+	gap: 10px;
+	margin: 12px 0;
+	padding: 0;
+	list-style: none;
+}
+
+.chkm-door-item {
+	display: grid;
+	gap: 2px;
+	padding: 14px 16px;
+	border-radius: var(--chkm-radius);
+	border-left: 8px solid currentColor;
+}
+
+.chkm-door-item.chkm-door-ok {
+	background: var(--chkm-in-soft);
+	color: var(--chkm-in);
+}
+
+.chkm-door-item.chkm-door-other {
+	background: var(--chkm-out-soft);
+	color: var(--chkm-out-ink);
+	border-left-color: var(--chkm-out);
+}
+
+.chkm-door-item.chkm-door-no {
+	background: var(--chkm-danger-soft);
+	color: var(--chkm-danger);
+}
+
+.chkm-door-name {
+	font-size: 1.15rem;
+}
+
+.chkm-door-head {
+	font-size: 1.4rem;
+	font-weight: 800;
+}
+
+.chkm-door-line {
+	color: inherit;
+	opacity: 0.85;
+}
+
+.chkm-door-panel .chkm-door-verify {
+	width: 100%;
+	min-height: 56px;
+	font-size: 1.1rem;
+}
+
+.chkm-received-choices label.chkm-choice > span {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.chkm-door-status {
+	margin: 4px 0 6px;
+}
+
+.chkm-door-status .chkm-door-tag {
+	padding: 4px 12px;
+	font-size: 0.9rem;
 }

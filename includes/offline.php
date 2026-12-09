@@ -375,6 +375,8 @@ function chkm_offline_sync( $event, array $access, array $items ) {
 				'pickup_code'    => chkm_normalize_pickup_code( $first['pickup'] ?? '' ),
 				// The card was handed over at the door already: keep it, even if the site sees another family holding it.
 				'card_check'     => false,
+				// Staff devices hand children over themselves; a family's own phone does not.
+				'staff'          => ! empty( $access['staff'] ),
 				'screening'      => in_array( $screen, array( 'passed', 'override' ), true ) ? $screen : '',
 				'screening_note' => 'override' === $screen ? mb_substr( sanitize_text_field( (string) ( $first['screening_note'] ?? '' ) ), 0, 255 ) : '',
 			)

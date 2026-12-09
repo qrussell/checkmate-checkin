@@ -303,7 +303,9 @@ function chkm_open_checkins_by_registration_person( array $open ) {
  * @param array  $people Each first_name, last_name, member_type and optional
  *                       member_id, household_id, registration_person_id, card_number.
  * @param array  $ctx    method, and optional user_id, household_id, signature, guest_phone,
- *                       card_check (false: record card numbers even if another family holds one, for offline check-ins).
+ *                       card_check (false: record card numbers even if another family holds one, for offline check-ins),
+ *                       staff (staff are checking them in, so no door check is needed; default: whether
+ *                       this person or station is an attendant at the event).
  * @return array{checked_in: string[], skipped: string[], pickup_code: string, ids: int[]} With card_taken
  *         (card numbers another family holds) when nothing was recorded for that reason.
  */
@@ -352,6 +354,9 @@ function chkm_check_in( $event, array $people, array $ctx ) {
 				}
 			}
 			$result['no_room'] = chkm_assign_rooms( $event, $new, $open );
+			$door_check        = chkm_event_door_check( $event );
+			$staff             = array_key_exists( 'staff', $ctx ) ? (bool) $ctx['staff'] : chkm_is_attendant( $event );
+			$actor             = $door_check && $staff ? chkm_door_actor() : null;
 			if ( chkm_batch_needs_pickup_code( $event, $new ) ) {
 				$in_use = array();
 				foreach ( $open as $row ) {
@@ -365,6 +370,7 @@ function chkm_check_in( $event, array $people, array $ctx ) {
 			}
 			foreach ( $new as $person ) {
 				$child = 'child' === ( $person['member_type'] ?? '' );
+				$door  = chkm_door_new_status( $door_check, $child ? 'child' : 'adult', $staff );
 				$id    = chkm_record_attendance(
 					array(
 						'event_id'               => $event->id,
@@ -387,6 +393,11 @@ function chkm_check_in( $event, array $people, array $ctx ) {
 						'created_at'             => $ctx['created_at'] ?? null,
 						'screening'              => $ctx['screening'] ?? '',
 						'screening_note'         => $ctx['screening_note'] ?? '',
+						'door_status'            => $door,
+						'verified_at'            => 'verified' === $door ? ( $ctx['created_at'] ?? current_time( 'mysql', true ) ) : null,
+						'verified_by'            => 'verified' === $door ? $actor['id'] : null,
+						'verified_by_name'       => 'verified' === $door ? $actor['name'] : '',
+						'verified_room_id'       => 'verified' === $door ? ( $person['room_id'] ?? null ) : null,
 					)
 				);
 				if ( $id ) {
