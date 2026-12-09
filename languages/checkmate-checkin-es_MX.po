@@ -1,4 +1,4 @@
-# Copyright (C) 2026 CieloCloud Plugins
+# Copyright (C) 2026 Cielo Cloud Plugins
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
@@ -24,8 +24,8 @@ msgstr "CheckMate"
 
 #. Plugin URI of the plugin
 #: checkmate-checkin.php:4
-msgid "https://checkmate.cielocloud.org"
-msgstr "https://checkmate.cielocloud.org"
+msgid "https://checkmate.cielocloud.org/"
+msgstr "https://checkmate.cielocloud.org/"
 
 #. Description of the plugin
 #: checkmate-checkin.php:5
@@ -41,13 +41,13 @@ msgstr ""
 
 #. Author of the plugin
 #: checkmate-checkin.php:9
-msgid "CieloCloud Plugins"
-msgstr "CieloCloud Plugins"
+msgid "Cielo Cloud Plugins"
+msgstr "Cielo Cloud Plugins"
 
 #. Author URI of the plugin
 #: checkmate-checkin.php:10
-msgid "https://cielocloud.org"
-msgstr "https://cielocloud.org"
+msgid "https://cielocloud.org/"
+msgstr "https://cielocloud.org/"
 
 #: admin/events.php:31
 msgid "Draft"
