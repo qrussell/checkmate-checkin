@@ -111,4 +111,4 @@ Updates arrive in **Dashboard → Updates** like any other plugin. The full step
 
 ## License
 
-GPLv2 or later. Made by [cielocloud.org](https://cielocloud.org).
+GPLv2 or later. Made by [cielocloud plugins](https://checkmate.cielocloud.org).
