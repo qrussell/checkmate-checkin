@@ -552,6 +552,20 @@ function chkm_handle_workspace() {
 			chkm_workspace_redirect( $id, 'people', chkm_set_workspace_role( $id, $user_id, $role ) ? 'role_set' : 'error' );
 			break;
 
+		case 'set_rooms':
+			if ( ! chkm_can( 'assign_roles', $id ) ) {
+				chkm_forbidden();
+			}
+			$user_id = absint( $post['user_id'] ?? 0 );
+			if ( $user_id === $me || ! chkm_may_manage_person( $id, $user_id ) ) {
+				chkm_workspace_redirect( $id, 'people', $user_id === $me ? 'not_self' : 'too_high' );
+			}
+			$picked = isset( $post['room_ids'] ) ? array_map( 'absint', (array) $post['room_ids'] ) : array();
+			chkm_set_user_room_ids( $id, $user_id, $picked );
+			chkm_log( 'rooms_limited', $id, 'user', $user_id, array( 'rooms' => implode( ',', chkm_user_room_ids( $id, $user_id ) ) ) );
+			chkm_workspace_redirect( $id, 'people', 'rooms_set' );
+			break;
+
 		case 'save_roles':
 			if ( ! chkm_can( 'edit_workspace', $id ) ) {
 				chkm_forbidden();
@@ -641,6 +655,7 @@ function chkm_workspaces_notice( $notice ) {
 		'bad_email'           => array( 'error', __( 'Enter a valid email address.', 'checkmate-checkin' ) ),
 		'person_removed'      => array( 'success', __( 'Person removed from this workspace.', 'checkmate-checkin' ) ),
 		'role_set'            => array( 'success', __( 'Role changed.', 'checkmate-checkin' ) ),
+		'rooms_set'           => array( 'success', __( 'Rooms saved. On Who\'s here they see and check out only the children in their rooms.', 'checkmate-checkin' ) ),
 		'roles_saved'         => array( 'success', __( 'Roles saved.', 'checkmate-checkin' ) ),
 		'role_added'          => array( 'success', __( 'Role added. Tick its permissions below and save.', 'checkmate-checkin' ) ),
 		'role_deleted'        => array( 'success', __( 'Role deleted.', 'checkmate-checkin' ) ),
@@ -1390,6 +1405,10 @@ function chkm_render_workspace_rooms_tab( $ws ) {
 					</select>
 				<?php endforeach; ?>
 			</td>
+			<td class="chkm-room-range">
+				<input type="number" name="<?php echo esc_attr( $name( 'ratio' ) ); ?>" min="0" max="999" class="small-text" value="<?php echo esc_attr( $room && $room->ratio ? (string) $room->ratio : '' ); ?>" aria-label="<?php esc_attr_e( 'Children per adult', 'checkmate-checkin' ); ?>">
+			</td>
+			<td><input type="number" name="<?php echo esc_attr( $name( 'min_staff' ) ); ?>" min="0" max="20" class="small-text" value="<?php echo esc_attr( $room && $room->min_staff ? (string) $room->min_staff : '' ); ?>" aria-label="<?php esc_attr_e( 'Adults at least', 'checkmate-checkin' ); ?>"></td>
 			<td><input type="number" name="<?php echo esc_attr( $name( 'sort_order' ) ); ?>" class="small-text" value="<?php echo esc_attr( $room ? (string) $room->sort_order : (string) count( $rooms ) ); ?>" aria-label="<?php esc_attr_e( 'Order', 'checkmate-checkin' ); ?>"></td>
 			<td class="chkm-row-actions">
 				<?php if ( $room ) : ?>
@@ -1403,6 +1422,7 @@ function chkm_render_workspace_rooms_tab( $ws ) {
 	};
 	?>
 	<p class="description"><?php esc_html_e( 'At check-in, each child goes to the first room, from the top, whose ages or grades fit and that has space. Ages come from the child\'s date of birth, grades from their school grade, both kept in the household. A room with no rules takes anyone. A child who fits no room, or whose rooms are full, is still checked in, with a warning.', 'checkmate-checkin' ); ?></p>
+	<p class="description"><?php esc_html_e( 'Children per adult and Adults at least set the staff-to-child ratio: for a 1 to 4 nursery with a two-adult rule, type 4 and 2. Staff tap "I\'m in this room" on Who\'s here, which then warns when a room has fewer adults than it needs. To limit someone to some rooms, use the People tab.', 'checkmate-checkin' ); ?></p>
 	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-rows-form" data-chkm-rows-form data-unsaved="<?php esc_attr_e( 'You have changes to the rooms that are not saved yet.', 'checkmate-checkin' ); ?>" data-removed="<?php esc_attr_e( 'Removed when you save.', 'checkmate-checkin' ); ?>" data-undo="<?php esc_attr_e( 'Undo', 'checkmate-checkin' ); ?>">
 		<?php chkm_workspace_form_fields( 'save_rooms', (int) $ws->id ); ?>
 		<table class="widefat striped chkm-rooms">
@@ -1411,6 +1431,8 @@ function chkm_render_workspace_rooms_tab( $ws ) {
 				<th scope="col"><?php esc_html_e( 'Capacity', 'checkmate-checkin' ); ?></th>
 				<th scope="col"><?php esc_html_e( 'Ages (years)', 'checkmate-checkin' ); ?></th>
 				<th scope="col"><?php esc_html_e( 'Grades', 'checkmate-checkin' ); ?></th>
+				<th scope="col"><?php esc_html_e( 'Children per adult', 'checkmate-checkin' ); ?></th>
+				<th scope="col"><?php esc_html_e( 'Adults at least', 'checkmate-checkin' ); ?></th>
 				<th scope="col"><?php esc_html_e( 'Order', 'checkmate-checkin' ); ?></th>
 				<th scope="col"><span class="screen-reader-text"><?php esc_html_e( 'Actions', 'checkmate-checkin' ); ?></span></th>
 			</tr></thead>
@@ -1679,6 +1701,7 @@ function chkm_render_workspace_people_tab( $ws ) {
 	);
 	$people = chkm_get_workspace_people( $ws->id );
 	$me     = get_current_user_id();
+	$rooms  = chkm_workspace_has_module( $ws, 'rooms' ) ? chkm_get_rooms( (int) $ws->id ) : array();
 	?>
 	<h2><?php esc_html_e( 'Add a person', 'checkmate-checkin' ); ?></h2>
 	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-inline-form">
@@ -1760,6 +1783,9 @@ function chkm_render_workspace_people_tab( $ws ) {
 							<button type="submit" class="button"><?php esc_html_e( 'Change', 'checkmate-checkin' ); ?></button>
 						</form>
 					<?php endif; ?>
+					<?php if ( $rooms ) : ?>
+						<?php chkm_render_person_rooms( $ws, $person, $rooms, $locked ); ?>
+					<?php endif; ?>
 				</td>
 				<td>
 					<?php if ( ! $locked ) : ?>
@@ -1774,6 +1800,53 @@ function chkm_render_workspace_people_tab( $ws ) {
 		<?php endforeach; ?>
 		</tbody>
 	</table>
+	<?php
+}
+
+/**
+ * On the People tab: the rooms a person's role is limited to, and a form to
+ * change them.
+ *
+ * @param object   $ws     Workspace row.
+ * @param object   $person Row from chkm_get_workspace_people().
+ * @param object[] $rooms  The workspace's rooms.
+ * @param bool     $locked Whether the person can't be changed by the viewer.
+ */
+function chkm_render_person_rooms( $ws, $person, array $rooms, $locked ) {
+	$mine  = chkm_parse_room_ids( (string) ( $person->room_ids ?? '' ) );
+	$names = array();
+	foreach ( $rooms as $room ) {
+		if ( in_array( (int) $room->id, $mine, true ) ) {
+			$names[] = $room->name;
+		}
+	}
+	$label = $names ? implode( ', ', $names ) : __( 'All rooms', 'checkmate-checkin' );
+	if ( chkm_can( 'edit_workspace', (int) $ws->id, (int) $person->user_id ) ) {
+		$label  = __( 'All rooms (can edit the workspace)', 'checkmate-checkin' );
+		$locked = true;
+	}
+	if ( $locked ) {
+		echo '<p class="chkm-person-rooms description">' . esc_html( sprintf( /* translators: %s: room names */ __( 'Rooms: %s', 'checkmate-checkin' ), $label ) ) . '</p>';
+		return;
+	}
+	?>
+	<details class="chkm-person-rooms">
+		<summary>
+			<?php
+			/* translators: %s: room names */
+			echo esc_html( sprintf( __( 'Rooms: %s', 'checkmate-checkin' ), $label ) );
+			?>
+		</summary>
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+			<?php chkm_workspace_form_fields( 'set_rooms', (int) $ws->id ); ?>
+			<input type="hidden" name="user_id" value="<?php echo esc_attr( (string) $person->user_id ); ?>">
+			<?php foreach ( $rooms as $room ) : ?>
+				<label><input type="checkbox" name="room_ids[]" value="<?php echo esc_attr( (string) $room->id ); ?>" <?php checked( in_array( (int) $room->id, $mine, true ) ); ?>> <?php echo esc_html( $room->name ); ?></label>
+			<?php endforeach; ?>
+			<p class="description"><?php esc_html_e( 'They see and check out only the children of the rooms ticked here on Who\'s here. Tick none for every room.', 'checkmate-checkin' ); ?></p>
+			<button type="submit" class="button"><?php esc_html_e( 'Save rooms', 'checkmate-checkin' ); ?></button>
+		</form>
+	</details>
 	<?php
 }
 
@@ -1979,6 +2052,14 @@ function chkm_describe_log_entry( $row, array $roles ) {
 		case 'emergency_declined':
 			/* translators: %s: person */
 			return sprintf( __( 'Emergency access for %s was declined.', 'checkmate-checkin' ), $who );
+		case 'rooms_limited':
+			$names = array();
+			foreach ( chkm_parse_room_ids( (string) ( $d['rooms'] ?? '' ) ) as $room_id ) {
+				$room    = chkm_get_room( $room_id );
+				$names[] = $room ? $room->name : '#' . $room_id;
+			}
+			/* translators: 1: person, 2: rooms */
+			return $names ? sprintf( __( 'Limited %1$s to the rooms %2$s.', 'checkmate-checkin' ), $who, implode( ', ', $names ) ) : sprintf( /* translators: %s: person */ __( 'Let %s work in every room.', 'checkmate-checkin' ), $who );
 		case 'families_imported':
 			/* translators: 1: new households, 2: households that got new details, 3: people added */
 			return sprintf( __( 'Imported families from a CSV file: %1$d new households, %2$d updated, %3$d people added.', 'checkmate-checkin' ), (int) ( $d['created'] ?? 0 ), (int) ( $d['updated'] ?? 0 ), (int) ( $d['people'] ?? 0 ) );

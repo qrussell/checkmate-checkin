@@ -259,6 +259,8 @@ function chkm_sanitize_room( array $data ) {
 		return '' !== $v && is_numeric( $v ) && (float) $v >= 0 ? (int) round( (float) $v * 12 ) : null;
 	};
 	$cap   = absint( $data['capacity'] ?? 0 );
+	$ratio = min( 999, absint( $data['ratio'] ?? 0 ) );
+	$least = min( 20, absint( $data['min_staff'] ?? 0 ) );
 	$row   = array(
 		'name'           => mb_substr( $name, 0, 100 ),
 		'capacity'       => $cap > 0 ? $cap : null,
@@ -266,6 +268,8 @@ function chkm_sanitize_room( array $data ) {
 		'max_age_months' => $years( $data['max_age'] ?? '' ),
 		'min_grade'      => chkm_sanitize_grade( $data['min_grade'] ?? null ),
 		'max_grade'      => chkm_sanitize_grade( $data['max_grade'] ?? null ),
+		'ratio'          => $ratio > 0 ? $ratio : null,
+		'min_staff'      => $least > 0 ? $least : null,
 		'sort_order'     => (int) ( $data['sort_order'] ?? 0 ),
 	);
 	foreach ( array( array( 'min_age_months', 'max_age_months' ), array( 'min_grade', 'max_grade' ) ) as $pair ) {
@@ -473,7 +477,7 @@ function chkm_save_rooms_table( $workspace_id, array $rows ) {
 		$room = chkm_sanitize_room( $data );
 		if ( ! $room ) {
 			$filled = array_filter(
-				array_intersect_key( $data, array_flip( array( 'name', 'capacity', 'min_age', 'max_age', 'min_grade', 'max_grade' ) ) ),
+				array_intersect_key( $data, array_flip( array( 'name', 'capacity', 'min_age', 'max_age', 'min_grade', 'max_grade', 'ratio', 'min_staff' ) ) ),
 				function ( $v ) {
 					return '' !== trim( (string) $v );
 				}

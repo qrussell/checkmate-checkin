@@ -870,6 +870,11 @@ function chkm_render_app_coordinator() {
 						<div><dt><?php esc_html_e( 'Waitlist', 'checkmate-checkin' ); ?></dt><dd><?php echo esc_html( (string) ( $regs['waitlist'] ?? 0 ) ); ?></dd></div>
 					<?php endif; ?>
 				</dl>
+				<?php if ( 'open' === $event->status ) : ?>
+					<?php foreach ( chkm_event_short_rooms( $event ) as $short ) : ?>
+						<p class="chkm-coord-short"><?php echo esc_html( chkm_short_room_text( $short ) ); ?></p>
+					<?php endforeach; ?>
+				<?php endif; ?>
 				<?php if ( chkm_staff_can_check_out( $event ) && 'open' === $event->status ) : ?>
 					<a class="chkm-button chkm-button-out chkm-coord-out" href="
 					<?php

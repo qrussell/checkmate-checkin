@@ -57,6 +57,10 @@ For each person you see:
 - alerts (in red) and, if your role allows it, private **Notes** for staff;
 - a check-out form.
 
+**Rooms and ratios.** When you start working in a room, tap **I'm in this room** next to it (tap **Leave room** when you go, or tap another room to move). Each room shows the adults in it, and turns red with **Needs 1 more adult** when it has fewer adults than its ratio needs. If your role is limited to some rooms, Who's here shows only those rooms' children, and you can check out only them.
+
+<img src="images/staff-room-ratio.png" alt="Who's here for a volunteer limited to Preschool: 5 children, 1 adult (Jordan Lee), Needs 1 more adult, and a Leave room button" width="300">
+
 ## Verifying children at the door
 
 When a family checks a child in on their own phone, with their household code, as a guest or at a self check-in kiosk, nobody on the team has seen the child yet. With **Door check** on (it is on for kids' activities), the staff member at the classroom door checks each of those children in again before letting them in. Children that staff check in themselves count as verified straight away.
