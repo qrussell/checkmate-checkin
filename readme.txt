@@ -4,7 +4,7 @@ Tags: check-in, event registration, attendance, qr code, kids check-in
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.0-beta.10
+Stable tag: 0.1.0-beta.11
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -78,6 +78,15 @@ English and Spanish (Spain es_ES, and Mexico and Latin America es_MX). CheckMate
 Open the event (or Settings, for the front door code) and use "Make a new secret URL". The old URL and printed QR codes stop working at once; print the new code.
 
 == Changelog ==
+
+= 0.1.0-beta.11 =
+* Preview release of 0.1.0 for testing.
+* Feature: staff verify children at the classroom door, and parents hear that they arrived.
+* Feature: import families from a CSV file (KidCheck, Planning Center or any spreadsheet).
+* Feature: staff-to-child ratios per room, and roles limited to some rooms.
+* Feature: message a parent from Who's here.
+* Feature: signed permission slips at check-in.
+* Fix: the notification and urgent-message screens look as designed again.
 
 = 0.1.0-beta.10 =
 * Preview release of 0.1.0 for testing.
