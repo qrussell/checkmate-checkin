@@ -2,7 +2,9 @@
 
 All notable changes to CheckMate. Each version's section is published word for word as the release notes on GitLab and GitHub.
 
-## Unreleased
+## 0.1.0-beta.11 (2026-12-10)
+
+**The eleventh preview of CheckMate 0.1.0**: staff verify children at the classroom door, families can be imported from a spreadsheet, rooms get staff-to-child ratios, staff can message a parent from Who's here, and activities can ask for a signed permission slip. Try it on a test or staging site before you rely on it, or try it in your browser first with the demo at https://checkmate.cielocloud.org. Install it from Plugins → Add New Plugin → Upload Plugin with the `checkmate-checkin.zip` below, or over an earlier preview the same way (WordPress offers to replace the installed version). Sites running a preview are offered 0.1.0 as an update when it is released.
 
 ### New
 * **Verify children at the classroom door.** When a family checks a child in themselves (on their phone, with their household code, as a guest or at a self check-in kiosk), the child now waits for a staff member at the classroom door. Staff choose which room's door they are at, then scan the family's pass: each child shows in large colours as **OK to enter** this room (green), **checked in for another room** (yellow) or **not checked in** (red), and one tap on **Verify and let in** records who verified them, when, and into which room. **Who's here** shows each child's door status, a **Not verified at the door** filter and a **Verify at the door** button; the **Station** screen and the check-in page count the children still waiting. Children staff check in are verified straight away. Checking out a child who was never verified shows a warning but is not blocked. Turn it on or off per activity under **Check-in rules** → **Door check**: it is on for new kids' activities, and the update turns it on for activities that already use secure check-out. In English and Spanish.
@@ -15,6 +17,9 @@ All notable changes to CheckMate. Each version's section is published word for w
 
 ### Fixes
 * **Notification and urgent-message screens look as designed again.** A stylesheet mix-up since 0.1.0-beta.6 left the **Get notifications** card, the **Notifications** screen and parts of the urgent-message screens without their layout.
+
+### Upgrading
+* **Your data is updated for you.** CheckMate adds the tables and columns for imports, room staff and permission slips the first time the site loads after the update. As with any preview, back up the site first.
 
 ## 0.1.0-beta.10 (2026-12-09)
 
