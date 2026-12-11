@@ -46,6 +46,74 @@ test:
     - composer install --no-progress
     - composer test
     - composer lint
+  # Handed to the integration and e2e jobs, which have no Composer of their own.
+  artifacts:
+    paths: [vendor/]
+    expire_in: 1 day
+
+# The database the integration and e2e jobs use. Throwaway: emptied each run.
+.mariadb:
+  services:
+    - name: mariadb:11
+      alias: db
+  variables:
+    MARIADB_ROOT_PASSWORD: root
+    MARIADB_DATABASE: wp_tests
+    MARIADB_USER: wp
+    MARIADB_PASSWORD: wp
+    WP_TESTS_DB_HOST: db
+    E2E_DB_HOST: db
+    E2E_DB_NAME: wp_tests
+  before_script:
+    # Wait for the database service to take connections.
+    - |
+      for i in $(seq 1 60); do
+        php -r 'exit(@mysqli_connect("db", "wp", "wp", "wp_tests") ? 0 : 1);' && break
+        sleep 1
+      done
+
+# PHPUnit inside a real WordPress (the core test suite) with a real database:
+# check-in and check-out, rooms filling up, room-limited volunteers, account
+# confirmation and the takeover fix, sign-in and wrong-code limits.
+integration:
+  stage: check
+  extends: [.on_mr_main_tags, .mariadb]
+  image: php:8.3-cli
+  needs: [test]
+  before_script: []
+  script:
+    - docker-php-ext-install mysqli > /dev/null
+    - !reference [.mariadb, before_script]
+    - vendor/bin/phpunit -c phpunit-integration.xml.dist
+
+# The plugin on a throwaway WordPress site, driven by a real browser
+# (Playwright): guests, parents and staff checking children in and out,
+# email-code sign-up, registration and waitlist, every admin and app screen,
+# and no PHP errors in the site's log. See tests/e2e/README.md.
+e2e:
+  stage: check
+  extends: [.on_mr_main_tags, .mariadb]
+  # Keep the version in step with tests/e2e/requirements.txt.
+  image: mcr.microsoft.com/playwright/python:v1.66.0-noble
+  needs: [test]
+  variables:
+    E2E_DIR: $CI_PROJECT_DIR/e2e-output
+  before_script: []
+  script:
+    - apt-get update -qq
+    - DEBIAN_FRONTEND=noninteractive apt-get install -y -qq php-cli php-mysql php-xml php-mbstring php-curl php-zip php-intl php-gd curl > /dev/null
+    - pip install -q -r tests/e2e/requirements.txt
+    - !reference [.mariadb, before_script]
+    - tests/e2e/setup-site.sh
+    - python3 -m pytest tests/e2e -q --junitxml=e2e-output/junit.xml
+  artifacts:
+    when: always
+    paths:
+      - e2e-output/*.log
+      - e2e-output/failures/
+    reports:
+      junit: e2e-output/junit.xml
+    expire_in: 14 days
 
 # Full WordPress Coding Standards report. Informational: allowed to fail.
 wpcs-report:
@@ -97,6 +165,8 @@ release:
   needs:
     - job: php-syntax
     - job: test
+    - job: integration
+    - job: e2e
     - job: build
       artifacts: true
   script:
