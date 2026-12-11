@@ -66,12 +66,15 @@ Suggested labels: `bug`, `feature`, `security`, `docs`, `question`, `needs-info`
 
    ```bash
    composer install
-   composer test     # PHPUnit
-   composer lint     # blocking PHPCS rules
+   composer test               # PHPUnit: fast unit tests, no WordPress needed
+   composer lint               # blocking PHPCS rules
+   composer test:integration   # PHPUnit inside a real WordPress (needs a MySQL/MariaDB database)
    ```
 
+   The integration tests and the browser end-to-end tests also run in CI on every merge request; to run them yourself, see [tests/integration/README.md](../tests/integration/README.md) and [tests/e2e/README.md](../tests/e2e/README.md). A change to how people check in, sign in or use a screen should come with a test at the right level: a unit test for a pure function, an integration test for anything that reads or writes the database, an end-to-end test for a whole flow on a phone.
+
 5. If the change affects people using the plugin, add a line to the unreleased section of `CHANGELOG.md` written for site owners.
-6. Open a merge request into `main` on GitLab, describe what changed and why, and link the issue. CI runs the PHP syntax check (7.4 and 8.3), the tests and the coding standards.
+6. Open a merge request into `main` on GitLab, describe what changed and why, and link the issue. CI runs the PHP syntax check (7.4 and 8.3), the unit, integration and end-to-end tests, and the coding standards.
 
 Only maintainers merge, and releases are tagged separately; see [RELEASING.md](RELEASING.md).
 
