@@ -208,16 +208,46 @@ function chkm_door_actor() {
  */
 function chkm_door_room( $event ) {
 	// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotValidated -- checked with isset in the expression.
-	$id = isset( $_COOKIE[ CHKM_DOOR_ROOM_COOKIE ] ) ? absint( wp_unslash( $_COOKIE[ CHKM_DOOR_ROOM_COOKIE ] ) ) : 0;
-	if ( ! $id ) {
-		return null;
+	$id    = isset( $_COOKIE[ CHKM_DOOR_ROOM_COOKIE ] ) ? absint( wp_unslash( $_COOKIE[ CHKM_DOOR_ROOM_COOKIE ] ) ) : 0;
+	$rooms = chkm_door_allowed_rooms( $event );
+	if ( $id && isset( $rooms[ $id ] ) ) {
+		return $rooms[ $id ];
 	}
-	foreach ( chkm_event_rooms( $event ) as $room ) {
-		if ( (int) $room->id === $id ) {
-			return $room;
-		}
+	// Someone kept to a single room is at that room's door unless they say otherwise.
+	if ( 1 === count( $rooms ) && chkm_event_room_limits( $event ) ) {
+		return reset( $rooms );
 	}
 	return null;
+}
+
+/**
+ * The rooms whose door this person may work at: the activity's rooms, or only
+ * their own when their role is limited to some rooms.
+ *
+ * @param object $event Event row.
+ * @return array<int, object> Room id => room row.
+ */
+function chkm_door_allowed_rooms( $event ) {
+	$limits = chkm_event_room_limits( $event );
+	$rooms  = array();
+	foreach ( chkm_event_rooms( $event ) as $room ) {
+		if ( chkm_room_limit_allows( $limits, (int) $room->id ) ) {
+			$rooms[ (int) $room->id ] = $room;
+		}
+	}
+	return $rooms;
+}
+
+/**
+ * Whether this person may verify a check-in at the door: anyone who may, unless
+ * their role is limited to rooms other than the child's.
+ *
+ * @param object $event Event row.
+ * @param object $row   Open check-in row.
+ * @return bool
+ */
+function chkm_door_may_verify( $event, $row ) {
+	return chkm_room_limit_allows( chkm_event_room_limits( $event ), (int) $row->room_id );
 }
 
 /**
@@ -366,7 +396,7 @@ function chkm_handle_door_verify() {
 	$ids  = isset( $post['checkin_ids'] ) && is_array( $post['checkin_ids'] ) ? array_map( 'absint', $post['checkin_ids'] ) : array();
 	$rows = array();
 	foreach ( chkm_get_open_checkins( $event->id ) as $row ) {
-		if ( in_array( (int) $row->id, $ids, true ) ) {
+		if ( in_array( (int) $row->id, $ids, true ) && chkm_door_may_verify( $event, $row ) ) {
 			$rows[] = $row;
 		}
 	}
@@ -383,10 +413,7 @@ function chkm_handle_door_room() {
 	$post  = wp_unslash( $_POST );
 	$event = chkm_checkin_posted_event( $post );
 	$room  = absint( $post['room_id'] ?? 0 );
-	$ok    = false;
-	foreach ( chkm_event_rooms( $event ) as $r ) {
-		$ok = $ok || (int) $r->id === $room;
-	}
+	$ok    = isset( chkm_door_allowed_rooms( $event )[ $room ] );
 	if ( chkm_is_attendant( $event ) ) {
 		setcookie( CHKM_DOOR_ROOM_COOKIE, $ok ? (string) $room : '', $ok ? time() + 180 * DAY_IN_SECONDS : time() - HOUR_IN_SECONDS, COOKIEPATH ? COOKIEPATH : '/', COOKIE_DOMAIN, is_ssl(), true );
 	}
@@ -505,6 +532,7 @@ function chkm_render_door_tag( $row, $door_room, array $rooms ) {
  * @param array  $back      Hidden fields for the way back (session, waiting).
  */
 function chkm_render_door_room_picker( $event, array $rooms, $door_room, array $back = array() ) {
+	$rooms = array_intersect_key( $rooms, chkm_door_allowed_rooms( $event ) );
 	if ( ! $rooms ) {
 		return;
 	}
@@ -586,7 +614,7 @@ function chkm_render_door_panel( $event, array $session, array $scope ) {
 	}
 	$to_verify = array();
 	foreach ( $items as $item ) {
-		if ( 'waiting' === $item['state'] || 'here' === $item['state'] ) {
+		if ( ( 'waiting' === $item['state'] || 'here' === $item['state'] ) && chkm_door_may_verify( $event, $item['row'] ) ) {
 			$to_verify[] = (int) $item['row']->id;
 		}
 	}

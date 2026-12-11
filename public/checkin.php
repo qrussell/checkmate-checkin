@@ -365,6 +365,13 @@ function chkm_checkout_chosen( $event, array $chosen, array $post, array $ctx, a
 	$typed     = (string) ( $post['pickup_code'] ?? '' );
 	$signature = mb_substr( trim( sanitize_text_field( (string) ( $post['signature'] ?? '' ) ) ), 0, 191 );
 	$secured   = false;
+	$limits    = chkm_event_room_limits( $event );
+	foreach ( $chosen as $checkin ) {
+		// Staff kept to some rooms check out only those rooms' children, by scan as on Who's here; their own family is not limited.
+		if ( ! chkm_room_limit_allows( $limits, (int) $checkin->room_id, ! $limits || chkm_user_can_pick_up( get_current_user_id(), (int) $checkin->household_id ) ) ) {
+			chkm_checkin_fail( $event, __( 'This child is in a room you are not working in. Ask staff of that room or a coordinator.', 'checkmate-checkin' ), $post, $args );
+		}
+	}
 	foreach ( $chosen as $checkin ) {
 		$decision = chkm_checkout_decision( (string) $checkin->pickup_code, $typed, ! empty( $ctx['trusted'] ) );
 		if ( 'need_code' === $decision ) {

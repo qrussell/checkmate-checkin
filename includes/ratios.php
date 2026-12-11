@@ -142,6 +142,19 @@ function chkm_event_room_limits( $event ) {
 }
 
 /**
+ * Whether a room limit lets someone act on a child in a room: no limit, one of
+ * their rooms, or their own family's child (a volunteer still picks up their own).
+ *
+ * @param int[] $limits     The person's rooms; empty for every room.
+ * @param int   $room_id    The child's room.
+ * @param bool  $own_family Whether the child is in a household the person may pick up for.
+ * @return bool
+ */
+function chkm_room_limit_allows( array $limits, $room_id, $own_family = false ) {
+	return ! $limits || $own_family || in_array( (int) $room_id, array_map( 'intval', $limits ), true );
+}
+
+/**
  * Limit a person's role in a workspace to some rooms, or to none (every room).
  *
  * @param int   $workspace_id Workspace id.

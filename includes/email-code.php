@@ -268,11 +268,8 @@ function chkm_email_code_complete( $token ) {
 
 	if ( 'signin' === $outcome ) {
 		delete_transient( chkm_email_code_key( $token ) );
-		if ( get_user_meta( $user->ID, 'chkm_unverified', true ) ) {
-			delete_user_meta( $user->ID, 'chkm_unverified' ); // They just proved the address is theirs.
-			chkm_log( 'email_verified', null, 'user', $user->ID );
-			chkm_link_pending_pickups( $user );
-		}
+		// They just proved the address is theirs. An unconfirmed account's password may be someone else's.
+		chkm_confirm_email_by_proof( $user, 'code' );
 		if ( get_user_meta( $user->ID, 'chkm_pending', true ) && array( 'chkm_member' ) === array_values( $user->roles ) ) {
 			$user->set_role( '' ); // Made before approvals held the role back: it comes with the approval.
 		}

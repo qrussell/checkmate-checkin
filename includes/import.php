@@ -703,7 +703,8 @@ function chkm_import_run( array $plan, $workspace_id ) {
 		$owner = $home ? (int) $home->owner_user_id : 0;
 		if ( ! $owner && '' !== $family['email'] ) {
 			$account = get_user_by( 'email', $family['email'] );
-			if ( $account && ! chkm_get_household_for_user( $account->ID ) ) {
+			// Only an account whose email is confirmed: an unconfirmed one may have been made by someone else.
+			if ( $account && ! get_user_meta( $account->ID, 'chkm_unverified', true ) && ! chkm_get_household_for_user( $account->ID ) ) {
 				chkm_set_household_owner( $id, $account->ID );
 				++$stats['linked'];
 			}

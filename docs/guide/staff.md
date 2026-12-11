@@ -62,7 +62,7 @@ For each person you see:
 
 <img src="images/staff-message-parent.png" alt="Who's here after messaging the Patel family: Message to Patel family: email, and under Riya Patel when it was sent and what it said" width="300">
 
-**Rooms and ratios.** When you start working in a room, tap **I'm in this room** next to it (tap **Leave room** when you go, or tap another room to move). Each room shows the adults in it, and turns red with **Needs 1 more adult** when it has fewer adults than its ratio needs. If your role is limited to some rooms, Who's here shows only those rooms' children, and you can check out only them.
+**Rooms and ratios.** When you start working in a room, tap **I'm in this room** next to it (tap **Leave room** when you go, or tap another room to move). Each room shows the adults in it, and turns red with **Needs 1 more adult** when it has fewer adults than its ratio needs. If your role is limited to some rooms, Who's here shows only those rooms' children, and you can check out only them, also by scanning a pass or pickup code. At the door you can verify children only into your rooms; with one room, it is already chosen. Your own children you can always pick up.
 
 <img src="images/staff-room-ratio.png" alt="Who's here for a volunteer limited to Preschool: 5 children, 1 adult (Jordan Lee), Needs 1 more adult, and a Leave room button" width="300">
 
