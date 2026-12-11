@@ -35,6 +35,16 @@ cp "$HERE/wp-config.php" "$HERE/router.php" "$HERE/install.php" "$HERE/db.php" "
 mkdir -p "$SITE/wp-content/plugins" "$SITE/wp-content/mu-plugins"
 ln -s "$ROOT" "$SITE/wp-content/plugins/checkmate-checkin"
 cp "$HERE/mail-log.php" "$SITE/wp-content/mu-plugins/"
+
+# Optionally a theme to run everything under (the Divi CI jobs): its zip in
+# E2E_THEME_ZIP. It is unpacked into the throwaway site only, never into
+# this checkout.
+export E2E_THEME=""
+if [ -n "${E2E_THEME_ZIP:-}" ]; then
+  E2E_THEME="$(unzip -Z1 "$E2E_THEME_ZIP" | awk -F/ 'NR == 1 { print $1 }')"
+  unzip -q -o "$E2E_THEME_ZIP" -d "$SITE/wp-content/themes/"
+  echo "Theme: $E2E_THEME $(grep -m1 '^Version' "$SITE/wp-content/themes/$E2E_THEME/style.css" || true)"
+fi
 : > "$E2E_DIR/debug.log"; : > "$E2E_DIR/mail.log"; : > "$E2E_DIR/text.log"
 
 # Start from an empty database: drop every table.

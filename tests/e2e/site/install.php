@@ -166,6 +166,82 @@ foreach ( array(
 	$members[ $chkm_person[0] ] = $id;
 }
 
+/** A published page with the given content; meta are extra post meta. */
+function chkm_e2e_page( $title, $content, array $meta = array() ) {
+	$id = wp_insert_post(
+		array(
+			'post_type'    => 'page',
+			'post_status'  => 'publish',
+			'post_title'   => $title,
+			'post_name'    => sanitize_title( $title ),
+			'post_content' => wp_slash( $content ), // wp_insert_post() unslashes; Divi 5 keeps \u0022 in block JSON.
+			'meta_input'   => $meta,
+		)
+	);
+	return (int) $id;
+}
+
+// The shortcodes on ordinary pages, laid out by whatever theme is active.
+$chkm_shortcodes = array(
+	'register'  => '[checkmate_register event="' . $dinner . '"]',
+	'household' => '[checkmate_household]',
+	'account'   => '[checkmate_account]',
+	'qr'        => '[checkmate_qr link="signup"]',
+);
+// Not [checkmate_app]: saving a page with it moves the app onto that page.
+$pages           = array();
+foreach ( $chkm_shortcodes as $chkm_name => $chkm_code ) {
+	$pages[ $chkm_name ] = chkm_e2e_page( 'CheckMate ' . $chkm_name, $chkm_code );
+}
+
+// A theme to test under (E2E_THEME, set by setup-site.sh from E2E_THEME_ZIP).
+$chkm_theme = (string) getenv( 'E2E_THEME' );
+if ( '' !== $chkm_theme ) {
+	switch_theme( $chkm_theme );
+	if ( get_stylesheet() !== $chkm_theme || wp_get_theme()->errors() ) {
+		fwrite( STDERR, 'Theme ' . $chkm_theme . " could not be activated\n" );
+		exit( 1 );
+	}
+}
+$chkm_theme_version = (string) wp_get_theme()->get( 'Version' );
+
+// Divi: the shortcodes inside Divi Builder layouts too, one Text module each.
+// Divi 4 stores a layout as [et_pb_*] shortcodes; Divi 5 as divi/* blocks,
+// and still shows Divi 4 layouts that sites made before they upgraded.
+$builder = array();
+if ( 'Divi' === get_template() ) {
+	$chkm_divi_meta   = array(
+		'_et_pb_use_builder'         => 'on',
+		'_et_pb_page_layout'         => 'et_full_width_page',
+		'_et_pb_built_for_post_type' => 'page',
+		'_et_pb_show_page_creation'  => 'off',
+	);
+	$chkm_modules     = '';
+	foreach ( $chkm_shortcodes as $chkm_code ) {
+		$chkm_modules .= '[et_pb_text]' . $chkm_code . '[/et_pb_text]';
+	}
+	$builder['divi4'] = chkm_e2e_page(
+		'Divi 4 layout',
+		'[et_pb_section fb_built="1"][et_pb_row][et_pb_column type="4_4"]' . $chkm_modules . '[/et_pb_column][/et_pb_row][/et_pb_section]',
+		$chkm_divi_meta
+	);
+	if ( version_compare( $chkm_theme_version, '5.0', '>=' ) ) {
+		$chkm_modules = '';
+		foreach ( $chkm_shortcodes as $chkm_code ) {
+			$chkm_attrs    = array( 'content' => array( 'innerContent' => array( 'desktop' => array( 'value' => $chkm_code ) ) ) );
+			$chkm_modules .= '<!-- wp:divi/text ' . serialize_block_attributes( $chkm_attrs ) . " /-->\n";
+		}
+		$builder['divi5'] = chkm_e2e_page(
+			'Divi 5 layout',
+			"<!-- wp:divi/placeholder -->\n<!-- wp:divi/section -->\n<!-- wp:divi/row -->\n<!-- wp:divi/column -->\n"
+			. $chkm_modules
+			. "<!-- /wp:divi/column -->\n<!-- /wp:divi/row -->\n<!-- /wp:divi/section -->\n<!-- /wp:divi/placeholder -->",
+			array_merge( $chkm_divi_meta, array( '_et_pb_use_divi_5' => 'on' ) )
+		);
+	}
+}
+flush_rewrite_rules();
+
 $fixtures = array(
 	'url'            => $chkm_url,
 	'kids_ws'        => $kids,
@@ -182,6 +258,10 @@ $fixtures = array(
 		'Elementary' => $elementary,
 	),
 	'today'          => $today,
+	'pages'          => $pages,
+	'builder_pages'  => $builder,
+	'theme'          => get_stylesheet(),
+	'theme_version'  => $chkm_theme_version,
 );
 $chkm_dir = getenv( 'E2E_DIR' ) ?: '/tmp/chkm-e2e';
 file_put_contents( $chkm_dir . '/fixtures.json', wp_json_encode( $fixtures, JSON_PRETTY_PRINT ) );

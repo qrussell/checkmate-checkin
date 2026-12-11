@@ -41,9 +41,34 @@ Settings (environment variables): `E2E_DIR` (`/tmp/chkm-e2e`), `E2E_URL`
 (`wp_e2e`), `E2E_DB_USER` (`wp`), `E2E_DB_PASSWORD` (`wp`), and
 `E2E_CHROME` to use an installed Chrome instead of Playwright's.
 
+`test_theme.py` puts CheckMate's shortcodes on ordinary pages and checks
+they show inside the active theme, and that a guest can sign up there.
+
+## Under Divi
+
+Set `E2E_THEME_ZIP` to a theme zip and `setup-site.sh` unpacks it into the
+throwaway site and activates it; everything then runs under that theme.
+With Divi, `install.php` also adds a page laid out in the Divi 4 builder
+(`[et_pb_*]` modules) and, on Divi 5, one made of Divi 5 blocks, each with
+one Text module per CheckMate shortcode, and `test_theme.py` checks those
+pages and that the Visual Builder opens on them showing every CheckMate part.
+
+```bash
+E2E_THEME_ZIP=/path/to/Divi.zip tests/e2e/setup-site.sh
+E2E_THEME=Divi python3 -m pytest tests/e2e -q
+```
+
+Divi is a paid theme. Never copy it into this repository (it mirrors to
+public GitHub). CI's `e2e-divi` jobs clone it from the private
+`lab/wp-test-fixtures` project (`themes/divi4/Divi.zip`,
+`themes/divi5/Divi.zip`) with the job's own token, which works only while
+`lab/checkmate-checkin` is on that project's CI/CD job token allowlist
+(Settings → CI/CD → Job token permissions). To test a newer Divi, replace the
+zip there.
+
 Tests share one site, so each uses its own people (names are not reused
 across tests). Run `setup-site.sh` again for a fresh site.
 
-CI runs them in the `e2e` job (the Playwright Docker image and a MariaDB 11
+CI runs them in the `e2e` job, and again under Divi 4 and Divi 5 in `e2e-divi` (the Playwright Docker image and a MariaDB 11
 service). When a test fails, a full-page screenshot of every page it had open
 is saved to `e2e-output/failures/` and kept as a job artifact with the logs.

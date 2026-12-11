@@ -115,6 +115,45 @@ e2e:
       junit: e2e-output/junit.xml
     expire_in: 14 days
 
+# The same browser tests with the Divi theme active, once with Divi 4 and once
+# with Divi 5, plus tests/e2e/test_theme.py's Divi checks: CheckMate's
+# shortcodes inside Divi Builder layouts and in the Visual Builder. Divi is a
+# paid theme, so it lives in the private project lab/wp-test-fixtures
+# (themes/divi4/Divi.zip, themes/divi5/Divi.zip), which this project's job
+# token may clone (that project's CI/CD job token allowlist). No token is
+# stored here, and Divi is unpacked only into the throwaway test site.
+# Skipped when a zip isn't there.
+e2e-divi:
+  extends: e2e
+  parallel:
+    matrix:
+      - DIVI: ["divi4", "divi5"]
+  rules:
+    - if: $CI_PROJECT_PATH != "lab/checkmate-checkin"
+      when: never
+    - !reference [.on_mr_main_tags, rules]
+  variables:
+    E2E_DIR: $CI_PROJECT_DIR/e2e-output
+    E2E_THEME: Divi
+    E2E_THEME_ZIP: /tmp/fixtures/themes/$DIVI/Divi.zip
+  script:
+    - apt-get update -qq
+    - DEBIAN_FRONTEND=noninteractive apt-get install -y -qq git unzip php-cli php-mysql php-xml php-mbstring php-curl php-zip php-intl php-gd curl > /dev/null
+    - |
+      if ! git clone -q --depth 1 "https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/lab/wp-test-fixtures.git" /tmp/fixtures; then
+        echo "Could not clone lab/wp-test-fixtures: add lab/checkmate-checkin to its CI/CD job token allowlist."
+        exit 1
+      fi
+    - |
+      if [ ! -f "$E2E_THEME_ZIP" ]; then
+        echo "No themes/${DIVI}/Divi.zip in lab/wp-test-fixtures: nothing to test."
+        exit 0
+      fi
+    - pip install -q -r tests/e2e/requirements.txt
+    - !reference [.mariadb, before_script]
+    - tests/e2e/setup-site.sh
+    - python3 -m pytest tests/e2e -q --junitxml=e2e-output/junit.xml
+
 # Full WordPress Coding Standards report. Informational: allowed to fail.
 wpcs-report:
   stage: check
