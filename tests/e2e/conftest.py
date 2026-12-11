@@ -66,12 +66,30 @@ class Visitor:
         self.context.add_init_script(
             "try{localStorage.setItem('chkmInstallClosed',String(Date.now()));"
             "localStorage.setItem('chkmPushCardClosed',String(Date.now()))}catch(e){}")
-        # Only the test site: no Gravatar or other outside requests.
-        self.context.route('**/*', lambda route: route.continue_() if route.request.url.startswith(base_url)
-                           or route.request.url.startswith('data:') else route.abort())
+        # Only the test site: no Gravatar or other outside requests. Outside
+        # scripts and styles get an empty answer instead of an error, so pages
+        # that wait for one to load still load (Divi's builder waits for Google Maps).
+        self.context.route('**/*', self._only_the_site)
         self.page = self.context.new_page()
         self.errors = []
-        self.page.on('pageerror', lambda e: self.errors.append('%s: %s' % (self.page.url, e)))
+        self.page.on('pageerror', self._page_error)
+
+    def _page_error(self, error):
+        # Chrome's own note when a theme with cross-document view transitions
+        # (WordPress 7.2's default theme, Ipsum) links to a page that has none,
+        # such as CheckMate's own pages: no page script threw it.
+        if str(error).startswith('Transition was aborted because of invalid state'):
+            return
+        self.errors.append('%s: %s' % (self.page.url, error))
+
+    def _only_the_site(self, route):
+        request = route.request
+        if request.url.startswith(self.base_url) or request.url.startswith('data:'):
+            route.continue_()
+        elif request.resource_type in ('script', 'stylesheet'):
+            route.fulfill(status=200, body='', content_type='text/javascript' if request.resource_type == 'script' else 'text/css')
+        else:
+            route.abort()
 
     def go(self, path):
         self.page.goto(path)
