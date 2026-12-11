@@ -4,7 +4,7 @@ Tags: check-in, event registration, attendance, qr code, kids check-in
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.0-beta.11
+Stable tag: 0.1.0-beta.12
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -78,6 +78,12 @@ English and Spanish (Spain es_ES, and Mexico and Latin America es_MX). CheckMate
 Open the event (or Settings, for the front door code) and use "Make a new secret URL". The old URL and printed QR codes stop working at once; print the new code.
 
 == Changelog ==
+
+= 0.1.0-beta.12 =
+* Preview release of 0.1.0 for testing.
+* Security: an unconfirmed account made with someone else's email can no longer be taken over when the real owner signs in by code or Google.
+* Security: room-limited roles now apply to pass scans, door check and offline devices.
+* Feature: a volunteer with one room is at that room's door without choosing it.
 
 = 0.1.0-beta.11 =
 * Preview release of 0.1.0 for testing.
