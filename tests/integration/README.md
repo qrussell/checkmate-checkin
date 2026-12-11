@@ -9,7 +9,8 @@ other's data.
 The fast unit tests in `tests/*Test.php` stand in for WordPress with stubs and
 check pure functions. Tests here are for anything that reads or writes the
 database or depends on WordPress itself: check-in and check-out, rooms,
-roles and room limits, accounts, sign-in and rate limits.
+roles and room limits, accounts, sign-in and rate limits, privacy export,
+erase and the "Keep old records" clean-up.
 
 ## Run them
 
