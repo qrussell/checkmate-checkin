@@ -523,8 +523,10 @@ function chkm_complete_google_link( $user, array $data ) {
  */
 function chkm_google_sign_in( $user, array $data ) {
 	if ( 0 === strcasecmp( $user->user_email, (string) $data['email'] ) ) {
-		delete_user_meta( $user->ID, 'chkm_unverified' ); // Google confirmed this address.
-		chkm_link_pending_pickups( $user );
+		// Google confirmed this address. An unconfirmed account's password may be someone else's.
+		if ( ! chkm_confirm_email_by_proof( $user, 'google' ) ) {
+			chkm_link_pending_pickups( $user );
+		}
 	}
 	$hold = chkm_account_hold( $user->ID );
 	if ( '' !== $hold ) {

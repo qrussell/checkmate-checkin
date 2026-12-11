@@ -197,13 +197,15 @@ function chkm_offline_roster( $event, array $access ) {
 			$homes[ (int) $row->household_id ]['members'][] = $person;
 		}
 	}
-	$open = array();
+	$open   = array();
+	$limits = $access['staff'] ? chkm_event_room_limits( $event ) : array();
 	foreach ( chkm_get_open_checkins( (int) $event->id ) as $row ) {
 		$item = array(
 			'id'     => (int) $row->id,
 			'member' => (int) $row->member_id,
 		);
-		if ( $access['staff'] ) {
+		// Staff kept to some rooms get names and pickup details only for their rooms' children, as on Who's here.
+		if ( $access['staff'] && chkm_room_limit_allows( $limits, (int) $row->room_id ) ) {
 			$item['name']      = (string) $row->member_name;
 			$item['household'] = (int) $row->household_id;
 			$item['p']         = '' !== (string) $row->pickup_code ? chkm_offline_hash( $salt, chkm_normalize_pickup_code( $row->pickup_code ) ) : '';
@@ -403,9 +405,11 @@ function chkm_offline_sync( $event, array $access, array $items ) {
 			$out['failed'][ $item['ref'] ] = 'not_found';
 			continue;
 		}
-		$code_ok = '' !== (string) $checkin->pickup_code && chkm_pickup_code_matches( $item['code'] ?? '', (string) $checkin->pickup_code );
-		$code_ok = $code_ok || ( $access['staff'] && chkm_card_checkout_allowed( $event ) && chkm_card_matches( (string) ( $item['code'] ?? '' ), $checkin, $event ) );
-		if ( ! $access['check_out'] || ( '' !== (string) $checkin->pickup_code && ! $code_ok && empty( $item['override'] ) ) ) {
+		$code_ok  = '' !== (string) $checkin->pickup_code && chkm_pickup_code_matches( $item['code'] ?? '', (string) $checkin->pickup_code );
+		$code_ok  = $code_ok || ( $access['staff'] && chkm_card_checkout_allowed( $event ) && chkm_card_matches( (string) ( $item['code'] ?? '' ), $checkin, $event ) );
+		$limits   = chkm_event_room_limits( $event );
+		$in_rooms = chkm_room_limit_allows( $limits, (int) $checkin->room_id, ! $limits || chkm_user_can_pick_up( get_current_user_id(), (int) $checkin->household_id ) );
+		if ( ! $access['check_out'] || ! $in_rooms || ( '' !== (string) $checkin->pickup_code && ! $code_ok && empty( $item['override'] ) ) ) {
 			$out['failed'][ $item['ref'] ] = 'not_allowed';
 			continue;
 		}

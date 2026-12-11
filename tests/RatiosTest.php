@@ -15,6 +15,15 @@ final class RatiosTest extends TestCase {
 		$this->assertSame( [], chkm_parse_room_ids( '' ) );
 	}
 
+	public function test_room_limit_allows_own_rooms_and_own_family_only() {
+		$this->assertTrue( chkm_room_limit_allows( [], 5 ), 'No limit: every room.' );
+		$this->assertTrue( chkm_room_limit_allows( [ 3, 7 ], 7 ) );
+		$this->assertTrue( chkm_room_limit_allows( [ 3, 7 ], '3' ) );
+		$this->assertFalse( chkm_room_limit_allows( [ 3, 7 ], 5 ), 'Another room is out.' );
+		$this->assertFalse( chkm_room_limit_allows( [ 3, 7 ], 0 ), 'A child with no room is out too.' );
+		$this->assertTrue( chkm_room_limit_allows( [ 3, 7 ], 5, true ), 'A volunteer still picks up their own child.' );
+	}
+
 	public function test_adults_needed_follow_ratio_and_minimum() {
 		$this->assertSame( 0, chkm_room_staff_needed( self::room( 4, 2 ), 0 ), 'No children, no adults needed.' );
 		$this->assertSame( 2, chkm_room_staff_needed( self::room( 4, 2 ), 1 ), 'Two-adult rule.' );

@@ -717,6 +717,46 @@ function chkm_verify_email( $value ) {
 }
 
 /**
+ * Confirm an account's email because its owner just proved they read that
+ * mailbox some other way than the account's own confirmation link (an emailed
+ * code, or Google).
+ *
+ * An unconfirmed account may have been made by someone else with this email
+ * and a password of their choosing, waiting for the real owner to sign in. So
+ * its password is replaced by one nobody knows and every device is signed out:
+ * the owner signs in by code or Google, or sets a password on the account page.
+ * Does nothing to an account that is already confirmed.
+ *
+ * @param WP_User $user The user.
+ * @param string  $via  How the email was proved: 'code' or 'google'.
+ * @return bool Whether the account was unconfirmed until now.
+ */
+function chkm_confirm_email_by_proof( $user, $via ) {
+	if ( ! $user || ! get_user_meta( $user->ID, 'chkm_unverified', true ) ) {
+		return false;
+	}
+	$had_password = ! get_user_meta( $user->ID, 'chkm_no_password', true );
+	if ( $had_password ) {
+		wp_set_password( wp_generate_password( 32, true, true ), $user->ID );
+		update_user_meta( $user->ID, 'chkm_no_password', 1 );
+	}
+	WP_Session_Tokens::get_instance( $user->ID )->destroy_all();
+	delete_user_meta( $user->ID, 'chkm_unverified' );
+	chkm_log(
+		'email_verified',
+		null,
+		'user',
+		$user->ID,
+		array(
+			'via'              => $via,
+			'password_cleared' => $had_password ? 1 : 0,
+		)
+	);
+	chkm_link_pending_pickups( $user );
+	return true;
+}
+
+/**
  * Accounts waiting for approval.
  *
  * @return WP_User[]

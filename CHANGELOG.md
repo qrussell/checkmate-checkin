@@ -2,6 +2,15 @@
 
 All notable changes to CheckMate. Each version's section is published word for word as the release notes on GitLab and GitHub.
 
+## Unreleased
+
+### Security
+* **An account made in advance with a parent's email can no longer be taken over.** Someone could sign up with another person's email and a password of their own and leave the account unconfirmed. When the real owner later signed in with an emailed code or with Google, CheckMate confirmed that same account and the other person's password kept working. Now confirming an account that way replaces its password with one nobody knows and signs it out everywhere; the owner signs in by code or Google, or sets a new password on the account page. A spreadsheet import also no longer gives a household to an account whose email is not confirmed.
+* **Room-limited roles now hold everywhere, not only on Who's here.** A volunteer kept to some rooms can no longer check out another room's child by scanning the family's pass or pickup code, verify children at another room's door, or check them out from an offline device, and their offline list carries names and pickup details only for their rooms' children. They can still pick up their own children.
+
+### New
+* **The door room is chosen for a volunteer with one room.** At the classroom door, someone kept to a single room is at that room's door without choosing it, and the room list shows only their rooms.
+
 ## 0.1.0-beta.11 (2026-12-10)
 
 **The eleventh preview of CheckMate 0.1.0**: staff verify children at the classroom door, families can be imported from a spreadsheet, rooms get staff-to-child ratios, staff can message a parent from Who's here, and activities can ask for a signed permission slip. Try it on a test or staging site before you rely on it, or try it in your browser first with the demo at https://checkmate.cielocloud.org. Install it from Plugins → Add New Plugin → Upload Plugin with the `checkmate-checkin.zip` below, or over an earlier preview the same way (WordPress offers to replace the installed version). Sites running a preview are offered 0.1.0 as an update when it is released.

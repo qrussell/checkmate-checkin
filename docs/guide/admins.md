@@ -202,7 +202,7 @@ At check-in each child goes to the first room that fits and has space. Guests ar
 
 - **Children per adult** and **Adults at least** on the Rooms tab set a room's ratio. For a nursery with one adult for every 4 babies and a two-adult rule, type **4** and **2**. Leave both empty for no rule.
 - Staff tap **I'm in this room** on **Who's here** (and **Leave room** when they go). Each room shows its adults, and a room with children and fewer adults than it needs turns red with **Needs 1 more adult**. The **Coordinator** screen lists the rooms that are short, such as "Preschool needs 2 more adults (5 children, 0 adults)".
-- To keep a volunteer to their own rooms, open the **People** tab, tap **Rooms: All rooms** under their role, tick their rooms and tap **Save rooms**. On **Who's here** they then see, check out and join only those rooms' children. Tick none for every room. People who can edit the workspace, and check-in stations, always see every room. The change is recorded in the **Log**.
+- To keep a volunteer to their own rooms, open the **People** tab, tap **Rooms: All rooms** under their role, tick their rooms and tap **Save rooms**. On **Who's here** they then see, check out and join only those rooms' children. The same holds when they scan a family's pass or pickup code, at the classroom door (they can stand only at their own rooms' doors, and with one room it is chosen for them) and on an offline device. They can still pick up their own children. Tick none for every room. People who can edit the workspace, and check-in stations, always see every room. The change is recorded in the **Log**.
 
 ## 5. Activities and QR codes
 
