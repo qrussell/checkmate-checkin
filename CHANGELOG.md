@@ -2,7 +2,9 @@
 
 All notable changes to CheckMate. Each version's section is published word for word as the release notes on GitLab and GitHub.
 
-## Unreleased
+## 0.1.0-beta.12 (2026-12-11)
+
+**The twelfth preview of CheckMate 0.1.0**, a security update: an account made in advance with someone else's email can no longer be taken over, and volunteers kept to some rooms are now held to those rooms everywhere, including scanning, the classroom door and offline devices. Update every site running an earlier preview. Try it on a test or staging site before you rely on it, or try it in your browser first with the demo at https://checkmate.cielocloud.org. Install it from Plugins → Add New Plugin → Upload Plugin with the `checkmate-checkin.zip` below, or over an earlier preview the same way (WordPress offers to replace the installed version). Sites running a preview are offered 0.1.0 as an update when it is released.
 
 ### Security
 * **An account made in advance with a parent's email can no longer be taken over.** Someone could sign up with another person's email and a password of their own and leave the account unconfirmed. When the real owner later signed in with an emailed code or with Google, CheckMate confirmed that same account and the other person's password kept working. Now confirming an account that way replaces its password with one nobody knows and signs it out everywhere; the owner signs in by code or Google, or sets a new password on the account page. A spreadsheet import also no longer gives a household to an account whose email is not confirmed.
