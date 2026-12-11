@@ -14,6 +14,7 @@ from playwright.sync_api import sync_playwright
 
 E2E_DIR = os.environ.get('E2E_DIR', '/tmp/chkm-e2e')
 SITE = os.path.join(E2E_DIR, 'site')
+ROOT = os.path.realpath(os.path.join(os.path.dirname(__file__), '..', '..'))
 
 PHONE = dict(viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True,
              user_agent='Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 '
@@ -78,7 +79,8 @@ class Visitor:
         return self.page
 
     def login(self, user, password=None):
-        self.go('/wp-login.php')
+        # Straight to the app, so people without wp-admin never land on WordPress's profile page.
+        self.go('/wp-login.php?redirect_to=' + self.base_url + '/checkmate/app/')
         self.page.fill('#user_login', user)
         self.page.fill('#user_pass', password or user + 'pass')
         self.page.click('#wp-submit')
