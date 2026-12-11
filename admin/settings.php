@@ -17,7 +17,7 @@ define( 'CHKM_SETTINGS_OPTION', 'chkm_settings' );
 /**
  * Saved settings merged over the defaults.
  *
- * @return array{delete_on_uninstall: bool, self_serve: bool, self_serve_limit: int, offline: bool, offline_days: int, photos: bool, screening_days: int}
+ * @return array{delete_on_uninstall: bool, self_serve: bool, self_serve_limit: int, offline: bool, offline_days: int, photos: bool, screening_days: int, proxy: string, proxy_ips: string, keep_attendance: int, keep_slips: int, keep_messages: int, keep_log: int}
  */
 function chkm_get_settings() {
 	$saved = get_option( CHKM_SETTINGS_OPTION, array() );
@@ -32,6 +32,12 @@ function chkm_get_settings() {
 			'offline_days'        => 7,
 			'photos'              => false,
 			'screening_days'      => 14,
+			'proxy'               => 'none',
+			'proxy_ips'           => '',
+			'keep_attendance'     => 0,
+			'keep_slips'          => 0,
+			'keep_messages'       => 0,
+			'keep_log'            => 0,
 		),
 		is_array( $saved ) ? $saved : array()
 	);
@@ -249,6 +255,12 @@ function chkm_sanitize_settings( $input ) {
 		'offline_days'        => max( 1, min( 30, absint( $input['offline_days'] ?? 7 ) ) ),
 		'photos'              => ! empty( $input['photos'] ),
 		'screening_days'      => max( 1, min( 90, absint( $input['screening_days'] ?? 14 ) ) ),
+		'proxy'               => in_array( $input['proxy'] ?? 'none', array( 'none', 'cloudflare', 'custom' ), true ) ? $input['proxy'] : 'none',
+		'proxy_ips'           => implode( "\n", chkm_parse_proxy_list( (string) ( $input['proxy_ips'] ?? '' ) ) ),
+		'keep_attendance'     => chkm_clean_retention( $input['keep_attendance'] ?? 0 ),
+		'keep_slips'          => chkm_clean_retention( $input['keep_slips'] ?? 0 ),
+		'keep_messages'       => chkm_clean_retention( $input['keep_messages'] ?? 0 ),
+		'keep_log'            => chkm_clean_retention( $input['keep_log'] ?? 0 ),
 	);
 }
 
@@ -678,6 +690,58 @@ function chkm_render_settings_page() {
 						<input type="number" min="1" max="90" id="chkm-screening-days" class="small-text" name="<?php echo esc_attr( CHKM_SETTINGS_OPTION ); ?>[screening_days]" value="<?php echo esc_attr( (string) $settings['screening_days'] ); ?>">
 						<?php esc_html_e( 'days', 'checkmate-checkin' ); ?>
 						<p class="description"><?php esc_html_e( 'Activities can ask yes or no health or screening questions at check-in. Only the result is kept with each check-in (passed, or let in by staff with the question that was flagged), shown to staff who may see medical notes, and wiped after this many days. Individual answers are never stored.', 'checkmate-checkin' ); ?></p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Keep old records', 'checkmate-checkin' ); ?></th>
+					<td>
+						<?php foreach ( chkm_retention_kinds() as $chkm_key => $chkm_label ) : ?>
+							<p>
+								<label for="chkm-<?php echo esc_attr( $chkm_key ); ?>"><?php echo esc_html( $chkm_label ); ?></label>
+								<select id="chkm-<?php echo esc_attr( $chkm_key ); ?>" name="<?php echo esc_attr( CHKM_SETTINGS_OPTION ); ?>[<?php echo esc_attr( $chkm_key ); ?>]">
+									<?php foreach ( chkm_retention_choices() as $chkm_months => $chkm_choice ) : ?>
+										<option value="<?php echo esc_attr( (string) $chkm_months ); ?>" <?php selected( (int) $settings[ $chkm_key ], $chkm_months ); ?>><?php echo esc_html( $chkm_choice ); ?></option>
+									<?php endforeach; ?>
+								</select>
+							</p>
+						<?php endforeach; ?>
+						<p class="description"><?php esc_html_e( 'Everything is kept forever until you choose otherwise. Once a day, older records go: attendance keeps its counts for reports, but names, signatures, phone numbers, pickup codes and notes are removed from it; signed permission slips are deleted, so families sign again next time; urgent messages, the change log and the list of who was messaged are deleted. Households and accounts are never removed by this. Check what your organization, insurer or local law asks you to keep, especially for children\'s attendance, before you shorten these. To remove one person\'s data, use Tools → Erase Personal Data.', 'checkmate-checkin' ); ?></p>
+						<?php $chkm_last = get_option( 'chkm_retention_last' ); ?>
+						<?php if ( is_array( $chkm_last ) && ! empty( $chkm_last['at'] ) ) : ?>
+							<p class="description">
+								<?php
+								/* translators: 1: date, 2: attendance rows, 3: slips, 4: messages, 5: log entries */
+								echo esc_html( sprintf( __( 'Last clean-up %1$s: names removed from %2$d attendance records, %3$d slips, %4$d messages and %5$d log entries deleted.', 'checkmate-checkin' ), get_date_from_gmt( $chkm_last['at'], get_option( 'date_format' ) ), (int) ( $chkm_last['keep_attendance'] ?? 0 ), (int) ( $chkm_last['keep_slips'] ?? 0 ), (int) ( $chkm_last['keep_messages'] ?? 0 ), (int) ( $chkm_last['keep_log'] ?? 0 ) ) );
+								?>
+							</p>
+						<?php endif; ?>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><label for="chkm-proxy"><?php esc_html_e( 'Visitor addresses', 'checkmate-checkin' ); ?></label></th>
+					<td>
+						<select id="chkm-proxy" name="<?php echo esc_attr( CHKM_SETTINGS_OPTION ); ?>[proxy]">
+							<option value="none" <?php selected( $settings['proxy'], 'none' ); ?>><?php esc_html_e( 'Visitors reach this site directly', 'checkmate-checkin' ); ?></option>
+							<option value="cloudflare" <?php selected( $settings['proxy'], 'cloudflare' ); ?>><?php esc_html_e( 'The site is behind Cloudflare', 'checkmate-checkin' ); ?></option>
+							<option value="custom" <?php selected( $settings['proxy'], 'custom' ); ?>><?php esc_html_e( 'The site is behind another proxy or load balancer', 'checkmate-checkin' ); ?></option>
+						</select>
+						<p>
+							<label for="chkm-proxy-ips"><?php esc_html_e( 'Trusted proxy addresses (one per line; ranges like 10.0.0.0/8 work)', 'checkmate-checkin' ); ?></label><br>
+							<textarea id="chkm-proxy-ips" class="regular-text code" rows="3" name="<?php echo esc_attr( CHKM_SETTINGS_OPTION ); ?>[proxy_ips]"><?php echo esc_textarea( $settings['proxy_ips'] ); ?></textarea>
+						</p>
+						<?php $chkm_seen = chkm_proxy_detected(); ?>
+						<?php if ( 'cloudflare' === $chkm_seen ) : ?>
+							<p class="chkm-warning"><?php esc_html_e( 'This page came through Cloudflare. Choose "The site is behind Cloudflare", or every visitor looks like one of Cloudflare\'s addresses and a few wrong codes can make many people wait.', 'checkmate-checkin' ); ?></p>
+						<?php elseif ( 'proxy' === $chkm_seen ) : ?>
+							<p class="chkm-warning"><?php esc_html_e( 'This page came through a proxy. If your host puts one in front of the site, choose "another proxy" and add its address, so each visitor is counted on their own.', 'checkmate-checkin' ); ?></p>
+						<?php endif; ?>
+						<p class="description">
+							<?php
+							/* translators: %s: an IP address */
+							echo esc_html( sprintf( __( 'Your address as CheckMate sees it: %s.', 'checkmate-checkin' ), chkm_client_ip() ) );
+							?>
+							<?php esc_html_e( 'CheckMate limits wrong codes, wrong passwords and sign-ups by address to stop guessing. Phones on one Wi-Fi share one address, so check-in stations, signed-in people and phones that have used their family\'s code before are counted on their own and keep working when strangers on the same Wi-Fi make mistakes. Behind Cloudflare or a proxy, every visitor arrives from the proxy\'s address unless you say so here. The forwarded address is believed only from Cloudflare\'s own addresses or the proxies you list, so visitors can\'t fake it.', 'checkmate-checkin' ); ?>
+						</p>
 					</td>
 				</tr>
 				<tr>

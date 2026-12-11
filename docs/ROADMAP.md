@@ -1,6 +1,6 @@
 # CheckMate roadmap
 
-Last updated 2026-12-09, after the preview 0.1.0-beta.10. Each step ends with a merge request reviewed before merge. Ten previews, 0.1.0-beta.1 to 0.1.0-beta.10, were released from 2026-12-07 to 2026-12-09, and everything marked done below is in them; the [changelog](../CHANGELOG.md) lists each preview's changes. 0.1.0 follows once it has been tried on real devices.
+Last updated 2026-12-11, after the preview 0.1.0-beta.12. Each step ends with a merge request reviewed before merge. Twelve previews, 0.1.0-beta.1 to 0.1.0-beta.12, were released from 2026-12-07 to 2026-12-11, and everything marked done below is in them; the [changelog](../CHANGELOG.md) lists each preview's changes. 0.1.0 follows once it has been tried on real devices.
 
 Want something on this list sooner, or something that is missing? See [Reporting issues](CONTRIBUTING.md#asking-for-a-feature).
 
@@ -19,9 +19,10 @@ flowchart LR
     P6["Phase 6<br/>reminders, photos,<br/>screening"]:::done
     E["Easy start<br/>setup wizard, templates,<br/>practice mode, urgent message"]:::done
     T["Toward 0.1.0<br/>real-device field test,<br/>coding standards"]:::now
-    N["Next<br/>import, permission slips,<br/>notify a parent, ratios"]:::now
+    N["Next<br/>import, permission slips,<br/>notify a parent, ratios"]:::done
+    PR["Privacy tools,<br/>fair limits on shared Wi-Fi"]:::now
     L["Later<br/>one at a time"]:::later
-    F --> R --> C --> P1 --> P2 --> P3 --> P4 --> P5 --> P6 --> E --> T --> N --> L
+    F --> R --> C --> P1 --> P2 --> P3 --> P4 --> P5 --> P6 --> E --> N --> PR --> T --> L
 
     classDef done fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
     classDef now fill:#fff3c4,stroke:#f9a825,color:#5d4037
@@ -52,6 +53,8 @@ Green is done and released in a preview, yellow is in progress, blue is planned,
 | Easy start (0.1.0-beta.6) | See [Direction: an easy first Sunday](#direction-an-easy-first-sunday): setup wizard, ready-made programs, practice mode, urgent message to families, phone notifications first (Telnyx as a text option), quicker dates of birth |
 | Check in with the family's pass (0.1.0-beta.7) | Scan the family pass to check in and the pickup code QR to check out, a per-activity choice of who checks people in, QR scanning on iPhone, iPad and Firefox, printable QR posters |
 | Upkeep (0.1.0-beta.8 to 0.1.0-beta.10) | Tested with WordPress 7.2, a guest check-in warning fixed, the plugin's author shown as Cielo Cloud Plugins |
+| Door check, import and more (0.1.0-beta.11) | Verify children at the classroom door, import families from a spreadsheet, staff-to-child ratios, message a parent from Who's here, signed permission slips, limit a role to some rooms, the Playground demo |
+| Security update (0.1.0-beta.12) | Accounts made in advance with someone else's email can't be taken over; room-limited roles hold everywhere |
 
 ## Phase 1: Workspaces and permissions (merged)
 
@@ -185,17 +188,14 @@ Activating CheckMate used to create no workspace, activity or rooms, so a new ad
 
 ## Next
 
-Started 2026-12-09.
-
 | Item | Why |
 |---|---|
-| Try it in the browser: a WordPress Playground demo on the website, a ready church with sample data, opened from one link | Lets a church try CheckMate before installing anything |
-| Signed permission slips: forms on an activity or registration, signed on the parent's phone with name and time, signed or pending shown on Who's here, with reminders | Paperless consent; Safehold's main feature |
-| Import families from a spreadsheet: CSV with column mapping, and ready-made mappings for KidCheck and Planning Center exports | Switching should not mean retyping every family |
-| Notify a parent from Who's here: a notification to the installed app, text as fallback, built on the phone notifications released in 0.1.0-beta.6 | The paperless pager |
-| Staff-to-child ratios per room, with an out-of-ratio warning on Who's here | Most church safety policies ask for it |
+| Privacy tools: WordPress's Export and Erase Personal Data cover CheckMate, suggested privacy policy text, and an optional "Keep old records" clean-up (off by default) | Families can ask for their data or for it to be erased, and old records don't pile up forever |
+| Fair limits on shared Wi-Fi: stations, signed-in people and phones that used their family's code count on their own; a setting for sites behind Cloudflare or another proxy | A few wrong codes on the church Wi-Fi no longer make everyone wait |
 | Short how-to videos (about 30 seconds per job) in the guide and behind the ? hints, and an in-app quick card for volunteers | Training a team in 15 minutes |
-| Limit a role to certain rooms (a nursery volunteer sees only the nursery) | Kids; Safehold already does this |
+| Run the end-to-end checks automatically in CI instead of by hand | Catch breakage before a release |
+
+The items started on 2026-12-09 (Playground demo, permission slips, import, notify a parent, ratios, rooms per role) shipped in 0.1.0-beta.11.
 
 ## Later, one at a time
 

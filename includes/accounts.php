@@ -478,21 +478,15 @@ function chkm_account_hold( $user_id ) {
 	return '';
 }
 
-/** The visitor's IP address, for rate limits. */
-function chkm_client_ip() {
-	return isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
-}
-
 /**
- * Transient keys counting wrong passwords for an account and for this visitor.
+ * Transient key counting wrong passwords for an account.
  *
  * @param string $login Username or email typed.
- * @return array{user: string, ip: string}
+ * @return array{user: string}
  */
 function chkm_signin_keys( $login ) {
 	return array(
 		'user' => 'chkm_lf_u_' . md5( strtolower( trim( (string) $login ) ) . wp_salt( 'nonce' ) ),
-		'ip'   => 'chkm_lf_i_' . md5( chkm_client_ip() . wp_salt( 'nonce' ) ),
 	);
 }
 
@@ -504,7 +498,7 @@ function chkm_signin_keys( $login ) {
  */
 function chkm_signin_locked( $login ) {
 	$keys = chkm_signin_keys( $login );
-	return (int) get_transient( $keys['user'] ) >= CHKM_SIGNIN_USER_LIMIT || (int) get_transient( $keys['ip'] ) >= CHKM_SIGNIN_IP_LIMIT;
+	return (int) get_transient( $keys['user'] ) >= CHKM_SIGNIN_USER_LIMIT || chkm_rate_failures_exceeded( 'signin', CHKM_SIGNIN_IP_LIMIT, CHKM_SIGNIN_IP_LIMIT );
 }
 
 /**
@@ -540,7 +534,7 @@ function chkm_count_signin_failure( $login ) {
 	$keys = chkm_signin_keys( $login );
 	$user = (int) get_transient( $keys['user'] ) + 1;
 	set_transient( $keys['user'], $user, CHKM_SIGNIN_WINDOW );
-	set_transient( $keys['ip'], (int) get_transient( $keys['ip'] ) + 1, CHKM_SIGNIN_WINDOW );
+	chkm_rate_count_failure( 'signin', CHKM_SIGNIN_WINDOW );
 	if ( CHKM_SIGNIN_USER_LIMIT === $user ) {
 		$account = chkm_user_by_login( $login );
 		if ( $account && is_email( $account->user_email ) ) {

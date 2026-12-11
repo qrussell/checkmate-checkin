@@ -50,10 +50,18 @@ Further down:
 - **Self-serve workspaces**: lets any signed-in member start their own workspace (a potluck sheet, for example) as a draft that an admin approves, with **New workspace** on the app's Home. Off by default.
 - **Emergency access second approval**: makes an admin's emergency look inside a workspace wait for a second admin.
 - **Offline check-in**: lets stations keep working when the internet drops. Read the yellow warning first: the day's check-in list is then kept, encrypted, on stations and on the phones of people who run check-in. Members' phones never get it.
+- **Keep old records**: how long to keep names on attendance, signed permission slips, urgent messages and the change log. Every choice is **Forever** until you change it. Once a day, older records go: attendance keeps its counts for reports with names, signatures, phone numbers, pickup codes and notes removed; the other three are deleted. Households and accounts are never removed this way. Check what your organization, insurer or local law asks you to keep first, especially for children's attendance.
+- **Visitor addresses**: if your site is behind Cloudflare or another proxy (your host will know), say so here. Otherwise every visitor seems to come from the proxy's address and a few wrong codes can make many people wait. The page warns you when it sees Cloudflare and the setting is off.
 - **When the plugin is deleted**: leave unticked so your records survive a reinstall.
 - **Site roles** at the bottom is a reminder of what each kind of admin can do.
 
 Click **Save Changes** when you are done.
+
+### Privacy: a family's data, your privacy policy and wrong-code limits
+
+- **Copy or erase one person's data.** WordPress's own **Tools → Export Personal Data** and **Tools → Erase Personal Data** include CheckMate. Enter the person's email: the export lists their account details, households they keep and the people in them, pickup lists that name them, registrations, permission slips, volunteer shifts, urgent messages to their family, their changes in the log and their family's attendance. Erasing deletes a household they keep alone, with its people and photos. A household they share with another parent stays with that parent and they are taken off it. Attendance, slips and registrations keep their counts with names, signatures, phone numbers and codes removed. An entry saying someone must **not** pick a child up, and the change log, are kept for the children's safety and accountability; the tool tells you when it keeps something.
+- **Privacy policy text.** **Settings → Privacy → Policy Guide** has suggested CheckMate text for your privacy policy: what is collected, why, who sees it, messages, cookies and people's rights. Copy it into your policy and fill in how long you keep records.
+- **Wrong codes on shared Wi-Fi.** To stop guessing, CheckMate pauses check-in by code after 20 wrong codes in 10 minutes from one network address, and password sign-in after 20 wrong passwords in 15 minutes. Everyone on the building's Wi-Fi shares one address, so check-in stations, signed-in people and phones that have used their family's code here before are counted on their own (10 wrong codes each) and keep working when strangers on the same Wi-Fi make mistakes.
 
 ### Branding: your logo and colors
 

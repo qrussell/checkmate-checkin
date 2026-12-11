@@ -188,7 +188,8 @@ function chkm_typed() {
 }
 
 /**
- * Count one try of something from this visitor; true when over the limit.
+ * Count one try of something from this visitor (their account, known device
+ * or network; see chkm_rate_identity()); true when over the limit.
  *
  * @param string $what   Bucket name.
  * @param int    $limit  Tries allowed.
@@ -196,10 +197,11 @@ function chkm_typed() {
  * @return bool
  */
 function chkm_too_many( $what, $limit, $window ) {
-	$key   = 'chkm_rl_' . $what . '_' . md5( chkm_client_ip() . wp_salt( 'nonce' ) );
+	$who   = chkm_rate_identity();
+	$key   = chkm_rate_key( $what, $who['key'] );
 	$count = (int) get_transient( $key ) + 1;
 	set_transient( $key, $count, $window );
-	return $count > $limit;
+	return $count > chkm_rate_limit_for( $limit, $who['kind'] );
 }
 
 // ---------------------------------------------------------------------------

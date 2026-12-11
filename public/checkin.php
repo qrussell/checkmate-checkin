@@ -463,6 +463,11 @@ function chkm_handle_checkin_code() {
 		chkm_count_code_failure();
 		chkm_checkin_fail( $event, __( "We couldn't find that code for this event. Check it and try again.", 'checkmate-checkin' ) );
 	}
+	if ( 'household' === $session['kind'] ) {
+		// This phone knows its family's code: from now on its typos count on
+		// their own, not with the whole building's Wi-Fi.
+		chkm_remember_device( 'h', (int) $session['household_id'] );
+	}
 	$session['event_id'] = (int) $event->id;
 	chkm_checkin_redirect( $event, array( 'chkm_s' => chkm_checkin_session_start( $session ) ) );
 }
@@ -845,19 +850,13 @@ function chkm_handle_checkin_first() {
 }
 
 /**
- * Whether this visitor has sent too many guest check-ins lately. Counts the attempt.
+ * Whether this visitor (their account, station, known device or network)
+ * has sent too many guest check-ins lately. Counts the attempt.
  *
  * @return bool
  */
 function chkm_guest_checkin_rate_limited() {
-	$ip   = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
-	$key  = 'chkm_rlg_' . md5( $ip . wp_salt( 'nonce' ) );
-	$hits = (int) get_transient( $key );
-	if ( $hits >= CHKM_GUEST_CHECKIN_RATE_LIMIT ) {
-		return true;
-	}
-	set_transient( $key, $hits + 1, 10 * MINUTE_IN_SECONDS );
-	return false;
+	return chkm_rate_attempt( 'guest', CHKM_GUEST_CHECKIN_RATE_LIMIT, 10 * MINUTE_IN_SECONDS );
 }
 
 add_action( 'admin_post_chkm_checkin_guest', 'chkm_handle_checkin_guest' );

@@ -2,6 +2,18 @@
 
 All notable changes to CheckMate. Each version's section is published word for word as the release notes on GitLab and GitHub.
 
+## Unreleased
+
+### New
+* **WordPress's privacy tools cover CheckMate.** **Tools → Export Personal Data** now includes everything CheckMate holds for an email address: account details, households and their people, pickup lists, registrations, attendance, permission slips, volunteer shifts, urgent messages and the person's changes in the log. **Tools → Erase Personal Data** deletes a household the person keeps alone, with its people and photos, takes them off a household they share with another parent, and removes names, signatures, phone numbers and codes from attendance, slips and registrations while keeping the counts. A record that someone must not pick a child up, and the change log, are kept for the children's safety, and the tool says so.
+* **Suggested privacy policy text.** **Settings → Privacy → Policy Guide** offers CheckMate text for your privacy policy.
+* **Keep old records.** A new setting chooses how long to keep names on attendance, signed permission slips, urgent messages and the change log (6 months to 7 years). It is **Forever** for everything until you change it, so nothing is deleted by the update.
+* **Sites behind Cloudflare or a proxy.** A new **Visitor addresses** setting reads each visitor's real address from Cloudflare or a proxy you trust, and the settings page warns when it sees Cloudflare and the setting is off.
+
+### Fixes
+* **A few wrong codes on the church Wi-Fi no longer make everyone wait.** Phones on one Wi-Fi share one address, and 20 wrong codes from it paused check-in by code for everyone for 10 minutes. Now check-in stations, signed-in people and phones that have used their family's code here before count on their own (10 wrong codes each), and keep working when others on the same network are paused. Unknown visitors are limited as before. Wrong passwords, sign-ups and guest check-ins are counted the same way; stations get three times as many guest check-ins and sign-ups.
+* **Deleting the plugin with "Delete all ..." ticked now also removes** the QR poster choices, locked-account notes and "received at the door" choices.
+
 ## 0.1.0-beta.12 (2026-12-11)
 
 **The twelfth preview of CheckMate 0.1.0**, a security update: an account made in advance with someone else's email can no longer be taken over, and volunteers kept to some rooms are now held to those rooms everywhere, including scanning, the classroom door and offline devices. Update every site running an earlier preview. Try it on a test or staging site before you rely on it, or try it in your browser first with the demo at https://checkmate.cielocloud.org. Install it from Plugins → Add New Plugin → Upload Plugin with the `checkmate-checkin.zip` below, or over an earlier preview the same way (WordPress offers to replace the installed version). Sites running a preview are offered 0.1.0 as an update when it is released.
