@@ -24,6 +24,8 @@ Where things live in the plugin, for people changing the code. To report a bug o
 * `includes/notify-parent.php`: "Message parent" on Who's here (templates, chkm_send_message(), logged as parent_messaged against the check-in)
 * `includes/slips.php`: permission slips (events.slip_text, slips table keyed by a hash of the text, attendance.slip signed|on_file|staff), checked like screening in the check-in handlers
 * `includes/ratios.php`: staff-to-child ratios (rooms.ratio, rooms.min_staff), "I'm in this room" (room_staff) and room-limited roles (workspace_people.room_ids, chkm_room_limit_allows()) used by Who's here, check-out by scan, door check, offline lists and the Coordinator screen
+* `includes/limits.php`: the visitor's real address (chkm_client_ip(), trusted proxy or Cloudflare from Settings → Visitor addresses), the signed known-device cookie `chkm_device` and rate-limit identities (station, signed-in user, known device or network) used by wrong codes, wrong passwords, sign-ups and guest check-ins
+* `includes/privacy.php`: WordPress Export/Erase Personal Data hooks, suggested privacy policy text, and the daily "Keep old records" clean-up (cron chkm_retention_cleanup; settings keep_attendance, keep_slips, keep_messages, keep_log in months, 0 = forever)
 * `includes/import.php` and `admin/import.php`: a workspace's Import tab (CSV of families from KidCheck, Planning Center or any spreadsheet: column guessing, grouping into households, matching by email or phone, `household_workspaces`, claiming an imported household on sign-up)
 * `admin/households.php`: CheckMate → People (households of one's own workspaces, CSV export, accounts waiting for approval)
 * `templates/`: the page a QR code opens and the sign-up page

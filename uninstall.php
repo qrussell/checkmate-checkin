@@ -2,7 +2,7 @@
 /**
  * Runs when the plugin is deleted from the Plugins screen. Roles, the site-wide
  * secret key, text message credentials, the app notification key and devices,
- * and the Google client are always removed. Organizations,
+ * the Google client and the scheduled clean-ups are always removed. Organizations,
  * workspaces (with their roles, people and templates), activities, households,
  * members, authorized adults, attendance, registrations, rooms, volunteer
  * positions, shifts and blockout dates, photos, and the change log are
@@ -28,6 +28,8 @@ foreach ( array( 'chkm_push_subs', 'chkm_push_endpoint' ) as $chkm_meta ) {
 wp_clear_scheduled_hook( 'chkm_shift_reminders' );
 wp_clear_scheduled_hook( 'chkm_registration_reminders' );
 wp_clear_scheduled_hook( 'chkm_screening_cleanup' );
+wp_clear_scheduled_hook( 'chkm_retention_cleanup' );
+delete_option( 'chkm_flush_rewrites' );
 
 $chkm_opts = get_option( 'chkm_settings', array() );
 if ( empty( $chkm_opts['delete_on_uninstall'] ) ) {
@@ -58,7 +60,9 @@ delete_option( 'chkm_draft_wanted_modules' );
 delete_option( 'chkm_org_branding' );
 delete_option( 'chkm_app_page' );
 delete_option( 'chkm_send_alerts_granted' );
+delete_option( 'chkm_poster_choices' );
+delete_option( 'chkm_retention_last' );
 $wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE 'chkm\_suspended\_from\_%'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-foreach ( array( 'chkm_unverified', 'chkm_pending', 'chkm_no_password', 'chkm_phone', 'chkm_contact_pref' ) as $chkm_meta ) {
+foreach ( array( 'chkm_unverified', 'chkm_pending', 'chkm_no_password', 'chkm_phone', 'chkm_contact_pref', 'chkm_locked', 'chkm_locked_reason', 'chkm_received_via' ) as $chkm_meta ) {
 	delete_metadata( 'user', 0, $chkm_meta, '', true );
 }

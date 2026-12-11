@@ -78,6 +78,11 @@ if ( ! function_exists( 'apply_filters' ) ) {
 	}
 }
 function add_filter() {}
+if ( ! function_exists( 'esc_html__' ) ) {
+	function esc_html__( $text, $domain = null ) {
+		return htmlspecialchars( (string) $text, ENT_QUOTES, 'UTF-8' );
+	}
+}
 function add_shortcode() {}
 function wp_timezone() {
 	return new DateTimeZone( $GLOBALS['chkm_test_tz'] ?? 'UTC' );
@@ -122,6 +127,7 @@ final class Chkm_Test_Wpdb {
 $GLOBALS['wpdb'] = new Chkm_Test_Wpdb();
 
 require_once dirname( __DIR__ ) . '/includes/helpers.php';
+require_once dirname( __DIR__ ) . '/includes/limits.php';
 require_once dirname( __DIR__ ) . '/includes/roles.php';
 require_once dirname( __DIR__ ) . '/includes/db.php';
 require_once dirname( __DIR__ ) . '/includes/workspaces.php';
@@ -160,3 +166,4 @@ require_once dirname( __DIR__ ) . '/includes/posters.php';
 require_once dirname( __DIR__ ) . '/includes/import.php';
 require_once dirname( __DIR__ ) . '/includes/ratios.php';
 require_once dirname( __DIR__ ) . '/includes/notify-parent.php';
+require_once dirname( __DIR__ ) . '/includes/privacy.php';

@@ -116,7 +116,7 @@ function chkm_slip_signatures( $event, array $ids ) {
 function chkm_record_slip( $event, array $person, $signer ) {
 	global $wpdb;
 	$name = isset( $person['name'] ) ? (string) $person['name'] : chkm_person_name( (string) ( $person['first_name'] ?? '' ), (string) ( $person['last_name'] ?? '' ) );
-	$ip   = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+	$ip   = chkm_client_ip();
 	$ok   = $wpdb->insert(
 		chkm_table( 'slips' ),
 		array(

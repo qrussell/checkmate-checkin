@@ -25,6 +25,7 @@ define( 'CHKM_URL', plugin_dir_url( __FILE__ ) );
 
 // 2. FILES
 require_once CHKM_DIR . 'includes/helpers.php';
+require_once CHKM_DIR . 'includes/limits.php';
 require_once CHKM_DIR . 'includes/ui.php';
 require_once CHKM_DIR . 'includes/branding.php';
 require_once CHKM_DIR . 'includes/mail.php';
@@ -63,6 +64,7 @@ require_once CHKM_DIR . 'includes/posters.php';
 require_once CHKM_DIR . 'includes/import.php';
 require_once CHKM_DIR . 'includes/ratios.php';
 require_once CHKM_DIR . 'includes/notify-parent.php';
+require_once CHKM_DIR . 'includes/privacy.php';
 require_once CHKM_DIR . 'public/registration.php';
 require_once CHKM_DIR . 'public/checkin.php';
 require_once CHKM_DIR . 'public/account.php';

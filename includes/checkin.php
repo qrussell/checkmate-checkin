@@ -28,8 +28,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 /** Most people checked in or out in one go. */
 define( 'CHKM_MAX_PEOPLE_PER_CHECKIN', 12 );
 
-/** Wrong codes one visitor can type in 10 minutes before being asked to wait. */
+/** Wrong codes from one network address (visitors not known here) in 10 minutes before they must wait. */
 define( 'CHKM_CODE_FAILURE_LIMIT', 20 );
+
+/** Wrong codes in 10 minutes before a signed-in person or known phone must wait. */
+define( 'CHKM_CODE_FAILURE_OWN_LIMIT', 10 );
 
 /** How long a code, once typed, keeps the household or registration open on that device. */
 define( 'CHKM_CHECKIN_SESSION_SECONDS', 15 * MINUTE_IN_SECONDS );
@@ -784,27 +787,23 @@ function chkm_get_registration_by_code( $event_id, $code ) {
 // Limits
 // ---------------------------------------------------------------------------
 
-/** Transient key that counts wrong codes from this visitor. */
-function chkm_code_failure_key() {
-	$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
-	return 'chkm_cf_' . md5( $ip . wp_salt( 'nonce' ) );
-}
-
 /**
- * Whether this visitor typed too many wrong codes lately. Only wrong codes
- * count, so a family at a busy door sharing the building's Wi-Fi isn't
- * blocked by everyone else checking in.
+ * Whether whoever is typing has had too many wrong codes lately. Only wrong
+ * codes count. A station, a signed-in person or a phone that has used its
+ * family's code here before counts on its own (CHKM_CODE_FAILURE_OWN_LIMIT),
+ * so a stranger's guesses on the building's Wi-Fi don't lock out the
+ * families who come every week; other visitors share their network's count
+ * (CHKM_CODE_FAILURE_LIMIT), as before. See includes/limits.php.
  *
  * @return bool
  */
 function chkm_code_failures_exceeded() {
-	return (int) get_transient( chkm_code_failure_key() ) >= CHKM_CODE_FAILURE_LIMIT;
+	return chkm_rate_failures_exceeded( 'code', CHKM_CODE_FAILURE_OWN_LIMIT, CHKM_CODE_FAILURE_LIMIT );
 }
 
-/** Count one wrong code from this visitor. */
+/** Count one wrong code from whoever is typing. */
 function chkm_count_code_failure() {
-	$key = chkm_code_failure_key();
-	set_transient( $key, (int) get_transient( $key ) + 1, 10 * MINUTE_IN_SECONDS );
+	chkm_rate_count_failure( 'code', 10 * MINUTE_IN_SECONDS );
 }
 
 /**

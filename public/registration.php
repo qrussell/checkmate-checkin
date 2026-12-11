@@ -78,19 +78,13 @@ function chkm_unstash_form() {
 }
 
 /**
- * Whether this visitor has sent too many sign-ups lately. Counts the attempt.
+ * Whether this visitor (their account, station, known device or network)
+ * has sent too many sign-ups lately. Counts the attempt.
  *
  * @return bool
  */
 function chkm_registration_rate_limited() {
-	$ip   = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
-	$key  = 'chkm_rl_' . md5( $ip . wp_salt( 'nonce' ) );
-	$hits = (int) get_transient( $key );
-	if ( $hits >= CHKM_REGISTRATION_RATE_LIMIT ) {
-		return true;
-	}
-	set_transient( $key, $hits + 1, 10 * MINUTE_IN_SECONDS );
-	return false;
+	return chkm_rate_attempt( 'signup', CHKM_REGISTRATION_RATE_LIMIT, 10 * MINUTE_IN_SECONDS );
 }
 
 /**
