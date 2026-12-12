@@ -2005,8 +2005,9 @@ function chkm_render_checkin_roster( $event ) {
 			)
 		);
 	}
-	$can_message = $me && ! chkm_acting_station() && chkm_can_in_event( 'message_people', $event );
+	$can_message = $me && ! chkm_acting_station() && chkm_can_in_event( 'message_people', $event ) && chkm_messaging_on( (int) $event->workspace_id );
 	$messaged    = $can_message ? chkm_parent_messages_for( (int) $event->workspace_id, wp_list_pluck( $open, 'id' ) ) : array();
+	$threads     = $can_message ? chkm_conversations_for_rows( $event, $open ) : array();
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which row to point at after a send.
 	$just_sent = isset( $_GET['chkm_msg'] ) ? absint( $_GET['chkm_msg'] ) : 0;
 	$cards     = chkm_event_card_settings( $event );
@@ -2028,6 +2029,11 @@ function chkm_render_checkin_roster( $event ) {
 	?>
 	<div class="chkm-section">
 		<p><a href="<?php echo esc_url( chkm_checkin_page_url( $event ) ); ?>">&larr; <?php esc_html_e( 'Back to check-in', 'checkmate-checkin' ); ?></a></p>
+		<?php
+		if ( $can_message ) {
+			chkm_render_roster_reply_notice( $event );
+		}
+		?>
 		<?php chkm_render_checkout_code_box( $event, $can_out ); ?>
 		<h2>
 			<?php
@@ -2234,6 +2240,7 @@ function chkm_render_checkin_roster( $event ) {
 						</form>
 					<?php endif; ?>
 					<?php if ( $can_message ) : ?>
+						<?php chkm_render_row_conversation( $threads[ (int) $row->id ] ?? null ); ?>
 						<?php chkm_render_parent_message( $event, $row, $messaged[ (int) $row->id ] ?? null, $just_sent === (int) $row->id ); ?>
 					<?php endif; ?>
 					<?php if ( $can_out ) : ?>

@@ -501,6 +501,10 @@ function chkm_send_alert( array $target, $message, $template = 'custom' ) {
 		$text_results  = array();
 		$devices       = chkm_alert_push_devices( $r['user_ids'] );
 		$pushed        = 0;
+		// Kept in the family's conversation; its link lets them reply in the app.
+		$conversation = chkm_conversation_note_urgent( $message, (array) ( $r['attendance_ids'] ?? array() ) );
+		$link         = $conversation ? chkm_conversation_url( $conversation ) : chkm_app_url();
+		$reply        = $conversation ? chkm_conversation_reply_line( $link ) : $link;
 		if ( ! $practice ) {
 			// Urgent: a notification AND an email AND a text, whatever arrived first.
 			foreach ( array_unique( array_map( 'absint', $r['user_ids'] ) ) as $uid ) {
@@ -509,7 +513,7 @@ function chkm_send_alert( array $target, $message, $template = 'custom' ) {
 					array(
 						'title' => $subject,
 						'body'  => $message,
-						'url'   => chkm_app_url(),
+						'url'   => $link,
 						'tag'   => 'chkm-alert-' . $alert_id,
 					),
 					array(
@@ -522,13 +526,13 @@ function chkm_send_alert( array $target, $message, $template = 'custom' ) {
 			$why = sprintf( __( 'You get this because %1$s is checked in at %2$s.', 'checkmate-checkin' ), implode( ', ', $r['people'] ), $target['place'] );
 			/* translators: 1: sender's name, 2: time */
 			$by   = sprintf( __( 'Sent by %1$s at %2$s.', 'checkmate-checkin' ), $sender->display_name, $time );
-			$body = $message . "\n\n" . $why . "\n\n" . $by . "\n\n" . chkm_app_url();
+			$body = $message . "\n\n" . $why . "\n\n" . $by . "\n\n" . $reply;
 			foreach ( $r['emails'] as $email ) {
 				$email_results[] = chkm_mail( $email, $subject, $body, array( 'X-Priority: 1 (Highest)', 'Importance: High' ), array(), $org_id );
 			}
 			if ( $texts ) {
 				foreach ( $r['phones'] as $phone ) {
-					$text_results[] = chkm_send_text( $phone, $sms );
+					$text_results[] = chkm_send_text( $phone, $sms . ( $conversation ? ' ' . $reply : '' ) );
 				}
 			}
 		}

@@ -245,7 +245,8 @@ function chkm_send_app_service_worker() {
  * @param bool $runs       They may run a check-in station somewhere.
  * @param bool $coordinates They manage activities, registrations or reports somewhere.
  * @param array $more      Also: pass (they have a household), schedule (they
- *                         volunteer), signup (something is open for sign-up).
+ *                         volunteer), signup (something is open for sign-up),
+ *                         messages (conversations with staff or families).
  * @return array<string, string>
  */
 function chkm_app_screens( $signed_in, $runs, $coordinates, array $more = array() ) {
@@ -261,6 +262,9 @@ function chkm_app_screens( $signed_in, $runs, $coordinates, array $more = array(
 	}
 	if ( in_array( 'signup', $more, true ) ) {
 		$screens['signup'] = __( 'Sign up', 'checkmate-checkin' );
+	}
+	if ( in_array( 'messages', $more, true ) ) {
+		$screens['messages'] = __( 'Messages', 'checkmate-checkin' );
 	}
 	$screens['household'] = __( 'Household', 'checkmate-checkin' );
 	if ( $runs ) {
@@ -284,6 +288,7 @@ function chkm_app_screen_icon( $screen ) {
 		'pass'        => 'dashicons-id',
 		'schedule'    => 'dashicons-calendar-alt',
 		'signup'      => 'dashicons-clipboard',
+		'messages'    => 'dashicons-format-chat',
 		'household'   => 'dashicons-groups',
 		'station'     => 'dashicons-tablet',
 		'coordinator' => 'dashicons-chart-bar',
@@ -473,6 +478,9 @@ function chkm_app_state() {
 		if ( chkm_app_signup_events() ) {
 			$more[] = 'signup';
 		}
+		if ( chkm_app_has_messages( $uid ) ) {
+			$more[] = 'messages';
+		}
 	}
 	$menu = chkm_app_screens(
 		(bool) $uid,
@@ -489,6 +497,9 @@ function chkm_app_state() {
 	}
 	if ( $station ) {
 		$screen = in_array( $screen, array( 'checkin', 'exit' ), true ) ? $screen : 'station_home';
+	} elseif ( 'messages' === $screen && ( $uid || chkm_app_request_has_reply_key() ) ) {
+		// A family's reply link works signed out; signed in, the screen checks access itself.
+		$screen = 'messages';
 	} elseif ( ! $uid ) {
 		$screen = 'signin';
 	} elseif ( 'workspaces' === $screen && chkm_app_may_manage_workspaces() ) {
@@ -595,6 +606,9 @@ function chkm_render_app_screen( array $state ) {
 		case 'notifications':
 			chkm_render_app_notifications();
 			break;
+		case 'messages':
+			chkm_render_app_messages();
+			break;
 		case 'station_home':
 			chkm_render_station_home( $state['station'] );
 			break;
@@ -664,6 +678,7 @@ function chkm_render_app_home() {
 		echo esc_html( sprintf( __( 'Hi, %s', 'checkmate-checkin' ), $user->display_name ) );
 		?>
 	</h1>
+	<?php chkm_render_messages_home_card(); ?>
 	<?php chkm_render_pickup_code_cards(); ?>
 	<?php chkm_render_ready_checklist( true ); ?>
 	<?php chkm_render_push_card(); ?>

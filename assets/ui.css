@@ -1550,3 +1550,102 @@ label.chkm-choice small {
 	padding: 4px 12px;
 	font-size: 0.9rem;
 }
+
+/* Conversations with families (public/app-messages.php). */
+.chkm-conv {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	margin: 16px 0;
+	padding: 0;
+	list-style: none;
+}
+
+.chkm-conv-msg {
+	max-width: 85%;
+	padding: 8px 12px;
+	border: 1px solid var(--chkm-line);
+	border-radius: var(--chkm-radius);
+}
+
+.chkm-conv-mine {
+	align-self: flex-end;
+	background: var(--chkm-primary-soft);
+}
+
+.chkm-conv-kind-urgent {
+	border-color: var(--chkm-danger);
+	background: var(--chkm-danger-soft);
+}
+
+.chkm-conv-kind-received {
+	background: var(--chkm-in-soft);
+}
+
+.chkm-conv-meta {
+	margin: 0 0 4px;
+	color: var(--chkm-muted);
+	font-size: 0.85rem;
+}
+
+.chkm-conv-body {
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+
+.chkm-conv-meta .chkm-badge,
+.chkm-conv-new {
+	display: inline-block;
+	margin-right: 6px;
+	padding: 1px 8px;
+	border-radius: 999px;
+	background: var(--chkm-primary);
+	color: var(--chkm-primary-ink);
+	font-size: 0.8rem;
+	font-weight: 700;
+}
+
+.chkm-conv-list {
+	margin: 0 0 16px;
+	padding: 0;
+	list-style: none;
+}
+
+.chkm-conv-list li {
+	border-bottom: 1px solid var(--chkm-line);
+}
+
+.chkm-conv-list a {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	padding: 10px 0;
+	color: inherit;
+	text-decoration: none;
+}
+
+.chkm-conv-list a > span {
+	color: var(--chkm-muted);
+	font-size: 0.9rem;
+}
+
+.chkm-conv-unread strong {
+	font-weight: 800;
+}
+
+.chkm-conv-row {
+	margin: 8px 0;
+	overflow-wrap: anywhere;
+}
+
+.chkm-conv-row a {
+	margin-left: 6px;
+}
+
+.chkm-reply-notify form {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	align-items: center;
+	margin: 8px 0;
+}

@@ -321,12 +321,10 @@ function chkm_door_notify( $event, array $rows ) {
 			continue;
 		}
 		$text = chkm_door_received_text( $event->title, $names );
+		$tos  = array();
 		foreach ( chkm_household_user_ids( $hid ) as $user_id ) {
 			$user = get_userdata( $user_id );
-			if ( ! $user ) {
-				continue;
-			}
-			$to = chkm_received_recipient(
+			$to   = $user ? chkm_received_recipient(
 				chkm_received_choice( $user_id ),
 				array(
 					'user_id' => $user_id,
@@ -334,16 +332,37 @@ function chkm_door_notify( $event, array $rows ) {
 					'phone'   => (string) $household->phone,
 					'prefers' => (string) $household->contact_method,
 				)
-			);
-			if ( ! $to ) {
-				continue;
+			) : null;
+			if ( $to ) {
+				$tos[] = $to;
 			}
+		}
+		if ( ! $tos ) {
+			continue;
+		}
+		// Kept in the family's conversation (once, not per account), so they can reply.
+		$conversation = chkm_conversation_note_received(
+			$event,
+			array_values(
+				array_filter(
+					$rows,
+					function ( $row ) use ( $hid ) {
+						return (int) $row->household_id === (int) $hid;
+					}
+				)
+			),
+			$text['short']
+		);
+		$url          = $conversation ? chkm_conversation_url( $conversation ) : chkm_app_url();
+		foreach ( $tos as $to ) {
 			chkm_send_message(
 				$to,
 				array(
 					'subject'      => $text['subject'],
 					'short'        => $text['short'],
-					'url'          => chkm_app_url(),
+					'text'         => $conversation ? $text['short'] . ' ' . chkm_conversation_reply_line( $url ) : '',
+					'body'         => $conversation ? $text['short'] . "\n\n" . chkm_conversation_reply_line( $url ) : '',
+					'url'          => $url,
 					'tag'          => 'chkm-received-' . (int) $event->id,
 					'workspace_id' => (int) $event->workspace_id,
 					'event_id'     => (int) $event->id,

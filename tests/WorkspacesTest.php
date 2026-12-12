@@ -66,7 +66,7 @@ final class WorkspacesTest extends TestCase {
 		$this->assertSame( 'public', $ws['audience'] );
 		$this->assertSame( '#2e7d32', $ws['color'] );
 		$this->assertSame( 'smiley', $ws['icon'] );
-		$this->assertSame( [ 'checkin', 'secure_pickup', 'rooms', 'labels' ], json_decode( $ws['modules'], true ) );
+		$this->assertSame( [ 'checkin', 'secure_pickup', 'rooms', 'labels', 'messaging' ], json_decode( $ws['modules'], true ) );
 		$this->assertSame( 'active', $ws['status'] );
 
 		$ws = chkm_sanitize_workspace(

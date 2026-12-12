@@ -77,6 +77,14 @@
  *                    notification (and on how many devices), and
  *                    when someone in the family tapped "Got it". No contact
  *                    details are copied in.
+ * conversations      One per family (or guest check-in) per activity session:
+ *                    the staff messages about their children and their
+ *                    replies (see includes/conversations.php), who it is
+ *                    about, its rooms, the key of its reply link, and
+ *                    whether the family or the staff have something unread.
+ * conversation_messages
+ *                    The messages of a conversation: from staff or family,
+ *                    the kind (message, urgent, received, reply), who wrote.
  *
  * A weekly activity (repeat_weekly) has a session each week on its start
  * weekday; attendance rows carry the session's date (session_date), so each
@@ -91,7 +99,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** Bump when the schema below changes; chkm_maybe_upgrade() then runs dbDelta. */
-define( 'CHKM_DB_VERSION', '18' );
+define( 'CHKM_DB_VERSION', '19' );
 
 /** Option that holds the id of the organization new events belong to by default. */
 define( 'CHKM_DEFAULT_ORG_OPTION', 'chkm_default_organization_id' );
@@ -109,7 +117,7 @@ function chkm_table( $name ) {
 
 /** Table short names, in creation order. */
 function chkm_table_names() {
-	return array( 'organizations', 'organization_people', 'user_logins', 'invites', 'access_grants', 'stations', 'workspaces', 'workspace_roles', 'workspace_people', 'audit_log', 'households', 'members', 'authorized_adults', 'household_workspaces', 'events', 'attendance', 'slips', 'registrations', 'registration_people', 'rooms', 'room_staff', 'positions', 'assignments', 'blockouts', 'alerts', 'alert_recipients' );
+	return array( 'organizations', 'organization_people', 'user_logins', 'invites', 'access_grants', 'stations', 'workspaces', 'workspace_roles', 'workspace_people', 'audit_log', 'households', 'members', 'authorized_adults', 'household_workspaces', 'events', 'attendance', 'slips', 'registrations', 'registration_people', 'rooms', 'room_staff', 'positions', 'assignments', 'blockouts', 'alerts', 'alert_recipients', 'conversations', 'conversation_messages' );
 }
 
 /**
@@ -572,6 +580,44 @@ function chkm_schema( $prefix, $collate ) {
   PRIMARY KEY  (id),
   KEY alert_id (alert_id),
   KEY household_id (household_id)
+) {$collate};",
+		"CREATE TABLE {$t}conversations (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  workspace_id bigint(20) unsigned NOT NULL,
+  event_id bigint(20) unsigned NOT NULL,
+  session_date date DEFAULT NULL,
+  household_id bigint(20) unsigned DEFAULT NULL,
+  checkin_id bigint(20) unsigned NOT NULL DEFAULT 0,
+  label varchar(191) NOT NULL DEFAULT '',
+  people varchar(255) NOT NULL DEFAULT '',
+  room_ids varchar(191) NOT NULL DEFAULT '',
+  reply_key char(32) NOT NULL,
+  practice tinyint(1) NOT NULL DEFAULT 0,
+  last_from varchar(10) NOT NULL DEFAULT '',
+  staff_unread tinyint(1) NOT NULL DEFAULT 0,
+  staff_seen_by bigint(20) unsigned DEFAULT NULL,
+  staff_seen_at datetime DEFAULT NULL,
+  family_unread tinyint(1) NOT NULL DEFAULT 0,
+  created_at datetime NOT NULL,
+  last_at datetime NOT NULL,
+  PRIMARY KEY  (id),
+  UNIQUE KEY reply_key (reply_key),
+  KEY event_household (event_id,household_id),
+  KEY checkin_id (checkin_id),
+  KEY workspace_last (workspace_id,last_at),
+  KEY household_id (household_id)
+) {$collate};",
+		"CREATE TABLE {$t}conversation_messages (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  conversation_id bigint(20) unsigned NOT NULL,
+  sender varchar(10) NOT NULL,
+  kind varchar(10) NOT NULL DEFAULT 'message',
+  user_id bigint(20) unsigned DEFAULT NULL,
+  sender_name varchar(191) NOT NULL DEFAULT '',
+  body text NOT NULL,
+  created_at datetime NOT NULL,
+  PRIMARY KEY  (id),
+  KEY conversation_id (conversation_id)
 ) {$collate};",
 	);
 }

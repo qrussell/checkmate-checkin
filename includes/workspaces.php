@@ -155,9 +155,9 @@ function chkm_workspace_modules() {
 			'available'   => true,
 		),
 		'messaging'     => array(
-			'label'       => __( 'Messaging', 'checkmate-checkin' ),
-			'description' => __( 'Email and text people in the workspace.', 'checkmate-checkin' ),
-			'available'   => false,
+			'label'       => __( 'Messages with families', 'checkmate-checkin' ),
+			'description' => __( 'Staff message the family of someone checked in, and the family replies in the app. Every conversation is shared with the workspace owner and staff, and kept in the log.', 'checkmate-checkin' ),
+			'available'   => true,
 		),
 	);
 }
@@ -186,7 +186,7 @@ function chkm_workspace_types() {
 		'kids'       => array(
 			'label'    => __( 'Kids check-in', 'checkmate-checkin' ),
 			'example'  => __( 'Sunday school, nursery, youth night', 'checkmate-checkin' ),
-			'modules'  => array( 'checkin', 'secure_pickup', 'rooms', 'labels' ),
+			'modules'  => array( 'checkin', 'secure_pickup', 'rooms', 'labels', 'messaging' ),
 			'audience' => 'public',
 			'preset'   => 'kids',
 			'color'    => '#2e7d32',
@@ -195,7 +195,7 @@ function chkm_workspace_types() {
 		'event'      => array(
 			'label'    => __( 'Event registration', 'checkmate-checkin' ),
 			'example'  => __( 'VBS, retreat, banquet, class', 'checkmate-checkin' ),
-			'modules'  => array( 'registration', 'checkin' ),
+			'modules'  => array( 'registration', 'checkin', 'messaging' ),
 			'audience' => 'public',
 			'preset'   => 'general',
 			'color'    => '#1565c0',
@@ -204,7 +204,7 @@ function chkm_workspace_types() {
 		'volunteer'  => array(
 			'label'    => __( 'Volunteer management', 'checkmate-checkin' ),
 			'example'  => __( 'Greeters, kitchen, kids team', 'checkmate-checkin' ),
-			'modules'  => array( 'checkin', 'volunteers' ),
+			'modules'  => array( 'checkin', 'volunteers', 'messaging' ),
 			'audience' => 'members',
 			'preset'   => 'general',
 			'color'    => '#6a1b9a',
@@ -222,7 +222,7 @@ function chkm_workspace_types() {
 		'roster'     => array(
 			'label'    => __( 'Membership roster', 'checkmate-checkin' ),
 			'example'  => __( 'Daycare, school class, club', 'checkmate-checkin' ),
-			'modules'  => array( 'checkin', 'secure_pickup', 'rooms' ),
+			'modules'  => array( 'checkin', 'secure_pickup', 'rooms', 'messaging' ),
 			'audience' => 'invited',
 			'preset'   => 'kids',
 			'color'    => '#00838f',
@@ -231,7 +231,7 @@ function chkm_workspace_types() {
 		'attendance' => array(
 			'label'    => __( 'General attendance', 'checkmate-checkin' ),
 			'example'  => __( 'Small groups, classes, meetings', 'checkmate-checkin' ),
-			'modules'  => array( 'checkin' ),
+			'modules'  => array( 'checkin', 'messaging' ),
 			'audience' => 'public',
 			'preset'   => 'general',
 			'color'    => '#546e7a',

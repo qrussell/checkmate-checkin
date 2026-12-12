@@ -64,7 +64,7 @@ function chkm_retention_kinds() {
 	return array(
 		'keep_attendance' => __( 'Names on attendance', 'checkmate-checkin' ),
 		'keep_slips'      => __( 'Signed permission slips', 'checkmate-checkin' ),
-		'keep_messages'   => __( 'Urgent messages and who they went to', 'checkmate-checkin' ),
+		'keep_messages'   => __( 'Urgent messages, conversations with families, and who they went to', 'checkmate-checkin' ),
 		'keep_log'        => __( 'Change log', 'checkmate-checkin' ),
 	);
 }
@@ -156,6 +156,26 @@ function chkm_run_retention_cleanup( $now = null ) {
 			$in = implode( ',', $ids );
 			$wpdb->query( "DELETE FROM {$recipients} WHERE alert_id IN ({$in})" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery -- integers only.
 			$wpdb->query( "DELETE FROM {$alerts} WHERE id IN ({$in})" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery -- integers only.
+			$done['keep_messages'] += count( $ids );
+			if ( count( $ids ) < CHKM_RETENTION_BATCH ) {
+				break;
+			}
+		}
+	}
+
+	$cut = chkm_retention_cutoff( $settings['keep_messages'] ?? 0, $now );
+	if ( '' !== $cut ) {
+		$conv = chkm_table( 'conversations' );
+		$msgs = chkm_table( 'conversation_messages' );
+		for ( $i = 0; $i < $batches; $i++ ) {
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery -- table name from chkm_table().
+			$ids = array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT id FROM {$conv} WHERE last_at < %s ORDER BY id LIMIT %d", $cut, CHKM_RETENTION_BATCH ) ) );
+			if ( ! $ids ) {
+				break;
+			}
+			$in = implode( ',', $ids );
+			$wpdb->query( "DELETE FROM {$msgs} WHERE conversation_id IN ({$in})" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery -- integers only.
+			$wpdb->query( "DELETE FROM {$conv} WHERE id IN ({$in})" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery -- integers only.
 			$done['keep_messages'] += count( $ids );
 			if ( count( $ids ) < CHKM_RETENTION_BATCH ) {
 				break;
@@ -540,6 +560,20 @@ function chkm_privacy_export( $email, $page = 1 ) {
 					)
 				);
 			}
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names from chkm_table(); $in holds integers only.
+			foreach ( (array) $wpdb->get_results( "SELECT m.id, m.sender, m.body, m.created_at, c.people FROM {$t( 'conversation_messages' )} m JOIN {$t( 'conversations' )} c ON c.id = m.conversation_id WHERE c.household_id IN {$in} ORDER BY m.id" ) as $m ) {
+				$items[] = chkm_privacy_item(
+					'conversations',
+					__( 'CheckMate conversations with staff', 'checkmate-checkin' ),
+					(string) $m->id,
+					array(
+						__( 'Sent', 'checkmate-checkin' )  => $m->created_at,
+						__( 'From', 'checkmate-checkin' )  => 'family' === $m->sender ? __( 'Family', 'checkmate-checkin' ) : __( 'Staff', 'checkmate-checkin' ),
+						__( 'About', 'checkmate-checkin' ) => $m->people,
+						__( 'Message', 'checkmate-checkin' ) => $m->body,
+					)
+				);
+			}
 			break;
 		case 7: // What they did, from the change log.
 			if ( $uid ) {
@@ -634,6 +668,12 @@ function chkm_erase_household( $household_id ) {
 	$reg_ids = array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT id FROM {$t( 'registrations' )} WHERE household_id = %d", $hid ) ) );
 	chkm_erase_registrations( $reg_ids, true );
 	$wpdb->query( $wpdb->prepare( "UPDATE {$t( 'alert_recipients' )} SET label = %s, people = '', user_ids = '', household_id = NULL WHERE household_id = %d", $gone, $hid ) );
+	$conv_ids = array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT id FROM {$t( 'conversations' )} WHERE household_id = %d", $hid ) ) );
+	if ( $conv_ids ) {
+		$in = implode( ',', $conv_ids );
+		$wpdb->query( "DELETE FROM {$t( 'conversation_messages' )} WHERE conversation_id IN ({$in})" );
+		$wpdb->query( "DELETE FROM {$t( 'conversations' )} WHERE id IN ({$in})" );
+	}
 	foreach ( array( 'members', 'authorized_adults', 'household_workspaces', 'invites' ) as $table ) {
 		$wpdb->delete( $t( $table ), array( 'household_id' => $hid ) );
 	}

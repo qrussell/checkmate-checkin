@@ -53,6 +53,7 @@ function chkm_message_fallback_plan( $pushed, array $to, array $msg, $can_text )
  * @param array $msg subject (email and notification title), body (email),
  *                   short (notification and text; the subject when empty),
  *                   push (the notification's text when it should differ from short),
+ *                   text (the text message when it should differ from short),
  *                   url (opened when the notification is tapped), tag,
  *                   workspace_id, event_id, org_id (email branding),
  *                   urgent, push_only, email_too (email even after a text).
@@ -75,6 +76,7 @@ function chkm_send_message( array $to, array $msg ) {
 			'body'         => '',
 			'short'        => '',
 			'push'         => '',
+			'text'         => '',
 			'url'          => '',
 			'tag'          => '',
 			'workspace_id' => 0,
@@ -125,7 +127,7 @@ function chkm_send_message( array $to, array $msg ) {
 
 	$plan = chkm_message_fallback_plan( $out['push'], $to, $msg, chkm_can_send_texts() );
 	if ( $plan['text'] ) {
-		$out['text'] = chkm_send_text( $to['phone'], $short );
+		$out['text'] = chkm_send_text( $to['phone'], '' !== $msg['text'] ? $msg['text'] : $short );
 	}
 	if ( $plan['email'] && ( ! $out['text'] || ! empty( $msg['urgent'] ) || ! empty( $msg['email_too'] ) ) ) {
 		$out['email'] = (bool) chkm_mail( $to['email'], $msg['subject'], '' !== $msg['body'] ? $msg['body'] : $short, '', array(), $msg['org_id'] );

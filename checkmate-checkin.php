@@ -66,6 +66,7 @@ require_once CHKM_DIR . 'includes/posters.php';
 require_once CHKM_DIR . 'includes/import.php';
 require_once CHKM_DIR . 'includes/ratios.php';
 require_once CHKM_DIR . 'includes/notify-parent.php';
+require_once CHKM_DIR . 'includes/conversations.php';
 require_once CHKM_DIR . 'includes/privacy.php';
 require_once CHKM_DIR . 'public/registration.php';
 require_once CHKM_DIR . 'public/checkin.php';
@@ -76,6 +77,7 @@ require_once CHKM_DIR . 'public/app-manage.php';
 require_once CHKM_DIR . 'public/app-users.php';
 require_once CHKM_DIR . 'public/app-alerts.php';
 require_once CHKM_DIR . 'public/app-push.php';
+require_once CHKM_DIR . 'public/app-messages.php';
 require_once CHKM_DIR . 'admin/settings.php';
 require_once CHKM_DIR . 'admin/setup.php';
 require_once CHKM_DIR . 'admin/workspaces.php';
@@ -165,6 +167,7 @@ function chkm_maybe_upgrade() {
 	chkm_assign_workspace_owners();
 	chkm_remove_obsolete_roles();
 	chkm_grant_send_alerts_to_messengers();
+	chkm_conversations_upgrade();
 	update_option( 'chkm_db_version', CHKM_DB_VERSION );
 	update_option( 'chkm_flush_rewrites', 1 );
 }
