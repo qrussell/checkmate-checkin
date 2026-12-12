@@ -27,7 +27,7 @@ Go to **CheckMate → Settings**. Only WordPress Administrators and CheckMate Ma
 
 ![CheckMate Settings: the front door QR code at the top](images/admin-settings.png)
 
-At the top is the **front door QR code**. It opens a page listing every open activity, so one printed sign at the entrance works for all of them. Use **Download PNG**, **Download SVG** or **Print sign**. The address contains a secret key: keep it off public web pages, and use **Make a new secret URL** if it was shared too widely (old printed codes then stop working).
+At the top is the **front door QR code**. It opens a page listing every open activity, so one printed sign at the entrance works for all of them. Use **Download PNG**, **Download SVG** or **Print poster**, which makes a themed "Check in here" poster in your colors and logo (see [Print a QR poster](#print-a-qr-poster)). The address contains a secret key: keep it off public web pages, and use **Make a new secret URL** if it was shared too widely (old printed codes then stop working).
 
 ![General settings: organization name, kind, app and sign-in addresses, and new accounts](images/admin-settings-options.png)
 

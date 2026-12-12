@@ -37,3 +37,17 @@ def test_workspace_sign_up_link_opens_im_new(visitor, fx):
     phone.go(link.rstrip('/') + '/join/')
     assert 'view=signup' in phone.page.url, phone.page.url
     assert 'Email me a code' in phone.text()
+
+
+def test_front_door_poster(visitor):
+    v = visitor('desktop', user='admin')
+    v.go('/wp-admin/admin.php?page=chkm-settings')
+    link = v.page.locator('a', has_text='Print poster')
+    assert link.count() == 1
+    response = v.page.goto(link.get_attribute('href'))
+    v.page.wait_for_load_state('networkidle')
+    assert response.status == 200
+    text = v.page.locator('main.chkm-poster-sheet').inner_text()
+    assert 'CHECK IN HERE' in text.upper() or 'Check in here' in text
+    assert 'Kids at church (suggested)' in v.page.locator('select[name=theme]').inner_text()
+    assert_clean(v, 'front door poster')

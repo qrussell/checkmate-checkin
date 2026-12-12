@@ -1404,3 +1404,135 @@ function chkm_render_workspace_poster_page() {
 		)
 	);
 }
+
+// ---------------------------------------------------------------------------
+// The site's front-door poster: the code that lists every open activity
+// ---------------------------------------------------------------------------
+
+/**
+ * The theme the front-door poster starts with: kids at church (or a
+ * classroom at a school or daycare) when the site runs kids check-in, else
+ * the event look.
+ *
+ * @return string Theme key.
+ */
+function chkm_site_poster_auto_theme() {
+	global $wpdb;
+	$table = chkm_table( 'workspaces' );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- table name from chkm_table(); one count when the poster page opens.
+	$kids = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table} WHERE ws_type IN ('kids','roster') AND status NOT IN ('archived','suspended')" );
+	if ( ! $kids ) {
+		return 'celebration';
+	}
+	$org = chkm_get_organization( chkm_default_organization_id() );
+	return $org && in_array( (string) $org->org_type, array( 'school', 'daycare' ), true ) ? 'classroom' : 'kids_church';
+}
+
+/**
+ * The theme chosen for the front-door poster, or the automatic one.
+ *
+ * @return string
+ */
+function chkm_site_poster_theme_for() {
+	$choices = (array) get_option( CHKM_POSTER_OPTION, array() );
+	$key     = (string) ( $choices['site'] ?? '' );
+	return isset( chkm_poster_themes()[ $key ] ) ? $key : chkm_site_poster_auto_theme();
+}
+
+/**
+ * The texts on the front-door poster.
+ *
+ * @param array  $theme Theme (see chkm_poster_themes()).
+ * @param string $org   Organization name.
+ * @return array<string,string>
+ */
+function chkm_site_poster_texts( array $theme, $org ) {
+	$kids  = ! empty( $theme['kids'] );
+	$texts = array(
+		'title'   => __( 'Check in here', 'checkmate-checkin' ),
+		'ribbon'  => (string) $theme['ribbon'],
+		/* translators: %s: organization name */
+		'welcome' => sprintf( __( 'Welcome to %s! Scan to see what is open and check in.', 'checkmate-checkin' ), $org ),
+		'when'    => '',
+		'scan'    => __( 'Scan with your phone camera to check in', 'checkmate-checkin' ),
+		'note1'   => __( 'Check-ins are kept private and secure with CheckMate.', 'checkmate-checkin' ),
+		'note2'   => $kids
+			? __( 'Need help? Just ask any of our kids volunteers!', 'checkmate-checkin' )
+			: __( 'Need help? Just ask anyone on our team!', 'checkmate-checkin' ),
+		'step1'   => __( 'Open camera', 'checkmate-checkin' ),
+		'step1b'  => __( "Open your phone's camera", 'checkmate-checkin' ),
+		'step2'   => __( 'Scan the code', 'checkmate-checkin' ),
+		'step2b'  => __( 'Point it at the QR code', 'checkmate-checkin' ),
+		'step3'   => __( 'Pick one', 'checkmate-checkin' ),
+		'step3b'  => __( 'Choose what you are here for', 'checkmate-checkin' ),
+		'step4'   => __( 'Check in', 'checkmate-checkin' ),
+		'step4b'  => $kids ? __( 'Pick your kids or fill out the form', 'checkmate-checkin' ) : __( 'Pick your name or fill out the form', 'checkmate-checkin' ),
+		'footer'  => $org,
+	);
+	/**
+	 * Filter the front-door poster's texts.
+	 *
+	 * @param array $texts Texts by field.
+	 */
+	return apply_filters( 'chkm_site_poster_texts', $texts );
+}
+
+/**
+ * Link to the front-door poster page.
+ *
+ * @return string
+ */
+function chkm_site_poster_url() {
+	return add_query_arg(
+		array(
+			'action'   => 'chkm_site_poster',
+			'_wpnonce' => wp_create_nonce( 'chkm_site_poster' ),
+		),
+		admin_url( 'admin-post.php' )
+	);
+}
+
+add_action( 'admin_post_chkm_site_poster', 'chkm_render_site_poster_page' );
+/** The front-door poster page, for those who manage CheckMate's settings. */
+function chkm_render_site_poster_page() {
+	check_admin_referer( 'chkm_site_poster' );
+	if ( ! current_user_can( CHKM_CAP_MANAGE_SETTINGS ) ) {
+		wp_die( esc_html__( 'You are not allowed to do that.', 'checkmate-checkin' ), 403 );
+	}
+	$themes = chkm_poster_themes();
+	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- checked above.
+	if ( isset( $_GET['theme'] ) ) {
+		$picked = sanitize_key( wp_unslash( $_GET['theme'] ) );
+		chkm_poster_save_theme( 'site', 'auto' === $picked ? '' : $picked );
+	}
+	$theme = isset( $_GET['theme'] ) ? sanitize_key( wp_unslash( $_GET['theme'] ) ) : '';
+	// phpcs:enable WordPress.Security.NonceVerification.Recommended
+	$theme = isset( $themes[ $theme ] ) ? $theme : chkm_site_poster_theme_for();
+	$paper = chkm_poster_requested_paper();
+	$name  = chkm_organization_name();
+	chkm_poster_page(
+		array(
+			'name'    => $name,
+			'heading' => __( 'Front door poster', 'checkmate-checkin' ),
+			'help'    => __( 'The code opens a page listing every open activity, so one printed poster works for all of them. Every printed copy works until you make a new secret URL for the front door.', 'checkmate-checkin' ),
+			'fields'  => array(
+				'action'   => 'chkm_site_poster',
+				'_wpnonce' => wp_create_nonce( 'chkm_site_poster' ),
+			),
+			'auto'    => chkm_site_poster_auto_theme(),
+			'theme'   => $theme,
+			'paper'   => $paper,
+			'svg'     => chkm_poster_draw(
+				array(
+					'title'  => __( 'Check in here', 'checkmate-checkin' ),
+					'url'    => chkm_checkin_url(),
+					'org_id' => 0,
+					'texts'  => 'chkm_site_poster_texts',
+				),
+				$theme,
+				$paper
+			),
+			'file'    => 'checkmate-' . sanitize_title( $name ) . '-front-door-poster',
+		)
+	);
+}

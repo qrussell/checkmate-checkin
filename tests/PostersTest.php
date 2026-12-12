@@ -63,6 +63,15 @@ final class PostersTest extends TestCase {
 		$this->assertSame( '', chkm_workspace_poster_texts( $ws, 'join', chkm_poster_themes()['simple'], 'x' )['ribbon'] );
 	}
 
+	public function test_front_door_poster_words() {
+		$kids = chkm_site_poster_texts( chkm_poster_themes()['kids_church'], 'Grace Church' );
+		$this->assertSame( 'Check in here', $kids['title'] );
+		$this->assertSame( 'Pick your kids or fill out the form', $kids['step4b'] );
+		$this->assertStringContainsString( 'Grace Church', $kids['welcome'] );
+		$all = chkm_site_poster_texts( chkm_poster_themes()['celebration'], 'Grace Church' );
+		$this->assertSame( 'Pick your name or fill out the form', $all['step4b'] );
+	}
+
 	public function test_every_theme_drawing_exists() {
 		foreach ( chkm_poster_themes() as $key => $theme ) {
 			foreach ( array_merge( $theme['sides'], $theme['title'] ) as $p ) {
