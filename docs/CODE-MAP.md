@@ -6,6 +6,7 @@ Where things live in the plugin, for people changing the code. To report a bug o
 * `includes/`: helpers, site roles and capabilities, database tables, workspaces (types, modules, workspace roles and `chkm_can()` permission checks, organization admins, self-serve drafts, templates, audit log, migration), events and presets, the People directory helpers, registration, check-in/check-out and households, email/text notifications, secret URLs
 * `public/registration.php`: the sign-up form, its handlers and the `[checkmate_register]` shortcode
 * `includes/accounts.php`: sign-in settings, sign-up modes, Google sign-in (OAuth code flow with PKCE), linked sign-ins, lockouts, account creation, email confirmation, approval and invites
+* `includes/page-cache.php`: page caches that store CheckMate's pages: signed-out sign-in screens ask admin-ajax (`chkm_session`) whether the browser is signed in and reload past the cache (`chkm_fresh`), and admins are warned on CheckMate's screens and in Site Health
 * `public/account.php`: the account page (/checkmate/account/ and `[checkmate_account]`): sign in, sign up, link Google, profile and password; keeps CheckMate-only members out of wp-admin
 * `admin/users.php`: CheckMate access on Users → Edit user
 * `includes/access.php`: "QR codes only" (the access key, sign-in and sign-up links at /checkmate/go/<key>/, the pass cookie, the gate on the app and account page), the `[checkmate_qr]` shortcode (`assets/access-qr.js`), and the optional Cloudflare Turnstile check on sign-ups

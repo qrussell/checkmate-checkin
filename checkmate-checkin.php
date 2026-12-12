@@ -44,6 +44,7 @@ require_once CHKM_DIR . 'includes/access.php';
 require_once CHKM_DIR . 'includes/workspace-link.php';
 require_once CHKM_DIR . 'includes/people.php';
 require_once CHKM_DIR . 'includes/accounts.php';
+require_once CHKM_DIR . 'includes/page-cache.php';
 require_once CHKM_DIR . 'includes/email-code.php';
 require_once CHKM_DIR . 'includes/users.php';
 require_once CHKM_DIR . 'includes/coparents.php';
