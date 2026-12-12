@@ -5,6 +5,7 @@ import base64
 import os
 import subprocess
 import tempfile
+import time
 
 from conftest import sql
 
@@ -37,6 +38,20 @@ def staff_checks_in_guest(v, fx, first, last, alerts=''):
     form.locator('input[name="phone"]').fill('5125550177')
     v.submit(form.get_by_role('button', name='Check in', exact=True))
     return page
+
+
+def wait_back_on_result(page, seconds=30):
+    """Wait until the labels have printed and the page is back on the check-in result."""
+    deadline = time.time() + seconds
+    while time.time() < deadline:
+        try:
+            if 'chkm_view=labels' not in page.url and page.evaluate("sessionStorage.getItem('printed')") == '1':
+                page.wait_for_load_state('networkidle')
+                return
+        except Exception:  # noqa: BLE001 - the page is between loads.
+            pass
+        page.wait_for_timeout(200)
+    raise AssertionError('not back on the check-in result after printing: %s' % page.url)
 
 
 def test_staff_preview_labels_and_print_them(visitor, fx):
@@ -78,10 +93,10 @@ def test_labels_print_right_after_check_in_when_the_device_asks(visitor, fx):
     v.context.add_init_script(FAKE_PRINT)
     v.context.add_init_script("localStorage.setItem('chkmLabelPrinter', JSON.stringify({size: 'in225x125', method: 'browser', auto: true}))")
     page = staff_checks_in_guest(v, fx, 'Max', 'Label')
-    page.wait_for_url('**chkm_r=**')
-    page.wait_for_load_state('networkidle')
-    # Printed on the labels page, then back to the check-in result.
-    assert 'chkm_view=labels' not in page.url
+    # The result page opens the labels, they print, and the page goes back to
+    # the result: three page loads after the check-in, which take a while on
+    # a slow runner. Wait for the last one.
+    wait_back_on_result(page)
     assert 'Checked in' in v.text()
     assert page.locator('[data-chkm-labels-link]').count() == 1
     assert page.evaluate("sessionStorage.getItem('printed')") == '1', 'printed once, not again on the way back'
