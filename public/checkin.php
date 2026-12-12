@@ -2042,6 +2042,13 @@ function chkm_render_checkin_roster( $event ) {
 				echo esc_html( sprintf( __( 'Message to %1$s: %2$s.', 'checkmate-checkin' ), (string) ( $messaged[ $just_sent ]->d['family'] ?? '' ), (string) ( $messaged[ $just_sent ]->d['how'] ?? '' ) ) );
 				?>
 			</p>
+			<?php
+			foreach ( $open as $sent_row ) {
+				if ( (int) $sent_row->id === $just_sent ) {
+					chkm_render_text_from_phone_link( $event, $sent_row, $messaged[ $just_sent ] );
+				}
+			}
+			?>
 		<?php endif; ?>
 		<?php if ( $here_count && 'open' === $event->status ) : ?>
 			<?php chkm_render_alert_button( $event, 'chkm-roster-alert' ); ?>

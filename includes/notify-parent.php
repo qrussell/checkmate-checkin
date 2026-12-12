@@ -11,9 +11,16 @@
  * text (if the family prefers texts and texts are set up) or an email.
  * A guest's phone gets a text when texts are set up.
  *
+ * When texts are not set up, staff who may see the family's phone number
+ * also get "Text from my phone": it opens their own messages app with the
+ * number and the message filled in (an sms: link), so they send it
+ * themselves. That puts the parent's number on the staff member's phone,
+ * which is why it needs see_contacts.
+ *
  * Each message is written to the workspace's log against the check-in, so
  * the row shows when the family was last messaged, by whom and how it
- * arrived. Practice workspaces send nothing (chkm_message_dry_run).
+ * arrived. Practice workspaces send nothing (chkm_message_dry_run, and no
+ * messages app is opened).
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -91,6 +98,46 @@ function chkm_parent_message_how( array $result ) {
 		$how[] = __( 'email', 'checkmate-checkin' );
 	}
 	return $how ? implode( ', ', $how ) : __( 'could not be delivered', 'checkmate-checkin' );
+}
+
+/**
+ * An sms: link that opens the phone's messages app with the number and the
+ * message filled in. "?&body=" works on both iPhone and Android.
+ *
+ * @param string $phone Phone number as typed.
+ * @param string $body  Message.
+ * @return string '' when the number has no digits.
+ */
+function chkm_sms_link( $phone, $body ) {
+	$phone  = trim( (string) $phone );
+	$digits = preg_replace( '/\D+/', '', $phone );
+	if ( '' === $digits ) {
+		return '';
+	}
+	$number = ( 0 === strpos( $phone, '+' ) ? '+' : '' ) . $digits;
+	return 'sms:' . $number . ( '' !== (string) $body ? '?&body=' . rawurlencode( (string) $body ) : '' );
+}
+
+/**
+ * Whether staff should be offered "Text from my phone" for a family: texts
+ * are not set up, they may see contact details and the family has a phone.
+ *
+ * @param object $event Event row.
+ * @param string $phone The family's phone ('' for none).
+ * @return bool
+ */
+function chkm_may_text_from_phone( $event, $phone ) {
+	/**
+	 * Filters whether staff are offered "Text from my phone" to message a family.
+	 *
+	 * @param bool   $offer True when texts are not set up and the person may see the family's phone.
+	 * @param object $event Event row.
+	 */
+	return (bool) apply_filters(
+		'chkm_offer_text_from_phone',
+		'' !== chkm_sms_link( $phone, '' ) && ! chkm_can_send_texts() && chkm_can_in_event( 'see_contacts', $event ),
+		$event
+	);
 }
 
 /**
@@ -180,9 +227,16 @@ function chkm_handle_message_parent() {
 	if ( '' === $text ) {
 		chkm_checkin_fail( $event, __( 'Pick a message or write one first.', 'checkmate-checkin' ), array(), $args );
 	}
-	$to = chkm_parent_message_recipient( $checkin );
+	$to       = chkm_parent_message_recipient( $checkin );
+	$by_phone = 'phone' === (string) ( $post['via'] ?? '' );
+	if ( $by_phone ) {
+		chkm_text_parent_from_phone( $event, $checkin, $to, $text, $args );
+	}
 	if ( ! $to['user_ids'] && '' === $to['email'] && ( '' === $to['phone'] || ! chkm_can_send_texts() ) ) {
-		chkm_checkin_fail( $event, __( 'This family has no app, email or text we can reach. Call them, or ask at the welcome desk.', 'checkmate-checkin' ), array(), $args );
+		$fail = chkm_may_text_from_phone( $event, $to['phone'] )
+			? __( 'This family has no app or email we can reach. Use "Text from my phone" or call them.', 'checkmate-checkin' )
+			: __( 'This family has no app, email or text we can reach. Call them, or ask at the welcome desk.', 'checkmate-checkin' );
+		chkm_checkin_fail( $event, $fail, array(), $args );
 	}
 	$ws     = chkm_event_workspace( $event );
 	$sender = wp_get_current_user();
@@ -223,6 +277,72 @@ function chkm_handle_message_parent() {
 }
 
 /**
+ * "Text from my phone": log the message against the check-in, then go back
+ * to Who's here, which shows the button that opens the messages app. Nothing
+ * is sent by the site; the staff member taps Send on their own phone.
+ *
+ * @param object $event   Event row.
+ * @param object $checkin Attendance row.
+ * @param array  $to      From chkm_parent_message_recipient().
+ * @param string $text    The message.
+ * @param array  $args    Query args back to Who's here.
+ */
+function chkm_text_parent_from_phone( $event, $checkin, array $to, $text, array $args ) {
+	if ( ! chkm_may_text_from_phone( $event, $to['phone'] ) ) {
+		chkm_checkin_fail( $event, __( 'Texting from your phone is not available for this family.', 'checkmate-checkin' ), array(), $args );
+	}
+	$ws       = chkm_event_workspace( $event );
+	$practice = $ws && function_exists( 'chkm_is_practice_workspace' ) && chkm_is_practice_workspace( $ws );
+	chkm_log(
+		'parent_messaged',
+		(int) $event->workspace_id,
+		'attendance',
+		(int) $checkin->id,
+		array(
+			'family'  => $to['label'],
+			'person'  => (string) $checkin->member_name,
+			'message' => $text,
+			'sms'     => ( $ws ? $ws->name . ': ' : '' ) . $text,
+			'how'     => $practice ? __( 'practice: nothing was sent', 'checkmate-checkin' ) : __( 'text from staff phone', 'checkmate-checkin' ),
+			'via'     => $practice ? 'practice' : 'staff_phone',
+			'ok'      => true,
+		)
+	);
+	$args['chkm_msg'] = (int) $checkin->id;
+	chkm_checkin_redirect( $event, $args );
+}
+
+/**
+ * After "Text from my phone": the button that opens the messages app with
+ * the parent's number and the message, for the person who just logged it.
+ *
+ * @param object $event   Event row.
+ * @param object $checkin Attendance row.
+ * @param object $last    Latest message (chkm_parent_messages_for()).
+ */
+function chkm_render_text_from_phone_link( $event, $checkin, $last ) {
+	if ( 'staff_phone' !== (string) ( $last->d['via'] ?? '' ) || get_current_user_id() !== (int) $last->user_id ) {
+		return;
+	}
+	$to   = chkm_parent_message_recipient( $checkin );
+	$link = chkm_may_text_from_phone( $event, $to['phone'] ) ? chkm_sms_link( $to['phone'], (string) ( $last->d['sms'] ?? $last->d['message'] ?? '' ) ) : '';
+	if ( '' === $link ) {
+		return;
+	}
+	?>
+	<p class="chkm-sms-open">
+		<a class="chkm-button" href="<?php echo esc_url( $link, array( 'sms' ) ); ?>">
+			<?php
+			/* translators: %s: family name */
+			echo esc_html( sprintf( __( 'Open my messages app to text %s', 'checkmate-checkin' ), $to['label'] ) );
+			?>
+		</a>
+	</p>
+	<p class="chkm-note"><?php esc_html_e( 'The message and their number are filled in. Nothing is sent until you tap Send. It comes from your own number.', 'checkmate-checkin' ); ?></p>
+	<?php
+}
+
+/**
  * The "Message parent" part of a Who's here row: when the family was last
  * messaged, and the form.
  *
@@ -251,6 +371,7 @@ function chkm_render_parent_message( $event, $checkin, $last, $fresh ) {
 			?>
 		</p>
 	<?php endif; ?>
+	<?php $by_phone = chkm_may_text_from_phone( $event, chkm_parent_message_recipient( $checkin )['phone'] ); ?>
 	<details class="chkm-parent-message">
 		<summary class="chkm-chip"><?php esc_html_e( 'Message parent', 'checkmate-checkin' ); ?></summary>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-form">
@@ -266,7 +387,12 @@ function chkm_render_parent_message( $event, $checkin, $last, $fresh ) {
 			<label><span><?php esc_html_e( 'Your own words (optional, replaces the one chosen)', 'checkmate-checkin' ); ?></span>
 				<textarea name="message" rows="2" maxlength="<?php echo esc_attr( (string) CHKM_PARENT_MESSAGE_MAX ); ?>"></textarea></label>
 			<button type="submit" class="chkm-button"><?php esc_html_e( 'Send to the family', 'checkmate-checkin' ); ?></button>
-			<p class="chkm-note"><?php esc_html_e( 'Goes to their app first; if they have no app notifications, by text or email.', 'checkmate-checkin' ); ?></p>
+			<?php if ( $by_phone ) : ?>
+				<button type="submit" name="via" value="phone" class="chkm-button chkm-button-secondary"><?php esc_html_e( 'Text from my phone', 'checkmate-checkin' ); ?></button>
+				<p class="chkm-note"><?php esc_html_e( 'Send goes to their app or email. Texts are not set up for this site, so "Text from my phone" opens your messages app with their number and the message filled in; it comes from your own number.', 'checkmate-checkin' ); ?></p>
+			<?php else : ?>
+				<p class="chkm-note"><?php esc_html_e( 'Goes to their app first; if they have no app notifications, by text or email.', 'checkmate-checkin' ); ?></p>
+			<?php endif; ?>
 		</form>
 	</details>
 	<?php

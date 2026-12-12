@@ -18,4 +18,12 @@ final class NotifyParentTest extends TestCase {
 		$this->assertSame( 'could not be delivered', chkm_parent_message_how( [ 'push' => 0, 'text' => false, 'email' => false ] ) );
 		$this->assertSame( 'practice: nothing was sent', chkm_parent_message_how( [ 'dry_run' => true ] ) );
 	}
+
+	public function test_sms_link_fills_number_and_message_for_iphone_and_android() {
+		$this->assertSame( 'sms:5551234567?&body=Leo%20is%20ready%20%26%20waiting%3F', chkm_sms_link( '(555) 123-4567', 'Leo is ready & waiting?' ) );
+		$this->assertSame( '+15551234567?&body=Hi', substr( chkm_sms_link( '+1 555 123 4567', 'Hi' ), 4 ), 'A leading + is kept.' );
+		$this->assertSame( 'sms:5551234567', chkm_sms_link( '555.123.4567', '' ) );
+		$this->assertSame( '', chkm_sms_link( 'none', 'Hi' ), 'No digits, no link.' );
+		$this->assertSame( 'sms:5551234567?&body=%C3%A9', chkm_sms_link( '5551234567', 'é' ) );
+	}
 }

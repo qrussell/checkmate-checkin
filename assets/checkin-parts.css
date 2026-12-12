@@ -684,3 +684,15 @@ details.chkm-section > summary h2 {
 	border-left: 4px solid #1a7f37;
 	background: color-mix(in srgb, #1a7f37 10%, transparent);
 }
+
+/* "Text from my phone": the link that opens the messages app. */
+.chkm-sms-open {
+	margin: 10px 0 4px;
+}
+
+.chkm-sms-open a.chkm-button,
+.chkm-sms-open a.chkm-button:visited {
+	display: block;
+	color: var(--chkm-primary-ink, #fff);
+	text-decoration: none;
+}
