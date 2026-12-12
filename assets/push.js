@@ -41,6 +41,7 @@
 		}
 		return window.btoa( s ).replace( /\+/g, '-' ).replace( /\//g, '_' ).replace( /=+$/, '' );
 	};
+	var tapped = null; // The button last tapped, for its spinner.
 	var post = function ( data ) {
 		var body = new window.FormData();
 		body.append( 'action', 'chkm_push' );
@@ -48,9 +49,11 @@
 		Object.keys( data ).forEach( function ( k ) {
 			body.append( k, data[ k ] );
 		} );
-		return window.fetch( config.ajax, { method: 'POST', body: body, credentials: 'same-origin' } ).then( function ( r ) {
+		var call = window.fetch( config.ajax, { method: 'POST', body: body, credentials: 'same-origin' } ).then( function ( r ) {
 			return r.json();
 		} );
+		// Loading feedback (assets/loading.js): bar and a spinner on the tapped button.
+		return window.chkmBusy ? window.chkmBusy.track( call, tapped ) : call;
 	};
 	var registration = function () {
 		return nav.serviceWorker.ready;
@@ -182,6 +185,7 @@
 			if ( ! t ) {
 				return;
 			}
+			tapped = t;
 			if ( t.hasAttribute( 'data-push-on' ) ) {
 				turnOn();
 			} else if ( t.hasAttribute( 'data-push-off' ) ) {

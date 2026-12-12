@@ -42,5 +42,6 @@ $chkm_brand = chkm_branding( chkm_branding_org_id( $chkm_event ) );
 	</main>
 	<?php chkm_page_script( CHKM_URL . 'assets/register.js?ver=' . CHKM_VERSION ); ?>
 	<?php chkm_theme_script(); ?>
+	<?php chkm_loading_script(); ?>
 </body>
 </html>

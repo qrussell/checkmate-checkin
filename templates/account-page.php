@@ -28,5 +28,6 @@ $chkm_brand = chkm_branding();
 		<?php chkm_render_account(); ?>
 	</main>
 	<?php chkm_theme_script(); ?>
+	<?php chkm_loading_script(); ?>
 </body>
 </html>
