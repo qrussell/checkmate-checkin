@@ -29,7 +29,7 @@ Each activity shows how many people are **here now**, how many **check-ins** the
 
 ## Checking families in
 
-Most families check themselves in: they scan the activity's QR code and tap their names, type their household code, or fill in the guest form. See [Checking in](families.md#checking-in-and-picking-up) for what they see.
+Most families check themselves in: they scan the activity's QR code and tap their names, type their family code, or fill in the guest form. See [Checking in](families.md#checking-in-and-picking-up) for what they see.
 
 At a welcome desk, use a **staff station** on a tablet instead of your own phone, so that your account is not left signed in on a shared device. See [Check-in stations and kiosks](stations.md).
 
@@ -84,7 +84,7 @@ For each person you see:
 
 ## Verifying children at the door
 
-When a family checks a child in on their own phone, with their household code, as a guest or at a self check-in kiosk, nobody on the team has seen the child yet. With **Door check** on (it is on for kids' activities), the staff member at the classroom door checks each of those children in again before letting them in. Children that staff check in themselves count as verified straight away.
+When a family checks a child in on their own phone, with their family code, as a guest or at a self check-in kiosk, nobody on the team has seen the child yet. With **Door check** on (it is on for kids' activities), the staff member at the classroom door checks each of those children in again before letting them in. Children that staff check in themselves count as verified straight away.
 
 **Say which door you are at.** At the top of **Who's here**, choose your room under **I'm at the door of** and tap **Set**. Your phone or tablet remembers it.
 
@@ -110,7 +110,7 @@ Turn the door check on or off for an activity under **Check-in rules** → **Doo
 
 There are two ways to check a child out of a kids' activity.
 
-**With the pickup code (usual).** The parent shows the yellow pickup code card on their **My pass** (or tells you the 4-character code). In **Who's here**, tap **Scan pickup code** and point the camera at it, or type the code and tap **Find and check out**. The children checked in with that code are listed with their photos and alerts. Tick who is going home, tap who is picking up (a parent or someone on the family's pickup list, or type another name), and tap **Check out**. If a parent shows the household pass instead, ask for the yellow pickup code: the household pass checks children in only.
+**With the pickup code (usual).** The parent shows the yellow pickup code card on their **My pass** (or tells you the 4-character code). In **Who's here**, tap **Scan pickup code** and point the camera at it, or type the code and tap **Find and check out**. The children checked in with that code are listed with their photos and alerts. Tick who is going home, tap who is picking up (a parent or someone on the family's pickup list, or type another name), and tap **Check out**. If a parent shows the family pass instead, ask for the yellow pickup code: the family pass checks children in only.
 
 <img src="images/staff-pass-pickup.png" alt="After scanning a pickup code: Leo and Sofia ticked, Rosa Diaz (Grandmother) chosen under Who is picking up, and Check out" width="300">
 
@@ -144,7 +144,7 @@ Practice is a private copy of your workspace with six sample families and one ac
 
 ![The practice guide in the app](images/staff-practice-guide.png)
 
-1. Check in the Garcia family with their household code.
+1. Check in the Garcia family with their family code.
 2. Check in the Bennett family and find Noah's peanut allergy in **Who's here**.
 3. Check out Ethan Kim, who is already here, with his pickup code.
 4. Try checking out the Thompson children as Rick Thompson, who is not allowed to pick up, and see the warning.
@@ -179,7 +179,7 @@ If you are on a volunteer schedule, open **My schedule** to accept or decline sh
 | Question | Answer |
 |---|---|
 | A child was placed in "No room" | No room's rules fit their age or grade (or these are not known for a household member), or every room that fits them is full. Take them to the right room; ask the family to add the child's date of birth or grade under My household next time. |
-| A family forgot their household code | They can sign in instead, or check in with the guest form. The code is on their **My pass** and **Household** screens. |
+| A family forgot their family code | They can sign in instead, or check in with the guest form. The code is on their **My pass** and **Household** screens. |
 | A parent lost the pickup code | Check who they are against **May pick up** and a photo ID, then use **No code: I checked who is picking up another way** in Who's here. |
 | I can't see Who's here or check-outs | Your role in that workspace needs "Run a check-in station, see who's here". Ask the workspace admin. |
 | The activity isn't listed | Check-in opens only while the activity is Open, and for weekly activities only on their day. |

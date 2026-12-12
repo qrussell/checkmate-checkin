@@ -2,7 +2,7 @@
 /**
  * CheckMate → People: the People directory shared by every workspace. Find,
  * add and edit any household, its people (with notes for staff), who may pick
- * up its children, its owner account and its household code, and export
+ * up its children, its owner account and its family code, and export
  * everyone's contact details. Users with chkm_manage_people (Administrators
  * and CheckMate Managers) can open it, and each sees only the households of
  * the workspaces they belong to, plus the ones they added.
@@ -146,7 +146,7 @@ function chkm_handle_export_households() {
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- verified above.
 	$query = isset( $_GET['q'] ) ? sanitize_text_field( wp_unslash( $_GET['q'] ) ) : '';
 	$found = chkm_search_households( $query, 100000, 0, get_current_user_id() );
-	$rows  = array( array( __( 'Household', 'checkmate-checkin' ), __( 'Household code', 'checkmate-checkin' ), __( 'Owner account', 'checkmate-checkin' ), __( 'Email', 'checkmate-checkin' ), __( 'Phone', 'checkmate-checkin' ), __( 'Contact by', 'checkmate-checkin' ), __( 'First name', 'checkmate-checkin' ), __( 'Last name', 'checkmate-checkin' ), __( 'Type', 'checkmate-checkin' ), __( 'Date of birth', 'checkmate-checkin' ), __( 'Grade', 'checkmate-checkin' ), __( 'Alerts', 'checkmate-checkin' ), __( 'Notes', 'checkmate-checkin' ), __( 'Authorized adults', 'checkmate-checkin' ), __( 'Not allowed to pick up', 'checkmate-checkin' ) ) );
+	$rows  = array( array( __( 'Household', 'checkmate-checkin' ), __( 'Family code', 'checkmate-checkin' ), __( 'Owner account', 'checkmate-checkin' ), __( 'Email', 'checkmate-checkin' ), __( 'Phone', 'checkmate-checkin' ), __( 'Contact by', 'checkmate-checkin' ), __( 'First name', 'checkmate-checkin' ), __( 'Last name', 'checkmate-checkin' ), __( 'Type', 'checkmate-checkin' ), __( 'Date of birth', 'checkmate-checkin' ), __( 'Grade', 'checkmate-checkin' ), __( 'Alerts', 'checkmate-checkin' ), __( 'Notes', 'checkmate-checkin' ), __( 'Authorized adults', 'checkmate-checkin' ), __( 'Not allowed to pick up', 'checkmate-checkin' ) ) );
 	foreach ( $found['rows'] as $household ) {
 		$owner   = $household->owner_user_id ? get_userdata( (int) $household->owner_user_id ) : false;
 		$adults  = array();
@@ -261,7 +261,7 @@ function chkm_households_notice( $notice ) {
 		'owner_cleared'     => array( 'success', __( 'This household no longer has an owner account.', 'checkmate-checkin' ) ),
 		'no_user'           => array( 'error', __( 'No account uses that email address.', 'checkmate-checkin' ) ),
 		'owner_taken'       => array( 'error', __( 'That account already owns another household. Add them as an authorized adult instead, or clear the other household\'s owner first.', 'checkmate-checkin' ) ),
-		'new_code'          => array( 'success', __( 'New household code made. The old code no longer works.', 'checkmate-checkin' ) ),
+		'new_code'          => array( 'success', __( 'New family code made. The old code no longer works.', 'checkmate-checkin' ) ),
 		'members_saved'     => array( 'success', __( 'People saved.', 'checkmate-checkin' ) ),
 		'members_name'      => array( 'error', __( 'People saved, except a row with no first name: give it a name and save again.', 'checkmate-checkin' ) ),
 		'members_birthdate' => array( 'error', __( 'People saved, but a date of birth was left as it was: choose its month, day and year (a date that has passed).', 'checkmate-checkin' ) ),
@@ -580,10 +580,10 @@ function chkm_render_household_edit( $household, $notice ) {
 		<button type="submit" class="button"><?php esc_html_e( 'Set owner', 'checkmate-checkin' ); ?></button></p>
 	</form>
 
-	<h2><?php esc_html_e( 'Household code', 'checkmate-checkin' ); ?></h2>
+	<h2><?php esc_html_e( 'Family code', 'checkmate-checkin' ); ?></h2>
 	<p><code class="chkm-big-code"><?php echo esc_html( $household->household_code ); ?></code></p>
 	<?php chkm_admin_household_form( 'new_code', $id ); ?>
-		<button type="submit" class="button button-link-delete" onclick="return window.confirm(this.getAttribute('data-confirm'));" data-confirm="<?php esc_attr_e( 'Make a new household code? The old code stops working.', 'checkmate-checkin' ); ?>"><?php esc_html_e( 'Make a new code', 'checkmate-checkin' ); ?></button>
+		<button type="submit" class="button button-link-delete" onclick="return window.confirm(this.getAttribute('data-confirm'));" data-confirm="<?php esc_attr_e( 'Make a new family code? The old code stops working.', 'checkmate-checkin' ); ?>"><?php esc_html_e( 'Make a new code', 'checkmate-checkin' ); ?></button>
 		<span class="description"><?php esc_html_e( 'Use this if the code was shared with someone who should not have it.', 'checkmate-checkin' ); ?></span>
 	</form>
 	<?php

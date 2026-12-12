@@ -145,7 +145,7 @@ sequenceDiagram
     actor P as Parent
     participant T as Station tablet
     actor S as Staff
-    P->>T: Scans household pass or types household code
+    P->>T: Scans family pass or types family code
     T->>P: Children checked in, pickup code shown and texted
     T->>S: Allergy alert for one child
     Note over S: Later, at pickup
@@ -162,7 +162,7 @@ Anyone with an account. A member's role can differ in each workspace. When an Ad
 ```mermaid
 flowchart LR
     ME(["Member"]) --> M1["My workspaces<br/>one tile per workspace they belong to"]
-    ME --> M2["My household<br/>people, allergies and notes for staff,<br/>authorized pickup adults, household code"]
+    ME --> M2["My household<br/>people, allergies and notes for staff,<br/>authorized pickup adults, family code"]
     ME --> M3["My pass<br/>a QR code a station scans"]
     ME --> M4["Sign up for activities,<br/>see or cancel registrations"]
     ME --> M5["Check in their own household<br/>by scanning an activity's QR code"]
@@ -174,7 +174,7 @@ flowchart LR
 
 Members also add or remove **photos** of their children and pickup adults in My household when photos are turned on, and answer an activity's **screening questions** when they check in. An answer that needs attention sends them to a staff member: only staff can let them in.
 
-What members **cannot** do: see other households, see anyone's notes or contact details, or check a child out with only a household code.
+What members **cannot** do: see other households, see anyone's notes or contact details, or check a child out with only a family code.
 
 ## Guests
 
@@ -184,7 +184,7 @@ No account, nothing to install. Everything starts from a QR code or a link.
 flowchart LR
     GU(["Guest"]) --> Q["Scans a QR code or opens a sign-up link"]
     Q --> G1["Types names and a phone number"]
-    Q --> G2["Or enters a household code<br/>or a registration confirmation code"]
+    Q --> G2["Or enters a family code<br/>or a registration confirmation code"]
     G1 & G2 --> G3["Checked in or registered,<br/>confirmation by email or text"]
     G3 --> G4["Kids' check-in: gets a pickup code"]
     G3 -. "optional" .-> G5["Create an account later"]

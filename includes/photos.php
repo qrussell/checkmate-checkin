@@ -74,9 +74,23 @@ function chkm_store_photo( array $file ) {
 	if ( (int) $file['size'] > CHKM_PHOTO_MAX_BYTES ) {
 		return new WP_Error( 'size', __( 'That photo is too large (10 MB at most).', 'checkmate-checkin' ) );
 	}
+	return chkm_store_photo_file( $file['tmp_name'], (string) ( $file['name'] ?? '' ) );
+}
+
+/**
+ * Shrink a photo file, re-save it as JPEG under a random name in the
+ * private photo folder. For uploads (chkm_store_photo()) and for photos
+ * brought over from another site (chkm_transfer_import_photo()).
+ *
+ * @param string $path      Photo file.
+ * @param string $file_name Its original name, for the type check.
+ * @return string|WP_Error The stored name.
+ */
+function chkm_store_photo_file( $path, $file_name ) {
+	$file = array( 'tmp_name' => $path );
 	$type = wp_check_filetype_and_ext(
 		$file['tmp_name'],
-		(string) ( $file['name'] ?? '' ),
+		(string) $file_name,
 		array(
 			'jpg|jpeg' => 'image/jpeg',
 			'png'      => 'image/png',

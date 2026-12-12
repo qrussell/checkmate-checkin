@@ -166,7 +166,7 @@ The **Dashboard** shows attendance per week and per group, and who came for the 
 4. Add a weekly activity for each day you meet (for example Monday to Friday, each repeating weekly), or one activity per class.
 5. Put a [staff station](#a-tablet-at-the-welcome-desk-or-a-self-check-in-kiosk) at the door, and consider [card numbers](#numbered-cards-at-the-check-in-table) if you hand out tags.
 
-Parents check in with their household code or from their phone, and the pickup list (and **Not allowed to pick up**) protects every pickup.
+Parents check in with their family code or from their phone, and the pickup list (and **Not allowed to pick up**) protects every pickup.
 
 ## Several organizations with their own admins
 
@@ -230,7 +230,7 @@ Families can never check out with a card from their own phone, because card numb
 2. Set **Delete check-ins not yet sent after this many days**.
 3. Open the app on each station while online at the start of the day, so it says **Ready for offline check-in**.
 
-Offline, a station checks people in by household code and (on a staff station) out by pickup code. New families and guests wait for the connection. When it is back, what was done offline is sent and then deleted from the tablet. See [When the internet goes down](../STATIONS.md#when-the-internet-goes-down).
+Offline, a station checks people in by family code and (on a staff station) out by pickup code. New families and guests wait for the connection. When it is back, what was done offline is sent and then deleted from the tablet. See [When the internet goes down](../STATIONS.md#when-the-internet-goes-down).
 
 ![Settings: Offline check-in with its warning, and Photos](images/admin-settings-offline.png)
 
@@ -295,7 +295,7 @@ Each person can also pick **Light**, **Dark** or **System** in the app's top bar
 
 ## Train your team with practice mode
 
-Before your first real Sunday, a workspace admin or coordinator opens **Home → Practice check-in** and presses **Start practice for** the workspace. The team gets a private copy of the workspace with six sample families and an activity open every day, and a guide of things to try: household codes, an allergy, a pickup code, a not-allowed pickup, guests, and a practice station. Nothing is emailed or texted, and nothing shows in real reports. **End practice and delete it** removes it all. See [Practice before a real Sunday](staff.md#practice-before-a-real-sunday).
+Before your first real Sunday, a workspace admin or coordinator opens **Home → Practice check-in** and presses **Start practice for** the workspace. The team gets a private copy of the workspace with six sample families and an activity open every day, and a guide of things to try: family codes, an allergy, a pickup code, a not-allowed pickup, guests, and a practice station. Nothing is emailed or texted, and nothing shows in real reports. **End practice and delete it** removes it all. See [Practice before a real Sunday](staff.md#practice-before-a-real-sunday).
 
 <img src="images/staff-practice-guide.png" alt="The practice guide in the app" width="260">
 

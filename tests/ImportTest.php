@@ -47,7 +47,7 @@ final class ImportTest extends TestCase {
 		$this->assertSame( 6, $map['phone'] );
 		$this->assertSame( 7, $map['alerts'] );
 
-		$own = [ 'Household', 'Household code', 'Owner account', 'Email', 'Phone', 'Contact by', 'First name', 'Last name', 'Type', 'Date of birth', 'Grade', 'Alerts', 'Notes', 'Authorized adults', 'Not allowed to pick up' ];
+		$own = [ 'Household', 'Family code', 'Owner account', 'Email', 'Phone', 'Contact by', 'First name', 'Last name', 'Type', 'Date of birth', 'Grade', 'Alerts', 'Notes', 'Authorized adults', 'Not allowed to pick up' ];
 		$map = chkm_import_guess_mapping( $own );
 		$this->assertSame( 1, $map['family'] );
 		$this->assertSame( 0, $map['household_name'] );

@@ -2,7 +2,7 @@
 /**
  * The app's screens for everyone (see public/app.php):
  *
- * - My pass: the household code as a QR code, for a station to scan.
+ * - My pass: the family code as a QR code, for a station to scan.
  * - My schedule: the person's volunteer shifts (accept, decline, ask for a
  *   swap), swaps they could take, and their blockout dates.
  * - Sign up: activities open for registration, linking to their sign-up page.
@@ -83,7 +83,7 @@ function chkm_handle_app_shift() {
 	exit;
 }
 
-/** My pass: the household code, big and as a QR code. */
+/** My pass: the family code, big and as a QR code. */
 function chkm_render_app_pass() {
 	$household = chkm_get_household_for_user( get_current_user_id() );
 	echo '<h1>' . esc_html__( 'My pass', 'checkmate-checkin' ) . '</h1>';
@@ -100,7 +100,7 @@ function chkm_render_app_pass() {
 	?>
 	<div class="chkm-pass">
 		<p class="chkm-pass-name"><?php echo esc_html( '' !== $household->household_name ? $household->household_name : __( 'My household', 'checkmate-checkin' ) ); ?></p>
-		<div class="chkm-pass-qr" data-code="<?php echo esc_attr( $household->household_code ); ?>" role="img" aria-label="<?php esc_attr_e( 'QR code of your household code', 'checkmate-checkin' ); ?>"></div>
+		<div class="chkm-pass-qr" data-code="<?php echo esc_attr( $household->household_code ); ?>" role="img" aria-label="<?php esc_attr_e( 'QR code of your family code', 'checkmate-checkin' ); ?>"></div>
 		<p class="chkm-code"><?php echo esc_html( $household->household_code ); ?></p>
 		<?php if ( $names ) : ?>
 			<p class="chkm-meta"><?php echo esc_html( implode( ', ', $names ) ); ?></p>

@@ -9,7 +9,7 @@ A station is a shared tablet (or phone) at the door that runs check-in without a
 | Kind | What it does | Use it for |
 |---|---|---|
 | **Staff station** | Checks people in and out, shows Who's here, and alerts and notes for staff | A volunteer at the welcome desk or a classroom door |
-| **Self check-in kiosk** | Families check themselves in with their household code, their pass or the guest form. It never checks anyone out | A tablet on a stand that families use on their own |
+| **Self check-in kiosk** | Families check themselves in with their family code, their pass or the guest form. It never checks anyone out | A tablet on a stand that families use on their own |
 
 A station can serve one activity, or every open activity of its workspace (it then asks which one).
 
@@ -66,7 +66,7 @@ While it is a station, the app keeps the tablet's screen on. A web page can't st
 
 The station's name shows at the top right. Families:
 
-- type their **household code** (or a registration **confirmation code**) and tap **Continue**, then tick who is checking in and type their name;
+- type their **family code** (or a registration **confirmation code**) and tap **Continue**, then tick who is checking in and type their name;
 - tap **Scan a pass** and hold up the QR code from their app's **My pass** (works on Android, iPhone, iPad and Firefox; the tablet asks once for permission to use its camera);
 - or, if they are new, fill in **New here? Check in as a guest** with the children's names, their own name and mobile phone.
 

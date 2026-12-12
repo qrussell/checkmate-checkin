@@ -537,7 +537,7 @@ function chkm_offline_strings() {
 		'send'         => __( 'Send now', 'checkmate-checkin' ),
 		'sent'         => __( 'Sent. The site has them all.', 'checkmate-checkin' ),
 		'signin'       => __( 'Sign in again to send the check-ins this device kept.', 'checkmate-checkin' ),
-		'code'         => __( 'Household code', 'checkmate-checkin' ),
+		'code'         => __( 'Family code', 'checkmate-checkin' ),
 		'find'         => __( 'Find', 'checkmate-checkin' ),
 		'notfound'     => __( 'No household with that code is saved on this device. Check in by name when the site is back.', 'checkmate-checkin' ),
 		'checkin'      => __( 'Check in', 'checkmate-checkin' ),

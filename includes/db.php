@@ -18,7 +18,7 @@
  * workspace_people   The role each person (WordPress user) holds in a
  *                    workspace: one role per person per workspace.
  * audit_log          Who changed what, when: workspaces, roles, role grants.
- * households         People who check in together. Has a household code for
+ * households         People who check in together. Has a family code for
  *                    check-in/out without logging in, an owner (the member
  *                    account that keeps the member list) and contact details.
  *                    Co-parents (authorized_adults rows with co_parent set)
@@ -102,7 +102,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** Bump when the schema below changes; chkm_maybe_upgrade() then runs dbDelta. */
-define( 'CHKM_DB_VERSION', '20' );
+define( 'CHKM_DB_VERSION', '21' );
 
 /** Option that holds the id of the organization new events belong to by default. */
 define( 'CHKM_DEFAULT_ORG_OPTION', 'chkm_default_organization_id' );
@@ -291,6 +291,7 @@ function chkm_schema( $prefix, $collate ) {
   phone varchar(32) NOT NULL DEFAULT '',
   contact_method varchar(10) NOT NULL DEFAULT 'email',
   practice_ws bigint(20) unsigned NOT NULL DEFAULT 0,
+  code_changed_at datetime DEFAULT NULL,
   created_by bigint(20) unsigned DEFAULT NULL,
   created_at datetime NOT NULL,
   updated_at datetime NOT NULL,
@@ -653,7 +654,7 @@ function chkm_attendance_actions() {
 }
 
 /**
- * How an entry was made: signed-in account, household code, a registration's
+ * How an entry was made: signed-in account, family code, a registration's
  * confirmation code, a pickup code (check-out), the guest form, or by staff.
  */
 function chkm_attendance_methods() {
@@ -764,7 +765,7 @@ function chkm_default_organization_id() {
 }
 
 /**
- * Create a household with a unique household code.
+ * Create a household with a unique family code.
  *
  * @param array $data household_name, owner_user_id, email, phone, contact_method.
  * @return int|false New household id, or false on failure.
@@ -799,7 +800,7 @@ function chkm_create_household( array $data ) {
 /**
  * Find a household by its code, as typed by a person.
  *
- * @param string $code Typed household code.
+ * @param string $code Typed family code.
  * @return object|null
  */
 function chkm_get_household_by_code( $code ) {

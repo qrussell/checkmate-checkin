@@ -1,4 +1,4 @@
-"""Check-in and check-out on phones: a guest, a family by household code,
+"""Check-in and check-out on phones: a guest, a family by family code,
 a signed-in parent, and staff checking children out with the pickup code."""
 from conftest import sql, pickup_code_in
 

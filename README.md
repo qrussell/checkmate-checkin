@@ -23,7 +23,7 @@ CheckMate is a free WordPress plugin for churches, schools, daycares, clubs and 
 
 | | |
 |---|---|
-| **Check-in and check-out** | Families tap their names, type a household code, or check in as guests. Staff check out with the pickup code, a card number or from Who's here. A site-wide front door QR code lists everything open now. |
+| **Check-in and check-out** | Families tap their names, type a family code, or check in as guests. Staff check out with the pickup code, a card number or from Who's here. A site-wide front door QR code lists everything open now. |
 | **Kids' ministry** | Rooms by age or grade with capacity, allergies and medical alerts in red, private notes for staff, authorized and not-allowed pickup lists, optional photos and screening questions, name labels. |
 | **Email-first accounts** | No passwords needed: people sign up and sign in with a 6-digit code by email, or with Google. Open sign-up, approval first, or invite only. Co-parents share one household. |
 | **Registration** | Sign-up links and website forms with questions, capacity, a waitlist that moves people up, confirmation codes and reminders. |

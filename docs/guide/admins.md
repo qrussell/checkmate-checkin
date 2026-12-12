@@ -50,12 +50,27 @@ Further down:
 - **Self-serve workspaces**: lets any signed-in member start their own workspace (a potluck sheet, for example) as a draft that an admin approves, with **New workspace** on the app's Home. Off by default.
 - **Emergency access second approval**: makes an admin's emergency look inside a workspace wait for a second admin.
 - **Offline check-in**: lets stations keep working when the internet drops. Read the yellow warning first: the day's check-in list is then kept, encrypted, on stations and on the phones of people who run check-in. Members' phones never get it.
+- **New family codes**: give every family a new family code **Every week** or **After each session of their activities**, so an old code someone saw or kept stops working. **Never** is the default. A code never changes while someone in the family is checked in, or on a day one of their activities meets, so station check-in lists and pickups keep working. The app always shows the current code under **My pass**; a printed or saved pass stops working when its code changes. Leave **Email families their new code** ticked to email each family its new code.
 - **Keep old records**: how long to keep names on attendance, signed permission slips, urgent messages and the change log. Every choice is **Forever** until you change it. Once a day, older records go: attendance keeps its counts for reports with names, signatures, phone numbers, pickup codes and notes removed; the other three are deleted. Households and accounts are never removed this way. Check what your organization, insurer or local law asks you to keep first, especially for children's attendance.
 - **Visitor addresses**: if your site is behind Cloudflare or another proxy (your host will know), say so here. Otherwise every visitor seems to come from the proxy's address and a few wrong codes can make many people wait. The page warns you when it sees Cloudflare and the setting is off.
 - **When the plugin is deleted**: leave unticked so your records survive a reinstall.
 - **Site roles** at the bottom is a reminder of what each kind of admin can do.
 
 Click **Save Changes** when you are done.
+
+### Move CheckMate to a new website
+
+To move to a different website, go to **CheckMate → Move to a new site** on the old site.
+
+1. Tick **Include families** if families should come along (households, children, parents, authorized pickups, allergies and notes, and photos), then click **Download export file**. The file holds personal data about children when families are included: keep it private and delete it once the move is done.
+2. Install CheckMate on the new site. In the setup wizard click **Import your CheckMate export file instead** (or go to **CheckMate → Move to a new site**), upload the file and check the preview, then click **Import**. Import only works on a site with no CheckMate workspaces or families yet.
+3. Print the new posters and QR codes from the list CheckMate shows next, and set up again what belongs to each site: check-in stations, Google sign-in, text messages, Turnstile and label printing.
+
+What moves: organizations, workspaces, roles and who holds them, rooms, activities and their schedules, volunteer positions, card and check-in settings, branding (with the logo), poster choices and workspace templates. People are matched by email: anyone without an account on the new site gets one with no password and signs in with an emailed code or Google. Only CheckMate roles come over, never WordPress roles such as Administrator.
+
+What never moves: secret links and QR codes (every activity, workspace and registration gets a new one, so old posters stop working), app notification and label printer keys, Google, text message and Turnstile settings, stations, invites and passwords. Check-in history, registrations, signed permission slips and messages stay on the old site: download the reports you want to keep first. Practice workspaces stay behind too.
+
+Every family gets a new family code and an email with the code and a link to the app, sent a few dozen at a time. Families turn app notifications on again in the app.
 
 ### Privacy: a family's data, your privacy policy and wrong-code limits
 
@@ -374,7 +389,7 @@ A workspace's **Dashboard** tab (for roles with "View reports") shows how the pr
 
 - Pick the **Dates** (last 4 or 12 weeks, or your own range) and click **Show**.
 - The top shows check-ins, people (each counted once), first-time guests and the average per session, then a chart of check-ins per week.
-- Below: each activity's and each room's busiest session against its capacity, first-time guests by name, registrations, and how people checked in (household code, signed in, guest form).
+- Below: each activity's and each room's busiest session against its capacity, first-time guests by name, registrations, and how people checked in (family code, signed in, guest form).
 - **Download** gives the attendance as a CSV file. Phone and email columns are included only for roles with "See contact details". Each download is recorded in the Log.
 
 **CheckMate → Reports** shows totals for every workspace you oversee or report on: activities, sessions, check-ins, people, first-time guests and registrations. It shows numbers only, never names, and links to each workspace's dashboard.

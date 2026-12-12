@@ -44,7 +44,7 @@
 		} );
 	}
 
-	// My pass: draw the household code as a QR code (assets/vendor/qrcode.js).
+	// My pass: draw the family code as a QR code (assets/vendor/qrcode.js).
 	var pass = document.querySelector( '.chkm-pass-qr:not(.chkm-pass-qr-ready)' );
 	if ( pass && window.qrcode ) {
 		var qr = window.qrcode( 0, 'M' );

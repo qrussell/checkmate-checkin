@@ -5,7 +5,7 @@
  * Ways in, all from the page an event's QR code opens:
  * - Signed in: the person's own household, and any household that named them
  *   an authorized adult.
- * - A household code: the household's members.
+ * - A family code: the household's members.
  * - A registration's confirmation code: the people it signed up.
  * - A pickup code: the children checked in with it, for check-out only.
  * - As a guest (when the event allows guests): typed names.
@@ -14,7 +14,7 @@
  * Secure check-out: at an event with secure check-out, children checked in
  * together get one pickup code. A child checked in with a pickup code can only
  * be checked out with that code, by the household's owner or an authorized
- * adult signed in to their own account, or by staff. A household code or a
+ * adult signed in to their own account, or by staff. A family code or a
  * confirmation code alone never checks such a child out.
  *
  * The functions down to chkm_parse_people_rows() hold no WordPress state, so
@@ -536,7 +536,7 @@ function chkm_update_household( $id, array $data ) {
 }
 
 /**
- * Give a household a new household code. The old code stops working at once.
+ * Give a household a new family code. The old code stops working at once.
  *
  * @param int $id Household id.
  * @return string|false The new code.
@@ -548,8 +548,9 @@ function chkm_regenerate_household_code( $id ) {
 		$ok   = $wpdb->update(
 			chkm_table( 'households' ),
 			array(
-				'household_code' => $code,
-				'updated_at'     => current_time( 'mysql', true ),
+				'household_code'  => $code,
+				'code_changed_at' => current_time( 'mysql', true ),
+				'updated_at'      => current_time( 'mysql', true ),
 			),
 			array( 'id' => absint( $id ) )
 		);
