@@ -65,6 +65,7 @@ function chkm_workspace_permissions() {
 		'see_contacts'         => __( 'See contact details (phone, email)', 'checkmate-checkin' ),
 		'message_people'       => __( 'Message people (email, text)', 'checkmate-checkin' ),
 		'send_alerts'          => __( 'Send urgent messages to families of everyone checked in', 'checkmate-checkin' ),
+		'send_group_messages'  => __( 'Send group messages to families, registrants, volunteers and the team', 'checkmate-checkin' ),
 		'view_reports'         => __( 'View reports, export CSV', 'checkmate-checkin' ),
 		'own_shifts'           => __( 'See own shifts, accept, decline, swap', 'checkmate-checkin' ),
 		'own_household'        => __( 'Register and check in own household', 'checkmate-checkin' ),

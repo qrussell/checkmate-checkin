@@ -1629,6 +1629,21 @@ label.chkm-choice small {
 	font-size: 0.9rem;
 }
 
+.chkm-conv-list a > .chkm-badge,
+.chkm-conv-list a > .chkm-alert-badge {
+	align-self: flex-start;
+}
+
+.chkm-conv-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.chkm-group-form .chkm-note {
+	margin-top: -4px;
+}
+
 .chkm-conv-unread strong {
 	font-weight: 800;
 }

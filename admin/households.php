@@ -430,6 +430,14 @@ function chkm_render_household_edit( $household, $notice ) {
 	<h1><?php echo esc_html( '' !== $household->household_name ? $household->household_name : __( 'Household', 'checkmate-checkin' ) ); ?></h1>
 	<p><a href="<?php echo esc_url( chkm_households_admin_url() ); ?>">&larr; <?php esc_html_e( 'All households', 'checkmate-checkin' ); ?></a></p>
 	<?php chkm_households_notice( $notice ); ?>
+	<?php
+	$msg_spaces = chkm_conversation_staff_workspaces( get_current_user_id() );
+	foreach ( $msg_spaces as $msg_ws ) {
+		$msg_row = 1 < count( $msg_spaces ) ? chkm_get_workspace( $msg_ws ) : null;
+		/* translators: %s: workspace */
+		chkm_render_message_button( $msg_ws, array( 'household_id' => $id ), 0, 'button', $msg_row ? sprintf( __( 'Message as %s', 'checkmate-checkin' ), $msg_row->name ) : __( 'Message this family', 'checkmate-checkin' ) );
+	}
+	?>
 
 	<h2><?php esc_html_e( 'People', 'checkmate-checkin' ); ?></h2>
 	<?php

@@ -182,6 +182,11 @@ function chkm_run_retention_cleanup( $now = null ) {
 			}
 		}
 	}
+	if ( '' !== $cut ) {
+		$casts = chkm_table( 'broadcasts' );
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery -- table name from chkm_table().
+		$done['keep_messages'] += (int) $wpdb->query( $wpdb->prepare( "DELETE FROM {$casts} WHERE created_at < %s", $cut ) );
+	}
 
 	$cut = chkm_retention_cutoff( $settings['keep_log'] ?? 0, $now );
 	if ( '' !== $cut ) {
@@ -561,7 +566,9 @@ function chkm_privacy_export( $email, $page = 1 ) {
 				);
 			}
 			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names from chkm_table(); $in holds integers only.
-			foreach ( (array) $wpdb->get_results( "SELECT m.id, m.sender, m.body, m.created_at, c.people FROM {$t( 'conversation_messages' )} m JOIN {$t( 'conversations' )} c ON c.id = m.conversation_id WHERE c.household_id IN {$in} ORDER BY m.id" ) as $m ) {
+			$regs = chkm_sql_ids( array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT id FROM {$t( 'registrations' )} WHERE email = %s OR ( user_id IS NOT NULL AND user_id = %d )", $subject['email'], $uid ) ) ) );
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names from chkm_table(); $in and $regs hold integers only.
+			foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT m.id, m.sender, m.body, m.created_at, c.people FROM {$t( 'conversation_messages' )} m JOIN {$t( 'conversations' )} c ON c.id = m.conversation_id WHERE c.kind = 'family' AND ( c.household_id IN {$in} OR c.registration_id IN {$regs} OR ( c.user_id IS NOT NULL AND c.user_id = %d ) ) ORDER BY m.id", $uid ) ) as $m ) {
 				$items[] = chkm_privacy_item(
 					'conversations',
 					__( 'CheckMate conversations with staff', 'checkmate-checkin' ),
@@ -668,18 +675,39 @@ function chkm_erase_household( $household_id ) {
 	$reg_ids = array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT id FROM {$t( 'registrations' )} WHERE household_id = %d", $hid ) ) );
 	chkm_erase_registrations( $reg_ids, true );
 	$wpdb->query( $wpdb->prepare( "UPDATE {$t( 'alert_recipients' )} SET label = %s, people = '', user_ids = '', household_id = NULL WHERE household_id = %d", $gone, $hid ) );
-	$conv_ids = array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT id FROM {$t( 'conversations' )} WHERE household_id = %d", $hid ) ) );
-	if ( $conv_ids ) {
-		$in = implode( ',', $conv_ids );
-		$wpdb->query( "DELETE FROM {$t( 'conversation_messages' )} WHERE conversation_id IN ({$in})" );
-		$wpdb->query( "DELETE FROM {$t( 'conversations' )} WHERE id IN ({$in})" );
-	}
+	chkm_delete_family_conversations( 'household_id', array( $hid ) );
 	foreach ( array( 'members', 'authorized_adults', 'household_workspaces', 'invites' ) as $table ) {
 		$wpdb->delete( $t( $table ), array( 'household_id' => $hid ) );
 	}
 	$wpdb->delete( $t( 'households' ), array( 'id' => $hid ) );
 	// phpcs:enable
 	chkm_log( 'privacy_erased', null, 'household', $hid );
+}
+
+/**
+ * Delete conversations (and their messages) with families, by who they are with.
+ *
+ * @param string $column household_id, user_id or registration_id.
+ * @param int[]  $ids    Ids.
+ * @return int How many were deleted.
+ */
+function chkm_delete_family_conversations( $column, array $ids ) {
+	global $wpdb;
+	if ( ! in_array( $column, array( 'household_id', 'user_id', 'registration_id' ), true ) || ! array_filter( $ids ) ) {
+		return 0;
+	}
+	$conv = chkm_table( 'conversations' );
+	$in   = chkm_sql_ids( $ids );
+	// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery -- table names from chkm_table(); $column is from the list above; $in holds integers only.
+	$conv_ids = array_map( 'intval', (array) $wpdb->get_col( "SELECT id FROM {$conv} WHERE kind = 'family' AND {$column} IN {$in}" ) );
+	if ( $conv_ids ) {
+		$in   = implode( ',', $conv_ids );
+		$msgs = chkm_table( 'conversation_messages' );
+		$wpdb->query( "DELETE FROM {$msgs} WHERE conversation_id IN ({$in})" );
+		$wpdb->query( "DELETE FROM {$conv} WHERE id IN ({$in})" );
+	}
+	// phpcs:enable
+	return count( $conv_ids );
 }
 
 /**
@@ -693,6 +721,7 @@ function chkm_erase_registrations( array $ids, $people ) {
 	if ( ! $ids ) {
 		return;
 	}
+	chkm_delete_family_conversations( 'registration_id', $ids );
 	$in   = chkm_sql_ids( $ids );
 	$gone = chkm_erased_name();
 	$regs = chkm_table( 'registrations' );
@@ -784,7 +813,10 @@ function chkm_privacy_erase( $email, $page = 1 ) { // phpcs:ignore Generic.CodeA
 		if ( $wpdb->delete( $t( 'blockouts' ), array( 'user_id' => $uid ) ) ) {
 			$removed = true;
 		}
-		foreach ( array( 'chkm_phone', 'chkm_contact_pref', 'chkm_received_via', 'chkm_push_subs', 'chkm_push_endpoint' ) as $key ) {
+		if ( chkm_delete_family_conversations( 'user_id', array( $uid ) ) ) {
+			$removed = true;
+		}
+		foreach ( array( 'chkm_phone', 'chkm_contact_pref', 'chkm_received_via', 'chkm_push_subs', 'chkm_push_endpoint', 'chkm_muted_workspaces', 'chkm_reply_notify_all' ) as $key ) {
 			if ( delete_user_meta( $uid, $key ) ) {
 				$removed = true;
 			}

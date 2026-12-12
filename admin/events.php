@@ -387,6 +387,17 @@ function chkm_render_event_registrations( $event ) {
 				<?php endforeach; ?>
 				<td><?php echo esc_html( wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), strtotime( $reg->created_at . ' UTC' ) ) ); ?></td>
 				<td>
+					<?php
+					chkm_render_message_button(
+						(int) $event->workspace_id,
+						array(
+							'household_id'    => (int) $reg->household_id,
+							'user_id'         => (int) $reg->user_id,
+							'registration_id' => (int) $reg->id,
+						),
+						(int) $event->id
+					);
+					?>
 					<?php if ( $manage && 'cancelled' !== $reg->status ) : ?>
 						<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 							<input type="hidden" name="action" value="chkm_admin_cancel_registration">
