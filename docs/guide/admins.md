@@ -27,7 +27,7 @@ Go to **CheckMate → Settings**. Only WordPress Administrators and CheckMate Ma
 
 ![CheckMate Settings: the front door QR code at the top](images/admin-settings.png)
 
-At the top is the **front door QR code**. It opens a page listing every open activity, so one printed sign at the entrance works for all of them. Use **Download PNG**, **Download SVG** or **Print sign**. The address contains a secret key: keep it off public web pages, and use **Make a new secret URL** if it was shared too widely (old printed codes then stop working).
+At the top is the **front door QR code**. It opens a page listing every open activity, so one printed sign at the entrance works for all of them. Use **Download PNG**, **Download SVG** or **Print poster**, which makes a themed "Check in here" poster in your colors and logo (see [Print a QR poster](#print-a-qr-poster)). The address contains a secret key: keep it off public web pages, and use **Make a new secret URL** if it was shared too widely (old printed codes then stop working).
 
 ![General settings: organization name, kind, app and sign-in addresses, and new accounts](images/admin-settings-options.png)
 
@@ -71,11 +71,28 @@ At the bottom of **Settings**, **Branding** sets the logo and colors of the app,
 
 * **CheckMate blue, no logo**: the standard look.
 * **Use this website's logo and colors**: your site's logo (or its site icon) and the main color of your theme. The setting shows what it found.
+* **Use this website's logo, with colors I choose**: your site's logo (or its site icon), with the colors you set below.
 * **Choose a logo and colors**: pick a logo from the media library, a main color for buttons and headings, and a color for the app's top bar.
+
+Each color has a color picker and a box where you can type a hex code (#2f6fde) or an rgb value (rgb(47, 111, 222)).
+
+The branding logo is also the app's icon when people add CheckMate to their home screen: the logo you chose, or with the website choices the site icon or website logo. CheckMate centers it on a square (on the logo's own background color, on white, or on your top bar color for a light logo) and makes the sizes phones ask for. With **CheckMate blue, no logo**, the app icon is the site icon, or CheckMate's own icon. Phones keep the icon they saw when the app was added: to see a new logo, remove the app from the home screen and add it again.
 
 Check in stays green, check out yellow and remove red whatever you choose, and CheckMate darkens a light color or switches text to dark so everything stays readable. With organizations on, each organization can have its own branding (CheckMate → Organizations → an organization), or follow the site's. Pages for its activities and its stations use it. CheckMate's emails carry the same logo and colors, and a sign-in or pickup code shows as a large boxed code that is easy to read.
 
 ![CheckMate emails: a sign-in code and a pickup code in the site's colors](images/email-examples.png)
+
+#### Workspace branding
+
+Below the site's branding, **Workspace branding** decides whether a workspace can have its own logo and colors, for example a youth group or a school with its own logo:
+
+* **Not allowed**: every workspace uses the site's branding (or its organization's).
+* **Ask first** (the standard choice): a workspace owner chooses a logo and colors under the workspace's **Settings → Branding** and presses **Ask for approval**. Site admins, and the organization's admins when organizations are on, get an email, and the request waits under **Branding waiting for approval** on the **Workspaces** screen (in wp-admin and in the app) with **Approve** and **Decline**. The workspace keeps its current look until then, and the owner is emailed the answer. Site and organization admins save their own changes at once.
+* **Allowed**: workspace owners save their branding at once.
+
+![A branding request waiting for approval on the Workspaces screen](images/admin-ws-branding-pending.png)
+
+An approved look is used for that workspace's activities, check-in and sign-up pages, stations, emails and QR posters, and for the workspace's page in the app. Choosing **Same as the site** (or the organization) goes back at once without approval. Switching the setting to **Not allowed** hides every workspace's own branding without deleting it.
 
 ### Sign-in and sign-up QR codes, and "QR codes only"
 
@@ -154,8 +171,13 @@ Open a workspace to see its tabs: **Dashboard**, **Settings**, **People**, **Rol
 - **Card numbers**, for when the check-in table hands out numbered cards: choose whether a card number is **optional** or **required** for every child checked in, whether card numbers are **numbers only** or **letters and numbers**, how long they can be, and whether **staff can check a child out with their card** in place of the pickup code. Siblings can share a card by entering the same number; CheckMate never lets two families hold the same card at once.
 - **Save as a template** keeps this workspace's modules, audience and roles, so new workspaces can start from it.
 - **Workspace link and QR code** opens this workspace in the app. Share it with the people who belong, or put it on a page of your website with the shortcode shown, such as `[checkmate_qr link="workspace" id="1"]`. People who are not signed in sign in or create their account first, then land in the workspace. Who can use it follows **Who can use its links**. **Make a new link** retires the old link and printed codes.
+- **Sign-in poster** and **Sign-up poster** make a printable poster of this QR code in your colors and logo, with the same looks as the activity posters (see [Print a QR poster](#print-a-qr-poster) for printing and saving as PDF, PNG or SVG). The sign-in poster's code opens the workspace, signing in first if needed. The sign-up poster's code opens **I'm new** for people without an account, then lands in the workspace. Workspaces for invited people only have no sign-up poster.
 
   ![The workspace link and QR code with its shortcode and Make a new link](images/admin-ws-link.png)
+
+- **Branding** (when the site allows it, see [Workspace branding](#workspace-branding)) gives this workspace its own logo and colors: the same choices as the site's branding, with **Same as the site** to follow the site. In the app, upload the logo with **Upload a logo**. With **Ask first**, the button reads **Ask for approval** and the workspace keeps its current look until a site or organization admin approves; **Withdraw the request** takes it back.
+
+  ![A workspace's Branding section in the app, asking for approval](images/app-ws-branding.png)
 
 - **Check-in stations** lists the tablets set up as stations for this workspace. Click **Revoke** to end one at once, for example when a tablet is lost.
 - **Archive workspace** stops its links but keeps everything. **Delete workspace** works only when it has no activities.
@@ -234,6 +256,9 @@ The top of an activity's screen is its own **Check-in QR code**. Print it for th
 
 - **Look** is picked from the activity: **Kids at church**, **VBS or summer camp**, **Classroom or daycare** (kids' activities at a school or daycare), **Youth group**, **Serving team**, **Small group or class** or **Event or party**, each with its own pictures. An activity that is none of these gets the **Simple** poster: name, organization and QR code only. Choose another look from the list; the choice is kept for that activity.
 - **Paper**: Letter or A4.
+- **Logo**: **From the branding** (your CheckMate branding logo, or the website's own logo from Appearance → Customize → Site Identity when the branding has none), **This website's logo**, **No logo**, or upload **a different logo for this poster**, such as an event's own logo.
+- **Layout**: **Playful** (pictures and a ribbon), **Clean** (a color band at the top and plain type) or **Bold** (white type on a dark background).
+- **Colors**: **From the logo and branding** (the colors in your logo and your CheckMate branding), **this website's theme colors** (from Appearance → Editor → Styles → Colors in a block theme, or the Customizer colors of a classic theme), or **colors I pick** (three color pickers, each with a box for a hex code like #2f6fde or an rgb value). Each poster keeps its layout and colors. Site admins can press **Use this layout and these colors for every poster** to make it the starting point for posters nobody has styled yet.
 - **Change the words** lets you change any text on the poster (the title, the ribbon, the welcome line, the steps, the note at the bottom) before you print. Those changes are not saved.
 - **Print**, or save it as **PDF**, **PNG** (300 dpi, for a print shop or slides) or **SVG**. Everything is made in your browser.
 

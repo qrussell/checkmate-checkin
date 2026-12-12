@@ -14,8 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 $chkm_install_mode = isset( $chkm_install_mode ) && 'link' === $chkm_install_mode ? 'link' : 'app';
-$chkm_install_icon = get_site_icon_url( 96 );
-$chkm_install_icon = '' !== $chkm_install_icon ? $chkm_install_icon : CHKM_URL . 'assets/app-icon-192.png';
+$chkm_install_icon = chkm_app_icons()['small'];
 $chkm_share_icon   = '<svg class="chkm-install-share" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M6 11H5v10h14V11h-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 ?>
 <aside class="chkm-install chkm-install-<?php echo esc_attr( $chkm_install_mode ); ?>" data-mode="<?php echo esc_attr( $chkm_install_mode ); ?>" aria-label="<?php esc_attr_e( 'Install the app', 'checkmate-checkin' ); ?>" hidden>

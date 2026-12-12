@@ -7,10 +7,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$chkm_state    = chkm_app_state();
-$chkm_brand    = chkm_branding( $chkm_state['station'] ? chkm_branding_org_id( null, (int) $chkm_state['station']->workspace_id ) : 0 );
+$chkm_state = chkm_app_state();
+$chkm_ws_id = $chkm_state['station'] ? (int) $chkm_state['station']->workspace_id : 0;
+if ( ! $chkm_ws_id && 'workspace' === $chkm_state['screen'] && isset( $_GET['ws'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only: a workspace's own page wears its branding.
+	$chkm_ws_id = absint( $_GET['ws'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- as above.
+}
+$chkm_brand    = chkm_branding( $chkm_ws_id ? chkm_branding_org_id( null, $chkm_ws_id ) : 0 );
 $chkm_org_name = $chkm_brand['name'];
-$chkm_icon     = get_site_icon_url( 180 );
 $chkm_css      = array( 'checkin.css', 'register.css', 'checkin-parts.css', 'account.css', 'app.css', 'ui.css' );
 if ( in_array( $chkm_state['screen'], array( 'home', 'setup' ), true ) ) {
 	$chkm_css[] = 'setup.css';
@@ -34,7 +37,7 @@ if ( in_array( $chkm_state['screen'], array( 'workspaces', 'activities' ), true 
 	<meta name="apple-mobile-web-app-title" content="<?php echo esc_attr( $chkm_org_name ); ?>">
 	<title><?php echo esc_html( $chkm_org_name ); ?></title>
 	<link rel="manifest" href="<?php echo esc_url( chkm_app_manifest_url() ); ?>">
-	<link rel="apple-touch-icon" href="<?php echo esc_url( '' !== $chkm_icon ? $chkm_icon : CHKM_URL . 'assets/app-icon-192.png' ); ?>">
+	<link rel="apple-touch-icon" href="<?php echo esc_url( chkm_app_icons()['apple'] ); ?>">
 	<?php wp_print_styles( 'dashicons' ); ?>
 	<?php foreach ( $chkm_css as $chkm_file ) : ?>
 		<?php chkm_page_style( chkm_app_file_url( $chkm_file ) ); ?>

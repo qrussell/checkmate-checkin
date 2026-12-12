@@ -148,16 +148,7 @@ function chkm_app_shortcode() {
 
 /** The web app manifest. */
 function chkm_send_app_manifest() {
-	$icons = array();
-	foreach ( array( 192, 512 ) as $size ) {
-		$site    = get_site_icon_url( $size );
-		$icons[] = array(
-			'src'     => '' !== $site ? $site : CHKM_URL . 'assets/app-icon-' . $size . '.png',
-			'sizes'   => $size . 'x' . $size,
-			'type'    => 'image/png',
-			'purpose' => 'any',
-		);
-	}
+	$icons    = chkm_app_icons()['icons'];
 	$manifest = array(
 		'name'             => chkm_organization_name(),
 		'short_name'       => mb_substr( chkm_organization_name(), 0, 12 ),

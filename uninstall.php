@@ -62,7 +62,18 @@ delete_option( 'chkm_org_branding' );
 delete_option( 'chkm_app_page' );
 delete_option( 'chkm_send_alerts_granted' );
 delete_option( 'chkm_poster_choices' );
+delete_option( 'chkm_poster_styles' );
+delete_option( 'chkm_ws_branding' );
+delete_option( 'chkm_ws_branding_policy' );
 delete_option( 'chkm_retention_last' );
+// The home screen icons made from the branding logo.
+$chkm_icon_dir = wp_upload_dir( null, false )['basedir'] . '/checkmate-app-icons';
+foreach ( (array) glob( $chkm_icon_dir . '/*.png' ) as $chkm_icon_file ) {
+	wp_delete_file( (string) $chkm_icon_file );
+}
+if ( is_dir( $chkm_icon_dir ) ) {
+	rmdir( $chkm_icon_dir ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- our own empty folder.
+}
 $wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE 'chkm\_suspended\_from\_%'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 foreach ( array( 'chkm_unverified', 'chkm_pending', 'chkm_no_password', 'chkm_phone', 'chkm_contact_pref', 'chkm_locked', 'chkm_locked_reason', 'chkm_received_via', 'chkm_reply_notify_all', 'chkm_muted_workspaces' ) as $chkm_meta ) {
 	delete_metadata( 'user', 0, $chkm_meta, '', true );

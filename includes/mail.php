@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @param string          $message     Plain text: blank lines between paragraphs, links on lines of their own.
  * @param string|string[] $headers     Extra headers.
  * @param string|string[] $attachments Files.
- * @param int             $org_id      Organization, 0 for the site.
+ * @param int             $org_id      Branding key: 0 for the site, an organization id, or minus a workspace id (chkm_branding_org_id()).
  * @return bool
  */
 function chkm_mail( $to, $subject, $message, $headers = '', $attachments = array(), $org_id = 0 ) {
