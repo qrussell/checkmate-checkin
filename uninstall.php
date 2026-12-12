@@ -21,6 +21,7 @@ delete_option( 'chkm_signin' ); // Holds the Google client secret.
 delete_option( 'chkm_access' ); // Holds the Turnstile secret.
 delete_option( 'chkm_access_key' );
 delete_option( 'chkm_push_vapid' ); // The site's private key for app notifications.
+delete_option( 'chkm_qz_signing' ); // The site's private key for QZ Tray label printing.
 // Devices with app notifications on: useless without the key above.
 foreach ( array( 'chkm_push_subs', 'chkm_push_endpoint' ) as $chkm_meta ) {
 	delete_metadata( 'user', 0, $chkm_meta, '', true );

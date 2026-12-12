@@ -1078,7 +1078,7 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 </table></div></section>
 <section id="stations" class="ck-part"><h2 id="stations--check-in-stations-and-kiosks">Check-in stations and kiosks</h2>
 <p>A station is a shared tablet (or phone) at the door that runs check-in without anyone's account staying signed in on it. Anyone whose role lets them run check-in can set one up in a couple of minutes. For the background (labels, passes, offline use) see <a href="https://github.com/qrussell/checkmate-checkin/blob/main/docs/STATIONS.md" target="_top">Check-in stations</a>.</p>
-<p><strong>On this page:</strong> <a href="#stations--two-kinds-of-station">Two kinds of station</a> · <a href="#stations--set-up-a-station">Set up a station</a> · <a href="#stations--lock-the-tablet-in-the-app">Lock the tablet in the app</a> · <a href="#stations--using-a-station">Using a station</a> · <a href="#stations--leave-station-mode">Leave station mode</a> · <a href="#stations--if-a-tablet-is-lost">If a tablet is lost</a></p>
+<p><strong>On this page:</strong> <a href="#stations--two-kinds-of-station">Two kinds of station</a> · <a href="#stations--set-up-a-station">Set up a station</a> · <a href="#stations--lock-the-tablet-in-the-app">Lock the tablet in the app</a> · <a href="#stations--using-a-station">Using a station</a> · <a href="#stations--print-name-labels">Print name labels</a> · <a href="#stations--leave-station-mode">Leave station mode</a> · <a href="#stations--if-a-tablet-is-lost">If a tablet is lost</a></p>
 <h3 id="stations--two-kinds-of-station">Two kinds of station</h3>
 <div class="ck-scroll"><table>
 <thead>
@@ -1159,7 +1159,50 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <p>A kids' check-in gives the family a <strong>pickup code</strong>. On a staff station, typing that pickup code in the same box starts the check-out (see <a href="#staff--checking-children-out">Checking children out</a>). A staff station also has a <strong>Who's here</strong> link at the bottom.</p>
 <p>A self check-in kiosk shows the same check-in screen but never checks anyone out.</p>
 <figure class="ck-fig"><img loading="lazy" alt="A self check-in kiosk named Lobby kiosk, just after it was set up" src="images/station-kiosk.png" /></figure>
-<p>If the workspace's labels module is on, a station shows <strong>Print labels</strong> after each check-in: a name label for each child with their room, alerts and pickup code, and a parent stub with the pickup code. Use 2.25 x 1.25 inch labels.</p>
+<p>If the workspace's labels module is on, a station shows <strong>Print labels</strong> after each check-in: a name label for each child with their room, alerts and pickup code, and a parent stub with the pickup code. Labels are optional: with the module off, check-in stays paperless. To set up a label printer, see <a href="#stations--print-name-labels">Print name labels</a> below.</p>
+<h3 id="stations--print-name-labels">Print name labels</h3>
+<p>Turn on the <strong>Labels</strong> module on the workspace's <strong>Settings</strong> tab (the Kids check-in type has it on already). After each check-in, a staff station, a self check-in kiosk or anyone who runs check-in sees <strong>Print labels</strong>. It opens a preview of the labels, drawn exactly as they will print: a label for each child with their name, room, activity, date, alerts (in a black bar) and pickup code, and a pickup stub for the parent with the code only. Private notes never print.</p>
+<figure class="ck-fig"><img loading="lazy" alt="Print labels: a preview of each child's label and the parent's pickup stub, with Print and Back" src="images/station-labels-preview.png" /></figure>
+<p>Tap <strong>Print</strong> to print them. Under <strong>Printer setup for this device</strong>, each station keeps its own choices in its browser:</p>
+<ul>
+<li><strong>Label size</strong>: 2.25 × 1.25 in (DYMO 30334 and most name badge rolls, the default), 3.5 × 1.125 in (DYMO 30252), 4 × 2 in (Zebra, Rollo), and Brother 62 × 29 mm, 62 × 40 mm (62 mm continuous roll), 90 × 29 mm and 62 × 100 mm. The preview changes to match.</li>
+<li><strong>How this device prints</strong>: the print dialog, or QZ Tray (see below).</li>
+<li><strong>Print labels right after each check-in on this device</strong>: the labels print as soon as a family checks in, then the screen goes back to the check-in result.</li>
+<li><strong>Print a test label</strong> prints a sample with the settings above.</li>
+</ul>
+<figure class="ck-fig"><img loading="lazy" alt="Printer setup for this device: label size, how it prints, the QZ Tray printer and certificate" src="images/station-label-printer.png" /></figure>
+<h4 id="stations--set-up-the-printer">Set up the printer</h4>
+<p>The label printer is installed on the station computer like any printer, with the maker's driver: a <strong>Brother QL</strong> (QL-800, QL-820NWB, QL-1110NWB) or a <strong>DYMO LabelWriter</strong> (450, 550) is the usual choice. In the printer's own settings, set its paper size to your labels (for example 62 mm on a Brother QL, 30334 on a DYMO), and print a page from the driver to check it.</p>
+<p>CheckMate then prints one of two ways.</p>
+<h4 id="stations--way-1-chrome-kiosk-printing-free-nothing-to-install">Way 1: Chrome kiosk printing (free, nothing to install)</h4>
+<p>Chrome can skip the print dialog and print straight to the computer's default printer.</p>
+<ol>
+<li>Make the label printer the computer's <strong>default printer</strong>.</li>
+<li>Start Chrome with kiosk printing turned on. On Windows, make a shortcut whose target is:</li>
+</ol>
+<p><code>"C:\Program Files\Google\Chrome\Application\chrome.exe" --kiosk --kiosk-printing https://your-site/checkmate/app/</code></p>
+<p>On a Mac, run <code>open -a "Google Chrome" --args --kiosk --kiosk-printing https://your-site/checkmate/app/</code> with Chrome closed first. <code>--kiosk</code> opens it full screen with no address bar; leave it out if staff need the rest of the computer. Close every other Chrome window first, or Chrome ignores the switches.
+3. Make the computer a station (see <a href="#stations--set-up-a-station">Set up a station</a>), check someone in, and tap <strong>Print labels</strong>, then <strong>Print</strong>. The labels come out with no dialog.
+4. Tick <strong>Print labels right after each check-in on this device</strong> so nobody has to tap Print.</p>
+<p>One computer prints to one printer this way. Without kiosk printing, the print dialog opens: choose the label printer, set <strong>Margins</strong> to <strong>None</strong>, untick <strong>Headers and footers</strong>, and keep <strong>Scale</strong> at 100%. Chrome remembers these for the next time.</p>
+<h4 id="stations--way-2-qz-tray-free-choose-the-printer-in-checkmate">Way 2: QZ Tray (free; choose the printer in CheckMate)</h4>
+<p><a href="https://qz.io/download/" target="_top">QZ Tray</a> is a small free app for Windows, Mac and Linux that lets a web page print straight to a printer it names. Use it when the station computer has more than one printer, or the label printer must not be the default.</p>
+<ol>
+<li>Download QZ Tray from qz.io, install it on the station computer and start it (it sits by the clock).</li>
+<li>In CheckMate, open <strong>Print labels</strong>, then <strong>Printer setup for this device</strong>, and choose <strong>QZ Tray</strong>.</li>
+<li>Tap <strong>Download certificate</strong>. Save the file as <code>override.crt</code> in QZ Tray's install folder (on Windows usually <code>C:\Program Files\QZ Tray</code>) and restart QZ Tray. This tells QZ Tray it can trust your site, so it stops asking before every print. Without it, QZ Tray asks each time and labels still print once someone clicks <strong>Allow</strong>.</li>
+<li>Tap <strong>Find printers</strong>. The first time, QZ Tray asks whether your site may use it: tick <strong>Remember this decision</strong> and click <strong>Allow</strong>.</li>
+<li>Choose the label printer (CheckMate picks a Brother, DYMO, Zebra or Rollo printer if it finds one) and the label size, then tap <strong>Print a test label</strong>.</li>
+</ol>
+<p>Each station remembers its own printer, so two stations on one computer, or several computers, can print to different printers. Only stations and people who run check-in can download the site's certificate or have CheckMate sign QZ Tray's requests.</p>
+<h4 id="stations--phones-and-tablets">Phones and tablets</h4>
+<p>The print dialog works on tablets too: on an iPad, <strong>Print</strong> opens AirPrint, and on Android the system print screen. Most small label printers need a computer, though, so for labels use a computer at the welcome desk, or a tablet with a printer its system supports.</p>
+<h4 id="stations--if-labels-come-out-wrong">If labels come out wrong</h4>
+<ul>
+<li><strong>Blank labels between the printed ones, or the label is printed small in a corner:</strong> the printer's paper size doesn't match the label size chosen in CheckMate. Set both to the same size.</li>
+<li><strong>Text cut off at an edge:</strong> in the print dialog set margins to None; in the printer driver turn off any extra margin or "print area" adjustment.</li>
+<li><strong>QZ Tray says it can't connect:</strong> check QZ Tray is running (its icon by the clock), then tap <strong>Find printers</strong> again.</li>
+</ul>
 <h3 id="stations--leave-station-mode">Leave station mode</h3>
 <p>Tap the station's name at the top right, type the PIN and tap <strong>Leave station mode</strong>. Five wrong PINs lock it for 15 minutes.</p>
 <figure class="ck-fig"><img loading="lazy" alt="Leave station mode: type the PIN" src="images/station-exit.png" /></figure>
