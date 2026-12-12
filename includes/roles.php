@@ -8,7 +8,7 @@
  * | CheckMate Manager | Role "CheckMate Manager"          | Create workspaces and templates, manage the People directory, |
  * |                   |                                   | oversee every workspace (name, owner, status only)            |
  * | Member            | Role "CheckMate Member"           | Own profile and household; joins workspaces                   |
- * | Guest             | No account (secret URL only)      | Public links and household codes                              |
+ * | Guest             | No account (secret URL only)      | Public links and family codes                              |
  *
  * Inside each workspace a person's workspace role decides what they can do
  * there (second layer, see workspaces.php and chkm_can()).

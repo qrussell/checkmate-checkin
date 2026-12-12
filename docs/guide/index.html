@@ -239,7 +239,7 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <td>A family: its people (children and adults), contact details, who may pick the children up and who may not.</td>
 </tr>
 <tr>
-<td><strong>Household code</strong></td>
+<td><strong>Family code</strong></td>
 <td>A 6-character code (like <code>CGWXJS</code>) that checks a household in without signing in.</td>
 </tr>
 <tr>
@@ -399,7 +399,7 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <li>Add a weekly activity for each day you meet (for example Monday to Friday, each repeating weekly), or one activity per class.</li>
 <li>Put a <a href="#programs--a-tablet-at-the-welcome-desk-or-a-self-check-in-kiosk">staff station</a> at the door, and consider <a href="#programs--numbered-cards-at-the-check-in-table">card numbers</a> if you hand out tags.</li>
 </ol>
-<p>Parents check in with their household code or from their phone, and the pickup list (and <strong>Not allowed to pick up</strong>) protects every pickup.</p>
+<p>Parents check in with their family code or from their phone, and the pickup list (and <strong>Not allowed to pick up</strong>) protects every pickup.</p>
 <h3 id="programs--several-organizations-with-their-own-admins">Several organizations with their own admins</h3>
 <p><strong>Good for:</strong> one website that serves a church, its preschool and its youth ministry, or a network of campuses, where each group should run its own programs without seeing the others'.</p>
 <ol>
@@ -465,7 +465,7 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <li>Set <strong>Delete check-ins not yet sent after this many days</strong>.</li>
 <li>Open the app on each station while online at the start of the day, so it says <strong>Ready for offline check-in</strong>.</li>
 </ol>
-<p>Offline, a station checks people in by household code and (on a staff station) out by pickup code. New families and guests wait for the connection. When it is back, what was done offline is sent and then deleted from the tablet. See <a href="https://github.com/qrussell/checkmate-checkin/blob/main/docs/STATIONS.md#when-the-internet-goes-down" target="_top">When the internet goes down</a>.</p>
+<p>Offline, a station checks people in by family code and (on a staff station) out by pickup code. New families and guests wait for the connection. When it is back, what was done offline is sent and then deleted from the tablet. See <a href="https://github.com/qrussell/checkmate-checkin/blob/main/docs/STATIONS.md#when-the-internet-goes-down" target="_top">When the internet goes down</a>.</p>
 <figure class="ck-fig"><img loading="lazy" alt="Settings: Offline check-in with its warning, and Photos" src="images/admin-settings-offline.png" /></figure>
 <h3 id="programs--screening-questions-and-photos">Screening questions and photos</h3>
 <p>All three are optional, and all are off until you switch them on.</p>
@@ -509,7 +509,7 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <figure class="ck-fig"><img loading="lazy" alt="The same screens with the website's logo and color, and with a chosen logo and color" src="images/branding-examples.png" /></figure>
 <p>Each person can also pick <strong>Light</strong>, <strong>Dark</strong> or <strong>System</strong> in the app's top bar or under <strong>Account → Appearance</strong>.</p>
 <h3 id="programs--train-your-team-with-practice-mode">Train your team with practice mode</h3>
-<p>Before your first real Sunday, a workspace admin or coordinator opens <strong>Home → Practice check-in</strong> and presses <strong>Start practice for</strong> the workspace. The team gets a private copy of the workspace with six sample families and an activity open every day, and a guide of things to try: household codes, an allergy, a pickup code, a not-allowed pickup, guests, and a practice station. Nothing is emailed or texted, and nothing shows in real reports. <strong>End practice and delete it</strong> removes it all. See <a href="#staff--practice-before-a-real-sunday">Practice before a real Sunday</a>.</p>
+<p>Before your first real Sunday, a workspace admin or coordinator opens <strong>Home → Practice check-in</strong> and presses <strong>Start practice for</strong> the workspace. The team gets a private copy of the workspace with six sample families and an activity open every day, and a guide of things to try: family codes, an allergy, a pickup code, a not-allowed pickup, guests, and a practice station. Nothing is emailed or texted, and nothing shows in real reports. <strong>End practice and delete it</strong> removes it all. See <a href="#staff--practice-before-a-real-sunday">Practice before a real Sunday</a>.</p>
 <figure class="ck-fig"><img loading="lazy" src="images/staff-practice-guide.png" alt="The practice guide in the app" width="260"></figure>
 <h3 id="programs--dashboards-reports-and-downloads">Dashboards, reports and downloads</h3>
 <ul>
@@ -573,12 +573,23 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <li><strong>Self-serve workspaces</strong>: lets any signed-in member start their own workspace (a potluck sheet, for example) as a draft that an admin approves, with <strong>New workspace</strong> on the app's Home. Off by default.</li>
 <li><strong>Emergency access second approval</strong>: makes an admin's emergency look inside a workspace wait for a second admin.</li>
 <li><strong>Offline check-in</strong>: lets stations keep working when the internet drops. Read the yellow warning first: the day's check-in list is then kept, encrypted, on stations and on the phones of people who run check-in. Members' phones never get it.</li>
+<li><strong>New family codes</strong>: give every family a new family code <strong>Every week</strong> or <strong>After each session of their activities</strong>, so an old code someone saw or kept stops working. <strong>Never</strong> is the default. A code never changes while someone in the family is checked in, or on a day one of their activities meets, so station check-in lists and pickups keep working. The app always shows the current code under <strong>My pass</strong>; a printed or saved pass stops working when its code changes. Leave <strong>Email families their new code</strong> ticked to email each family its new code.</li>
 <li><strong>Keep old records</strong>: how long to keep names on attendance, signed permission slips, urgent messages and the change log. Every choice is <strong>Forever</strong> until you change it. Once a day, older records go: attendance keeps its counts for reports with names, signatures, phone numbers, pickup codes and notes removed; the other three are deleted. Households and accounts are never removed this way. Check what your organization, insurer or local law asks you to keep first, especially for children's attendance.</li>
 <li><strong>Visitor addresses</strong>: if your site is behind Cloudflare or another proxy (your host will know), say so here. Otherwise every visitor seems to come from the proxy's address and a few wrong codes can make many people wait. The page warns you when it sees Cloudflare and the setting is off.</li>
 <li><strong>When the plugin is deleted</strong>: leave unticked so your records survive a reinstall.</li>
 <li><strong>Site roles</strong> at the bottom is a reminder of what each kind of admin can do.</li>
 </ul>
 <p>Click <strong>Save Changes</strong> when you are done.</p>
+<h4 id="admins--move-checkmate-to-a-new-website">Move CheckMate to a new website</h4>
+<p>To move to a different website, go to <strong>CheckMate → Move to a new site</strong> on the old site.</p>
+<ol>
+<li>Tick <strong>Include families</strong> if families should come along (households, children, parents, authorized pickups, allergies and notes, and photos), then click <strong>Download export file</strong>. The file holds personal data about children when families are included: keep it private and delete it once the move is done.</li>
+<li>Install CheckMate on the new site. In the setup wizard click <strong>Import your CheckMate export file instead</strong> (or go to <strong>CheckMate → Move to a new site</strong>), upload the file and check the preview, then click <strong>Import</strong>. Import only works on a site with no CheckMate workspaces or families yet.</li>
+<li>Print the new posters and QR codes from the list CheckMate shows next, and set up again what belongs to each site: check-in stations, Google sign-in, text messages, Turnstile and label printing.</li>
+</ol>
+<p>What moves: organizations, workspaces, roles and who holds them, rooms, activities and their schedules, volunteer positions, card and check-in settings, branding (with the logo), poster choices and workspace templates. People are matched by email: anyone without an account on the new site gets one with no password and signs in with an emailed code or Google. Only CheckMate roles come over, never WordPress roles such as Administrator.</p>
+<p>What never moves: secret links and QR codes (every activity, workspace and registration gets a new one, so old posters stop working), app notification and label printer keys, Google, text message and Turnstile settings, stations, invites and passwords. Check-in history, registrations, signed permission slips and messages stay on the old site: download the reports you want to keep first. Practice workspaces stay behind too.</p>
+<p>Every family gets a new family code and an email with the code and a link to the app, sent a few dozen at a time. Families turn app notifications on again in the app.</p>
 <h4 id="admins--privacy-a-familys-data-your-privacy-policy-and-wrong-code-limits">Privacy: a family's data, your privacy policy and wrong-code limits</h4>
 <ul>
 <li><strong>Copy or erase one person's data.</strong> WordPress's own <strong>Tools → Export Personal Data</strong> and <strong>Tools → Erase Personal Data</strong> include CheckMate. Enter the person's email: the export lists their account details, households they keep and the people in them, pickup lists that name them, registrations, permission slips, volunteer shifts, urgent messages to their family, their changes in the log and their family's attendance. Erasing deletes a household they keep alone, with its people and photos. A household they share with another parent stays with that parent and they are taken off it. Attendance, slips and registrations keep their counts with names, signatures, phone numbers and codes removed. An entry saying someone must <strong>not</strong> pick a child up, and the change log, are kept for the children's safety and accountability; the tool tells you when it keeps something.</li>
@@ -907,7 +918,7 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <ul>
 <li>Pick the <strong>Dates</strong> (last 4 or 12 weeks, or your own range) and click <strong>Show</strong>.</li>
 <li>The top shows check-ins, people (each counted once), first-time guests and the average per session, then a chart of check-ins per week.</li>
-<li>Below: each activity's and each room's busiest session against its capacity, first-time guests by name, registrations, and how people checked in (household code, signed in, guest form).</li>
+<li>Below: each activity's and each room's busiest session against its capacity, first-time guests by name, registrations, and how people checked in (family code, signed in, guest form).</li>
 <li><strong>Download</strong> gives the attendance as a CSV file. Phone and email columns are included only for roles with "See contact details". Each download is recorded in the Log.</li>
 </ul>
 <p><strong>CheckMate → Reports</strong> shows totals for every workspace you oversee or report on: activities, sessions, check-ins, people, first-time guests and registrations. It shows numbers only, never names, and links to each workspace's dashboard.</p>
@@ -982,7 +993,7 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <figure class="ck-fig"><img loading="lazy" src="images/staff-coordinator.png" alt="The Coordinator screen: each activity with here now, check-ins, registered and waitlist counts" width="300"></figure>
 <p>Each activity shows how many people are <strong>here now</strong>, how many <strong>check-ins</strong> there have been today, and for events with registration how many are <strong>registered</strong> and on the <strong>waitlist</strong>. The links open <strong>Who's here</strong>, the activity's screen (<strong>Edit and registrations</strong>) and the workspace <strong>Dashboard</strong>, all inside the app. <strong>Manage activities</strong> at the top lists every activity you can set up, with <strong>Add activity</strong>.</p>
 <h3 id="staff--checking-families-in">Checking families in</h3>
-<p>Most families check themselves in: they scan the activity's QR code and tap their names, type their household code, or fill in the guest form. See <a href="#families--checking-in-and-picking-up">Checking in</a> for what they see.</p>
+<p>Most families check themselves in: they scan the activity's QR code and tap their names, type their family code, or fill in the guest form. See <a href="#families--checking-in-and-picking-up">Checking in</a> for what they see.</p>
 <p>At a welcome desk, use a <strong>staff station</strong> on a tablet instead of your own phone, so that your account is not left signed in on a shared device. See <a href="#stations">Check-in stations and kiosks</a>.</p>
 <p><strong>Scanning a family's pass.</strong> Open the activity in the app and tap <strong>Scan a pass</strong>, then point the camera at the QR code on the parent's <strong>My pass</strong>. You see the household: each child with their photo and allergy alerts (and their notes, if you may see medical notes), the ones already here, and under <strong>Who is dropping off?</strong> the parents and the people allowed to pick up, with anyone who must not pick up shown in red. Tick the children who are here, tap the adult who brought them (or type another name), and tap <strong>Check in</strong>.</p>
 <figure class="ck-fig"><img loading="lazy" src="images/staff-pass-household.png" alt="After scanning the Diaz family pass: Leo ticked with his peanut allergy shown, Sofia already here, Maria Diaz chosen under Who is dropping off, and a red warning that Carlos Ramirez may not pick up" width="300"></figure>
@@ -1017,7 +1028,7 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <figure class="ck-fig"><img loading="lazy" src="images/staff-messages-inbox.png" alt="Messages for a coordinator: New group message and Message the organizers buttons, the team chats of three workspaces, and the Diaz family's conversation with a new reply" width="300"></figure>
 <figure class="ck-fig"><img loading="lazy" src="images/staff-group-results.png" alt="A group message to every family of Kids Church: sent to 8, read by 1, replied 1, with each family's status" width="300"></figure>
 <h3 id="staff--verifying-children-at-the-door">Verifying children at the door</h3>
-<p>When a family checks a child in on their own phone, with their household code, as a guest or at a self check-in kiosk, nobody on the team has seen the child yet. With <strong>Door check</strong> on (it is on for kids' activities), the staff member at the classroom door checks each of those children in again before letting them in. Children that staff check in themselves count as verified straight away.</p>
+<p>When a family checks a child in on their own phone, with their family code, as a guest or at a self check-in kiosk, nobody on the team has seen the child yet. With <strong>Door check</strong> on (it is on for kids' activities), the staff member at the classroom door checks each of those children in again before letting them in. Children that staff check in themselves count as verified straight away.</p>
 <p><strong>Say which door you are at.</strong> At the top of <strong>Who's here</strong>, choose your room under <strong>I'm at the door of</strong> and tap <strong>Set</strong>. Your phone or tablet remembers it.</p>
 <figure class="ck-fig"><img loading="lazy" src="images/staff-door-bar.png" alt="I'm at the door of: Elementary, and the filters Everyone and Not verified at the door (2)" width="300"></figure>
 <p><strong>Scan the family's pass.</strong> Tap <strong>Scan a pass</strong> (or <strong>Scan pickup code</strong>) and scan the code on the parent's <strong>My pass</strong>. The family's children show first, under <strong>At the door</strong>, in large colours:</p>
@@ -1033,7 +1044,7 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <p>Turn the door check on or off for an activity under <strong>Check-in rules</strong> → <strong>Door check</strong>.</p>
 <h3 id="staff--checking-children-out">Checking children out</h3>
 <p>There are two ways to check a child out of a kids' activity.</p>
-<p><strong>With the pickup code (usual).</strong> The parent shows the yellow pickup code card on their <strong>My pass</strong> (or tells you the 4-character code). In <strong>Who's here</strong>, tap <strong>Scan pickup code</strong> and point the camera at it, or type the code and tap <strong>Find and check out</strong>. The children checked in with that code are listed with their photos and alerts. Tick who is going home, tap who is picking up (a parent or someone on the family's pickup list, or type another name), and tap <strong>Check out</strong>. If a parent shows the household pass instead, ask for the yellow pickup code: the household pass checks children in only.</p>
+<p><strong>With the pickup code (usual).</strong> The parent shows the yellow pickup code card on their <strong>My pass</strong> (or tells you the 4-character code). In <strong>Who's here</strong>, tap <strong>Scan pickup code</strong> and point the camera at it, or type the code and tap <strong>Find and check out</strong>. The children checked in with that code are listed with their photos and alerts. Tick who is going home, tap who is picking up (a parent or someone on the family's pickup list, or type another name), and tap <strong>Check out</strong>. If a parent shows the family pass instead, ask for the yellow pickup code: the family pass checks children in only.</p>
 <figure class="ck-fig"><img loading="lazy" src="images/staff-pass-pickup.png" alt="After scanning a pickup code: Leo and Sofia ticked, Rosa Diaz (Grandmother) chosen under Who is picking up, and Check out" width="300"></figure>
 <figure class="ck-fig"><img loading="lazy" alt="A staff station after typing a pickup code: Leo and Sofia ticked, then who is picking up and Check out" src="images/staff-checkout.png" /></figure>
 <p><strong>From Who's here.</strong> For each child, type who is picking up under <strong>Picked up by</strong> and the <strong>Pickup code</strong>, then tap <strong>Check out</strong>. If the parent lost the code, tick <strong>No code: I checked who is picking up another way</strong> only after you have checked who they are, for example against the <strong>May pick up</strong> list and a photo ID.</p>
@@ -1054,7 +1065,7 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <p>Practice is a private copy of your workspace with six sample families and one activity, <strong>Practice Sunday</strong>, open every day. Everything works as it will on Sunday: stations, Who's here, pickup codes, card numbers, alerts and pickup warnings. The practice guide lists what to try, with the codes to type:</p>
 <figure class="ck-fig"><img loading="lazy" alt="The practice guide in the app" src="images/staff-practice-guide.png" /></figure>
 <ol>
-<li>Check in the Garcia family with their household code.</li>
+<li>Check in the Garcia family with their family code.</li>
 <li>Check in the Bennett family and find Noah's peanut allergy in <strong>Who's here</strong>.</li>
 <li>Check out Ethan Kim, who is already here, with his pickup code.</li>
 <li>Try checking out the Thompson children as Rick Thompson, who is not allowed to pick up, and see the warning.</li>
@@ -1090,7 +1101,7 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <td>No room's rules fit their age or grade (or these are not known for a household member), or every room that fits them is full. Take them to the right room; ask the family to add the child's date of birth or grade under My household next time.</td>
 </tr>
 <tr>
-<td>A family forgot their household code</td>
+<td>A family forgot their family code</td>
 <td>They can sign in instead, or check in with the guest form. The code is on their <strong>My pass</strong> and <strong>Household</strong> screens.</td>
 </tr>
 <tr>
@@ -1127,7 +1138,7 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 </tr>
 <tr>
 <td><strong>Self check-in kiosk</strong></td>
-<td>Families check themselves in with their household code, their pass or the guest form. It never checks anyone out</td>
+<td>Families check themselves in with their family code, their pass or the guest form. It never checks anyone out</td>
 <td>A tablet on a stand that families use on their own</td>
 </tr>
 </tbody>
@@ -1183,7 +1194,7 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <figure class="ck-fig"><img loading="lazy" alt="A staff station's check-in screen: Have a code?, Scan a pass, and the guest form" src="images/station-checkin.png" /></figure>
 <p>The station's name shows at the top right. Families:</p>
 <ul>
-<li>type their <strong>household code</strong> (or a registration <strong>confirmation code</strong>) and tap <strong>Continue</strong>, then tick who is checking in and type their name;</li>
+<li>type their <strong>family code</strong> (or a registration <strong>confirmation code</strong>) and tap <strong>Continue</strong>, then tick who is checking in and type their name;</li>
 <li>tap <strong>Scan a pass</strong> and hold up the QR code from their app's <strong>My pass</strong> (works on Android, iPhone, iPad and Firefox; the tablet asks once for permission to use its camera);</li>
 <li>or, if they are new, fill in <strong>New here? Check in as a guest</strong> with the children's names, their own name and mobile phone.</li>
 </ul>
@@ -1293,9 +1304,9 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 </ul>
 <h3 id="families--your-household">Your household</h3>
 <p>Open <strong>Household</strong> in the app. Your household is shared by every program at your organization, so you only enter your children's details once.</p>
-<figure class="ck-fig"><img loading="lazy" src="images/member-household.png" alt="My household: the household code and the parents who keep it" width="300"></figure>
+<figure class="ck-fig"><img loading="lazy" src="images/member-household.png" alt="My household: the family code and the parents who keep it" width="300"></figure>
 <ul>
-<li><strong>Household code</strong>: a 6-character code that checks your household in when you are not signed in. Share it only with people you trust to check your family in. <strong>Make a new code</strong> replaces it, for example if it was shared too widely.</li>
+<li><strong>Family code</strong>: a 6-character code that checks your household in when you are not signed in. Share it only with people you trust to check your family in. <strong>Make a new code</strong> replaces it, for example if it was shared too widely.</li>
 <li><strong>Parents</strong>: who keeps the household. See <a href="#families--share-your-household-with-another-parent">Share your household with another parent</a> below.</li>
 <li><strong>People</strong>: tap a name to edit them, or <strong>+ Add a person</strong> for someone new.</li>
 </ul>
@@ -1328,7 +1339,7 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <li>Someone who should only pick up, such as a grandparent, belongs under <strong>Who else may pick up the children</strong> instead.</li>
 </ul>
 <h3 id="families--my-pass">My pass</h3>
-<p><strong>My pass</strong> shows your household code as a QR code. While your children are checked in, a yellow <strong>pickup code</strong> card with its own QR code shows above it.</p>
+<p><strong>My pass</strong> shows your family code as a QR code. While your children are checked in, a yellow <strong>pickup code</strong> card with its own QR code shows above it.</p>
 <figure class="ck-fig"><img loading="lazy" src="images/member-pass.png" alt="My pass: the household's QR code and code CGWXJS" width="300"></figure>
 <p><strong>To check in</strong>, show the household QR code to the attendant. They scan it, see your children, tick who is here and tap <strong>Check in</strong>. At a station without an attendant, tap <strong>Scan a pass</strong> and hold your phone up to the tablet's camera, or type the code shown under the QR code.</p>
 <p><strong>To pick up</strong>, show the yellow pickup code card. The attendant scans it, sees the children checked in with it and checks them out. The household QR code only checks children in: it never checks them out, so a copy of it can't be used to take your children.</p>
@@ -1348,9 +1359,9 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <figure class="ck-fig"><img loading="lazy" src="images/member-checkin-done.png" alt="Checked in: Leo to Elementary, Sofia to Preschool, and the pickup code UCT9" width="300"></figure>
 <p>At a kids' activity you see which room each child goes to, and a <strong>pickup code</strong>. You need the pickup code to collect your children. With notifications on, it arrives on your phone as a notification. Without them, we email it to you, so you can find it again later, and text it too if you chose text messages under Household. While your children are checked in, the code also shows at the top of <strong>Home</strong> and <strong>My pass</strong> in the app, and on your account page. Tap <strong>Share code</strong> to send it to whoever picks them up.</p>
 <p><strong>At the classroom door.</strong> At many kids' activities a staff member checks your children in again at the classroom door, by scanning your pass or finding them on their list. Until then your children show <strong>Staff check at the door</strong> on the check-in page; afterwards they show <strong>Received in class</strong>, and you hear that they arrived (see <a href="#families--notifications-on-your-phone">Notifications on your phone</a>).</p>
-<h4 id="families--with-your-household-code">With your household code</h4>
-<p>If you are not signed in (or are using a check-in station), type your <strong>household code</strong> under <strong>Have a code?</strong> and tap <strong>Continue</strong>. Tick who is checking in, type your name and tap <strong>Check in</strong>.</p>
-<figure class="ck-fig"><img loading="lazy" src="images/member-code-household.png" alt="After typing a household code: choose who is checking in, and your name" width="300"></figure>
+<h4 id="families--with-your-family-code">With your family code</h4>
+<p>If you are not signed in (or are using a check-in station), type your <strong>family code</strong> under <strong>Have a code?</strong> and tap <strong>Continue</strong>. Tick who is checking in, type your name and tap <strong>Check in</strong>.</p>
+<figure class="ck-fig"><img loading="lazy" src="images/member-code-household.png" alt="After typing a family code: choose who is checking in, and your name" width="300"></figure>
 <p>The same box takes a <strong>confirmation code</strong> from an event registration, and a <strong>pickup code</strong> when you come to pick up.</p>
 <h4 id="families--as-a-guest">As a guest</h4>
 <p>Don't want an account? Open <strong>Check in as a guest, without an account</strong> (on a check-in station it says <strong>New here? Check in as a guest</strong>), type each child's name and age, or school grade (tap <strong>+ Add another person</strong> for more), your name and your mobile phone, and, if you like, your email. Tap <strong>Check in</strong>.</p>
@@ -1392,7 +1403,8 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <li>You see only your own household. Nobody else's children, notes or contact details are shown to you.</li>
 <li>Inviting a parent or adding someone who may pick up never tells you whether that email has an account here.</li>
 <li>Alerts are shown to staff who run check-in and printed on name labels. Private notes are shown only to staff whose role needs them, and are never printed.</li>
-<li>Keep your household code and pass to yourself and people you trust. Make a new code under Household if it got out.</li>
+<li>Keep your family code and pass to yourself and people you trust. Make a new code under Household if it got out.</li>
+<li>Your organization may give your household a new code every week or after each session. The app always shows the current one under <strong>My pass</strong>; a printed or saved pass stops working when the code changes, and you may get an email with the new code.</li>
 <li>When you sign out of the app on a phone that kept an offline check-in list (staff only), the list is deleted. Members' phones never keep one.</li>
 </ul></section>
 <div class="ck-next" id="ck-next"></div>

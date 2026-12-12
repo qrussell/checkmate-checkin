@@ -38,7 +38,7 @@ Green is done and released in a preview, yellow is in progress, blue is planned,
 |---|---|
 | Foundation | Events with their own secret QR links, the front door code, households and authorized adults, CheckMate Coordinator and Member roles |
 | Registration | Sign-up links and `[checkmate_register]`, custom questions, capacity and waitlist, confirmations by email or Twilio text |
-| Check-in and check-out | Check-in by account, household code, confirmation code or as a guest; pickup codes for children; Who's here; `[checkmate_household]` |
+| Check-in and check-out | Check-in by account, family code, confirmation code or as a guest; pickup codes for children; Who's here; `[checkmate_household]` |
 | Phase 1: workspaces and permissions (!5) | See below |
 | Phase 2: sign-in, ownership and privacy (!8) | See below |
 | Phase 3: phone app and station mode (!10) | See below |
@@ -114,7 +114,7 @@ Merge request !11.
 - Sign up in the app
 - Offline check-in that syncs later, following the rules decided on 2026-12-07:
   - A setting, off by default. Turning it on warns that people's personal details will be stored on phones and tablets.
-  - A device never holds more than its user needs. A member's phone gets no list at all (the household code it needs is on My pass). Lists go only to stations and to people who run check-in, only for the workspace and the day's session in use, and a kiosk's list has names only.
+  - A device never holds more than its user needs. A member's phone gets no list at all (the family code it needs is on My pass). Lists go only to stations and to people who run check-in, only for the workspace and the day's session in use, and a kiosk's list has names only.
   - The website decides what each device may download, by the same permission checks as every page.
   - Everything kept is encrypted (AES-GCM, with a key the browser will not export).
   - Check-ins made offline are queued and deleted from the device once the website confirms them.

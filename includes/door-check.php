@@ -1,7 +1,7 @@
 <?php
 /**
  * Door check: when a family checks a child in themselves (on their phone, with
- * their household code, the guest form or a self check-in kiosk), a staff
+ * their family code, the guest form or a self check-in kiosk), a staff
  * member at the room door verifies the child before letting them in.
  *
  * - An activity turns it on with events.door_check (on by default for kids'

@@ -511,6 +511,11 @@ function chkm_render_setup_org() {
 	$type = 'other' === $type && ! chkm_setup_state()['org'] ? 'church' : $type;
 	$tz   = wp_timezone_string();
 	$utc  = in_array( $tz, array( 'UTC', '+00:00' ), true );
+	if ( current_user_can( CHKM_CAP_MANAGE_SETTINGS ) && chkm_transfer_site_is_empty() ) :
+		?>
+		<p class="chkm-setup-import"><?php esc_html_e( 'Moving from another website?', 'checkmate-checkin' ); ?> <a href="<?php echo esc_url( chkm_transfer_url() ); ?>"><?php esc_html_e( 'Import your CheckMate export file instead', 'checkmate-checkin' ); ?></a></p>
+		<?php
+	endif;
 	?>
 	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-setup-form">
 		<?php chkm_setup_form_fields( 'org' ); ?>

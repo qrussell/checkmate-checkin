@@ -287,7 +287,7 @@ function chkm_summarize_attendance( array $rows, array $first_keys, $from, $to, 
 function chkm_attendance_method_labels() {
 	return array(
 		'account'        => __( 'Signed in', 'checkmate-checkin' ),
-		'household_code' => __( 'Household code', 'checkmate-checkin' ),
+		'household_code' => __( 'Family code', 'checkmate-checkin' ),
 		'registration'   => __( 'Confirmation code', 'checkmate-checkin' ),
 		'pickup_code'    => __( 'Pickup code', 'checkmate-checkin' ),
 		'guest'          => __( 'Guest form', 'checkmate-checkin' ),

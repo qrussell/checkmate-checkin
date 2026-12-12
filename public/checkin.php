@@ -868,7 +868,7 @@ function chkm_handle_checkin_guest() {
 	$event = chkm_checkin_posted_event( $post );
 	chkm_checkin_fail_unless_self_allowed( $event );
 	if ( empty( $event->allow_guests ) ) {
-		chkm_checkin_fail( $event, __( 'Please sign in or use your household code to check in.', 'checkmate-checkin' ) );
+		chkm_checkin_fail( $event, __( 'Please sign in or use your family code to check in.', 'checkmate-checkin' ) );
 	}
 	// Bots fill in every field, including the hidden one.
 	if ( '' !== trim( (string) ( $post['website'] ?? '' ) ) ) {
@@ -1272,7 +1272,7 @@ function chkm_render_checkin_home( $event, array $old ) {
 	}
 	if ( $practice ) {
 		// Your own family is real: in practice, check in the sample families by their codes.
-		echo '<p class="chkm-note">' . esc_html__( 'Practice: type a sample family\'s household code below, or check in a made-up family as guests.', 'checkmate-checkin' ) . '</p>';
+		echo '<p class="chkm-note">' . esc_html__( 'Practice: type a sample family\'s family code below, or check in a made-up family as guests.', 'checkmate-checkin' ) . '</p>';
 	} elseif ( $user->exists() ) {
 		chkm_render_checkin_account( $event, $user, $old );
 		if ( 'both' === chkm_event_checkin_mode( $event ) && ! $station && chkm_get_household_for_user( $user->ID ) ) {
@@ -1287,7 +1287,7 @@ function chkm_render_checkin_home( $event, array $old ) {
 	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-form chkm-section">
 		<?php chkm_checkin_form_fields( $event, 'chkm_checkin_code' ); ?>
 		<h2><?php esc_html_e( 'Have a code?', 'checkmate-checkin' ); ?></h2>
-		<label><span><?php echo $kids ? esc_html__( 'Household code, confirmation code, or pickup code', 'checkmate-checkin' ) : esc_html__( 'Household code or confirmation code', 'checkmate-checkin' ); ?></span>
+		<label><span><?php echo $kids ? esc_html__( 'Family code, confirmation code, or pickup code', 'checkmate-checkin' ) : esc_html__( 'Family code or confirmation code', 'checkmate-checkin' ); ?></span>
 			<input type="text" name="code" class="chkm-code-input" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="10" required></label>
 		<button type="submit" class="chkm-button"><?php esc_html_e( 'Continue', 'checkmate-checkin' ); ?></button>
 		<?php if ( ! empty( $GLOBALS['chkm_in_app'] ) ) : ?>
@@ -1522,7 +1522,7 @@ function chkm_render_attendant_only( $event, $user, $station ) {
 	?>
 	<div class="chkm-pass">
 		<p class="chkm-pass-name"><?php echo esc_html( '' !== $household->household_name ? $household->household_name : __( 'My household', 'checkmate-checkin' ) ); ?></p>
-		<div class="chkm-pass-qr chkm-pass-qr-ready"><?php echo chkm_qr_svg( $household->household_code, 240, __( 'QR code of your household code', 'checkmate-checkin' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- SVG built from escaped parts. ?></div>
+		<div class="chkm-pass-qr chkm-pass-qr-ready"><?php echo chkm_qr_svg( $household->household_code, 240, __( 'QR code of your family code', 'checkmate-checkin' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- SVG built from escaped parts. ?></div>
 		<p class="chkm-code"><?php echo esc_html( $household->household_code ); ?></p>
 		<p class="chkm-meta"><?php echo esc_html( implode( ', ', $names ) ); ?></p>
 	</div>
@@ -1888,7 +1888,7 @@ function chkm_render_checkin_session( $event, array $session, array $scope, arra
 				<input type="text" name="pickup_code" class="chkm-code-input" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="6"></label>
 			<?php
 			if ( $staff ) {
-				chkm_hint( __( 'This is the family\'s household pass, which checks children in only. To check out, scan the yellow pickup code on their My pass, or type it here.', 'checkmate-checkin' ) );
+				chkm_hint( __( 'This is the family\'s family pass, which checks children in only. To check out, scan the yellow pickup code on their My pass, or type it here.', 'checkmate-checkin' ) );
 			}
 			?>
 		<?php endif; ?>
@@ -2490,7 +2490,7 @@ function chkm_household_shortcode() {
 }
 
 /**
- * "My household": the household code, contact details, people, and who else
+ * "My household": the family code, contact details, people, and who else
  * may pick up the children.
  *
  * @param string $return_url URL of the page it is on.
@@ -2569,11 +2569,11 @@ function chkm_render_household_manager( $return_url ) {
 	<h2><?php echo esc_html( '' !== $household->household_name ? $household->household_name : __( 'My household', 'checkmate-checkin' ) ); ?></h2>
 
 	<div class="chkm-status chkm-household-code chkm-panel">
-		<p class="chkm-code-label"><?php esc_html_e( 'Household code', 'checkmate-checkin' ); ?></p>
+		<p class="chkm-code-label"><?php esc_html_e( 'Family code', 'checkmate-checkin' ); ?></p>
 		<p class="chkm-code"><?php echo esc_html( $household->household_code ); ?></p>
 		<?php chkm_hint( __( 'Type this at check-in when you are not signed in. Share it only with people you trust to check your household in.', 'checkmate-checkin' ) ); ?>
 		<?php $form( 'new_code', 'chkm-inline' ); ?>
-			<button type="submit" class="chkm-small-button" onclick="return window.confirm(this.getAttribute('data-confirm'));" data-confirm="<?php esc_attr_e( 'Make a new household code? The old one stops working.', 'checkmate-checkin' ); ?>"><?php esc_html_e( 'Make a new code', 'checkmate-checkin' ); ?></button>
+			<button type="submit" class="chkm-small-button" onclick="return window.confirm(this.getAttribute('data-confirm'));" data-confirm="<?php esc_attr_e( 'Make a new family code? The old one stops working.', 'checkmate-checkin' ); ?>"><?php esc_html_e( 'Make a new code', 'checkmate-checkin' ); ?></button>
 		</form>
 	</div>
 
@@ -3089,7 +3089,7 @@ function chkm_render_checkout_code_box( $event, $can_out ) {
 	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-form chkm-panel chkm-checkout-box">
 		<?php chkm_checkin_form_fields( $event, 'chkm_checkin_code' ); ?>
 		<h2><?php esc_html_e( 'Check out', 'checkmate-checkin' ); ?></h2>
-		<label><span><?php echo ! empty( $event->secure_checkout ) ? esc_html__( 'Pickup code or household code', 'checkmate-checkin' ) : esc_html__( 'Household code or confirmation code', 'checkmate-checkin' ); ?></span>
+		<label><span><?php echo ! empty( $event->secure_checkout ) ? esc_html__( 'Pickup code or family code', 'checkmate-checkin' ) : esc_html__( 'Family code or confirmation code', 'checkmate-checkin' ); ?></span>
 			<input type="text" name="code" class="chkm-code-input" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="10" required></label>
 		<button type="submit" class="chkm-button chkm-button-out"><?php esc_html_e( 'Find and check out', 'checkmate-checkin' ); ?></button>
 		<?php if ( ! empty( $GLOBALS['chkm_in_app'] ) ) : ?>

@@ -65,9 +65,9 @@ Turn on notifications and your pickup code, check-in confirmations, volunteer re
 
 Open **Household** in the app. Your household is shared by every program at your organization, so you only enter your children's details once.
 
-<img src="images/member-household.png" alt="My household: the household code and the parents who keep it" width="300">
+<img src="images/member-household.png" alt="My household: the family code and the parents who keep it" width="300">
 
-- **Household code**: a 6-character code that checks your household in when you are not signed in. Share it only with people you trust to check your family in. **Make a new code** replaces it, for example if it was shared too widely.
+- **Family code**: a 6-character code that checks your household in when you are not signed in. Share it only with people you trust to check your family in. **Make a new code** replaces it, for example if it was shared too widely.
 - **Parents**: who keeps the household. See [Share your household with another parent](#share-your-household-with-another-parent) below.
 - **People**: tap a name to edit them, or **+ Add a person** for someone new.
 
@@ -105,7 +105,7 @@ Until they join, the invite shows as "invited, not joined yet" with **Cancel inv
 
 ## My pass
 
-**My pass** shows your household code as a QR code. While your children are checked in, a yellow **pickup code** card with its own QR code shows above it.
+**My pass** shows your family code as a QR code. While your children are checked in, a yellow **pickup code** card with its own QR code shows above it.
 
 <img src="images/member-pass.png" alt="My pass: the household's QR code and code CGWXJS" width="300">
 
@@ -145,11 +145,11 @@ At a kids' activity you see which room each child goes to, and a **pickup code**
 
 **At the classroom door.** At many kids' activities a staff member checks your children in again at the classroom door, by scanning your pass or finding them on their list. Until then your children show **Staff check at the door** on the check-in page; afterwards they show **Received in class**, and you hear that they arrived (see [Notifications on your phone](#notifications-on-your-phone)).
 
-### With your household code
+### With your family code
 
-If you are not signed in (or are using a check-in station), type your **household code** under **Have a code?** and tap **Continue**. Tick who is checking in, type your name and tap **Check in**.
+If you are not signed in (or are using a check-in station), type your **family code** under **Have a code?** and tap **Continue**. Tick who is checking in, type your name and tap **Check in**.
 
-<img src="images/member-code-household.png" alt="After typing a household code: choose who is checking in, and your name" width="300">
+<img src="images/member-code-household.png" alt="After typing a family code: choose who is checking in, and your name" width="300">
 
 The same box takes a **confirmation code** from an event registration, and a **pickup code** when you come to pick up.
 
@@ -215,7 +215,8 @@ If you serve on a team, **My schedule** lists your shifts.
 - You see only your own household. Nobody else's children, notes or contact details are shown to you.
 - Inviting a parent or adding someone who may pick up never tells you whether that email has an account here.
 - Alerts are shown to staff who run check-in and printed on name labels. Private notes are shown only to staff whose role needs them, and are never printed.
-- Keep your household code and pass to yourself and people you trust. Make a new code under Household if it got out.
+- Keep your family code and pass to yourself and people you trust. Make a new code under Household if it got out.
+- Your organization may give your household a new code every week or after each session. The app always shows the current one under **My pass**; a printed or saved pass stops working when the code changes, and you may get an email with the new code.
 - When you sign out of the app on a phone that kept an offline check-in list (staff only), the list is deleted. Members' phones never keep one.
 
 ---

@@ -32,7 +32,7 @@ This document explains the structure. [Who sees what](AUDIENCES.md) shows each a
 - **Private by membership.** A workspace's people, registrations, check-ins and notes are visible only to its members, as their roles allow, and that includes site administrators. Oversight sees a workspace's name, owner and status, and looking inside takes a logged, owner-notified emergency step.
 - **The server decides.** Every request checks the person's permissions on the server. The app hides what a person cannot use, but hiding is never the protection.
 - **One app page.** A single installable page shows each person only the screens their permissions allow. Workspace owners and admins never need wp-admin: the app shows the same screens and checks for their workspaces (Dashboard, Settings, People, Roles, Rooms, Log) and activities (setup, QR codes, registrations, volunteer schedule, CSV downloads), and overseers approve drafts there. Administrators and CheckMate Managers manage accounts on the app's Users screen (approve, lock, password reset; access levels for Administrators only), which shows which workspaces a person belongs to but never what is inside them. Only site-level oversight (suspend, transfer, emergency access, templates, the site-wide Reports) stays in wp-admin.
-- **Children are protected by default.** Kids' check-out needs a pickup code, a signed-in parent or authorized adult, or staff. A household code alone never releases a child.
+- **Children are protected by default.** Kids' check-out needs a pickup code, a signed-in parent or authorized adult, or staff. A family code alone never releases a child.
 
 ## How the parts nest
 
@@ -276,10 +276,10 @@ In code, `chkm_can( $permission, $workspace_id )` answers the workspace part, an
 
 People and households are stored once for the whole site and shared by every workspace. Staff and admins see a household only through a workspace they belong to; the People directory in wp-admin follows the same rule.
 
-- A **household** has a household code, contact details (email or phone, and the preferred one), its people (children and adults) and its **authorized pickup adults**. A parent can add another user as someone allowed to pick up their children; an email typed for someone with no account yet is linked once an account confirms that address.
+- A **household** has a family code, contact details (email or phone, and the preferred one), its people (children and adults) and its **authorized pickup adults**. A parent can add another user as someone allowed to pick up their children; an email typed for someone with no account yet is linked once an account confirms that address.
 - **Co-parents** keep a household with its owner. The owner or a co-parent invites one by email; the invite works only for an account with that address, for 14 days. Co-parents have the owner's rights in the household except removing other parents, which only the owner can do. Anyone may leave; when the owner leaves or is deleted, the longest-standing co-parent becomes owner. Invites, joins, removals, leaving and ownership changes are logged, and the people affected are emailed.
 - A person's notes for staff (allergies, medical, custody) are visible only to roles with the "See medical, allergy and custody notes" permission.
-- **Guests** type names and a phone number each time, or use a household code. A guest visit can become an account later.
+- **Guests** type names and a phone number each time, or use a family code. A guest visit can become an account later.
 
 ## Sign-in and accounts
 
@@ -288,7 +288,7 @@ People and households are stored once for the whole site and shared by every wor
 | Username or email and password | The account page at `/checkmate/account/` (or `[checkmate_account]`): sign in, sign up with email confirmation, password, contact details and linked sign-ins. The admin chooses open sign-up (default), sign-up that needs approval, or invite-only | Built |
 | Continue with Google | Built-in Google sign-in with the authorization-code flow, on the account page and `wp-login.php`; the admin pastes a client ID and secret. Nextend Social Login can be used instead if it is installed | Built |
 | Invite | A workspace admin invites someone by email with a role; the link creates an account (even when sign-up is invite-only) or signs them in, and adds them to the workspace | Built |
-| No account (guest) | Names and phone number, household code, or a registration confirmation code | Built |
+| No account (guest) | Names and phone number, family code, or a registration confirmation code | Built |
 
 Linking only happens with proof that the person reads the account's mailbox. If someone uses Google with an email that matches an existing account and Google runs that mailbox (Gmail, or the Google Workspace domain in Google's `hd` claim), the Google sign-in is that proof: CheckMate links, signs them in and emails the account. For any other address CheckMate emails a one-time link (or accepts that account's password) first, because Google's check of a non-Google address may be years old. A sign-in method can only be unlinked if another way in remains.
 
@@ -362,7 +362,7 @@ Built in phase 4.
 
 **Labels** (the labels module). After a check-in on a station, or by someone who runs check-in, **Print labels** prints a name label for each child, with their room, alerts and pickup code, and a parent stub with the pickup code. Members and guests never get labels.
 
-**My pass.** A member's app shows their household code as a QR code. A station's check-in screen has **Scan a pass** where the browser can read QR codes; elsewhere the code is typed.
+**My pass.** A member's app shows their family code as a QR code. A station's check-in screen has **Scan a pass** where the browser can read QR codes; elsewhere the code is typed.
 
 **Volunteer shifts** (the volunteers module).
 
@@ -401,7 +401,7 @@ flowchart TD
 ```
 
 - **The site decides** what a device may download, with the same permission checks as every page. A station gets its own activity (or its workspace's open activities). A person gets lists only for activities of workspaces where they run check-in. A member's phone gets nothing: never a list, never another family.
-- **The list holds only what check-in needs**: the households that came to the workspace's activities in the last year or registered for the activity, with a salted hash of their household codes (never the codes), first and last names, and child or adult. Staff lists also hold alerts, grade, age and who may not pick up, and who is here now with a hash of their pickup codes. A self check-in kiosk gets names only. Private notes, phone numbers and email addresses are never sent.
+- **The list holds only what check-in needs**: the households that came to the workspace's activities in the last year or registered for the activity, with a salted hash of their family codes (never the codes), first and last names, and child or adult. Staff lists also hold alerts, grade, age and who may not pick up, and who is here now with a hash of their pickup codes. A self check-in kiosk gets names only. Private notes, phone numbers and email addresses are never sent.
 - **Encrypted on the device**: kept in the browser's IndexedDB, encrypted with AES-GCM under a key the browser makes and will not export.
 - **Kept for the session**: the list stays all day so check-in is fast, and is deleted when the day ends (site time), when the device signs out, and after the set number of days (7 by default).
 - **Sent later, once**: each offline check-in carries its own reference, so sending it twice records it once. The site records it at the time it happened, keeps the pickup code the device gave when it is still free (and says so when it had to give another), and refuses a check-out whose pickup code is wrong, or that a kiosk made. What is sent is deleted from the device once the site confirms it. Check-ins not yet sent are deleted after the set number of days.
@@ -437,7 +437,7 @@ flowchart LR
 - Photos are shown on Who's here (the child, who may pick up, who may not) to people who can check out, and in My household to the family. They are not in People (wp-admin), downloads, the offline list, labels or emails.
 - Removing a photo, a person or an authorized adult deletes the file. Deleting the plugin with its data deletes the folder.
 
-**Screening.** An activity's `screening_questions` holds up to 10 questions, each with the answer that needs attention (`stop`: yes by default). The check-in forms ask them (account, guest, household code and station screens).
+**Screening.** An activity's `screening_questions` holds up to 10 questions, each with the answer that needs attention (`stop`: yes by default). The check-in forms ask them (account, guest, family code and station screens).
 
 - No answers are stored. The check-in keeps `screening` (`passed`, or `override` when staff let someone in) and, for an override, `screening_note` with the questions that needed attention.
 - A self check-in kiosk, a member or a guest whose answer needs attention is not checked in. Only someone who runs check-in and is not a kiosk (a signed-in staff member or a staff station) can let them in, by ticking a box; the site checks this, so a forged field from a member does nothing.

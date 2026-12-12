@@ -7,7 +7,7 @@ A station is a shared tablet (or phone) at the door that runs check-in without a
 | Kind | What it does | Use it for |
 |---|---|---|
 | Staff station | Checks people in and out, shows Who's here and, if the person who set it up may see them, notes for staff | A volunteer at the welcome desk |
-| Self check-in kiosk | Families check themselves in with their household code or as guests. It never checks anyone out | A tablet on a stand that families use on their own |
+| Self check-in kiosk | Families check themselves in with their family code or as guests. It never checks anyone out | A tablet on a stand that families use on their own |
 
 A station can be for one activity, or for every open activity of its workspace (it then asks which one).
 
@@ -24,14 +24,14 @@ To end a station, tap its name at the top of the screen and type the PIN. Five w
 
 With the workspace's labels module on, a station shows **Print labels** after each check-in: a preview of a name label for each child, with their room, alerts and pickup code, and a parent stub with the pickup code, drawn exactly as they will print. Private notes never print. Each station chooses its label size (DYMO, Brother QL, Zebra and Rollo sizes) and how it prints: the browser's print dialog, which Chrome's kiosk printing skips, or QZ Tray, which prints silently to a printer chosen in CheckMate. A station can also print labels right after each check-in. Setup steps: [Print name labels](guide/stations.md#print-name-labels).
 
-Members can show **My pass** from their app. On tablets whose browser can read QR codes (Chrome on Android), the check-in screen shows **Scan a pass**, which opens the camera and fills in the household code. On iPad, type the code shown under the QR code.
+Members can show **My pass** from their app. On tablets whose browser can read QR codes (Chrome on Android), the check-in screen shows **Scan a pass**, which opens the camera and fills in the family code. On iPad, type the code shown under the QR code.
 
 ## When the internet goes down
 
 If an Administrator has turned on **Offline check-in** under CheckMate → Settings, a station keeps working without the site:
 
 1. Open the app on the station while online at the start of the day. It saves today's check-in list (encrypted) and says "Ready for offline check-in".
-2. If the site cannot be reached, the app opens its **Offline check-in** screen: type a household code to check people in, and (on a staff station) a pickup code to check children out. New families and guests have to wait for the connection.
+2. If the site cannot be reached, the app opens its **Offline check-in** screen: type a family code to check people in, and (on a staff station) a pickup code to check children out. New families and guests have to wait for the connection.
 3. When the connection is back, open the app: what was done offline is sent and then deleted from the tablet. A staff member who is signed in, or the station itself, has to send it; if the sign-in has lapsed, sign in again.
 
 If the activity asks screening questions, the offline screen asks them too. On a kiosk, an answer that needs attention sends the family to a staff member; on a staff station, staff tick that they spoke with them to let them in.

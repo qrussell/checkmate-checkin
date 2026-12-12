@@ -14,7 +14,7 @@ Before opening an issue, search the existing ones, including closed issues, in c
 
 A good bug report lets someone else see the problem happen. Please include:
 
-1. **What you did**, step by step, starting from a page anyone can reach (for example: "Scanned the Sunday school QR code on an iPhone, typed household code, tapped Check in").
+1. **What you did**, step by step, starting from a page anyone can reach (for example: "Scanned the Sunday school QR code on an iPhone, typed family code, tapped Check in").
 2. **What you expected** to happen.
 3. **What happened instead**, with the exact text of any error, and a screenshot if it helps. Blur names, faces, phone numbers and codes.
 4. **Who you were:** site admin, organization admin, workspace admin, coordinator, staff, volunteer, member, or a guest with no account. Many problems depend on the role.
@@ -27,7 +27,7 @@ Helpful extras:
 - PHP errors: turn on `WP_DEBUG_LOG` in `wp-config.php` and copy the lines about `checkmate-checkin` from `wp-content/debug.log`.
 - Browser errors: open the browser's developer tools, Console tab, and copy any red lines.
 
-**Never paste** secret check-in URLs, household codes, pickup codes, Twilio or Google keys, or anyone's personal details into an issue. Replace them with `<redacted>`.
+**Never paste** secret check-in URLs, family codes, pickup codes, Twilio or Google keys, or anyone's personal details into an issue. Replace them with `<redacted>`.
 
 ## Asking for a feature
 

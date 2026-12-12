@@ -71,6 +71,8 @@ require_once CHKM_DIR . 'includes/notify-parent.php';
 require_once CHKM_DIR . 'includes/conversations.php';
 require_once CHKM_DIR . 'includes/broadcasts.php';
 require_once CHKM_DIR . 'includes/privacy.php';
+require_once CHKM_DIR . 'includes/family-codes.php';
+require_once CHKM_DIR . 'includes/transfer.php';
 require_once CHKM_DIR . 'public/registration.php';
 require_once CHKM_DIR . 'public/checkin.php';
 require_once CHKM_DIR . 'public/account.php';
@@ -91,6 +93,7 @@ require_once CHKM_DIR . 'admin/households.php';
 require_once CHKM_DIR . 'admin/import.php';
 require_once CHKM_DIR . 'admin/reports.php';
 require_once CHKM_DIR . 'admin/users.php';
+require_once CHKM_DIR . 'admin/transfer.php';
 
 // 3. GITHUB UPDATE CHECKER
 // Uses the latest GitHub release and installs its checkmate-checkin.zip
@@ -136,6 +139,7 @@ function chkm_deactivate() {
 	wp_clear_scheduled_hook( 'chkm_shift_reminders' );
 	wp_clear_scheduled_hook( 'chkm_registration_reminders' );
 	wp_clear_scheduled_hook( 'chkm_screening_cleanup' );
+	wp_clear_scheduled_hook( 'chkm_code_refresh' );
 	flush_rewrite_rules();
 }
 

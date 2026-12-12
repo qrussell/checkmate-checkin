@@ -17,7 +17,7 @@ define( 'CHKM_SETTINGS_OPTION', 'chkm_settings' );
 /**
  * Saved settings merged over the defaults.
  *
- * @return array{delete_on_uninstall: bool, self_serve: bool, self_serve_limit: int, offline: bool, offline_days: int, photos: bool, screening_days: int, proxy: string, proxy_ips: string, keep_attendance: int, keep_slips: int, keep_messages: int, keep_log: int}
+ * @return array{delete_on_uninstall: bool, self_serve: bool, self_serve_limit: int, offline: bool, offline_days: int, photos: bool, screening_days: int, proxy: string, proxy_ips: string, keep_attendance: int, keep_slips: int, keep_messages: int, keep_log: int, code_refresh: string, code_refresh_email: bool}
  */
 function chkm_get_settings() {
 	$saved = get_option( CHKM_SETTINGS_OPTION, array() );
@@ -38,6 +38,8 @@ function chkm_get_settings() {
 			'keep_slips'          => 0,
 			'keep_messages'       => 0,
 			'keep_log'            => 0,
+			'code_refresh'        => 'never',
+			'code_refresh_email'  => true,
 		),
 		is_array( $saved ) ? $saved : array()
 	);
@@ -270,6 +272,8 @@ function chkm_sanitize_settings( $input ) {
 		'keep_slips'          => chkm_clean_retention( $input['keep_slips'] ?? 0 ),
 		'keep_messages'       => chkm_clean_retention( $input['keep_messages'] ?? 0 ),
 		'keep_log'            => chkm_clean_retention( $input['keep_log'] ?? 0 ),
+		'code_refresh'        => isset( chkm_code_refresh_modes()[ $input['code_refresh'] ?? '' ] ) ? $input['code_refresh'] : 'never',
+		'code_refresh_email'  => ! empty( $input['code_refresh_email'] ),
 	);
 }
 
@@ -679,6 +683,31 @@ function chkm_render_settings_page() {
 							<label for="chkm-offline-days"><?php esc_html_e( 'Delete check-ins not yet sent after this many days', 'checkmate-checkin' ); ?></label>
 							<input type="number" min="1" max="30" id="chkm-offline-days" class="small-text" name="<?php echo esc_attr( CHKM_SETTINGS_OPTION ); ?>[offline_days]" value="<?php echo esc_attr( (string) $settings['offline_days'] ); ?>">
 						</p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><label for="chkm-code-refresh"><?php esc_html_e( 'New family codes', 'checkmate-checkin' ); ?></label></th>
+					<td>
+						<select id="chkm-code-refresh" name="<?php echo esc_attr( CHKM_SETTINGS_OPTION ); ?>[code_refresh]">
+							<?php foreach ( chkm_code_refresh_modes() as $value => $label ) : ?>
+								<option value="<?php echo esc_attr( $value ); ?>" <?php selected( $settings['code_refresh'], $value ); ?>><?php echo esc_html( $label ); ?></option>
+							<?php endforeach; ?>
+						</select>
+						<p>
+							<label>
+								<input type="checkbox" name="<?php echo esc_attr( CHKM_SETTINGS_OPTION ); ?>[code_refresh_email]" value="1" <?php checked( $settings['code_refresh_email'] ); ?>>
+								<?php esc_html_e( 'Email families their new code', 'checkmate-checkin' ); ?>
+							</label>
+						</p>
+						<p class="description"><?php esc_html_e( 'Give every family a new family code from time to time, so an old code someone saw or kept stops working. A code never changes while someone in the family is checked in, or on a day one of their activities meets, so check-in lists on stations and pickups keep working. The app always shows the current code under My pass. A printed or saved pass stops working when its code changes. Moving CheckMate to a new website always gives every family a new code and emails it to them.', 'checkmate-checkin' ); ?></p>
+						<?php if ( chkm_code_emails_waiting() ) : ?>
+							<p class="description">
+								<?php
+								/* translators: %d: number of families */
+								echo esc_html( sprintf( _n( '%d family is still waiting for its new code email. They go out in small batches.', '%d families are still waiting for their new code email. They go out in small batches.', chkm_code_emails_waiting(), 'checkmate-checkin' ), chkm_code_emails_waiting() ) );
+								?>
+							</p>
+						<?php endif; ?>
 					</td>
 				</tr>
 				<tr>

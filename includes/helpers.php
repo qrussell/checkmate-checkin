@@ -14,12 +14,12 @@ define( 'CHKM_KEY_ALPHABET', 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwx
 define( 'CHKM_KEY_LENGTH', 32 );
 
 /**
- * Codes people read aloud or type (household codes, pickup codes) avoid
+ * Codes people read aloud or type (family codes, pickup codes) avoid
  * look-alike characters (0/O, 1/I/L).
  */
 define( 'CHKM_CODE_ALPHABET', 'ABCDEFGHJKMNPQRSTUVWXYZ23456789' );
 
-/** Length of a household code, which checks a household in or out without logging in. */
+/** Length of a family code, which checks a household in or out without logging in. */
 define( 'CHKM_HOUSEHOLD_CODE_LENGTH', 6 );
 
 /** Length of a pickup code, handed out at a secure check-in and asked for at check-out. */
@@ -57,7 +57,7 @@ function chkm_is_well_formed_key( $key ) {
 	return is_string( $key ) && 1 === preg_match( '/^[A-Za-z0-9]{' . CHKM_KEY_LENGTH . '}$/D', $key );
 }
 
-/** A new household code, e.g. "K7MPQ3". Uniqueness is checked by the caller. */
+/** A new family code, e.g. "K7MPQ3". Uniqueness is checked by the caller. */
 function chkm_generate_household_code() {
 	return chkm_random_string( CHKM_HOUSEHOLD_CODE_LENGTH, CHKM_CODE_ALPHABET );
 }
@@ -93,10 +93,10 @@ function chkm_normalize_code( $code, $length ) {
 }
 
 /**
- * A household code as typed by a person, cleaned for lookup.
+ * A family code as typed by a person, cleaned for lookup.
  *
  * @param mixed $code Typed code.
- * @return string Empty if it cannot be a household code.
+ * @return string Empty if it cannot be a family code.
  */
 function chkm_normalize_household_code( $code ) {
 	return chkm_normalize_code( $code, CHKM_HOUSEHOLD_CODE_LENGTH );

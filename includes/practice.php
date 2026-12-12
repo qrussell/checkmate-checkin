@@ -963,8 +963,8 @@ function chkm_render_practice_workspace( $ws ) {
 		<ol class="chkm-practice-steps">
 			<li>
 				<?php
-				/* translators: %s: household code */
-				echo wp_kses( sprintf( __( 'Check in the Garcia family: open practice check-in, type their household code %s and pick both children. Note the pickup code you get.', 'checkmate-checkin' ), '<code>' . esc_html( $code_of( 'Garcia' ) ) . '</code>' ), array( 'code' => array() ) );
+				/* translators: %s: family code */
+				echo wp_kses( sprintf( __( 'Check in the Garcia family: open practice check-in, type their family code %s and pick both children. Note the pickup code you get.', 'checkmate-checkin' ), '<code>' . esc_html( $code_of( 'Garcia' ) ) . '</code>' ), array( 'code' => array() ) );
 				?>
 			</li>
 			<li><?php esc_html_e( 'Check in the Bennett family the same way, then find Noah\'s peanut allergy in Who\'s here.', 'checkmate-checkin' ); ?></li>

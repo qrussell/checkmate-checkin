@@ -19,7 +19,7 @@ New to CheckMate? Install it first with [Installing CheckMate](../INSTALL.md), t
 | **Workspace** | One program, such as Kids Church, a Christmas dinner or the greeter team. It has its own people, roles, activities and settings. |
 | **Activity** | Something people check in to or sign up for: a weekly Sunday school, a one-off dinner, a volunteer shift. Each has its own QR code. |
 | **Household** | A family: its people (children and adults), contact details, who may pick the children up and who may not. |
-| **Household code** | A 6-character code (like `CGWXJS`) that checks a household in without signing in. |
+| **Family code** | A 6-character code (like `CGWXJS`) that checks a household in without signing in. |
 | **Pickup code** | A 4-character code (like `NFKR`) given at a kids' check-in. It is needed to check the children out. |
 | **Station** | A shared tablet at the door that runs check-in without anyone's account staying signed in. |
 | **The app** | CheckMate's phone page at `/checkmate/app/`. It adds to the home screen and shows each person only what their role allows. |

@@ -23,7 +23,7 @@ CheckMate gives every program its own workspace, and every activity in it a chec
 * **Registration.** Share an event's sign-up link or use the `[checkmate_register event="ID"]` shortcode. Members pick from their household; guests type names. Registration windows, capacity, a waitlist that moves people up automatically, and optional questions.
 * **Confirmations** by email, or by text message through Twilio, with a confirmation code and a private link to see or cancel.
 * **A front door code.** One site-wide QR code lists every open event, so a permanent sign never needs reprinting.
-* **Check-in and check-out from phones.** Members tap their household; anyone can use a household code or registration confirmation code; guests type names.
+* **Check-in and check-out from phones.** Members tap their household; anyone can use a family code or registration confirmation code; guests type names.
 * **Secure pickup for children.** Kids' check-in hands the adult a pickup code. Check-out needs that code, the parent or an authorized adult signed in, or a coordinator.
 * **Who's here** for staff, grouped by room, with alerts, notes for staff, who may pick up each child and who may not.
 * **Kids' ministry tools.** Weekly activities, rooms with age or grade rules and capacity, alerts that print on name labels, private notes that never print, and a not-allowed-to-pick-up list.
@@ -36,7 +36,7 @@ CheckMate gives every program its own workspace, and every activity in it a chec
 * **QR codes only** (optional): hide the app and sign-in page from people who just browse to them; people get in with the sign-in and sign-up QR codes (`[checkmate_qr]`), an activity's QR code or an invite. Optional Cloudflare Turnstile spam check on sign-ups.
 * **Site roles:** Administrator, CheckMate Manager (oversees every workspace, keeps the People directory of their own workspaces), CheckMate Member (parents and members), and Guest (no account). CheckMate access sits beside the WordPress role and never adds WordPress admin rights.
 * **People directory** for Administrators and Managers, limited to the households of their own workspaces, with CSV export.
-* **Households** with a household code, contact details (email or phone), members (children and adults) and authorized adults.
+* **Households** with a family code, contact details (email or phone), members (children and adults) and authorized adults.
 * **Attendance** records every check-in and check-out for each event.
 
 This is an early release: attendance reports and CSV export follow in the next version.
@@ -167,7 +167,7 @@ Open the event (or Settings, for the front door code) and use "Make a new secret
 * Feature: a front door QR code that lists open events.
 * Feature: event registration from phones, with sign-up link or shortcode, registration windows, capacity, waitlist and optional questions.
 * Feature: confirmations by email or text message (Twilio), with a confirmation code and a link to see or cancel.
-* Feature: check-in and check-out from phones by account, household code, confirmation code or as a guest.
+* Feature: check-in and check-out from phones by account, family code, confirmation code or as a guest.
 * Feature: secure pickup for children with pickup codes and authorized adults.
 * Feature: Who's here list for coordinators, and My household for members (`[checkmate_household]`).
 * Feature: General and Kids' check-in presets; kids' events use pickup codes for secure check-out.

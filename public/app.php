@@ -5,7 +5,7 @@
  * screens their permissions allow:
  *
  * - Home: their workspaces as colored tiles, and upcoming activities.
- * - My household: the people in it, who may pick up, the household code.
+ * - My household: the people in it, who may pick up, the family code.
  * - Check-in: an activity's check-in screen (the same one its QR code opens).
  * - Station: for people who run check-in, their activities, Who's here, and
  *   turning a shared tablet into a station (see includes/stations.php).
