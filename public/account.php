@@ -1018,6 +1018,7 @@ function chkm_render_start( $redirect, $invite = '', $first = 'new', $show_resen
 		</div>
 	</div>
 	<?php
+	chkm_print_session_check(); // A cache may have handed this signed-out copy to someone signed in.
 }
 
 /**

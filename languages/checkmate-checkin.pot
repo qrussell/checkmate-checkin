@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-12T15:36:07+00:00\n"
+"POT-Creation-Date: 2026-12-12T16:19:55+00:00\n"
 "Project-Id-Version: CheckMate 0.1.0-beta.12\n"
 "Report-Msgid-Bugs-To: https://github.com/qrussell/checkmate-checkin/issues\n"
 "X-Domain: checkmate-checkin\n"
@@ -205,7 +205,7 @@ msgstr ""
 
 #: admin/events.php:354
 #: admin/households.php:367
-#: public/account.php:1073
+#: public/account.php:1074
 msgid "Code"
 msgstr ""
 
@@ -600,7 +600,7 @@ msgstr ""
 #: includes/reports.php:381
 #: public/account.php:978
 #: public/account.php:993
-#: public/account.php:1253
+#: public/account.php:1254
 #: public/app-alerts.php:484
 #: public/app-users.php:311
 #: public/checkin.php:2686
@@ -639,8 +639,8 @@ msgstr ""
 #: includes/import.php:39
 #: includes/reports.php:379
 #: public/account.php:973
-#: public/account.php:1053
-#: public/account.php:1243
+#: public/account.php:1054
+#: public/account.php:1244
 #: public/checkin.php:1333
 #: public/checkin.php:1575
 #: public/checkin.php:2591
@@ -655,8 +655,8 @@ msgstr ""
 #: includes/import.php:40
 #: includes/reports.php:379
 #: public/account.php:975
-#: public/account.php:1055
-#: public/account.php:1245
+#: public/account.php:1056
+#: public/account.php:1246
 #: public/checkin.php:1335
 #: public/checkin.php:1577
 #: public/checkin.php:2592
@@ -997,7 +997,7 @@ msgstr ""
 
 #: admin/households.php:562
 #: includes/door-check.php:74
-#: public/account.php:1254
+#: public/account.php:1255
 #: public/checkin.php:2692
 #: public/registration.php:505
 msgid "Text message"
@@ -2177,7 +2177,7 @@ msgid "These settings, sign-in, organizations and oversight of every workspace: 
 msgstr ""
 
 #: admin/settings.php:773
-#: public/account.php:1190
+#: public/account.php:1191
 msgid "Organization admin"
 msgstr ""
 
@@ -2327,8 +2327,8 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: admin/setup.php:496
-#: public/account.php:1058
-#: public/account.php:1075
+#: public/account.php:1059
+#: public/account.php:1076
 #: public/checkin.php:1292
 msgid "Continue"
 msgstr ""
@@ -4476,7 +4476,7 @@ msgid "When this phone has notifications off, it comes by your family's email or
 msgstr ""
 
 #: includes/door-check.php:492
-#: public/account.php:1256
+#: public/account.php:1257
 #: public/checkin.php:2596
 #: public/checkin.php:2695
 msgid "Save"
@@ -5266,6 +5266,29 @@ msgstr ""
 
 #: includes/offline.php:581
 msgid "This browser cannot keep data safely, so offline check-in is off on this device."
+msgstr ""
+
+#. translators: %s: address pattern such as /checkmate
+#: includes/page-cache.php:149
+#, php-format
+msgid "A page cache (your host's, a caching plugin's or Cloudflare's) is storing CheckMate's pages and showing everyone the same copy, so people who sign in can still see the sign-in page, and sign-in forms go stale. Turn caching off for %s (a \"Bypass cache\" rule in Cloudflare, or your host's or caching plugin's exclusions), then clear the cache."
+msgstr ""
+
+#: includes/page-cache.php:162
+msgid "CheckMate pages are being cached."
+msgstr ""
+
+#: includes/page-cache.php:174
+#: includes/page-cache.php:188
+msgid "CheckMate pages are not cached"
+msgstr ""
+
+#: includes/page-cache.php:194
+msgid "Sign-in and check-in pages reach each visitor fresh."
+msgstr ""
+
+#: includes/page-cache.php:198
+msgid "CheckMate pages are being cached"
 msgstr ""
 
 #: includes/photos.php:72
@@ -6530,7 +6553,7 @@ msgstr ""
 
 #: includes/ui.php:155
 #: includes/ui.php:158
-#: public/account.php:1316
+#: public/account.php:1317
 msgid "Appearance"
 msgstr ""
 
@@ -7191,7 +7214,7 @@ msgid "Google has not confirmed that email address, so it cannot be used here."
 msgstr ""
 
 #: public/account.php:131
-#: public/account.php:1296
+#: public/account.php:1297
 msgid "Google sign-in is not set up on this site."
 msgstr ""
 
@@ -7367,7 +7390,7 @@ msgid "Email or username"
 msgstr ""
 
 #: public/account.php:1003
-#: public/account.php:1262
+#: public/account.php:1263
 #: public/app-users.php:326
 msgid "Password"
 msgstr ""
@@ -7388,121 +7411,121 @@ msgstr ""
 msgid "Send it again"
 msgstr ""
 
-#: public/account.php:1043
+#: public/account.php:1044
 msgid "What's your name?"
 msgstr ""
 
 #. translators: %s: email
-#: public/account.php:1047
+#: public/account.php:1048
 #, php-format
 msgid "%s is confirmed. One more step to set up your account."
 msgstr ""
 
-#: public/account.php:1064
+#: public/account.php:1065
 msgid "Check your email"
 msgstr ""
 
 #. translators: %s: email
-#: public/account.php:1068
+#: public/account.php:1069
 #, php-format
 msgid "We sent a 6-digit code to %s. Type it here, or tap the link in the email."
 msgstr ""
 
-#: public/account.php:1077
+#: public/account.php:1078
 msgid "No email? Check your spam folder. It can take a minute to arrive."
 msgstr ""
 
-#: public/account.php:1090
+#: public/account.php:1091
 msgid "Use a different email, or send a new code"
 msgstr ""
 
-#: public/account.php:1108
+#: public/account.php:1109
 msgid "Link Google to your account"
 msgstr ""
 
 #. translators: %s: email
-#: public/account.php:1112
+#: public/account.php:1113
 #, php-format
 msgid "There is already an account for %s. To use Google with it, show that it is yours once: we email that address a link, and opening it links Google and signs you in. You will not be asked again."
 msgstr ""
 
-#: public/account.php:1117
+#: public/account.php:1118
 msgid "Email me a link"
 msgstr ""
 
-#: public/account.php:1120
+#: public/account.php:1121
 msgid "Or use the password of that account"
 msgstr ""
 
-#: public/account.php:1123
+#: public/account.php:1124
 msgid "Password of that account"
 msgstr ""
 
-#: public/account.php:1125
+#: public/account.php:1126
 msgid "Link and sign in"
 msgstr ""
 
-#: public/account.php:1139
+#: public/account.php:1140
 msgid "Open the app to check in"
 msgstr ""
 
-#: public/account.php:1141
+#: public/account.php:1142
 msgid "Open for check-in now:"
 msgstr ""
 
-#: public/account.php:1156
+#: public/account.php:1157
 msgid "Your activities show in the app when check-in opens."
 msgstr ""
 
 #. translators: %s: person's name
-#: public/account.php:1196
+#: public/account.php:1197
 #: public/app.php:664
 #: public/checkin.php:1465
 #, php-format
 msgid "Hi, %s"
 msgstr ""
 
-#: public/account.php:1205
+#: public/account.php:1206
 msgid "Your access"
 msgstr ""
 
-#: public/account.php:1207
+#: public/account.php:1208
 msgid "You are a site Administrator: you change CheckMate settings and oversee every workspace."
 msgstr ""
 
-#: public/account.php:1207
+#: public/account.php:1208
 msgid "You are a CheckMate Manager: you oversee every workspace and keep the households of your own workspaces."
 msgstr ""
 
-#: public/account.php:1216
+#: public/account.php:1217
 msgid "(draft)"
 msgstr ""
 
-#: public/account.php:1222
+#: public/account.php:1223
 msgid "You do not have a role in any workspace yet. You can still check your household in where a workspace is open to members."
 msgstr ""
 
-#: public/account.php:1225
+#: public/account.php:1226
 msgid "Open CheckMate admin"
 msgstr ""
 
-#: public/account.php:1228
+#: public/account.php:1229
 msgid "WordPress dashboard"
 msgstr ""
 
 #. translators: 1: username, 2: email
-#: public/account.php:1233
+#: public/account.php:1234
 #, php-format
 msgid "Signed in as %1$s (%2$s)."
 msgstr ""
 
-#: public/account.php:1239
+#: public/account.php:1240
 #: public/checkin.php:1369
 #: public/registration.php:491
 msgid "Your details"
 msgstr ""
 
-#: public/account.php:1249
+#: public/account.php:1250
 #: public/checkin.php:1374
 #: public/checkin.php:2644
 #: public/checkin.php:2687
@@ -7510,85 +7533,85 @@ msgstr ""
 msgid "Mobile phone"
 msgstr ""
 
-#: public/account.php:1252
+#: public/account.php:1253
 msgid "How should we reach you?"
 msgstr ""
 
-#: public/account.php:1261
+#: public/account.php:1262
 msgid "Ways to sign in"
 msgstr ""
 
-#: public/account.php:1264
-#: public/account.php:1275
+#: public/account.php:1265
+#: public/account.php:1276
 msgid "Set password"
 msgstr ""
 
-#: public/account.php:1264
-#: public/account.php:1275
+#: public/account.php:1265
+#: public/account.php:1276
 msgid "Change password"
 msgstr ""
 
-#: public/account.php:1268
+#: public/account.php:1269
 msgid "You sign in with Google. Add a password to sign in without it too."
 msgstr ""
 
-#: public/account.php:1270
+#: public/account.php:1271
 msgid "Current password"
 msgstr ""
 
-#: public/account.php:1273
+#: public/account.php:1274
 msgid "New password"
 msgstr ""
 
-#: public/account.php:1278
+#: public/account.php:1279
 #: public/app-users.php:329
 msgid "Google"
 msgstr ""
 
 #. translators: %s: Google email
-#: public/account.php:1283
+#: public/account.php:1284
 #, php-format
 msgid "Linked to %s."
 msgstr ""
 
-#: public/account.php:1288
+#: public/account.php:1289
 msgid "Unlink Google"
 msgstr ""
 
-#: public/account.php:1290
+#: public/account.php:1291
 msgid "Set a password first."
 msgstr ""
 
-#: public/account.php:1294
+#: public/account.php:1295
 msgid "Link Google"
 msgstr ""
 
-#: public/account.php:1302
+#: public/account.php:1303
 #: public/app-push.php:50
 msgid "Notifications"
 msgstr ""
 
 #. translators: %d: number of phones or browsers
-#: public/account.php:1307
+#: public/account.php:1308
 #, php-format
 msgid "On for %d device."
 msgid_plural "On for %d devices."
 msgstr[0] ""
 msgstr[1] ""
 
-#: public/account.php:1308
+#: public/account.php:1309
 msgid "Off. Messages come by email."
 msgstr ""
 
-#: public/account.php:1311
+#: public/account.php:1312
 msgid "Notification settings"
 msgstr ""
 
-#: public/account.php:1318
+#: public/account.php:1319
 msgid "System follows your phone or computer. Your choice is kept on this device only."
 msgstr ""
 
-#: public/account.php:1321
+#: public/account.php:1322
 msgid "Sign out"
 msgstr ""
 
