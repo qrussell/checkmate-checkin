@@ -28,6 +28,41 @@ final class PostersTest extends TestCase {
 		$this->assertSame( 'simple', chkm_poster_auto_theme( $this->event( 'Board Meeting' ) ) );
 	}
 
+	private function workspace( $name, $type ) {
+		return (object) [
+			'id'              => 3,
+			'name'            => $name,
+			'ws_type'         => $type,
+			'organization_id' => 0,
+		];
+	}
+
+	public function test_workspace_auto_theme_from_name_and_type() {
+		$this->assertSame( 'kids_church', chkm_workspace_poster_auto_theme( $this->workspace( "Kid's Kingdom", 'kids' ) ) );
+		$this->assertSame( 'vbs', chkm_workspace_poster_auto_theme( $this->workspace( 'Summer Camp', 'event' ) ) );
+		$this->assertSame( 'volunteers', chkm_workspace_poster_auto_theme( $this->workspace( 'Greeters', 'volunteer' ) ) );
+		$this->assertSame( 'celebration', chkm_workspace_poster_auto_theme( $this->workspace( 'Retreat 2027', 'event' ) ) );
+		$this->assertSame( 'small_groups', chkm_workspace_poster_auto_theme( $this->workspace( 'Wednesday nights', 'attendance' ) ) );
+		$this->assertSame( 'simple', chkm_workspace_poster_auto_theme( $this->workspace( 'Board', 'custom' ) ) );
+	}
+
+	public function test_workspace_poster_words_for_sign_in_and_sign_up() {
+		$theme = chkm_poster_themes()['kids_church'];
+		$ws    = $this->workspace( "Kid's Kingdom", 'kids' );
+		$in    = chkm_workspace_poster_texts( $ws, 'signin', $theme, 'Grace Church' );
+		$join  = chkm_workspace_poster_texts( $ws, 'join', $theme, 'Grace Church' );
+		$this->assertSame( "Kid's Kingdom", $in['title'] );
+		$this->assertSame( 'Sign in', $in['step3'] );
+		$this->assertSame( $theme['ribbon'], $in['ribbon'] );
+		$this->assertSame( 'Sign up', $join['step3'] );
+		$this->assertSame( 'New here? Join us!', $join['ribbon'] );
+		$this->assertStringContainsString( 'sign up', $join['scan'] );
+		$this->assertSame( 'Add your kids, then check in', $join['step4b'] );
+		$this->assertSame( 'Grace Church', $join['footer'] );
+		// The simple poster has no ribbon, whichever link it is for.
+		$this->assertSame( '', chkm_workspace_poster_texts( $ws, 'join', chkm_poster_themes()['simple'], 'x' )['ribbon'] );
+	}
+
 	public function test_every_theme_drawing_exists() {
 		foreach ( chkm_poster_themes() as $key => $theme ) {
 			foreach ( array_merge( $theme['sides'], $theme['title'] ) as $p ) {

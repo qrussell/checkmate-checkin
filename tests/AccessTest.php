@@ -79,4 +79,14 @@ final class AccessTest extends TestCase {
 		$this->assertSame( 'https://example.org/?chkm_ws=' . $key, chkm_workspace_link( $ws ) );
 		$this->assertSame( '', chkm_workspace_link( (object) [ 'secret_key' => 'short' ] ) );
 	}
+
+	public function test_workspace_join_link_opens_sign_up() {
+		$key = str_repeat( 'J', CHKM_KEY_LENGTH );
+		$ws  = (object) [ 'secret_key' => $key ];
+		update_option( 'permalink_structure', '/%postname%/' );
+		$this->assertSame( 'https://example.org/checkmate/ws/' . $key . '/join/', chkm_workspace_link( $ws, 'join' ) );
+		update_option( 'permalink_structure', '' );
+		$this->assertSame( 'https://example.org/?chkm_ws=' . $key . '&chkm_ws_to=join', chkm_workspace_link( $ws, 'join' ) );
+		$this->assertSame( '', chkm_workspace_link( (object) [ 'secret_key' => 'short' ], 'join' ) );
+	}
 }

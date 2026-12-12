@@ -152,14 +152,13 @@ function chkm_poster_themes() {
 }
 
 /**
- * The theme a poster starts with: from the activity's name and the kind of
- * program (the setup wizard's ready-made programs), else the simple poster.
+ * A theme suggested by words in a name (VBS, youth, serving...), or ''.
  *
- * @param object $event Event row.
- * @return string Theme key.
+ * @param string $name Activity or workspace name.
+ * @return string Theme key or ''.
  */
-function chkm_poster_auto_theme( $event ) {
-	$title = strtolower( remove_accents( (string) $event->title ) );
+function chkm_poster_theme_from_name( $name ) {
+	$title = strtolower( remove_accents( (string) $name ) );
 	$words = array(
 		'vbs'          => array( 'vbs', 'vacation bible', 'camp', 'escuela biblica' ),
 		'youth'        => array( 'youth', 'teen', 'student ministr', 'jovenes', 'juvenil' ),
@@ -173,6 +172,21 @@ function chkm_poster_auto_theme( $event ) {
 				return $theme;
 			}
 		}
+	}
+	return '';
+}
+
+/**
+ * The theme a poster starts with: from the activity's name and the kind of
+ * program (the setup wizard's ready-made programs), else the simple poster.
+ *
+ * @param object $event Event row.
+ * @return string Theme key.
+ */
+function chkm_poster_auto_theme( $event ) {
+	$by_name = chkm_poster_theme_from_name( (string) $event->title );
+	if ( '' !== $by_name ) {
+		return $by_name;
 	}
 	$workspace = chkm_event_workspace( $event );
 	$org       = ! empty( $event->organization_id ) ? chkm_get_organization( $event->organization_id ) : null;
@@ -201,15 +215,17 @@ function chkm_poster_theme_for( $event ) {
 /**
  * Remember the theme picked for an activity ('' goes back to automatic).
  *
- * @param int    $event_id Event id.
- * @param string $theme    Theme key or ''.
+ * @param int|string $event_id Event id, or "ws<id>" for a workspace.
+ * @param string     $theme    Theme key or ''.
  */
 function chkm_poster_save_theme( $event_id, $theme ) {
 	$choices = (array) get_option( CHKM_POSTER_OPTION, array() );
+	// Activities are kept by id, workspaces as "ws<id>".
+	$key = is_int( $event_id ) || ctype_digit( (string) $event_id ) ? (int) $event_id : (string) $event_id;
 	if ( '' === $theme || ! isset( chkm_poster_themes()[ $theme ] ) ) {
-		unset( $choices[ (int) $event_id ] );
+		unset( $choices[ $key ] );
 	} else {
-		$choices[ (int) $event_id ] = $theme;
+		$choices[ $key ] = $theme;
 	}
 	update_option( CHKM_POSTER_OPTION, $choices, false );
 }
@@ -716,6 +732,30 @@ function chkm_poster_texts( $event, array $theme, $org ) {
  * @return string
  */
 function chkm_poster_svg( $event, $theme_key, $paper_key ) {
+	return chkm_poster_draw(
+		array(
+			'title'  => (string) $event->title,
+			'url'    => chkm_event_url( $event ),
+			'org_id' => chkm_branding_org_id( $event ),
+			'texts'  => function ( array $theme, $org ) use ( $event ) {
+				return chkm_poster_texts( $event, $theme, $org );
+			},
+		),
+		$theme_key,
+		$paper_key
+	);
+}
+
+/**
+ * Draw a poster for anything with a QR link: an activity, or a workspace's
+ * sign-in or sign-up link.
+ *
+ * @param array  $subject   title, url (what the QR code holds), org_id (for the branding), texts (callable( array $theme, string $org ): array, see chkm_poster_texts()).
+ * @param string $theme_key Theme key.
+ * @param string $paper_key Paper key.
+ * @return string
+ */
+function chkm_poster_draw( array $subject, $theme_key, $paper_key ) {
 	$themes = chkm_poster_themes();
 	$theme  = $themes[ $theme_key ] ?? $themes['simple'];
 	$simple = ! $theme['sides'] && '' === $theme['ribbon'];
@@ -724,12 +764,12 @@ function chkm_poster_svg( $event, $theme_key, $paper_key ) {
 	$w      = $paper['w'];
 	$h      = $paper['h'];
 	$cx     = $w / 2;
-	$org_id = chkm_branding_org_id( $event );
+	$org_id = (int) $subject['org_id'];
 	$brand  = chkm_branding( $org_id );
 	$logo   = chkm_poster_logo( $org_id, $brand );
 	$col    = chkm_poster_colors( $brand, $logo['file'] );
-	$texts  = chkm_poster_texts( $event, $theme, $brand['name'] );
-	$qr     = chkm_qr_path( chkm_event_url( $event ), 0 );
+	$texts  = call_user_func( $subject['texts'], $theme, $brand['name'] );
+	$qr     = chkm_qr_path( $subject['url'], 0 );
 	$host   = (string) wp_parse_url( home_url(), PHP_URL_HOST );
 	$host   = preg_replace( '/^www\./', '', $host );
 	// A4 is taller: share the extra height out between the parts.
@@ -738,7 +778,7 @@ function chkm_poster_svg( $event, $theme_key, $paper_key ) {
 	$font  = "'Trebuchet MS','Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif";
 	$round = "'Arial Rounded MT Bold','Varela Round','Nunito','Fredoka','Trebuchet MS','Segoe UI',system-ui,Arial,sans-serif";
 
-	$svg  = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" class="chkm-poster-svg" viewBox="0 0 ' . $w . ' ' . $h . '" width="' . ( $w / 100 ) . 'in" height="' . ( $h / 100 ) . 'in" role="img" aria-label="' . esc_attr( $event->title ) . '">';
+	$svg  = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" class="chkm-poster-svg" viewBox="0 0 ' . $w . ' ' . $h . '" width="' . ( $w / 100 ) . 'in" height="' . ( $h / 100 ) . 'in" role="img" aria-label="' . esc_attr( $subject['title'] ) . '">';
 	$svg .= '<style>text{font-family:' . $font . ';white-space:pre}.chkm-r{font-family:' . $round . ';font-weight:900}.chkm-b{font-weight:800}</style>';
 	$svg .= '<rect width="' . $w . '" height="' . $h . '" fill="#fff"/>';
 
@@ -821,7 +861,7 @@ function chkm_poster_svg( $event, $theme_key, $paper_key ) {
 			$art  .= chkm_art_place( $p );
 		}
 	}
-	if ( preg_match( '/king|queen|royal|princes|reino|rey/i', remove_accents( (string) $event->title ) ) ) {
+	if ( preg_match( '/king|queen|royal|princes|reino|rey/i', remove_accents( $subject['title'] ) ) ) {
 		$art .= chkm_art_place( array( 'crown', 70 + $dx, 180 + $extra * 0.15, 62, -14 ) ) . chkm_art_place( array( 'crown', 780 + $dx, 180 + $extra * 0.15, 62, 14 ) );
 	}
 	$svg .= $art;
@@ -1025,7 +1065,7 @@ function chkm_can_make_poster( $event ) {
 }
 
 add_action( 'admin_post_chkm_qr_poster', 'chkm_render_poster_page' );
-/** The poster page: a toolbar (theme, paper, texts, print, download) and the poster. */
+/** The poster page for an activity. */
 function chkm_render_poster_page() {
 	$id    = isset( $_GET['event_id'] ) ? absint( $_GET['event_id'] ) : 0;
 	$event = $id ? chkm_get_event( $id ) : null;
@@ -1034,20 +1074,53 @@ function chkm_render_poster_page() {
 		wp_die( esc_html__( 'You are not allowed to do that.', 'checkmate-checkin' ), 403 );
 	}
 	$themes = chkm_poster_themes();
-	$papers = chkm_poster_papers();
-	$auto   = chkm_poster_auto_theme( $event );
 	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- checked above.
 	if ( isset( $_GET['theme'] ) && chkm_can_in_event( 'manage_activities', $event ) ) {
 		$picked = sanitize_key( wp_unslash( $_GET['theme'] ) );
 		chkm_poster_save_theme( $id, 'auto' === $picked ? '' : $picked );
 	}
 	$theme = isset( $_GET['theme'] ) ? sanitize_key( wp_unslash( $_GET['theme'] ) ) : '';
-	$theme = isset( $themes[ $theme ] ) ? $theme : chkm_poster_theme_for( $event );
-	$paper = isset( $_GET['paper'] ) ? sanitize_key( wp_unslash( $_GET['paper'] ) ) : '';
 	// phpcs:enable WordPress.Security.NonceVerification.Recommended
-	$paper = isset( $papers[ $paper ] ) ? $paper : chkm_poster_default_paper();
-	$svg   = chkm_poster_svg( $event, $theme, $paper );
-	$file  = 'checkmate-' . sanitize_title( $event->title ) . '-poster';
+	$theme = isset( $themes[ $theme ] ) ? $theme : chkm_poster_theme_for( $event );
+	$paper = chkm_poster_requested_paper();
+	chkm_poster_page(
+		array(
+			'name'    => (string) $event->title,
+			'heading' => __( 'QR code poster', 'checkmate-checkin' ),
+			'help'    => __( 'Pick a look, then print it or save it. Every printed copy works until you make a new secret URL for this activity.', 'checkmate-checkin' ),
+			'fields'  => array(
+				'action'   => 'chkm_qr_poster',
+				'event_id' => $id,
+				'_wpnonce' => wp_create_nonce( 'chkm_qr_poster_' . $id ),
+			),
+			'auto'    => chkm_poster_auto_theme( $event ),
+			'theme'   => $theme,
+			'paper'   => $paper,
+			'svg'     => chkm_poster_svg( $event, $theme, $paper ),
+			'file'    => 'checkmate-' . sanitize_title( $event->title ) . '-poster',
+		)
+	);
+}
+
+/**
+ * The paper asked for on the poster page, else the usual one here.
+ *
+ * @return string Paper key.
+ */
+function chkm_poster_requested_paper() {
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display choice; the page checks its nonce first.
+	$paper = isset( $_GET['paper'] ) ? sanitize_key( wp_unslash( $_GET['paper'] ) ) : '';
+	return isset( chkm_poster_papers()[ $paper ] ) ? $paper : chkm_poster_default_paper();
+}
+
+/**
+ * Print the poster page (a toolbar: look, paper, words, print, download; then
+ * the poster) and stop.
+ *
+ * @param array $page name, heading, help, fields (hidden fields that reload this page), auto (suggested theme), theme, paper, svg, file (download name).
+ */
+function chkm_poster_page( array $page ) {
+	$papers = chkm_poster_papers();
 	nocache_headers();
 	header( 'Content-Type: text/html; charset=utf-8' );
 	header( 'Referrer-Policy: no-referrer' );
@@ -1058,28 +1131,28 @@ function chkm_render_poster_page() {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title><?php echo esc_html( sprintf( /* translators: %s: activity name */ __( 'QR poster: %s', 'checkmate-checkin' ), $event->title ) ); ?></title>
+<title><?php echo esc_html( sprintf( /* translators: %s: activity or workspace name */ __( 'QR poster: %s', 'checkmate-checkin' ), $page['name'] ) ); ?></title>
 	<?php chkm_page_style( CHKM_URL . 'assets/poster.css?ver=' . CHKM_VERSION ); ?>
-<style>@page{size:<?php echo esc_html( $papers[ $paper ]['css'] ); ?>;margin:0}</style>
+<style>@page{size:<?php echo esc_html( $papers[ $page['paper'] ]['css'] ); ?>;margin:0}</style>
 </head>
 <body class="chkm-poster-page">
 <form class="chkm-poster-tools" method="get" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-	<input type="hidden" name="action" value="chkm_qr_poster">
-	<input type="hidden" name="event_id" value="<?php echo (int) $id; ?>">
-	<input type="hidden" name="_wpnonce" value="<?php echo esc_attr( wp_create_nonce( 'chkm_qr_poster_' . $id ) ); ?>">
-	<h1><?php esc_html_e( 'QR code poster', 'checkmate-checkin' ); ?></h1>
-	<p class="chkm-poster-help"><?php esc_html_e( 'Pick a look, then print it or save it. Every printed copy works until you make a new secret URL for this activity.', 'checkmate-checkin' ); ?></p>
+	<?php foreach ( $page['fields'] as $name => $value ) : ?>
+		<input type="hidden" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( (string) $value ); ?>">
+	<?php endforeach; ?>
+	<h1><?php echo esc_html( $page['heading'] ); ?></h1>
+	<p class="chkm-poster-help"><?php echo esc_html( $page['help'] ); ?></p>
 	<label><?php esc_html_e( 'Look', 'checkmate-checkin' ); ?>
 		<select name="theme" onchange="this.form.submit()">
-			<?php foreach ( $themes as $key => $t ) : ?>
-				<option value="<?php echo esc_attr( $key ); ?>" <?php selected( $theme, $key ); ?>><?php echo esc_html( $t['label'] . ( $key === $auto ? ' ' . __( '(suggested)', 'checkmate-checkin' ) : '' ) ); ?></option>
+			<?php foreach ( chkm_poster_themes() as $key => $t ) : ?>
+				<option value="<?php echo esc_attr( $key ); ?>" <?php selected( $page['theme'], $key ); ?>><?php echo esc_html( $t['label'] . ( $key === $page['auto'] ? ' ' . __( '(suggested)', 'checkmate-checkin' ) : '' ) ); ?></option>
 			<?php endforeach; ?>
 		</select>
 	</label>
 	<label><?php esc_html_e( 'Paper', 'checkmate-checkin' ); ?>
 		<select name="paper" onchange="this.form.submit()">
 			<?php foreach ( $papers as $key => $p ) : ?>
-				<option value="<?php echo esc_attr( $key ); ?>" <?php selected( $paper, $key ); ?>><?php echo esc_html( $p['label'] ); ?></option>
+				<option value="<?php echo esc_attr( $key ); ?>" <?php selected( $page['paper'], $key ); ?>><?php echo esc_html( $p['label'] ); ?></option>
 			<?php endforeach; ?>
 		</select>
 	</label>
@@ -1097,10 +1170,10 @@ function chkm_render_poster_page() {
 	</div>
 	<p class="chkm-poster-status" role="status" aria-live="polite"></p>
 </form>
-<main class="chkm-poster-sheet chkm-paper-<?php echo esc_attr( $paper ); ?>">
-	<?php echo $svg; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built and escaped in chkm_poster_svg(). ?>
+<main class="chkm-poster-sheet chkm-paper-<?php echo esc_attr( $page['paper'] ); ?>">
+	<?php echo $page['svg']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built and escaped in chkm_poster_draw(). ?>
 </main>
-<script>window.CHKM_POSTER = <?php echo wp_json_encode( chkm_poster_script_data( $file, $paper ), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ); ?>;</script>
+<script>window.CHKM_POSTER = <?php echo wp_json_encode( chkm_poster_script_data( $page['file'], $page['paper'] ), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ); ?>;</script>
 	<?php chkm_page_script( CHKM_URL . 'assets/poster.js?ver=' . CHKM_VERSION ); ?>
 </body>
 </html>
@@ -1137,5 +1210,197 @@ function chkm_poster_script_data( $file, $paper ) {
 			'working' => __( 'Making the file…', 'checkmate-checkin' ),
 			'failed'  => __( 'This browser could not make the file. Use Print and choose "Save as PDF" instead.', 'checkmate-checkin' ),
 		),
+	);
+}
+
+// ---------------------------------------------------------------------------
+// Workspace posters: its sign-in link, and its sign-up ("join") link
+// ---------------------------------------------------------------------------
+
+/**
+ * The theme a workspace's poster starts with: from its name, then its type.
+ *
+ * @param object $ws Workspace row.
+ * @return string Theme key.
+ */
+function chkm_workspace_poster_auto_theme( $ws ) {
+	$by_name = chkm_poster_theme_from_name( (string) $ws->name );
+	if ( '' !== $by_name ) {
+		return $by_name;
+	}
+	$org      = ! empty( $ws->organization_id ) ? chkm_get_organization( (int) $ws->organization_id ) : null;
+	$org_type = $org ? (string) $org->org_type : '';
+	switch ( (string) $ws->ws_type ) {
+		case 'kids':
+		case 'roster':
+			return in_array( $org_type, array( 'school', 'daycare' ), true ) ? 'classroom' : 'kids_church';
+		case 'volunteer':
+			return 'volunteers';
+		case 'event':
+		case 'signup':
+			return 'celebration';
+		case 'attendance':
+			return 'small_groups';
+	}
+	return 'simple';
+}
+
+/**
+ * The theme chosen for a workspace's posters, or the automatic one.
+ *
+ * @param object $ws Workspace row.
+ * @return string
+ */
+function chkm_workspace_poster_theme_for( $ws ) {
+	$choices = (array) get_option( CHKM_POSTER_OPTION, array() );
+	$key     = (string) ( $choices[ 'ws' . (int) $ws->id ] ?? '' );
+	return isset( chkm_poster_themes()[ $key ] ) ? $key : chkm_workspace_poster_auto_theme( $ws );
+}
+
+/**
+ * Whether the workspace is for children (kids check-in or a roster with pickup).
+ *
+ * @param object $ws    Workspace row.
+ * @param array  $theme Theme.
+ * @return bool
+ */
+function chkm_workspace_poster_is_kids( $ws, array $theme ) {
+	return ! empty( $theme['kids'] ) || in_array( (string) $ws->ws_type, array( 'kids', 'roster' ), true );
+}
+
+/**
+ * The texts on a workspace's poster, which people can change on the page.
+ *
+ * @param object $ws    Workspace row.
+ * @param string $which signin or join.
+ * @param array  $theme Theme (see chkm_poster_themes()).
+ * @param string $org   Organization name.
+ * @return array<string,string>
+ */
+function chkm_workspace_poster_texts( $ws, $which, array $theme, $org ) {
+	$kids = chkm_workspace_poster_is_kids( $ws, $theme );
+	$join = 'join' === $which;
+	$name = (string) $ws->name;
+	if ( $join ) {
+		/* translators: %s: workspace name */
+		$welcome = sprintf( __( 'New to %s? Scan to sign up. It takes a minute.', 'checkmate-checkin' ), $name );
+		$step4b  = $kids ? __( 'Add your kids, then check in', 'checkmate-checkin' ) : __( 'Check in any time from the app', 'checkmate-checkin' );
+	} else {
+		/* translators: %s: workspace name */
+		$welcome = sprintf( __( 'Welcome to %s! Scan to sign in and check in.', 'checkmate-checkin' ), $name );
+		$step4b  = $kids ? __( 'Pick the activity and your kids', 'checkmate-checkin' ) : __( 'Pick the activity and check in', 'checkmate-checkin' );
+	}
+	$texts = array(
+		'title'   => $name,
+		'ribbon'  => $join && '' !== (string) $theme['ribbon'] ? __( 'New here? Join us!', 'checkmate-checkin' ) : (string) $theme['ribbon'],
+		'welcome' => $welcome,
+		'when'    => '',
+		'scan'    => $join ? __( 'Scan with your phone camera to sign up', 'checkmate-checkin' ) : __( 'Scan with your phone camera to sign in', 'checkmate-checkin' ),
+		'note1'   => __( 'Your information is kept private and secure with CheckMate.', 'checkmate-checkin' ),
+		'note2'   => $kids
+			? __( 'Need help? Just ask any of our kids volunteers!', 'checkmate-checkin' )
+			: __( 'Need help? Just ask anyone on our team!', 'checkmate-checkin' ),
+		'step1'   => __( 'Open camera', 'checkmate-checkin' ),
+		'step1b'  => __( "Open your phone's camera", 'checkmate-checkin' ),
+		'step2'   => __( 'Scan the code', 'checkmate-checkin' ),
+		'step2b'  => __( 'Point it at the QR code', 'checkmate-checkin' ),
+		'step3'   => $join ? __( 'Sign up', 'checkmate-checkin' ) : __( 'Sign in', 'checkmate-checkin' ),
+		'step3b'  => $join ? __( 'Enter your email and the code we send', 'checkmate-checkin' ) : __( 'Use your email, or tap "I\'m new"', 'checkmate-checkin' ),
+		'step4'   => $join ? __( "You're in!", 'checkmate-checkin' ) : __( 'Check in', 'checkmate-checkin' ),
+		'step4b'  => $step4b,
+		'footer'  => $org,
+	);
+	/**
+	 * Filter a workspace poster's texts.
+	 *
+	 * @param array  $texts Texts by field.
+	 * @param object $ws    Workspace row.
+	 * @param string $which signin or join.
+	 */
+	return apply_filters( 'chkm_workspace_poster_texts', $texts, $ws, $which );
+}
+
+/**
+ * A workspace poster as one SVG document.
+ *
+ * @param object $ws        Workspace row.
+ * @param string $which     signin or join.
+ * @param string $theme_key Theme key.
+ * @param string $paper_key Paper key.
+ * @return string
+ */
+function chkm_workspace_poster_svg( $ws, $which, $theme_key, $paper_key ) {
+	return chkm_poster_draw(
+		array(
+			'title'  => (string) $ws->name,
+			'url'    => chkm_workspace_link( $ws, $which ),
+			'org_id' => chkm_branding_org_id( null, (int) $ws->id ),
+			'texts'  => function ( array $theme, $org ) use ( $ws, $which ) {
+				return chkm_workspace_poster_texts( $ws, $which, $theme, $org );
+			},
+		),
+		$theme_key,
+		$paper_key
+	);
+}
+
+/**
+ * Link to a workspace's poster page.
+ *
+ * @param object $ws    Workspace row.
+ * @param string $which signin or join.
+ * @return string
+ */
+function chkm_workspace_poster_url( $ws, $which ) {
+	return add_query_arg(
+		array(
+			'action'       => 'chkm_ws_poster',
+			'workspace_id' => (int) $ws->id,
+			'link'         => 'join' === $which ? 'join' : 'signin',
+			'_wpnonce'     => wp_create_nonce( 'chkm_ws_poster_' . (int) $ws->id ),
+		),
+		admin_url( 'admin-post.php' )
+	);
+}
+
+add_action( 'admin_post_chkm_ws_poster', 'chkm_render_workspace_poster_page' );
+/** The poster page for a workspace's sign-in or sign-up link: for those who can change its settings. */
+function chkm_render_workspace_poster_page() {
+	$id = isset( $_GET['workspace_id'] ) ? absint( $_GET['workspace_id'] ) : 0;
+	check_admin_referer( 'chkm_ws_poster_' . $id );
+	$ws = $id ? chkm_get_workspace( $id ) : null;
+	if ( ! $ws || ! chkm_can( 'edit_workspace', $id ) || '' === chkm_workspace_link( $ws ) ) {
+		wp_die( esc_html__( 'You are not allowed to do that.', 'checkmate-checkin' ), 403 );
+	}
+	$themes = chkm_poster_themes();
+	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- checked above.
+	$which = isset( $_GET['link'] ) && 'join' === $_GET['link'] ? 'join' : 'signin';
+	if ( isset( $_GET['theme'] ) ) {
+		$picked = sanitize_key( wp_unslash( $_GET['theme'] ) );
+		chkm_poster_save_theme( 'ws' . $id, 'auto' === $picked ? '' : $picked );
+	}
+	$theme = isset( $_GET['theme'] ) ? sanitize_key( wp_unslash( $_GET['theme'] ) ) : '';
+	// phpcs:enable WordPress.Security.NonceVerification.Recommended
+	$theme = isset( $themes[ $theme ] ) ? $theme : chkm_workspace_poster_theme_for( $ws );
+	$paper = chkm_poster_requested_paper();
+	chkm_poster_page(
+		array(
+			'name'    => (string) $ws->name,
+			'heading' => 'join' === $which ? __( 'Sign-up poster', 'checkmate-checkin' ) : __( 'Sign-in poster', 'checkmate-checkin' ),
+			'help'    => 'join' === $which
+				? __( 'For people who are new: the code opens "I\'m new", and after signing up they land in this workspace. Every printed copy works until you make a new link for this workspace.', 'checkmate-checkin' )
+				: __( 'The code opens this workspace in the app, after signing in if needed. Every printed copy works until you make a new link for this workspace.', 'checkmate-checkin' ),
+			'fields'  => array(
+				'action'       => 'chkm_ws_poster',
+				'workspace_id' => $id,
+				'link'         => $which,
+				'_wpnonce'     => wp_create_nonce( 'chkm_ws_poster_' . $id ),
+			),
+			'auto'    => chkm_workspace_poster_auto_theme( $ws ),
+			'theme'   => $theme,
+			'paper'   => $paper,
+			'svg'     => chkm_workspace_poster_svg( $ws, $which, $theme, $paper ),
+			'file'    => 'checkmate-' . sanitize_title( $ws->name ) . ( 'join' === $which ? '-sign-up' : '-sign-in' ) . '-poster',
+		)
 	);
 }
