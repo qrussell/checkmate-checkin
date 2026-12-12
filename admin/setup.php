@@ -569,7 +569,7 @@ function chkm_render_setup_look() {
 							<strong><?php echo esc_html( $label ); ?></strong>
 							<?php if ( 'default' === $key ) : ?>
 								<span class="chkm-swatch" style="background:<?php echo esc_attr( CHKM_DEFAULT_PRIMARY ); ?>"></span>
-							<?php elseif ( 'site' === $key ) : ?>
+							<?php elseif ( 'site' === $key || 'site_logo' === $key ) : ?>
 								<span class="chkm-setup-brand">
 									<?php if ( '' !== $site['logo'] ) : ?>
 										<img src="<?php echo esc_url( $site['logo'] ); ?>" alt="">
@@ -590,6 +590,14 @@ function chkm_render_setup_look() {
 			</div>
 			<div class="chkm-branding-site" hidden></div>
 			<div class="chkm-branding-custom chkm-setup-custom">
+				<p class="chkm-branding-site-logo">
+					<?php if ( '' !== $site['logo'] ) : ?>
+						<img src="<?php echo esc_url( $site['logo'] ); ?>" alt="">
+					<?php else : ?>
+						<em><?php esc_html_e( 'No logo or site icon found. Add one under Appearance → Customize → Site Identity.', 'checkmate-checkin' ); ?></em>
+					<?php endif; ?>
+				</p>
+				<div class="chkm-branding-own-logo">
 				<?php if ( ! $in_app ) : ?>
 					<p>
 						<input type="hidden" class="chkm-logo-id" name="chkm_branding[logo_id]" value="<?php echo esc_attr( (string) $settings['logo_id'] ); ?>">
@@ -602,8 +610,9 @@ function chkm_render_setup_look() {
 				<?php else : ?>
 					<p class="chkm-note"><?php esc_html_e( 'To upload a logo, open this step in the WordPress dashboard (CheckMate → Setup), or use the website\'s logo.', 'checkmate-checkin' ); ?></p>
 				<?php endif; ?>
-				<p><label><input type="color" name="chkm_branding[primary]" value="<?php echo esc_attr( $primary ); ?>"> <?php esc_html_e( 'Main color: buttons, links and headings', 'checkmate-checkin' ); ?></label></p>
-				<p><label><input type="color" name="chkm_branding[header]" value="<?php echo esc_attr( '' !== $settings['header'] ? $settings['header'] : $primary ); ?>"> <?php esc_html_e( "Top bar of the app (and the phone's status bar)", 'checkmate-checkin' ); ?></label></p>
+				</div>
+				<p><?php chkm_color_field( 'chkm_branding[primary]', $primary, __( 'Main color: buttons, links and headings', 'checkmate-checkin' ) ); ?></p>
+				<p><?php chkm_color_field( 'chkm_branding[header]', '' !== $settings['header'] ? $settings['header'] : $primary, __( "Top bar of the app (and the phone's status bar)", 'checkmate-checkin' ) ); ?></p>
 			</div>
 		</div>
 		<?php if ( $in_app ) : ?>

@@ -29,9 +29,10 @@ function chkm_branding_sources( $for_org = false ) {
 	if ( $for_org ) {
 		$out['inherit'] = __( 'Same as the site', 'checkmate-checkin' );
 	}
-	$out['default'] = __( 'CheckMate blue, no logo', 'checkmate-checkin' );
-	$out['site']    = __( "Use this website's logo and colors", 'checkmate-checkin' );
-	$out['custom']  = __( 'Choose a logo and colors', 'checkmate-checkin' );
+	$out['default']   = __( 'CheckMate blue, no logo', 'checkmate-checkin' );
+	$out['site']      = __( "Use this website's logo and colors", 'checkmate-checkin' );
+	$out['site_logo'] = __( "Use this website's logo, with colors I choose", 'checkmate-checkin' );
+	$out['custom']    = __( 'Choose a logo and colors', 'checkmate-checkin' );
 	return $out;
 }
 
@@ -52,10 +53,52 @@ function chkm_clean_branding( $input, $for_org = false ) {
 	return array(
 		'source'    => $source,
 		'logo_id'   => absint( $input['logo_id'] ?? 0 ),
-		'primary'   => chkm_clean_hex( $input['primary'] ?? '' ),
-		'header'    => chkm_clean_hex( $input['header'] ?? '' ),
+		'primary'   => chkm_parse_color( $input['primary'] ?? '' ),
+		'header'    => chkm_parse_color( $input['header'] ?? '' ),
 		'show_name' => ! isset( $input['show_name'] ) || ! empty( $input['show_name'] ),
 	);
+}
+
+/**
+ * A color typed by a person, as #rrggbb: a hex code (#2f6fde, 2f6fde, #26d)
+ * or rgb (rgb(47, 111, 222) or 47, 111, 222). '' if it is not a color.
+ *
+ * @param mixed $value Raw value.
+ * @return string
+ */
+function chkm_parse_color( $value ) {
+	$value = strtolower( trim( (string) $value ) );
+	if ( preg_match( '/^(?:rgba?\s*\(\s*)?(\d{1,3})\s*[,\s]\s*(\d{1,3})\s*[,\s]\s*(\d{1,3})\s*(?:[,\/]\s*[\d.]+%?\s*)?\)?$/', $value, $m ) ) {
+		if ( max( (int) $m[1], (int) $m[2], (int) $m[3] ) > 255 ) {
+			return '';
+		}
+		return sprintf( '#%02x%02x%02x', (int) $m[1], (int) $m[2], (int) $m[3] );
+	}
+	if ( preg_match( '/^#?([0-9a-f]{3}|[0-9a-f]{6})$/', $value, $m ) ) {
+		return chkm_clean_hex( '#' . $m[1] );
+	}
+	return '';
+}
+
+/**
+ * A color field: the browser's color picker and a box for a hex code or rgb
+ * value, kept in step (assets/branding-admin.js). The box carries the value,
+ * so it works without the script too.
+ *
+ * @param string $name  Input name.
+ * @param string $value #rrggbb.
+ * @param string $label Label.
+ */
+function chkm_color_field( $name, $value, $label ) {
+	$value = chkm_clean_hex( $value );
+	$value = '' !== $value ? $value : CHKM_DEFAULT_PRIMARY;
+	?>
+	<span class="chkm-color-field">
+		<input type="color" class="chkm-color-pick" value="<?php echo esc_attr( $value ); ?>" aria-label="<?php echo esc_attr( $label ); ?>">
+		<input type="text" class="chkm-color-code code" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( $value ); ?>" size="18" spellcheck="false" autocomplete="off" placeholder="#2f6fde / rgb(47, 111, 222)" data-invalid="<?php esc_attr_e( 'Use a hex code like #2f6fde or rgb(47, 111, 222).', 'checkmate-checkin' ); ?>" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: what the color is for */ __( '%s: hex code or rgb', 'checkmate-checkin' ), $label ) ); ?>">
+		<span class="chkm-color-label"><?php echo esc_html( $label ); ?></span>
+	</span>
+	<?php
 }
 
 /**
@@ -123,6 +166,20 @@ function chkm_site_brand() {
 	if ( '' === $logo ) {
 		$logo = (string) get_site_icon_url( 192 );
 	}
+	$palette = chkm_site_palette();
+	return array(
+		'logo'    => $logo,
+		'primary' => chkm_pick_brand_color( $palette ),
+	);
+}
+
+/**
+ * The website theme's colors (slug => #rrggbb): the block theme's palette
+ * (custom colors first), then a classic theme's Customizer colors.
+ *
+ * @return array<string,string>
+ */
+function chkm_site_palette() {
 	$palette = array();
 	if ( function_exists( 'wp_get_global_settings' ) ) {
 		$colors = wp_get_global_settings( array( 'color', 'palette' ) );
@@ -147,10 +204,7 @@ function chkm_site_brand() {
 			$palette[ $mod ] = $hex;
 		}
 	}
-	return array(
-		'logo'    => $logo,
-		'primary' => chkm_pick_brand_color( $palette ),
-	);
+	return $palette;
 }
 
 /**
@@ -318,6 +372,10 @@ function chkm_branding( $org_id = 0 ) {
 		$site    = chkm_site_brand();
 		$logo    = $site['logo'];
 		$primary = $site['primary'];
+	} elseif ( 'site_logo' === $settings['source'] ) {
+		$logo    = chkm_site_brand()['logo'];
+		$primary = $settings['primary'];
+		$header  = $settings['header'];
 	} elseif ( 'custom' === $settings['source'] ) {
 		$logo    = $settings['logo_id'] ? (string) wp_get_attachment_image_url( $settings['logo_id'], 'medium' ) : '';
 		$primary = $settings['primary'];
@@ -447,18 +505,22 @@ function chkm_render_branding_fields( $name, array $settings, $for_org = false )
 				</p>
 			</div>
 			<div class="chkm-branding-custom">
-				<p>
+				<p class="chkm-branding-site-logo">
+					<?php if ( '' !== $site['logo'] ) : ?>
+						<img src="<?php echo esc_url( $site['logo'] ); ?>" alt="">
+					<?php else : ?>
+						<em><?php esc_html_e( 'No logo or site icon found. Add one under Appearance → Customize → Site Identity.', 'checkmate-checkin' ); ?></em>
+					<?php endif; ?>
+				</p>
+				<p class="chkm-branding-own-logo">
 					<input type="hidden" class="chkm-logo-id" name="<?php echo esc_attr( $name ); ?>[logo_id]" value="<?php echo esc_attr( (string) $settings['logo_id'] ); ?>">
 					<span class="chkm-logo-preview"><?php echo '' !== $logo ? '<img src="' . esc_url( $logo ) . '" alt="">' : ''; ?></span>
 					<button type="button" class="button chkm-logo-pick" data-title="<?php esc_attr_e( 'Choose a logo', 'checkmate-checkin' ); ?>"><?php esc_html_e( 'Choose logo', 'checkmate-checkin' ); ?></button>
 					<button type="button" class="button-link chkm-logo-clear"<?php echo '' === $logo ? ' hidden' : ''; ?>><?php esc_html_e( 'Remove logo', 'checkmate-checkin' ); ?></button>
 				</p>
-				<p>
-					<label><input type="color" name="<?php echo esc_attr( $name ); ?>[primary]" value="<?php echo esc_attr( $primary ); ?>"> <?php esc_html_e( 'Main color: buttons, links and headings', 'checkmate-checkin' ); ?></label>
-				</p>
-				<p>
-					<label><input type="color" name="<?php echo esc_attr( $name ); ?>[header]" value="<?php echo esc_attr( '' !== $settings['header'] ? $settings['header'] : $primary ); ?>"> <?php esc_html_e( "Top bar of the app (and the phone's status bar)", 'checkmate-checkin' ); ?></label>
-				</p>
+				<p><?php chkm_color_field( $name . '[primary]', $primary, __( 'Main color: buttons, links and headings', 'checkmate-checkin' ) ); ?></p>
+				<p><?php chkm_color_field( $name . '[header]', '' !== $settings['header'] ? $settings['header'] : $primary, __( "Top bar of the app (and the phone's status bar)", 'checkmate-checkin' ) ); ?></p>
+				<p class="description"><?php esc_html_e( 'Pick a color, or type its hex code (#2f6fde) or rgb value (rgb(47, 111, 222)).', 'checkmate-checkin' ); ?></p>
 			</div>
 			<p>
 				<input type="hidden" name="<?php echo esc_attr( $name ); ?>[show_name]" value="0">

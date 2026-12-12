@@ -71,7 +71,10 @@ At the bottom of **Settings**, **Branding** sets the logo and colors of the app,
 
 * **CheckMate blue, no logo**: the standard look.
 * **Use this website's logo and colors**: your site's logo (or its site icon) and the main color of your theme. The setting shows what it found.
+* **Use this website's logo, with colors I choose**: your site's logo (or its site icon), with the colors you set below.
 * **Choose a logo and colors**: pick a logo from the media library, a main color for buttons and headings, and a color for the app's top bar.
+
+Each color has a color picker and a box where you can type a hex code (#2f6fde) or an rgb value (rgb(47, 111, 222)).
 
 Check in stays green, check out yellow and remove red whatever you choose, and CheckMate darkens a light color or switches text to dark so everything stays readable. With organizations on, each organization can have its own branding (CheckMate → Organizations → an organization), or follow the site's. Pages for its activities and its stations use it. CheckMate's emails carry the same logo and colors, and a sign-in or pickup code shows as a large boxed code that is easy to read.
 
@@ -235,6 +238,9 @@ The top of an activity's screen is its own **Check-in QR code**. Print it for th
 
 - **Look** is picked from the activity: **Kids at church**, **VBS or summer camp**, **Classroom or daycare** (kids' activities at a school or daycare), **Youth group**, **Serving team**, **Small group or class** or **Event or party**, each with its own pictures. An activity that is none of these gets the **Simple** poster: name, organization and QR code only. Choose another look from the list; the choice is kept for that activity.
 - **Paper**: Letter or A4.
+- **Logo**: **From the branding** (your CheckMate branding logo, or the website's own logo from Appearance → Customize → Site Identity when the branding has none), **This website's logo**, **No logo**, or upload **a different logo for this poster**, such as an event's own logo.
+- **Layout**: **Playful** (pictures and a ribbon), **Clean** (a color band at the top and plain type) or **Bold** (white type on a dark background).
+- **Colors**: **From the logo and branding** (the colors in your logo and your CheckMate branding), **this website's theme colors** (from Appearance → Editor → Styles → Colors in a block theme, or the Customizer colors of a classic theme), or **colors I pick** (three color pickers, each with a box for a hex code like #2f6fde or an rgb value). Each poster keeps its layout and colors. Site admins can press **Use this layout and these colors for every poster** to make it the starting point for posters nobody has styled yet.
 - **Change the words** lets you change any text on the poster (the title, the ribbon, the welcome line, the steps, the note at the bottom) before you print. Those changes are not saved.
 - **Print**, or save it as **PDF**, **PNG** (300 dpi, for a print shop or slides) or **SVG**. Everything is made in your browser.
 

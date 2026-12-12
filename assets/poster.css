@@ -28,11 +28,17 @@ body.chkm-poster-page {
 	min-height: 44px;
 	box-sizing: border-box;
 }
+.chkm-poster-swatches { display: flex; flex-wrap: wrap; gap: 12px; }
+.chkm-poster-color { display: flex; gap: 6px; align-items: center; }
+.chkm-poster-swatches input[type="text"] { font: 15px/1.2 ui-monospace, Menlo, Consolas, monospace; width: 10em; min-height: 44px; padding: 8px; border: 1px solid #b5bacb; border-radius: 8px; box-sizing: border-box; }
+.chkm-poster-swatches input[type="text"]:invalid { border-color: #c62828; }
+.chkm-poster-swatches input[type="color"] { width: 56px; height: 44px; padding: 2px; border: 1px solid #b5bacb; border-radius: 8px; background: #fff; }
 .chkm-poster-edit { flex-basis: 100%; background: #fff; border-radius: 10px; padding: 10px 14px; }
 .chkm-poster-edit summary { cursor: pointer; font-weight: 600; min-height: 32px; line-height: 32px; }
 .chkm-poster-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin: 10px 0; }
 .chkm-poster-buttons { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 8px; }
 .chkm-poster-buttons button,
+.chkm-poster-tools .chkm-poster-default,
 .chkm-poster-tools noscript button {
 	font: inherit;
 	font-weight: 600;
@@ -44,6 +50,7 @@ body.chkm-poster-page {
 	color: #1f55b8;
 	cursor: pointer;
 }
+.chkm-poster-tools .chkm-poster-default { font-size: 14px; }
 .chkm-poster-buttons .chkm-poster-primary { background: #2f6fde; color: #fff; }
 .chkm-poster-status { flex-basis: 100%; margin: 0; min-height: 1.4em; font-size: 14px; }
 .chkm-poster-sheet { padding: 8px 16px 40px; display: flex; justify-content: center; }

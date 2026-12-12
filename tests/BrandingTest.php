@@ -15,6 +15,19 @@ final class BrandingTest extends TestCase {
 		$this->assertSame( '', chkm_clean_hex( '#2f6fde;}body{x' ) );
 	}
 
+	public function test_colors_typed_as_hex_or_rgb() {
+		$this->assertSame( '#2f6fde', chkm_parse_color( '#2F6FDE' ) );
+		$this->assertSame( '#2f6fde', chkm_parse_color( '2f6fde' ) );
+		$this->assertSame( '#22ccdd', chkm_parse_color( '#2cd' ) );
+		$this->assertSame( '#2f6fde', chkm_parse_color( 'rgb(47, 111, 222)' ) );
+		$this->assertSame( '#2f6fde', chkm_parse_color( 'rgba(47,111,222,0.5)' ) );
+		$this->assertSame( '#2f6fde', chkm_parse_color( '47 111 222' ) );
+		$this->assertSame( '', chkm_parse_color( 'rgb(300, 0, 0)' ) );
+		$this->assertSame( '', chkm_parse_color( 'blue' ) );
+		$this->assertSame( '#2f6fde', chkm_clean_branding( [ 'source' => 'site_logo', 'primary' => 'rgb(47,111,222)' ] )['primary'] );
+		$this->assertSame( 'site_logo', chkm_clean_branding( [ 'source' => 'site_logo' ] )['source'] );
+	}
+
 	public function test_clean_branding_defaults() {
 		$site = chkm_clean_branding( [ 'source' => 'inherit' ] );
 		$this->assertSame( 'default', $site['source'] );

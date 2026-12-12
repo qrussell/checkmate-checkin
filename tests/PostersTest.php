@@ -72,6 +72,24 @@ final class PostersTest extends TestCase {
 		$this->assertSame( 'Pick your name or fill out the form', $all['step4b'] );
 	}
 
+	public function test_style_is_cleaned() {
+		$style = chkm_poster_clean_style( [ 'layout' => 'bold', 'colors' => 'custom', 'custom' => [ '#ABC', 'nope', '#123456', '#ffffff', '#000000' ] ] );
+		$this->assertSame( 'bold', $style['layout'] );
+		$this->assertSame( 'custom', $style['colors'] );
+		$this->assertSame( [ '#aabbcc', '#123456' ], $style['custom'] );
+		$this->assertSame( [ '#aabbcc', '#123456' ], chkm_poster_start_colors( $style ) );
+		$bad = chkm_poster_clean_style( [ 'layout' => 'x', 'colors' => 'y' ] );
+		$this->assertSame( [ 'playful', 'brand' ], [ $bad['layout'], $bad['colors'] ] );
+	}
+
+	public function test_picked_colors_come_first() {
+		$brand = [ 'source' => 'custom', 'primary' => '#5c2d78', 'header' => '#5c2d78' ];
+		$c     = chkm_poster_colors( $brand, '', [ '#1b8a3a', '#e0457b' ] );
+		$this->assertSame( '#1b8a3a', $c['c1'] );
+		$this->assertSame( '#e0457b', $c['c2'] );
+		$this->assertNotSame( '#5c2d78', $c['c3'] );
+	}
+
 	public function test_every_theme_drawing_exists() {
 		foreach ( chkm_poster_themes() as $key => $theme ) {
 			foreach ( array_merge( $theme['sides'], $theme['title'] ) as $p ) {
