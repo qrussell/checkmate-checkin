@@ -1238,7 +1238,8 @@ function chkm_render_checkin_result( $event, array $result, $staff ) {
 			</div>
 		<?php endif; ?>
 		<?php if ( $in && ! empty( $result['ids'] ) && chkm_may_print_labels( $event ) ) : ?>
-			<a class="chkm-button chkm-button-secondary" href="<?php echo esc_url( add_query_arg( 'chkm_view', 'labels', chkm_checkin_result_url( $event ) ) ); ?>"><?php esc_html_e( 'Print labels', 'checkmate-checkin' ); ?></a>
+			<a class="chkm-button chkm-button-secondary" data-chkm-labels-link href="<?php echo esc_url( add_query_arg( 'chkm_view', 'labels', chkm_checkin_result_url( $event ) ) ); ?>"><?php esc_html_e( 'Print labels', 'checkmate-checkin' ); ?></a>
+			<?php chkm_print_labels_script(); ?>
 		<?php endif; ?>
 		<?php
 		$done = $staff ? add_query_arg( 'chkm_view', 'roster', chkm_checkin_page_url( $event ) ) : chkm_checkin_page_url( $event );
@@ -2892,61 +2893,122 @@ function chkm_may_print_labels( $event ) {
 }
 
 /**
- * Name labels for a check-in: one per child (name, room, alerts, pickup
- * code, date) and one pickup stub for the adult (pickup code and date only,
- * so it shows nothing about the child or where they are). Private notes are
- * never printed. Sized for 2.25 x 1.25 inch labels; the browser's print
- * dialog sends them to the label printer.
+ * Name labels for a check-in (see includes/labels.php for what they say):
+ * an on-screen preview drawn exactly as it prints, a Print button, and this
+ * device's printer setup. Without JavaScript the labels show as plain boxes
+ * for the browser's print dialog, sized 2.25 x 1.25 inches.
  *
  * @param object $event  Event row.
  * @param array  $result A check-in result.
  */
 function chkm_render_labels( $event, array $result ) {
-	$rows    = chkm_get_attendance_rows( $result['ids'] );
-	$members = chkm_get_members_by_ids( array_filter( array_map( 'absint', wp_list_pluck( $rows, 'member_id' ) ) ) );
-	$date    = wp_date( get_option( 'date_format' ), null, chkm_site_timezone() );
-	$code    = (string) $result['pickup_code'];
-	$rooms   = array();
+	$items = chkm_label_items( $event, $result );
+	$back  = chkm_checkin_result_url( $event );
 	?>
-	<div class="chkm-labels-tools">
-		<button type="button" class="chkm-button" onclick="window.print()"><?php esc_html_e( 'Print', 'checkmate-checkin' ); ?></button>
-		<a class="chkm-button chkm-button-secondary" href="<?php echo esc_url( chkm_checkin_result_url( $event ) ); ?>"><?php esc_html_e( 'Back', 'checkmate-checkin' ); ?></a>
-	</div>
-	<div class="chkm-labels">
-		<?php foreach ( $rows as $row ) : ?>
-			<?php
-			if ( 'child' !== $row->member_type ) {
-				continue;
-			}
-			$member = ! empty( $row->member_id ) ? ( $members[ (int) $row->member_id ] ?? null ) : null;
-			if ( ! empty( $row->room_id ) && ! isset( $rooms[ (int) $row->room_id ] ) ) {
-				$rooms[ (int) $row->room_id ] = chkm_get_room( (int) $row->room_id );
-			}
-			$room = ! empty( $row->room_id ) && $rooms[ (int) $row->room_id ] ? $rooms[ (int) $row->room_id ]->name : '';
-			?>
-			<div class="chkm-label">
-				<p class="chkm-label-name"><?php echo esc_html( $row->member_name ); ?></p>
-				<p class="chkm-label-meta"><?php echo esc_html( implode( ' · ', array_filter( array( $room, $event->title, $date ) ) ) ); ?></p>
-				<?php if ( $member && '' !== (string) $member->alerts ) : ?>
-					<p class="chkm-label-alert"><?php echo esc_html( $member->alerts ); ?></p>
+	<div class="chkm-labels-screen" data-chkm-labels="<?php echo esc_attr( wp_json_encode( $items ) ); ?>" data-chkm-back="<?php echo esc_url( $back ); ?>">
+		<h2><?php esc_html_e( 'Print labels', 'checkmate-checkin' ); ?></h2>
+		<div class="chkm-labels-tools">
+			<button type="button" class="chkm-button" data-chkm-labels-print onclick="if(!window.chkmLabelsReady){window.print();}"><?php esc_html_e( 'Print', 'checkmate-checkin' ); ?></button>
+			<a class="chkm-button chkm-button-secondary" href="<?php echo esc_url( $back ); ?>"><?php esc_html_e( 'Back', 'checkmate-checkin' ); ?></a>
+		</div>
+		<p class="chkm-labels-status" role="status" aria-live="polite"></p>
+		<div class="chkm-labels-preview" hidden></div>
+		<p class="chkm-labels-size-note chkm-note" hidden></p>
+		<div class="chkm-labels">
+			<?php foreach ( $items as $item ) : ?>
+				<?php if ( 'child' === $item['kind'] ) : ?>
+					<div class="chkm-label">
+						<p class="chkm-label-name"><?php echo esc_html( $item['name'] ); ?></p>
+						<p class="chkm-label-meta"><?php echo esc_html( implode( ' · ', array_filter( array( $item['room'], $item['event'], $item['date'] ) ) ) ); ?></p>
+						<?php if ( '' !== $item['alert'] ) : ?>
+							<p class="chkm-label-alert"><?php echo esc_html( $item['alert'] ); ?></p>
+						<?php endif; ?>
+						<?php if ( '' !== $item['code'] ) : ?>
+							<p class="chkm-label-code"><?php echo esc_html( $item['code'] ); ?></p>
+						<?php endif; ?>
+						<?php if ( '' !== $item['card'] ) : ?>
+							<p class="chkm-label-card"><?php echo esc_html( $item['card'] ); ?></p>
+						<?php endif; ?>
+					</div>
+				<?php else : ?>
+					<div class="chkm-label chkm-label-stub">
+						<p class="chkm-label-meta"><?php esc_html_e( 'Pickup', 'checkmate-checkin' ); ?> · <?php echo esc_html( $item['date'] ); ?></p>
+						<p class="chkm-label-code"><?php echo esc_html( $item['code'] ); ?></p>
+						<p class="chkm-label-meta"><?php esc_html_e( 'Show this to pick up your children.', 'checkmate-checkin' ); ?></p>
+					</div>
 				<?php endif; ?>
-				<?php if ( '' !== $code ) : ?>
-					<p class="chkm-label-code"><?php echo esc_html( $code ); ?></p>
-				<?php endif; ?>
-				<?php if ( '' !== (string) ( $row->card_number ?? '' ) ) : ?>
-					<p class="chkm-label-card"><?php echo esc_html( chkm_card_label( $row->card_number ) ); ?></p>
-				<?php endif; ?>
-			</div>
-		<?php endforeach; ?>
-		<?php if ( '' !== $code ) : ?>
-			<div class="chkm-label chkm-label-stub">
-				<p class="chkm-label-meta"><?php esc_html_e( 'Pickup', 'checkmate-checkin' ); ?> · <?php echo esc_html( $date ); ?></p>
-				<p class="chkm-label-code"><?php echo esc_html( $code ); ?></p>
-				<p class="chkm-label-meta"><?php esc_html_e( 'Show this to pick up your children.', 'checkmate-checkin' ); ?></p>
-			</div>
-		<?php endif; ?>
+			<?php endforeach; ?>
+		</div>
+		<?php chkm_render_label_printer_setup(); ?>
 	</div>
 	<?php
+	chkm_print_labels_script();
+}
+
+/**
+ * This device's label printer setup: label size, how it prints, the QZ Tray
+ * printer, and printing right after each check-in. Kept in the device's
+ * browser by assets/labels.js, so each station keeps its own printer.
+ */
+function chkm_render_label_printer_setup() {
+	?>
+	<details class="chkm-section chkm-label-setup">
+		<summary><h2><?php esc_html_e( 'Printer setup for this device', 'checkmate-checkin' ); ?></h2></summary>
+		<form class="chkm-form" data-chkm-label-setup onsubmit="return false;">
+			<label><span><?php esc_html_e( 'Label size', 'checkmate-checkin' ); ?></span>
+				<select name="size">
+					<?php foreach ( chkm_label_sizes() as $key => $size ) : ?>
+						<option value="<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $size['label'] ); ?></option>
+					<?php endforeach; ?>
+				</select>
+			</label>
+			<fieldset class="chkm-label-method">
+				<legend><?php esc_html_e( 'How this device prints', 'checkmate-checkin' ); ?></legend>
+				<label class="chkm-check"><input type="radio" name="method" value="browser" checked> <span><?php esc_html_e( 'Print dialog. With Chrome kiosk printing it goes straight to the default printer.', 'checkmate-checkin' ); ?></span></label>
+				<label class="chkm-check"><input type="radio" name="method" value="qz"> <span><?php esc_html_e( 'QZ Tray: choose a printer here and print without a dialog.', 'checkmate-checkin' ); ?></span></label>
+			</fieldset>
+			<div class="chkm-label-qz" hidden>
+				<label><span><?php esc_html_e( 'Printer', 'checkmate-checkin' ); ?></span>
+					<select name="printer"><option value=""><?php esc_html_e( 'Choose a printer', 'checkmate-checkin' ); ?></option></select>
+				</label>
+				<p><button type="button" class="chkm-small-button" data-chkm-qz-find><?php esc_html_e( 'Find printers', 'checkmate-checkin' ); ?></button></p>
+				<?php
+				chkm_hint(
+					array(
+						__( 'Install QZ Tray (free, from qz.io) on this computer and start it.', 'checkmate-checkin' ),
+						__( 'To print without QZ Tray asking each time, download this site\'s certificate, save it as override.crt in QZ Tray\'s install folder (on Windows usually C:\\Program Files\\QZ Tray), and restart QZ Tray. Then tick Remember this decision and Allow the first time.', 'checkmate-checkin' ),
+						__( 'Tap Find printers and choose the label printer. Set the printer\'s own paper size to the label size above in its driver settings.', 'checkmate-checkin' ),
+					),
+					__( 'Set up QZ Tray', 'checkmate-checkin' )
+				);
+				?>
+				<p><a class="chkm-small-button" data-chkm-qz-cert href="#" download="override.crt"><?php esc_html_e( 'Download certificate', 'checkmate-checkin' ); ?></a></p>
+			</div>
+			<label class="chkm-check"><input type="checkbox" name="auto" value="1"> <span><?php esc_html_e( 'Print labels right after each check-in on this device', 'checkmate-checkin' ); ?></span></label>
+			<p><button type="button" class="chkm-small-button" data-chkm-label-test><?php esc_html_e( 'Print a test label', 'checkmate-checkin' ); ?></button></p>
+			<?php
+			chkm_hint(
+				array(
+					__( 'Kiosk printing: on the station computer, start Chrome with --kiosk --kiosk-printing and this app\'s address. Print then goes to the default printer with no dialog. Set the label printer as the default printer and its paper size to your labels.', 'checkmate-checkin' ),
+					__( 'Print dialog: choose the label printer, set margins to None, turn off headers and footers, and keep the scale at 100%.', 'checkmate-checkin' ),
+				),
+				__( 'Print dialog tips', 'checkmate-checkin' )
+			);
+			?>
+		</form>
+	</details>
+	<?php
+}
+
+/** The labels script and its settings, printed once on a page. */
+function chkm_print_labels_script() {
+	static $done = false;
+	if ( $done ) {
+		return;
+	}
+	$done = true;
+	echo '<script>window.chkmLabels = ' . wp_json_encode( chkm_labels_client_config(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG ) . ';</script>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON for our own script.
+	chkm_page_script( CHKM_URL . 'assets/labels.js?ver=' . CHKM_VERSION . '.' . (int) @filemtime( CHKM_DIR . 'assets/labels.js' ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- a missing file just gets no time.
 }
 
 // ---------------------------------------------------------------------------

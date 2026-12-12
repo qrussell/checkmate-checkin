@@ -22,7 +22,7 @@ To end a station, tap its name at the top of the screen and type the PIN. Five w
 
 ## Labels and passes
 
-With the workspace's labels module on, a station shows **Print labels** after each check-in: a name label for each child, with their room, alerts and pickup code, and a parent stub with the pickup code. Private notes never print. Set the printer to 2.25 x 1.25 inch labels; each print opens the browser's print dialog.
+With the workspace's labels module on, a station shows **Print labels** after each check-in: a preview of a name label for each child, with their room, alerts and pickup code, and a parent stub with the pickup code, drawn exactly as they will print. Private notes never print. Each station chooses its label size (DYMO, Brother QL, Zebra and Rollo sizes) and how it prints: the browser's print dialog, which Chrome's kiosk printing skips, or QZ Tray, which prints silently to a printer chosen in CheckMate. A station can also print labels right after each check-in. Setup steps: [Print name labels](guide/stations.md#print-name-labels).
 
 Members can show **My pass** from their app. On tablets whose browser can read QR codes (Chrome on Android), the check-in screen shows **Scan a pass**, which opens the camera and fills in the household code. On iPad, type the code shown under the QR code.
 

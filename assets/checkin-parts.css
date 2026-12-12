@@ -324,7 +324,56 @@ details.chkm-section > summary h2 {
 	list-style: none;
 }
 
-/* Name labels: one per page, for a 2.25 x 1.25 inch label printer. */
+/* Name labels: labels.js draws them (preview and print); the boxes below
+   are the no-JavaScript fallback, one per page at 2.25 x 1.25 inches. */
+.chkm-labels-js .chkm-labels {
+	display: none;
+}
+
+.chkm-labels-preview {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	margin: 0 0 8px;
+}
+
+.chkm-label-image {
+	display: block;
+	max-width: 100%;
+	height: auto;
+	background: #fff;
+	border-radius: 4px;
+	box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.2), 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+.chkm-labels-print {
+	display: none;
+}
+
+.chkm-label-setup {
+	margin-top: 16px;
+}
+
+.chkm-label-method {
+	margin: 0 0 12px;
+	padding: 0;
+	border: 0;
+}
+
+.chkm-label-method legend {
+	margin-bottom: 4px;
+	font-weight: 600;
+}
+
+.chkm-label-method .chkm-check,
+.chkm-label-setup .chkm-check {
+	display: flex;
+	gap: 8px;
+	align-items: flex-start;
+	margin: 4px 0;
+}
+
+
 .chkm-labels-tools {
 	display: flex;
 	gap: 8px;
@@ -482,6 +531,46 @@ details.chkm-section > summary h2 {
 	.chkm-label-alert {
 		border: 2px solid #000;
 		padding: 0 4px;
+	}
+
+	/* Drawn labels: labels.js sets the page size to the label size. */
+	.chkm-labels-print,
+	.chkm-labels-print * {
+		visibility: visible;
+	}
+
+	.chkm-labels-print {
+		position: absolute;
+		top: 0;
+		left: 0;
+		display: block;
+	}
+
+	.chkm-labels-print img {
+		display: block;
+		break-after: page;
+		page-break-after: always;
+	}
+
+	.chkm-labels-print img:last-child {
+		break-after: auto;
+		page-break-after: auto;
+	}
+
+	/* Only the labels take up room on paper: no blank pages after them. */
+	html.chkm-labels-printing,
+	html.chkm-labels-printing body {
+		margin: 0 !important;
+		padding: 0 !important;
+		background: #fff !important;
+	}
+
+	html.chkm-labels-printing body > :not(.chkm-labels-print) {
+		display: none !important;
+	}
+
+	html.chkm-labels-printing .chkm-labels-print {
+		position: static;
 	}
 }
 
