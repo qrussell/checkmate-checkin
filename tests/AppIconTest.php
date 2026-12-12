@@ -7,6 +7,12 @@ use PHPUnit\Framework\TestCase;
 
 final class AppIconTest extends TestCase {
 
+	protected function setUp(): void {
+		if ( ! function_exists( 'imagecreatetruecolor' ) ) {
+			$this->markTestSkipped( 'PHP GD is not installed (the e2e tests cover the icons).' );
+		}
+	}
+
 	private function image( $w, $h, array $bg, array $fg, $alpha_bg = 0 ) {
 		$img = imagecreatetruecolor( $w, $h );
 		imagealphablending( $img, false );
