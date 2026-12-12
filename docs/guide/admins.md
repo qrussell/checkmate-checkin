@@ -80,6 +80,18 @@ Check in stays green, check out yellow and remove red whatever you choose, and C
 
 ![CheckMate emails: a sign-in code and a pickup code in the site's colors](images/email-examples.png)
 
+#### Workspace branding
+
+Below the site's branding, **Workspace branding** decides whether a workspace can have its own logo and colors, for example a youth group or a school with its own logo:
+
+* **Not allowed**: every workspace uses the site's branding (or its organization's).
+* **Ask first** (the standard choice): a workspace owner chooses a logo and colors under the workspace's **Settings → Branding** and presses **Ask for approval**. Site admins, and the organization's admins when organizations are on, get an email, and the request waits under **Branding waiting for approval** on the **Workspaces** screen (in wp-admin and in the app) with **Approve** and **Decline**. The workspace keeps its current look until then, and the owner is emailed the answer. Site and organization admins save their own changes at once.
+* **Allowed**: workspace owners save their branding at once.
+
+![A branding request waiting for approval on the Workspaces screen](images/admin-ws-branding-pending.png)
+
+An approved look is used for that workspace's activities, check-in and sign-up pages, stations, emails and QR posters, and for the workspace's page in the app. Choosing **Same as the site** (or the organization) goes back at once without approval. Switching the setting to **Not allowed** hides every workspace's own branding without deleting it.
+
 ### Sign-in and sign-up QR codes, and "QR codes only"
 
 ![Sign-in and sign-up QR codes on the Settings page, with their shortcodes](images/admin-settings-access.png)
@@ -160,6 +172,10 @@ Open a workspace to see its tabs: **Dashboard**, **Settings**, **People**, **Rol
 - **Sign-in poster** and **Sign-up poster** make a printable poster of this QR code in your colors and logo, with the same looks as the activity posters (see [Print a QR poster](#print-a-qr-poster) for printing and saving as PDF, PNG or SVG). The sign-in poster's code opens the workspace, signing in first if needed. The sign-up poster's code opens **I'm new** for people without an account, then lands in the workspace. Workspaces for invited people only have no sign-up poster.
 
   ![The workspace link and QR code with its shortcode and Make a new link](images/admin-ws-link.png)
+
+- **Branding** (when the site allows it, see [Workspace branding](#workspace-branding)) gives this workspace its own logo and colors: the same choices as the site's branding, with **Same as the site** to follow the site. In the app, upload the logo with **Upload a logo**. With **Ask first**, the button reads **Ask for approval** and the workspace keeps its current look until a site or organization admin approves; **Withdraw the request** takes it back.
+
+  ![A workspace's Branding section in the app, asking for approval](images/app-ws-branding.png)
 
 - **Check-in stations** lists the tablets set up as stations for this workspace. Click **Revoke** to end one at once, for example when a tablet is lost.
 - **Archive workspace** stops its links but keeps everything. **Delete workspace** works only when it has no activities.

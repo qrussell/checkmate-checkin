@@ -597,6 +597,15 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <p>Each color has a color picker and a box where you can type a hex code (#2f6fde) or an rgb value (rgb(47, 111, 222)).</p>
 <p>Check in stays green, check out yellow and remove red whatever you choose, and CheckMate darkens a light color or switches text to dark so everything stays readable. With organizations on, each organization can have its own branding (CheckMate → Organizations → an organization), or follow the site's. Pages for its activities and its stations use it. CheckMate's emails carry the same logo and colors, and a sign-in or pickup code shows as a large boxed code that is easy to read.</p>
 <figure class="ck-fig"><img loading="lazy" alt="CheckMate emails: a sign-in code and a pickup code in the site's colors" src="images/email-examples.png" /></figure>
+<h5 id="admins--workspace-branding">Workspace branding</h5>
+<p>Below the site's branding, <strong>Workspace branding</strong> decides whether a workspace can have its own logo and colors, for example a youth group or a school with its own logo:</p>
+<ul>
+<li><strong>Not allowed</strong>: every workspace uses the site's branding (or its organization's).</li>
+<li><strong>Ask first</strong> (the standard choice): a workspace owner chooses a logo and colors under the workspace's <strong>Settings → Branding</strong> and presses <strong>Ask for approval</strong>. Site admins, and the organization's admins when organizations are on, get an email, and the request waits under <strong>Branding waiting for approval</strong> on the <strong>Workspaces</strong> screen (in wp-admin and in the app) with <strong>Approve</strong> and <strong>Decline</strong>. The workspace keeps its current look until then, and the owner is emailed the answer. Site and organization admins save their own changes at once.</li>
+<li><strong>Allowed</strong>: workspace owners save their branding at once.</li>
+</ul>
+<figure class="ck-fig"><img loading="lazy" alt="A branding request waiting for approval on the Workspaces screen" src="images/admin-ws-branding-pending.png" /></figure>
+<p>An approved look is used for that workspace's activities, check-in and sign-up pages, stations, emails and QR posters, and for the workspace's page in the app. Choosing <strong>Same as the site</strong> (or the organization) goes back at once without approval. Switching the setting to <strong>Not allowed</strong> hides every workspace's own branding without deleting it.</p>
 <h4 id="admins--sign-in-and-sign-up-qr-codes-and-qr-codes-only">Sign-in and sign-up QR codes, and "QR codes only"</h4>
 <figure class="ck-fig"><img loading="lazy" alt="Sign-in and sign-up QR codes on the Settings page, with their shortcodes" src="images/admin-settings-access.png" /></figure>
 <p>Under the front door QR code are two more: <strong>Sign in</strong> (opens the app) and <strong>Create an account</strong>. Print them, or put them on a page of your website with the shortcodes <code>[checkmate_qr link="signin"]</code> and <code>[checkmate_qr link="signup"]</code>. The shortcode shows the QR code with a tap-here link under it, for people who are reading the page on their phone.</p>
@@ -714,6 +723,10 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <li><strong>Sign-in poster</strong> and <strong>Sign-up poster</strong> make a printable poster of this QR code in your colors and logo, with the same looks as the activity posters (see <a href="#admins--print-a-qr-poster">Print a QR poster</a> for printing and saving as PDF, PNG or SVG). The sign-in poster's code opens the workspace, signing in first if needed. The sign-up poster's code opens <strong>I'm new</strong> for people without an account, then lands in the workspace. Workspaces for invited people only have no sign-up poster.</li>
 </ul>
 <figure class="ck-fig"><img loading="lazy" alt="The workspace link and QR code with its shortcode and Make a new link" src="images/admin-ws-link.png" /></figure>
+<ul>
+<li><strong>Branding</strong> (when the site allows it, see <a href="#admins--workspace-branding">Workspace branding</a>) gives this workspace its own logo and colors: the same choices as the site's branding, with <strong>Same as the site</strong> to follow the site. In the app, upload the logo with <strong>Upload a logo</strong>. With <strong>Ask first</strong>, the button reads <strong>Ask for approval</strong> and the workspace keeps its current look until a site or organization admin approves; <strong>Withdraw the request</strong> takes it back.</li>
+</ul>
+<figure class="ck-fig"><img loading="lazy" alt="A workspace's Branding section in the app, asking for approval" src="images/app-ws-branding.png" /></figure>
 <ul>
 <li><strong>Check-in stations</strong> lists the tablets set up as stations for this workspace. Click <strong>Revoke</strong> to end one at once, for example when a tablet is lost.</li>
 <li><strong>Archive workspace</strong> stops its links but keeps everything. <strong>Delete workspace</strong> works only when it has no activities.</li>

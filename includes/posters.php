@@ -604,7 +604,7 @@ function chkm_image_palette( $file, $max = 3 ) {
  * original file, for its colors. Without a logo in the branding, the
  * website's own logo or site icon.
  *
- * @param int        $org_id Organization id, 0 for the site.
+ * @param int        $org_id Branding key (see chkm_branding_org_id()).
  * @param array      $brand  From chkm_branding().
  * @param string|int $pick   '' for the branding's, 'site' for the website's, 'none', or an image attachment id.
  * @return array{url:string,file:string,data:string,width:int,height:int}
@@ -621,14 +621,8 @@ function chkm_poster_logo( $org_id, array $brand, $pick = '' ) {
 		$out['url'] = '';
 		return $out;
 	}
-	$settings = chkm_get_branding_settings();
-	if ( $org_id ) {
-		$own = chkm_get_org_branding_settings( $org_id );
-		if ( 'inherit' !== $own['source'] ) {
-			$settings = $own;
-		}
-	}
-	$id = 0;
+	$settings = chkm_branding_settings_for( $org_id )[0];
+	$id       = 0;
 	if ( is_int( $pick ) && $pick > 0 ) {
 		// This poster's own logo.
 		$out['url'] = '';

@@ -32,6 +32,7 @@ require_once CHKM_DIR . 'includes/mail.php';
 require_once CHKM_DIR . 'includes/roles.php';
 require_once CHKM_DIR . 'includes/db.php';
 require_once CHKM_DIR . 'includes/workspaces.php';
+require_once CHKM_DIR . 'includes/workspace-branding.php';
 require_once CHKM_DIR . 'includes/starters.php';
 require_once CHKM_DIR . 'includes/events.php';
 require_once CHKM_DIR . 'includes/registration.php';

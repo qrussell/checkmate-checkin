@@ -171,6 +171,15 @@ function chkm_register_settings() {
 	);
 	register_setting(
 		'chkm_settings_group',
+		CHKM_WS_BRANDING_POLICY_OPTION,
+		array(
+			'type'              => 'string',
+			'sanitize_callback' => 'chkm_clean_ws_branding_policy',
+			'default'           => 'ask',
+		)
+	);
+	register_setting(
+		'chkm_settings_group',
 		CHKM_TEXT_OPTION,
 		array(
 			'type'              => 'array',
@@ -760,6 +769,17 @@ function chkm_render_settings_page() {
 			<p class="description"><?php esc_html_e( 'The logo and colors of the app, the check-in and sign-up pages, the account page and stations.', 'checkmate-checkin' ); ?><?php echo chkm_organizations_enabled() ? ' ' . esc_html__( 'Each organization can have its own under CheckMate → Organizations.', 'checkmate-checkin' ) : ''; ?></p>
 			<table class="form-table" role="presentation">
 				<?php chkm_render_branding_fields( CHKM_BRANDING_OPTION, chkm_get_branding_settings() ); ?>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Workspace branding', 'checkmate-checkin' ); ?></th>
+					<td>
+						<fieldset>
+							<?php foreach ( chkm_ws_branding_policies() as $key => $label ) : ?>
+								<label><input type="radio" name="<?php echo esc_attr( CHKM_WS_BRANDING_POLICY_OPTION ); ?>" value="<?php echo esc_attr( $key ); ?>" <?php checked( chkm_ws_branding_policy(), $key ); ?>> <?php echo esc_html( $label ); ?></label><br>
+							<?php endforeach; ?>
+						</fieldset>
+						<p class="description"><?php esc_html_e( 'Whether a workspace can have its own logo and colors, set by its owner under the workspace\'s Settings. Requests show on the Workspaces screen, and the approvers are emailed.', 'checkmate-checkin' ); ?></p>
+					</td>
+				</tr>
 			</table>
 			<?php submit_button(); ?>
 		</form>

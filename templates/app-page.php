@@ -7,8 +7,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$chkm_state    = chkm_app_state();
-$chkm_brand    = chkm_branding( $chkm_state['station'] ? chkm_branding_org_id( null, (int) $chkm_state['station']->workspace_id ) : 0 );
+$chkm_state = chkm_app_state();
+$chkm_ws_id = $chkm_state['station'] ? (int) $chkm_state['station']->workspace_id : 0;
+if ( ! $chkm_ws_id && 'workspace' === $chkm_state['screen'] && isset( $_GET['ws'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only: a workspace's own page wears its branding.
+	$chkm_ws_id = absint( $_GET['ws'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- as above.
+}
+$chkm_brand    = chkm_branding( $chkm_ws_id ? chkm_branding_org_id( null, $chkm_ws_id ) : 0 );
 $chkm_org_name = $chkm_brand['name'];
 $chkm_icon     = get_site_icon_url( 180 );
 $chkm_css      = array( 'checkin.css', 'register.css', 'checkin-parts.css', 'account.css', 'app.css', 'ui.css' );

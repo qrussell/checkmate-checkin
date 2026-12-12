@@ -84,6 +84,9 @@ function chkm_workspaces_assets( $hook ) {
 	if ( in_array( $hook, array_filter( array( chkm_admin_hook( 'workspaces' ), chkm_admin_hook( 'events' ), chkm_admin_hook( 'reports' ) ) ), true ) ) {
 		wp_enqueue_style( 'chkm-admin', CHKM_URL . 'assets/admin.css', array(), CHKM_VERSION );
 	}
+	if ( chkm_admin_hook( 'workspaces' ) === $hook && 'no' !== chkm_ws_branding_policy() ) {
+		chkm_enqueue_branding_admin();
+	}
 }
 
 // ---------------------------------------------------------------------------
@@ -400,6 +403,39 @@ function chkm_handle_workspace() {
 			chkm_workspace_redirect( $id, chkm_workspace_home_tab( $ws ), 'station_revoked' );
 			break;
 
+		case 'branding':
+			if ( ! chkm_can( 'edit_workspace', $id ) ) {
+				chkm_forbidden();
+			}
+			$input = is_array( $post['branding'] ?? null ) ? $post['branding'] : array();
+			$logo  = chkm_upload_logo_file( 'branding_logo' );
+			if ( is_wp_error( $logo ) ) {
+				chkm_workspace_redirect( $id, 'settings', 'branding_bad_logo' );
+			}
+			if ( $logo ) {
+				$input['source']  = 'custom';
+				$input['logo_id'] = $logo;
+			}
+			chkm_workspace_redirect( $id, 'settings', 'branding_' . chkm_save_ws_branding( $ws, $input ) );
+			break;
+
+		case 'branding_withdraw':
+			if ( ! chkm_can( 'edit_workspace', $id ) ) {
+				chkm_forbidden();
+			}
+			chkm_decline_ws_branding( $ws, false );
+			chkm_workspace_redirect( $id, 'settings', 'branding_withdrawn' );
+			break;
+
+		case 'branding_approve':
+		case 'branding_decline':
+			if ( ! chkm_oversees_workspace( $ws ) ) {
+				chkm_forbidden();
+			}
+			$done = 'branding_approve' === $op ? chkm_approve_ws_branding( $ws ) : chkm_decline_ws_branding( $ws );
+			chkm_workspace_redirect( 0, '', $done ? ( 'branding_approve' === $op ? 'branding_approved' : 'branding_declined' ) : 'error' );
+			break;
+
 		case 'new_link':
 			if ( ! chkm_can( 'edit_workspace', $id ) ) {
 				chkm_forbidden();
@@ -660,6 +696,13 @@ function chkm_workspaces_notice( $notice ) {
 		'role_added'          => array( 'success', __( 'Role added. Tick its permissions below and save.', 'checkmate-checkin' ) ),
 		'role_deleted'        => array( 'success', __( 'Role deleted.', 'checkmate-checkin' ) ),
 		'role_not_deleted'    => array( 'error', __( 'Default roles, and roles people still hold, cannot be deleted.', 'checkmate-checkin' ) ),
+		'branding_saved'      => array( 'success', __( 'Branding saved.', 'checkmate-checkin' ) ),
+		'branding_requested'  => array( 'success', __( 'Branding sent for approval. The workspace keeps its current look until it is approved, and you will get an email.', 'checkmate-checkin' ) ),
+		'branding_refused'    => array( 'error', __( 'This site does not allow workspaces to have their own branding.', 'checkmate-checkin' ) ),
+		'branding_bad_logo'   => array( 'error', __( 'Choose a PNG, JPG, GIF or WebP image of up to 2 MB.', 'checkmate-checkin' ) ),
+		'branding_withdrawn'  => array( 'success', __( 'Request withdrawn.', 'checkmate-checkin' ) ),
+		'branding_approved'   => array( 'success', __( 'Branding approved. The workspace shows it now, and the person who asked was told.', 'checkmate-checkin' ) ),
+		'branding_declined'   => array( 'success', __( 'Branding declined. The person who asked was told.', 'checkmate-checkin' ) ),
 		'error'               => array( 'error', __( 'That could not be saved.', 'checkmate-checkin' ) ),
 	);
 	$messages += chkm_import_notices();
@@ -715,6 +758,7 @@ function chkm_render_workspaces_page() {
 	} else {
 		chkm_render_workspaces_list( $mine, $notice, $overseen );
 		chkm_render_pending_workspaces( $pending );
+		chkm_render_pending_ws_branding();
 	}
 	echo '</div>';
 }
@@ -1343,6 +1387,8 @@ function chkm_render_workspace_settings_tab( $ws ) {
 	</form>
 
 	<?php chkm_render_workspace_link_panel( $ws ); ?>
+
+	<?php chkm_render_workspace_branding_section( $ws ); ?>
 
 	<?php if ( $manager ) : ?>
 		<h2><?php esc_html_e( 'Save as a template', 'checkmate-checkin' ); ?></h2>
