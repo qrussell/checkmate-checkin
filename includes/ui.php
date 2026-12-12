@@ -170,6 +170,26 @@ function chkm_theme_script() {
 }
 
 /**
+ * The loading feedback script (assets/loading.js): a bar at the top while the
+ * next page loads, a spinner on the tapped button and one send per form.
+ * Printed at the end of CheckMate's own pages, which print no footer scripts.
+ */
+function chkm_loading_script() {
+	$src    = chkm_app_file_url( 'loading.js' );
+	$handle = chkm_page_asset_handle( $src );
+	if ( ! wp_script_is( $handle, 'registered' ) ) {
+		wp_register_script( $handle, $src, array(), null, array( 'in_footer' => true ) ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- the URL carries its own ?ver=.
+		$text = array(
+			'loading' => __( 'Loading…', 'checkmate-checkin' ),
+			'still'   => __( 'Still working…', 'checkmate-checkin' ),
+			'hint'    => __( 'This is taking longer than usual. Check your connection. If nothing happens, tap again or reload the page.', 'checkmate-checkin' ),
+		);
+		wp_add_inline_script( $handle, 'window.chkmBusyText=' . wp_json_encode( $text ) . ';', 'before' );
+	}
+	wp_print_scripts( $handle );
+}
+
+/**
  * The script for tables saved with one button (form[data-chkm-rows-form]):
  * add and remove rows, and a warning on leaving with changes not saved.
  * Printed in place, after the form, because the app prints no footer scripts.

@@ -154,6 +154,9 @@
 						if ( value && value.length <= 10 ) {
 							close();
 							input.value = value;
+							if ( window.chkmBusy ) {
+								window.chkmBusy.start( form.querySelector( '[type="submit"], button:not([type])' ) );
+							}
 							form.submit();
 							return;
 						}

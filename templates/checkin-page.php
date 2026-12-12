@@ -79,5 +79,6 @@ $chkm_open     = $chkm_event ? array() : array_values( array_filter( chkm_get_ev
 		<?php chkm_page_script( CHKM_URL . 'assets/register.js?ver=' . CHKM_VERSION ); ?>
 	<?php endif; ?>
 	<?php chkm_theme_script(); ?>
+	<?php chkm_loading_script(); ?>
 </body>
 </html>

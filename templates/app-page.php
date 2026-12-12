@@ -109,5 +109,6 @@ if ( in_array( $chkm_state['screen'], array( 'workspaces', 'activities' ), true 
 	}
 	?>
 	<?php chkm_theme_script(); ?>
+	<?php chkm_loading_script(); ?>
 </body>
 </html>

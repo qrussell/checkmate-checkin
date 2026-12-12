@@ -1664,3 +1664,138 @@ label.chkm-choice small {
 	align-items: center;
 	margin: 8px 0;
 }
+
+/*
+ * Loading feedback (assets/loading.js): a slim bar at the top while the next
+ * page loads, a spinner on the button that was tapped, and a "Still working…"
+ * note after a few seconds.
+ */
+.chkm-progress {
+	position: fixed;
+	top: 0;
+	right: 0;
+	left: 0;
+	z-index: 100000;
+	height: 3px;
+	overflow: hidden;
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity 0.2s;
+}
+
+.chkm-progress.is-on {
+	opacity: 1;
+}
+
+.chkm-progress span {
+	display: block;
+	width: 100%;
+	height: 100%;
+	background: var(--chkm-primary);
+	transform: scaleX(0);
+	transform-origin: left;
+}
+
+/* Fills quickly to a third, then slows down, never quite reaching the end. */
+.chkm-progress.is-on span {
+	animation: chkm-progress 12s cubic-bezier(0.1, 0.7, 0.2, 1) forwards;
+}
+
+.chkm-progress.is-done span {
+	transform: scaleX(1);
+	animation: none;
+	transition: transform 0.2s;
+}
+
+@keyframes chkm-progress {
+	0% { transform: scaleX(0.08); }
+	15% { transform: scaleX(0.45); }
+	100% { transform: scaleX(0.92); }
+}
+
+.is-busy {
+	cursor: progress;
+}
+
+.chkm-button.is-busy,
+.chkm-small-button.is-busy,
+button.is-busy {
+	filter: saturate(0.85);
+}
+
+/* The spinner takes the place of the button's icon (✓, ↩) while it waits. */
+.chkm-button.is-busy::before,
+.chkm-small-button.is-busy::before,
+button.is-busy::before {
+	content: "";
+	display: inline-block;
+	flex: none;
+	width: 1em;
+	height: 1em;
+	margin-right: 0.4em;
+	border: 2px solid currentColor;
+	border-right-color: transparent;
+	border-radius: 50%;
+	font-size: 1rem;
+	vertical-align: -0.15em;
+	animation: chkm-spin 0.7s linear infinite;
+}
+
+.chkm-button.is-busy::before {
+	margin-right: 0;
+}
+
+@keyframes chkm-spin {
+	to { transform: rotate(360deg); }
+}
+
+.chkm-busy-note {
+	position: fixed;
+	right: 12px;
+	bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+	left: 12px;
+	z-index: 100000;
+	max-width: 480px;
+	margin: 0 auto;
+	padding: 12px 14px;
+	border-radius: var(--chkm-radius);
+	background: #1f2328;
+	color: #ffffff;
+	font-size: 0.95rem;
+	line-height: 1.35;
+	box-shadow: 0 6px 24px rgb(0 0 0 / 0.25);
+}
+
+.chkm-busy-note strong {
+	display: block;
+	margin-bottom: 2px;
+}
+
+:root[data-theme="dark"] .chkm-busy-note {
+	background: #f2f4f7;
+	color: #1f2328;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme="light"]) .chkm-busy-note {
+		background: #f2f4f7;
+		color: #1f2328;
+	}
+}
+
+/* Less motion: a steady bar, and a still ring in place of the spinning one. */
+@media (prefers-reduced-motion: reduce) {
+	.chkm-progress.is-on span {
+		transform: scaleX(1);
+		opacity: 0.7;
+		animation: none;
+	}
+
+	.chkm-button.is-busy::before,
+	.chkm-small-button.is-busy::before,
+	button.is-busy::before {
+		border-right-color: currentColor;
+		opacity: 0.6;
+		animation: none;
+	}
+}
