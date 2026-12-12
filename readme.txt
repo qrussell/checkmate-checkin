@@ -4,7 +4,7 @@ Tags: check-in, event registration, attendance, qr code, kids check-in
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.0-beta.12
+Stable tag: 0.1.0-beta.13
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -78,6 +78,20 @@ English and Spanish (Spain es_ES, and Mexico and Latin America es_MX). CheckMate
 Open the event (or Settings, for the front door code) and use "Make a new secret URL". The old URL and printed QR codes stop working at once; print the new code.
 
 == Changelog ==
+
+= 0.1.0-beta.13 =
+* Preview release of 0.1.0 for testing.
+* Feature: messages between families and staff in the app, group messages and team chat.
+* Feature: move CheckMate to a new website (export and import), and optional new family codes every week or after each session.
+* Feature: "household code" is now "family code" everywhere.
+* Feature: label preview and one-tap printing (browser, kiosk or QZ Tray).
+* Feature: WordPress privacy export and erase, policy text and a setting to keep old records.
+* Feature: themed workspace sign-in and sign-up posters, poster layouts and colors, and workspace branding.
+* Feature: the branding logo is the home screen app icon.
+* Feature: text a parent from your own phone when texts are not set up.
+* Feature: a loading bar and busy buttons show when CheckMate is working.
+* Fix: signing in works on sites whose cache stores CheckMate's pages, and Site Health warns about it.
+* Fix: a few wrong codes on shared Wi-Fi no longer pause code check-in for everyone.
 
 = 0.1.0-beta.12 =
 * Preview release of 0.1.0 for testing.
