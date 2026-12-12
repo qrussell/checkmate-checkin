@@ -148,7 +148,7 @@ function chkm_may_text_from_phone( $event, $phone ) {
  * @return bool
  */
 function chkm_may_message_parent( $event, $checkin ) {
-	if ( ! is_user_logged_in() || chkm_acting_station() || ! chkm_can_in_event( 'message_people', $event ) ) {
+	if ( ! is_user_logged_in() || chkm_acting_station() || ! chkm_can_in_event( 'message_people', $event ) || ! chkm_messaging_on( (int) $event->workspace_id ) ) {
 		return false;
 	}
 	$limits = chkm_event_room_limits( $event );
@@ -238,26 +238,11 @@ function chkm_handle_message_parent() {
 			: __( 'This family has no app, email or text we can reach. Call them, or ask at the welcome desk.', 'checkmate-checkin' );
 		chkm_checkin_fail( $event, $fail, array(), $args );
 	}
-	$ws     = chkm_event_workspace( $event );
-	$sender = wp_get_current_user();
-	/* translators: %s: workspace or activity name */
-	$subject = sprintf( __( 'Message from %s', 'checkmate-checkin' ), $ws ? $ws->name : $event->title );
-	/* translators: 1: message, 2: staff member's name */
-	$body   = sprintf( __( "%1\$s\n\nSent by %2\$s.", 'checkmate-checkin' ), $text, $sender->display_name ) . "\n\n" . chkm_app_url();
-	$result = chkm_send_message(
-		$to,
-		array(
-			'subject'      => $subject,
-			'body'         => $body,
-			'short'        => ( $ws ? $ws->name . ': ' : '' ) . $text,
-			'push'         => $text,
-			'url'          => chkm_app_url(),
-			'tag'          => 'chkm-parent-' . (int) $checkin->id,
-			'workspace_id' => (int) $event->workspace_id,
-			'event_id'     => (int) $event->id,
-			'org_id'       => chkm_branding_org_id( $event, (int) $event->workspace_id ),
-		)
-	);
+	$conversation = chkm_conversation_for_checkin( $event, $checkin );
+	if ( ! $conversation ) {
+		chkm_checkin_fail( $event, __( 'The message could not be saved. Please try again.', 'checkmate-checkin' ), array(), $args );
+	}
+	$result = chkm_conversation_send_to_family( $event, $conversation, $text );
 	$how    = chkm_parent_message_how( $result );
 	chkm_log(
 		'parent_messaged',
@@ -265,11 +250,12 @@ function chkm_handle_message_parent() {
 		'attendance',
 		(int) $checkin->id,
 		array(
-			'family'  => $to['label'],
-			'person'  => (string) $checkin->member_name,
-			'message' => $text,
-			'how'     => $how,
-			'ok'      => chkm_message_sent( $result ) || ! empty( $result['dry_run'] ),
+			'family'       => $to['label'],
+			'person'       => (string) $checkin->member_name,
+			'message'      => $text,
+			'how'          => $how,
+			'ok'           => chkm_message_sent( $result ) || ! empty( $result['dry_run'] ),
+			'conversation' => (int) $conversation->id,
 		)
 	);
 	$args['chkm_msg'] = (int) $checkin->id;
@@ -291,21 +277,29 @@ function chkm_text_parent_from_phone( $event, $checkin, array $to, $text, array 
 	if ( ! chkm_may_text_from_phone( $event, $to['phone'] ) ) {
 		chkm_checkin_fail( $event, __( 'Texting from your phone is not available for this family.', 'checkmate-checkin' ), array(), $args );
 	}
-	$ws       = chkm_event_workspace( $event );
-	$practice = $ws && function_exists( 'chkm_is_practice_workspace' ) && chkm_is_practice_workspace( $ws );
+	$ws           = chkm_event_workspace( $event );
+	$practice     = $ws && function_exists( 'chkm_is_practice_workspace' ) && chkm_is_practice_workspace( $ws );
+	$conversation = chkm_conversation_for_checkin( $event, $checkin );
+	$sms          = ( $ws ? $ws->name . ': ' : '' ) . $text;
+	if ( $conversation ) {
+		// Kept with the family's conversation, so they can answer in the app.
+		chkm_add_conversation_message( $conversation, 'staff', 'message', $text, get_current_user_id() );
+		$sms .= ' ' . chkm_conversation_reply_line( chkm_conversation_url( $conversation ) );
+	}
 	chkm_log(
 		'parent_messaged',
 		(int) $event->workspace_id,
 		'attendance',
 		(int) $checkin->id,
 		array(
-			'family'  => $to['label'],
-			'person'  => (string) $checkin->member_name,
-			'message' => $text,
-			'sms'     => ( $ws ? $ws->name . ': ' : '' ) . $text,
-			'how'     => $practice ? __( 'practice: nothing was sent', 'checkmate-checkin' ) : __( 'text from staff phone', 'checkmate-checkin' ),
-			'via'     => $practice ? 'practice' : 'staff_phone',
-			'ok'      => true,
+			'family'       => $to['label'],
+			'person'       => (string) $checkin->member_name,
+			'message'      => $text,
+			'sms'          => $sms,
+			'how'          => $practice ? __( 'practice: nothing was sent', 'checkmate-checkin' ) : __( 'text from staff phone', 'checkmate-checkin' ),
+			'via'          => $practice ? 'practice' : 'staff_phone',
+			'ok'           => true,
+			'conversation' => $conversation ? (int) $conversation->id : 0,
 		)
 	);
 	$args['chkm_msg'] = (int) $checkin->id;

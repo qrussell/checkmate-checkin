@@ -293,6 +293,10 @@ function chkm_access_gate( $account = false ) {
 		chkm_grant_pass();
 		return true;
 	}
+	if ( ! $account && function_exists( 'chkm_app_request_has_reply_key' ) && chkm_app_request_has_reply_key() ) {
+		// A family's reply link opens only its own conversation; no pass is granted.
+		return true;
+	}
 	chkm_not_found();
 	return false;
 }

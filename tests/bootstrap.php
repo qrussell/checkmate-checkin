@@ -167,4 +167,5 @@ require_once dirname( __DIR__ ) . '/includes/posters.php';
 require_once dirname( __DIR__ ) . '/includes/import.php';
 require_once dirname( __DIR__ ) . '/includes/ratios.php';
 require_once dirname( __DIR__ ) . '/includes/notify-parent.php';
+require_once dirname( __DIR__ ) . '/includes/conversations.php';
 require_once dirname( __DIR__ ) . '/includes/privacy.php';

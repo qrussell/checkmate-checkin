@@ -488,7 +488,7 @@ function chkm_start_practice( $source ) {
 		return $existing;
 	}
 	$modules = array_values( array_unique( array_merge( chkm_workspace_module_list( $source ), array( 'checkin', 'secure_pickup' ) ) ) );
-	$modules = array_values( array_diff( $modules, array( 'registration', 'volunteers', 'messaging' ) ) );
+	$modules = array_values( array_diff( $modules, array( 'registration', 'volunteers' ) ) );
 	$roles   = array();
 	foreach ( chkm_get_workspace_roles( (int) $source->id ) as $key => $role ) {
 		$roles[ $key ] = array(

@@ -173,6 +173,14 @@ If something happens while your children are checked in (a lockdown, severe weat
 
 <img src="images/member-alert-banner.png" alt="A red banner at the top of the app: Urgent from Kids Church, a lockdown message about Leo and Sofia, and a Got it button" width="300">
 
+### Replying to staff
+
+When staff message you about someone you checked in (an urgent message, "Received in class", or a note such as "Could you bring a change of clothes?"), it also shows under **Messages** in the app, with a card on **Home** while it is new. Every text or email ends with **Reply in the app** and a link that opens the conversation, even on a phone where you are not signed in. Type your reply and tap **Send reply**.
+
+The conversation is with the program's staff, not one person: the staff and leaders of that program can all read it, and it is kept in the program's log. You can reply while your children are checked in and for two hours after the last one is picked up. For anything urgent, call or go to the room. Texted replies are not read: reply in the app.
+
+<img src="images/member-conversation.png" alt="Messages in the app: Kids Church staff, Jordan, asks about allergies and the parent's reply below it, with a box to reply" width="300">
+
 ## Registering for an event
 
 Open the sign-up link your organization shared, or **Sign up** in the app, which lists what is open for registration in your programs.
