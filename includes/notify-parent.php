@@ -242,7 +242,7 @@ function chkm_handle_message_parent() {
 	if ( ! $conversation ) {
 		chkm_checkin_fail( $event, __( 'The message could not be saved. Please try again.', 'checkmate-checkin' ), array(), $args );
 	}
-	$result = chkm_conversation_send_to_family( $event, $conversation, $text );
+	$result = chkm_conversation_send_to_family( $conversation, $text, $event );
 	$how    = chkm_parent_message_how( $result );
 	chkm_log(
 		'parent_messaged',

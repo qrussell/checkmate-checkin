@@ -234,6 +234,7 @@ A workspace starts with these roles. Its admins can change which permissions eac
 | See contact details (phone, email) | ✅ | ✅ | | | |
 | Message people (email, text) | ✅ | ✅ | | | |
 | Send urgent messages to families of everyone checked in | ✅ | ✅ | | | |
+| Send group messages to families, registrants, volunteers and the team | ✅ | ✅ | | | |
 | View reports, export CSV | ✅ | ✅ | | | |
 | See own shifts, accept, decline, swap | ✅ | ✅ | ✅ | ✅ | |
 | Register and check in own household | ✅ | ✅ | ✅ | ✅ | ✅ |

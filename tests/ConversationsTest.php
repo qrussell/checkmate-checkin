@@ -31,7 +31,7 @@ final class ConversationsTest extends TestCase {
 	public function test_first_name_and_kinds() {
 		$this->assertSame( 'Ana', chkm_first_name( '  Ana María Diaz ' ) );
 		$this->assertSame( '', chkm_first_name( '' ) );
-		$this->assertSame( array( 'message', 'urgent', 'received', 'reply' ), array_keys( chkm_conversation_kinds() ) );
+		$this->assertSame( array( 'message', 'urgent', 'received', 'group', 'reply' ), array_keys( chkm_conversation_kinds() ) );
 	}
 
 	public function test_messaging_is_a_module_every_check_in_type_starts_with() {
@@ -41,5 +41,41 @@ final class ConversationsTest extends TestCase {
 				$this->assertContains( 'messaging', $type['modules'], $key );
 			}
 		}
+	}
+
+	public function test_a_conversation_is_with_a_household_first() {
+		$this->assertSame( array( 'household_id', 7 ), chkm_conversation_who( array( 'household_id' => 7, 'user_id' => 3, 'registration_id' => 9 ) ) );
+		$this->assertSame( array( 'user_id', 3 ), chkm_conversation_who( array( 'household_id' => 0, 'user_id' => '3' ) ) );
+		$this->assertSame( array( 'registration_id', 9 ), chkm_conversation_who( array( 'registration_id' => 9 ) ) );
+		$this->assertSame( array( 'checkin_id', 12 ), chkm_conversation_who( array( 'checkin_id' => 12 ) ) );
+		$this->assertNull( chkm_conversation_who( array() ) );
+	}
+
+	public function test_archived_or_quiet_conversations_leave_the_inbox() {
+		$now = 1800000000;
+		$row = (object) array(
+			'status'  => 'open',
+			'last_at' => gmdate( 'Y-m-d H:i:s', $now - DAY_IN_SECONDS ),
+		);
+		$this->assertFalse( chkm_conversation_is_archived( $row, $now ) );
+		$row->status = 'archived';
+		$this->assertTrue( chkm_conversation_is_archived( $row, $now ) );
+		$row->status  = 'open';
+		$row->last_at = gmdate( 'Y-m-d H:i:s', $now - ( CHKM_CONVERSATION_IDLE_DAYS + 1 ) * DAY_IN_SECONDS );
+		$this->assertTrue( chkm_conversation_is_archived( $row, $now ), 'Quiet for too long.' );
+	}
+
+	public function test_group_message_audiences() {
+		$all = chkm_broadcast_audiences();
+		$this->assertSame( array( 'checked_in', 'registrants', 'waitlist', 'volunteers', 'families', 'team' ), array_keys( $all ) );
+		$this->assertFalse( $all['families']['event'] );
+		$this->assertFalse( $all['team']['event'] );
+		$this->assertTrue( $all['registrants']['event'] );
+	}
+
+	public function test_coordinators_may_send_group_messages() {
+		$this->assertArrayHasKey( 'send_group_messages', chkm_workspace_permissions() );
+		$roles = chkm_default_workspace_roles();
+		$this->assertContains( 'send_group_messages', $roles['coordinator']['permissions'] );
 	}
 }

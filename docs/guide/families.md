@@ -173,11 +173,13 @@ If something happens while your children are checked in (a lockdown, severe weat
 
 <img src="images/member-alert-banner.png" alt="A red banner at the top of the app: Urgent from Kids Church, a lockdown message about Leo and Sofia, and a Got it button" width="300">
 
-### Replying to staff
+### Messages
 
-When staff message you about someone you checked in (an urgent message, "Received in class", or a note such as "Could you bring a change of clothes?"), it also shows under **Messages** in the app, with a card on **Home** while it is new. Every text or email ends with **Reply in the app** and a link that opens the conversation, even on a phone where you are not signed in. Type your reply and tap **Send reply**.
+**Messages** in the app holds your conversation with each program you take part in. When staff write to you (an urgent message, "Received in class", a note such as "Could you bring a change of clothes?", or a message to every family), it shows there, with a card on **Home** while it is new. Every text or email ends with **Reply in the app** and a link that opens the conversation, even on a phone where you are not signed in. Type your reply and tap **Send reply**.
 
-The conversation is with the program's staff, not one person: the staff and leaders of that program can all read it, and it is kept in the program's log. You can reply while your children are checked in and for two hours after the last one is picked up. For anything urgent, call or go to the room. Texted replies are not read: reply in the app.
+To write first, tap **Message the organizers**, choose the program and write your message. You can write to a program once you have registered, checked in or joined its team.
+
+The conversation is with the program's staff, not one person: its staff and leaders can all read it, and it is kept in the program's log. A message sent to every family comes to you privately, marked **To everyone**: nobody else sees your reply. If you'd rather not be notified of those, open **Group message notifications** and tap **Turn off** for that program; they still show under Messages, and messages written to you and urgent messages always notify you. For anything urgent, call or go to the room. Texted replies are not read: reply in the app.
 
 <img src="images/member-conversation.png" alt="Messages in the app: Kids Church staff, Jordan, asks about allergies and the parent's reply below it, with a box to reply" width="300">
 

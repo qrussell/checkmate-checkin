@@ -255,6 +255,7 @@ function chkm_render_event_volunteers( $event ) {
 						<li>
 							<?php echo esc_html( (string) $shift->display_name ); ?>
 							<em>(<?php echo esc_html( $statuses[ $shift->status ] ?? $shift->status ); ?>)</em>
+							<?php chkm_render_message_button( (int) $event->workspace_id, array( 'user_id' => (int) $shift->user_id ), (int) $event->id, 'button-link' ); ?>
 							<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display:inline">
 								<?php $hidden( 'unassign' ); ?>
 								<input type="hidden" name="shift_id" value="<?php echo esc_attr( (string) $shift->id ); ?>">

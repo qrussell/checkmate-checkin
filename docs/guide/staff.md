@@ -62,13 +62,25 @@ For each person you see:
 
 <img src="images/staff-message-parent.png" alt="Who's here after messaging the Patel family: Message to Patel family: email, and under Riya Patel when it was sent and what it said" width="300">
 
-**When a family replies.** Families can answer any message in the app (texts and emails end with a **Reply in the app** link, so guests can answer too). Each family has one conversation per session that holds your messages, urgent messages and "received" notes, and their replies. It is shared, never private: the workspace owner and leaders see every conversation, and staff who may message people see those of their rooms. A reply notifies the staff who tapped **I'm in this room** for that child's room, or, when nobody did, everyone who may message families there. Who's here then shows **N families replied** at the top and **New reply** with the reply on the child's row; **Open conversation** shows the whole thread, marks it seen (others see **Seen by** you) and lets you answer. **Messages** in the menu lists the last 7 days, and **Who hears about replies** there lets an owner or leader ask for every reply. Families can reply until two hours after their last child is checked out; everything stays in the workspace **Log**. A workspace turns this on or off with the **Messages with families** module.
+**When a family replies.** Families can answer any message in the app (texts and emails end with a **Reply in the app** link, so guests and registrants without an account can answer too). Each family has one conversation in the workspace that holds your messages, urgent messages, "received" notes and group messages, and their replies. It is shared, never private: the workspace owner and leaders see every conversation, and staff who may message people see those of their rooms. A reply about a checked-in child notifies the staff who tapped **I'm in this room** for that child's room; other replies notify whoever last wrote to the family, or, when nobody did, everyone who may message families there. Who's here then shows **N families replied** at the top and **New reply** with the reply on the child's row; **Open conversation** shows the whole thread, marks it seen (others see **Seen by** you) and lets you answer. **Who hears about replies** under **Messages** lets you ask for every reply. A guest can reply until two hours after being checked out; everything stays in the workspace **Log**.
 
 <img src="images/staff-family-reply.png" alt="The conversation with the Diaz family: Jordan's question, the family's reply about a peanut allergy, Jordan's answer, and a box to send another message" width="300">
 
 **Rooms and ratios.** When you start working in a room, tap **I'm in this room** next to it (tap **Leave room** when you go, or tap another room to move). Each room shows the adults in it, and turns red with **Needs 1 more adult** when it has fewer adults than its ratio needs. If your role is limited to some rooms, Who's here shows only those rooms' children, and you can check out only them, also by scanning a pass or pickup code. At the door you can verify children only into your rooms; with one room, it is already chosen. Your own children you can always pick up.
 
 <img src="images/staff-room-ratio.png" alt="Who's here for a volunteer limited to Preschool: 5 children, 1 adult (Jordan Lee), Needs 1 more adult, and a Leave room button" width="300">
+
+## Messages
+
+**Messages** in the app's menu is the inbox of every workspace you work in:
+
+- **Conversations with families**: one per family, newest and unread first. Start one with **Message** next to a registration (on the activity's Registrations), a volunteer on the schedule, or a household under **People** in WordPress (**Message this family**). **Archive** takes a conversation out of the inbox until the family writes again; **Archived conversations** lists them, with those quiet for 30 days.
+- **Team chat**: one conversation per workspace for its owner, coordinators, staff and volunteers, to swap rooms or ask for help. Families never see it. Coordinators get each message by email when no phone of theirs takes app notifications; others get app notifications.
+- **New group message** (for roles with **Send group messages**, such as coordinators): choose who it goes to (families of everyone checked in to an activity now, everyone registered for it, with or without the waitlist, its volunteers on the upcoming schedule, every family of the workspace, or the team chat), write it and tap **Send group message**. Each family gets it in its own conversation, by app notification or email, never a text (use an urgent message when it can't wait). Nobody sees who else got it, and replies come back privately. **Group messages** lists what was sent; open one to see **Sent to · read by · replied** and each family's status, and tap a family to answer.
+
+<img src="images/staff-messages-inbox.png" alt="Messages for a coordinator: New group message and Message the organizers buttons, the team chats of three workspaces, and the Diaz family's conversation with a new reply" width="300">
+
+<img src="images/staff-group-results.png" alt="A group message to every family of Kids Church: sent to 8, read by 1, replied 1, with each family's status" width="300">
 
 ## Verifying children at the door
 

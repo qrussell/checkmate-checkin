@@ -2053,11 +2053,26 @@ function chkm_describe_log_entry( $row, array $roles ) {
 			/* translators: %s: person */
 			return sprintf( __( 'Emergency access for %s was declined.', 'checkmate-checkin' ), $who );
 		case 'parent_messaged':
+			if ( '' === (string) ( $d['person'] ?? '' ) ) {
+				/* translators: 1: family, 2: how it arrived, 3: message */
+				return sprintf( __( 'Messaged %1$s (%2$s): "%3$s"', 'checkmate-checkin' ), $d['family'] ?? '', $d['how'] ?? '', $d['message'] ?? '' );
+			}
 			/* translators: 1: family, 2: person checked in, 3: how it arrived, 4: message */
 			return sprintf( __( 'Messaged %1$s about %2$s (%3$s): "%4$s"', 'checkmate-checkin' ), $d['family'] ?? '', $d['person'] ?? '', $d['how'] ?? '', $d['message'] ?? '' );
 		case 'family_replied':
+			if ( '' === (string) ( $d['person'] ?? '' ) ) {
+				/* translators: 1: family, 2: the reply */
+				return sprintf( __( '%1$s wrote: "%2$s"', 'checkmate-checkin' ), $d['family'] ?? '', $d['message'] ?? '' );
+			}
 			/* translators: 1: family, 2: people the conversation is about, 3: the reply */
 			return sprintf( __( '%1$s replied about %2$s: "%3$s"', 'checkmate-checkin' ), $d['family'] ?? '', $d['person'] ?? '', $d['message'] ?? '' );
+		case 'team_message':
+			/* translators: %s: message */
+			return sprintf( __( 'Wrote to the team: "%s"', 'checkmate-checkin' ), $d['message'] ?? '' );
+		case 'group_message_sent':
+		case 'group_message_practice':
+			/* translators: 1: who it went to, 2: number of families, 3: message */
+			return sprintf( __( 'Sent a group message to %1$s (%2$d): "%3$s"', 'checkmate-checkin' ), $d['audience'] ?? '', (int) ( $d['families'] ?? 0 ), $d['message'] ?? '' );
 		case 'slip_waived':
 			/* translators: %d: children */
 			return sprintf( _n( 'Checked in %d child without a signed permission slip.', 'Checked in %d children without a signed permission slip.', (int) ( $d['people'] ?? 0 ), 'checkmate-checkin' ), (int) ( $d['people'] ?? 0 ) );

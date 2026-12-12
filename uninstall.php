@@ -64,6 +64,7 @@ delete_option( 'chkm_send_alerts_granted' );
 delete_option( 'chkm_poster_choices' );
 delete_option( 'chkm_retention_last' );
 $wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE 'chkm\_suspended\_from\_%'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-foreach ( array( 'chkm_unverified', 'chkm_pending', 'chkm_no_password', 'chkm_phone', 'chkm_contact_pref', 'chkm_locked', 'chkm_locked_reason', 'chkm_received_via', 'chkm_reply_notify_all' ) as $chkm_meta ) {
+foreach ( array( 'chkm_unverified', 'chkm_pending', 'chkm_no_password', 'chkm_phone', 'chkm_contact_pref', 'chkm_locked', 'chkm_locked_reason', 'chkm_received_via', 'chkm_reply_notify_all', 'chkm_muted_workspaces' ) as $chkm_meta ) {
 	delete_metadata( 'user', 0, $chkm_meta, '', true );
 }
+$wpdb->query( "DELETE FROM {$wpdb->usermeta} WHERE meta_key LIKE 'chkm\\_team\\_seen\\_%'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery

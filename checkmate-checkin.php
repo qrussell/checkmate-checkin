@@ -67,6 +67,7 @@ require_once CHKM_DIR . 'includes/import.php';
 require_once CHKM_DIR . 'includes/ratios.php';
 require_once CHKM_DIR . 'includes/notify-parent.php';
 require_once CHKM_DIR . 'includes/conversations.php';
+require_once CHKM_DIR . 'includes/broadcasts.php';
 require_once CHKM_DIR . 'includes/privacy.php';
 require_once CHKM_DIR . 'public/registration.php';
 require_once CHKM_DIR . 'public/checkin.php';
