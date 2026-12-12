@@ -76,6 +76,8 @@ At the bottom of **Settings**, **Branding** sets the logo and colors of the app,
 
 Each color has a color picker and a box where you can type a hex code (#2f6fde) or an rgb value (rgb(47, 111, 222)).
 
+The branding logo is also the app's icon when people add CheckMate to their home screen: the logo you chose, or with the website choices the site icon or website logo. CheckMate centers it on a square (on the logo's own background color, on white, or on your top bar color for a light logo) and makes the sizes phones ask for. With **CheckMate blue, no logo**, the app icon is the site icon, or CheckMate's own icon. Phones keep the icon they saw when the app was added: to see a new logo, remove the app from the home screen and add it again.
+
 Check in stays green, check out yellow and remove red whatever you choose, and CheckMate darkens a light color or switches text to dark so everything stays readable. With organizations on, each organization can have its own branding (CheckMate → Organizations → an organization), or follow the site's. Pages for its activities and its stations use it. CheckMate's emails carry the same logo and colors, and a sign-in or pickup code shows as a large boxed code that is easy to read.
 
 ![CheckMate emails: a sign-in code and a pickup code in the site's colors](images/email-examples.png)
