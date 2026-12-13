@@ -136,6 +136,16 @@ function chkm_render_messages_inbox( $uid ) {
 	$staff   = $spaces ? chkm_staff_conversations( $uid ) : array();
 	$tz      = chkm_site_timezone();
 	$actions = array();
+	$as      = chkm_messages_side( (bool) ( $family || $mine ), (bool) ( $spaces || $teams || $groups ) );
+	if ( 'staff' === $as ) {
+		$family = array();
+		$mine   = array();
+	} elseif ( 'family' === $as ) {
+		$spaces = array();
+		$teams  = array();
+		$groups = array();
+		$staff  = array();
+	}
 	if ( $groups ) {
 		$actions[] = array( chkm_messages_url( array( 'compose' => 'group' ) ), __( 'New group message', 'checkmate-checkin' ), 'chkm-button' );
 	}
@@ -143,6 +153,7 @@ function chkm_render_messages_inbox( $uid ) {
 		$actions[] = array( chkm_messages_url( array( 'compose' => 'organizers' ) ), __( 'Message the organizers', 'checkmate-checkin' ), $groups ? 'chkm-button chkm-button-secondary' : 'chkm-button' );
 	}
 	echo '<h1>' . esc_html__( 'Messages', 'checkmate-checkin' ) . '</h1>';
+	chkm_render_messages_side_switch( $as );
 	if ( $actions ) {
 		echo '<p class="chkm-conv-actions">';
 		foreach ( $actions as $a ) {
@@ -162,6 +173,7 @@ function chkm_render_messages_inbox( $uid ) {
 			$ws     = chkm_get_workspace( $ws_id );
 			$unread = chkm_team_unread( $team, $uid );
 			echo '<li' . ( $unread ? ' class="chkm-conv-unread"' : '' ) . '><a href="' . esc_url( chkm_conversation_url( $team, 'staff' ) ) . '">';
+			echo chkm_conv_avatar( $ws ? $ws->name : '', true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in chkm_conv_avatar().
 			echo '<strong>' . esc_html( $ws ? $ws->name : '' ) . '</strong>';
 			if ( $unread ) {
 				echo ' <span class="chkm-badge chkm-conv-new">' . esc_html__( 'New', 'checkmate-checkin' ) . '</span>';
@@ -198,6 +210,7 @@ function chkm_render_messages_inbox( $uid ) {
 			echo '<ul class="chkm-conv-list">';
 			foreach ( $sent as $b ) {
 				echo '<li><a href="' . esc_url( chkm_messages_url( array( 'g' => (int) $b->id ) ) ) . '">';
+				echo chkm_conv_avatar( (string) $b->label, true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in chkm_conv_avatar().
 				echo '<strong>' . esc_html( (string) $b->label ) . '</strong>';
 				if ( ! empty( $b->practice ) ) {
 					echo ' <span class="chkm-alert-badge">' . esc_html__( 'Practice', 'checkmate-checkin' ) . '</span>';
@@ -223,12 +236,75 @@ function chkm_render_messages_inbox( $uid ) {
 }
 
 /**
+ * Which side of Messages to show someone who is both a family and staff:
+ * ?as=family or ?as=staff, else the app's mode (Serving shows staff).
+ *
+ * @param bool $family They have family conversations or may write to organizers.
+ * @param bool $staff  They read families' conversations, a team chat or group messages.
+ * @return string family, staff, or '' when they have only one side.
+ */
+function chkm_messages_side( $family, $staff ) {
+	if ( ! $family || ! $staff ) {
+		return '';
+	}
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only choice.
+	$as = isset( $_GET['as'] ) ? sanitize_key( wp_unslash( $_GET['as'] ) ) : '';
+	if ( in_array( $as, array( 'family', 'staff' ), true ) ) {
+		return $as;
+	}
+	return function_exists( 'chkm_app_current_mode' ) && 'serve' === chkm_app_current_mode() ? 'staff' : 'family';
+}
+
+/**
+ * "As a parent | As staff" at the top of Messages, for someone who is both.
+ *
+ * @param string $as Current side ('' for none).
+ */
+function chkm_render_messages_side_switch( $as ) {
+	if ( '' === $as ) {
+		return;
+	}
+	$sides = array(
+		'family' => __( 'As a parent', 'checkmate-checkin' ),
+		'staff'  => __( 'As staff', 'checkmate-checkin' ),
+	);
+	echo '<nav class="chkm-msg-side" aria-label="' . esc_attr__( 'Whose messages', 'checkmate-checkin' ) . '">';
+	foreach ( $sides as $key => $label ) {
+		echo '<a href="' . esc_url( chkm_messages_url( array( 'as' => $key ) ) ) . '"' . ( $key === $as ? ' aria-current="page"' : '' ) . '>' . esc_html( $label ) . '</a>';
+	}
+	echo '</nav>';
+	echo '<p class="chkm-note chkm-msg-side-note">' . esc_html( 'staff' === $as ? __( 'Conversations with families, your team and group messages.', 'checkmate-checkin' ) : __( 'Your own family\'s messages with organizers.', 'checkmate-checkin' ) ) . '</p>';
+}
+
+/**
+ * A big Back to the Messages list, on the side someone came from.
+ *
+ * @param string $side family, staff, or '' for no side.
+ */
+function chkm_render_messages_back( $side ) {
+	$url = chkm_messages_url( '' !== $side ? array( 'as' => $side ) : array() );
+	echo '<p class="chkm-conv-back"><a class="chkm-back-button" href="' . esc_url( $url ) . '"><span aria-hidden="true">&larr;</span> ' . esc_html__( 'All messages', 'checkmate-checkin' ) . '</a></p>';
+}
+
+/**
+ * A round initial in front of a conversation in a list.
+ *
+ * @param string $name  Family, workspace or group name.
+ * @param bool   $group A team or group, not one family.
+ * @return string HTML.
+ */
+function chkm_conv_avatar( $name, $group = false ) {
+	$initial = mb_strtoupper( mb_substr( trim( (string) $name ), 0, 1 ) );
+	return '<span class="chkm-conv-avatar' . ( $group ? ' chkm-conv-avatar-group' : '' ) . '" aria-hidden="true">' . esc_html( '' !== $initial ? $initial : '?' ) . '</span>';
+}
+
+/**
  * Staff: archived and quiet conversations.
  *
  * @param int $uid User id.
  */
 function chkm_render_archived_conversations( $uid ) {
-	echo '<p><a href="' . esc_url( chkm_messages_url() ) . '">&larr; ' . esc_html__( 'Messages', 'checkmate-checkin' ) . '</a></p>';
+	chkm_render_messages_back( 'staff' );
 	echo '<h1>' . esc_html__( 'Archived conversations', 'checkmate-checkin' ) . '</h1>';
 	/* translators: %d: days */
 	echo '<p class="chkm-note">' . esc_html( sprintf( __( 'Conversations someone archived, and those quiet for %d days. A new message brings one back to the inbox.', 'checkmate-checkin' ), CHKM_CONVERSATION_IDLE_DAYS ) ) . '</p>';
@@ -256,6 +332,7 @@ function chkm_render_conversation_list( array $rows, $side ) {
 		$title  = 'staff' === $side ? (string) $c->label : ( $ws ? $ws->name : '' );
 		$meta   = array_filter( array( $event ? $event->title : '', 'staff' === $side && $ws ? $ws->name : '', wp_date( 'D j M ' . get_option( 'time_format' ), strtotime( $c->last_at . ' UTC' ), $tz ) ) );
 		echo '<li' . ( $unread ? ' class="chkm-conv-unread"' : '' ) . '><a href="' . esc_url( chkm_conversation_url( $c, $side ) ) . '">';
+		echo chkm_conv_avatar( $title ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in chkm_conv_avatar().
 		echo '<strong>' . esc_html( $title ) . '</strong>';
 		if ( $unread ) {
 			echo ' <span class="chkm-badge chkm-conv-new">' . esc_html( 'staff' === $side ? __( 'New reply', 'checkmate-checkin' ) : __( 'New', 'checkmate-checkin' ) ) . '</span>';
@@ -348,7 +425,7 @@ function chkm_render_mute_settings( $uid, array $workspace_ids ) {
  */
 function chkm_render_organizers_compose( $uid ) {
 	$mine = chkm_user_message_workspaces( $uid );
-	echo '<p><a href="' . esc_url( chkm_messages_url() ) . '">&larr; ' . esc_html__( 'Messages', 'checkmate-checkin' ) . '</a></p>';
+	chkm_render_messages_back( 'family' );
 	echo '<h1>' . esc_html__( 'Message the organizers', 'checkmate-checkin' ) . '</h1>';
 	if ( ! $mine ) {
 		echo '<p>' . esc_html__( 'You can write to the organizers of a program once you have registered, checked in or joined its team.', 'checkmate-checkin' ) . '</p>';
@@ -386,7 +463,7 @@ function chkm_render_organizers_compose( $uid ) {
 /** Coordinators write a group message. */
 function chkm_render_group_compose() {
 	$spaces = chkm_broadcast_workspaces();
-	echo '<p><a href="' . esc_url( chkm_messages_url() ) . '">&larr; ' . esc_html__( 'Messages', 'checkmate-checkin' ) . '</a></p>';
+	chkm_render_messages_back( 'staff' );
 	echo '<h1>' . esc_html__( 'New group message', 'checkmate-checkin' ) . '</h1>';
 	if ( ! $spaces ) {
 		echo '<p class="chkm-alert">' . esc_html__( 'You may not send a group message there.', 'checkmate-checkin' ) . '</p>';
@@ -447,7 +524,7 @@ function chkm_render_group_compose() {
  */
 function chkm_render_group_detail( $id ) {
 	$b = chkm_get_broadcast( $id );
-	echo '<p><a href="' . esc_url( chkm_messages_url() ) . '">&larr; ' . esc_html__( 'Messages', 'checkmate-checkin' ) . '</a></p>';
+	chkm_render_messages_back( 'staff' );
 	if ( ! $b || ! in_array( (int) $b->workspace_id, chkm_broadcast_workspaces(), true ) ) {
 		echo '<p class="chkm-alert">' . esc_html__( 'This conversation was not found, or it is not yours to open.', 'checkmate-checkin' ) . '</p>';
 		return;
@@ -545,7 +622,9 @@ function chkm_render_conversation( $conversation, $side, $key = '' ) {
 		$title = 'staff' === $side ? (string) $conversation->label : $ws_name;
 	}
 	?>
-	<p><a href="<?php echo esc_url( chkm_messages_url() ); ?>">&larr; <?php esc_html_e( 'Messages', 'checkmate-checkin' ); ?></a></p>
+	<?php if ( $uid ) : ?>
+		<?php chkm_render_messages_back( $team ? 'staff' : $side ); ?>
+	<?php endif; ?>
 	<h1><?php echo esc_html( $title ); ?></h1>
 	<?php if ( ! $team && ( '' !== (string) $conversation->people || $event || ! empty( $conversation->practice ) ) ) : ?>
 		<p class="chkm-conv-about">
@@ -644,6 +723,7 @@ function chkm_render_conversation( $conversation, $side, $key = '' ) {
 				$button = __( 'Send reply', 'checkmate-checkin' );
 			}
 			?>
+			<p class="chkm-writing-as"><?php echo esc_html( chkm_conversation_writing_as( $conversation, $side, $ws_name ) ); ?></p>
 			<label><span><?php echo esc_html( $label ); ?></span>
 				<textarea name="message" rows="3" maxlength="<?php echo esc_attr( (string) CHKM_PARENT_MESSAGE_MAX ); ?>" required></textarea></label>
 			<?php if ( ! $team && 'staff' === $side ) : ?>
@@ -670,6 +750,33 @@ function chkm_render_conversation( $conversation, $side, $key = '' ) {
 		</form>
 	<?php endif; ?>
 	<?php
+}
+
+/**
+ * Above the reply box: who this message goes out as, and to whom.
+ *
+ * @param object $conversation Conversation row.
+ * @param string $side         family or staff.
+ * @param string $ws_name      Workspace name.
+ * @return string
+ */
+function chkm_conversation_writing_as( $conversation, $side, $ws_name ) {
+	$user = wp_get_current_user();
+	$name = $user && $user->exists() ? (string) $user->display_name : '';
+	if ( 'team' === $conversation->kind ) {
+		/* translators: 1: your name, 2: workspace */
+		return sprintf( __( 'You\'re writing as %1$s to the %2$s team.', 'checkmate-checkin' ), $name, $ws_name );
+	}
+	if ( 'staff' === $side ) {
+		/* translators: 1: your name, 2: workspace, 3: family */
+		return sprintf( __( 'You\'re writing as %1$s, staff of %2$s, to the %3$s.', 'checkmate-checkin' ), $name, $ws_name, (string) $conversation->label );
+	}
+	if ( '' !== $name ) {
+		/* translators: 1: your name, 2: your family, 3: workspace */
+		return sprintf( __( 'You\'re writing as %1$s (%2$s) to the %3$s staff.', 'checkmate-checkin' ), $name, (string) $conversation->label, $ws_name );
+	}
+	/* translators: 1: your family, 2: workspace */
+	return sprintf( __( 'You\'re writing as %1$s to the %2$s staff.', 'checkmate-checkin' ), (string) $conversation->label, $ws_name );
 }
 
 /** Home: new messages for the family, new family replies and team messages for staff. */
