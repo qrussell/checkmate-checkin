@@ -241,8 +241,9 @@ function chkm_render_family_card( $full = false ) {
 				<p class="chkm-family-code-line chkm-family-pickup-line">
 					<?php
 					/* translators: %s: children's names */
-					echo esc_html( sprintf( __( 'Pickup code for %s', 'checkmate-checkin' ), implode( ', ', $item['names'] ) ) );
-					?>: <strong class="chkm-code-inline"><?php echo esc_html( $item['code'] ); ?></strong>
+					echo esc_html( sprintf( __( 'Pickup code for %s', 'checkmate-checkin' ), implode( ', ', $item['names'] ) ) . ': ' );
+					?>
+					<strong class="chkm-code-inline"><?php echo esc_html( $item['code'] ); ?></strong>
 				</p>
 			<?php endforeach; ?>
 		<?php endif; ?>

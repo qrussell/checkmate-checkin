@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-13T02:49:12+00:00\n"
+"POT-Creation-Date: 2026-12-13T02:49:19+00:00\n"
 "Project-Id-Version: CheckMate 0.1.0-beta.13\n"
 "Report-Msgid-Bugs-To: https://github.com/qrussell/checkmate-checkin/issues\n"
 "X-Domain: checkmate-checkin\n"
@@ -947,7 +947,7 @@ msgstr ""
 #: admin/workspaces.php:1461
 #: admin/workspaces.php:1463
 #: admin/workspaces.php:1841
-#: public/app-member.php:384
+#: public/app-member.php:385
 #: public/app-push.php:110
 #: public/checkin.php:2610
 #: public/checkin.php:2642
@@ -1015,7 +1015,7 @@ msgstr ""
 
 #: admin/households.php:551
 #: admin/workspaces.php:1758
-#: public/app-member.php:399
+#: public/app-member.php:400
 #: public/checkin.php:2624
 #: public/checkin.php:2656
 #: public/checkin.php:2686
@@ -1531,7 +1531,7 @@ msgstr ""
 #: admin/reports.php:100
 #: includes/privacy.php:546
 #: includes/privacy.php:578
-#: public/app-member.php:396
+#: public/app-member.php:397
 msgid "From"
 msgstr ""
 
@@ -2625,7 +2625,7 @@ msgid "Copy link"
 msgstr ""
 
 #: admin/setup.php:810
-#: public/app-member.php:260
+#: public/app-member.php:261
 msgid "Show full screen"
 msgstr ""
 
@@ -3790,7 +3790,7 @@ msgstr ""
 
 #: admin/workspaces.php:1683
 #: includes/workspace-branding.php:416
-#: public/app-member.php:338
+#: public/app-member.php:339
 msgid "Decline"
 msgstr ""
 
@@ -5750,7 +5750,7 @@ msgstr ""
 
 #: includes/offline.php:547
 #: includes/reports.php:292
-#: public/app-member.php:486
+#: public/app-member.php:487
 #: public/checkin.php:1220
 #: public/checkin.php:2262
 msgid "Pickup code"
@@ -6311,7 +6311,7 @@ msgstr ""
 
 #: includes/posters.php:1856
 #: includes/workspace-link.php:224
-#: public/app-member.php:408
+#: public/app-member.php:409
 #: public/app.php:255
 msgid "Sign up"
 msgstr ""
@@ -8916,7 +8916,7 @@ msgstr ""
 
 #. translators: 1: children's names, 2: activity, 3: pickup code
 #: public/app-member.php:218
-#: public/app-member.php:483
+#: public/app-member.php:484
 #, php-format
 msgid "Pickup code for %1$s at %2$s: %3$s"
 msgstr ""
@@ -8926,12 +8926,12 @@ msgid "Show at pick-up"
 msgstr ""
 
 #: public/app-member.php:222
-#: public/app-member.php:488
+#: public/app-member.php:489
 msgid "QR code of your pickup code"
 msgstr ""
 
 #: public/app-member.php:226
-#: public/app-member.php:490
+#: public/app-member.php:491
 msgid "Copied. Paste it in a message."
 msgstr ""
 
@@ -8958,68 +8958,68 @@ msgstr ""
 msgid "Pickup code for %s"
 msgstr ""
 
-#: public/app-member.php:264
+#: public/app-member.php:265
 msgid "At pick-up, show this to staff to scan, or give the code. Share it only with someone you trust to pick up. The family code checks children in only."
 msgstr ""
 
-#: public/app-member.php:266
+#: public/app-member.php:267
 msgid "Check your children in on your phone or at the kiosk first. Then show this at the classroom door: staff scan it to receive your children, and their status here changes to In class. Share it only with people you trust."
 msgstr ""
 
-#: public/app-member.php:303
+#: public/app-member.php:304
 #: public/app.php:252
 msgid "My schedule"
 msgstr ""
 
-#: public/app-member.php:305
+#: public/app-member.php:306
 msgid "You are not on the schedule yet."
 msgstr ""
 
-#: public/app-member.php:325
+#: public/app-member.php:326
 msgid "Accept"
 msgstr ""
 
-#: public/app-member.php:350
+#: public/app-member.php:351
 msgid "I can't make it: ask for a swap"
 msgstr ""
 
-#: public/app-member.php:360
+#: public/app-member.php:361
 msgid "Shifts looking for a swap"
 msgstr ""
 
-#: public/app-member.php:367
+#: public/app-member.php:368
 msgid "Take this shift"
 msgstr ""
 
-#: public/app-member.php:374
+#: public/app-member.php:375
 msgid "Days I cannot serve"
 msgstr ""
 
-#: public/app-member.php:374
+#: public/app-member.php:375
 msgid "Schedulers see these days and are warned before putting you on the schedule."
 msgstr ""
 
-#: public/app-member.php:391
+#: public/app-member.php:392
 msgid "+ Add days I cannot serve"
 msgstr ""
 
-#: public/app-member.php:397
+#: public/app-member.php:398
 msgid "To (leave empty for one day)"
 msgstr ""
 
-#: public/app-member.php:398
+#: public/app-member.php:399
 msgid "Note (optional)"
 msgstr ""
 
-#: public/app-member.php:410
+#: public/app-member.php:411
 msgid "Nothing is open for sign-up right now."
 msgstr ""
 
-#: public/app-member.php:490
+#: public/app-member.php:491
 msgid "Share code"
 msgstr ""
 
-#: public/app-member.php:491
+#: public/app-member.php:492
 msgid "At pickup, show this to the attendant to scan, or give the code. Share it only with someone you trust to pick up."
 msgstr ""
 
