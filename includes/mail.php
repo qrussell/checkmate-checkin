@@ -19,9 +19,10 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @param string|string[] $headers     Extra headers.
  * @param string|string[] $attachments Files.
  * @param int             $org_id      Branding key: 0 for the site, an organization id, or minus a workspace id (chkm_branding_org_id()).
+ * @param string          $qr          Text to show as a QR code where the message has a line CHKM_MAIL_QR ('' for none).
  * @return bool
  */
-function chkm_mail( $to, $subject, $message, $headers = '', $attachments = array(), $org_id = 0 ) {
+function chkm_mail( $to, $subject, $message, $headers = '', $attachments = array(), $org_id = 0, $qr = '' ) {
 	if ( function_exists( 'chkm_practice_blocks_mail' ) && chkm_practice_blocks_mail( $to ) ) {
 		// Practice: nothing leaves the site. Reported as sent, so practice runs like the real thing.
 		return true;
@@ -31,19 +32,50 @@ function chkm_mail( $to, $subject, $message, $headers = '', $attachments = array
 	 *
 	 * @param bool $html Send HTML (default true).
 	 */
+	$png   = '' !== (string) $qr ? chkm_qr_png( (string) $qr, 8, 4 ) : '';
+	$plain = chkm_mail_without_qr( (string) $message );
+	$image = function ( $phpmailer ) use ( $png ) {
+		$phpmailer->addStringEmbeddedImage( $png, 'chkm-qr', 'qr-code.png', 'base64', 'image/png' );
+	};
 	if ( ! apply_filters( 'chkm_html_email', true ) ) {
-		return wp_mail( $to, $subject, $message, $headers, $attachments );
+		if ( '' !== $png ) {
+			$attach = function ( $phpmailer ) use ( $png ) {
+				$phpmailer->addStringAttachment( $png, 'qr-code.png', 'base64', 'image/png' );
+			};
+			add_action( 'phpmailer_init', $attach );
+			$sent = wp_mail( $to, $subject, $plain, $headers, $attachments );
+			remove_action( 'phpmailer_init', $attach );
+			return $sent;
+		}
+		return wp_mail( $to, $subject, $plain, $headers, $attachments );
 	}
 	$headers   = is_array( $headers ) ? $headers : array_filter( explode( "\n", str_replace( "\r\n", "\n", (string) $headers ) ) );
 	$headers[] = 'Content-Type: text/html; charset=UTF-8';
-	$plain     = (string) $message;
 	$alt       = function ( $phpmailer ) use ( $plain ) {
 		$phpmailer->AltBody = $plain; // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- PHPMailer's property.
 	};
 	add_action( 'phpmailer_init', $alt );
-	$sent = wp_mail( $to, $subject, chkm_email_html( $subject, $plain, chkm_branding( $org_id ) ), $headers, $attachments );
+	if ( '' !== $png ) {
+		add_action( 'phpmailer_init', $image );
+	}
+	$html = chkm_email_html( $subject, '' !== $png ? (string) $message : $plain, chkm_branding( $org_id ) );
+	$sent = wp_mail( $to, $subject, $html, $headers, $attachments );
+	remove_action( 'phpmailer_init', $image );
 	remove_action( 'phpmailer_init', $alt );
 	return $sent;
+}
+
+/** A line of its own in an email's text: where its QR code goes. */
+define( 'CHKM_MAIL_QR', '{chkm-qr}' );
+
+/**
+ * An email's text with the QR code's place taken out.
+ *
+ * @param string $text Plain text.
+ * @return string
+ */
+function chkm_mail_without_qr( $text ) {
+	return preg_replace( "/\n*\\{chkm-qr\\}\n*/", "\n\n", (string) $text );
 }
 
 /**
@@ -72,6 +104,10 @@ function chkm_email_body_html( $text, $color, $ink ) {
 	foreach ( $paras as $para ) {
 		$para = trim( $para );
 		if ( '' === $para ) {
+			continue;
+		}
+		if ( CHKM_MAIL_QR === $para ) {
+			$out .= '<p style="margin:16px 0 20px;text-align:center;"><img src="cid:chkm-qr" width="200" height="200" alt="' . esc_attr__( 'QR code', 'checkmate-checkin' ) . '" style="display:inline-block;width:200px;height:200px;border:0;"></p>';
 			continue;
 		}
 		if ( preg_match( '#^https?://\S+$#', $para ) ) {

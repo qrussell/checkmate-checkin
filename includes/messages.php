@@ -85,6 +85,7 @@ function chkm_send_message( array $to, array $msg ) {
 			'urgent'       => false,
 			'push_only'    => false,
 			'email_too'    => false,
+			'qr'           => '',
 		),
 		$msg
 	);
@@ -151,7 +152,7 @@ function chkm_send_message( array $to, array $msg ) {
 	}
 	if ( $plan['email'] && ( ! $out['text'] || ! empty( $msg['urgent'] ) || ! empty( $msg['email_too'] ) ) ) {
 		$out['email_tried'] = true;
-		$out['email']       = (bool) chkm_mail( $to['email'], $msg['subject'], '' !== $msg['body'] ? $msg['body'] : $short, '', array(), $msg['org_id'] );
+		$out['email']       = (bool) chkm_mail( $to['email'], $msg['subject'], '' !== $msg['body'] ? $msg['body'] : $short, '', array(), $msg['org_id'], $msg['qr'] );
 	}
 	// An account whose phones all turned notifications on but none took this
 	// one (the push service said the device is gone, 404/410, or refused it)
@@ -162,7 +163,7 @@ function chkm_send_message( array $to, array $msg ) {
 		if ( '' === $email || ( $out['email'] && 0 === strcasecmp( $email, (string) $to['email'] ) ) ) {
 			continue;
 		}
-		if ( chkm_mail( $email, $msg['subject'], '' !== $msg['body'] ? $msg['body'] : $short, '', array(), $msg['org_id'] ) ) {
+		if ( chkm_mail( $email, $msg['subject'], '' !== $msg['body'] ? $msg['body'] : $short, '', array(), $msg['org_id'], $msg['qr'] ) ) {
 			++$out['fallback'];
 		}
 	}

@@ -103,6 +103,91 @@ function chkm_checkin_result_get( $event ) {
 // ---------------------------------------------------------------------------
 
 /**
+ * Change a kept check-in result.
+ *
+ * @param string $token Result token.
+ * @param array  $data  The whole result.
+ */
+function chkm_checkin_result_update( $token, array $data ) {
+	set_transient( 'chkm_cr_' . $token, $data, 30 * MINUTE_IN_SECONDS );
+}
+
+/**
+ * A kept result named by a posted or linked token, for this event.
+ *
+ * @param object $event Event row.
+ * @param string $token Token.
+ * @return array|null
+ */
+function chkm_checkin_result_by_token( $event, $token ) {
+	$token = preg_replace( '/[^A-Za-z0-9]/', '', (string) $token );
+	$data  = '' !== $token ? get_transient( 'chkm_cr_' . $token ) : false;
+	return ( is_array( $data ) && (int) ( $data['event_id'] ?? 0 ) === (int) $event->id ) ? $data : null;
+}
+
+add_action( 'admin_post_chkm_pickup_resend', 'chkm_handle_pickup_resend' );
+add_action( 'admin_post_nopriv_chkm_pickup_resend', 'chkm_handle_pickup_resend' );
+/**
+ * Form handler: a guest fixes the email their pickup code went to (or adds
+ * one), and it is sent again. Only from the done screen, a few times.
+ */
+function chkm_handle_pickup_resend() {
+	// phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified in chkm_checkin_posted_event() for signed-in people; the result token is the key.
+	$post   = wp_unslash( $_POST );
+	$event  = chkm_checkin_posted_event( $post );
+	$token  = preg_replace( '/[^A-Za-z0-9]/', '', (string) ( $post['chkm_r'] ?? '' ) );
+	$result = chkm_checkin_result_by_token( $event, $token );
+	if ( ! $result || empty( $result['guest'] ) || '' === (string) ( $result['pickup_code'] ?? '' ) ) {
+		chkm_checkin_fail( $event, __( 'That screen has timed out. If you didn\'t keep your pickup code, ask a staff member.', 'checkmate-checkin' ) );
+	}
+	$args  = array( 'chkm_r' => $token );
+	$email = sanitize_email( (string) ( $post['email'] ?? '' ) );
+	if ( ! is_email( $email ) ) {
+		chkm_checkin_redirect( $event, $args + array( 'chkm_mail' => 'bad' ) );
+	}
+	if ( (int) ( $result['resends'] ?? 0 ) >= 3 ) {
+		chkm_checkin_redirect( $event, $args + array( 'chkm_mail' => 'limit' ) );
+	}
+	$sent = chkm_send_message(
+		array(
+			'email'   => $email,
+			'prefers' => 'email',
+		),
+		chkm_pickup_message( $event, (array) $result['names'], (string) $result['pickup_code'], (array) ( $result['rooms'] ?? array() ) )
+	);
+	$result['resends'] = (int) ( $result['resends'] ?? 0 ) + 1;
+	$ok = $sent['email'] || $sent['dry_run'];
+	if ( $ok ) {
+		$result['email']   = $email;
+		$result['emailed'] = true;
+	}
+	chkm_checkin_result_update( $token, $result );
+	chkm_checkin_redirect( $event, $args + array( 'chkm_mail' => $ok ? 'sent' : 'failed' ) );
+}
+
+add_action( 'admin_post_chkm_pickup_png', 'chkm_handle_pickup_png' );
+add_action( 'admin_post_nopriv_chkm_pickup_png', 'chkm_handle_pickup_png' );
+/** Download: the pickup code of a just-finished check-in as a QR code image. */
+function chkm_handle_pickup_png() {
+	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- a download named by the result's own secret token.
+	$event  = chkm_get_event( isset( $_GET['event_id'] ) ? absint( wp_unslash( $_GET['event_id'] ) ) : 0 );
+	$token  = isset( $_GET['chkm_r'] ) ? (string) wp_unslash( $_GET['chkm_r'] ) : '';
+	// phpcs:enable
+	$result = $event ? chkm_checkin_result_by_token( $event, $token ) : null;
+	$code   = $result ? (string) ( $result['pickup_code'] ?? '' ) : '';
+	$png    = '' !== $code ? chkm_qr_png( $code, 10, 4 ) : '';
+	if ( '' === $png ) {
+		wp_die( esc_html__( 'That check-in screen has timed out.', 'checkmate-checkin' ), 404 );
+	}
+	nocache_headers();
+	header( 'Content-Type: image/png' );
+	header( 'Content-Disposition: attachment; filename="pickup-code-' . preg_replace( '/[^A-Za-z0-9]/', '', $code ) . '.png"' );
+	header( 'X-Robots-Tag: noindex' );
+	echo $png; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- PNG bytes.
+	exit;
+}
+
+/**
  * The address of an event's check-in screen: its secret page, or its screen
  * in the app when the person is using the app (or a station).
  *
@@ -238,12 +323,6 @@ function chkm_checkin_notify( $event, array $result, $phone, $email, array $user
 		);
 		return array( 'pushed' => $sent['push'] > 0 ) + $none;
 	}
-	$code  = $result['pickup_code'];
-	$rooms = chkm_result_rooms( $result );
-	$lines = array();
-	foreach ( $result['checked_in'] as $name ) {
-		$lines[] = '- ' . $name . ( isset( $rooms[ $name ] ) ? ' → ' . $rooms[ $name ] : '' );
-	}
 	$sent = chkm_send_message(
 		array(
 			'user_ids' => $user_ids,
@@ -251,26 +330,64 @@ function chkm_checkin_notify( $event, array $result, $phone, $email, array $user
 			'phone'    => (string) $phone,
 			'prefers'  => '' !== (string) $phone ? 'phone' : 'email',
 		),
-		array(
-			/* translators: 1: pickup code, 2: event */
-			'subject'      => sprintf( __( 'Pickup code %1$s: %2$s', 'checkmate-checkin' ), $code, $event->title ),
-			/* translators: 1: event, 2: list of names and rooms, 3: pickup code */
-			'body'         => sprintf( __( "Checked in to %1\$s:\n\n%2\$s\n\nYour pickup code is:\n\n%3\$s\n\nShow it, or type it at the check-in station, when you pick up. Keep this email until then.", 'checkmate-checkin' ), $event->title, implode( "\n", $lines ), $code ),
-			/* translators: 1: event, 2: names, 3: pickup code */
-			'short'        => sprintf( __( '%1$s: %2$s checked in. Pickup code: %3$s. Show it when you pick up.', 'checkmate-checkin' ), $event->title, $names, $code ),
-			'url'          => chkm_app_url(),
-			'tag'          => 'chkm-pickup-' . (int) $event->id,
-			'workspace_id' => (int) $event->workspace_id,
-			'event_id'     => (int) $event->id,
-			'org_id'       => chkm_mail_org_for_event( $event ),
-			'email_too'    => true,
-		)
+		chkm_pickup_message( $event, $result['checked_in'], $result['pickup_code'], chkm_result_rooms( $result ) )
 	);
 	return array(
 		'texted'  => $sent['text'],
 		'emailed' => $sent['email'],
 		'pushed'  => $sent['push'] > 0,
 	);
+}
+
+/**
+ * The message that carries a pickup code: email (with the code's QR code),
+ * text and app notification.
+ *
+ * @param object                $event Event row.
+ * @param string[]              $names Names checked in.
+ * @param string                $code  Pickup code.
+ * @param array<string, string> $rooms Name => room.
+ * @return array Message for chkm_send_message().
+ */
+function chkm_pickup_message( $event, array $names, $code, array $rooms ) {
+	$lines = array();
+	foreach ( $names as $name ) {
+		$lines[] = '- ' . $name . ( isset( $rooms[ $name ] ) ? ' → ' . $rooms[ $name ] : '' );
+	}
+	/* translators: 1: event, 2: list of names and rooms, 3: pickup code */
+	$body = sprintf( __( "Checked in to %1\$s:\n\n%2\$s\n\nYour pickup code is:\n\n%3\$s\n\nShow it, or type it at the check-in station, when you pick up. Keep this email until then.", 'checkmate-checkin' ), $event->title, implode( "\n", $lines ), $code );
+	// The QR code goes under the code: staff can scan it at pick-up.
+	$with = preg_replace( '/(\n\n' . preg_quote( $code, '/' ) . ')(\n\n|$)/', '$1' . "\n\n" . CHKM_MAIL_QR . '$2', $body, 1, $count );
+	$body = $count ? $with : $body . "\n\n" . CHKM_MAIL_QR;
+	return array(
+		/* translators: 1: pickup code, 2: event */
+		'subject'      => sprintf( __( 'Pickup code %1$s: %2$s', 'checkmate-checkin' ), $code, $event->title ),
+		'body'         => $body,
+		/* translators: 1: event, 2: names, 3: pickup code */
+		'short'        => sprintf( __( '%1$s: %2$s checked in. Pickup code: %3$s. Show it when you pick up.', 'checkmate-checkin' ), $event->title, implode( ', ', $names ), $code ),
+		'url'          => chkm_app_url(),
+		'tag'          => 'chkm-pickup-' . (int) $event->id,
+		'workspace_id' => (int) $event->workspace_id,
+		'event_id'     => (int) $event->id,
+		'org_id'       => chkm_mail_org_for_event( $event ),
+		'email_too'    => true,
+		'qr'           => $code,
+	);
+}
+
+/**
+ * Show an email address partly hidden: j…@gmail.com.
+ *
+ * @param string $email Address.
+ * @return string
+ */
+function chkm_mask_email( $email ) {
+	$email = (string) $email;
+	$at    = strrpos( $email, '@' );
+	if ( false === $at || $at < 1 ) {
+		return $email;
+	}
+	return mb_substr( $email, 0, 1 ) . '…' . substr( $email, $at );
 }
 
 /**
@@ -298,6 +415,11 @@ function chkm_checkin_done( $event, array $result, $phone = '', $email = '', arr
 			'pushed'      => $sent['pushed'],
 			'ids'         => $result['ids'] ?? array(),
 			'no_room'     => $result['no_room'] ?? array(),
+			// A guest's email can't be checked: show where it went, so a typo can be fixed.
+			'email'       => $user_ids ? '' : ( is_email( (string) $email ) ? (string) $email : '' ),
+			'guest'       => ! $user_ids,
+			'rooms'       => chkm_result_rooms( $result ),
+			'resends'     => 0,
 		)
 	);
 	chkm_checkin_redirect( $event, array( 'chkm_r' => $token ) );
@@ -1231,7 +1353,10 @@ function chkm_render_checkin_result( $event, array $result, $staff ) {
 		<?php if ( $in && ! $staff && ! empty( $result['ids'] ) && chkm_door_required( $event ) && in_array( 'waiting', wp_list_pluck( chkm_get_attendance_rows( $result['ids'] ), 'door_status' ), true ) ) : ?>
 			<p class="chkm-note chkm-door-next"><?php esc_html_e( 'At the classroom door, a staff member checks your children in again. Show your pass there, or give your family name.', 'checkmate-checkin' ); ?></p>
 			<?php if ( ! chkm_acting_station() ) : ?>
-				<?php $door_code = chkm_door_token_create( $event, $result['ids'] ); ?>
+				<?php
+				$door_code  = chkm_door_token_create( $event, $result['ids'] );
+				$door_shown = true;
+				?>
 				<div class="chkm-door-qr">
 					<p class="chkm-family-qr-for"><?php esc_html_e( 'Show at the classroom door', 'checkmate-checkin' ); ?></p>
 					<div class="chkm-pickup-qr"><?php echo chkm_qr_svg( $door_code, 200, __( 'QR code for staff to scan at the classroom door', 'checkmate-checkin' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- SVG built from escaped parts. ?></div>
@@ -1275,6 +1400,12 @@ function chkm_render_checkin_result( $event, array $result, $staff ) {
 			<div class="chkm-pickup">
 				<p class="chkm-code-label"><?php esc_html_e( 'Pickup code', 'checkmate-checkin' ); ?></p>
 				<p class="chkm-code"><?php echo esc_html( $result['pickup_code'] ); ?></p>
+				<?php $pickup_qr = '<div class="chkm-pickup-qr">' . chkm_qr_svg( $result['pickup_code'], 168, __( 'QR code of your pickup code', 'checkmate-checkin' ) ) . '</div>'; ?>
+				<?php if ( empty( $door_shown ) ) : ?>
+					<?php echo $pickup_qr; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- SVG built from escaped parts. ?>
+				<?php else : ?>
+					<details class="chkm-pickup-qr-later"><summary><?php esc_html_e( 'QR code for pick-up', 'checkmate-checkin' ); ?></summary><?php echo $pickup_qr; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- SVG built from escaped parts. ?></details>
+				<?php endif; ?>
 				<p class="chkm-note">
 					<?php
 					if ( ! empty( $result['pushed'] ) ) {
@@ -1291,6 +1422,7 @@ function chkm_render_checkin_result( $event, array $result, $staff ) {
 					echo esc_html( $note );
 					?>
 				</p>
+				<?php chkm_render_pickup_copy( $event, $result ); ?>
 			</div>
 		<?php endif; ?>
 		<?php if ( $in && ! empty( $result['ids'] ) && chkm_may_print_labels( $event ) ) : ?>
@@ -3186,5 +3318,70 @@ function chkm_render_own_phone_qr( $event ) {
 			<p><?php esc_html_e( 'Scan this with your phone\'s camera. No account needed. Then show the code on your phone at the classroom door.', 'checkmate-checkin' ); ?></p>
 		</div>
 	</section>
+	<?php
+}
+
+/**
+ * Under a pickup code on the done screen: where the email went (a guest's
+ * address can't be checked, so a typo can be fixed and the code sent again),
+ * a reminder to take a screenshot, and a download of the code with its QR code.
+ *
+ * @param object $event  Event row.
+ * @param array  $result Kept check-in result.
+ */
+function chkm_render_pickup_copy( $event, array $result ) {
+	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- display-only: our own result token and notice.
+	$token  = isset( $_GET['chkm_r'] ) ? preg_replace( '/[^A-Za-z0-9]/', '', (string) wp_unslash( $_GET['chkm_r'] ) ) : '';
+	$notice = isset( $_GET['chkm_mail'] ) ? sanitize_key( wp_unslash( $_GET['chkm_mail'] ) ) : '';
+	// phpcs:enable
+	if ( '' === $token ) {
+		return;
+	}
+	$code    = (string) $result['pickup_code'];
+	$email   = (string) ( $result['email'] ?? '' );
+	$guest   = ! empty( $result['guest'] );
+	$notices = array(
+		'sent'   => __( 'Sent. Check your inbox (and spam folder) for your pickup code.', 'checkmate-checkin' ),
+		'bad'    => __( 'Enter a valid email address.', 'checkmate-checkin' ),
+		'limit'  => __( 'We can\'t send it again from here. Take a screenshot of your pickup code instead.', 'checkmate-checkin' ),
+		'failed' => __( 'We couldn\'t send the email. Take a screenshot of your pickup code instead.', 'checkmate-checkin' ),
+	);
+	$png = add_query_arg(
+		array(
+			'action'   => 'chkm_pickup_png',
+			'event_id' => (int) $event->id,
+			'chkm_r'   => $token,
+		),
+		admin_url( 'admin-post.php' )
+	);
+	?>
+	<div class="chkm-pickup-copy">
+		<?php if ( isset( $notices[ $notice ] ) ) : ?>
+			<p class="<?php echo 'sent' === $notice ? 'chkm-ok' : 'chkm-alert'; ?>" role="status"><?php echo esc_html( $notices[ $notice ] ); ?></p>
+		<?php endif; ?>
+		<?php if ( $guest && '' !== $email ) : ?>
+			<p class="chkm-sent-to">
+				<?php
+				/* translators: %s: email address, partly hidden */
+				echo esc_html( sprintf( __( 'Sent to %s', 'checkmate-checkin' ), chkm_mask_email( $email ) ) );
+				?>
+			</p>
+		<?php endif; ?>
+		<p class="chkm-note"><?php esc_html_e( 'Take a screenshot now, or download the code, in case the email or text doesn\'t arrive.', 'checkmate-checkin' ); ?></p>
+		<a class="chkm-button chkm-button-secondary" data-chkm-pickup-download href="<?php echo esc_url( $png ); ?>" download="<?php echo esc_attr( 'pickup-code-' . preg_replace( '/[^A-Za-z0-9]/', '', $code ) . '.png' ); ?>" data-code="<?php echo esc_attr( $code ); ?>" data-title="<?php echo esc_attr( $event->title ); ?>" data-label="<?php esc_attr_e( 'Pickup code', 'checkmate-checkin' ); ?>" data-names="<?php echo esc_attr( implode( ', ', (array) $result['names'] ) ); ?>"><?php esc_html_e( 'Download pickup code', 'checkmate-checkin' ); ?></a>
+		<?php chkm_page_script( CHKM_URL . 'assets/pickup-download.js?ver=' . CHKM_VERSION . '.' . (int) @filemtime( CHKM_DIR . 'assets/pickup-download.js' ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- a missing file just gets no time. ?>
+		<?php if ( $guest && (int) ( $result['resends'] ?? 0 ) < 3 ) : ?>
+			<details class="chkm-fix-email"<?php echo 'bad' === $notice ? ' open' : ''; ?>>
+				<summary><?php echo '' !== $email ? esc_html__( 'Wrong address? Fix it', 'checkmate-checkin' ) : esc_html__( 'Email me this code', 'checkmate-checkin' ); ?></summary>
+				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-form">
+					<?php chkm_checkin_form_fields( $event, 'chkm_pickup_resend' ); ?>
+					<input type="hidden" name="chkm_r" value="<?php echo esc_attr( $token ); ?>">
+					<label><span><?php esc_html_e( 'Email', 'checkmate-checkin' ); ?></span>
+						<input type="email" name="email" autocomplete="email" inputmode="email" required></label>
+					<button type="submit" class="chkm-button"><?php echo '' !== $email ? esc_html__( 'Send again', 'checkmate-checkin' ) : esc_html__( 'Send', 'checkmate-checkin' ); ?></button>
+				</form>
+			</details>
+		<?php endif; ?>
+	</div>
 	<?php
 }

@@ -168,7 +168,7 @@ Don't want an account? Open **Check in as a guest, without an account** (on a ch
 
 <img src="images/guest-checkin-form.png" alt="The guest check-in form: each child's name, age and school grade, then your name, mobile phone and optional email" width="300">
 
-You get a pickup code by text (and by email, if you typed one), and the screen shows each child's room. We ask the age only to choose the room, and don't keep it. Nothing is saved, so you type everyone again next time: choose **I'm new** instead to be remembered. If no room fits, the screen asks you to see a staff member.
+You get a pickup code by text (and by email, if you typed one), and the screen shows each child's room and the code with its QR code. The screen also says which address the email went to (for example **Sent to j…@gmail.com**): if you mistyped it, tap **Wrong address? Fix it**, type it again and tap **Send again**. With no email typed, **Email me this code** sends it now. Take a screenshot, or tap **Download pickup code** to save a picture of the code and its QR code to your phone. The email shows the QR code too, so staff can scan it from your inbox at pick-up. We ask the age only to choose the room, and don't keep it. Nothing is saved, so you type everyone again next time: choose **I'm new** instead to be remembered. If no room fits, the screen asks you to see a staff member.
 
 <img src="images/guest-checkin-done.png" alt="A guest's check-in: Olivia Hart checked in to Preschool, with pickup code 4BAQ" width="300">
 
