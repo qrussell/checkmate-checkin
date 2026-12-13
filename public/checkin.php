@@ -170,7 +170,7 @@ add_action( 'admin_post_nopriv_chkm_pickup_png', 'chkm_handle_pickup_png' );
 /** Download: the pickup code of a just-finished check-in as a QR code image. */
 function chkm_handle_pickup_png() {
 	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- a download named by the result's own secret token.
-	$event  = chkm_get_event( absint( $_GET['event_id'] ?? 0 ) );
+	$event  = chkm_get_event( isset( $_GET['event_id'] ) ? absint( wp_unslash( $_GET['event_id'] ) ) : 0 );
 	$token  = isset( $_GET['chkm_r'] ) ? (string) wp_unslash( $_GET['chkm_r'] ) : '';
 	// phpcs:enable
 	$result = $event ? chkm_checkin_result_by_token( $event, $token ) : null;
