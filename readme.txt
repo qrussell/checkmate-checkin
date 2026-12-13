@@ -4,7 +4,7 @@ Tags: check-in, event registration, attendance, qr code, kids check-in
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.0-beta.13
+Stable tag: 0.1.0-beta.14
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -78,6 +78,17 @@ English and Spanish (Spain es_ES, and Mexico and Latin America es_MX). CheckMate
 Open the event (or Settings, for the front door code) and use "Make a new secret URL". The old URL and printed QR codes stop working at once; print the new code.
 
 == Changelog ==
+
+= 0.1.0-beta.14 =
+* Preview release of 0.1.0 for testing.
+* Feature: My family and Serving modes, a Menu tab with Sign out, and the family pass with each child's status on Home.
+* Feature: big Scan, Who's here and Check out buttons for staff, one Scan for passes, pickup codes and door codes, and a shorter Who's here with Find a name.
+* Feature: hand a staff phone to a parent at the classroom door.
+* Feature: door scan Off, Optional or Required per activity; kiosks at a classroom door; check in on your own phone from the kiosk with a one-time door code.
+* Feature: guests see where their pickup code was emailed, can fix the address, and download the code with its QR code; pickup emails show the QR code.
+* Feature: clearer Messages (cards, As a parent / As staff, You're writing as), urgent messages and delivery badges, and sending no longer waits.
+* Fix: app notifications on iPhone and iPad, and email when a parent's phones refuse notifications.
+* Fix: sign-in on hosts whose page cache can't skip CheckMate, such as GoDaddy Managed WordPress.
 
 = 0.1.0-beta.13 =
 * Preview release of 0.1.0 for testing.
