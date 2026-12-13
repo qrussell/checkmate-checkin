@@ -61,7 +61,7 @@ Go to **CheckMate → Settings**:
 - **Google sign-in** (optional): in Google Cloud Console, under **APIs & Services → [Credentials](https://console.cloud.google.com/apis/credentials)** (the settings box links there), create an OAuth client ID of type **Web application**. Copy the redirect URI shown under **Continue with Google** (with the **Copy** button) into **Authorized redirect URIs** exactly as shown, including https, www or no www, and the slash at the end, then paste the client ID and secret into CheckMate. Google only accepts https addresses on a public domain, and CheckMate warns you when the site's address won't work. If Google shows **Error 400: redirect_uri_mismatch**, the two addresses differ; Google can also take a few minutes to apply a change.
 - **Emergency access second approval** (optional, off by default): makes an admin's emergency access to a workspace wait for a second admin. Changing it emails every Administrator and CheckMate Manager.
 - **Text messages**: leave Off to use app notifications and email only, or choose Twilio (Account SID, Auth Token and number) or Telnyx (API key and number) to send from.
-- **When the plugin is deleted**: leave unticked so records survive a reinstall.
+- **When the plugin is deleted**: leave unticked so records survive a reinstall. Tick it and **Also delete the accounts that only have CheckMate roles** to remove CheckMate completely (see below).
 - **Front door QR code**: one code that lists every open activity. Print it for a permanent sign. Keep the address off public web pages, since it contains a secret key.
 
 ### 5. Workspaces and people
@@ -124,4 +124,12 @@ Still stuck? See [Reporting issues](CONTRIBUTING.md#reporting-a-bug).
 
 ## Uninstalling
 
-Deactivating keeps everything. Deleting the plugin removes its roles, the secret key and the text message credentials. Records (households, activities, registrations, attendance) are deleted only if **When the plugin is deleted** was ticked in CheckMate → Settings.
+Deactivating keeps everything. What deleting the plugin (Plugins → Delete) removes depends on two boxes under CheckMate → Settings → **When the plugin is deleted**:
+
+| | Removed |
+|---|---|
+| Always | The CheckMate roles and capabilities, the secret keys and stored credentials (Google, texts, Turnstile, app notifications, QZ Tray), phones registered for notifications, and every scheduled job. People left with no role become Subscribers. |
+| **Delete all CheckMate data** ticked | Also every CheckMate table (organizations, workspaces, activities, registrations, households, members, attendance, messages, the change log), every CheckMate setting and saved value on the site and on user accounts, member photos, home screen icons, and the logos CheckMate uploaded or points to, unless the rest of the site uses them (site logo or icon, a featured image, an image in a page). |
+| **Also delete the accounts that only have CheckMate roles** ticked too | Also the WordPress accounts whose only roles are CheckMate Member or CheckMate Manager, and sign-ups still waiting for approval. Anyone with another role (Administrator, Editor, Subscriber, a role from another plugin) is kept and loses only their CheckMate role and data. Posts written by a deleted account go to the administrator who deletes the plugin. On multisite, people are only removed from that site. |
+
+Pages you made that hold CheckMate shortcodes are your content and stay. Accounts that an earlier CheckMate version already turned into Subscribers can't be told apart from other Subscribers, so they stay. Nothing here can be undone: to keep your setup and families, download them first under CheckMate → Move to a new site.

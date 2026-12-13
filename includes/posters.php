@@ -2130,6 +2130,7 @@ function chkm_handle_poster_logo_upload() {
 	if ( is_wp_error( $id ) ) {
 		wp_die( esc_html( $id->get_error_message() ), 400 );
 	}
+	chkm_mark_media( (int) $id );
 	$all              = (array) get_option( CHKM_POSTER_STYLE_OPTION, array() );
 	$style            = chkm_poster_style_for( $key );
 	$style['logo']    = 'own';

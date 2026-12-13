@@ -17,29 +17,30 @@ define( 'CHKM_SETTINGS_OPTION', 'chkm_settings' );
 /**
  * Saved settings merged over the defaults.
  *
- * @return array{delete_on_uninstall: bool, self_serve: bool, self_serve_limit: int, offline: bool, offline_days: int, photos: bool, screening_days: int, proxy: string, proxy_ips: string, keep_attendance: int, keep_slips: int, keep_messages: int, keep_log: int, code_refresh: string, code_refresh_email: bool}
+ * @return array{delete_on_uninstall: bool, delete_users_on_uninstall: bool, self_serve: bool, self_serve_limit: int, offline: bool, offline_days: int, photos: bool, screening_days: int, proxy: string, proxy_ips: string, keep_attendance: int, keep_slips: int, keep_messages: int, keep_log: int, code_refresh: string, code_refresh_email: bool}
  */
 function chkm_get_settings() {
 	$saved = get_option( CHKM_SETTINGS_OPTION, array() );
 	return array_merge(
 		array(
-			'delete_on_uninstall' => false,
-			'self_serve'          => false,
-			'organizations'       => false,
-			'self_serve_limit'    => 2,
-			'emergency_approval'  => false,
-			'offline'             => false,
-			'offline_days'        => 7,
-			'photos'              => false,
-			'screening_days'      => 14,
-			'proxy'               => 'none',
-			'proxy_ips'           => '',
-			'keep_attendance'     => 0,
-			'keep_slips'          => 0,
-			'keep_messages'       => 0,
-			'keep_log'            => 0,
-			'code_refresh'        => 'never',
-			'code_refresh_email'  => true,
+			'delete_on_uninstall'       => false,
+			'delete_users_on_uninstall' => false,
+			'self_serve'                => false,
+			'organizations'             => false,
+			'self_serve_limit'          => 2,
+			'emergency_approval'        => false,
+			'offline'                   => false,
+			'offline_days'              => 7,
+			'photos'                    => false,
+			'screening_days'            => 14,
+			'proxy'                     => 'none',
+			'proxy_ips'                 => '',
+			'keep_attendance'           => 0,
+			'keep_slips'                => 0,
+			'keep_messages'             => 0,
+			'keep_log'                  => 0,
+			'code_refresh'              => 'never',
+			'code_refresh_email'        => true,
 		),
 		is_array( $saved ) ? $saved : array()
 	);
@@ -257,23 +258,24 @@ function chkm_sanitize_settings( $input ) {
 		chkm_assign_workspaces_to_main_org();
 	}
 	return array(
-		'organizations'       => $orgs_on,
-		'delete_on_uninstall' => ! empty( $input['delete_on_uninstall'] ),
-		'self_serve'          => ! empty( $input['self_serve'] ),
-		'self_serve_limit'    => max( 1, min( 20, absint( $input['self_serve_limit'] ?? 2 ) ) ),
-		'emergency_approval'  => ! empty( $input['emergency_approval'] ),
-		'offline'             => ! empty( $input['offline'] ),
-		'offline_days'        => max( 1, min( 30, absint( $input['offline_days'] ?? 7 ) ) ),
-		'photos'              => ! empty( $input['photos'] ),
-		'screening_days'      => max( 1, min( 90, absint( $input['screening_days'] ?? 14 ) ) ),
-		'proxy'               => in_array( $input['proxy'] ?? 'none', array( 'none', 'cloudflare', 'custom' ), true ) ? $input['proxy'] : 'none',
-		'proxy_ips'           => implode( "\n", chkm_parse_proxy_list( (string) ( $input['proxy_ips'] ?? '' ) ) ),
-		'keep_attendance'     => chkm_clean_retention( $input['keep_attendance'] ?? 0 ),
-		'keep_slips'          => chkm_clean_retention( $input['keep_slips'] ?? 0 ),
-		'keep_messages'       => chkm_clean_retention( $input['keep_messages'] ?? 0 ),
-		'keep_log'            => chkm_clean_retention( $input['keep_log'] ?? 0 ),
-		'code_refresh'        => isset( chkm_code_refresh_modes()[ $input['code_refresh'] ?? '' ] ) ? $input['code_refresh'] : 'never',
-		'code_refresh_email'  => ! empty( $input['code_refresh_email'] ),
+		'organizations'             => $orgs_on,
+		'delete_on_uninstall'       => ! empty( $input['delete_on_uninstall'] ),
+		'delete_users_on_uninstall' => ! empty( $input['delete_on_uninstall'] ) && ! empty( $input['delete_users_on_uninstall'] ),
+		'self_serve'                => ! empty( $input['self_serve'] ),
+		'self_serve_limit'          => max( 1, min( 20, absint( $input['self_serve_limit'] ?? 2 ) ) ),
+		'emergency_approval'        => ! empty( $input['emergency_approval'] ),
+		'offline'                   => ! empty( $input['offline'] ),
+		'offline_days'              => max( 1, min( 30, absint( $input['offline_days'] ?? 7 ) ) ),
+		'photos'                    => ! empty( $input['photos'] ),
+		'screening_days'            => max( 1, min( 90, absint( $input['screening_days'] ?? 14 ) ) ),
+		'proxy'                     => in_array( $input['proxy'] ?? 'none', array( 'none', 'cloudflare', 'custom' ), true ) ? $input['proxy'] : 'none',
+		'proxy_ips'                 => implode( "\n", chkm_parse_proxy_list( (string) ( $input['proxy_ips'] ?? '' ) ) ),
+		'keep_attendance'           => chkm_clean_retention( $input['keep_attendance'] ?? 0 ),
+		'keep_slips'                => chkm_clean_retention( $input['keep_slips'] ?? 0 ),
+		'keep_messages'             => chkm_clean_retention( $input['keep_messages'] ?? 0 ),
+		'keep_log'                  => chkm_clean_retention( $input['keep_log'] ?? 0 ),
+		'code_refresh'              => isset( chkm_code_refresh_modes()[ $input['code_refresh'] ?? '' ] ) ? $input['code_refresh'] : 'never',
+		'code_refresh_email'        => ! empty( $input['code_refresh_email'] ),
 	);
 }
 
@@ -787,9 +789,25 @@ function chkm_render_settings_page() {
 					<td>
 						<label>
 							<input type="checkbox" name="<?php echo esc_attr( CHKM_SETTINGS_OPTION ); ?>[delete_on_uninstall]" value="1" <?php checked( $settings['delete_on_uninstall'] ); ?>>
-							<?php esc_html_e( 'Delete all organizations, workspaces, activities, registrations, households, members, attendance and the change log', 'checkmate-checkin' ); ?>
+							<?php esc_html_e( 'Delete all CheckMate data: organizations, workspaces, activities, registrations, households, members, attendance, messages, photos, the logos CheckMate uploaded, every CheckMate setting and the change log', 'checkmate-checkin' ); ?>
 						</label>
-						<p class="description"><?php esc_html_e( 'Off by default, so reinstalling keeps your records.', 'checkmate-checkin' ); ?></p>
+						<p class="description"><?php esc_html_e( 'Off by default, so reinstalling keeps your records. Pages you made that hold CheckMate shortcodes stay.', 'checkmate-checkin' ); ?></p>
+						<?php $chkm_only_users = count( chkm_checkmate_only_user_ids() ); ?>
+						<p>
+							<label>
+								<input type="checkbox" name="<?php echo esc_attr( CHKM_SETTINGS_OPTION ); ?>[delete_users_on_uninstall]" value="1" <?php checked( $settings['delete_users_on_uninstall'] ); ?>>
+								<?php
+								echo esc_html(
+									sprintf(
+										/* translators: %d: number of user accounts. */
+										_n( 'Also delete the %d account that only has CheckMate roles', 'Also delete the %d accounts that only have CheckMate roles', $chkm_only_users, 'checkmate-checkin' ),
+										$chkm_only_users
+									)
+								);
+								?>
+							</label>
+						</p>
+						<p class="description"><?php esc_html_e( 'Only with the box above. Deletes the WordPress accounts whose only roles are CheckMate Member or CheckMate Manager, for a site with no trace of CheckMate. Anyone with another role, such as Administrator, Editor or Subscriber, is kept, and loses only their CheckMate role. Posts of deleted accounts go to the administrator who deletes the plugin. This can\'t be undone: to keep your setup and families, download them first under CheckMate → Move to a new site.', 'checkmate-checkin' ); ?></p>
 					</td>
 				</tr>
 			</table>
