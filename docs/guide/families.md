@@ -44,18 +44,21 @@ Not now? Tap **×** on the card and it stays away for 30 days. Scan a QR code an
 
 ![The app in light and dark mode, and the Light, Dark and System choice](images/theme-switch.png)
 
+When you tap a button or link, a slim bar runs across the top of the screen and the button shows a spinner until the next screen opens, so you know CheckMate heard you; tapping again does nothing, so a check-in is never sent twice. If the connection is slow, a **Still working…** note after a few seconds suggests checking your signal and trying again.
+
 ## Notifications on your phone
 
 Turn on notifications and your pickup code, check-in confirmations, volunteer reminders and registration messages arrive on your phone right away, instead of by email. If someone else in your household checks the children in, you get a notification too.
 
 - On **Home**, the **Get notifications on this phone** card has a **Turn on notifications** button. Tap it, then **Allow** when your phone asks. You can also go to **Account** → **Notifications** → **Notification settings**.
 - **iPhone or iPad:** notifications only work in the installed app. Add the app to your Home Screen first (see above), open it from the new icon, then turn notifications on. The card shows **How to add the app** until you do.
-- **Send a test** on the Notifications screen checks that they arrive. **My devices** lists every phone or computer where you turned them on; **Remove** stops one.
+- **Send a test** on the Notifications screen checks that they arrive, and says what went wrong if one doesn't. **My devices** lists every phone or computer where you turned them on, when the last notification was sent to each, or why it failed; **Remove** stops one.
+- If every phone on your account stops taking notifications, CheckMate emails you instead, so you don't miss a message.
 - Signing out on a phone turns its notifications off, so a shared phone does not get your family's messages.
 
 <img src="images/member-notifications-card.png" alt="The Get notifications on this phone card on Home, with a Turn on notifications button" width="300"> <img src="images/member-notifications.png" alt="The Notifications screen: notifications on for this device, Send a test, Turn off, and My devices with a Remove button" width="300">
 
-- **Received at the door**: when staff check your children in at the classroom door, you hear that they arrived. On the Notifications screen, choose how: **App notification** (the default; by your family's email or text setting when this phone has notifications off), **Email**, **Text message** (when your organization sends texts) or **Don't tell me**. Each parent on a household chooses for themselves.
+- **Received at the door**: when staff check your children in at the classroom door, you hear that they arrived. On the Notifications screen, choose how: **App notification** (the default; by your family's email or text setting when this phone has notifications off), **Email**, **Text message** (when your organization sends texts) or **Don't tell me**. Each parent on a household chooses for themselves. If you choose **App notification** on a phone that has notifications off, CheckMate offers **Turn on notifications** (or, on an iPhone in Safari, **How to add the app**) before saving.
 
 <img src="images/member-door-received.png" alt="Received at the door on the Notifications screen: App notification, Email, Text message or Don't tell me" width="300">
 
@@ -181,9 +184,11 @@ If something happens while your children are checked in (a lockdown, severe weat
 
 ### Messages
 
-**Messages** in the app holds your conversation with each program you take part in. When staff write to you (an urgent message, "Received in class", a note such as "Could you bring a change of clothes?", or a message to every family), it shows there, with a card on **Home** while it is new. Every text or email ends with **Reply in the app** and a link that opens the conversation, even on a phone where you are not signed in. Type your reply and tap **Send reply**.
+**Messages** in the app holds your conversation with each program you take part in. When staff write to you (an urgent message, "Received in class", a note such as "Could you bring a change of clothes?", or a message to every family), it shows there, with a card on **Home** while it is new. Every text or email ends with **Reply in the app** and a link that opens the conversation, even on a phone where you are not signed in. Type your reply and tap **Send reply**. A message staff mark **Urgent** (your child is unwell, say) comes by app notification, text and email at once, whatever you chose, and is marked Urgent in the conversation.
 
 To write first, tap **Message the organizers**, choose the program and write your message. You can write to a program once you have registered, checked in or joined its team.
+
+<img src="images/member-message-organizers.png" alt="Message the organizers: choose the program, write your message and tap Send" width="300">
 
 The conversation is with the program's staff, not one person: its staff and leaders can all read it, and it is kept in the program's log. A message sent to every family comes to you privately, marked **To everyone**: nobody else sees your reply. If you'd rather not be notified of those, open **Group message notifications** and tap **Turn off** for that program; they still show under Messages, and messages written to you and urgent messages always notify you. For anything urgent, call or go to the room. Texted replies are not read: reply in the app.
 

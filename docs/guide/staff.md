@@ -26,6 +26,8 @@ Open the app at `your-site/checkmate/app/` (your admin may have given it a short
 | My workspaces | Everyone in a workspace | Each workspace; **Settings**, **People** and **Activities and posters** for the ones you manage |
 | Users, Notifications, Appearance, Account | As allowed | Settings, and a red **Sign out** at the bottom |
 
+<img src="images/staff-menu.png" alt="Menu in Serving mode: Home, My schedule, Sign up and Household, each workspace with Settings, People and Activities and posters, then Notifications, Account and Appearance" width="300">
+
 ## The Coordinator screen
 
 <img src="images/staff-coordinator.png" alt="The Coordinator screen: each activity with here now, check-ins, registered and waitlist counts" width="300">
@@ -63,7 +65,7 @@ For each person you see:
 - for an activity with a permission slip, who signed it for each child, or **No permission slip** in red;
 - a check-out form.
 
-**Message a parent.** Tap **Message parent** under a person to reach their family without leaving the room: **Please come to the room**, **Ready to be picked up**, **Bring supplies**, or your own words. It goes to the family's app first, and by text or email when they have no app notifications. The row then shows when you sent it, how it arrived and what it said, and the workspace **Log** keeps it. You need a role that may message people; a role limited to some rooms can message only those rooms' families. If your site has no texts set up and you may see contact details, **Text from my phone** opens your own messages app with the family's number and the message filled in: tap **Open my messages app**, then Send. The parent sees your own number, and the family's number is now on your phone.
+**Message a parent.** Tap **Message parent** under a person to reach their family without leaving the room: **Please come to the room**, **Ready to be picked up**, **Bring supplies**, or your own words. It goes to the family's app first, and by text or email when they have no app notifications. Tick **Urgent** when a parent must hear right away (a sick child, a child who can't be settled): it goes as an app notification, a text and an email together, whatever the family chose, and is marked Urgent (texts need Twilio or Telnyx; without them, call as well). Sending returns at once, and badges under the message show how it went out, such as **In app ✓ · Push sent · SMS skipped · Email skipped**; they show **Sending…** for a moment, and if nothing reached a phone or inbox they say so in red, so walk over or call. The row then shows when you sent it, how it arrived and what it said, and the workspace **Log** keeps it. You need a role that may message people; a role limited to some rooms can message only those rooms' families. If your site has no texts set up and you may see contact details, **Text from my phone** opens your own messages app with the family's number and the message filled in: tap **Open my messages app**, then Send. The parent sees your own number, and the family's number is now on your phone.
 
 <img src="images/staff-message-parent.png" alt="Who's here after messaging the Patel family: Message to Patel family: email, and under Riya Patel when it was sent and what it said" width="300">
 
@@ -84,6 +86,8 @@ For each person you see:
 - **New group message** (for roles with **Send group messages**, such as coordinators): choose who it goes to (families of everyone checked in to an activity now, everyone registered for it, with or without the waitlist, its volunteers on the upcoming schedule, every family of the workspace, or the team chat), write it and tap **Send group message**. Each family gets it in its own conversation, by app notification or email, never a text (use an urgent message when it can't wait). Nobody sees who else got it, and replies come back privately. **Group messages** lists what was sent; open one to see **Sent to · read by · replied** and each family's status, and tap a family to answer.
 
 <img src="images/staff-messages-inbox.png" alt="Messages for a coordinator: New group message and Message the organizers buttons, the team chats of three workspaces, and the Diaz family's conversation with a new reply" width="300">
+
+<img src="images/staff-team-chat.png" alt="Team: Kids Church. Jordan asks the team to pair two new volunteers with someone in Preschool, and Sam answers" width="300">
 
 <img src="images/staff-group-results.png" alt="A group message to every family of Kids Church: sent to 8, read by 1, replied 1, with each family's status" width="300">
 
