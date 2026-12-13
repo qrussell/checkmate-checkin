@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: CheckMate 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/qrussell/checkmate-checkin/issues\n"
-"POT-Creation-Date: 2026-12-13T02:08:42+00:00\n"
+"POT-Creation-Date: 2026-12-13T02:15:38+00:00\n"
 "PO-Revision-Date: 2026-12-07 00:00+0000\n"
 "Last-Translator: CheckMate\n"
 "Language-Team: Spanish\n"
@@ -68,7 +68,7 @@ msgstr "Cerrada"
 #: admin/settings.php:406 admin/setup.php:240 admin/setup.php:266
 #: admin/volunteers.php:54 admin/workspaces.php:116 includes/alerts.php:740
 #: includes/alerts.php:760 includes/alerts.php:827
-#: includes/conversations.php:1373 includes/notify-parent.php:221
+#: includes/conversations.php:1394 includes/notify-parent.php:224
 #: includes/posters.php:1559 includes/posters.php:1924
 #: includes/posters.php:2054 includes/posters.php:2104
 #: includes/practice.php:738 includes/ratios.php:289 includes/ratios.php:295
@@ -689,7 +689,7 @@ msgstr "Rechazar y eliminar"
 msgid "Household added. Add its people below."
 msgstr "Familia añadida. Añade abajo a sus miembros."
 
-#: admin/households.php:259 includes/conversations.php:1584
+#: admin/households.php:259 includes/conversations.php:1616
 #: includes/door-check.php:495 public/account.php:120 public/checkin.php:2510
 msgid "Saved."
 msgstr "Guardado."
@@ -5343,7 +5343,7 @@ msgid "Choose a room."
 msgstr "Elige una sala."
 
 #: includes/alerts.php:452 includes/alerts.php:864
-#: includes/conversations.php:1586
+#: includes/conversations.php:1618
 msgid "Write a message first."
 msgstr "Primero escribe un mensaje."
 
@@ -5352,7 +5352,7 @@ msgid "Nobody is checked in there right now."
 msgstr "Ahora mismo no hay nadie registrado allí."
 
 #: includes/alerts.php:481 includes/alerts.php:867
-#: includes/notify-parent.php:243
+#: includes/notify-parent.php:246
 msgid "The message could not be saved. Please try again."
 msgstr "No se pudo guardar el mensaje. Inténtalo de nuevo."
 
@@ -5483,8 +5483,8 @@ msgstr "El chat del equipo (titular, coordinadores, personal y voluntarios)"
 #. translators: %s: workspace name
 #. translators: %s: workspace or activity name
 #. translators: %s: family
-#: includes/broadcasts.php:234 includes/conversations.php:941
-#: includes/conversations.php:1211
+#: includes/broadcasts.php:234 includes/conversations.php:944
+#: includes/conversations.php:1232
 #, php-format
 msgid "Message from %s"
 msgstr "Mensaje de %s"
@@ -5574,14 +5574,15 @@ msgstr "Un encargado: las familias muestran su pase"
 msgid "Families on their phones (no attendant)"
 msgstr "Las familias en su teléfono (sin encargado)"
 
-#: includes/conversations.php:68 includes/conversations.php:1563
-#: includes/notify-parent.php:375 includes/privacy.php:564
+#: includes/conversations.php:68 includes/conversations.php:1595
+#: includes/notify-parent.php:401 includes/privacy.php:564
 #: includes/privacy.php:580 public/app-alerts.php:280
 #: public/app-messages.php:436
 msgid "Message"
 msgstr "Mensaje"
 
-#: includes/conversations.php:69
+#: includes/conversations.php:69 includes/messages.php:272
+#: includes/messages.php:315 includes/notify-parent.php:430
 msgid "Urgent"
 msgstr "Urgente"
 
@@ -5602,7 +5603,7 @@ msgid "Family"
 msgstr "Familia"
 
 #. translators: 1: message, 2: staff member's name
-#: includes/conversations.php:943
+#: includes/conversations.php:946
 #, php-format
 msgid ""
 "%1$s\n"
@@ -5614,25 +5615,25 @@ msgstr ""
 "Enviado por %2$s."
 
 #. translators: %s: link
-#: includes/conversations.php:972
+#: includes/conversations.php:993
 #, php-format
 msgid "Reply in the app: %s"
 msgstr "Responde en la app: %s"
 
-#: includes/conversations.php:1185 includes/conversations.php:1255
-#: includes/conversations.php:1578
+#: includes/conversations.php:1206 includes/conversations.php:1276
+#: includes/conversations.php:1610
 msgid "Write your reply first."
 msgstr "Primero escribe tu respuesta."
 
-#: includes/conversations.php:1188 includes/conversations.php:1258
-#: includes/conversations.php:1579 public/app-messages.php:650
+#: includes/conversations.php:1209 includes/conversations.php:1279
+#: includes/conversations.php:1611 public/app-messages.php:659
 msgid "This conversation is closed. Please contact the organizers directly."
 msgstr ""
 "Esta conversación está cerrada. Comunícate directamente con los "
 "organizadores."
 
-#: includes/conversations.php:1191 includes/conversations.php:1261
-#: includes/conversations.php:1580
+#: includes/conversations.php:1212 includes/conversations.php:1282
+#: includes/conversations.php:1612
 msgid ""
 "You sent several replies just now. Please wait a few minutes, or speak to a "
 "staff member."
@@ -5640,56 +5641,56 @@ msgstr ""
 "Acabas de enviar varias respuestas. Espera unos minutos o habla con alguien "
 "del personal."
 
-#: includes/conversations.php:1195 includes/conversations.php:1264
-#: includes/conversations.php:1581
+#: includes/conversations.php:1216 includes/conversations.php:1285
+#: includes/conversations.php:1613
 msgid "Your reply could not be saved. Please try again."
 msgstr "No se pudo guardar tu respuesta. Inténtalo de nuevo."
 
 #. translators: 1: people the conversation is about, 2: the message
-#: includes/conversations.php:1214
+#: includes/conversations.php:1235
 #, php-format
 msgid "About %1$s: %2$s"
 msgstr "Sobre %1$s: %2$s"
 
 #. translators: %s: workspace
-#: includes/conversations.php:1273 public/app-messages.php:543
+#: includes/conversations.php:1294 public/app-messages.php:543
 #, php-format
 msgid "Team: %s"
 msgstr "Equipo: %s"
 
-#: includes/conversations.php:1575
+#: includes/conversations.php:1607
 msgid "Sent. The staff will see your reply."
 msgstr "Enviado. El personal verá tu respuesta."
 
-#: includes/conversations.php:1576
+#: includes/conversations.php:1608
 msgid "Sent to the family."
 msgstr "Enviado a la familia."
 
-#: includes/conversations.php:1577
+#: includes/conversations.php:1609
 msgid "Sent to the team."
 msgstr "Enviado al equipo."
 
-#: includes/conversations.php:1582
+#: includes/conversations.php:1614
 msgid "Archived. A new message brings it back."
 msgstr "Archivada. Un mensaje nuevo la devuelve a la bandeja."
 
-#: includes/conversations.php:1583
+#: includes/conversations.php:1615
 msgid "Back in the inbox."
 msgstr "De vuelta en la bandeja de entrada."
 
-#: includes/conversations.php:1585
+#: includes/conversations.php:1617
 msgid "Your group message was sent. Each reply comes back to you privately."
 msgstr "Tu mensaje de grupo se envió. Cada respuesta te llega en privado."
 
-#: includes/conversations.php:1587
+#: includes/conversations.php:1619
 msgid "Nobody matches that choice."
 msgstr "Nadie coincide con esa opción."
 
-#: includes/conversations.php:1588 public/app-messages.php:392
+#: includes/conversations.php:1620 public/app-messages.php:392
 msgid "You may not send a group message there."
 msgstr "No puedes enviar un mensaje de grupo ahí."
 
-#: includes/conversations.php:1589
+#: includes/conversations.php:1621
 msgid "Choose who it goes to."
 msgstr "Elige a quién va dirigido."
 
@@ -5797,7 +5798,7 @@ msgstr "%1$s dejó %2$s. Ya no puede verla ni editarla."
 msgid "%1$s left %2$s"
 msgstr "%1$s dejó %2$s"
 
-#: includes/db.php:756
+#: includes/db.php:757
 msgid "My organization"
 msgstr "Mi organización"
 
@@ -5843,11 +5844,20 @@ msgstr "Estación del personal"
 msgid "Only staff can verify children at the door."
 msgstr "Solo el personal puede verificar a los niños en la puerta."
 
-#: includes/door-check.php:492 includes/door-check.php:501
+#: includes/door-check.php:492 includes/door-check.php:504
 msgid "Received at the door"
 msgstr "Recibido en la puerta"
 
 #: includes/door-check.php:497
+msgid ""
+"None of your phones has notifications on yet, so these come by your family's "
+"email or text setting until one does. Turn notifications on above."
+msgstr ""
+"Ninguno de tus teléfonos tiene las notificaciones activadas todavía, así que "
+"estos avisos llegan por el correo o los mensajes de texto de tu familia "
+"hasta que uno las tenga. Activa las notificaciones arriba."
+
+#: includes/door-check.php:500
 msgid ""
 "When you check your children in on your phone, staff check them in again at "
 "the classroom door. Tell me they arrived by:"
@@ -5855,7 +5865,7 @@ msgstr ""
 "Cuando registras la entrada de tus hijos en tu teléfono, el personal la "
 "verifica otra vez en la puerta de la sala. Avísame que llegaron por:"
 
-#: includes/door-check.php:506
+#: includes/door-check.php:509
 msgid ""
 "When this phone has notifications off, it comes by your family's email or "
 "text setting."
@@ -5863,102 +5873,114 @@ msgstr ""
 "Cuando este teléfono tiene las notificaciones apagadas, llega por el correo "
 "o mensaje de texto que eligió tu familia."
 
-#: includes/door-check.php:511 public/account.php:1257 public/checkin.php:2603
+#: includes/door-check.php:517 public/app-push.php:21
+msgid "Turn on notifications"
+msgstr "Activar notificaciones"
+
+#: includes/door-check.php:518 public/app-push.php:22
+msgid "How to add the app"
+msgstr "Cómo añadir la app"
+
+#: includes/door-check.php:519
+msgid "Save anyway"
+msgstr "Guardar de todos modos"
+
+#: includes/door-check.php:522 public/account.php:1257 public/checkin.php:2603
 #: public/checkin.php:2702
 msgid "Save"
 msgstr "Guardar"
 
 #. translators: %s: room
-#: includes/door-check.php:529 includes/door-check.php:660
+#: includes/door-check.php:540 includes/door-check.php:671
 #, php-format
 msgid "Checked in for %s"
 msgstr "Registrado para %s"
 
-#: includes/door-check.php:531
+#: includes/door-check.php:542
 msgid "Not verified at the door yet"
 msgstr "Aún sin verificar en la puerta"
 
 #. translators: 1: staff name, 2: time
-#: includes/door-check.php:540
+#: includes/door-check.php:551
 #, php-format
 msgid "Verified by %1$s at %2$s"
 msgstr "Verificado por %1$s a las %2$s"
 
-#: includes/door-check.php:540
+#: includes/door-check.php:551
 msgid "Verified"
 msgstr "Verificado"
 
-#: includes/door-check.php:564
+#: includes/door-check.php:575
 msgid "I'm at the door of"
 msgstr "Estoy en la puerta de"
 
-#: includes/door-check.php:566
+#: includes/door-check.php:577
 msgid "Any room"
 msgstr "Cualquier sala"
 
-#: includes/door-check.php:571
+#: includes/door-check.php:582
 msgid "Set"
 msgstr "Guardar"
 
-#: includes/door-check.php:588
+#: includes/door-check.php:599
 #, php-format
 msgid "%d child verified at the door."
 msgid_plural "%d children verified at the door."
 msgstr[0] "%d niño verificado en la puerta."
 msgstr[1] "%d niños verificados en la puerta."
 
-#: includes/door-check.php:589
+#: includes/door-check.php:600
 msgid "Nothing changed: they were already verified."
 msgstr "No cambió nada: ya estaban verificados."
 
-#: includes/door-check.php:643
+#: includes/door-check.php:654
 msgid "At the door"
 msgstr "En la puerta"
 
-#: includes/door-check.php:654
+#: includes/door-check.php:665
 msgid "Not checked in"
 msgstr "Sin registrar la entrada"
 
-#: includes/door-check.php:655
+#: includes/door-check.php:666
 msgid "Do not let them in until they are checked in."
 msgstr "No lo dejes entrar hasta que tenga la entrada registrada."
 
 #. translators: %s: room
-#: includes/door-check.php:662
+#: includes/door-check.php:673
 #, php-format
 msgid "Not this room (%s)."
 msgstr "No es esta sala (%s)."
 
 #. translators: %s: room
-#: includes/door-check.php:666 includes/door-check.php:672
+#: includes/door-check.php:677 includes/door-check.php:683
 #, php-format
 msgid "OK to enter %s"
 msgstr "Puede entrar a %s"
 
 #. translators: %s: room
-#: includes/door-check.php:666 includes/door-check.php:672
+#: includes/door-check.php:677 includes/door-check.php:683
 msgid "OK to enter"
 msgstr "Puede entrar"
 
 #. translators: %s: staff name
-#: includes/door-check.php:668
+#: includes/door-check.php:679
 #, php-format
 msgid "Already verified by %s."
 msgstr "Ya lo verificó %s."
 
-#: includes/door-check.php:673
+#: includes/door-check.php:684
 msgid "Checked in by the family. Tap Verify when they go in."
 msgstr "La familia registró su entrada. Toca Verificar cuando entre."
 
-#: includes/door-check.php:673
+#: includes/door-check.php:684
 msgid "Checked in."
 msgstr "Entrada registrada."
 
-#: includes/door-check.php:696
+#: includes/door-check.php:707
 msgid "Verify and let in"
 msgstr "Verificar y dejar entrar"
 
-#: includes/door-check.php:698
+#: includes/door-check.php:709
 #, php-format
 msgid "Verify all %d and let in"
 msgstr "Verificar a los %d y dejar entrar"
@@ -6343,6 +6365,74 @@ msgstr "Imprimiendo etiquetas…"
 msgid "Open the link"
 msgstr "Abrir el enlace"
 
+#: includes/messages.php:246
+msgid "Practice: nothing sent"
+msgstr "Práctica: no se envió nada"
+
+#: includes/messages.php:253
+msgid "Push sent"
+msgstr "Notificación enviada"
+
+#: includes/messages.php:254
+msgid "Push failed"
+msgstr "Notificación fallida"
+
+#: includes/messages.php:255
+msgid "No push (notifications off)"
+msgstr "Sin notificación (desactivadas)"
+
+#: includes/messages.php:258
+msgid "SMS sent"
+msgstr "SMS enviado"
+
+#: includes/messages.php:259
+msgid "SMS failed"
+msgstr "SMS fallido"
+
+#: includes/messages.php:260
+msgid "SMS skipped"
+msgstr "SMS omitido"
+
+#: includes/messages.php:264
+msgid "Email sent"
+msgstr "Correo enviado"
+
+#: includes/messages.php:265
+msgid "Email failed"
+msgstr "Correo fallido"
+
+#: includes/messages.php:266
+msgid "Email skipped"
+msgstr "Correo omitido"
+
+#: includes/messages.php:277 includes/messages.php:321
+msgid "In app ✓"
+msgstr "En la app ✓"
+
+#: includes/messages.php:306
+msgid "Not confirmed"
+msgstr "Sin confirmar"
+
+#: includes/messages.php:307
+msgid ""
+"Sending did not finish, so it may not have reached them: walk over or call "
+"them."
+msgstr ""
+"El envío no terminó, así que puede que no les haya llegado: ve a buscarlos o "
+"llámalos."
+
+#: includes/messages.php:311
+msgid "How it was delivered"
+msgstr "Cómo se entregó"
+
+#: includes/messages.php:325 public/app-alerts.php:406
+msgid "Sending…"
+msgstr "Enviando…"
+
+#: includes/messages.php:335
+msgid "Not delivered to their phone or email: walk over or call them."
+msgstr "No llegó a su teléfono ni a su correo: ve a buscarlos o llámalos."
+
 #: includes/notify-parent.php:42
 msgid "Please come to the room"
 msgstr "Por favor, ven a la sala"
@@ -6374,36 +6464,40 @@ msgid ""
 msgstr ""
 "¿Puedes traer un pañal o una muda de ropa para {name} a {room}? ¡Gracias!"
 
-#: includes/notify-parent.php:88 includes/notify-parent.php:299
+#: includes/notify-parent.php:88 includes/notify-parent.php:313
 msgid "practice: nothing was sent"
 msgstr "práctica: no se envió nada"
 
-#: includes/notify-parent.php:92
+#: includes/notify-parent.php:91
+msgid "sending"
+msgstr "enviando"
+
+#: includes/notify-parent.php:95
 msgid "app notification"
 msgstr "notificación de la app"
 
-#: includes/notify-parent.php:95
+#: includes/notify-parent.php:98
 msgid "text"
 msgstr "mensaje de texto"
 
-#: includes/notify-parent.php:98
+#: includes/notify-parent.php:101
 msgid "email"
 msgstr "correo"
 
-#: includes/notify-parent.php:100
+#: includes/notify-parent.php:103
 msgid "could not be delivered"
 msgstr "no se pudo entregar"
 
-#: includes/notify-parent.php:218 public/checkin.php:960
+#: includes/notify-parent.php:221 public/checkin.php:960
 #: public/checkin.php:1032
 msgid "That check-in was not found."
 msgstr "No se encontró esa entrada."
 
-#: includes/notify-parent.php:228
+#: includes/notify-parent.php:231
 msgid "Pick a message or write one first."
 msgstr "Elige un mensaje o escribe uno primero."
 
-#: includes/notify-parent.php:237
+#: includes/notify-parent.php:240
 msgid ""
 "This family has no app or email we can reach. Use \"Text from my phone\" or "
 "call them."
@@ -6411,7 +6505,7 @@ msgstr ""
 "Esta familia no tiene app ni correo con los que podamos contactarla. Usa "
 "«Enviar mensaje de texto desde mi móvil» o llámales."
 
-#: includes/notify-parent.php:238
+#: includes/notify-parent.php:241
 msgid ""
 "This family has no app, email or text we can reach. Call them, or ask at the "
 "welcome desk."
@@ -6419,23 +6513,23 @@ msgstr ""
 "No podemos contactar a esta familia por la app, correo ni mensaje de texto. "
 "Llámalos o pregunta en la recepción."
 
-#: includes/notify-parent.php:278
+#: includes/notify-parent.php:292
 msgid "Texting from your phone is not available for this family."
 msgstr ""
 "Enviar un mensaje de texto desde tu móvil no está disponible para esta "
 "familia."
 
-#: includes/notify-parent.php:299
+#: includes/notify-parent.php:313
 msgid "text from staff phone"
 msgstr "mensaje de texto desde el móvil del personal"
 
 #. translators: %s: family name
-#: includes/notify-parent.php:331
+#: includes/notify-parent.php:345
 #, php-format
 msgid "Open my messages app to text %s"
 msgstr "Abrir mi app de mensajes para escribir a %s"
 
-#: includes/notify-parent.php:335
+#: includes/notify-parent.php:349
 msgid ""
 "The message and their number are filled in. Nothing is sent until you tap "
 "Send. It comes from your own number."
@@ -6443,29 +6537,35 @@ msgstr ""
 "El mensaje y su número ya están escritos. No se envía nada hasta que toques "
 "Enviar. Sale de tu propio número."
 
+#. translators: 1: time, 2: staff member, 3: message
+#: includes/notify-parent.php:376
+#, php-format
+msgid "Messaged at %1$s by %2$s: \"%3$s\""
+msgstr "Mensaje enviado a las %1$s por %2$s: \"%3$s\""
+
 #. translators: 1: time, 2: staff member, 3: how it arrived, 4: message
-#: includes/notify-parent.php:358
+#: includes/notify-parent.php:383
 #, php-format
 msgid "Messaged at %1$s by %2$s (%3$s): \"%4$s\""
 msgstr "Mensaje enviado a las %1$s por %2$s (%3$s): \"%4$s\""
 
-#: includes/notify-parent.php:370
+#: includes/notify-parent.php:396
 msgid "Message parent"
 msgstr "Mensaje a los padres"
 
-#: includes/notify-parent.php:381
+#: includes/notify-parent.php:407
 msgid "Your own words (optional, replaces the one chosen)"
 msgstr "Tus propias palabras (opcional, reemplaza el mensaje elegido)"
 
-#: includes/notify-parent.php:383 public/app-messages.php:635
+#: includes/notify-parent.php:410 public/app-messages.php:641
 msgid "Send to the family"
 msgstr "Enviar a la familia"
 
-#: includes/notify-parent.php:385
+#: includes/notify-parent.php:412
 msgid "Text from my phone"
 msgstr "Enviar mensaje de texto desde mi móvil"
 
-#: includes/notify-parent.php:386
+#: includes/notify-parent.php:413
 msgid ""
 "Send goes to their app or email. Texts are not set up for this site, so "
 "\"Text from my phone\" opens your messages app with their number and the "
@@ -6476,12 +6576,31 @@ msgstr ""
 "tu app de mensajes con su número y el mensaje ya escritos; sale de tu propio "
 "número."
 
-#: includes/notify-parent.php:388
+#: includes/notify-parent.php:415
 msgid ""
 "Goes to their app first; if they have no app notifications, by text or email."
 msgstr ""
 "Llega primero a su app; si no tienen notificaciones de la app, por mensaje "
 "de texto o correo."
+
+#: includes/notify-parent.php:435
+msgid ""
+"Sends an app notification, a text and an email together, whatever the family "
+"prefers. For a sick or upset child."
+msgstr ""
+"Envía una notificación de la app, un mensaje de texto y un correo a la vez, "
+"sin importar lo que prefiera la familia. Para un niño enfermo o que no se "
+"calma."
+
+#: includes/notify-parent.php:436
+msgid ""
+"Sends an app notification and an email together, whatever the family "
+"prefers. Texts are not set up for this site, so also call or text them "
+"yourself."
+msgstr ""
+"Envía una notificación de la app y un correo a la vez, sin importar lo que "
+"prefiera la familia. Los mensajes de texto no están configurados en este "
+"sitio, así que también llámalos o escríbeles tú."
 
 #. translators: %s: event name
 #: includes/notify.php:168
@@ -7675,7 +7794,7 @@ msgstr ""
 #: public/app-messages.php:145 public/app-messages.php:231
 #: public/app-messages.php:351 public/app-messages.php:389
 #: public/app-messages.php:450 public/app-messages.php:548
-#: public/app-messages.php:691 public/app.php:258
+#: public/app-messages.php:700 public/app.php:258
 msgid "Messages"
 msgstr "Mensajes"
 
@@ -8042,6 +8161,44 @@ msgstr "Un momento…"
 #: includes/push.php:809
 msgid "That did not work. Try again."
 msgstr "No funcionó. Inténtalo de nuevo."
+
+#: includes/push.php:810
+msgid ""
+"Notifications are not on for this phone yet, so these would come by your "
+"family's email or text setting instead. Turn them on now?"
+msgstr ""
+"Las notificaciones aún no están activadas en este teléfono, así que estos "
+"avisos llegarían por el correo o los mensajes de texto de tu familia. "
+"¿Activarlas ahora?"
+
+#: includes/push.php:811
+msgid ""
+"On iPhone and iPad, notifications work only in the app added to your Home "
+"Screen. Add it, open it from the Home Screen, sign in and turn notifications "
+"on. Until then these come by your family's email or text setting."
+msgstr ""
+"En iPhone y iPad, las notificaciones solo funcionan en la app agregada a tu "
+"pantalla de inicio. Agrégala, ábrela desde la pantalla de inicio, inicia "
+"sesión y activa las notificaciones. Mientras tanto, estos avisos llegan por "
+"el correo o los mensajes de texto de tu familia."
+
+#: includes/push.php:812
+msgid ""
+"Notifications are blocked for this app, so these would come by your family's "
+"email or text setting. Allow notifications in your phone's Settings, then "
+"come back."
+msgstr ""
+"Las notificaciones están bloqueadas para esta app, así que estos avisos "
+"llegarían por el correo o los mensajes de texto de tu familia. Permite las "
+"notificaciones en la Configuración de tu teléfono y vuelve."
+
+#: includes/push.php:813
+msgid ""
+"This browser cannot show notifications, so these would come by your family's "
+"email or text setting."
+msgstr ""
+"Este navegador no puede mostrar notificaciones, así que estos avisos "
+"llegarían por el correo o los mensajes de texto de tu familia."
 
 #. translators: %d: children per adult
 #: includes/ratios.php:59
@@ -10161,10 +10318,6 @@ msgid_plural "Send now to %d families"
 msgstr[0] "Enviar ahora a %d familia"
 msgstr[1] "Enviar ahora a %d familias"
 
-#: public/app-alerts.php:406
-msgid "Sending…"
-msgstr "Enviando…"
-
 #: public/app-alerts.php:421
 msgid "That message is not open to you here."
 msgstr "No tienes acceso a ese mensaje aquí."
@@ -10449,7 +10602,7 @@ msgstr ""
 msgid "Nothing archived."
 msgstr "No hay nada archivado."
 
-#: public/app-messages.php:261 public/app-messages.php:738
+#: public/app-messages.php:261 public/app-messages.php:747
 msgid "New reply"
 msgstr "Nueva respuesta"
 
@@ -10662,32 +10815,32 @@ msgid "You"
 msgstr "Tú"
 
 #. translators: 1: staff member, 2: time
-#: public/app-messages.php:614
+#: public/app-messages.php:620
 #, php-format
 msgid "Seen by %1$s at %2$s."
 msgstr "Visto por %1$s a las %2$s."
 
-#: public/app-messages.php:631
+#: public/app-messages.php:637
 msgid "Message to the team"
 msgstr "Mensaje al equipo"
 
-#: public/app-messages.php:632
+#: public/app-messages.php:638
 msgid "Send to the team"
 msgstr "Enviar al equipo"
 
-#: public/app-messages.php:634
+#: public/app-messages.php:640
 msgid "Message to the family"
 msgstr "Mensaje para la familia"
 
-#: public/app-messages.php:637
+#: public/app-messages.php:643
 msgid "Your reply"
 msgstr "Tu respuesta"
 
-#: public/app-messages.php:638
+#: public/app-messages.php:644
 msgid "Send reply"
 msgstr "Enviar respuesta"
 
-#: public/app-messages.php:649
+#: public/app-messages.php:658
 msgid ""
 "This conversation is closed: the guest was checked out more than two hours "
 "ago, or messages are off in this workspace."
@@ -10695,22 +10848,22 @@ msgstr ""
 "Esta conversación está cerrada: se registró la salida del invitado hace más "
 "de dos horas, o los mensajes están desactivados en este espacio de trabajo."
 
-#: public/app-messages.php:660
+#: public/app-messages.php:669
 msgid "Back to the inbox"
 msgstr "Volver a la bandeja de entrada"
 
-#: public/app-messages.php:660
+#: public/app-messages.php:669
 msgid "Archive"
 msgstr "Archivar"
 
 #. translators: %s: workspace
-#: public/app-messages.php:697
+#: public/app-messages.php:706
 #, php-format
 msgid "New message from %s"
 msgstr "Mensaje nuevo de %s"
 
 #. translators: %d: conversations
-#: public/app-messages.php:705
+#: public/app-messages.php:714
 #, php-format
 msgid "%d family replied"
 msgid_plural "%d families replied"
@@ -10718,23 +10871,23 @@ msgstr[0] "%d familia respondió"
 msgstr[1] "%d familias respondieron"
 
 #. translators: %s: workspace
-#: public/app-messages.php:714
+#: public/app-messages.php:723
 #, php-format
 msgid "New in the team chat: %s"
 msgstr "Nuevo en el chat del equipo: %s"
 
 #. translators: %s: the family's reply
-#: public/app-messages.php:742
+#: public/app-messages.php:751
 #, php-format
 msgid "Family replied: \"%s\""
 msgstr "La familia respondió: \"%s\""
 
-#: public/app-messages.php:744
+#: public/app-messages.php:753
 msgid "Open conversation"
 msgstr "Abrir conversación"
 
 #. translators: %d: conversations
-#: public/app-messages.php:768
+#: public/app-messages.php:777
 #, php-format
 msgid "%d family replied to a message"
 msgid_plural "%d families replied to messages"
@@ -10744,14 +10897,6 @@ msgstr[1] "%d familias respondieron a mensajes"
 #: public/app-push.php:19
 msgid "Checking this device…"
 msgstr "Comprobando este dispositivo…"
-
-#: public/app-push.php:21
-msgid "Turn on notifications"
-msgstr "Activar notificaciones"
-
-#: public/app-push.php:22
-msgid "How to add the app"
-msgstr "Cómo añadir la app"
 
 #: public/app-push.php:24
 msgid "Send a test"
@@ -10832,8 +10977,8 @@ msgstr ""
 "Última notificación entregada al servicio de notificaciones del teléfono el "
 "%s"
 
-#. translators: 1: date and time, 2: the push service's answer, e.g. "HTTP 403:
-#. BadJwtToken"
+#. translators: 1: date and time, 2: the push service's answer, e.g. "HTTP
+#. 403: BadJwtToken"
 #: public/app-push.php:101
 #, php-format
 msgid "Last notification failed %1$s (%2$s)"

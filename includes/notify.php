@@ -101,7 +101,7 @@ function chkm_send_text( $to, $body ) {
 		$response = wp_remote_post(
 			'https://api.telnyx.com/v2/messages',
 			array(
-				'timeout' => 15,
+				'timeout' => 8,
 				'headers' => array(
 					'Authorization' => 'Bearer ' . $s['telnyx_key'],
 					'Content-Type'  => 'application/json',
@@ -119,7 +119,7 @@ function chkm_send_text( $to, $body ) {
 		$response = wp_remote_post(
 			'https://api.twilio.com/2010-04-01/Accounts/' . rawurlencode( $s['twilio_sid'] ) . '/Messages.json',
 			array(
-				'timeout' => 15,
+				'timeout' => 8,
 				'headers' => array(
 					// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- HTTP Basic auth.
 					'Authorization' => 'Basic ' . base64_encode( $s['twilio_sid'] . ':' . $s['twilio_token'] ),

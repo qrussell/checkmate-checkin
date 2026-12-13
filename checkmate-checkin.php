@@ -41,6 +41,7 @@ require_once CHKM_DIR . 'includes/checkin.php';
 require_once CHKM_DIR . 'includes/notify.php';
 require_once CHKM_DIR . 'includes/push.php';
 require_once CHKM_DIR . 'includes/messages.php';
+require_once CHKM_DIR . 'includes/send-queue.php';
 require_once CHKM_DIR . 'includes/secret-url.php';
 require_once CHKM_DIR . 'includes/access.php';
 require_once CHKM_DIR . 'includes/workspace-link.php';

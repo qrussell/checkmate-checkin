@@ -592,7 +592,7 @@ function chkm_push_send_one( array $sub, array $message, array $opts = array() )
 	$response = wp_safe_remote_post(
 		$sub['endpoint'],
 		array(
-			'timeout' => 10,
+			'timeout' => 5,
 			'headers' => array(
 				'Authorization'    => $auth,
 				'Content-Type'     => 'application/octet-stream',
@@ -807,6 +807,10 @@ function chkm_push_client_config() {
 			'install'     => __( 'On iPhone and iPad, notifications work only in the installed app. Add it to your Home Screen first, then open it from there.', 'checkmate-checkin' ),
 			'working'     => __( 'One moment…', 'checkmate-checkin' ),
 			'failed'      => __( 'That did not work. Try again.', 'checkmate-checkin' ),
+			'prefOff'     => __( 'Notifications are not on for this phone yet, so these would come by your family\'s email or text setting instead. Turn them on now?', 'checkmate-checkin' ),
+			'prefInstall' => __( 'On iPhone and iPad, notifications work only in the app added to your Home Screen. Add it, open it from the Home Screen, sign in and turn notifications on. Until then these come by your family\'s email or text setting.', 'checkmate-checkin' ),
+			'prefBlocked' => __( 'Notifications are blocked for this app, so these would come by your family\'s email or text setting. Allow notifications in your phone\'s Settings, then come back.', 'checkmate-checkin' ),
+			'prefNo'      => __( 'This browser cannot show notifications, so these would come by your family\'s email or text setting.', 'checkmate-checkin' ),
 		),
 	);
 }

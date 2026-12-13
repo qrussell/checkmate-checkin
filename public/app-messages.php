@@ -603,6 +603,12 @@ function chkm_render_conversation( $conversation, $side, $key = '' ) {
 					<?php echo esc_html( $who ); ?> · <?php echo esc_html( wp_date( 'D j M ' . get_option( 'time_format' ), strtotime( $msg->created_at . ' UTC' ), $tz ) ); ?>
 				</p>
 				<p class="chkm-conv-body"><?php echo nl2br( esc_html( (string) $msg->body ) ); ?></p>
+				<?php if ( ! $team && 'staff' === $side && 'staff' === $msg->sender && '' !== (string) ( $msg->delivery ?? '' ) ) : ?>
+					<?php $delivery = json_decode( (string) $msg->delivery, true ); ?>
+					<?php if ( is_array( $delivery ) ) : ?>
+						<p class="chkm-conv-delivery"><?php chkm_render_delivery_badges( $delivery, (int) $msg->id ); ?></p>
+					<?php endif; ?>
+				<?php endif; ?>
 			</li>
 		<?php endforeach; ?>
 	</ol>
@@ -640,6 +646,9 @@ function chkm_render_conversation( $conversation, $side, $key = '' ) {
 			?>
 			<label><span><?php echo esc_html( $label ); ?></span>
 				<textarea name="message" rows="3" maxlength="<?php echo esc_attr( (string) CHKM_PARENT_MESSAGE_MAX ); ?>" required></textarea></label>
+			<?php if ( ! $team && 'staff' === $side ) : ?>
+				<?php chkm_render_urgent_checkbox(); ?>
+			<?php endif; ?>
 			<button type="submit" class="chkm-button"><?php echo esc_html( $button ); ?></button>
 		</form>
 	<?php else : ?>
