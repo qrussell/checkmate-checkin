@@ -2,6 +2,11 @@
 
 All notable changes to CheckMate. Each version's section is published word for word as the release notes on GitLab and GitHub.
 
+## Unreleased
+
+### Fixed
+* **App notifications on iPhone and iPad.** Notifications are now signed in the way Apple's notification service is known to accept (the site admin's email as the contact address), and messages to people are sent as time-sensitive, so phones saving power no longer hold them back. Each device under **Notifications → My devices** now shows when the last notification was handed to the phone's notification service, or why it failed (for example "HTTP 403: BadJwtToken"), and **Send a test** says what the notification service answered when it fails. On iPhone, notifications still work only in the app added to the Home Screen and opened from there.
+
 ## 0.1.0-beta.13 (2026-12-12)
 
 **The thirteenth preview of CheckMate 0.1.0**: messages between families and staff in the app, moving CheckMate to a new website, label preview and one-tap printing, themed posters and branding for each workspace, your logo as the app icon, WordPress privacy tools, and a fix for sign-in on sites whose cache stores pages. Try it on a test or staging site before you rely on it, or try it in your browser first with the demo at https://checkmate.cielocloud.org. Install it from Plugins → Add New Plugin → Upload Plugin with the `checkmate-checkin.zip` below, or over an earlier preview the same way (WordPress offers to replace the installed version). Sites running a preview are offered 0.1.0 as an update when it is released.

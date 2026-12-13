@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-12T21:58:50+00:00\n"
-"Project-Id-Version: CheckMate 0.1.0-beta.12\n"
+"POT-Creation-Date: 2026-12-13T02:08:42+00:00\n"
+"Project-Id-Version: CheckMate 0.1.0-beta.13\n"
 "Report-Msgid-Bugs-To: https://github.com/qrussell/checkmate-checkin/issues\n"
 "X-Domain: checkmate-checkin\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -944,7 +944,7 @@ msgstr ""
 #: admin/workspaces.php:1463
 #: admin/workspaces.php:1841
 #: public/app-member.php:220
-#: public/app-push.php:95
+#: public/app-push.php:110
 #: public/checkin.php:2607
 #: public/checkin.php:2639
 #: public/checkin.php:2671
@@ -6776,85 +6776,91 @@ msgstr ""
 msgid "CheckMate: the account's workspace roles, volunteer shifts, linked sign-ins and change log entries were kept while the WordPress account exists. Delete the account under Users to remove its roles and sign-ins; the change log is kept for accountability and cleared by the \"Keep old records\" setting."
 msgstr ""
 
-#: includes/push.php:396
+#: includes/push.php:408
 msgid "iPhone"
 msgstr ""
 
-#: includes/push.php:399
+#: includes/push.php:411
 msgid "iPad"
 msgstr ""
 
-#: includes/push.php:402
+#: includes/push.php:414
 msgid "Android phone"
 msgstr ""
 
-#: includes/push.php:402
+#: includes/push.php:414
 msgid "Android tablet"
 msgstr ""
 
 #. translators: 1: browser, 2: operating system
-#: includes/push.php:408
+#: includes/push.php:420
 #, php-format
 msgid "%1$s on %2$s"
 msgstr ""
 
-#: includes/push.php:410
+#: includes/push.php:422
 msgid "This browser"
 msgstr ""
 
-#: includes/push.php:456
+#: includes/push.php:468
 msgid "This browser’s notification service is not supported."
 msgstr ""
 
-#: includes/push.php:460
+#: includes/push.php:472
 msgid "The browser sent keys CheckMate could not read."
 msgstr ""
 
-#: includes/push.php:591
+#: includes/push.php:692
 msgid "This page is out of date. Reload it and try again."
 msgstr ""
 
-#: includes/push.php:622
+#: includes/push.php:723
 msgid "Turn notifications on first."
 msgstr ""
 
-#: includes/push.php:628
+#: includes/push.php:729
 msgid "Notifications work on this device."
 msgstr ""
 
-#: includes/push.php:634
+#: includes/push.php:747
 msgid "The notification could not be sent. Turn notifications off and on again."
 msgstr ""
 
-#: includes/push.php:636
+#. translators: %s: the push service's answer, e.g. "HTTP 403: BadJwtToken"
+#: includes/push.php:750
+#, php-format
+msgid "(The notification service said: %s)"
+msgstr ""
+
+#: includes/push.php:754
 msgid "Sent. It should show in a few seconds."
 msgstr ""
 
-#: includes/push.php:685
+#: includes/push.php:803
 msgid "Notifications are on for this device."
 msgstr ""
 
-#: includes/push.php:686
+#: includes/push.php:804
 msgid "Notifications are off for this device."
 msgstr ""
 
-#: includes/push.php:687
+#: includes/push.php:805
 msgid "Notifications are blocked for this site. Allow them in your phone or browser settings, then come back."
 msgstr ""
 
-#: includes/push.php:688
+#: includes/push.php:806
 msgid "This browser cannot show notifications. You will get emails instead."
 msgstr ""
 
-#: includes/push.php:689
+#: includes/push.php:807
 msgid "On iPhone and iPad, notifications work only in the installed app. Add it to your Home Screen first, then open it from there."
 msgstr ""
 
-#: includes/push.php:690
+#: includes/push.php:808
 msgid "One moment…"
 msgstr ""
 
-#: includes/push.php:691
+#: includes/push.php:809
 msgid "That did not work. Try again."
 msgstr ""
 
@@ -9207,6 +9213,22 @@ msgstr ""
 #: public/app-push.php:87
 #, php-format
 msgid "Since %s"
+msgstr ""
+
+#. translators: %s: date and time
+#: public/app-push.php:94
+#, php-format
+msgid "Last notification delivered to the phone’s notification service %s"
+msgstr ""
+
+#. translators: 1: date and time, 2: the push service's answer, e.g. "HTTP 403: BadJwtToken"
+#: public/app-push.php:101
+#, php-format
+msgid "Last notification failed %1$s (%2$s)"
+msgstr ""
+
+#: public/app-push.php:101
+msgid "no answer"
 msgstr ""
 
 #: public/app-users.php:99

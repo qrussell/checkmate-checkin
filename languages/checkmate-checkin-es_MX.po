@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: CheckMate 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/qrussell/checkmate-checkin/issues\n"
-"POT-Creation-Date: 2026-12-12T21:58:50+00:00\n"
+"POT-Creation-Date: 2026-12-13T02:08:42+00:00\n"
 "PO-Revision-Date: 2026-12-07 00:00+0000\n"
 "Last-Translator: CheckMate\n"
 "Language-Team: Spanish\n"
@@ -886,7 +886,7 @@ msgstr "Notas privadas para el personal"
 #: admin/households.php:464 admin/households.php:466 admin/households.php:537
 #: admin/organizations.php:396 admin/volunteers.php:153
 #: admin/volunteers.php:262 admin/workspaces.php:1461 admin/workspaces.php:1463
-#: admin/workspaces.php:1841 public/app-member.php:220 public/app-push.php:95
+#: admin/workspaces.php:1841 public/app-member.php:220 public/app-push.php:110
 #: public/checkin.php:2607 public/checkin.php:2639 public/checkin.php:2671
 #: public/checkin.php:2742
 msgid "Remove"
@@ -7941,73 +7941,79 @@ msgstr ""
 "registro de cambios se conserva para rendir cuentas y se limpia con el "
 "ajuste «Conservar registros antiguos»."
 
-#: includes/push.php:396
+#: includes/push.php:408
 msgid "iPhone"
 msgstr "iPhone"
 
-#: includes/push.php:399
+#: includes/push.php:411
 msgid "iPad"
 msgstr "iPad"
 
-#: includes/push.php:402
+#: includes/push.php:414
 msgid "Android phone"
 msgstr "Celular Android"
 
-#: includes/push.php:402
+#: includes/push.php:414
 msgid "Android tablet"
 msgstr "Tableta Android"
 
 #. translators: 1: browser, 2: operating system
-#: includes/push.php:408
+#: includes/push.php:420
 #, php-format
 msgid "%1$s on %2$s"
 msgstr "%1$s en %2$s"
 
-#: includes/push.php:410
+#: includes/push.php:422
 msgid "This browser"
 msgstr "Este navegador"
 
-#: includes/push.php:456
+#: includes/push.php:468
 msgid "This browser’s notification service is not supported."
 msgstr "El servicio de notificaciones de este navegador no es compatible."
 
-#: includes/push.php:460
+#: includes/push.php:472
 msgid "The browser sent keys CheckMate could not read."
 msgstr "El navegador envió claves que CheckMate no pudo leer."
 
-#: includes/push.php:591
+#: includes/push.php:692
 msgid "This page is out of date. Reload it and try again."
 msgstr ""
 "Esta página está desactualizada. Vuelve a cargarla e inténtalo de nuevo."
 
-#: includes/push.php:622
+#: includes/push.php:723
 msgid "Turn notifications on first."
 msgstr "Primero activa las notificaciones."
 
-#: includes/push.php:628
+#: includes/push.php:729
 msgid "Notifications work on this device."
 msgstr "Las notificaciones funcionan en este dispositivo."
 
-#: includes/push.php:634
+#: includes/push.php:747
 msgid ""
 "The notification could not be sent. Turn notifications off and on again."
 msgstr ""
 "No se pudo enviar la notificación. Desactiva las notificaciones y vuelve a "
 "activarlas."
 
-#: includes/push.php:636
+#. translators: %s: the push service's answer, e.g. "HTTP 403: BadJwtToken"
+#: includes/push.php:750
+#, php-format
+msgid "(The notification service said: %s)"
+msgstr "(El servicio de notificaciones respondió: %s)"
+
+#: includes/push.php:754
 msgid "Sent. It should show in a few seconds."
 msgstr "Enviada. Debería aparecer en unos segundos."
 
-#: includes/push.php:685
+#: includes/push.php:803
 msgid "Notifications are on for this device."
 msgstr "Las notificaciones están activadas en este dispositivo."
 
-#: includes/push.php:686
+#: includes/push.php:804
 msgid "Notifications are off for this device."
 msgstr "Las notificaciones están desactivadas en este dispositivo."
 
-#: includes/push.php:687
+#: includes/push.php:805
 msgid ""
 "Notifications are blocked for this site. Allow them in your phone or browser "
 "settings, then come back."
@@ -8015,13 +8021,13 @@ msgstr ""
 "Las notificaciones de este sitio están bloqueadas. Permítelas en los ajustes "
 "de tu celular o navegador y vuelve aquí."
 
-#: includes/push.php:688
+#: includes/push.php:806
 msgid "This browser cannot show notifications. You will get emails instead."
 msgstr ""
 "Este navegador no puede mostrar notificaciones. Recibirás correos en su "
 "lugar."
 
-#: includes/push.php:689
+#: includes/push.php:807
 msgid ""
 "On iPhone and iPad, notifications work only in the installed app. Add it to "
 "your Home Screen first, then open it from there."
@@ -8029,11 +8035,11 @@ msgstr ""
 "En iPhone y iPad, las notificaciones solo funcionan en la app instalada. "
 "Primero agrégala a tu pantalla de inicio y ábrela desde allí."
 
-#: includes/push.php:690
+#: includes/push.php:808
 msgid "One moment…"
 msgstr "Un momento…"
 
-#: includes/push.php:691
+#: includes/push.php:809
 msgid "That did not work. Try again."
 msgstr "No funcionó. Inténtalo de nuevo."
 
@@ -10817,6 +10823,25 @@ msgstr "Dispositivo"
 #, php-format
 msgid "Since %s"
 msgstr "Desde el %s"
+
+#. translators: %s: date and time
+#: public/app-push.php:94
+#, php-format
+msgid "Last notification delivered to the phone’s notification service %s"
+msgstr ""
+"Última notificación entregada al servicio de notificaciones del teléfono el "
+"%s"
+
+#. translators: 1: date and time, 2: the push service's answer, e.g. "HTTP 403:
+#. BadJwtToken"
+#: public/app-push.php:101
+#, php-format
+msgid "Last notification failed %1$s (%2$s)"
+msgstr "La última notificación falló el %1$s (%2$s)"
+
+#: public/app-push.php:101
+msgid "no answer"
+msgstr "sin respuesta"
 
 #: public/app-users.php:99
 msgid "A new confirmation link is on its way to their email."

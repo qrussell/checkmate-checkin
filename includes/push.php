@@ -209,13 +209,25 @@ function chkm_push_public_key() {
 
 /**
  * Who the push services can contact about this site's notifications: the
- * site's address when it is https, else the admin email.
+ * site admin's email as a plain mailto: address, else the site's https
+ * address without a trailing slash.
+ *
+ * Apple's push service (iPhone and iPad) refuses a token whose "sub" it does
+ * not like with 403 BadJwtToken, and it has been seen refusing site
+ * addresses that Chrome's and Firefox's services accept; a plain
+ * mailto:name@example.org (no space, no angle brackets) is what it is known
+ * to take.
  *
  * @return string
  */
 function chkm_push_subject() {
-	$home = home_url( '/' );
-	$sub  = 0 === strpos( $home, 'https://' ) ? $home : 'mailto:' . get_option( 'admin_email' );
+	$email = trim( (string) get_option( 'admin_email' ) );
+	if ( '' !== $email && is_email( $email ) ) {
+		$sub = 'mailto:' . $email;
+	} else {
+		$home = rtrim( home_url( '/' ), '/' );
+		$sub  = 0 === strpos( $home, 'https://' ) ? $home : 'mailto:' . $email;
+	}
 	/**
 	 * Filters the VAPID "sub" claim sent to push services.
 	 *
@@ -488,20 +500,93 @@ function chkm_push_subscribe( $user_id, $endpoint, $p256dh, $auth, $label = '' )
 // ---------------------------------------------------------------------------
 
 /**
- * Send one message to one device.
+ * What the push service answered for the last device sent to.
+ *
+ * @param array|null $set Set it (for chkm_push_send_one()).
+ * @return array{code: int, reason: string}
+ */
+function chkm_push_last_answer( $set = null ) {
+	static $last = array(
+		'code'   => 0,
+		'reason' => '',
+	);
+	if ( is_array( $set ) ) {
+		$last = $set;
+	}
+	return $last;
+}
+
+/**
+ * A short reason from a push service's error answer. Apple answers
+ * {"reason":"BadJwtToken"}; Google and Mozilla answer text or JSON.
+ *
+ * @param int    $code HTTP status (0 when the request did not get through).
+ * @param string $body Response body, or the request error.
+ * @return string
+ */
+function chkm_push_answer_reason( $code, $body ) {
+	$body = trim( (string) $body );
+	$json = json_decode( $body, true );
+	if ( is_array( $json ) ) {
+		foreach ( array( 'reason', 'message', 'error' ) as $key ) {
+			if ( ! empty( $json[ $key ] ) && is_string( $json[ $key ] ) ) {
+				$body = $json[ $key ];
+				break;
+			}
+		}
+	}
+	$body = trim( preg_replace( '/\s+/', ' ', wp_strip_all_tags( $body ) ) );
+	$text = $code ? 'HTTP ' . (int) $code : '';
+	if ( '' !== $body ) {
+		$text .= ( '' !== $text ? ': ' : '' ) . mb_substr( $body, 0, 120 );
+	}
+	return $text;
+}
+
+/**
+ * The Urgency header for a message. Messages to people are "high" unless
+ * asked otherwise: Apple and Google hold "normal" ones back while a phone is
+ * saving power, which can mean no sound until the phone is next woken.
+ *
+ * @param array $opts urgent (bool), urgency (very-low, low, normal, high).
+ * @return string
+ */
+function chkm_push_urgency( array $opts ) {
+	if ( ! empty( $opts['urgent'] ) ) {
+		return 'high';
+	}
+	$urgency = isset( $opts['urgency'] ) ? strtolower( (string) $opts['urgency'] ) : 'high';
+	return in_array( $urgency, array( 'very-low', 'low', 'normal', 'high' ), true ) ? $urgency : 'high';
+}
+
+/**
+ * Send one message to one device. chkm_push_last_answer() then holds what
+ * the push service said.
  *
  * @param array $sub     Device: endpoint, p256dh, auth.
  * @param array $message title, body, url, tag, icon.
- * @param array $opts    urgent (bool), ttl (seconds).
+ * @param array $opts    urgent (bool), urgency, ttl (seconds).
  * @return string sent, gone (remove the device) or failed.
  */
 function chkm_push_send_one( array $sub, array $message, array $opts = array() ) {
+	chkm_push_last_answer(
+		array(
+			'code'   => 0,
+			'reason' => '',
+		)
+	);
 	if ( ! chkm_push_endpoint_allowed( $sub['endpoint'] ?? '' ) ) {
 		return 'gone';
 	}
 	$body = chkm_push_encrypt( (string) wp_json_encode( $message, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ), $sub['p256dh'] ?? '', $sub['auth'] ?? '' );
 	$auth = chkm_push_vapid_header( $sub['endpoint'] );
 	if ( '' === $body || '' === $auth ) {
+		chkm_push_last_answer(
+			array(
+				'code'   => 0,
+				'reason' => '' === $body ? 'encrypt' : 'sign',
+			)
+		);
 		return 'failed';
 	}
 	$response = wp_safe_remote_post(
@@ -513,15 +598,27 @@ function chkm_push_send_one( array $sub, array $message, array $opts = array() )
 				'Content-Type'     => 'application/octet-stream',
 				'Content-Encoding' => 'aes128gcm',
 				'TTL'              => (string) (int) ( $opts['ttl'] ?? DAY_IN_SECONDS ),
-				'Urgency'          => ! empty( $opts['urgent'] ) ? 'high' : 'normal',
+				'Urgency'          => chkm_push_urgency( $opts ),
 			),
 			'body'    => $body,
 		)
 	);
 	$code     = is_wp_error( $response ) ? 0 : (int) wp_remote_retrieve_response_code( $response );
 	if ( $code >= 200 && $code < 300 ) {
+		chkm_push_last_answer(
+			array(
+				'code'   => $code,
+				'reason' => '',
+			)
+		);
 		return 'sent';
 	}
+	chkm_push_last_answer(
+		array(
+			'code'   => $code,
+			'reason' => chkm_push_answer_reason( $code, is_wp_error( $response ) ? $response->get_error_message() : wp_remote_retrieve_body( $response ) ),
+		)
+	);
 	return in_array( $code, array( 404, 410 ), true ) ? 'gone' : 'failed';
 }
 
@@ -531,7 +628,7 @@ function chkm_push_send_one( array $sub, array $message, array $opts = array() )
  * @param int   $user_id User id.
  * @param array $message title, body, url (opened on tap), tag (a newer one
  *                       with the same tag replaces it).
- * @param array $opts    urgent (bool), ttl (seconds).
+ * @param array $opts    urgent (bool), urgency, ttl (seconds).
  * @return int Devices the push service accepted it for.
  */
 function chkm_push_to_user( $user_id, array $message, array $opts = array() ) {
@@ -558,7 +655,11 @@ function chkm_push_to_user( $user_id, array $message, array $opts = array() ) {
 	$sent    = 0;
 	$changed = false;
 	foreach ( $subs as $hash => $sub ) {
-		$result = chkm_push_send_one( $sub, $message, $opts );
+		$result                      = chkm_push_send_one( $sub, $message, $opts );
+		$answer                      = chkm_push_last_answer();
+		$subs[ $hash ]['last_try']   = time();
+		$subs[ $hash ]['last_code']  = $answer['code'];
+		$subs[ $hash ]['last_error'] = $answer['reason'];
 		if ( 'sent' === $result ) {
 			++$sent;
 			$subs[ $hash ]['last_ok'] = time();
@@ -630,8 +731,25 @@ function chkm_handle_push_ajax() {
 					'tag'   => 'chkm-test',
 				)
 			);
+			$answer  = chkm_push_last_answer();
+			$devices = chkm_push_devices( $user_id );
+			if ( isset( $devices[ $hash ] ) ) {
+				$devices[ $hash ]['last_try']   = time();
+				$devices[ $hash ]['last_code']  = $answer['code'];
+				$devices[ $hash ]['last_error'] = $answer['reason'];
+				if ( $sent ) {
+					$devices[ $hash ]['last_ok'] = time();
+					$devices[ $hash ]['fails']   = 0;
+				}
+				chkm_push_save_devices( $user_id, $devices );
+			}
 			if ( ! $sent ) {
-				wp_send_json_error( array( 'message' => __( 'The notification could not be sent. Turn notifications off and on again.', 'checkmate-checkin' ) ), 502 );
+				$message = __( 'The notification could not be sent. Turn notifications off and on again.', 'checkmate-checkin' );
+				if ( '' !== $answer['reason'] ) {
+					/* translators: %s: the push service's answer, e.g. "HTTP 403: BadJwtToken" */
+					$message .= ' ' . sprintf( __( '(The notification service said: %s)', 'checkmate-checkin' ), $answer['reason'] );
+				}
+				wp_send_json_error( array( 'message' => $message ), 502 );
 			}
 			wp_send_json_success( array( 'message' => __( 'Sent. It should show in a few seconds.', 'checkmate-checkin' ) ) );
 			break;

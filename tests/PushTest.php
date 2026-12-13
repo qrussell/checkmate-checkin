@@ -58,6 +58,27 @@ class PushTest extends TestCase {
 		$this->assertStringEndsWith( ', k=' . $m[4], chkm_push_vapid_header( 'https://web.push.apple.com/x' ) );
 	}
 
+	public function test_subject_prefers_plain_mailto() {
+		$GLOBALS['chkm_test_options'] = [ 'admin_email' => 'office@example.org' ];
+		$this->assertSame( 'mailto:office@example.org', chkm_push_subject() );
+		$GLOBALS['chkm_test_options'] = [ 'admin_email' => 'not an email' ];
+		$this->assertSame( 'https://example.org', chkm_push_subject() );
+	}
+
+	public function test_urgency_defaults_to_high() {
+		$this->assertSame( 'high', chkm_push_urgency( [] ) );
+		$this->assertSame( 'high', chkm_push_urgency( [ 'urgent' => true, 'urgency' => 'low' ] ) );
+		$this->assertSame( 'normal', chkm_push_urgency( [ 'urgency' => 'normal' ] ) );
+		$this->assertSame( 'high', chkm_push_urgency( [ 'urgency' => 'whenever' ] ) );
+	}
+
+	public function test_answer_reason() {
+		$this->assertSame( 'HTTP 403: BadJwtToken', chkm_push_answer_reason( 403, '{"reason":"BadJwtToken"}' ) );
+		$this->assertSame( 'HTTP 400: bad things', chkm_push_answer_reason( 400, "<p>bad\n things</p>" ) );
+		$this->assertSame( 'HTTP 500', chkm_push_answer_reason( 500, '' ) );
+		$this->assertSame( 'timed out', chkm_push_answer_reason( 0, 'timed out' ) );
+	}
+
 	public function test_only_browser_push_services_are_allowed() {
 		$this->assertTrue( chkm_push_endpoint_allowed( 'https://fcm.googleapis.com/fcm/send/abc' ) );
 		$this->assertTrue( chkm_push_endpoint_allowed( 'https://web.push.apple.com/QF' ) );
