@@ -54,7 +54,7 @@ On **Today** (in **Serving** mode), each activity you run has big buttons: **Sca
 
 ## Who's here
 
-**Who's here** lists everyone checked in to the activity today. **Rooms** shows each room's count in one line; tap it for capacities, adults and **I'm in this room**. Each person takes a few lines: name, room, time and door status, then **Verify** and **Check out** side by side, and **Message parent**. Tap **Details** for who checked them in, the phone number, notes and who may pick up. With more than three people, **Find a name** narrows the list as you type.
+**Who's here** lists everyone checked in to the activity today. **Rooms** shows each room's count in one line; tap it for capacities, adults and **I'm in this room**. Each person is one short row: name, room and check-in time, with **Not verified**, an alert (such as an allergy) or **Pickup limits** flagged when they apply. Tap the name to open the row: door status and alerts in full, **Verify** and **Check out** side by side, and **Message parent**. Inside, tap **Details** for who checked them in, the phone number, notes and who may pick up. With more than three people, **Find a name** narrows the list as you type.
 
 ![Who's here on a tablet: 11 here, Urgent message to families, room counts in one line, the door picker and filters, Find a name, then each child with Verify, Check out and Message parent](images/staff-whos-here.png)
 
@@ -109,7 +109,7 @@ When a family checks a child in on their own phone, with their family code, as a
 
 <img src="images/staff-door-scan.png" alt="At the door after scanning a pass: Leo Diaz OK to enter Elementary in green, Sofia Diaz checked in for Preschool in yellow, and Verify and let in" width="300">
 
-**Or find them on the list.** In **Who's here**, tap **Not verified at the door** to see only the children nobody has verified yet, then tap **Verify** under the child. Each child shows **Not verified at the door yet** or **Verified by** who and when. The **Station** screen and the check-in page show how many are still waiting.
+**Or find them on the list.** In **Who's here**, tap **Not verified at the door** to see only the children nobody has verified yet, then tap the child's name and **Verify**. Each child shows **Not verified at the door yet** or **Verified by** who and when. The **Station** screen and the check-in page show how many are still waiting.
 
 <img src="images/staff-door-whos-here.png" alt="Leo Diaz in Who's here: Not verified at the door yet, his allergy and pickup warning, Details, then Verify and Check out side by side" width="300">
 
@@ -143,7 +143,7 @@ There are two ways to check a child out of a kids' activity.
 
 ![A staff station after typing a pickup code: Leo and Sofia ticked, then who is picking up and Check out](images/staff-checkout.png)
 
-**From Who's here.** For each child, type who is picking up under **Picked up by** and the **Pickup code**, then tap **Check out**. If the parent lost the code, tick **No code: I checked who is picking up another way** only after you have checked who they are, for example against the **May pick up** list and a photo ID.
+**From Who's here.** Who's here lists everyone by name; tap a name to open that child's buttons and details. For each child, choose who is picking up under **Picked up by** (the family's parents and the people allowed to pick up are listed, with whoever dropped the child off already chosen; pick **Someone else…** to type a name), type the **Pickup code**, then tap **Check out**. If the parent lost the code, tick **No code: I checked who is picking up another way** only after you have checked who they are, for example against the **May pick up** list and a photo ID.
 
 **With a card number.** When your workspace hands out numbered cards (the **Card numbers** module), each child's card shows in Who's here as a yellow **Card 7** tag, and on their label. When a parent hands the card back, type its number in **Check out by card** at the top of Who's here and tap **Find**: only the children holding that card are listed, with the card number already filled in. Type who is picking up and tap **Check out** for each child. Brothers and sisters can share a card, so after the first one you come back to the same card for the next. If a family checked in before they got a card, open **Add card number** under the child to give them one. Families cannot check out with a card from their own phone.
 

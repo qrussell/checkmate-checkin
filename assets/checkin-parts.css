@@ -696,3 +696,8 @@ details.chkm-section > summary h2 {
 	color: var(--chkm-primary-ink, #fff);
 	text-decoration: none;
 }
+
+/* "Who's here" check-out: who is picking up */
+.chkm-pickup-other[hidden] {
+	display: none;
+}
