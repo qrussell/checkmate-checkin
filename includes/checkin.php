@@ -359,6 +359,16 @@ function chkm_check_in( $event, array $people, array $ctx ) {
 			$result['no_room'] = chkm_assign_rooms( $event, $new, $open );
 			$door_check        = chkm_event_door_check( $event );
 			$staff             = array_key_exists( 'staff', $ctx ) ? (bool) $ctx['staff'] : chkm_is_attendant( $event );
+			// A staff phone handed to a parent, or a kiosk, at a classroom door:
+			// children of that room go straight in; others still wait for their door.
+			$at_door = 0;
+			if ( ! $staff && ! array_key_exists( 'staff', $ctx ) && $door_check ) {
+				$room    = chkm_door_room( $event );
+				$at_door = $room && ( ( function_exists( 'chkm_handover_at_door' ) && chkm_handover_at_door( $event ) ) || chkm_station_at_door( $event ) ) ? (int) $room->id : 0;
+			}
+			if ( $at_door ) {
+				$staff = true;
+			}
 			$actor             = $door_check && $staff ? chkm_door_actor() : null;
 			if ( chkm_batch_needs_pickup_code( $event, $new ) ) {
 				$in_use = array();
@@ -373,7 +383,7 @@ function chkm_check_in( $event, array $people, array $ctx ) {
 			}
 			foreach ( $new as $person ) {
 				$child = 'child' === ( $person['member_type'] ?? '' );
-				$door  = chkm_door_new_status( $door_check, $child ? 'child' : 'adult', $staff );
+				$door  = chkm_door_new_status( $door_check, $child ? 'child' : 'adult', $staff && ( ! $at_door || empty( $person['room_id'] ) || (int) $person['room_id'] === $at_door ) );
 				$id    = chkm_record_attendance(
 					array(
 						'event_id'               => $event->id,

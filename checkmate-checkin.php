@@ -52,6 +52,7 @@ require_once CHKM_DIR . 'includes/email-code.php';
 require_once CHKM_DIR . 'includes/users.php';
 require_once CHKM_DIR . 'includes/coparents.php';
 require_once CHKM_DIR . 'includes/stations.php';
+require_once CHKM_DIR . 'includes/handover.php';
 require_once CHKM_DIR . 'includes/kids.php';
 require_once CHKM_DIR . 'includes/cards.php';
 require_once CHKM_DIR . 'includes/labels.php';

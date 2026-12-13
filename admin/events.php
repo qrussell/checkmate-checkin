@@ -115,7 +115,7 @@ function chkm_handle_save_event() {
 	if ( $id ) {
 		$raw['allow_guests']    = ! empty( $post['allow_guests'] );
 		$raw['secure_checkout'] = ! empty( $post['secure_checkout'] );
-		$raw['door_check']      = ! empty( $post['door_check'] );
+		$raw['door_check']      = chkm_door_mode_value( $post['door_check'] ?? 0 );
 		$raw['checkin_enabled'] = ! empty( $post['checkin_enabled'] );
 		if ( isset( $post['checkin_mode'] ) ) {
 			$raw['checkin_mode'] = sanitize_key( (string) $post['checkin_mode'] );
@@ -715,7 +715,13 @@ function chkm_render_event_form( $event, $ws_id = 0 ) {
 						<label><input type="checkbox" name="secure_checkout" value="1" <?php checked( (int) $event->secure_checkout, 1 ); ?>> <?php esc_html_e( 'Secure check-out: hand out a pickup code at check-in and require it (or a signed-in household adult) at check-out', 'checkmate-checkin' ); ?></label><br>
 					<?php endif; ?>
 					<?php if ( $has_checkin ) : ?>
-						<label><input type="checkbox" name="door_check" value="1" <?php checked( (int) ( $event->door_check ?? 0 ), 1 ); ?>> <?php esc_html_e( 'Door check: staff verify children that families check in themselves, at the room door (from Who\'s here or by scanning the family\'s pass)', 'checkmate-checkin' ); ?></label>
+						<p><label for="chkm-door-check"><?php esc_html_e( 'Scan at the classroom door', 'checkmate-checkin' ); ?></label><br>
+							<select id="chkm-door-check" name="door_check">
+								<?php foreach ( chkm_door_modes() as $value => $label ) : ?>
+									<option value="<?php echo (int) $value; ?>" <?php selected( (int) ( $event->door_check ?? 0 ), $value ); ?>><?php echo esc_html( $label ); ?></option>
+								<?php endforeach; ?>
+							</select></p>
+						<p class="description"><?php esc_html_e( 'Staff receive children at the room door from Who\'s here or by scanning the family\'s pass. Kiosks and staff phones at a door count as received; see "Where is this kiosk?" when you make a station.', 'checkmate-checkin' ); ?></p>
 					<?php endif; ?>
 					<?php if ( $has_checkin ) : ?>
 						<p><label for="chkm-checkin-mode"><?php esc_html_e( 'Who checks people in', 'checkmate-checkin' ); ?></label><br>

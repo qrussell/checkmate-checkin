@@ -130,7 +130,7 @@ function chkm_household_today( $household_id ) {
 		}
 		if ( $row->out_id ) {
 			$status = 'picked_up';
-		} elseif ( 'waiting' === (string) $row->door_status ) {
+		} elseif ( 'waiting' === (string) $row->door_status && chkm_door_required( $event ) ) {
 			$status = 'waiting';
 		} elseif ( 'verified' === (string) $row->door_status ) {
 			$status = 'in_class';

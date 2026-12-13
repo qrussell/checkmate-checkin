@@ -75,10 +75,30 @@ function chkm_station_covers_event( $station, $event ) {
 }
 
 /**
+ * Whether the station this request comes from stands at the door of one of
+ * the activity's rooms.
+ *
+ * @param object $event Event row.
+ * @return bool
+ */
+function chkm_station_at_door( $event ) {
+	$station = chkm_acting_station();
+	if ( ! $station || empty( $station->door_room_id ) || empty( $station->id ) ) {
+		return false;
+	}
+	foreach ( chkm_event_rooms( $event ) as $room ) {
+		if ( (int) $room->id === (int) $station->door_room_id ) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/**
  * Make a device a station. The caller sets the cookie with the token.
  *
  * @param object $workspace Workspace row.
- * @param array  $data      label, mode, event_id, pin.
+ * @param array  $data      label, mode, event_id, pin, door_room_id (0: lobby).
  * @return array{id: int, token: string}|WP_Error
  */
 function chkm_create_station( $workspace, array $data ) {
@@ -100,6 +120,13 @@ function chkm_create_station( $workspace, array $data ) {
 	if ( 'staff' === $mode && ! in_array( 'run_station', $perms, true ) ) {
 		return new WP_Error( 'mode', __( 'You can only set up a station with what you may do yourself.', 'checkmate-checkin' ) );
 	}
+	$door = absint( $data['door_room_id'] ?? 0 );
+	if ( $door ) {
+		$room = chkm_get_room( $door );
+		if ( ! $room || (int) $room->workspace_id !== (int) $workspace->id ) {
+			$door = 0;
+		}
+	}
 	$token = wp_generate_password( 40, false, false );
 	$now   = current_time( 'mysql', true );
 	$ok    = $wpdb->insert(
@@ -112,6 +139,7 @@ function chkm_create_station( $workspace, array $data ) {
 			'permissions'  => wp_json_encode( $perms ),
 			'token_hash'   => hash( 'sha256', $token ),
 			'pin_hash'     => wp_hash_password( $pin ),
+			'door_room_id' => $door ? $door : null,
 			'created_by'   => get_current_user_id(),
 			'created_at'   => $now,
 			'last_seen_at' => $now,
@@ -149,6 +177,11 @@ function chkm_current_station() {
 		return $GLOBALS['chkm_station_cache'];
 	}
 	$GLOBALS['chkm_station_cache'] = null;
+	if ( function_exists( 'chkm_handover' ) && chkm_handover() ) {
+		// A staff phone handed to a parent acts as a kiosk for one activity (includes/handover.php).
+		$GLOBALS['chkm_station_cache'] = chkm_handover_station( chkm_handover() );
+		return $GLOBALS['chkm_station_cache'];
+	}
 	$token                         = isset( $_COOKIE[ CHKM_STATION_COOKIE ] ) ? preg_replace( '/[^A-Za-z0-9]/', '', (string) wp_unslash( $_COOKIE[ CHKM_STATION_COOKIE ] ) ) : '';
 	if ( strlen( $token ) < 20 || ! function_exists( 'chkm_table' ) ) {
 		return null;

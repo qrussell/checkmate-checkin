@@ -122,7 +122,7 @@ final class CheckinTest extends TestCase {
 		$sql = implode( "\n", chkm_schema( 'wp_', '' ) );
 		$this->assertStringContainsString( 'registration_person_id bigint(20) unsigned DEFAULT NULL', $sql );
 		$this->assertStringContainsString( "member_type varchar(10) NOT NULL DEFAULT 'adult',\n  registration_person_id", $sql );
-		$this->assertSame( '22', CHKM_DB_VERSION );
+		$this->assertSame( '23', CHKM_DB_VERSION );
 		$this->assertStringContainsString( "delivery varchar(255) NOT NULL DEFAULT ''", $sql );
 		$this->assertStringContainsString( "door_status varchar(10) NOT NULL DEFAULT ''", $sql );
 		$this->assertStringContainsString( 'door_check tinyint(1) NOT NULL DEFAULT 0', $sql );

@@ -398,6 +398,25 @@ function chkm_handle_app() {
 		if ( ! $station ) {
 			$back( 'home', '' );
 		}
+		if ( ! empty( $station->handover ) ) {
+			// A staff phone handed to a parent: the staff member's PIN gives it back.
+			$data  = chkm_handover();
+			$check = chkm_handover_check_pin( $data, (string) ( $post['pin'] ?? '' ) );
+			if ( 'ok' !== $check ) {
+				$back( 'exit', 'locked' === $check ? 'handover_locked' : 'pin_wrong' );
+			}
+			chkm_set_handover_cookie( '' );
+			wp_safe_redirect(
+				chkm_app_url(
+					array(
+						's'     => 'checkin',
+						'event' => (int) $data['e'],
+						'm'     => 'handover_back',
+					)
+				)
+			);
+			exit;
+		}
 		$check = chkm_station_check_pin( $station, (string) ( $post['pin'] ?? '' ) );
 		if ( 'ok' !== $check ) {
 			$back( 'exit', 'locked' === $check ? 'pin_locked' : 'pin_wrong' );
@@ -405,6 +424,24 @@ function chkm_handle_app() {
 		chkm_revoke_station( (int) $station->workspace_id, (int) $station->id, 'station_exited' );
 		chkm_set_station_cookie( '' );
 		wp_safe_redirect( chkm_signin_url( chkm_app_url() ) );
+		exit;
+	}
+
+	if ( 'start_handover' === $op ) {
+		check_admin_referer( 'chkm_app' );
+		$event = absint( $post['event'] ?? 0 );
+		$msg   = chkm_start_handover( $post );
+		if ( '' !== $msg ) {
+			$back( 'handover', $msg, array( 'event' => $event ) );
+		}
+		wp_safe_redirect(
+			chkm_app_url(
+				array(
+					's'     => 'checkin',
+					'event' => $event,
+				)
+			)
+		);
 		exit;
 	}
 
@@ -420,10 +457,11 @@ function chkm_handle_app() {
 		$made = chkm_create_station(
 			$ws,
 			array(
-				'label'    => $post['label'] ?? '',
-				'mode'     => $post['mode'] ?? 'self',
-				'event_id' => $post['event_id'] ?? 0,
-				'pin'      => $post['pin'] ?? '',
+				'label'        => $post['label'] ?? '',
+				'mode'         => $post['mode'] ?? 'self',
+				'event_id'     => $post['event_id'] ?? 0,
+				'door_room_id' => $post['door_room_id'] ?? 0,
+				'pin'          => $post['pin'] ?? '',
 			)
 		);
 		if ( is_wp_error( $made ) ) {
@@ -453,6 +491,9 @@ function chkm_app_messages() {
 		'station_mode'     => array( false, __( 'You can only set up a station with what you may do yourself.', 'checkmate-checkin' ) ),
 		'station_db'       => array( false, __( 'The station could not be saved. Please try again.', 'checkmate-checkin' ) ),
 		'not_found'        => array( false, __( 'That activity is not open to you here.', 'checkmate-checkin' ) ),
+		'handover_pin'     => array( false, __( 'Choose a PIN of 4 to 8 digits.', 'checkmate-checkin' ) ),
+		'handover_locked'  => array( false, __( 'Too many wrong PINs. Try again in 15 minutes, or sign in again with your account.', 'checkmate-checkin' ) ),
+		'handover_back'    => array( true, __( 'Your phone is back in staff mode.', 'checkmate-checkin' ) ),
 		'shift_accepted'   => array( true, __( 'Thank you. You are on the schedule.', 'checkmate-checkin' ) ),
 		'shift_declined'   => array( true, __( 'Declined. The scheduler can see it.', 'checkmate-checkin' ) ),
 		'shift_swap'       => array( true, __( 'Others who serve here can now take your shift. It stays yours until someone does, and you will get an email.', 'checkmate-checkin' ) ),
@@ -549,6 +590,9 @@ function chkm_app_state() {
 	} elseif ( 'users' === $screen && chkm_may_manage_users() ) {
 		// Reached from Home (see chkm_render_app_user_links()).
 		$screen = 'users';
+	} elseif ( 'handover' === $screen ) {
+		// Reached from an activity's staff bar (see includes/handover.php); it checks access itself.
+		$screen = 'handover';
 	} elseif ( 'practice' === $screen ) {
 		// Reached from Home (see chkm_render_practice_home_card()); it lists only what the person may use.
 		$screen = 'practice';
@@ -654,10 +698,17 @@ function chkm_render_app_screen( array $state ) {
 			chkm_render_station_home( $state['station'] );
 			break;
 		case 'exit':
+			if ( ! empty( $state['station']->handover ) ) {
+				chkm_render_handover_exit();
+				break;
+			}
 			chkm_render_station_exit( $state['station'] );
 			break;
 		case 'menu':
 			chkm_render_app_menu( $state );
+			break;
+		case 'handover':
+			chkm_render_app_handover();
 			break;
 		case 'whoshere':
 			chkm_render_app_whoshere();
@@ -882,6 +933,28 @@ function chkm_render_app_station() {
 						<label class="chkm-check"><input type="radio" name="mode" value="<?php echo esc_attr( $key ); ?>" <?php checked( 'self', $key ); ?>> <?php echo esc_html( $label ); ?></label>
 					<?php endforeach; ?>
 				</fieldset>
+				<?php
+				$door_rooms = array();
+				foreach ( $spaces as $ws ) {
+					foreach ( chkm_get_rooms( (int) $ws->id ) as $room ) {
+						$door_rooms[] = array( $ws, $room );
+					}
+				}
+				?>
+				<?php if ( $door_rooms ) : ?>
+					<label><span><?php esc_html_e( 'Where is this kiosk?', 'checkmate-checkin' ); ?></span>
+						<select name="door_room_id">
+							<option value="0"><?php esc_html_e( 'In the lobby: children wait for the door scan when it is required', 'checkmate-checkin' ); ?></option>
+							<?php foreach ( $door_rooms as $pair ) : ?>
+								<option value="<?php echo (int) $pair[1]->id; ?>">
+									<?php
+									/* translators: 1: room, 2: workspace */
+									echo esc_html( sprintf( __( 'At the door of %1$s (%2$s): children go straight in', 'checkmate-checkin' ), $pair[1]->name, $pair[0]->name ) );
+									?>
+								</option>
+							<?php endforeach; ?>
+						</select></label>
+				<?php endif; ?>
 				<label><span><?php esc_html_e( 'Name of this station', 'checkmate-checkin' ); ?></span>
 					<input type="text" name="label" maxlength="100" placeholder="<?php esc_attr_e( 'Front door tablet', 'checkmate-checkin' ); ?>"></label>
 				<label><span><?php esc_html_e( 'PIN to leave station mode (4 to 8 digits)', 'checkmate-checkin' ); ?></span>
@@ -1033,7 +1106,9 @@ function chkm_render_station_home( $station ) {
 			$events[] = $event;
 		}
 	}
-	echo '<h1>' . esc_html( $station->label ) . '</h1>';
+	if ( empty( $station->handover ) ) {
+		echo '<h1>' . esc_html( $station->label ) . '</h1>';
+	}
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only message key.
 	if ( isset( $_GET['m'] ) && 'station_ready' === $_GET['m'] ) {
 		chkm_render_station_lockdown_steps( true );

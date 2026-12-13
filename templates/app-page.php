@@ -50,7 +50,11 @@ if ( in_array( $chkm_state['screen'], array( 'workspaces', 'activities' ), true 
 		<span class="chkm-app-bar-end">
 		<?php chkm_theme_switch( true ); ?>
 		<?php if ( $chkm_state['station'] ) : ?>
-			<a class="chkm-app-exit" href="<?php echo esc_url( chkm_app_url( array( 's' => 'exit' ) ) ); ?>"><?php esc_html_e( 'Station', 'checkmate-checkin' ); ?>: <?php echo esc_html( $chkm_state['station']->label ); ?></a>
+			<?php if ( ! empty( $chkm_state['station']->handover ) ) : ?>
+				<a class="chkm-app-exit chkm-app-back-staff" href="<?php echo esc_url( chkm_app_url( array( 's' => 'exit' ) ) ); ?>"><span class="dashicons dashicons-lock" aria-hidden="true"></span> <?php esc_html_e( 'Back to staff', 'checkmate-checkin' ); ?></a>
+			<?php else : ?>
+				<a class="chkm-app-exit" href="<?php echo esc_url( chkm_app_url( array( 's' => 'exit' ) ) ); ?>"><?php esc_html_e( 'Station', 'checkmate-checkin' ); ?>: <?php echo esc_html( $chkm_state['station']->label ); ?></a>
+			<?php endif; ?>
 		<?php elseif ( is_user_logged_in() ) : ?>
 			<a class="chkm-app-account" href="<?php echo esc_url( chkm_account_url() ); ?>"><?php esc_html_e( 'Account', 'checkmate-checkin' ); ?></a>
 		<?php endif; ?>

@@ -775,3 +775,62 @@ body.chkm-app {
 	background: var(--chkm-line);
 	color: inherit;
 }
+
+/* Staff phone handed to a parent (includes/handover.php). */
+.chkm-app-back-staff {
+	gap: 6px;
+	font-weight: 600;
+	opacity: 1;
+}
+
+.chkm-chip-handover .dashicons {
+	width: 18px;
+	height: 18px;
+	font-size: 18px;
+}
+
+.chkm-handover-done {
+	margin-top: 16px;
+	background: var(--chkm-in-soft);
+	text-align: center;
+}
+.chkm-app-back-staff { white-space: nowrap; }
+
+/* Kiosk: check in on your own phone (public/checkin.php). */
+.chkm-own-phone {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	margin-bottom: 16px;
+}
+
+.chkm-own-phone h2 {
+	margin: 0 0 4px;
+	font-size: 1.05rem;
+}
+
+.chkm-own-phone p {
+	margin: 0;
+}
+
+.chkm-own-phone .chkm-pickup-qr,
+.chkm-door-qr .chkm-pickup-qr {
+	flex: none;
+	display: inline-block;
+	padding: 8px;
+	border-radius: 10px;
+	background: #fff;
+	line-height: 0;
+}
+
+.chkm-door-qr {
+	margin: 12px 0;
+	text-align: center;
+}
+
+.chkm-door-code {
+	margin: 6px 0 0;
+	font-family: ui-monospace, "JetBrains Mono", monospace;
+	font-size: 1rem;
+	letter-spacing: 0.06em;
+}
