@@ -52,12 +52,13 @@ Turn on notifications and your pickup code, check-in confirmations, volunteer re
 
 - On **Home**, the **Get notifications on this phone** card has a **Turn on notifications** button. Tap it, then **Allow** when your phone asks. You can also go to **Account** → **Notifications** → **Notification settings**.
 - **iPhone or iPad:** notifications only work in the installed app. Add the app to your Home Screen first (see above), open it from the new icon, then turn notifications on. The card shows **How to add the app** until you do.
-- **Send a test** on the Notifications screen checks that they arrive. **My devices** lists every phone or computer where you turned them on; **Remove** stops one.
+- **Send a test** on the Notifications screen checks that they arrive, and says what went wrong if one doesn't. **My devices** lists every phone or computer where you turned them on, when the last notification was sent to each, or why it failed; **Remove** stops one.
+- If every phone on your account stops taking notifications, CheckMate emails you instead, so you don't miss a message.
 - Signing out on a phone turns its notifications off, so a shared phone does not get your family's messages.
 
 <img src="images/member-notifications-card.png" alt="The Get notifications on this phone card on Home, with a Turn on notifications button" width="300"> <img src="images/member-notifications.png" alt="The Notifications screen: notifications on for this device, Send a test, Turn off, and My devices with a Remove button" width="300">
 
-- **Received at the door**: when staff check your children in at the classroom door, you hear that they arrived. On the Notifications screen, choose how: **App notification** (the default; by your family's email or text setting when this phone has notifications off), **Email**, **Text message** (when your organization sends texts) or **Don't tell me**. Each parent on a household chooses for themselves.
+- **Received at the door**: when staff check your children in at the classroom door, you hear that they arrived. On the Notifications screen, choose how: **App notification** (the default; by your family's email or text setting when this phone has notifications off), **Email**, **Text message** (when your organization sends texts) or **Don't tell me**. Each parent on a household chooses for themselves. If you choose **App notification** on a phone that has notifications off, CheckMate offers **Turn on notifications** (or, on an iPhone in Safari, **How to add the app**) before saving.
 
 <img src="images/member-door-received.png" alt="Received at the door on the Notifications screen: App notification, Email, Text message or Don't tell me" width="300">
 
@@ -183,7 +184,7 @@ If something happens while your children are checked in (a lockdown, severe weat
 
 ### Messages
 
-**Messages** in the app holds your conversation with each program you take part in. When staff write to you (an urgent message, "Received in class", a note such as "Could you bring a change of clothes?", or a message to every family), it shows there, with a card on **Home** while it is new. Every text or email ends with **Reply in the app** and a link that opens the conversation, even on a phone where you are not signed in. Type your reply and tap **Send reply**.
+**Messages** in the app holds your conversation with each program you take part in. When staff write to you (an urgent message, "Received in class", a note such as "Could you bring a change of clothes?", or a message to every family), it shows there, with a card on **Home** while it is new. Every text or email ends with **Reply in the app** and a link that opens the conversation, even on a phone where you are not signed in. Type your reply and tap **Send reply**. A message staff mark **Urgent** (your child is unwell, say) comes by app notification, text and email at once, whatever you chose, and is marked Urgent in the conversation.
 
 To write first, tap **Message the organizers**, choose the program and write your message. You can write to a program once you have registered, checked in or joined its team.
 
