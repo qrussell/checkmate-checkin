@@ -102,7 +102,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** Bump when the schema below changes; chkm_maybe_upgrade() then runs dbDelta. */
-define( 'CHKM_DB_VERSION', '22' );
+define( 'CHKM_DB_VERSION', '23' );
 
 /** Option that holds the id of the organization new events belong to by default. */
 define( 'CHKM_DEFAULT_ORG_OPTION', 'chkm_default_organization_id' );
@@ -257,6 +257,7 @@ function chkm_schema( $prefix, $collate ) {
   permissions text NOT NULL,
   token_hash char(64) NOT NULL,
   pin_hash varchar(255) NOT NULL,
+  door_room_id bigint(20) unsigned DEFAULT NULL,
   created_by bigint(20) unsigned DEFAULT NULL,
   created_at datetime NOT NULL,
   last_seen_at datetime NOT NULL,

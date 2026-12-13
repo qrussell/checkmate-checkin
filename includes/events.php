@@ -104,7 +104,7 @@ function chkm_sanitize_event( array $data, \DateTimeZone $tz ) {
 		'allow_guests'           => array_key_exists( 'allow_guests', $data ) ? (int) ! empty( $data['allow_guests'] ) : (int) $presets[ $preset ]['allow_guests'],
 		'checkin_enabled'        => array_key_exists( 'checkin_enabled', $data ) ? (int) ! empty( $data['checkin_enabled'] ) : 1,
 		'secure_checkout'        => array_key_exists( 'secure_checkout', $data ) ? (int) ! empty( $data['secure_checkout'] ) : (int) $presets[ $preset ]['secure_checkout'],
-		'door_check'             => array_key_exists( 'door_check', $data ) ? (int) ! empty( $data['door_check'] ) : (int) $presets[ $preset ]['door_check'],
+		'door_check'             => array_key_exists( 'door_check', $data ) ? chkm_door_mode_value( $data['door_check'] ) : (int) $presets[ $preset ]['door_check'],
 		'registration_enabled'   => (int) ! empty( $data['registration_enabled'] ),
 		'registration_opens_at'  => '' !== $reg_opens ? $reg_opens : null,
 		'registration_closes_at' => '' !== $reg_closes ? $reg_closes : null,

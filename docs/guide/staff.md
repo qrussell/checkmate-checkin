@@ -113,7 +113,23 @@ When a family checks a child in on their own phone, with their family code, as a
 
 When you verify a child, their parents hear that the child arrived, in the way each of them chose (see [For families](families.md)). At pickup, a child who was never verified shows a red warning: check that they were in class before you hand them over. The check-out still goes ahead.
 
-Turn the door check on or off for an activity under **Check-in rules** → **Door check**.
+Choose the door scan for each activity under **Check-in rules** → **Scan at the classroom door**:
+
+- **Off**: a check-in is all it takes.
+- **Optional**: children count as in class as soon as they are checked in. Staff may still scan them at the door, and Who's here shows "Not scanned at the door (optional)" until they do. Families get no door step and check-out never warns.
+- **Required** (the default for kids' activities): children checked in away from the door show **Checked in, not in class yet** until staff scan them at the door.
+
+Kiosks and staff phones at a classroom door count as the door: children checked in there for that room go straight in (see [Hand your phone to a parent](#hand-your-phone-to-a-parent) and, for tablets, **Where is this kiosk?** in [Set up a station](stations.md#set-up-a-station)). A child checked in there for another room still waits for that room's door.
+
+## Hand your phone to a parent
+
+When a parent arrives at your door without having checked in, hand them your phone. On the activity's screen, tap **Hand to a parent** and then **Hand to a parent now**. The first time, choose a PIN of 4 to 8 digits.
+
+Your phone becomes a check-in screen for that activity only: the parent types their family code, scans their pass, or fills in the guest form, and can't open anything else (no tabs, no Who's here, no account). When they are done it says **Please hand the phone back**, and **Next family** starts again for the next parent.
+
+If you chose your room under **I'm at the door of** on Who's here first, children checked in this way for your room count as received by you (**In class**). Otherwise they wait for the door scan, when it is required.
+
+To get your phone back, tap **Back to staff** at the top and type your PIN. Forgot it? Sign in again with your account: that ends it too.
 
 ## Checking children out
 

@@ -775,3 +775,23 @@ body.chkm-app {
 	background: var(--chkm-line);
 	color: inherit;
 }
+
+/* Staff phone handed to a parent (includes/handover.php). */
+.chkm-app-back-staff {
+	gap: 6px;
+	font-weight: 600;
+	opacity: 1;
+}
+
+.chkm-chip-handover .dashicons {
+	width: 18px;
+	height: 18px;
+	font-size: 18px;
+}
+
+.chkm-handover-done {
+	margin-top: 16px;
+	background: var(--chkm-in-soft);
+	text-align: center;
+}
+.chkm-app-back-staff { white-space: nowrap; }

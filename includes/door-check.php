@@ -137,13 +137,64 @@ function chkm_door_received_text( $activity, array $names ) {
 }
 
 /**
- * Whether an activity checks children at the door.
+ * The door scan choices of an activity (events.door_check).
+ *
+ * @return array<int, string> Stored value => label.
+ */
+function chkm_door_modes() {
+	return array(
+		0 => __( 'Off: a check-in is all it takes', 'checkmate-checkin' ),
+		2 => __( 'Optional: children count as in class at check-in; staff may still scan them at the door', 'checkmate-checkin' ),
+		1 => __( 'Required: children checked in away from the door wait until staff scan them at the door', 'checkmate-checkin' ),
+	);
+}
+
+/**
+ * A door scan choice as stored: 0 off, 1 required, 2 optional.
+ *
+ * @param mixed $value Posted or stored value (true counts as required).
+ * @return int
+ */
+function chkm_door_mode_value( $value ) {
+	if ( true === $value ) {
+		return 1;
+	}
+	$value = absint( $value );
+	return in_array( $value, array( 0, 1, 2 ), true ) ? $value : 0;
+}
+
+/**
+ * An activity's door scan: off, optional or required.
+ *
+ * @param object $event Event row.
+ * @return string
+ */
+function chkm_event_door_mode( $event ) {
+	if ( empty( $event->checkin_enabled ) ) {
+		return 'off';
+	}
+	$value = chkm_door_mode_value( $event->door_check ?? 0 );
+	return 1 === $value ? 'required' : ( 2 === $value ? 'optional' : 'off' );
+}
+
+/**
+ * Whether an activity checks children at the door (required or optional).
  *
  * @param object $event Event row.
  * @return bool
  */
 function chkm_event_door_check( $event ) {
-	return ! empty( $event->door_check ) && ! empty( $event->checkin_enabled );
+	return 'off' !== chkm_event_door_mode( $event );
+}
+
+/**
+ * Whether children must be scanned at the door before they count as in class.
+ *
+ * @param object $event Event row.
+ * @return bool
+ */
+function chkm_door_required( $event ) {
+	return 'required' === chkm_event_door_mode( $event );
 }
 
 /**
@@ -153,7 +204,7 @@ function chkm_event_door_check( $event ) {
  * @return int
  */
 function chkm_door_waiting_count( $event ) {
-	if ( ! chkm_event_door_check( $event ) ) {
+	if ( ! chkm_door_required( $event ) ) {
 		return 0;
 	}
 	$n = 0;
@@ -186,6 +237,10 @@ function chkm_door_waiting_link( $event, $url ) {
  * @return array{id: int, name: string}
  */
 function chkm_door_actor() {
+	$handed = function_exists( 'chkm_handover_actor' ) ? chkm_handover_actor() : null;
+	if ( $handed ) {
+		return $handed;
+	}
 	$user = wp_get_current_user();
 	if ( $user && $user->exists() ) {
 		return array(
@@ -207,6 +262,25 @@ function chkm_door_actor() {
  * @return object|null Room row.
  */
 function chkm_door_room( $event ) {
+	$handed = function_exists( 'chkm_handover' ) ? chkm_handover() : null;
+	if ( $handed && $handed['r'] && (int) $event->id === $handed['e'] ) {
+		// A staff phone handed to a parent keeps the door it was at (includes/handover.php).
+		foreach ( chkm_event_rooms( $event ) as $room ) {
+			if ( (int) $room->id === $handed['r'] ) {
+				return $room;
+			}
+		}
+	}
+	$station = function_exists( 'chkm_acting_station' ) ? chkm_acting_station() : null;
+	if ( $station && ! empty( $station->door_room_id ) ) {
+		// A kiosk set up at a classroom door (see chkm_create_station()).
+		$rooms = chkm_event_rooms( $event );
+		foreach ( $rooms as $room ) {
+			if ( (int) $room->id === (int) $station->door_room_id ) {
+				return $room;
+			}
+		}
+	}
 	// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotValidated -- checked with isset in the expression.
 	$id    = isset( $_COOKIE[ CHKM_DOOR_ROOM_COOKIE ] ) ? absint( wp_unslash( $_COOKIE[ CHKM_DOOR_ROOM_COOKIE ] ) ) : 0;
 	$rooms = chkm_door_allowed_rooms( $event );
@@ -531,13 +605,16 @@ function chkm_render_received_choice() {
  * @param object $row       Open check-in.
  * @param int    $door_room The room this device is at, 0 for none.
  * @param array  $rooms     Room id => room row.
+ * @param bool   $optional  The activity's door scan is optional.
  */
-function chkm_render_door_tag( $row, $door_room, array $rooms ) {
+function chkm_render_door_tag( $row, $door_room, array $rooms, $optional = false ) {
 	$state = chkm_door_state( $row, $door_room );
 	$room  = isset( $rooms[ (int) $row->room_id ] ) ? $rooms[ (int) $row->room_id ]->name : '';
 	if ( 'other_room' === $state ) {
 		/* translators: %s: room */
 		echo '<span class="chkm-tag chkm-door-tag chkm-door-other">' . esc_html( sprintf( __( 'Checked in for %s', 'checkmate-checkin' ), $room ) ) . '</span>';
+	} elseif ( 'waiting' === $state && $optional ) {
+		echo '<span class="chkm-tag chkm-door-tag">' . esc_html__( 'Not scanned at the door (optional)', 'checkmate-checkin' ) . '</span>';
 	} elseif ( 'waiting' === $state ) {
 		echo '<span class="chkm-tag chkm-door-tag chkm-door-waiting">' . esc_html__( 'Not verified at the door yet', 'checkmate-checkin' ) . '</span>';
 	} elseif ( 'verified' === $state ) {

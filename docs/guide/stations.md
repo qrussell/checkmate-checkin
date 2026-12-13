@@ -19,13 +19,14 @@ You need: the tablet, its charger, and your own CheckMate sign-in.
 
 1. On the tablet, open the app (`your-site/checkmate/app/`) and sign in.
 2. Add the app to the home screen so it opens full screen. The **Install the app** card shows how: on Android tap **Install**; on iPad, in Safari, tap **Share**, then **Add to Home Screen**. Once the tablet is a station the card no longer shows. Open it from the new icon.
-3. Tap **Station** in the menu at the bottom, then **Make this device a station**.
+3. Tap **Station** (or **Today** in Serving mode) in the menu at the bottom, then **Make this device a station**.
 4. Fill in the form:
 
    ![Make this device a station: workspace, activity, kind of station, name and PIN](images/station-setup-form.png)
 
    - **Workspace** and **Activity** (or **Any open activity of the workspace**).
    - **Kind of station**: staff station or self check-in kiosk.
+   - **Where is this kiosk?**: **In the lobby**, or **At the door of** a room. At a room's door, children checked in there for that room count as received (In class) straight away; in the lobby they wait for the door scan when the activity requires it.
    - **Name of this station**, such as "Front door tablet". It shows at the top of the screen and in the workspace's list of stations.
    - **PIN to leave station mode**: 4 to 8 digits that only staff know. Type it twice.
 
