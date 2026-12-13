@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-13T02:15:38+00:00\n"
+"POT-Creation-Date: 2026-12-13T02:20:49+00:00\n"
 "Project-Id-Version: CheckMate 0.1.0-beta.13\n"
 "Report-Msgid-Bugs-To: https://github.com/qrussell/checkmate-checkin/issues\n"
 "X-Domain: checkmate-checkin\n"
@@ -4703,8 +4703,8 @@ msgid "Message"
 msgstr ""
 
 #: includes/conversations.php:69
-#: includes/messages.php:272
-#: includes/messages.php:315
+#: includes/messages.php:276
+#: includes/messages.php:319
 #: includes/notify-parent.php:430
 msgid "Urgent"
 msgstr ""
@@ -5407,69 +5407,69 @@ msgstr ""
 msgid "Open the link"
 msgstr ""
 
-#: includes/messages.php:246
+#: includes/messages.php:250
 msgid "Practice: nothing sent"
 msgstr ""
 
-#: includes/messages.php:253
+#: includes/messages.php:257
 msgid "Push sent"
 msgstr ""
 
-#: includes/messages.php:254
+#: includes/messages.php:258
 msgid "Push failed"
 msgstr ""
 
-#: includes/messages.php:255
+#: includes/messages.php:259
 msgid "No push (notifications off)"
 msgstr ""
 
-#: includes/messages.php:258
+#: includes/messages.php:262
 msgid "SMS sent"
 msgstr ""
 
-#: includes/messages.php:259
+#: includes/messages.php:263
 msgid "SMS failed"
 msgstr ""
 
-#: includes/messages.php:260
+#: includes/messages.php:264
 msgid "SMS skipped"
 msgstr ""
 
-#: includes/messages.php:264
+#: includes/messages.php:268
 msgid "Email sent"
 msgstr ""
 
-#: includes/messages.php:265
+#: includes/messages.php:269
 msgid "Email failed"
 msgstr ""
 
-#: includes/messages.php:266
+#: includes/messages.php:270
 msgid "Email skipped"
 msgstr ""
 
-#: includes/messages.php:277
-#: includes/messages.php:321
+#: includes/messages.php:281
+#: includes/messages.php:325
 msgid "In app ✓"
 msgstr ""
 
-#: includes/messages.php:306
+#: includes/messages.php:310
 msgid "Not confirmed"
 msgstr ""
 
-#: includes/messages.php:307
+#: includes/messages.php:311
 msgid "Sending did not finish, so it may not have reached them: walk over or call them."
 msgstr ""
 
-#: includes/messages.php:311
+#: includes/messages.php:315
 msgid "How it was delivered"
 msgstr ""
 
-#: includes/messages.php:325
+#: includes/messages.php:329
 #: public/app-alerts.php:406
 msgid "Sending…"
 msgstr ""
 
-#: includes/messages.php:335
+#: includes/messages.php:339
 msgid "Not delivered to their phone or email: walk over or call them."
 msgstr ""
 
@@ -6881,107 +6881,107 @@ msgstr ""
 msgid "CheckMate: the account's workspace roles, volunteer shifts, linked sign-ins and change log entries were kept while the WordPress account exists. Delete the account under Users to remove its roles and sign-ins; the change log is kept for accountability and cleared by the \"Keep old records\" setting."
 msgstr ""
 
-#: includes/push.php:408
+#: includes/push.php:411
 msgid "iPhone"
 msgstr ""
 
-#: includes/push.php:411
+#: includes/push.php:414
 msgid "iPad"
 msgstr ""
 
-#: includes/push.php:414
+#: includes/push.php:417
 msgid "Android phone"
 msgstr ""
 
-#: includes/push.php:414
+#: includes/push.php:417
 msgid "Android tablet"
 msgstr ""
 
 #. translators: 1: browser, 2: operating system
-#: includes/push.php:420
+#: includes/push.php:423
 #, php-format
 msgid "%1$s on %2$s"
 msgstr ""
 
-#: includes/push.php:422
+#: includes/push.php:425
 msgid "This browser"
 msgstr ""
 
-#: includes/push.php:468
+#: includes/push.php:471
 msgid "This browser’s notification service is not supported."
 msgstr ""
 
-#: includes/push.php:472
+#: includes/push.php:475
 msgid "The browser sent keys CheckMate could not read."
 msgstr ""
 
-#: includes/push.php:692
+#: includes/push.php:733
 msgid "This page is out of date. Reload it and try again."
 msgstr ""
 
-#: includes/push.php:723
+#: includes/push.php:764
 msgid "Turn notifications on first."
 msgstr ""
 
-#: includes/push.php:729
+#: includes/push.php:771
 msgid "Notifications work on this device."
 msgstr ""
 
-#: includes/push.php:747
+#: includes/push.php:789
 msgid "The notification could not be sent. Turn notifications off and on again."
 msgstr ""
 
 #. translators: %s: the push service's answer, e.g. "HTTP 403: BadJwtToken"
-#: includes/push.php:750
+#: includes/push.php:792
 #, php-format
 msgid "(The notification service said: %s)"
 msgstr ""
 
-#: includes/push.php:754
+#: includes/push.php:796
 msgid "Sent. It should show in a few seconds."
 msgstr ""
 
-#: includes/push.php:803
+#: includes/push.php:845
 msgid "Notifications are on for this device."
 msgstr ""
 
-#: includes/push.php:804
+#: includes/push.php:846
 msgid "Notifications are off for this device."
 msgstr ""
 
-#: includes/push.php:805
+#: includes/push.php:847
 msgid "Notifications are blocked for this site. Allow them in your phone or browser settings, then come back."
 msgstr ""
 
-#: includes/push.php:806
+#: includes/push.php:848
 msgid "This browser cannot show notifications. You will get emails instead."
 msgstr ""
 
-#: includes/push.php:807
+#: includes/push.php:849
 msgid "On iPhone and iPad, notifications work only in the installed app. Add it to your Home Screen first, then open it from there."
 msgstr ""
 
-#: includes/push.php:808
+#: includes/push.php:850
 msgid "One moment…"
 msgstr ""
 
-#: includes/push.php:809
+#: includes/push.php:851
 msgid "That did not work. Try again."
 msgstr ""
 
-#: includes/push.php:810
+#: includes/push.php:852
 msgid "Notifications are not on for this phone yet, so these would come by your family's email or text setting instead. Turn them on now?"
 msgstr ""
 
-#: includes/push.php:811
+#: includes/push.php:853
 msgid "On iPhone and iPad, notifications work only in the app added to your Home Screen. Add it, open it from the Home Screen, sign in and turn notifications on. Until then these come by your family's email or text setting."
 msgstr ""
 
-#: includes/push.php:812
+#: includes/push.php:854
 msgid "Notifications are blocked for this app, so these would come by your family's email or text setting. Allow notifications in your phone's Settings, then come back."
 msgstr ""
 
-#: includes/push.php:813
+#: includes/push.php:855
 msgid "This browser cannot show notifications, so these would come by your family's email or text setting."
 msgstr ""
 

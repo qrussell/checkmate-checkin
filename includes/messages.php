@@ -118,6 +118,7 @@ function chkm_send_message( array $to, array $msg ) {
 	$users = array_unique( array_filter( array_map( 'absint', array_merge( (array) $to['user_ids'], array( $to['user_id'] ) ) ) ) );
 	$tried = array();
 	if ( $users && chkm_push_ready() ) {
+		chkm_push_time_left( true );
 		foreach ( $users as $user_id ) {
 			$had  = count( chkm_push_devices( $user_id ) );
 			$sent = chkm_push_to_user(
@@ -128,7 +129,10 @@ function chkm_send_message( array $to, array $msg ) {
 					'url'   => $msg['url'],
 					'tag'   => $msg['tag'],
 				),
-				array( 'urgent' => ! empty( $msg['urgent'] ) )
+				array(
+					'urgent'        => ! empty( $msg['urgent'] ),
+					'shared_budget' => true,
+				)
 			);
 
 			$out['push']         += $sent;

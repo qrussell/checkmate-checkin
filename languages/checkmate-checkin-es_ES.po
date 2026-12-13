@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: CheckMate 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/qrussell/checkmate-checkin/issues\n"
-"POT-Creation-Date: 2026-12-13T02:15:38+00:00\n"
+"POT-Creation-Date: 2026-12-13T02:20:49+00:00\n"
 "PO-Revision-Date: 2026-12-07 00:00+0000\n"
 "Last-Translator: CheckMate\n"
 "Language-Team: Spanish\n"
@@ -139,8 +139,7 @@ msgstr "Aún no abierta"
 msgid "Registrations"
 msgstr "Inscripciones"
 
-#. translators: 1: registration state, 2: people confirmed, 3: capacity text,
-#. 4: people waitlisted
+#. translators: 1: registration state, 2: people confirmed, 3: capacity text, 4: people waitlisted
 #: admin/events.php:306
 #, php-format
 msgid "Registration: %1$s. Confirmed: %2$d%3$s. Waitlist: %4$d."
@@ -2381,8 +2380,7 @@ msgstr ""
 "piden conservar, sobre todo la asistencia de niños. Para eliminar los datos "
 "de una persona, usa Herramientas → Borrar datos personales."
 
-#. translators: 1: date, 2: attendance rows, 3: slips, 4: messages, 5: log
-#. entries
+#. translators: 1: date, 2: attendance rows, 3: slips, 4: messages, 5: log entries
 #: admin/settings.php:752
 #, php-format
 msgid ""
@@ -4963,8 +4961,7 @@ msgstr "Limitó a %1$s a las salas %2$s."
 msgid "Let %s work in every room."
 msgstr "Permitió a %s trabajar en todas las salas."
 
-#. translators: 1: new households, 2: households that got new details, 3:
-#. people added
+#. translators: 1: new households, 2: households that got new details, 3: people added
 #: admin/workspaces.php:2135
 #, php-format
 msgid ""
@@ -4982,8 +4979,7 @@ msgstr "asistencia"
 msgid "registrations"
 msgstr "inscripciones"
 
-#. translators: 1: attendance or registrations, 2: what the file covers, 3:
-#. number of rows
+#. translators: 1: attendance or registrations, 2: what the file covers, 3: number of rows
 #: admin/workspaces.php:2142
 #, php-format
 msgid "Exported %1$s as CSV (%2$s, %3$d rows)."
@@ -5581,8 +5577,8 @@ msgstr "Las familias en su teléfono (sin encargado)"
 msgid "Message"
 msgstr "Mensaje"
 
-#: includes/conversations.php:69 includes/messages.php:272
-#: includes/messages.php:315 includes/notify-parent.php:430
+#: includes/conversations.php:69 includes/messages.php:276
+#: includes/messages.php:319 includes/notify-parent.php:430
 msgid "Urgent"
 msgstr "Urgente"
 
@@ -6236,8 +6232,7 @@ msgstr "Día"
 msgid "Year"
 msgstr "Año"
 
-#. translators: Order of the month (m), day (d) and year (y) lists for a date
-#. of birth, separated by spaces. English: "m d y"; Spanish: "d m y".
+#. translators: Order of the month (m), day (d) and year (y) lists for a date of birth, separated by spaces. English: "m d y"; Spanish: "d m y".
 #: includes/kids.php:160
 msgctxt "date of birth order"
 msgid "m d y"
@@ -6365,55 +6360,55 @@ msgstr "Imprimiendo etiquetas…"
 msgid "Open the link"
 msgstr "Abrir el enlace"
 
-#: includes/messages.php:246
+#: includes/messages.php:250
 msgid "Practice: nothing sent"
 msgstr "Práctica: no se envió nada"
 
-#: includes/messages.php:253
+#: includes/messages.php:257
 msgid "Push sent"
 msgstr "Notificación enviada"
 
-#: includes/messages.php:254
+#: includes/messages.php:258
 msgid "Push failed"
 msgstr "Notificación fallida"
 
-#: includes/messages.php:255
+#: includes/messages.php:259
 msgid "No push (notifications off)"
 msgstr "Sin notificación (desactivadas)"
 
-#: includes/messages.php:258
+#: includes/messages.php:262
 msgid "SMS sent"
 msgstr "SMS enviado"
 
-#: includes/messages.php:259
+#: includes/messages.php:263
 msgid "SMS failed"
 msgstr "SMS fallido"
 
-#: includes/messages.php:260
+#: includes/messages.php:264
 msgid "SMS skipped"
 msgstr "SMS omitido"
 
-#: includes/messages.php:264
+#: includes/messages.php:268
 msgid "Email sent"
 msgstr "Correo enviado"
 
-#: includes/messages.php:265
+#: includes/messages.php:269
 msgid "Email failed"
 msgstr "Correo fallido"
 
-#: includes/messages.php:266
+#: includes/messages.php:270
 msgid "Email skipped"
 msgstr "Correo omitido"
 
-#: includes/messages.php:277 includes/messages.php:321
+#: includes/messages.php:281 includes/messages.php:325
 msgid "In app ✓"
 msgstr "En la app ✓"
 
-#: includes/messages.php:306
+#: includes/messages.php:310
 msgid "Not confirmed"
 msgstr "Sin confirmar"
 
-#: includes/messages.php:307
+#: includes/messages.php:311
 msgid ""
 "Sending did not finish, so it may not have reached them: walk over or call "
 "them."
@@ -6421,15 +6416,15 @@ msgstr ""
 "El envío no terminó, así que puede que no les haya llegado: ve a buscarlos o "
 "llámalos."
 
-#: includes/messages.php:311
+#: includes/messages.php:315
 msgid "How it was delivered"
 msgstr "Cómo se entregó"
 
-#: includes/messages.php:325 public/app-alerts.php:406
+#: includes/messages.php:329 public/app-alerts.php:406
 msgid "Sending…"
 msgstr "Enviando…"
 
-#: includes/messages.php:335
+#: includes/messages.php:339
 msgid "Not delivered to their phone or email: walk over or call them."
 msgstr "No llegó a su teléfono ni a su correo: ve a buscarlos o llámalos."
 
@@ -8060,54 +8055,54 @@ msgstr ""
 "registro de cambios se conserva para rendir cuentas y se limpia con el "
 "ajuste «Conservar registros antiguos»."
 
-#: includes/push.php:408
+#: includes/push.php:411
 msgid "iPhone"
 msgstr "iPhone"
 
-#: includes/push.php:411
+#: includes/push.php:414
 msgid "iPad"
 msgstr "iPad"
 
-#: includes/push.php:414
+#: includes/push.php:417
 msgid "Android phone"
 msgstr "Teléfono Android"
 
-#: includes/push.php:414
+#: includes/push.php:417
 msgid "Android tablet"
 msgstr "Tableta Android"
 
 #. translators: 1: browser, 2: operating system
-#: includes/push.php:420
+#: includes/push.php:423
 #, php-format
 msgid "%1$s on %2$s"
 msgstr "%1$s en %2$s"
 
-#: includes/push.php:422
+#: includes/push.php:425
 msgid "This browser"
 msgstr "Este navegador"
 
-#: includes/push.php:468
+#: includes/push.php:471
 msgid "This browser’s notification service is not supported."
 msgstr "El servicio de notificaciones de este navegador no es compatible."
 
-#: includes/push.php:472
+#: includes/push.php:475
 msgid "The browser sent keys CheckMate could not read."
 msgstr "El navegador envió claves que CheckMate no pudo leer."
 
-#: includes/push.php:692
+#: includes/push.php:733
 msgid "This page is out of date. Reload it and try again."
 msgstr ""
 "Esta página está desactualizada. Vuelve a cargarla e inténtalo de nuevo."
 
-#: includes/push.php:723
+#: includes/push.php:764
 msgid "Turn notifications on first."
 msgstr "Primero activa las notificaciones."
 
-#: includes/push.php:729
+#: includes/push.php:771
 msgid "Notifications work on this device."
 msgstr "Las notificaciones funcionan en este dispositivo."
 
-#: includes/push.php:747
+#: includes/push.php:789
 msgid ""
 "The notification could not be sent. Turn notifications off and on again."
 msgstr ""
@@ -8115,24 +8110,24 @@ msgstr ""
 "activarlas."
 
 #. translators: %s: the push service's answer, e.g. "HTTP 403: BadJwtToken"
-#: includes/push.php:750
+#: includes/push.php:792
 #, php-format
 msgid "(The notification service said: %s)"
 msgstr "(El servicio de notificaciones respondió: %s)"
 
-#: includes/push.php:754
+#: includes/push.php:796
 msgid "Sent. It should show in a few seconds."
 msgstr "Enviada. Debería aparecer en unos segundos."
 
-#: includes/push.php:803
+#: includes/push.php:845
 msgid "Notifications are on for this device."
 msgstr "Las notificaciones están activadas en este dispositivo."
 
-#: includes/push.php:804
+#: includes/push.php:846
 msgid "Notifications are off for this device."
 msgstr "Las notificaciones están desactivadas en este dispositivo."
 
-#: includes/push.php:805
+#: includes/push.php:847
 msgid ""
 "Notifications are blocked for this site. Allow them in your phone or browser "
 "settings, then come back."
@@ -8140,13 +8135,13 @@ msgstr ""
 "Las notificaciones de este sitio están bloqueadas. Permítelas en los ajustes "
 "de tu teléfono o navegador y vuelve aquí."
 
-#: includes/push.php:806
+#: includes/push.php:848
 msgid "This browser cannot show notifications. You will get emails instead."
 msgstr ""
 "Este navegador no puede mostrar notificaciones. Recibirás correos en su "
 "lugar."
 
-#: includes/push.php:807
+#: includes/push.php:849
 msgid ""
 "On iPhone and iPad, notifications work only in the installed app. Add it to "
 "your Home Screen first, then open it from there."
@@ -8154,15 +8149,15 @@ msgstr ""
 "En iPhone y iPad, las notificaciones solo funcionan en la app instalada. "
 "Primero añádela a tu pantalla de inicio y ábrela desde allí."
 
-#: includes/push.php:808
+#: includes/push.php:850
 msgid "One moment…"
 msgstr "Un momento…"
 
-#: includes/push.php:809
+#: includes/push.php:851
 msgid "That did not work. Try again."
 msgstr "No funcionó. Inténtalo de nuevo."
 
-#: includes/push.php:810
+#: includes/push.php:852
 msgid ""
 "Notifications are not on for this phone yet, so these would come by your "
 "family's email or text setting instead. Turn them on now?"
@@ -8171,7 +8166,7 @@ msgstr ""
 "avisos llegarían por el correo o los mensajes de texto de tu familia. "
 "¿Activarlas ahora?"
 
-#: includes/push.php:811
+#: includes/push.php:853
 msgid ""
 "On iPhone and iPad, notifications work only in the app added to your Home "
 "Screen. Add it, open it from the Home Screen, sign in and turn notifications "
@@ -8182,7 +8177,7 @@ msgstr ""
 "sesión y activa las notificaciones. Mientras tanto, estos avisos llegan por "
 "el correo o los mensajes de texto de tu familia."
 
-#: includes/push.php:812
+#: includes/push.php:854
 msgid ""
 "Notifications are blocked for this app, so these would come by your family's "
 "email or text setting. Allow notifications in your phone's Settings, then "
@@ -8192,7 +8187,7 @@ msgstr ""
 "llegarían por el correo o los mensajes de texto de tu familia. Permite las "
 "notificaciones en la Configuración de tu teléfono y vuelve."
 
-#: includes/push.php:813
+#: includes/push.php:855
 msgid ""
 "This browser cannot show notifications, so these would come by your family's "
 "email or text setting."
@@ -10977,8 +10972,7 @@ msgstr ""
 "Última notificación entregada al servicio de notificaciones del teléfono el "
 "%s"
 
-#. translators: 1: date and time, 2: the push service's answer, e.g. "HTTP
-#. 403: BadJwtToken"
+#. translators: 1: date and time, 2: the push service's answer, e.g. "HTTP 403: BadJwtToken"
 #: public/app-push.php:101
 #, php-format
 msgid "Last notification failed %1$s (%2$s)"

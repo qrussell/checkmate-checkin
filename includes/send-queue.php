@@ -19,9 +19,12 @@
  * 3. A WP-Cron event 20 seconds later is the safety net for a host that
  *    blocks loopbacks or a worker that stopped.
  * A job is claimed by deleting its option (one DELETE, so only one of them
- * gets it): a message is never sent twice. One that was claimed but never
- * finished (the worker died) shows "Not confirmed" after two minutes, so
- * staff know to check.
+ * gets it): a message is never sent twice. A claim is never taken back: one
+ * that was claimed but never finished (the worker died) shows "Not
+ * confirmed" after three minutes, so staff walk over or call, rather than
+ * risking a second text. App notifications have an 8-second budget per
+ * message (CHKM_PUSH_BUDGET) and texts an 8-second timeout, so a worker
+ * stays well inside PHP's usual 30 seconds.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -127,7 +130,11 @@ function chkm_send_jobs_at_shutdown() {
 		return;
 	}
 	if ( 'finish' === $mode ) {
+		// Keep running after the browser has its answer, and free the session lock first.
 		ignore_user_abort( true );
+		if ( function_exists( 'set_time_limit' ) ) {
+			@set_time_limit( 60 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- some hosts disable it.
+		}
 		if ( function_exists( 'session_write_close' ) ) {
 			session_write_close();
 		}

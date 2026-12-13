@@ -112,6 +112,11 @@ class PushTest extends TestCase {
 		$this->assertSame( [ 'Practice: nothing sent' ], $labels( [ 'dry_run' => true ] ) );
 	}
 
+	public function test_push_time_budget() {
+		$this->assertEqualsWithDelta( CHKM_PUSH_BUDGET, chkm_push_time_left( true ), 0.5 );
+		$this->assertLessThanOrEqual( CHKM_PUSH_BUDGET, chkm_push_time_left() );
+	}
+
 	public function test_only_browser_push_services_are_allowed() {
 		$this->assertTrue( chkm_push_endpoint_allowed( 'https://fcm.googleapis.com/fcm/send/abc' ) );
 		$this->assertTrue( chkm_push_endpoint_allowed( 'https://web.push.apple.com/QF' ) );

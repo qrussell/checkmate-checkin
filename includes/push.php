@@ -36,6 +36,9 @@ define( 'CHKM_PUSH_COOKIE', 'chkm_push_dev' );
 /** Most devices one person keeps; the oldest goes when another is added. */
 define( 'CHKM_PUSH_MAX_DEVICES', 10 );
 
+/** Seconds one message's app notifications may take over all devices. */
+define( 'CHKM_PUSH_BUDGET', 8 );
+
 /** Failed sends in a row before a device is dropped. */
 define( 'CHKM_PUSH_MAX_FAILS', 5 );
 
@@ -560,13 +563,35 @@ function chkm_push_urgency( array $opts ) {
 }
 
 /**
+ * Seconds left for app notifications of the message being sent. One message
+ * gets CHKM_PUSH_BUDGET seconds over all its devices, so a family with
+ * several dead phones never holds the text and email behind them for long.
+ *
+ * @param bool $start Start a new budget (chkm_send_message() does).
+ * @return float
+ */
+function chkm_push_time_left( $start = false ) {
+	static $deadline = null;
+	if ( $start || null === $deadline ) {
+		/**
+		 * Filters how many seconds one message's app notifications may take, all devices together.
+		 *
+		 * @param int $seconds Seconds.
+		 */
+		$deadline = microtime( true ) + (float) apply_filters( 'chkm_push_budget', CHKM_PUSH_BUDGET );
+	}
+	return max( 0.0, $deadline - microtime( true ) );
+}
+
+/**
  * Send one message to one device. chkm_push_last_answer() then holds what
  * the push service said.
  *
  * @param array $sub     Device: endpoint, p256dh, auth.
  * @param array $message title, body, url, tag, icon.
  * @param array $opts    urgent (bool), urgency, ttl (seconds).
- * @return string sent, gone (remove the device) or failed.
+ * @return string sent, gone (remove the device), failed or skipped (the
+ *                message's time budget was used up; not counted against the device).
  */
 function chkm_push_send_one( array $sub, array $message, array $opts = array() ) {
 	chkm_push_last_answer(
@@ -589,10 +614,20 @@ function chkm_push_send_one( array $sub, array $message, array $opts = array() )
 		);
 		return 'failed';
 	}
+	$timeout = chkm_push_time_left();
+	if ( $timeout < 1 ) {
+		chkm_push_last_answer(
+			array(
+				'code'   => 0,
+				'reason' => 'skipped: time budget used',
+			)
+		);
+		return 'skipped';
+	}
 	$response = wp_safe_remote_post(
 		$sub['endpoint'],
 		array(
-			'timeout' => 5,
+			'timeout' => min( 5, $timeout ),
 			'headers' => array(
 				'Authorization'    => $auth,
 				'Content-Type'     => 'application/octet-stream',
@@ -628,7 +663,8 @@ function chkm_push_send_one( array $sub, array $message, array $opts = array() )
  * @param int   $user_id User id.
  * @param array $message title, body, url (opened on tap), tag (a newer one
  *                       with the same tag replaces it).
- * @param array $opts    urgent (bool), urgency, ttl (seconds).
+ * @param array $opts    urgent (bool), urgency, ttl (seconds), shared_budget (the
+ *                       caller started the time budget for several people).
  * @return int Devices the push service accepted it for.
  */
 function chkm_push_to_user( $user_id, array $message, array $opts = array() ) {
@@ -652,6 +688,9 @@ function chkm_push_to_user( $user_id, array $message, array $opts = array() ) {
 	if ( ! empty( $opts['urgent'] ) ) {
 		$message['urgent'] = 1;
 	}
+	if ( empty( $opts['shared_budget'] ) ) {
+		chkm_push_time_left( true );
+	}
 	$sent    = 0;
 	$changed = false;
 	foreach ( $subs as $hash => $sub ) {
@@ -664,6 +703,8 @@ function chkm_push_to_user( $user_id, array $message, array $opts = array() ) {
 			++$sent;
 			$subs[ $hash ]['last_ok'] = time();
 			$subs[ $hash ]['fails']   = 0;
+		} elseif ( 'skipped' === $result ) {
+			continue;
 		} elseif ( 'gone' === $result || (int) ( $sub['fails'] ?? 0 ) + 1 >= CHKM_PUSH_MAX_FAILS ) {
 			unset( $subs[ $hash ] );
 			delete_user_meta( (int) $user_id, CHKM_PUSH_INDEX_META, $hash );
@@ -722,6 +763,7 @@ function chkm_handle_push_ajax() {
 			if ( ! $mine ) {
 				wp_send_json_error( array( 'message' => __( 'Turn notifications on first.', 'checkmate-checkin' ) ), 400 );
 			}
+			chkm_push_time_left( true );
 			$sent = 'sent' === chkm_push_send_one(
 				chkm_push_devices( $user_id )[ $hash ],
 				array(
