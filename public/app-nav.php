@@ -213,10 +213,14 @@ function chkm_render_app_menu( array $state ) {
 			$go[ $key ] = $label;
 		}
 	}
-	if ( $go ) {
+	$practice = chkm_practice_menu_row();
+	if ( $go || $practice ) {
 		echo '<ul class="chkm-menu-list">';
 		foreach ( $go as $key => $label ) {
 			chkm_render_menu_row( chkm_app_tab_url( $key ), $label, chkm_app_screen_icon( $key ) );
+		}
+		if ( $practice ) {
+			chkm_render_menu_row( $practice[0], $practice[1], $practice[2], 'chkm-menu-practice' );
 		}
 		echo '</ul>';
 	}

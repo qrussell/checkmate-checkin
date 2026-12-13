@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-13T20:59:33+00:00\n"
+"POT-Creation-Date: 2026-12-13T21:29:42+00:00\n"
 "Project-Id-Version: CheckMate 0.1.0-beta.14\n"
 "Report-Msgid-Bugs-To: https://github.com/qrussell/checkmate-checkin/issues\n"
 "X-Domain: checkmate-checkin\n"
@@ -83,7 +83,7 @@ msgstr ""
 #: includes/posters.php:1924
 #: includes/posters.php:2054
 #: includes/posters.php:2104
-#: includes/practice.php:738
+#: includes/practice.php:737
 #: includes/ratios.php:289
 #: includes/ratios.php:295
 #: public/app-alerts.php:48
@@ -195,7 +195,7 @@ msgstr ""
 #: admin/workspaces.php:1199
 #: includes/privacy.php:499
 #: includes/reports.php:426
-#: public/app-nav.php:255
+#: public/app-nav.php:259
 #: public/checkin.php:2884
 msgid "People"
 msgstr ""
@@ -302,7 +302,7 @@ msgstr ""
 #: admin/events.php:543
 #: admin/workspaces.php:1071
 #: admin/workspaces.php:1226
-#: public/app-nav.php:278
+#: public/app-nav.php:282
 msgid "All workspaces"
 msgstr ""
 
@@ -1069,7 +1069,7 @@ msgid "Relationship"
 msgstr ""
 
 #: admin/households.php:507
-#: public/app-nav.php:286
+#: public/app-nav.php:290
 #: templates/app-page.php:59
 msgid "Account"
 msgstr ""
@@ -1827,8 +1827,8 @@ msgstr ""
 
 #: admin/settings.php:117
 #: admin/workspaces.php:1196
-#: public/app-nav.php:254
-#: public/app-nav.php:287
+#: public/app-nav.php:258
+#: public/app-nav.php:291
 msgid "Settings"
 msgstr ""
 
@@ -3782,7 +3782,7 @@ msgid "No devices are stations. People who run check-in can make a shared tablet
 msgstr ""
 
 #: admin/workspaces.php:1537
-#: includes/practice.php:988
+#: includes/practice.php:1064
 #: includes/workspace-link.php:177
 #: public/app.php:262
 #: public/app.php:875
@@ -6043,7 +6043,7 @@ msgstr ""
 #. translators: %s: names
 #. translators: %s: name
 #: includes/offline.php:565
-#: includes/practice.php:1058
+#: includes/practice.php:1121
 #: public/checkin.php:1918
 #: public/checkin.php:2481
 #, php-format
@@ -6644,7 +6644,7 @@ msgstr ""
 msgid "Practice Sunday"
 msgstr ""
 
-#: includes/practice.php:804
+#: includes/practice.php:803
 #: public/app-alerts.php:159
 #: public/app-alerts.php:529
 #: public/app-messages.php:216
@@ -6653,83 +6653,102 @@ msgstr ""
 msgid "Practice"
 msgstr ""
 
-#: includes/practice.php:805
+#: includes/practice.php:804
 msgid "Sample families only. Nothing is emailed or texted, and nothing counts in real reports."
 msgstr ""
 
-#: includes/practice.php:815
+#: includes/practice.php:814
 msgid "Practice guide"
 msgstr ""
 
-#: includes/practice.php:843
-#: includes/practice.php:878
-msgid "Practice check-in"
+#: includes/practice.php:815
+#: includes/practice.php:889
+msgid "End practice"
 msgstr ""
 
-#: includes/practice.php:844
-msgid "Practice is on. Try check-in and check-out with the sample families."
-msgstr ""
-
-#: includes/practice.php:844
-msgid "Rehearse check-in and check-out with sample families before a real Sunday."
-msgstr ""
-
-#: includes/practice.php:845
-msgid "Open practice"
-msgstr ""
-
-#: includes/practice.php:845
-msgid "Set up practice"
-msgstr ""
-
-#: includes/practice.php:857
-msgid "Practice is ready. Everyone on the team can open it from Home."
-msgstr ""
-
-#: includes/practice.php:858
-msgid "Practice starts over: the sample families are back as they were."
-msgstr ""
-
-#: includes/practice.php:859
-msgid "Practice ended. The sample families and everything done with them are deleted."
-msgstr ""
-
-#: includes/practice.php:860
-msgid "That did not work. Please try again."
-msgstr ""
-
-#: includes/practice.php:881
-msgid "Practice is a private copy of your workspace with six sample families and one activity, Practice Sunday, open every day. Your team and rooms are copied in. Use it like a real Sunday: stations, Who's here, pickup codes, card numbers and alerts all work. Nothing is emailed or texted, real families can't be checked in here, and nothing shows in real reports. When you are done, end practice to delete it all."
+#: includes/practice.php:853
+msgid "End practice and delete the sample families, practice check-ins and practice stations?"
 msgstr ""
 
 #: includes/practice.php:882
+#: includes/practice.php:911
+#: includes/practice.php:944
+msgid "Practice check-in"
+msgstr ""
+
+#: includes/practice.php:883
+msgid "Practice is on. Try check-in and check-out with the sample families. End practice when you are done."
+msgstr ""
+
+#: includes/practice.php:883
+msgid "Rehearse check-in and check-out with sample families before a real Sunday."
+msgstr ""
+
+#: includes/practice.php:885
+msgid "Open practice"
+msgstr ""
+
+#: includes/practice.php:885
+msgid "Set up practice"
+msgstr ""
+
+#: includes/practice.php:891
+#, php-format
+msgid "End practice: %s"
+msgstr ""
+
+#: includes/practice.php:911
+msgid "Practice is on: open or end it"
+msgstr ""
+
+#: includes/practice.php:923
+msgid "Practice is ready. Everyone on the team can open it from Home."
+msgstr ""
+
+#: includes/practice.php:924
+msgid "Practice starts over: the sample families are back as they were."
+msgstr ""
+
+#: includes/practice.php:925
+msgid "Practice ended. The sample families and everything done with them are deleted."
+msgstr ""
+
+#: includes/practice.php:926
+msgid "That did not work. Please try again."
+msgstr ""
+
+#: includes/practice.php:947
+msgid "Practice is a private copy of your workspace with six sample families and one activity, Practice Sunday, open every day. Your team and rooms are copied in. Use it like a real Sunday: stations, Who's here, pickup codes, card numbers and alerts all work. Nothing is emailed or texted, real families can't be checked in here, and nothing shows in real reports. When you are done, end practice to delete it all."
+msgstr ""
+
+#: includes/practice.php:948
 msgid "How practice works"
 msgstr ""
 
-#: includes/practice.php:890
+#: includes/practice.php:956
 msgid "Practice another workspace"
 msgstr ""
 
-#: includes/practice.php:890
+#: includes/practice.php:956
 msgid "Start practice"
 msgstr ""
 
 #. translators: %s: workspace name
-#: includes/practice.php:897
+#: includes/practice.php:963
 #, php-format
 msgid "Start practice for %s"
 msgstr ""
 
-#: includes/practice.php:905
+#: includes/practice.php:971
 msgid "Ask a workspace admin or coordinator to start practice. It will show here when it is ready."
 msgstr ""
 
-#: includes/practice.php:952
+#: includes/practice.php:1017
 msgid "Open practice check-in"
 msgstr ""
 
 #. translators: %d: people here now
-#: includes/practice.php:956
+#: includes/practice.php:1021
 #: public/checkin.php:1598
 #: public/checkin.php:1608
 #: public/checkin.php:2300
@@ -6737,72 +6756,68 @@ msgstr ""
 msgid "Who's here (%d)"
 msgstr ""
 
-#: includes/practice.php:962
+#: includes/practice.php:1031
+msgid "Start over"
+msgstr ""
+
+#: includes/practice.php:1033
+msgid "End practice and delete it"
+msgstr ""
+
+#: includes/practice.php:1035
+msgid "Start over puts the sample families back as they were and removes practice stations. End practice deletes everything in practice."
+msgstr ""
+
+#: includes/practice.php:1038
 msgid "Try these"
 msgstr ""
 
 #. translators: %s: family code
-#: includes/practice.php:967
+#: includes/practice.php:1043
 #, php-format
 msgid "Check in the Garcia family: open practice check-in, type their family code %s and pick both children. Note the pickup code you get."
 msgstr ""
 
-#: includes/practice.php:970
+#: includes/practice.php:1046
 msgid "Check in the Bennett family the same way, then find Noah's peanut allergy in Who's here."
 msgstr ""
 
 #. translators: %s: pickup code
-#: includes/practice.php:974
+#: includes/practice.php:1050
 #, php-format
 msgid "Ethan Kim is already here. Check him out with pickup code %s, from Who's here or by typing it on the check-in screen."
 msgstr ""
 
-#: includes/practice.php:977
+#: includes/practice.php:1053
 msgid "Lily and Jack Thompson are here too. Rick Thompson may not pick them up: try checking them out with \"Rick Thompson\" as the person picking up, and see the warning."
 msgstr ""
 
-#: includes/practice.php:978
+#: includes/practice.php:1054
 msgid "Check in a new family as guests, with any made-up names and phone number."
 msgstr ""
 
-#: includes/practice.php:980
+#: includes/practice.php:1056
 msgid "Give a child a card number at check-in, then check them out with the card instead of the pickup code."
 msgstr ""
 
 #. translators: %s: link to the Station screen
-#: includes/practice.php:987
+#: includes/practice.php:1063
 #, php-format
 msgid "Make a phone or tablet a practice station from %s (choose this practice workspace), check a family in there, then leave station mode with your PIN."
 msgstr ""
 
-#: includes/practice.php:997
+#: includes/practice.php:1073
 msgid "Sample families and their codes"
 msgstr ""
 
 #. translators: %s: pickup code
-#: includes/practice.php:1007
+#: includes/practice.php:1083
 #, php-format
 msgid "Here now, pickup code %s"
 msgstr ""
 
-#: includes/practice.php:1021
-msgid "Start over"
-msgstr ""
-
-#: includes/practice.php:1023
-msgid "End practice and delete the sample families, practice check-ins and practice stations?"
-msgstr ""
-
-#: includes/practice.php:1025
-msgid "End practice and delete it"
-msgstr ""
-
-#: includes/practice.php:1028
-msgid "Start over puts the sample families back as they were and removes practice stations. End practice deletes everything in practice."
-msgstr ""
-
 #. translators: 1: name, 2: age in years
-#: includes/practice.php:1050
+#: includes/practice.php:1113
 #, php-format
 msgid "%1$s (%2$d)"
 msgstr ""
@@ -7673,7 +7688,7 @@ msgstr ""
 #: includes/ui.php:155
 #: includes/ui.php:158
 #: public/account.php:1317
-#: public/app-nav.php:292
+#: public/app-nav.php:296
 msgid "Appearance"
 msgstr ""
 
@@ -8812,7 +8827,7 @@ msgid "Link Google"
 msgstr ""
 
 #: public/account.php:1303
-#: public/app-nav.php:284
+#: public/app-nav.php:288
 #: public/app-push.php:50
 msgid "Notifications"
 msgstr ""
@@ -8838,7 +8853,7 @@ msgid "System follows your phone or computer. Your choice is kept on this device
 msgstr ""
 
 #: public/account.php:1322
-#: public/app-nav.php:299
+#: public/app-nav.php:303
 msgid "Sign out"
 msgstr ""
 
@@ -9618,48 +9633,48 @@ msgstr ""
 msgid "Menu"
 msgstr ""
 
-#: public/app-nav.php:237
+#: public/app-nav.php:241
 #: public/app.php:788
 msgid "My workspaces"
 msgstr ""
 
-#: public/app-nav.php:267
+#: public/app-nav.php:271
 msgid "Activities and posters"
 msgstr ""
 
-#: public/app-nav.php:281
+#: public/app-nav.php:285
 #: public/app-users.php:207
 msgid "Users"
 msgstr ""
 
 #. translators: %s: person's name and email
-#: public/app-nav.php:304
+#: public/app-nav.php:308
 #, php-format
 msgid "Signed in as %s"
 msgstr ""
 
-#: public/app-nav.php:316
+#: public/app-nav.php:320
 #: public/app.php:265
 #: public/app.php:1043
 #: public/checkin.php:3396
 msgid "Who's here"
 msgstr ""
 
-#: public/app-nav.php:318
+#: public/app-nav.php:322
 msgid "None of the activities you serve is open for check-in right now."
 msgstr ""
 
 #. translators: 1: activity, 2: people here now
-#: public/app-nav.php:325
+#: public/app-nav.php:329
 #, php-format
 msgid "%1$s (%2$d here)"
 msgstr ""
 
-#: public/app-nav.php:344
+#: public/app-nav.php:348
 msgid "You are in Serving mode."
 msgstr ""
 
-#: public/app-nav.php:344
+#: public/app-nav.php:348
 msgid "Check in my own family"
 msgstr ""
 

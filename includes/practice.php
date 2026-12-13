@@ -59,13 +59,14 @@ function chkm_event_is_practice( $event ) {
  * Turn sending off for the rest of this request (a practice activity or
  * station is being used), or read whether it is off.
  *
- * @param bool|null $set True to mute; omit to read.
+ * @param bool|null $set True to mute, false to unmute (tests run many
+ *                       requests' worth of work in one); omit to read.
  * @return bool
  */
 function chkm_practice_mute( $set = null ) {
 	static $muted = false;
-	if ( true === $set ) {
-		$muted = true;
+	if ( is_bool( $set ) ) {
+		$muted = $set;
 	}
 	return $muted;
 }
@@ -731,9 +732,8 @@ function chkm_handle_practice() {
 	if ( ! $ws ) {
 		$back( 'not_found' );
 	}
-	$source = chkm_is_practice_workspace( $ws ) ? chkm_get_workspace( (int) $ws->practice_of ) : $ws;
-	// The real workspace decides who runs practice; if it is gone, the practice admin may still end it.
-	$allowed = $source ? chkm_may_run_practice( $source ) : chkm_can( 'edit_workspace', (int) $ws->id );
+	// The real workspace decides who starts practice; its admins, or the practice's own, may start over or end it.
+	$allowed = chkm_is_practice_workspace( $ws ) ? chkm_practice_may_end( $ws ) : chkm_may_run_practice( $ws );
 	if ( ! $allowed ) {
 		wp_die( esc_html__( 'You are not allowed to do that.', 'checkmate-checkin' ), 403 );
 	}
@@ -813,8 +813,48 @@ function chkm_render_practice_banner( $workspace ) {
 			);
 			?>
 			<a href="<?php echo esc_url( $guide_url ); ?>"><?php esc_html_e( 'Practice guide', 'checkmate-checkin' ); ?></a>
+			<?php chkm_render_practice_end_form( $workspace, 'chkm-practice-banner-end', __( 'End practice', 'checkmate-checkin' ) ); ?>
 		<?php endif; ?>
 	</div>
+	<?php
+}
+
+/**
+ * Whether the current person may start over or end a practice workspace:
+ * the same rule as the form handler.
+ *
+ * @param object $workspace Practice workspace row.
+ * @return bool
+ */
+function chkm_practice_may_end( $workspace ) {
+	if ( ! chkm_is_practice_workspace( $workspace ) ) {
+		return false;
+	}
+	$source = chkm_get_workspace( (int) $workspace->practice_of );
+	// Whoever may start practice may end it; so may the practice's own admins
+	// (the person who started it is one), even when the real workspace has
+	// since been archived, suspended or had check-in turned off.
+	return ( $source && chkm_may_run_practice( $source ) )
+		|| ( ! chkm_emergency_only( (int) $workspace->id ) && chkm_can( 'edit_workspace', (int) $workspace->id ) );
+}
+
+/**
+ * The End practice button, with its "are you sure", for people who may end
+ * it; nothing for everyone else.
+ *
+ * @param object $workspace Practice workspace row.
+ * @param string $class     Class of the form.
+ * @param string $label     Button text.
+ */
+function chkm_render_practice_end_form( $workspace, $class, $label ) {
+	if ( ! chkm_practice_may_end( $workspace ) ) {
+		return;
+	}
+	?>
+	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="<?php echo esc_attr( $class ); ?>" onsubmit="return window.confirm(this.dataset.confirm);" data-confirm="<?php esc_attr_e( 'End practice and delete the sample families, practice check-ins and practice stations?', 'checkmate-checkin' ); ?>">
+		<?php chkm_practice_form_fields( 'end', (int) $workspace->id ); ?>
+		<button type="submit" class="chkm-button chkm-button-danger"><?php echo esc_html( $label ); ?></button>
+	</form>
 	<?php
 }
 
@@ -841,10 +881,37 @@ function chkm_render_practice_home_card() {
 	?>
 	<div class="chkm-panel chkm-practice-card">
 		<h2><?php esc_html_e( 'Practice check-in', 'checkmate-checkin' ); ?></h2>
-		<p><?php echo $mine ? esc_html__( 'Practice is on. Try check-in and check-out with the sample families.', 'checkmate-checkin' ) : esc_html__( 'Rehearse check-in and check-out with sample families before a real Sunday.', 'checkmate-checkin' ); ?></p>
-		<a class="chkm-button" href="<?php echo esc_url( chkm_app_url( array( 's' => 'practice' ) ) ); ?>"><?php echo $mine ? esc_html__( 'Open practice', 'checkmate-checkin' ) : esc_html__( 'Set up practice', 'checkmate-checkin' ); ?></a>
+		<p><?php echo $mine ? esc_html__( 'Practice is on. Try check-in and check-out with the sample families. End practice when you are done.', 'checkmate-checkin' ) : esc_html__( 'Rehearse check-in and check-out with sample families before a real Sunday.', 'checkmate-checkin' ); ?></p>
+		<p class="chkm-button-row">
+			<a class="chkm-button" href="<?php echo esc_url( chkm_app_url( array( 's' => 'practice' ) ) ); ?>"><?php echo $mine ? esc_html__( 'Open practice', 'checkmate-checkin' ) : esc_html__( 'Set up practice', 'checkmate-checkin' ); ?></a>
+		</p>
+		<?php
+		foreach ( $mine as $ws ) {
+			$label = 1 === count( $mine ) ? __( 'End practice', 'checkmate-checkin' )
+				/* translators: %s: practice workspace name */
+				: sprintf( __( 'End practice: %s', 'checkmate-checkin' ), $ws->name );
+			chkm_render_practice_end_form( $ws, 'chkm-practice-card-end', $label );
+		}
+		?>
 	</div>
 	<?php
+}
+
+/**
+ * The Menu row that leads to practice, for people who can use it.
+ *
+ * @return array{0: string, 1: string, 2: string}|null URL, label and icon, or null.
+ */
+function chkm_practice_menu_row() {
+	$mine = chkm_practice_workspaces_for_user();
+	if ( ! $mine && ! chkm_practice_sources() ) {
+		return null;
+	}
+	return array(
+		chkm_app_url( array( 's' => 'practice' ) ),
+		$mine ? __( 'Practice is on: open or end it', 'checkmate-checkin' ) : __( 'Practice check-in', 'checkmate-checkin' ),
+		'dashicons-welcome-learn-more',
+	);
 }
 
 /**
@@ -913,8 +980,7 @@ function chkm_render_app_practice() {
  */
 function chkm_render_practice_workspace( $ws ) {
 	$event  = chkm_practice_event( (int) $ws->id );
-	$source = chkm_get_workspace( (int) $ws->practice_of );
-	$admin  = $source ? chkm_may_run_practice( $source ) : chkm_can( 'edit_workspace', (int) $ws->id );
+	$admin  = chkm_practice_may_end( $ws );
 	$homes  = chkm_practice_households( (int) $ws->id );
 	$open   = $event ? chkm_get_open_checkins( $event->id ) : array();
 	$cards  = $event ? chkm_event_card_settings( $event ) : null;
@@ -957,6 +1023,17 @@ function chkm_render_practice_workspace( $ws ) {
 					?>
 				</a>
 			</p>
+		<?php endif; ?>
+
+		<?php if ( $admin ) : ?>
+			<div class="chkm-practice-admin">
+				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+					<?php chkm_practice_form_fields( 'reset', (int) $ws->id ); ?>
+					<button type="submit" class="chkm-button chkm-button-secondary"><?php esc_html_e( 'Start over', 'checkmate-checkin' ); ?></button>
+				</form>
+				<?php chkm_render_practice_end_form( $ws, 'chkm-practice-end', __( 'End practice and delete it', 'checkmate-checkin' ) ); ?>
+			</div>
+			<p class="chkm-note"><?php esc_html_e( 'Start over puts the sample families back as they were and removes practice stations. End practice deletes everything in practice.', 'checkmate-checkin' ); ?></p>
 		<?php endif; ?>
 
 		<h3><?php esc_html_e( 'Try these', 'checkmate-checkin' ); ?></h3>
@@ -1014,19 +1091,6 @@ function chkm_render_practice_workspace( $ws ) {
 			</ul>
 		</details>
 
-		<?php if ( $admin ) : ?>
-			<div class="chkm-practice-admin">
-				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-					<?php chkm_practice_form_fields( 'reset', (int) $ws->id ); ?>
-					<button type="submit" class="chkm-button chkm-button-secondary"><?php esc_html_e( 'Start over', 'checkmate-checkin' ); ?></button>
-				</form>
-				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" onsubmit="return window.confirm(this.dataset.confirm);" data-confirm="<?php esc_attr_e( 'End practice and delete the sample families, practice check-ins and practice stations?', 'checkmate-checkin' ); ?>">
-					<?php chkm_practice_form_fields( 'end', (int) $ws->id ); ?>
-					<button type="submit" class="chkm-button chkm-button-danger"><?php esc_html_e( 'End practice and delete it', 'checkmate-checkin' ); ?></button>
-				</form>
-			</div>
-			<p class="chkm-note"><?php esc_html_e( 'Start over puts the sample families back as they were and removes practice stations. End practice deletes everything in practice.', 'checkmate-checkin' ); ?></p>
-		<?php endif; ?>
 	</section>
 	<?php
 }
