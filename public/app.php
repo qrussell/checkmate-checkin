@@ -880,19 +880,7 @@ function chkm_render_app_station() {
 		chkm_render_app_event_list(
 			array_values( $events ),
 			function ( $event ) {
-				$counts = chkm_event_attendance_counts( $event->id );
-				$url    = add_query_arg(
-					'chkm_view',
-					'roster',
-					chkm_app_url(
-						array(
-							's'     => 'checkin',
-							'event' => (int) $event->id,
-						)
-					)
-				);
-				/* translators: %d: people here now */
-				return '<p class="chkm-chips chkm-app-staff-links"><a class="chkm-chip chkm-chip-out" href="' . esc_url( $url ) . '">' . esc_html__( 'Check out', 'checkmate-checkin' ) . '</a><a class="chkm-app-sub" href="' . esc_url( $url ) . '">' . esc_html( sprintf( __( "Who's here (%d)", 'checkmate-checkin' ), $counts['here'] ) ) . '</a>' . chkm_door_waiting_link( $event, $url ) . '</p>';
+				return chkm_staff_tiles( $event );
 			}
 		);
 		?>

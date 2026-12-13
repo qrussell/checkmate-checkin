@@ -12,7 +12,7 @@ Open the app at `your-site/checkmate/app/` (your admin may have given it a short
 
 **Home** shows your workspaces with your role in each, and the activities you can check in to.
 
-**My family and Serving.** If you serve somewhere and also have a family, the switch at the top of the app moves between the two. **Serving** has the staff tabs: **Today** (your activities open now, with Check out and Who's here), **Who's here** (straight to the roster when only one activity is open), **Messages** and **Coordinator**. **My family** has **Home**, **My pass**, **Messages** and **Household**. Your phone remembers the choice. In Serving mode an activity's screen shows only the staff tools; tap **Check in my own family** to switch.
+**My family and Serving.** If you serve somewhere and also have a family, the switch at the top of the app moves between the two. **Serving** has the staff tabs: **Today** (your activities open now, each with big **Scan**, **Who's here** and **Check out** buttons), **Who's here** (straight to the roster when only one activity is open), **Messages** and **Coordinator**. **My family** has **Home**, **My pass**, **Messages** and **Household**. Your phone remembers the choice. In Serving mode an activity's screen shows only the staff tools; tap **Check in my own family** to switch.
 
 **Menu**, the last tab, holds everything else, and only the screens your roles allow:
 
@@ -40,7 +40,9 @@ Most families check themselves in: they scan the activity's QR code and tap thei
 
 At a welcome desk, use a **staff station** on a tablet instead of your own phone, so that your account is not left signed in on a shared device. See [Check-in stations and kiosks](stations.md).
 
-**Scanning a family's pass.** Open the activity in the app and tap **Scan a pass**, then point the camera at the QR code on the parent's **My pass**. You see the household: each child with their photo and allergy alerts (and their notes, if you may see medical notes), the ones already here, and under **Who is dropping off?** the parents and the people allowed to pick up, with anyone who must not pick up shown in red. Tick the children who are here, tap the adult who brought them (or type another name), and tap **Check in**.
+**Your big buttons.** Each activity's screen starts with four buttons, each in its own color: blue **Scan** (a family pass, a pickup code or a door code: the code decides what happens next), green **Who's here** with the number checked in, yellow **Check out**, and **Hand to a parent**. **Today** shows the first three for each activity open now.
+
+**Scanning a family's pass.** Open the activity in the app and tap **Scan**, then point the camera at the QR code on the parent's **My pass**. You see the household: each child with their photo and allergy alerts (and their notes, if you may see medical notes), the ones already here, and under **Who is dropping off?** the parents and the people allowed to pick up, with anyone who must not pick up shown in red. Tick the children who are here, tap the adult who brought them (or type another name), and tap **Check in**.
 
 <img src="images/staff-pass-household.png" alt="After scanning the Diaz family pass: Leo ticked with his peanut allergy shown, Sofia already here, Maria Diaz chosen under Who is dropping off, and a red warning that Carlos Ramirez may not pick up" width="300">
 
@@ -52,7 +54,7 @@ On the **Station** screen of your own phone you can also open **Who's here** for
 
 ## Who's here
 
-**Who's here** lists everyone checked in to the activity today, grouped by room, with each room's count against its capacity.
+**Who's here** lists everyone checked in to the activity today. **Rooms** shows each room's count in one line; tap it for capacities, adults and **I'm in this room**. Each person takes a few lines: name, room, time and door status, then **Verify** and **Check out** side by side, and **Message parent**. Tap **Details** for who checked them in, the phone number, notes and who may pick up. With more than three people, **Find a name** narrows the list as you type.
 
 ![Who's here on a tablet: 11 here, room counts, and each child with who checked them in](images/staff-whos-here.png)
 
@@ -99,7 +101,7 @@ When a family checks a child in on their own phone, with their family code, as a
 
 <img src="images/staff-door-bar.png" alt="I'm at the door of: Elementary, and the filters Everyone and Not verified at the door (2)" width="300">
 
-**Scan the family's pass.** Tap **Scan a pass** (or **Scan pickup code**) and scan the code on the parent's **My pass**. The family's children show first, under **At the door**, in large colours:
+**Scan the family's pass.** Tap **Scan** and scan the code on the parent's **My pass**. The family's children show first, under **At the door**, in large colours:
 
 - green **OK to enter Elementary**: checked in for your room. Tap **Verify and let in**;
 - yellow **Checked in for Preschool**: checked in, but for another room. Send them to the right door;
@@ -107,7 +109,7 @@ When a family checks a child in on their own phone, with their family code, as a
 
 <img src="images/staff-door-scan.png" alt="At the door after scanning a pass: Leo Diaz OK to enter Elementary in green, Sofia Diaz checked in for Preschool in yellow, and Verify and let in" width="300">
 
-**Or find them on the list.** In **Who's here**, tap **Not verified at the door** to see only the children nobody has verified yet, then tap **Verify at the door** under the child. Each child shows **Not verified at the door yet** or **Verified by** who and when. The **Station** screen and the check-in page show how many are still waiting.
+**Or find them on the list.** In **Who's here**, tap **Not verified at the door** to see only the children nobody has verified yet, then tap **Verify** under the child. Each child shows **Not verified at the door yet** or **Verified by** who and when. The **Station** screen and the check-in page show how many are still waiting.
 
 <img src="images/staff-door-whos-here.png" alt="Leo Diaz in Who's here: Not verified at the door yet, then Verify at the door and Check out" width="300">
 

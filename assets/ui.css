@@ -1893,3 +1893,233 @@ button.is-busy::before {
 	font-weight: 600;
 	margin-bottom: 8px;
 }
+
+/* ---------- Staff tiles: Scan, Who's here, Check out, Hand to a parent ---------- */
+
+.chkm-staff-tiles {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 10px;
+	margin: 14px 0 10px;
+}
+
+.chkm-staff-tiles .chkm-tile-form {
+	display: contents;
+}
+
+.chkm-staff-tiles .chkm-tile {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-height: 72px;
+	box-sizing: border-box;
+	width: 100%;
+	margin: 0;
+	padding: 12px 14px;
+	border: 2px solid transparent;
+	border-radius: 16px;
+	font: inherit;
+	text-align: left;
+	text-decoration: none;
+	cursor: pointer;
+	box-shadow: 0 2px 0 rgba(0, 0, 0, 0.12);
+	-webkit-tap-highlight-color: transparent;
+}
+
+.chkm-staff-tiles .chkm-tile[hidden] {
+	display: none;
+}
+
+.chkm-staff-tiles .chkm-tile:active {
+	transform: translateY(1px);
+	box-shadow: none;
+}
+
+.chkm-staff-tiles .chkm-tile:focus-visible {
+	outline: 3px solid var(--chkm-accent, #2f6fde);
+	outline-offset: 2px;
+}
+
+.chkm-staff-tiles .chkm-tile-icon.dashicons {
+	opacity: 1;
+	flex: none;
+	width: 28px;
+	height: 28px;
+	font-size: 28px;
+}
+
+.chkm-staff-tiles .chkm-tile-text {
+	display: grid;
+	opacity: 1;
+	font-size: 1rem;
+	gap: 2px;
+	min-width: 0;
+	line-height: 1.2;
+}
+
+.chkm-staff-tiles .chkm-tile-text strong {
+	font-size: 1.1rem;
+}
+
+.chkm-staff-tiles .chkm-tile-text small {
+	font-size: 0.8rem;
+	opacity: 0.85;
+}
+
+/* Scan and Hand to a parent take a whole row; Who's here and Check out share one. */
+.chkm-staff-tiles .chkm-tile-scan,
+.chkm-staff-tiles .chkm-tile-handover {
+	grid-column: 1 / -1;
+}
+
+.chkm-staff-tiles .chkm-tile-scan,
+.chkm-app-main .chkm-staff-tiles .chkm-tile-scan {
+	background: #2f6fde;
+	color: #fff;
+}
+
+.chkm-staff-tiles .chkm-tile-here,
+.chkm-app-main .chkm-staff-tiles .chkm-tile-here {
+	background: #1a7f37;
+	color: #fff;
+}
+
+.chkm-staff-tiles .chkm-tile-out,
+.chkm-app-main .chkm-staff-tiles .chkm-tile-out {
+	background: #ffd25a;
+	color: #3d2e00;
+}
+
+.chkm-staff-tiles .chkm-tile-handover,
+.chkm-app-main .chkm-staff-tiles .chkm-tile-handover {
+	min-height: 56px;
+	border-color: currentColor;
+	background: transparent;
+	color: var(--chkm-accent, #2f6fde);
+	box-shadow: none;
+}
+
+.chkm-staff-tiles .chkm-tile-here,
+.chkm-staff-tiles .chkm-tile-out {
+	flex-direction: column;
+	align-items: flex-start;
+	justify-content: center;
+	gap: 6px;
+	min-height: 96px;
+}
+
+.chkm-staff-tiles .chkm-tile-count {
+	position: absolute;
+	top: 10px;
+	right: 10px;
+	display: block;
+	opacity: 1;
+	min-width: 2.2em;
+	padding: 4px 8px;
+	border-radius: 999px;
+	background: rgba(255, 255, 255, 0.95);
+	color: #1a7f37;
+	font-size: 1.15rem;
+	font-weight: 800;
+	text-align: center;
+}
+
+@media (max-width: 300px) {
+	.chkm-staff-tiles {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+/* ---------- Who's here: compact rows ---------- */
+
+.chkm-roster-rooms {
+	margin: 10px 0;
+	padding: 10px 12px;
+	border-radius: 12px;
+	background: color-mix(in srgb, var(--chkm-text, #1d2333) 5%, transparent);
+}
+
+.chkm-roster-rooms > summary {
+	cursor: pointer;
+	font-weight: 600;
+}
+
+.chkm-roster-rooms-label {
+	margin-right: 6px;
+	color: var(--chkm-accent, #2f6fde);
+}
+
+.chkm-roster-find {
+	display: block;
+	margin: 12px 0 4px;
+}
+
+.chkm-roster-find input {
+	width: 100%;
+	box-sizing: border-box;
+}
+
+.chkm-roster-item[hidden] {
+	display: none;
+}
+
+.chkm-roster-more > summary {
+	cursor: pointer;
+	margin: 4px 0;
+	color: var(--chkm-accent, #2f6fde);
+	font-weight: 600;
+	font-size: 0.95rem;
+}
+
+.chkm-roster-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: 8px;
+	margin-top: 8px;
+}
+
+.chkm-roster-actions > form,
+.chkm-roster-actions > details.chkm-roster-out-toggle {
+	flex: 1 1 140px;
+	margin: 0;
+}
+
+.chkm-roster-actions > details[open],
+.chkm-roster-actions > .chkm-parent-sent {
+	flex-basis: 100%;
+}
+
+.chkm-roster-actions .chkm-button {
+	width: 100%;
+	margin: 0;
+	min-height: 48px;
+}
+
+.chkm-roster-find input[type="search"] {
+	padding: 12px 14px;
+	border: 1px solid color-mix(in srgb, var(--chkm-text, #1d2333) 25%, transparent);
+	border-radius: 12px;
+	font-size: 1rem;
+}
+
+.chkm-door-bar .chkm-door-room {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 8px;
+}
+
+.chkm-door-bar .chkm-door-room label {
+	flex: 1 1 180px;
+	margin: 0;
+}
+
+.chkm-door-bar .chkm-door-room .chkm-button {
+	flex: 0 0 auto;
+	width: auto;
+	min-height: 48px;
+	margin: 0;
+	padding-inline: 20px;
+}

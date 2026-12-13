@@ -151,7 +151,10 @@
 					}
 					read( video ).then( function ( raw ) {
 						var value = String( raw || '' ).replace( /[^A-Za-z0-9]/g, '' ).toUpperCase();
-						if ( value && value.length <= 10 ) {
+						// A one-time door code keeps its DOOR- prefix.
+						var door = /^DOOR([A-Z0-9]{10})$/.exec( value );
+						value = door ? 'DOOR-' + door[ 1 ] : value;
+						if ( value && ( door || value.length <= 10 ) ) {
 							close();
 							input.value = value;
 							if ( window.chkmBusy ) {
