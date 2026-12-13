@@ -493,9 +493,12 @@ function chkm_render_received_choice() {
 		<?php // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only. ?>
 		<?php if ( isset( $_GET['saved'] ) && 'received' === $_GET['saved'] ) : ?>
 			<p class="chkm-ok" role="status"><?php esc_html_e( 'Saved.', 'checkmate-checkin' ); ?></p>
+			<?php if ( 'app' === $current && function_exists( 'chkm_push_devices' ) && ! chkm_push_devices( $user_id ) ) : ?>
+				<p class="chkm-warning" role="status"><?php esc_html_e( 'None of your phones has notifications on yet, so these come by your family\'s email or text setting until one does. Turn notifications on above.', 'checkmate-checkin' ); ?></p>
+			<?php endif; ?>
 		<?php endif; ?>
 		<p><?php esc_html_e( 'When you check your children in on your phone, staff check them in again at the classroom door. Tell me they arrived by:', 'checkmate-checkin' ); ?></p>
-		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-form">
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-form" data-chkm-push-pref>
 			<input type="hidden" name="action" value="chkm_received_via">
 			<?php wp_nonce_field( 'chkm_received_via' ); ?>
 			<div class="chkm-received-choices" role="radiogroup" aria-label="<?php esc_attr_e( 'Received at the door', 'checkmate-checkin' ); ?>">
@@ -507,6 +510,14 @@ function chkm_render_received_choice() {
 							<?php endif; ?>
 						</span></label>
 				<?php endforeach; ?>
+			</div>
+			<div class="chkm-push-pref-note chkm-warning" data-push-pref-note role="status" hidden>
+				<p data-push-pref-text></p>
+				<p class="chkm-push-buttons">
+					<button type="button" class="chkm-button" data-push-pref-on hidden><?php esc_html_e( 'Turn on notifications', 'checkmate-checkin' ); ?></button>
+					<a class="chkm-button" data-push-pref-install hidden href="<?php echo esc_url( chkm_app_url( array( 'install' => '1' ) ) ); ?>"><?php esc_html_e( 'How to add the app', 'checkmate-checkin' ); ?></a>
+					<button type="button" class="chkm-button chkm-button-secondary" data-push-pref-anyway><?php esc_html_e( 'Save anyway', 'checkmate-checkin' ); ?></button>
+				</p>
 			</div>
 			<button type="submit" class="chkm-button"><?php esc_html_e( 'Save', 'checkmate-checkin' ); ?></button>
 		</form>

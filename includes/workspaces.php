@@ -2248,11 +2248,11 @@ function chkm_delete_workspace_template( $id ) {
  * @param string   $object_type  What was changed: workspace, role, user, template.
  * @param int      $object_id    Its id (0 when it has none).
  * @param array    $details      Anything worth keeping.
- * @return void
+ * @return int The log row's id (0 when it could not be written).
  */
 function chkm_log( $action, $workspace_id, $object_type, $object_id, array $details = array() ) {
 	global $wpdb;
-	$wpdb->insert(
+	$ok = $wpdb->insert(
 		chkm_table( 'audit_log' ),
 		array(
 			'workspace_id' => $workspace_id ? absint( $workspace_id ) : null,
@@ -2264,6 +2264,7 @@ function chkm_log( $action, $workspace_id, $object_type, $object_id, array $deta
 			'created_at'   => current_time( 'mysql', true ),
 		)
 	);
+	return $ok ? (int) $wpdb->insert_id : 0;
 }
 
 /**

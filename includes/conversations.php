@@ -923,11 +923,14 @@ function chkm_user_message_workspaces( $user_id ) {
  * @param object      $conversation Conversation row.
  * @param string      $text         The message.
  * @param object|null $event        The activity it is about, for branding.
- * @param array       $opts         kind (message or group), broadcast_id, subject, no_text (never a text).
+ * @param array       $opts         kind (message or group), broadcast_id, subject, no_text (never a text),
+ *                                  urgent (app notification, text and email together, whatever the family prefers),
+ *                                  async (save now, send after the response; the result then has queued).
  * @return array chkm_send_message()'s result plus to (recipient) and message_id.
  */
 function chkm_conversation_send_to_family( $conversation, $text, $event = null, array $opts = array() ) {
-	$kind       = $opts['kind'] ?? 'message';
+	$urgent     = ! empty( $opts['urgent'] );
+	$kind       = $urgent ? 'urgent' : ( $opts['kind'] ?? 'message' );
 	$to         = chkm_conversation_recipient( $conversation );
 	$message_id = chkm_add_conversation_message( $conversation, 'staff', $kind, $text, get_current_user_id(), (int) ( $opts['broadcast_id'] ?? 0 ) );
 	$ws         = chkm_get_workspace( (int) $conversation->workspace_id );
@@ -941,23 +944,41 @@ function chkm_conversation_send_to_family( $conversation, $text, $event = null, 
 	$subject = '' !== (string) ( $opts['subject'] ?? '' ) ? (string) $opts['subject'] : sprintf( __( 'Message from %s', 'checkmate-checkin' ), $from );
 	/* translators: 1: message, 2: staff member's name */
 	$body              = sprintf( __( "%1\$s\n\nSent by %2\$s.", 'checkmate-checkin' ), $text, $sender->display_name ) . "\n\n" . chkm_conversation_reply_line( $link );
-	$out               = chkm_send_message(
-		$to,
-		array(
-			'subject'      => $subject,
-			'body'         => $body,
-			'short'        => ( '' !== $from ? $from . ': ' : '' ) . $text,
-			'text'         => ( '' !== $from ? $from . ': ' : '' ) . $text . ' ' . chkm_conversation_reply_line( $link ),
-			'push'         => $text,
-			'url'          => $link,
-			'tag'          => 'chkm-conv-' . (int) $conversation->id,
-			'workspace_id' => (int) $conversation->workspace_id,
-			'event_id'     => $event ? (int) $event->id : 0,
-			'org_id'       => chkm_branding_org_id( $event, (int) $conversation->workspace_id ),
-		)
+	$msg               = array(
+		'subject'      => $subject,
+		'body'         => $body,
+		'short'        => ( '' !== $from ? $from . ': ' : '' ) . $text,
+		'text'         => ( '' !== $from ? $from . ': ' : '' ) . $text . ' ' . chkm_conversation_reply_line( $link ),
+		'push'         => $text,
+		'url'          => $link,
+		'tag'          => 'chkm-conv-' . (int) $conversation->id,
+		'workspace_id' => (int) $conversation->workspace_id,
+		'event_id'     => $event ? (int) $event->id : 0,
+		'org_id'       => chkm_branding_org_id( $event, (int) $conversation->workspace_id ),
+		'urgent'       => $urgent,
 	);
+	if ( ! empty( $opts['async'] ) && $message_id ) {
+		// Saved now; app notification, text and email go out after the page
+		// is sent back (includes/send-queue.php), so Send never waits on them.
+		chkm_queue_message( $message_id, $to, $msg );
+		return array(
+			'push'       => 0,
+			'text'       => false,
+			'email'      => false,
+			'dry_run'    => false,
+			'queued'     => true,
+			'to'         => $to,
+			'message_id' => $message_id,
+			'delivery'   => chkm_message_pending_delivery( $urgent ),
+		);
+	}
+	$out               = chkm_send_message( $to, $msg );
 	$out['to']         = $to;
 	$out['message_id'] = $message_id;
+	$out['delivery']   = chkm_message_delivery( $out );
+	if ( $message_id ) {
+		chkm_save_message_delivery( $message_id, $out['delivery'] );
+	}
 	return $out;
 }
 
@@ -1475,7 +1496,16 @@ function chkm_handle_conversation() {
 	}
 	chkm_conversation_staff_seen( $conversation );
 	$event  = ! empty( $conversation->event_id ) ? chkm_get_event( (int) $conversation->event_id ) : null;
-	$result = chkm_conversation_send_to_family( $conversation, $text, $event );
+	$urgent = ! empty( $post['urgent'] );
+	$result = chkm_conversation_send_to_family(
+		$conversation,
+		$text,
+		$event,
+		array(
+			'urgent' => $urgent,
+			'async'  => true,
+		)
+	);
 	$guest  = empty( $conversation->household_id ) && empty( $conversation->user_id ) && empty( $conversation->registration_id );
 	chkm_log(
 		'parent_messaged',
@@ -1487,8 +1517,10 @@ function chkm_handle_conversation() {
 			'person'       => (string) $conversation->people,
 			'message'      => $text,
 			'how'          => chkm_parent_message_how( $result ),
-			'ok'           => chkm_message_sent( $result ) || ! empty( $result['dry_run'] ),
+			'ok'           => ! empty( $result['queued'] ) || chkm_message_sent( $result ) || ! empty( $result['dry_run'] ),
 			'conversation' => (int) $conversation->id,
+			'message_id'   => (int) $result['message_id'],
+			'urgent'       => $urgent,
 		)
 	);
 	$back( 'conv_sent_staff' );

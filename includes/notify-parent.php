@@ -87,6 +87,9 @@ function chkm_parent_message_how( array $result ) {
 	if ( ! empty( $result['dry_run'] ) ) {
 		return __( 'practice: nothing was sent', 'checkmate-checkin' );
 	}
+	if ( ! empty( $result['queued'] ) ) {
+		return __( 'sending', 'checkmate-checkin' );
+	}
 	$how = array();
 	if ( ! empty( $result['push'] ) ) {
 		$how[] = __( 'app notification', 'checkmate-checkin' );
@@ -242,7 +245,16 @@ function chkm_handle_message_parent() {
 	if ( ! $conversation ) {
 		chkm_checkin_fail( $event, __( 'The message could not be saved. Please try again.', 'checkmate-checkin' ), array(), $args );
 	}
-	$result = chkm_conversation_send_to_family( $conversation, $text, $event );
+	$urgent = ! empty( $post['urgent'] );
+	$result = chkm_conversation_send_to_family(
+		$conversation,
+		$text,
+		$event,
+		array(
+			'urgent' => $urgent,
+			'async'  => true,
+		)
+	);
 	$how    = chkm_parent_message_how( $result );
 	chkm_log(
 		'parent_messaged',
@@ -254,8 +266,10 @@ function chkm_handle_message_parent() {
 			'person'       => (string) $checkin->member_name,
 			'message'      => $text,
 			'how'          => $how,
-			'ok'           => chkm_message_sent( $result ) || ! empty( $result['dry_run'] ),
+			'ok'           => ! empty( $result['queued'] ) || chkm_message_sent( $result ) || ! empty( $result['dry_run'] ),
 			'conversation' => (int) $conversation->id,
+			'message_id'   => (int) $result['message_id'],
+			'urgent'       => $urgent,
 		)
 	);
 	$args['chkm_msg'] = (int) $checkin->id;
@@ -349,19 +363,31 @@ function chkm_render_parent_message( $event, $checkin, $last, $fresh ) {
 	$tz = chkm_site_timezone();
 	?>
 	<?php if ( $last ) : ?>
-		<?php $when = new DateTime( $last->created_at, new DateTimeZone( 'UTC' ) ); ?>
-		<p class="<?php echo empty( $last->d['ok'] ) ? 'chkm-alert-tag' : 'chkm-note'; ?> chkm-parent-sent<?php echo $fresh ? ' chkm-parent-fresh' : ''; ?>" <?php echo $fresh ? 'role="status"' : ''; ?>>
+		<?php
+		$when     = new DateTime( $last->created_at, new DateTimeZone( 'UTC' ) );
+		$delivery = ! empty( $last->d['message_id'] ) ? chkm_get_message_delivery( (int) $last->d['message_id'] ) : array();
+		$ok       = $delivery ? ( ! empty( $delivery['pending'] ) || ! empty( $delivery['reached'] ) || ! empty( $delivery['dry_run'] ) ) : ! empty( $last->d['ok'] );
+		?>
+		<p class="<?php echo $ok ? 'chkm-note' : 'chkm-alert-tag'; ?> chkm-parent-sent<?php echo $fresh ? ' chkm-parent-fresh' : ''; ?>" <?php echo $fresh ? 'role="status"' : ''; ?>>
 			<?php
-			echo esc_html(
-				sprintf(
-					/* translators: 1: time, 2: staff member, 3: how it arrived, 4: message */
-					__( 'Messaged at %1$s by %2$s (%3$s): "%4$s"', 'checkmate-checkin' ),
-					wp_date( get_option( 'time_format' ), $when->getTimestamp(), $tz ),
-					(string) $last->display_name,
-					(string) ( $last->d['how'] ?? '' ),
-					(string) ( $last->d['message'] ?? '' )
-				)
-			);
+			$at = wp_date( get_option( 'time_format' ), $when->getTimestamp(), $tz );
+			if ( $delivery ) {
+				/* translators: 1: time, 2: staff member, 3: message */
+				echo esc_html( sprintf( __( 'Messaged at %1$s by %2$s: "%3$s"', 'checkmate-checkin' ), $at, (string) $last->display_name, (string) ( $last->d['message'] ?? '' ) ) );
+				echo '<br>';
+				chkm_render_delivery_badges( $delivery, (int) $last->d['message_id'] );
+			} else {
+				echo esc_html(
+					sprintf(
+						/* translators: 1: time, 2: staff member, 3: how it arrived, 4: message */
+						__( 'Messaged at %1$s by %2$s (%3$s): "%4$s"', 'checkmate-checkin' ),
+						$at,
+						(string) $last->display_name,
+						(string) ( $last->d['how'] ?? '' ),
+						(string) ( $last->d['message'] ?? '' )
+					)
+				);
+			}
 			?>
 		</p>
 	<?php endif; ?>
@@ -380,6 +406,7 @@ function chkm_render_parent_message( $event, $checkin, $last, $fresh ) {
 			</fieldset>
 			<label><span><?php esc_html_e( 'Your own words (optional, replaces the one chosen)', 'checkmate-checkin' ); ?></span>
 				<textarea name="message" rows="2" maxlength="<?php echo esc_attr( (string) CHKM_PARENT_MESSAGE_MAX ); ?>"></textarea></label>
+			<?php chkm_render_urgent_checkbox(); ?>
 			<button type="submit" class="chkm-button"><?php esc_html_e( 'Send to the family', 'checkmate-checkin' ); ?></button>
 			<?php if ( $by_phone ) : ?>
 				<button type="submit" name="via" value="phone" class="chkm-button chkm-button-secondary"><?php esc_html_e( 'Text from my phone', 'checkmate-checkin' ); ?></button>
@@ -389,5 +416,26 @@ function chkm_render_parent_message( $event, $checkin, $last, $fresh ) {
 			<?php endif; ?>
 		</form>
 	</details>
+	<?php
+}
+
+/**
+ * "Urgent" on a staff message to a family: an app notification and a text
+ * together (and email), whatever the family chose, for a child who is sick
+ * or cannot be settled.
+ */
+function chkm_render_urgent_checkbox() {
+	?>
+	<label class="chkm-check chkm-urgent-check"><input type="checkbox" name="urgent" value="1">
+		<span><strong><?php esc_html_e( 'Urgent', 'checkmate-checkin' ); ?></strong>
+			<small>
+				<?php
+				echo esc_html(
+					chkm_can_send_texts()
+						? __( 'Sends an app notification, a text and an email together, whatever the family prefers. For a sick or upset child.', 'checkmate-checkin' )
+						: __( 'Sends an app notification and an email together, whatever the family prefers. Texts are not set up for this site, so also call or text them yourself.', 'checkmate-checkin' )
+				);
+				?>
+			</small></span></label>
 	<?php
 }

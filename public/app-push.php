@@ -87,6 +87,21 @@ function chkm_render_app_notifications() {
 							echo esc_html( sprintf( __( 'Since %s', 'checkmate-checkin' ), wp_date( get_option( 'date_format' ), (int) $device['created'] ) ) );
 							?>
 						</span>
+						<?php if ( ! empty( $device['last_ok'] ) && (int) $device['last_ok'] >= (int) ( $device['last_try'] ?? 0 ) ) : ?>
+							<span class="chkm-note">
+								<?php
+								/* translators: %s: date and time */
+								echo esc_html( sprintf( __( 'Last notification delivered to the phone’s notification service %s', 'checkmate-checkin' ), wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $device['last_ok'] ) ) );
+								?>
+							</span>
+						<?php elseif ( ! empty( $device['last_try'] ) ) : ?>
+							<span class="chkm-note chkm-push-device-failed">
+								<?php
+								/* translators: 1: date and time, 2: the push service's answer, e.g. "HTTP 403: BadJwtToken" */
+								echo esc_html( sprintf( __( 'Last notification failed %1$s (%2$s)', 'checkmate-checkin' ), wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $device['last_try'] ), '' !== (string) ( $device['last_error'] ?? '' ) ? (string) $device['last_error'] : __( 'no answer', 'checkmate-checkin' ) ) );
+								?>
+							</span>
+						<?php endif; ?>
 					</span>
 					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 						<input type="hidden" name="action" value="chkm_push_remove">

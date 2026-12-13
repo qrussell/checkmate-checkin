@@ -119,7 +119,7 @@
 
 	var turnOn = function () {
 		render( 'working', i18n.working );
-		window.Notification.requestPermission().then( function ( permission ) {
+		return window.Notification.requestPermission().then( function ( permission ) {
 			if ( permission !== 'granted' ) {
 				throw new Error( permission === 'denied' ? 'blocked' : 'off' );
 			}
@@ -138,12 +138,14 @@
 		} ).then( function ( res ) {
 			if ( res && res.success ) {
 				render( 'on' );
-			} else {
-				render( 'off', ( res && res.data && res.data.message ) || i18n.failed );
+				return 'on';
 			}
+			render( 'off', ( res && res.data && res.data.message ) || i18n.failed );
+			return 'off';
 		} ).catch( function ( err ) {
 			var state = err && err.message === 'blocked' ? 'blocked' : 'off';
 			render( state, state === 'off' && err && err.message !== 'off' ? i18n.failed : '' );
+			return state;
 		} );
 	};
 
@@ -199,6 +201,64 @@
 				} catch ( err ) {}
 			}
 		} );
+	} );
+
+	// "Tell me by: App notification" (Notifications screen). Saving it on a
+	// phone that cannot get notifications would leave a dead choice, so check
+	// permission and this device's subscription first, and offer to turn them
+	// on (or, on iPhone in Safari, to add the app) right there. "Save anyway"
+	// keeps the choice: the server sends by email or text until a device works.
+	document.querySelectorAll( '[data-chkm-push-pref]' ).forEach( function ( form ) {
+		var note = form.querySelector( '[data-push-pref-note]' );
+		var text = form.querySelector( '[data-push-pref-text]' );
+		var onBtn = form.querySelector( '[data-push-pref-on]' );
+		var installLink = form.querySelector( '[data-push-pref-install]' );
+		var anyway = form.querySelector( '[data-push-pref-anyway]' );
+		if ( ! note ) {
+			return;
+		}
+		var go = function () {
+			form.setAttribute( 'data-push-checked', '1' );
+			if ( form.requestSubmit ) {
+				form.requestSubmit();
+			} else {
+				form.submit();
+			}
+		};
+		var show = function ( state ) {
+			var key = { install: 'prefInstall', blocked: 'prefBlocked', unsupported: 'prefNo' }[ state ] || 'prefOff';
+			text.textContent = i18n[ key ] || '';
+			onBtn.hidden = state !== 'off';
+			installLink.hidden = state !== 'install';
+			note.hidden = false;
+		};
+		form.addEventListener( 'submit', function ( e ) {
+			var picked = form.querySelector( 'input[name="received_via"]:checked' );
+			if ( ! picked || picked.value !== 'app' || form.getAttribute( 'data-push-checked' ) === '1' ) {
+				return;
+			}
+			e.preventDefault();
+			current().then( function ( state ) {
+				if ( state === 'on' ) {
+					go();
+				} else {
+					show( state );
+				}
+			} ).catch( function () {
+				show( 'unsupported' );
+			} );
+		} );
+		onBtn.addEventListener( 'click', function () {
+			tapped = onBtn;
+			turnOn().then( function ( state ) {
+				if ( state === 'on' ) {
+					go();
+				} else {
+					show( state );
+				}
+			} );
+		} );
+		anyway.addEventListener( 'click', go );
 	} );
 
 	current().then( function ( state ) {

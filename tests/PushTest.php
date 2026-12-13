@@ -58,6 +58,65 @@ class PushTest extends TestCase {
 		$this->assertStringEndsWith( ', k=' . $m[4], chkm_push_vapid_header( 'https://web.push.apple.com/x' ) );
 	}
 
+	public function test_subject_prefers_plain_mailto() {
+		$GLOBALS['chkm_test_options'] = [ 'admin_email' => 'office@example.org' ];
+		$this->assertSame( 'mailto:office@example.org', chkm_push_subject() );
+		$GLOBALS['chkm_test_options'] = [ 'admin_email' => 'not an email' ];
+		$this->assertSame( 'https://example.org', chkm_push_subject() );
+	}
+
+	public function test_urgency_defaults_to_high() {
+		$this->assertSame( 'high', chkm_push_urgency( [] ) );
+		$this->assertSame( 'high', chkm_push_urgency( [ 'urgent' => true, 'urgency' => 'low' ] ) );
+		$this->assertSame( 'normal', chkm_push_urgency( [ 'urgency' => 'normal' ] ) );
+		$this->assertSame( 'high', chkm_push_urgency( [ 'urgency' => 'whenever' ] ) );
+	}
+
+	public function test_answer_reason() {
+		$this->assertSame( 'HTTP 403: BadJwtToken', chkm_push_answer_reason( 403, '{"reason":"BadJwtToken"}' ) );
+		$this->assertSame( 'HTTP 400: bad things', chkm_push_answer_reason( 400, "<p>bad\n things</p>" ) );
+		$this->assertSame( 'HTTP 500', chkm_push_answer_reason( 500, '' ) );
+		$this->assertSame( 'timed out', chkm_push_answer_reason( 0, 'timed out' ) );
+	}
+
+	public function test_dead_accounts_are_those_whose_devices_all_failed() {
+		$tried = [
+			5 => [ 'devices' => 2, 'sent' => 1 ],
+			6 => [ 'devices' => 1, 'sent' => 0 ],
+			7 => [ 'devices' => 0, 'sent' => 0 ],
+		];
+		$this->assertSame( [ 6 ], chkm_push_dead_accounts( $tried ) );
+	}
+
+	public function test_delivery_per_channel() {
+		$d = chkm_message_delivery( [ 'push' => 1, 'push_devices' => 1, 'text' => false, 'text_tried' => false, 'can_text' => true, 'email' => false ] );
+		$this->assertSame( [ 'sent', 'skipped', 'skipped' ], [ $d['push'], $d['text'], $d['email'] ] );
+		$this->assertTrue( $d['reached'] );
+		$d = chkm_message_delivery( [ 'push' => 0, 'push_devices' => 2, 'text_tried' => true, 'text' => false, 'can_text' => true, 'email_tried' => true, 'email' => false, 'urgent' => true ] );
+		$this->assertSame( [ 'failed', 'failed', 'failed' ], [ $d['push'], $d['text'], $d['email'] ] );
+		$this->assertFalse( $d['reached'] );
+		$this->assertTrue( $d['urgent'] );
+		$d = chkm_message_delivery( [ 'push' => 0, 'push_devices' => 0, 'can_text' => false, 'email' => true ] );
+		$this->assertSame( [ 'none', 'off', 'sent' ], [ $d['push'], $d['text'], $d['email'] ] );
+		$d = chkm_message_delivery( [ 'push' => 1, 'fallback' => 1 ] );
+		$this->assertSame( 'sent', $d['email'] );
+	}
+
+	public function test_delivery_badges() {
+		$labels = function ( $d ) {
+			return array_column( chkm_message_delivery_badges( $d ), 'label' );
+		};
+		$this->assertSame( [ 'In app ✓', 'Push sent', 'SMS skipped', 'Email skipped' ], $labels( chkm_message_delivery( [ 'push' => 1, 'can_text' => true ] ) ) );
+		// No SMS badge when texts are not set up.
+		$this->assertSame( [ 'Urgent', 'In app ✓', 'No push (notifications off)', 'Email sent' ], $labels( chkm_message_delivery( [ 'urgent' => true, 'email' => true ] ) ) );
+		$this->assertSame( [ 'Practice: nothing sent' ], $labels( [ 'dry_run' => true ] ) );
+	}
+
+	public function test_push_time_budget() {
+		$this->assertEqualsWithDelta( CHKM_PUSH_BUDGET, chkm_push_time_left( true ), 0.5 );
+		$this->assertLessThanOrEqual( CHKM_PUSH_BUDGET, chkm_push_time_left() );
+	}
+
 	public function test_only_browser_push_services_are_allowed() {
 		$this->assertTrue( chkm_push_endpoint_allowed( 'https://fcm.googleapis.com/fcm/send/abc' ) );
 		$this->assertTrue( chkm_push_endpoint_allowed( 'https://web.push.apple.com/QF' ) );
