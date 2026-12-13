@@ -10,16 +10,21 @@ Open the app at `your-site/checkmate/app/` (your admin may have given it a short
 
 <img src="images/staff-app-home.png" alt="The app's home screen for a coordinator, with three workspace tiles and the activities open for check-in" width="300">
 
-**Home** shows your workspaces with your role in each, and the activities you can check in to. The menu at the bottom shows only the screens your roles allow:
+**Home** shows your workspaces with your role in each, and the activities you can check in to.
 
-| Screen | Who sees it | What it is for |
+**My family and Serving.** If you serve somewhere and also have a family, the switch at the top of the app moves between the two. **Serving** has the staff tabs: **Today** (your activities open now, with Check out and Who's here), **Who's here** (straight to the roster when only one activity is open), **Messages** and **Coordinator**. **My family** has **Home**, **My pass**, **Messages** and **Household**. Your phone remembers the choice. In Serving mode an activity's screen shows only the staff tools; tap **Check in my own family** to switch.
+
+**Menu**, the last tab, holds everything else, and only the screens your roles allow:
+
+| In Menu | Who sees it | What it is for |
 |---|---|---|
-| Home | Everyone | Your workspaces and what is open for check-in |
-| My pass, Household | Anyone with a household | Your own family (see [For families](families.md)) |
+| Home, My pass, Household | Anyone with a household | Your own family (see [For families](families.md)) |
 | My schedule | Volunteers | Your shifts and days you cannot serve |
 | Sign up | Members | Events open for registration |
 | Station | People who run check-in | Who's here for each activity, and turning a tablet into a station |
 | Coordinator | Coordinators and admins | Counts, registrations and links for each activity |
+| My workspaces | Everyone in a workspace | Each workspace; **Settings**, **People** and **Activities and posters** for the ones you manage |
+| Users, Notifications, Appearance, Account | As allowed | Settings, and a red **Sign out** at the bottom |
 
 ## The Coordinator screen
 

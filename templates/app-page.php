@@ -44,7 +44,7 @@ if ( in_array( $chkm_state['screen'], array( 'workspaces', 'activities' ), true 
 	<?php endforeach; ?>
 	<?php chkm_brand_head( $chkm_brand ); ?>
 </head>
-<body class="chkm-checkin chkm-app chkm-app-<?php echo esc_attr( $chkm_state['screen'] ); ?><?php echo $chkm_state['station'] ? ' chkm-app-station-mode' : ''; ?>">
+<body class="chkm-checkin chkm-app chkm-app-<?php echo esc_attr( $chkm_state['screen'] ); ?><?php echo '' !== $chkm_state['mode'] ? ' chkm-mode-' . esc_attr( $chkm_state['mode'] ) : ''; ?><?php echo $chkm_state['station'] ? ' chkm-app-station-mode' : ''; ?>">
 	<header class="chkm-app-bar">
 		<a class="chkm-app-title<?php echo '' !== $chkm_brand['logo'] ? ' chkm-app-title-logo' : ''; ?>" href="<?php echo esc_url( chkm_app_url() ); ?>"><?php chkm_brand_logo( $chkm_brand, '#ffffff' === $chkm_brand['header_ink'] ? 'chkm-logo-plate' : '' ); ?><?php echo $chkm_brand['show_name'] ? '<span>' . esc_html( $chkm_org_name ) . '</span>' : ''; ?></a>
 		<span class="chkm-app-bar-end">
@@ -56,6 +56,9 @@ if ( in_array( $chkm_state['screen'], array( 'workspaces', 'activities' ), true 
 		<?php endif; ?>
 		</span>
 	</header>
+	<?php if ( '' !== $chkm_state['mode'] ) : ?>
+		<?php chkm_render_mode_switch( $chkm_state['mode'], $chkm_state['runs'] ); ?>
+	<?php endif; ?>
 	<?php chkm_render_practice_banner( chkm_practice_page_workspace() ); ?>
 	<main class="chkm-card chkm-app-main">
 		<?php
@@ -68,7 +71,7 @@ if ( in_array( $chkm_state['screen'], array( 'workspaces', 'activities' ), true 
 	<?php if ( count( $chkm_state['menu'] ) > 1 ) : ?>
 		<nav class="chkm-app-nav" aria-label="<?php esc_attr_e( 'App', 'checkmate-checkin' ); ?>">
 			<?php foreach ( $chkm_state['menu'] as $chkm_key => $chkm_label ) : ?>
-				<a href="<?php echo esc_url( chkm_app_url( array( 's' => $chkm_key ) ) ); ?>"<?php echo $chkm_key === $chkm_state['screen'] ? ' aria-current="page"' : ''; ?>><span class="dashicons <?php echo esc_attr( chkm_app_screen_icon( $chkm_key ) ); ?>" aria-hidden="true"></span><span class="chkm-app-nav-label"><?php echo esc_html( $chkm_label ); ?></span></a>
+				<a href="<?php echo esc_url( chkm_app_tab_url( $chkm_key ) ); ?>"<?php echo chkm_app_tab_current( $chkm_key, $chkm_state['screen'] ) ? ' aria-current="page"' : ''; ?>><span class="dashicons <?php echo esc_attr( chkm_app_screen_icon( $chkm_key ) ); ?>" aria-hidden="true"></span><span class="chkm-app-nav-label"><?php echo esc_html( $chkm_label ); ?></span></a>
 			<?php endforeach; ?>
 		</nav>
 	<?php endif; ?>
@@ -91,9 +94,6 @@ if ( in_array( $chkm_state['screen'], array( 'workspaces', 'activities' ), true 
 		);
 		?>
 		<script>window.chkmOffline = <?php echo wp_json_encode( $chkm_offline_page, JSON_UNESCAPED_SLASHES ); ?>;</script>
-	<?php endif; ?>
-	<?php if ( 'pass' === $chkm_state['screen'] ) : ?>
-		<?php chkm_page_script( CHKM_URL . 'assets/vendor/qrcode.js?ver=1.4.4' ); ?>
 	<?php endif; ?>
 	<?php chkm_page_script( chkm_app_file_url( 'register.js' ) ); ?>
 	<?php chkm_page_script( chkm_app_file_url( 'app.js' ) ); ?>

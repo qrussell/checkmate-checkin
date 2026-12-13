@@ -84,6 +84,7 @@ require_once CHKM_DIR . 'public/app-users.php';
 require_once CHKM_DIR . 'public/app-alerts.php';
 require_once CHKM_DIR . 'public/app-push.php';
 require_once CHKM_DIR . 'public/app-messages.php';
+require_once CHKM_DIR . 'public/app-nav.php';
 require_once CHKM_DIR . 'admin/settings.php';
 require_once CHKM_DIR . 'admin/setup.php';
 require_once CHKM_DIR . 'admin/workspaces.php';

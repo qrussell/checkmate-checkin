@@ -1273,6 +1273,9 @@ function chkm_render_checkin_home( $event, array $old ) {
 	if ( $practice ) {
 		// Your own family is real: in practice, check in the sample families by their codes.
 		echo '<p class="chkm-note">' . esc_html__( 'Practice: type a sample family\'s family code below, or check in a made-up family as guests.', 'checkmate-checkin' ) . '</p>';
+	} elseif ( $user->exists() && 'serve' === chkm_app_current_mode() && chkm_can_in_event( 'run_station', $event ) ) {
+		// Serving: staff tools only; the person's own family is under My family.
+		chkm_render_serving_family_note( $event );
 	} elseif ( $user->exists() ) {
 		chkm_render_checkin_account( $event, $user, $old );
 		if ( 'both' === chkm_event_checkin_mode( $event ) && ! $station && chkm_get_household_for_user( $user->ID ) ) {

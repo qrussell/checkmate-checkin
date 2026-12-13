@@ -261,10 +261,44 @@ function chkm_app_screens( $signed_in, $runs, $coordinates, array $more = array(
 	if ( $runs ) {
 		$screens['station'] = __( 'Station', 'checkmate-checkin' );
 	}
+	if ( $runs || $coordinates ) {
+		$screens['whoshere'] = __( "Who's here", 'checkmate-checkin' );
+	}
 	if ( $coordinates ) {
 		$screens['coordinator'] = __( 'Coordinator', 'checkmate-checkin' );
 	}
+	$screens['menu'] = __( 'Menu', 'checkmate-checkin' );
 	return $screens;
+}
+
+/**
+ * The tab bar: at most five of the person's screens for the mode they are
+ * in, ending with Menu, which holds the rest.
+ *
+ * @param array<string, string> $screens From chkm_app_screens().
+ * @param string                $mode    family or serve.
+ * @return array<string, string>
+ */
+function chkm_app_tabs( array $screens, $mode ) {
+	if ( ! $screens ) {
+		return array();
+	}
+	if ( 'serve' === $mode ) {
+		$keys = array( 'station', 'whoshere', 'messages', 'coordinator', 'home' );
+	} else {
+		$keys = array( 'home', 'pass', 'messages', 'household', 'schedule', 'signup' );
+	}
+	$tabs = array();
+	foreach ( $keys as $key ) {
+		if ( isset( $screens[ $key ] ) && count( $tabs ) < 4 ) {
+			$tabs[ $key ] = $screens[ $key ];
+		}
+	}
+	if ( 'serve' === $mode && isset( $tabs['station'] ) ) {
+		$tabs['station'] = __( 'Today', 'checkmate-checkin' );
+	}
+	$tabs['menu'] = $screens['menu'];
+	return $tabs;
 }
 
 /**
@@ -283,6 +317,8 @@ function chkm_app_screen_icon( $screen ) {
 		'household'   => 'dashicons-groups',
 		'station'     => 'dashicons-tablet',
 		'coordinator' => 'dashicons-chart-bar',
+		'whoshere'    => 'dashicons-groups',
+		'menu'        => 'dashicons-menu',
 	);
 	return $icons[ $screen ] ?? 'dashicons-marker';
 }
@@ -473,18 +509,29 @@ function chkm_app_state() {
 			$more[] = 'messages';
 		}
 	}
-	$menu = chkm_app_screens(
-		(bool) $uid,
-		$uid && chkm_workspace_ids_where( 'run_station' ),
-		$uid && chkm_workspace_ids_where( chkm_coordinator_permissions() ),
-		$more
-	);
+	$runs    = $uid && ! $station && chkm_workspace_ids_where( 'run_station' );
+	$coord   = $uid && ! $station && chkm_workspace_ids_where( chkm_coordinator_permissions() );
+	$screens = chkm_app_screens( (bool) $uid, $runs, $coord, $more );
+	$mode    = '';
+	if ( $uid && ! $station && 'offline' !== $screen ) {
+		$mode = chkm_app_mode( $runs || $coord );
+		// Only people who serve get the switch; everyone else is always "family".
+		$GLOBALS['chkm_app_mode'] = ( $runs || $coord ) ? $mode : '';
+	}
+	$menu = chkm_app_tabs( $screens, $mode ? $mode : 'family' );
 	if ( 'offline' === $screen ) {
 		return array(
 			'screen'  => 'offline',
 			'menu'    => array(),
+			'screens' => array(),
+			'mode'    => '',
+			'runs'    => false,
 			'station' => null,
 		);
+	}
+	if ( '' === $screen && 'serve' === $mode ) {
+		// Opening the app in Serving mode starts at today's activities.
+		$screen = $runs ? 'station' : 'coordinator';
 	}
 	if ( $station ) {
 		$screen = in_array( $screen, array( 'checkin', 'exit' ), true ) ? $screen : 'station_home';
@@ -517,12 +564,15 @@ function chkm_app_state() {
 	} elseif ( 'activities' === $screen && chkm_app_may_manage_activities() ) {
 		// Reached from Coordinator and the Workspaces screen.
 		$screen = 'activities';
-	} elseif ( 'checkin' !== $screen && ! isset( $menu[ $screen ] ) ) {
+	} elseif ( 'checkin' !== $screen && ! isset( $screens[ $screen ] ) ) {
 		$screen = 'home';
 	}
 	return array(
 		'screen'  => $screen,
 		'menu'    => $menu,
+		'screens' => $screens,
+		'mode'    => ( $runs || $coord ) ? $mode : '',
+		'runs'    => (bool) $runs,
 		'station' => $station,
 	);
 }
@@ -606,6 +656,12 @@ function chkm_render_app_screen( array $state ) {
 		case 'exit':
 			chkm_render_station_exit( $state['station'] );
 			break;
+		case 'menu':
+			chkm_render_app_menu( $state );
+			break;
+		case 'whoshere':
+			chkm_render_app_whoshere();
+			break;
 		default:
 			chkm_render_app_home();
 	}
@@ -670,7 +726,11 @@ function chkm_render_app_home() {
 		?>
 	</h1>
 	<?php chkm_render_messages_home_card(); ?>
-	<?php chkm_render_pickup_code_cards(); ?>
+	<?php
+	if ( 'serve' !== chkm_app_current_mode() ) {
+		chkm_render_family_card();
+	}
+	?>
 	<?php chkm_render_ready_checklist( true ); ?>
 	<?php chkm_render_push_card(); ?>
 	<?php if ( $spaces ) : ?>
@@ -761,7 +821,7 @@ function chkm_render_app_station() {
 		'chkm_checkin_is_open'
 	);
 	?>
-	<h1><?php esc_html_e( 'Station', 'checkmate-checkin' ); ?></h1>
+	<h1><?php echo 'serve' === chkm_app_current_mode() ? esc_html__( 'Today', 'checkmate-checkin' ) : esc_html__( 'Station', 'checkmate-checkin' ); ?></h1>
 	<?php if ( ! $events ) : ?>
 		<p class="chkm-note"><?php esc_html_e( 'None of your activities is open for check-in right now.', 'checkmate-checkin' ); ?></p>
 	<?php else : ?>
