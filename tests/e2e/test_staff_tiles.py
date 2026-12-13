@@ -28,6 +28,8 @@ def test_staff_tiles_and_compact_whos_here(visitor, fx):
     assert 'chkm_view=roster' in roster.url
     item = roster.locator('.chkm-roster-item', has_text='Uma ' + last)
     assert not item.locator('.chkm-roster-details').is_visible(), 'details wait behind a tap'
+    assert not item.get_by_role('button', name='Verify at the door').is_visible(), 'a row starts folded: just the name'
+    item.locator('summary.chkm-roster-head').click()  # Several people here, so every row starts folded.
     item.locator('.chkm-roster-more summary').click()
     assert item.locator('.chkm-roster-details').is_visible()
 

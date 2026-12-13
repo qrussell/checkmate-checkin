@@ -1138,6 +1138,10 @@ function chkm_handle_checkin_staff() {
 	} elseif ( '' !== $typed && '' !== (string) $checkin->card_number && ! $by_card ) {
 		chkm_checkin_fail( $event, __( "That card number doesn't match.", 'checkmate-checkin' ), array(), $args );
 	}
+	if ( '' === trim( (string) ( $post['signature'] ?? '' ) ) && isset( $post['signature_pick'] ) && is_scalar( $post['signature_pick'] ) && 'other' !== $post['signature_pick'] ) {
+		// Staff picked a parent or pickup person from the list instead of typing a name.
+		$post['signature'] = (string) $post['signature_pick'];
+	}
 	$signature = mb_substr( trim( sanitize_text_field( (string) ( $post['signature'] ?? '' ) ) ), 0, 150 );
 	$blocked   = chkm_blocked_pickup_names( (int) $checkin->household_id );
 	if ( $blocked ) {
@@ -1147,7 +1151,7 @@ function chkm_handle_checkin_staff() {
 			chkm_checkin_fail( $event, sprintf( __( '%s is on the list of people not allowed to pick up this child. Do not release the child; ask a coordinator.', 'checkmate-checkin' ), $match ), array(), $args );
 		}
 		if ( '' === $signature || empty( $post['override_block'] ) ) {
-			chkm_checkin_fail( $event, __( 'This child has people who are not allowed to pick up. Type who is picking up, check their ID, and tick that they are not on the list.', 'checkmate-checkin' ), array(), $args );
+			chkm_checkin_fail( $event, __( 'This child has people who are not allowed to pick up. Say who is picking up, check their ID, and tick that they are not on the list.', 'checkmate-checkin' ), array(), $args );
 		}
 	}
 	$staff   = wp_get_current_user();
@@ -2115,6 +2119,61 @@ function chkm_render_checkin_session( $event, array $session, array $scope, arra
 }
 
 /**
+ * The "Picked up by" field of a check-out from "Who's here": a list of the
+ * household's parents and pickup people, the one who dropped the child off
+ * (or else the first parent) already chosen, and "Someone else" for a name
+ * to type. A child with no household (a guest) gets the plain name box.
+ *
+ * @param array|null $adults  chkm_household_handover_adults(), or null.
+ * @param string     $dropoff Who checked the child in (the attendance signature).
+ * @param int        $row_id  Check-in id, for unique field ids.
+ */
+function chkm_render_pickup_person( $adults, $dropoff, $row_id ) {
+	$choices = $adults ? array_merge( $adults['parents'], $adults['pickup'] ) : array();
+	if ( ! $choices ) {
+		?>
+		<label><span><?php esc_html_e( 'Picked up by', 'checkmate-checkin' ); ?></span>
+			<input type="text" name="signature" autocomplete="off"></label>
+		<?php
+		return;
+	}
+	$chosen  = '';
+	$dropoff = strtolower( trim( $dropoff ) );
+	foreach ( $choices as $adult ) {
+		$name = strtolower( trim( (string) $adult->name ) );
+		if ( '' !== $dropoff && '' !== $name && 0 === strpos( $dropoff, $name ) ) {
+			$chosen = (string) $adult->name;
+			break;
+		}
+	}
+	if ( '' === $chosen ) {
+		$chosen = (string) $choices[0]->name;
+	}
+	$select = 'chkm-pickup-pick-' . $row_id;
+	$other  = 'chkm-pickup-other-' . $row_id;
+	?>
+	<div class="chkm-pickup-person" data-chkm-pickup-person>
+		<label for="<?php echo esc_attr( $select ); ?>"><span><?php esc_html_e( 'Picked up by', 'checkmate-checkin' ); ?></span></label>
+		<select id="<?php echo esc_attr( $select ); ?>" name="signature_pick" class="chkm-pickup-pick">
+			<?php foreach ( array( 'parents', 'pickup' ) as $list ) : ?>
+				<?php if ( $adults[ $list ] ) : ?>
+					<optgroup label="<?php echo 'parents' === $list ? esc_attr__( 'Parents', 'checkmate-checkin' ) : esc_attr__( 'May pick up', 'checkmate-checkin' ); ?>">
+						<?php foreach ( $adults[ $list ] as $adult ) : ?>
+							<?php $label = (string) $adult->name . ( 'pickup' === $list && '' !== (string) $adult->relationship ? ' (' . $adult->relationship . ')' : '' ); ?>
+							<option value="<?php echo esc_attr( $adult->name ); ?>"<?php selected( (string) $adult->name, $chosen ); ?>><?php echo esc_html( $label ); ?></option>
+						<?php endforeach; ?>
+					</optgroup>
+				<?php endif; ?>
+			<?php endforeach; ?>
+			<option value="other"><?php esc_html_e( 'Someone else…', 'checkmate-checkin' ); ?></option>
+		</select>
+		<label class="chkm-pickup-other" for="<?php echo esc_attr( $other ); ?>"><span><?php esc_html_e( 'Someone else (name)', 'checkmate-checkin' ); ?></span>
+			<input type="text" id="<?php echo esc_attr( $other ); ?>" name="signature" autocomplete="off"></label>
+	</div>
+	<?php
+}
+
+/**
  * "Who's here": everyone checked in, with what staff need to hand children
  * over safely, and a check-out button for each.
  *
@@ -2131,12 +2190,14 @@ function chkm_render_checkin_roster( $event ) {
 	$medical = chkm_can_in_event( 'see_medical', $event );
 	$photos  = $can_out && chkm_photos_enabled();
 	$tz      = chkm_site_timezone();
-	$blocked = array();
+	$blocked  = array();
+	$handover = array();
 	foreach ( $open as $row ) {
 		$hid = (int) $row->household_id;
 		if ( $hid && ! isset( $homes[ $hid ] ) ) {
-			$homes[ $hid ]   = chkm_get_household( $hid );
-			$adults[ $hid ]  = array();
+			$homes[ $hid ]    = chkm_get_household( $hid );
+			$handover[ $hid ] = $can_out ? chkm_household_handover_adults( $hid ) : null;
+			$adults[ $hid ]   = array();
 			$blocked[ $hid ] = array();
 			foreach ( chkm_get_authorized_adults( $hid ) as $adult ) {
 				if ( empty( $adult->blocked ) ) {
@@ -2346,6 +2407,10 @@ function chkm_render_checkin_roster( $event ) {
 				<input type="search" data-chkm-roster-find placeholder="<?php esc_attr_e( 'Find a name', 'checkmate-checkin' ); ?>" autocomplete="off" spellcheck="false"></label>
 			<?php chkm_page_script( CHKM_URL . 'assets/roster-find.js?ver=' . CHKM_VERSION . '.' . (int) @filemtime( CHKM_DIR . 'assets/roster-find.js' ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- a missing file just gets no time. ?>
 		<?php endif; ?>
+		<?php if ( $can_out && array_filter( $handover ) ) : ?>
+			<?php chkm_page_script( CHKM_URL . 'assets/pickup-person.js?ver=' . CHKM_VERSION . '.' . (int) @filemtime( CHKM_DIR . 'assets/pickup-person.js' ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- a missing file just gets no time. ?>
+		<?php endif; ?>
+		<?php $open_rows = '' !== $find || 1 === count( $open ); // A card search or a lone child: ready to check out. ?>
 		<ul class="chkm-roster">
 			<?php foreach ( $open as $row ) : ?>
 				<?php
@@ -2355,22 +2420,36 @@ function chkm_render_checkin_roster( $event ) {
 				$time->setTimezone( $tz );
 				?>
 				<li class="chkm-roster-item<?php echo $hid && ! empty( $blocked[ $hid ] ) ? ' chkm-has-block' : ''; ?>">
-					<?php if ( $photos && $member ) : ?>
-						<?php chkm_render_photo( 'member', $member, $row->member_name, 'large' ); ?>
-					<?php endif; ?>
-					<div class="chkm-roster-head">
-						<strong><?php echo esc_html( $row->member_name ); ?></strong>
-						<?php if ( 'child' === $row->member_type ) : ?>
-							<span class="chkm-tag"><?php esc_html_e( 'child', 'checkmate-checkin' ); ?></span>
+					<details class="chkm-roster-row"<?php echo $open_rows ? ' open' : ''; ?>>
+					<summary class="chkm-roster-head">
+						<?php if ( $photos && $member ) : ?>
+							<?php chkm_render_photo( 'member', $member, $row->member_name ); ?>
 						<?php endif; ?>
-						<?php if ( '' !== (string) $row->card_number ) : ?>
-							<span class="chkm-tag chkm-card-tag"><?php echo esc_html( chkm_card_label( $row->card_number ) ); ?></span>
-						<?php endif; ?>
-						<?php if ( $rooms ) : ?>
-							<span class="chkm-tag chkm-room-tag"><?php echo esc_html( isset( $rooms[ (int) $row->room_id ] ) ? $rooms[ (int) $row->room_id ]->name : __( 'No room', 'checkmate-checkin' ) ); ?></span>
-						<?php endif; ?>
+						<span class="chkm-roster-name">
+							<strong><?php echo esc_html( $row->member_name ); ?></strong>
+							<span class="chkm-roster-sub">
+								<?php if ( $rooms ) : ?>
+									<span class="chkm-tag chkm-room-tag"><?php echo esc_html( isset( $rooms[ (int) $row->room_id ] ) ? $rooms[ (int) $row->room_id ]->name : __( 'No room', 'checkmate-checkin' ) ); ?></span>
+								<?php elseif ( 'child' === $row->member_type ) : ?>
+									<span class="chkm-tag"><?php esc_html_e( 'child', 'checkmate-checkin' ); ?></span>
+								<?php endif; ?>
+								<?php if ( '' !== (string) $row->card_number ) : ?>
+									<span class="chkm-tag chkm-card-tag"><?php echo esc_html( chkm_card_label( $row->card_number ) ); ?></span>
+								<?php endif; ?>
+								<?php if ( $door_check && 'child' === $row->member_type && 'waiting' === (string) $row->door_status ) : ?>
+									<span class="chkm-tag chkm-roster-waiting"><?php esc_html_e( 'Not verified', 'checkmate-checkin' ); ?></span>
+								<?php endif; ?>
+								<?php if ( $member && '' !== (string) $member->alerts ) : ?>
+									<span class="chkm-tag chkm-roster-flag" title="<?php echo esc_attr( $member->alerts ); ?>"><?php echo esc_html( $member->alerts ); ?></span>
+								<?php endif; ?>
+								<?php if ( $hid && ! empty( $blocked[ $hid ] ) ) : ?>
+									<span class="chkm-tag chkm-roster-flag"><?php esc_html_e( 'Pickup limits', 'checkmate-checkin' ); ?></span>
+								<?php endif; ?>
+							</span>
+						</span>
 						<span class="chkm-time"><?php echo esc_html( wp_date( get_option( 'time_format' ), $time->getTimestamp(), $tz ) ); ?></span>
-					</div>
+					</summary>
+					<div class="chkm-roster-body">
 					<?php if ( $door_check && 'child' === $row->member_type ) : ?>
 						<p class="chkm-door-status"><?php chkm_render_door_tag( $row, $door_room, $rooms, ! chkm_door_required( $event ) ); ?></p>
 					<?php endif; ?>
@@ -2467,8 +2546,7 @@ function chkm_render_checkin_roster( $event ) {
 							<?php if ( 'waiting' === (string) $row->door_status ) : ?>
 								<p class="chkm-alert-tag chkm-door-warn"><?php esc_html_e( 'This child was never verified at the door. Make sure they were in class before you hand them over.', 'checkmate-checkin' ); ?></p>
 							<?php endif; ?>
-							<label><span><?php esc_html_e( 'Picked up by', 'checkmate-checkin' ); ?></span>
-								<input type="text" name="signature" autocomplete="off"></label>
+							<?php chkm_render_pickup_person( $hid ? ( $handover[ $hid ] ?? null ) : null, (string) $row->signature, (int) $row->id ); ?>
 							<?php $with_card = $card_out && '' !== (string) $row->card_number; ?>
 							<?php if ( '' !== (string) $row->pickup_code || $with_card ) : ?>
 								<label><span><?php echo '' === (string) $row->pickup_code ? esc_html__( 'Card number (optional)', 'checkmate-checkin' ) : ( $with_card ? esc_html__( 'Pickup code or card number', 'checkmate-checkin' ) : esc_html__( 'Pickup code', 'checkmate-checkin' ) ); ?></span>
@@ -2499,6 +2577,8 @@ function chkm_render_checkin_roster( $event ) {
 							</form>
 						</details>
 					<?php endif; ?>
+					</div>
+					</details>
 				</li>
 			<?php endforeach; ?>
 		</ul>

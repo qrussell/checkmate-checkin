@@ -75,7 +75,9 @@ def test_family_card_follows_the_child_from_check_in_to_in_class(visitor, fx):
         assert 'show at the classroom door' in card.inner_text().lower()
         assert card.locator('li', has_text='Leo Diaz').locator('.chkm-today-status').inner_text() == 'Checked in, not in class yet'
         roster = staff.go(roster_url)
-        staff.submit(roster.locator('.chkm-roster-item', has_text='Leo Diaz').first.get_by_role('button', name='Verify at the door'))
+        item = roster.locator('.chkm-roster-item', has_text='Leo Diaz').first
+        item.locator('details.chkm-roster-row').evaluate('d => d.open = true')
+        staff.submit(item.get_by_role('button', name='Verify at the door'))
 
     # Leo in class, a brother or sister still on the way: the door QR stays,
     # with Leo's pickup code written under it.
@@ -86,7 +88,8 @@ def test_family_card_follows_the_child_from_check_in_to_in_class(visitor, fx):
         assert 'Pickup code for Leo Diaz' in card.inner_text()
         for _ in others:
             roster = staff.go(roster_url)
-            item = roster.locator('.chkm-roster-item', has_text='Diaz').filter(has=roster.get_by_role('button', name='Verify at the door')).first
+            item = roster.locator('.chkm-roster-item', has_text='Diaz').filter(has=roster.locator('.chkm-door-verify')).first
+            item.locator('details.chkm-roster-row').evaluate('d => d.open = true')
             staff.submit(item.get_by_role('button', name='Verify at the door'))
 
     page = parent.go('/checkmate/app/?s=pass')

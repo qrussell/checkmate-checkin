@@ -8,6 +8,8 @@ All notable changes to CheckMate. Each version's section is published word for w
 * **Deleting an activity.** An activity can now be deleted once everyone is checked out and it is set to **Closed**; before, any activity that had ever had a check-in could never be deleted, and the message wrongly said to close it. Its check-in history, registrations and permission slips stay in Reports, named "(deleted)". The delete button now shows a checklist of what's left.
 
 ### New
+* **Pick who is picking up from a list.** On **Who's here**, **Picked up by** is now a list of the family's parents and the people allowed to pick up, with the person who dropped the child off already chosen (or the first parent). Pick **Someone else…** to type another name. Guests without a family still get the name box.
+* **Who's here is a list of names.** Each person is now one short row: their name, room and check-in time, with **Not verified**, an alert such as an allergy, or **Pickup limits** flagged when they apply. Tap the name to open **Verify**, **Check out**, **Message parent** and the details. A card search, or a list with just one person, opens ready to check out.
 * **Delete everything, for activities and workspaces.** Workspace owners and admins (and site overseers, for a workspace) can delete an activity or a whole workspace with all its history, even while it is open or people are checked in. You type its name to confirm, can add a reason, and who did it and how much was deleted is kept in the log. Families keep their own household details.
 
 ## 0.1.0-beta.14 (2026-12-13)

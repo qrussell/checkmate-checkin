@@ -2237,3 +2237,103 @@ button.is-busy::before {
 	margin: 0;
 	padding-inline: 20px;
 }
+
+/* Who's here: each person is one row, name first; tap it for the details and buttons. */
+.chkm-roster-item {
+	padding: 0;
+}
+
+.chkm-roster-row > summary {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 56px;
+	padding: 8px 2px;
+	cursor: pointer;
+	list-style: none;
+}
+
+.chkm-roster-row > summary::-webkit-details-marker {
+	display: none;
+}
+
+.chkm-roster-row > summary::after {
+	content: "";
+	flex: none;
+	width: 9px;
+	height: 9px;
+	margin: 0 6px 0 2px;
+	border-right: 2px solid currentColor;
+	border-bottom: 2px solid currentColor;
+	opacity: 0.55;
+	transform: rotate(45deg) translateY(-3px);
+	transition: transform 0.15s;
+}
+
+.chkm-roster-row[open] > summary::after {
+	transform: rotate(-135deg) translate(-2px, -1px);
+}
+
+.chkm-roster-row > summary .chkm-photo {
+	flex: none;
+}
+
+.chkm-roster-name {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+}
+
+.chkm-roster-name strong {
+	font-size: 1.15rem;
+	line-height: 1.25;
+}
+
+.chkm-roster-sub {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+}
+
+.chkm-roster-sub:empty {
+	display: none;
+}
+
+.chkm-roster-sub .chkm-tag {
+	font-size: 0.8rem;
+}
+
+.chkm-roster-waiting {
+	background: #fff4d1;
+	color: #5c4400;
+}
+
+.chkm-roster-flag {
+	max-width: 14em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	background: #fcebea;
+	color: #8a1f1f;
+}
+
+.chkm-roster-body {
+	padding: 0 2px 14px;
+}
+
+.chkm-roster-item.chkm-has-block .chkm-roster-row > summary,
+.chkm-roster-item.chkm-has-block .chkm-roster-body {
+	padding-left: 10px;
+}
+
+.chkm-roster-row > summary .chkm-time {
+	flex: none;
+	white-space: nowrap;
+}
+
+/* Open, the row's body says the same in full. */
+.chkm-roster-row[open] .chkm-roster-waiting,
+.chkm-roster-row[open] .chkm-roster-flag {
+	display: none;
+}
