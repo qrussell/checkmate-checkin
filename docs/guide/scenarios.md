@@ -6,11 +6,11 @@ If CheckMate is not installed yet, start with [Installing CheckMate](../INSTALL.
 
 **Programs:** [Sunday kids check-in](#sunday-kids-check-in-with-rooms-and-secure-pickup) · [First-time guest families](#welcoming-first-time-guest-families) · [Event or VBS registration](#event-registration-vacation-bible-school-camp-or-retreat) · [One-off events](#a-one-off-event-dinner-banquet-or-class) · [Volunteer schedules](#volunteer-teams-and-schedules) · [Youth group](#youth-group-students-check-themselves-in) · [Small groups and classes](#small-groups-classes-and-members-only-attendance) · [Daycare, school or club roster](#daycare-preschool-school-class-or-club) · [Several organizations](#several-organizations-with-their-own-admins) · [Self-serve workspaces](#members-start-their-own-workspaces)
 
-**At the door:** [Stations and kiosks](#a-tablet-at-the-welcome-desk-or-a-self-check-in-kiosk) · [Card numbers](#numbered-cards-at-the-check-in-table) · [Offline check-in](#when-the-internet-is-unreliable) · [Screening questions and photos](#screening-questions-and-photos)
+**At the door:** [Stations and kiosks](#a-tablet-at-the-welcome-desk-or-a-self-check-in-kiosk) · [Card numbers](#numbered-cards-at-the-check-in-table) · [Offline check-in](#when-the-internet-is-unreliable) · [Screening questions and photos](#screening-questions-and-photos) · [Name labels](#name-labels-for-children-who-want-stickers)
 
-**Accounts and messages:** [Email-first sign-up](#how-families-get-an-account) · [QR codes only](#keep-the-app-off-your-public-website-qr-codes-only) · [Google sign-in](#continue-with-google) · [Notifications and texts](#notifications-email-and-text-messages-twilio-or-telnyx) · [Urgent messages](#urgent-messages-in-an-emergency)
+**Accounts and messages:** [Email-first sign-up](#how-families-get-an-account) · [QR codes only](#keep-the-app-off-your-public-website-qr-codes-only) · [Google sign-in](#continue-with-google) · [Notifications and texts](#notifications-email-and-text-messages-twilio-or-telnyx) · [Urgent messages](#urgent-messages-in-an-emergency) · [Messages with families and the team](#messages-with-families-and-the-team)
 
-**Running it well:** [Branding](#your-logo-and-colors) · [Practice mode](#train-your-team-with-practice-mode) · [Reports](#dashboards-reports-and-downloads) · [Spanish](#spanish-and-other-languages) · [A checklist for every program](#a-checklist-for-every-program)
+**Running it well:** [Branding](#your-logo-and-colors) · [Moving to a new website](#moving-to-a-new-website) · [Practice mode](#train-your-team-with-practice-mode) · [Reports](#dashboards-reports-and-downloads) · [Spanish](#spanish-and-other-languages) · [A checklist for every program](#a-checklist-for-every-program)
 
 ## The fastest start: the setup wizard
 
@@ -28,7 +28,7 @@ The ready-made programs are **Sunday kids**, **Vacation Bible School (VBS)**, **
 
 **Set it up**
 
-1. Add a workspace from the **Sunday kids** ready-made program (or the **Kids check-in** type). It turns on **Check-in**, **Secure pickup**, **Rooms and ratios** and **Labels**, and makes a weekly activity on Sundays.
+1. Add a workspace from the **Sunday kids** ready-made program (or the **Kids check-in** type). It turns on **Check-in**, **Secure pickup**, **Rooms and ratios** and **Messages with families**, and makes a weekly activity on Sundays. Name labels are optional: the **Kids check-in** type also turns on **Labels**, and you can turn it on later on the workspace's **Settings** tab.
 2. Open the workspace's **Rooms** tab. Check the rooms, ages, grades and capacities, then **Save rooms**. Children go to the first room that fits and has space. See [Rooms](admins.md#4-rooms-kids-check-in).
 3. Open the activity (**Activities** → **Sunday School**, or the name you gave it). Check the day and times under **Details**, that **Repeats: Every week** is ticked and **Status** is **Open**. Under **Check-in rules**, keep **Secure check-out** ticked. See [Details](admins.md#details).
 4. Invite your team on the workspace's **People** tab: your kids' pastor or coordinator as **Coordinator**, classroom teachers and the check-in desk as **Staff**. See [People and roles](admins.md#3-people-and-roles).
@@ -234,6 +234,10 @@ Offline, a station checks people in by family code and (on a staff station) out 
 
 ![Settings: Offline check-in with its warning, and Photos](images/admin-settings-offline.png)
 
+## Name labels for children who want stickers
+
+CheckMate is paperless by default, but a church that wants stickers turns on the **Labels** module on the workspace's **Settings** tab. After each check-in, **Print labels** shows each child's label (name, room, allergies, pickup code) and the parent's pickup stub, with a **Print** button. Each station picks its label size (DYMO 30334 or 30252, 4 × 2 inch Zebra or Rollo, Brother QL 62 mm or 29 mm) and can print after every check-in. With the free QZ Tray app on the station computer, labels go straight to the printer with no print dialog. See [Print name labels](stations.md#print-name-labels).
+
 ## Screening questions and photos
 
 All three are optional, and all are off until you switch them on.
@@ -283,6 +287,17 @@ Coordinators and workspace admins can reach the families of everyone checked in,
 
 To let another role send them, tick **Send urgent messages to families of everyone checked in** for that role on the workspace's **Roles** tab.
 
+## Messages with families and the team
+
+For everyday notes that aren't emergencies, keep the **Messages with families** module on (it is on for every type that checks people in). Each family has one lasting conversation with the program, shared by its staff and leaders:
+
+1. Staff tap **Message parent** on Who's here, or **Message** on People, Registrations or the volunteer schedule. Families get it by app notification, email or text, and reply in the app, even signed out, from the **Reply in the app** link.
+2. Families, registrants and volunteers can write first with **Message the organizers**.
+3. Coordinators send a **group message** to the families of everyone checked in, everyone registered, the volunteers on the schedule, every family of the workspace, or the team. Each family gets it privately, and the sender sees who read it and who replied.
+4. The **team chat** is one conversation per workspace for its owner, coordinators, staff and volunteers. Families never see it.
+
+To let a role send group messages, tick **Send group messages** for it on the **Roles** tab. When texts aren't set up, staff who may see contact details can **Text from my phone**. See [Messages](staff.md#messages) and, for families, [Messages](families.md#messages).
+
 ---
 
 ## Your logo and colors
@@ -292,6 +307,10 @@ Under **CheckMate → Settings → Branding**, choose **CheckMate blue**, **Use 
 ![The same screens with the website's logo and color, and with a chosen logo and color](images/branding-examples.png)
 
 Each person can also pick **Light**, **Dark** or **System** in the app's top bar or under **Account → Appearance**.
+
+## Moving to a new website
+
+When CheckMate moves to another WordPress site, use **CheckMate → Move to a new site** on the old site to download one file (with families, if you tick **Include families**), then import it from the new site's setup wizard. Secret links, stations, Google, text and printer settings don't move, so print new posters and set those up again; every family gets a new family code by email. See [Move CheckMate to a new website](admins.md#move-checkmate-to-a-new-website).
 
 ## Train your team with practice mode
 

@@ -1,6 +1,6 @@
 # CheckMate roadmap
 
-Last updated 2026-12-11, after the preview 0.1.0-beta.12. Each step ends with a merge request reviewed before merge. Twelve previews, 0.1.0-beta.1 to 0.1.0-beta.12, were released from 2026-12-07 to 2026-12-11, and everything marked done below is in them; the [changelog](../CHANGELOG.md) lists each preview's changes. 0.1.0 follows once it has been tried on real devices.
+Last updated 2026-12-13, after the preview 0.1.0-beta.13. Each step ends with a merge request reviewed before merge. Thirteen previews, 0.1.0-beta.1 to 0.1.0-beta.13, were released from 2026-12-07 to 2026-12-12, and everything marked done below is in them; the [changelog](../CHANGELOG.md) lists each preview's changes. 0.1.0 follows once it has been tried on real devices.
 
 Want something on this list sooner, or something that is missing? See [Reporting issues](CONTRIBUTING.md#asking-for-a-feature).
 
@@ -20,9 +20,11 @@ flowchart LR
     E["Easy start<br/>setup wizard, templates,<br/>practice mode, urgent message"]:::done
     T["Toward 0.1.0<br/>real-device field test,<br/>coding standards"]:::now
     N["Next<br/>import, permission slips,<br/>notify a parent, ratios"]:::done
-    PR["Privacy tools,<br/>fair limits on shared Wi-Fi"]:::now
+    PR["Privacy tools,<br/>fair limits on shared Wi-Fi"]:::done
+    M["Messages with families,<br/>move to a new site, labels"]:::done
+    Q["Quicker on a phone<br/>modes, family pass,<br/>one Scan button"]:::now
     L["Later<br/>one at a time"]:::later
-    F --> R --> C --> P1 --> P2 --> P3 --> P4 --> P5 --> P6 --> E --> N --> PR --> T --> L
+    F --> R --> C --> P1 --> P2 --> P3 --> P4 --> P5 --> P6 --> E --> N --> PR --> M --> Q --> T --> L
 
     classDef done fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
     classDef now fill:#fff3c4,stroke:#f9a825,color:#5d4037
@@ -55,6 +57,7 @@ Green is done and released in a preview, yellow is in progress, blue is planned,
 | Upkeep (0.1.0-beta.8 to 0.1.0-beta.10) | Tested with WordPress 7.2, a guest check-in warning fixed, the plugin's author shown as Cielo Cloud Plugins |
 | Door check, import and more (0.1.0-beta.11) | Verify children at the classroom door, import families from a spreadsheet, staff-to-child ratios, message a parent from Who's here, signed permission slips, limit a role to some rooms, the Playground demo |
 | Security update (0.1.0-beta.12) | Accounts made in advance with someone else's email can't be taken over; room-limited roles hold everywhere |
+| Messages, moving and labels (0.1.0-beta.13) | Conversations with families, registrants and volunteers, group messages and a team chat; text a parent from your own phone; move CheckMate to a new site; new family codes every week or session; label preview and one-tap printing; WordPress privacy tools and Keep old records; fair limits on shared Wi-Fi; posters and branding per workspace; your logo as the app icon; loading feedback; a fix for sign-in on cached sites |
 
 ## Phase 1: Workspaces and permissions (merged)
 
@@ -183,6 +186,7 @@ Activating CheckMate used to create no workspace, activity or rooms, so a new ad
 
 | Item | Why |
 |---|---|
+| Quicker on a phone, in three steps agreed on 2026-12-12: (1) a **My family** / **Serving** switch with five tabs and a Menu (with Sign out), and the family pass on Home with each child's status (Waiting, In class, Picked up); (2) one staff **Scan** button that receives a child at the door, checks in or checks out, and a shorter Who's here with filters; (3) clearer messages: tappable cards and "You're writing as" a parent or as staff. Step 1 is in review | Parents who also serve switch without hunting, and check-in stays fast on a phone |
 | Field test on real phones and tablets: the installed app on iPhone and Android, app notifications on both, offline check-in on a tablet, scanning the family pass and pickup code with the camera (iPhone and iPad especially), screening questions offline, printing the QR posters | 0.1.0 follows once these are tried |
 | Coding standards: bring the code closer to the WordPress coding standards and Plugin Check, a little at a time, without removing the GitHub updater | Fewer surprises for site owners and reviewers, and an easier path to WordPress.org later |
 
@@ -190,12 +194,10 @@ Activating CheckMate used to create no workspace, activity or rooms, so a new ad
 
 | Item | Why |
 |---|---|
-| Privacy tools: WordPress's Export and Erase Personal Data cover CheckMate, suggested privacy policy text, and an optional "Keep old records" clean-up (off by default) | Families can ask for their data or for it to be erased, and old records don't pile up forever |
-| Fair limits on shared Wi-Fi: stations, signed-in people and phones that used their family's code count on their own; a setting for sites behind Cloudflare or another proxy | A few wrong codes on the church Wi-Fi no longer make everyone wait |
 | Short how-to videos (about 30 seconds per job) in the guide and behind the ? hints, and an in-app quick card for volunteers | Training a team in 15 minutes |
-| Run the end-to-end checks automatically in CI instead of by hand | Catch breakage before a release |
+| Move a child to another room after check-in, and check a whole room out at the end of a service | Asked for while walking through a Sunday morning |
 
-The items started on 2026-12-09 (Playground demo, permission slips, import, notify a parent, ratios, rooms per role) shipped in 0.1.0-beta.11.
+The items started on 2026-12-09 (Playground demo, permission slips, import, notify a parent, ratios, rooms per role) shipped in 0.1.0-beta.11. Privacy tools, fair limits on shared Wi-Fi and the end-to-end checks in CI shipped by 0.1.0-beta.13.
 
 ## Later, one at a time
 
@@ -212,13 +214,11 @@ Ranked roughly by value. Order can change with feedback.
 | Sign-up sheets with item slots (potluck, carpool) | Sign-up sheets |
 | Follow-up steps for first-time guests | Attendance |
 | Room and resource booking with clash warnings | All |
-| Bulk check-out of a room at the end of a service | Kids |
 | WordPress.org listing: a directory build without the GitHub updater (the directory does not allow one), screenshots and FAQ. Not planned for now: CheckMate stays on GitHub releases with its updater | Found from Plugins → Add New |
-| Optional thermal label printing (Brother QL, DYMO) for churches that want stickers | Kids |
 | Hosted, subscription-based portal where each customer is an organization | Organizations that do not run WordPress |
 
 ## Open questions
 
 - Sign-up default: open, approval required, or invite-only?
-- Which label printers, if any, should be supported beyond browser printing on 2.25 x 1.25 inch labels? (Labels are optional: see the direction above.)
+- Which other label printers should be supported? 0.1.0-beta.13 prints DYMO 30334 and 30252, 4 × 2 inch Zebra and Rollo, and Brother QL 62 mm and 29 mm rolls, through the browser or QZ Tray. (Labels stay optional: see the direction above.)
 - Are payments needed for registrations, or out of scope?

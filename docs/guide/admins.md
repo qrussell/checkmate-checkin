@@ -62,6 +62,8 @@ Click **Save Changes** when you are done.
 
 To move to a different website, go to **CheckMate → Move to a new site** on the old site.
 
+![Move CheckMate to a new site: Include families, Download export file, and Import into this site](images/admin-site-transfer.png)
+
 1. Tick **Include families** if families should come along (households, children, parents, authorized pickups, allergies and notes, and photos), then click **Download export file**. The file holds personal data about children when families are included: keep it private and delete it once the move is done.
 2. Install CheckMate on the new site. In the setup wizard click **Import your CheckMate export file instead** (or go to **CheckMate → Move to a new site**), upload the file and check the preview, then click **Import**. Import only works on a site with no CheckMate workspaces or families yet.
 3. Print the new posters and QR codes from the list CheckMate shows next, and set up again what belongs to each site: check-in stations, Google sign-in, text messages, Turnstile and label printing.
@@ -73,6 +75,8 @@ What never moves: secret links and QR codes (every activity, workspace and regis
 Every family gets a new family code and an email with the code and a link to the app, sent a few dozen at a time. Families turn app notifications on again in the app.
 
 ### Privacy: a family's data, your privacy policy and wrong-code limits
+
+![Keep old records, for how long names stay on attendance, slips, messages and the log, and Visitor addresses for sites behind Cloudflare or a proxy](images/admin-settings-privacy.png)
 
 - **Copy or erase one person's data.** WordPress's own **Tools → Export Personal Data** and **Tools → Erase Personal Data** include CheckMate. Enter the person's email: the export lists their account details, households they keep and the people in them, pickup lists that name them, registrations, permission slips, volunteer shifts, urgent messages to their family, their changes in the log and their family's attendance. Erasing deletes a household they keep alone, with its people and photos. A household they share with another parent stays with that parent and they are taken off it. Attendance, slips and registrations keep their counts with names, signatures, phone numbers and codes removed. An entry saying someone must **not** pick a child up, and the change log, are kept for the children's safety and accountability; the tool tells you when it keeps something.
 - **Privacy policy text.** **Settings → Privacy → Policy Guide** has suggested CheckMate text for your privacy policy: what is collected, why, who sees it, messages, cookies and people's rights. Copy it into your policy and fill in how long you keep records.

@@ -21,6 +21,7 @@ Open the app at `your-site/checkmate/app/` (your admin may have given it a short
 | Home, My pass, Household | Anyone with a household | Your own family (see [For families](families.md)) |
 | My schedule | Volunteers | Your shifts and days you cannot serve |
 | Sign up | Members | Events open for registration |
+| Messages | Everyone in a conversation, staff and team | Conversations with families, group messages and the team chat (see [Messages](#messages)) |
 | Station | People who run check-in | Who's here for each activity, and turning a tablet into a station |
 | Coordinator | Coordinators and admins | Counts, registrations and links for each activity |
 | My workspaces | Everyone in a workspace | Each workspace; **Settings**, **People** and **Activities and posters** for the ones you manage |
@@ -84,6 +85,8 @@ For each person you see:
 - **New group message** (for roles with **Send group messages**, such as coordinators): choose who it goes to (families of everyone checked in to an activity now, everyone registered for it, with or without the waitlist, its volunteers on the upcoming schedule, every family of the workspace, or the team chat), write it and tap **Send group message**. Each family gets it in its own conversation, by app notification or email, never a text (use an urgent message when it can't wait). Nobody sees who else got it, and replies come back privately. **Group messages** lists what was sent; open one to see **Sent to · read by · replied** and each family's status, and tap a family to answer.
 
 <img src="images/staff-messages-inbox.png" alt="Messages for a coordinator: New group message and Message the organizers buttons, the team chats of three workspaces, and the Diaz family's conversation with a new reply" width="300">
+
+<img src="images/staff-team-chat.png" alt="Team: Kids Church. Jordan asks the team to pair two new volunteers with someone in Preschool, and Sam answers" width="300">
 
 <img src="images/staff-group-results.png" alt="A group message to every family of Kids Church: sent to 8, read by 1, replied 1, with each family's status" width="300">
 

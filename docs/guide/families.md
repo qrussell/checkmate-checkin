@@ -44,6 +44,8 @@ Not now? Tap **×** on the card and it stays away for 30 days. Scan a QR code an
 
 ![The app in light and dark mode, and the Light, Dark and System choice](images/theme-switch.png)
 
+When you tap a button or link, a slim bar runs across the top of the screen and the button shows a spinner until the next screen opens, so you know CheckMate heard you; tapping again does nothing, so a check-in is never sent twice. If the connection is slow, a **Still working…** note after a few seconds suggests checking your signal and trying again.
+
 ## Notifications on your phone
 
 Turn on notifications and your pickup code, check-in confirmations, volunteer reminders and registration messages arrive on your phone right away, instead of by email. If someone else in your household checks the children in, you get a notification too.
@@ -184,6 +186,8 @@ If something happens while your children are checked in (a lockdown, severe weat
 **Messages** in the app holds your conversation with each program you take part in. When staff write to you (an urgent message, "Received in class", a note such as "Could you bring a change of clothes?", or a message to every family), it shows there, with a card on **Home** while it is new. Every text or email ends with **Reply in the app** and a link that opens the conversation, even on a phone where you are not signed in. Type your reply and tap **Send reply**.
 
 To write first, tap **Message the organizers**, choose the program and write your message. You can write to a program once you have registered, checked in or joined its team.
+
+<img src="images/member-message-organizers.png" alt="Message the organizers: choose the program, write your message and tap Send" width="300">
 
 The conversation is with the program's staff, not one person: its staff and leaders can all read it, and it is kept in the program's log. A message sent to every family comes to you privately, marked **To everyone**: nobody else sees your reply. If you'd rather not be notified of those, open **Group message notifications** and tap **Turn off** for that program; they still show under Messages, and messages written to you and urgent messages always notify you. For anything urgent, call or go to the room. Texted replies are not read: reply in the app.
 
