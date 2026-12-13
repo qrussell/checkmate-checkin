@@ -1351,7 +1351,7 @@ function chkm_render_checkin_result( $event, array $result, $staff ) {
 			</ul>
 		<?php endif; ?>
 		<?php if ( $in && ! $staff && ! empty( $result['ids'] ) && chkm_door_required( $event ) && in_array( 'waiting', wp_list_pluck( chkm_get_attendance_rows( $result['ids'] ), 'door_status' ), true ) ) : ?>
-			<p class="chkm-note chkm-door-next"><?php esc_html_e( 'At the classroom door, a staff member checks your children in again. Show your pass there, or give your family name.', 'checkmate-checkin' ); ?></p>
+			<p class="chkm-note chkm-door-next"><?php esc_html_e( 'At the classroom door, a staff member receives your children. Show your pass there, or give your family name.', 'checkmate-checkin' ); ?></p>
 			<?php if ( ! chkm_acting_station() ) : ?>
 				<?php
 				$door_code  = chkm_door_token_create( $event, $result['ids'] );

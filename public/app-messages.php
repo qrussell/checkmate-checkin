@@ -557,6 +557,7 @@ function chkm_render_group_detail( $id ) {
 			continue;
 		}
 		echo '<li' . ( ! empty( $row->staff_unread ) ? ' class="chkm-conv-unread"' : '' ) . '><a href="' . esc_url( chkm_conversation_url( $row, 'staff' ) ) . '">';
+		echo chkm_conv_avatar( (string) $row->label ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in chkm_conv_avatar().
 		echo '<strong>' . esc_html( (string) $row->label ) . '</strong> ';
 		if ( (int) $row->replies ) {
 			echo '<span class="chkm-badge chkm-conv-new">' . esc_html__( 'Replied', 'checkmate-checkin' ) . '</span>';

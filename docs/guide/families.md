@@ -148,11 +148,11 @@ Tick who is checking in and tap **Check in**. (**Check out** works the same way 
 
 <img src="images/member-permission-slip.png" alt="The check-in page with a permission slip under the names: the slip's text, an I agree tick box and the parent's typed name" width="300">
 
-<img src="images/member-checkin-done.png" alt="Checked in: Leo to Elementary, Sofia to Preschool, and the pickup code UCT9" width="300">
+<img src="images/member-checkin-done.png" alt="Checked in: Leo to Elementary, Sofia to Preschool, a door QR code to show at the classroom door, and the pickup code with Download pickup code" width="300">
 
 At a kids' activity you see which room each child goes to, and a **pickup code**. You need the pickup code to collect your children. With notifications on, it arrives on your phone as a notification. Without them, we email it to you, so you can find it again later, and text it too if you chose text messages under Household. While your children are checked in, the code also shows at the top of **Home** and **My pass** in the app, and on your account page. Tap **Share code** to send it to whoever picks them up.
 
-**At the classroom door.** At many kids' activities a staff member checks your children in again at the classroom door, by scanning your pass or finding them on their list. Until then your children show **Staff check at the door** on the check-in page; afterwards they show **Received in class**, and you hear that they arrived (see [Notifications on your phone](#notifications-on-your-phone)).
+**At the classroom door.** At many kids' activities a staff member receives your children at the classroom door, by scanning your pass or finding them on their list. Until then your children show **Staff check at the door** on the check-in page; afterwards they show **Received in class**, and you hear that they arrived (see [Notifications on your phone](#notifications-on-your-phone)).
 
 ### With your family code
 
@@ -170,7 +170,7 @@ Don't want an account? Open **Check in as a guest, without an account** (on a ch
 
 You get a pickup code by text (and by email, if you typed one), and the screen shows each child's room and the code with its QR code. The screen also says which address the email went to (for example **Sent to j…@gmail.com**): if you mistyped it, tap **Wrong address? Fix it**, type it again and tap **Send again**. With no email typed, **Email me this code** sends it now. Take a screenshot, or tap **Download pickup code** to save a picture of the code and its QR code to your phone. The email shows the QR code too, so staff can scan it from your inbox at pick-up. We ask the age only to choose the room, and don't keep it. Nothing is saved, so you type everyone again next time: choose **I'm new** instead to be remembered. If no room fits, the screen asks you to see a staff member.
 
-<img src="images/guest-checkin-done.png" alt="A guest's check-in: Olivia Hart checked in to Preschool, with pickup code 4BAQ" width="300">
+<img src="images/guest-checkin-done.png" alt="A guest's check-in: Olivia Hart checked in to Preschool, a door QR code, the pickup code with QR code for pick-up, Download pickup code and Email me this code" width="300">
 
 ### Picking up
 

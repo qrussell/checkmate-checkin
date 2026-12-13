@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: CheckMate 0.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/checkmate-"
 "checkin\n"
-"POT-Creation-Date: 2026-12-13T14:18:03+00:00\n"
+"POT-Creation-Date: 2026-12-13T17:20:41+00:00\n"
 "PO-Revision-Date: 2026-12-07 00:00+0000\n"
 "Last-Translator: CheckMate\n"
 "Language-Team: Spanish\n"
@@ -5635,7 +5635,7 @@ msgid "Write your reply first."
 msgstr "Primero escribe tu respuesta."
 
 #: includes/conversations.php:1209 includes/conversations.php:1279
-#: includes/conversations.php:1611 public/app-messages.php:739
+#: includes/conversations.php:1611 public/app-messages.php:740
 msgid "This conversation is closed. Please contact the organizers directly."
 msgstr ""
 "Esta conversación está cerrada. Comunícate directamente con los "
@@ -5662,7 +5662,7 @@ msgid "About %1$s: %2$s"
 msgstr "Sobre %1$s: %2$s"
 
 #. translators: %s: workspace
-#: includes/conversations.php:1294 public/app-messages.php:620
+#: includes/conversations.php:1294 public/app-messages.php:621
 #, php-format
 msgid "Team: %s"
 msgstr "Equipo: %s"
@@ -6688,7 +6688,7 @@ msgstr "Mensaje a los padres"
 msgid "Your own words (optional, replaces the one chosen)"
 msgstr "Tus propias palabras (opcional, reemplaza el mensaje elegido)"
 
-#: includes/notify-parent.php:410 public/app-messages.php:720
+#: includes/notify-parent.php:410 public/app-messages.php:721
 msgid "Send to the family"
 msgstr "Enviar a la familia"
 
@@ -7581,7 +7581,7 @@ msgstr "Domingo de práctica"
 
 #: includes/practice.php:804 public/app-alerts.php:159
 #: public/app-alerts.php:529 public/app-messages.php:216
-#: public/app-messages.php:341 public/app-messages.php:644
+#: public/app-messages.php:341 public/app-messages.php:645
 msgid "Practice"
 msgstr "Práctica"
 
@@ -7927,7 +7927,7 @@ msgstr ""
 "del día, cifrada, hasta el final del día."
 
 #: includes/privacy.php:234 public/app-messages.php:94
-#: public/app-messages.php:155 public/app-messages.php:807 public/app.php:258
+#: public/app-messages.php:155 public/app-messages.php:808 public/app.php:258
 msgid "Messages"
 msgstr "Mensajes"
 
@@ -10815,7 +10815,7 @@ msgstr ""
 msgid "Nothing archived."
 msgstr "No hay nada archivado."
 
-#: public/app-messages.php:338 public/app-messages.php:854
+#: public/app-messages.php:338 public/app-messages.php:855
 msgid "New reply"
 msgstr "Nueva respuesta"
 
@@ -10952,53 +10952,53 @@ msgstr "Abrir el chat del equipo"
 msgid "Sent to %1$d · read by %2$d · replied %3$d"
 msgstr "Enviado a %1$d · leído por %2$d · respondieron %3$d"
 
-#: public/app-messages.php:562
+#: public/app-messages.php:563
 msgid "Replied"
 msgstr "Respondió"
 
-#: public/app-messages.php:564
+#: public/app-messages.php:565
 msgid "Read"
 msgstr "Leído"
 
-#: public/app-messages.php:566
+#: public/app-messages.php:567
 msgid "Not read yet"
 msgstr "Sin leer"
 
-#: public/app-messages.php:584
+#: public/app-messages.php:585
 msgid "Check-in station"
 msgstr "Estación de registro"
 
 #. translators: 1: workspace, 2: staff member's first name
-#: public/app-messages.php:588
+#: public/app-messages.php:589
 #, php-format
 msgid "%1$s staff · %2$s"
 msgstr "Personal de %1$s · %2$s"
 
 #. translators: %s: workspace
-#: public/app-messages.php:591
+#: public/app-messages.php:592
 #, php-format
 msgid "%s staff"
 msgstr "Personal de %s"
 
 #. translators: 1: names, 2: activity
-#: public/app-messages.php:634
+#: public/app-messages.php:635
 #, php-format
 msgid "About %1$s at %2$s"
 msgstr "Sobre %1$s en %2$s"
 
 #. translators: %s: activity
-#: public/app-messages.php:637
+#: public/app-messages.php:638
 #, php-format
 msgid "Last about %s"
 msgstr "Último tema: %s"
 
 #. translators: %s: names
-#: public/app-messages.php:640
+#: public/app-messages.php:641
 #, php-format
 msgid "About %s"
 msgstr "Sobre %s"
 
-#: public/app-messages.php:651
+#: public/app-messages.php:652
 msgid ""
 "The owner, coordinators, staff and volunteers of this workspace can read and "
 "write here. Families never see it."
@@ -11006,7 +11006,7 @@ msgstr ""
 "El titular, los coordinadores, el personal y los voluntarios de este espacio "
 "de trabajo pueden leer y escribir aquí. Las familias nunca lo ven."
 
-#: public/app-messages.php:653
+#: public/app-messages.php:654
 msgid ""
 "Shared with the workspace owner and staff, and kept in the workspace log."
 msgstr ""
@@ -11014,7 +11014,7 @@ msgstr ""
 "el registro del espacio de trabajo."
 
 #. translators: %s: workspace name
-#: public/app-messages.php:656
+#: public/app-messages.php:657
 #, php-format
 msgid ""
 "The %s staff and leaders can read this conversation. For anything urgent, "
@@ -11023,37 +11023,37 @@ msgstr ""
 "El personal y los líderes de %s pueden leer esta conversación. Para algo "
 "urgente, llama o ven a la sala."
 
-#: public/app-messages.php:665 public/app-messages.php:672
+#: public/app-messages.php:666 public/app-messages.php:673
 msgid "You"
 msgstr "Tú"
 
 #. translators: 1: staff member, 2: time
-#: public/app-messages.php:699
+#: public/app-messages.php:700
 #, php-format
 msgid "Seen by %1$s at %2$s."
 msgstr "Visto por %1$s a las %2$s."
 
-#: public/app-messages.php:716
+#: public/app-messages.php:717
 msgid "Message to the team"
 msgstr "Mensaje al equipo"
 
-#: public/app-messages.php:717
+#: public/app-messages.php:718
 msgid "Send to the team"
 msgstr "Enviar al equipo"
 
-#: public/app-messages.php:719
+#: public/app-messages.php:720
 msgid "Message to the family"
 msgstr "Mensaje para la familia"
 
-#: public/app-messages.php:722
+#: public/app-messages.php:723
 msgid "Your reply"
 msgstr "Tu respuesta"
 
-#: public/app-messages.php:723
+#: public/app-messages.php:724
 msgid "Send reply"
 msgstr "Enviar respuesta"
 
-#: public/app-messages.php:738
+#: public/app-messages.php:739
 msgid ""
 "This conversation is closed: the guest was checked out more than two hours "
 "ago, or messages are off in this workspace."
@@ -11061,46 +11061,46 @@ msgstr ""
 "Esta conversación está cerrada: se registró la salida del invitado hace más "
 "de dos horas, o los mensajes están desactivados en este espacio de trabajo."
 
-#: public/app-messages.php:749
+#: public/app-messages.php:750
 msgid "Back to the inbox"
 msgstr "Volver a la bandeja de entrada"
 
-#: public/app-messages.php:749
+#: public/app-messages.php:750
 msgid "Archive"
 msgstr "Archivar"
 
 #. translators: 1: your name, 2: workspace
-#: public/app-messages.php:768
+#: public/app-messages.php:769
 #, php-format
 msgid "You're writing as %1$s to the %2$s team."
 msgstr "Escribes como %1$s al equipo de %2$s."
 
 #. translators: 1: your name, 2: workspace, 3: family
-#: public/app-messages.php:772
+#: public/app-messages.php:773
 #, php-format
 msgid "You're writing as %1$s, staff of %2$s, to the %3$s."
 msgstr "Escribes como %1$s, del personal de %2$s, a %3$s."
 
 #. translators: 1: your name, 2: your family, 3: workspace
-#: public/app-messages.php:776
+#: public/app-messages.php:777
 #, php-format
 msgid "You're writing as %1$s (%2$s) to the %3$s staff."
 msgstr "Escribes como %1$s (%2$s) al personal de %3$s."
 
 #. translators: 1: your family, 2: workspace
-#: public/app-messages.php:779
+#: public/app-messages.php:780
 #, php-format
 msgid "You're writing as %1$s to the %2$s staff."
 msgstr "Escribes como %1$s al personal de %2$s."
 
 #. translators: %s: workspace
-#: public/app-messages.php:813
+#: public/app-messages.php:814
 #, php-format
 msgid "New message from %s"
 msgstr "Mensaje nuevo de %s"
 
 #. translators: %d: conversations
-#: public/app-messages.php:821
+#: public/app-messages.php:822
 #, php-format
 msgid "%d family replied"
 msgid_plural "%d families replied"
@@ -11108,23 +11108,23 @@ msgstr[0] "%d familia respondió"
 msgstr[1] "%d familias respondieron"
 
 #. translators: %s: workspace
-#: public/app-messages.php:830
+#: public/app-messages.php:831
 #, php-format
 msgid "New in the team chat: %s"
 msgstr "Nuevo en el chat del equipo: %s"
 
 #. translators: %s: the family's reply
-#: public/app-messages.php:858
+#: public/app-messages.php:859
 #, php-format
 msgid "Family replied: \"%s\""
 msgstr "La familia respondió: \"%s\""
 
-#: public/app-messages.php:860
+#: public/app-messages.php:861
 msgid "Open conversation"
 msgstr "Abrir conversación"
 
 #. translators: %d: conversations
-#: public/app-messages.php:884
+#: public/app-messages.php:885
 #, php-format
 msgid "%d family replied to a message"
 msgid_plural "%d families replied to messages"
@@ -12092,11 +12092,11 @@ msgstr "Volver a la entrada"
 
 #: public/checkin.php:1354
 msgid ""
-"At the classroom door, a staff member checks your children in again. Show "
-"your pass there, or give your family name."
+"At the classroom door, a staff member receives your children. Show your pass "
+"there, or give your family name."
 msgstr ""
-"En la puerta de la sala, alguien del personal verifica otra vez a tus hijos. "
-"Muestra tu pase allí o di el nombre de tu familia."
+"En la puerta de la sala, alguien del personal recibe a tus hijos. Muestra tu "
+"pase allí o di el nombre de tu familia."
 
 #: public/checkin.php:1362
 msgid "QR code for staff to scan at the classroom door"

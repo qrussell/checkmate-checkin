@@ -48,15 +48,15 @@ At a welcome desk, use a **staff station** on a tablet instead of your own phone
 
 **Attendant-only activities.** Under the activity's **Check-in rules**, **Who checks people in** can be set to **An attendant: families show their pass**. Families' phones then show their pass instead of check-in buttons, and only staff and staff stations can check people in and out.
 
-On the **Station** screen of your own phone you can also open **Who's here** for each activity you run.
+On **Today** (in **Serving** mode), each activity you run has big buttons: **Scan** (a family pass, pickup code or door code), **Who's here** with how many are here now, **Check out**, and **Hand to a parent** where that is allowed.
 
-<img src="images/staff-station.png" alt="The Station screen: each activity with its Who's here link, and Make this device a station" width="300">
+<img src="images/staff-station.png" alt="Today in Serving mode: each activity with a blue Scan button, a green Who's here button showing how many are here, and a yellow Check out button" width="300">
 
 ## Who's here
 
 **Who's here** lists everyone checked in to the activity today. **Rooms** shows each room's count in one line; tap it for capacities, adults and **I'm in this room**. Each person takes a few lines: name, room, time and door status, then **Verify** and **Check out** side by side, and **Message parent**. Tap **Details** for who checked them in, the phone number, notes and who may pick up. With more than three people, **Find a name** narrows the list as you type.
 
-![Who's here on a tablet: 11 here, room counts, and each child with who checked them in](images/staff-whos-here.png)
+![Who's here on a tablet: 11 here, Urgent message to families, room counts in one line, the door picker and filters, Find a name, then each child with Verify, Check out and Message parent](images/staff-whos-here.png)
 
 For each person you see:
 
@@ -69,7 +69,7 @@ For each person you see:
 
 **Message a parent.** Tap **Message parent** under a person to reach their family without leaving the room: **Please come to the room**, **Ready to be picked up**, **Bring supplies**, or your own words. It goes to the family's app first, and by text or email when they have no app notifications. Tick **Urgent** when a parent must hear right away (a sick child, a child who can't be settled): it goes as an app notification, a text and an email together, whatever the family chose, and is marked Urgent (texts need Twilio or Telnyx; without them, call as well). Sending returns at once, and badges under the message show how it went out, such as **In app ✓ · Push sent · SMS skipped · Email skipped**; they show **Sending…** for a moment, and if nothing reached a phone or inbox they say so in red, so walk over or call. The row then shows when you sent it, how it arrived and what it said, and the workspace **Log** keeps it. You need a role that may message people; a role limited to some rooms can message only those rooms' families. If your site has no texts set up and you may see contact details, **Text from my phone** opens your own messages app with the family's number and the message filled in: tap **Open my messages app**, then Send. The parent sees your own number, and the family's number is now on your phone.
 
-<img src="images/staff-message-parent.png" alt="Who's here after messaging the Patel family: Message to Patel family: email, and under Riya Patel when it was sent and what it said" width="300">
+<img src="images/staff-message-parent.png" alt="Who's here after messaging the Patel family: under Riya Patel, when the message was sent, what it said, and how it was delivered" width="300">
 
 **When a family replies.** Families can answer any message in the app (texts and emails end with a **Reply in the app** link, so guests and registrants without an account can answer too). Each family has one conversation in the workspace that holds your messages, urgent messages, "received" notes and group messages, and their replies. It is shared, never private: the workspace owner and leaders see every conversation, and staff who may message people see those of their rooms. A reply about a checked-in child notifies the staff who tapped **I'm in this room** for that child's room; other replies notify whoever last wrote to the family, or, when nobody did, everyone who may message families there. Who's here then shows **N families replied** at the top and **New reply** with the reply on the child's row; **Open conversation** shows the whole thread, marks it seen (others see **Seen by** you) and lets you answer. **Who hears about replies** under **Messages** lets you ask for every reply. A guest can reply until two hours after being checked out; everything stays in the workspace **Log**.
 
@@ -87,11 +87,11 @@ For each person you see:
 - **Team chat**: one conversation per workspace for its owner, coordinators, staff and volunteers, to swap rooms or ask for help. Families never see it. Coordinators get each message by email when no phone of theirs takes app notifications; others get app notifications.
 - **New group message** (for roles with **Send group messages**, such as coordinators): choose who it goes to (families of everyone checked in to an activity now, everyone registered for it, with or without the waitlist, its volunteers on the upcoming schedule, every family of the workspace, or the team chat), write it and tap **Send group message**. Each family gets it in its own conversation, by app notification or email, never a text (use an urgent message when it can't wait). Nobody sees who else got it, and replies come back privately. **Group messages** lists what was sent; open one to see **Sent to · read by · replied** and each family's status, and tap a family to answer.
 
-<img src="images/staff-messages-inbox.png" alt="Messages for a coordinator: New group message and Message the organizers buttons, the team chats of three workspaces, and the Diaz family's conversation with a new reply" width="300">
+<img src="images/staff-messages-inbox.png" alt="Messages for a coordinator, As staff: New group message, the team chats of three workspaces as cards, and the Diaz family's conversation marked New reply" width="300">
 
 <img src="images/staff-team-chat.png" alt="Team: Kids Church. Jordan asks the team to pair two new volunteers with someone in Preschool, and Sam answers" width="300">
 
-<img src="images/staff-group-results.png" alt="A group message to every family of Kids Church: sent to 8, read by 1, replied 1, with each family's status" width="300">
+<img src="images/staff-group-results.png" alt="A group message to every family of Kids Church: sent to 9, read by 1, replied 1, with a card for each family and its status" width="300">
 
 ## Verifying children at the door
 
@@ -99,7 +99,7 @@ When a family checks a child in on their own phone, with their family code, as a
 
 **Say which door you are at.** At the top of **Who's here**, choose your room under **I'm at the door of** and tap **Set**. Your phone or tablet remembers it.
 
-<img src="images/staff-door-bar.png" alt="I'm at the door of: Elementary, and the filters Everyone and Not verified at the door (2)" width="300">
+<img src="images/staff-door-bar.png" alt="I'm at the door of: Elementary, the filters Everyone and Not verified at the door (11), and Find a name" width="300">
 
 **Scan the family's pass.** Tap **Scan** and scan the code on the parent's **My pass**. The family's children show first, under **At the door**, in large colours:
 
@@ -111,7 +111,7 @@ When a family checks a child in on their own phone, with their family code, as a
 
 **Or find them on the list.** In **Who's here**, tap **Not verified at the door** to see only the children nobody has verified yet, then tap **Verify** under the child. Each child shows **Not verified at the door yet** or **Verified by** who and when. The **Station** screen and the check-in page show how many are still waiting.
 
-<img src="images/staff-door-whos-here.png" alt="Leo Diaz in Who's here: Not verified at the door yet, then Verify at the door and Check out" width="300">
+<img src="images/staff-door-whos-here.png" alt="Leo Diaz in Who's here: Not verified at the door yet, his allergy and pickup warning, Details, then Verify and Check out side by side" width="300">
 
 When you verify a child, their parents hear that the child arrived, in the way each of them chose (see [For families](families.md)). At pickup, a child who was never verified shows a red warning: check that they were in class before you hand them over. The check-out still goes ahead.
 
@@ -155,7 +155,7 @@ A self check-in kiosk never checks anyone out; children leave through staff.
 
 ## Alerts and pickup warnings
 
-![Who's here for a child with an allergy alert, a not-allowed pickup warning and a custody note](images/staff-whos-here-alerts.png)
+![Who's here for children with an allergy alert and a not-allowed pickup warning; the custody note is under Details](images/staff-whos-here-alerts.png)
 
 - **Alerts** (such as "Peanut allergy (EpiPen in bag)") are shown in red to everyone who runs check-in, and printed on name labels.
 - **Notes** are private notes for staff, shown only to roles with "See medical, allergy and custody notes". They never print.
