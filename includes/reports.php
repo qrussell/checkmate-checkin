@@ -553,6 +553,13 @@ function chkm_get_report_registrations( $workspace_id, $from, $to, $event_id, \D
 	}
 	// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- table names from chkm_table(); $where from prepare().
 	$rows = (array) $wpdb->get_results( "SELECT r.*, e.title AS event_title FROM {$regs} r LEFT JOIN {$events} e ON e.id = r.event_id WHERE {$where} ORDER BY r.created_at ASC, r.id ASC LIMIT 20000" );
+	$gone = null;
+	foreach ( $rows as $row ) {
+		if ( null === $row->event_title ) {
+			$gone             = $gone ?? chkm_deleted_event_titles( (int) $row->workspace_id );
+			$row->event_title = $gone[ (int) $row->event_id ] ?? '';
+		}
+	}
 	if ( ! $rows ) {
 		return array();
 	}

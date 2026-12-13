@@ -221,33 +221,74 @@ function chkm_handle_admin_cancel_registration() {
 }
 
 add_action( 'admin_post_chkm_delete_event', 'chkm_handle_delete_event' );
-/** Form handler: delete an event that has no attendance. */
+/**
+ * Form handler: delete an activity. The normal delete needs it Closed with
+ * nobody checked in and keeps its history. "Delete everything" (force) is for
+ * workspace admins and owners only, needs the name typed, deletes the history
+ * too and is logged.
+ */
 function chkm_handle_delete_event() {
 	check_admin_referer( 'chkm_delete_event' );
 	$id    = isset( $_POST['event_id'] ) ? absint( $_POST['event_id'] ) : 0;
 	$event = chkm_get_event( $id );
 	chkm_require_event_permission( 'manage_activities', $event );
-	if ( chkm_delete_event( $id ) ) {
-		wp_safe_redirect(
-			chkm_events_admin_url(
-				array(
-					'workspace'   => $event->workspace_id,
-					'chkm_notice' => 'deleted',
-				)
-			)
-		);
-	} else {
+	$force = ! empty( $_POST['force'] );
+	$back  = function ( $notice ) use ( $id ) {
 		wp_safe_redirect(
 			chkm_events_admin_url(
 				array(
 					'action'      => 'edit',
 					'event'       => $id,
-					'chkm_notice' => 'not_deleted',
+					'chkm_notice' => $notice,
 				)
-			)
+			) . '#chkm-delete-event'
 		);
+		exit;
+	};
+	if ( $force ) {
+		if ( ! chkm_may_force_delete_event( $event ) ) {
+			chkm_forbidden();
+		}
+		$typed = isset( $_POST['confirm_name'] ) ? sanitize_text_field( wp_unslash( $_POST['confirm_name'] ) ) : '';
+		if ( ! chkm_typed_name_matches( $typed, $event->title ) ) {
+			$back( 'confirm_name' );
+		}
+		$reason = isset( $_POST['reason'] ) ? sanitize_text_field( wp_unslash( $_POST['reason'] ) ) : '';
+		$ok     = chkm_force_delete_event( $event, $reason );
+	} else {
+		$blockers = chkm_event_delete_blockers( $event );
+		if ( $blockers ) {
+			$back( in_array( 'checked_in', $blockers, true ) ? 'not_deleted_here' : 'not_deleted' );
+		}
+		$ok = chkm_delete_event( $id );
 	}
+	if ( ! $ok ) {
+		$back( 'error' );
+	}
+	wp_safe_redirect(
+		chkm_events_admin_url(
+			array(
+				'workspace'   => $event->workspace_id,
+				'chkm_notice' => $force ? 'force_deleted' : 'deleted',
+			)
+		)
+	);
 	exit;
+}
+
+/**
+ * Whether the current user may delete an activity with all its history:
+ * the workspace's owner or admins (Edit workspace), or whoever oversees it.
+ *
+ * @param object $event Event row.
+ * @return bool
+ */
+function chkm_may_force_delete_event( $event ) {
+	$ws = chkm_get_workspace( (int) $event->workspace_id );
+	if ( ! $ws ) {
+		return current_user_can( 'manage_options' );
+	}
+	return (int) $ws->owner_id === get_current_user_id() || chkm_can( 'edit_workspace', (int) $ws->id ) || chkm_oversees_workspace( $ws );
 }
 
 /** Notice text for a chkm_notice flag. */
@@ -255,10 +296,13 @@ function chkm_events_notice( $notice ) {
 	$messages = array(
 		'created'         => array( 'success', __( 'Activity created. Its QR code is below.', 'checkmate-checkin' ) ),
 		'saved'           => array( 'success', __( 'Activity saved.', 'checkmate-checkin' ) ),
-		'deleted'         => array( 'success', __( 'Activity deleted.', 'checkmate-checkin' ) ),
+		'deleted'         => array( 'success', __( 'Activity deleted. Its check-in history is kept in Reports.', 'checkmate-checkin' ) ),
+		'force_deleted'   => array( 'success', __( 'Activity deleted with all its check-ins, registrations and permission slips. This was recorded in the workspace log.', 'checkmate-checkin' ) ),
+		'not_deleted_here' => array( 'error', __( 'Someone is still checked in to this activity, so it was kept. Check everyone out on Who\'s here, set it to Closed, then delete it.', 'checkmate-checkin' ) ),
+		'confirm_name'    => array( 'error', __( 'Nothing was deleted: type the activity\'s name exactly to confirm.', 'checkmate-checkin' ) ),
 		'regenerated'     => array( 'success', __( 'A new secret URL was made for this activity. Print or download the new QR code: the old one no longer works.', 'checkmate-checkin' ) ),
 		'no_title'        => array( 'error', __( 'Give the activity a name.', 'checkmate-checkin' ) ),
-		'not_deleted'     => array( 'error', __( 'This activity has check-ins, so it was kept. Set it to Closed instead.', 'checkmate-checkin' ) ),
+		'not_deleted'     => array( 'error', __( 'Only a Closed activity can be deleted. Set Status to Closed and save, then delete it.', 'checkmate-checkin' ) ),
 		'error'           => array( 'error', __( 'The activity could not be saved.', 'checkmate-checkin' ) ),
 		'reg_regenerated' => array( 'success', __( 'This event has a new sign-up link. The old link, and links already sent to people who registered, no longer work.', 'checkmate-checkin' ) ),
 		'reg_cancelled'   => array( 'success', __( 'Registration cancelled. The person was told, and anyone who now fits was moved off the waitlist.', 'checkmate-checkin' ) ),
@@ -824,14 +868,92 @@ function chkm_render_event_form( $event, $ws_id = 0 ) {
 	?>
 
 	<?php if ( ! $is_new ) : ?>
-		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-delete-event">
-			<input type="hidden" name="action" value="chkm_delete_event">
-			<input type="hidden" name="event_id" value="<?php echo esc_attr( (string) $event->id ); ?>">
-			<?php wp_nonce_field( 'chkm_delete_event' ); ?>
-				<?php chkm_in_app_field(); ?>
-			<button type="submit" class="button button-link-delete"><?php esc_html_e( 'Delete activity', 'checkmate-checkin' ); ?></button>
-			<span class="description"><?php esc_html_e( 'Only activities with no check-ins can be deleted.', 'checkmate-checkin' ); ?></span>
-		</form>
+		<?php chkm_render_event_delete_forms( $event ); ?>
 	<?php endif; ?>
 	<?php
 }
+
+/**
+ * The Delete activity section: the normal delete (Closed, nobody checked in,
+ * history kept) and, for workspace admins and owners, delete everything.
+ *
+ * @param object $event Event row.
+ */
+function chkm_render_event_delete_forms( $event ) {
+	$blockers = chkm_event_delete_blockers( $event );
+	$here     = count( chkm_get_open_checkins( (int) $event->id ) );
+	$history  = chkm_count_event_attendance( $event->id );
+	?>
+	<div class="chkm-delete-event" id="chkm-delete-event">
+		<h2><?php esc_html_e( 'Delete activity', 'checkmate-checkin' ); ?></h2>
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+			<input type="hidden" name="action" value="chkm_delete_event">
+			<input type="hidden" name="event_id" value="<?php echo esc_attr( (string) $event->id ); ?>">
+			<?php wp_nonce_field( 'chkm_delete_event' ); ?>
+			<?php chkm_in_app_field(); ?>
+			<?php if ( $blockers ) : ?>
+				<p class="description"><?php esc_html_e( 'To delete this activity:', 'checkmate-checkin' ); ?></p>
+				<ul class="chkm-delete-steps">
+					<li><?php echo in_array( 'checked_in', $blockers, true ) ? '&#9744; ' : '&#9745; '; ?>
+						<?php
+						if ( $here ) {
+							/* translators: %d: number of people still checked in */
+							echo esc_html( sprintf( _n( 'Check everyone out: %d person is still checked in.', 'Check everyone out: %d people are still checked in.', $here, 'checkmate-checkin' ), $here ) );
+						} else {
+							esc_html_e( 'Everyone is checked out.', 'checkmate-checkin' );
+						}
+						?>
+					</li>
+					<li><?php echo in_array( 'not_closed', $blockers, true ) ? '&#9744; ' : '&#9745; '; ?><?php esc_html_e( 'Set Status to Closed above and save.', 'checkmate-checkin' ); ?></li>
+				</ul>
+			<?php endif; ?>
+			<button type="submit" class="button button-link-delete" <?php disabled( (bool) $blockers ); ?> onclick="return window.confirm(this.getAttribute('data-confirm'));" data-confirm="<?php esc_attr_e( 'Delete this activity? Its check-in history stays in Reports.', 'checkmate-checkin' ); ?>"><?php esc_html_e( 'Delete activity', 'checkmate-checkin' ); ?></button>
+			<span class="description">
+				<?php
+				if ( $history ) {
+					esc_html_e( 'Its check-in history, registrations and signed permission slips are kept in Reports.', 'checkmate-checkin' );
+				} else {
+					esc_html_e( 'Only Closed activities with nobody checked in can be deleted.', 'checkmate-checkin' );
+				}
+				?>
+			</span>
+		</form>
+		<?php if ( chkm_may_force_delete_event( $event ) ) : ?>
+			<details class="chkm-force-delete">
+				<summary><?php esc_html_e( 'Delete everything (workspace admins and owners only)', 'checkmate-checkin' ); ?></summary>
+				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+					<input type="hidden" name="action" value="chkm_delete_event">
+					<input type="hidden" name="event_id" value="<?php echo esc_attr( (string) $event->id ); ?>">
+					<input type="hidden" name="force" value="1">
+					<?php wp_nonce_field( 'chkm_delete_event' ); ?>
+					<?php chkm_in_app_field(); ?>
+					<p><?php esc_html_e( 'Deletes this activity now, even if it is open or people are checked in, with all its check-ins, registrations, signed permission slips and volunteer schedule. This can\'t be undone. Messages and urgent alerts sent about it stay with the families. Who did it, and how much was deleted, is kept in the workspace log.', 'checkmate-checkin' ); ?></p>
+					<?php if ( $here ) : ?>
+						<p class="chkm-warning"><strong>
+						<?php
+						/* translators: %d: number of people still checked in */
+						echo esc_html( sprintf( _n( '%d person is still checked in. Their check-in will be deleted, and nobody will be able to check them out.', '%d people are still checked in. Their check-ins will be deleted, and nobody will be able to check them out.', $here, 'checkmate-checkin' ), $here ) );
+						?>
+						</strong></p>
+					<?php endif; ?>
+					<p>
+						<label for="chkm-force-name">
+						<?php
+						/* translators: %s: activity name */
+						echo esc_html( sprintf( __( 'Type the activity\'s name, %s, to confirm', 'checkmate-checkin' ), $event->title ) );
+						?>
+						</label><br>
+						<input type="text" id="chkm-force-name" name="confirm_name" class="regular-text" autocomplete="off" required>
+					</p>
+					<p>
+						<label for="chkm-force-reason"><?php esc_html_e( 'Reason (optional, kept in the log)', 'checkmate-checkin' ); ?></label><br>
+						<input type="text" id="chkm-force-reason" name="reason" class="regular-text" maxlength="200">
+					</p>
+					<button type="submit" class="button button-link-delete"><?php esc_html_e( 'Delete activity and all its history', 'checkmate-checkin' ); ?></button>
+				</form>
+			</details>
+		<?php endif; ?>
+	</div>
+	<?php
+}
+

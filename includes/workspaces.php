@@ -641,28 +641,142 @@ function chkm_count_workspace_events( $id ) {
 }
 
 /**
- * Delete a workspace that has no activities, with its roles and people.
- * A workspace with activities is archived instead.
+ * Check-ins kept from a workspace's deleted activities.
  *
  * @param int $id Workspace id.
- * @return bool False if it has activities or could not be deleted.
+ * @return int
+ */
+function chkm_count_workspace_history( $id ) {
+	global $wpdb;
+	$table = chkm_table( 'attendance' );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table().
+	return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$table} WHERE workspace_id = %d", absint( $id ) ) );
+}
+
+/**
+ * Delete a workspace that has no activities and no check-in history, with its
+ * roles and people. A workspace with activities or history is archived
+ * instead, or deleted with everything by chkm_force_delete_workspace().
+ *
+ * @param int $id Workspace id.
+ * @return bool False if it has activities or history, or could not be deleted.
  */
 function chkm_delete_workspace( $id ) {
-	global $wpdb;
 	$id = absint( $id );
-	if ( ! $id || chkm_count_workspace_events( $id ) > 0 ) {
+	if ( ! $id || chkm_count_workspace_events( $id ) > 0 || chkm_count_workspace_history( $id ) > 0 ) {
 		return false;
 	}
 	$ws = chkm_get_workspace( $id );
-	$wpdb->delete( chkm_table( 'workspace_people' ), array( 'workspace_id' => $id ) );
-	$wpdb->delete( chkm_table( 'workspace_roles' ), array( 'workspace_id' => $id ) );
-	$wpdb->delete( chkm_table( 'household_workspaces' ), array( 'workspace_id' => $id ) );
-	$ok = (bool) $wpdb->delete( chkm_table( 'workspaces' ), array( 'id' => $id ) );
+	$ok = chkm_delete_workspace_rows( $id );
 	if ( $ok ) {
-		chkm_reset_permission_cache();
 		chkm_log( 'workspace_deleted', null, 'workspace', $id, array( 'name' => $ws ? $ws->name : '' ) );
 	}
 	return $ok;
+}
+
+/**
+ * Delete a workspace with everything in it: its activities with their
+ * check-ins, registrations and permission slips, its rooms, stations, team,
+ * messages, alerts and practice copy. Families' own households are kept (they
+ * can belong to other workspaces); only their link to this one goes. The
+ * deletion is logged site-wide, so it outlives the workspace. Callers check
+ * the permission and the typed confirmation.
+ *
+ * @param object $ws     Workspace row.
+ * @param string $reason Optional note for the log.
+ * @return bool
+ */
+function chkm_force_delete_workspace( $ws, $reason = '' ) {
+	global $wpdb;
+	$id      = absint( $ws->id );
+	$events  = chkm_get_events(
+		array(
+			'workspace_ids' => array( $id ),
+			'limit'         => 500,
+		)
+	);
+	$details = array(
+		'name'       => $ws->name,
+		'owner_id'   => (int) $ws->owner_id,
+		'activities' => count( $events ),
+		'checkins'   => chkm_count_workspace_history( $id ),
+	);
+	if ( '' !== trim( $reason ) ) {
+		$details['reason'] = mb_substr( sanitize_text_field( $reason ), 0, 200 );
+	}
+	foreach ( $events as $event ) {
+		chkm_force_delete_event( $event, $reason );
+	}
+	if ( function_exists( 'chkm_end_practice' ) ) {
+		$table = chkm_table( 'workspaces' );
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table().
+		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} WHERE is_practice = 1 AND practice_of = %d", $id ) ) as $practice ) {
+			chkm_end_practice( $practice );
+		}
+	}
+	$ok = chkm_delete_workspace_rows( $id, true );
+	if ( $ok ) {
+		chkm_log( 'workspace_force_deleted', null, 'workspace', $id, $details );
+	}
+	return $ok;
+}
+
+/**
+ * Remove a workspace's rows.
+ *
+ * @param int  $id  Workspace id.
+ * @param bool $all Also everything left from its activities and messages.
+ * @return bool Whether the workspace row was deleted.
+ */
+function chkm_delete_workspace_rows( $id, $all = false ) {
+	global $wpdb;
+	$where = array( 'workspace_id' => $id );
+	if ( $all ) {
+		$t   = static function ( $name ) {
+			return chkm_table( $name );
+		};
+		$ids = static function ( $table ) use ( $wpdb, $id ) {
+			$tbl = chkm_table( $table );
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table().
+			return implode( ',', array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT id FROM {$tbl} WHERE workspace_id = %d", $id ) ) ) );
+		};
+		$children = array(
+			'registrations' => array( 'registration_people', 'registration_id' ),
+			'alerts'        => array( 'alert_recipients', 'alert_id' ),
+			'conversations' => array( 'conversation_messages', 'conversation_id' ),
+		);
+		foreach ( $children as $parent => $child ) {
+			$in = $ids( $parent );
+			if ( '' !== $in ) {
+				$wpdb->query( "DELETE FROM {$t( $child[0] )} WHERE {$child[1]} IN ({$in})" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- fixed names, integer ids.
+			}
+		}
+		foreach ( array( 'attendance', 'slips', 'registrations', 'alerts', 'conversations', 'broadcasts', 'positions', 'assignments', 'room_staff', 'rooms', 'stations', 'invites', 'access_grants', 'events' ) as $table ) {
+			$wpdb->delete( chkm_table( $table ), $where );
+		}
+		if ( function_exists( 'chkm_put_ws_branding' ) ) {
+			chkm_put_ws_branding( $id, array() );
+		}
+	}
+	$wpdb->delete( chkm_table( 'workspace_people' ), $where );
+	$wpdb->delete( chkm_table( 'workspace_roles' ), $where );
+	$wpdb->delete( chkm_table( 'household_workspaces' ), $where );
+	$ok = (bool) $wpdb->delete( chkm_table( 'workspaces' ), array( 'id' => $id ) );
+	if ( $ok ) {
+		chkm_reset_permission_cache();
+	}
+	return $ok;
+}
+
+/**
+ * Whether the current user may delete a workspace with everything in it:
+ * its owner, its admins (Edit workspace), or whoever oversees it.
+ *
+ * @param object $ws Workspace row.
+ * @return bool
+ */
+function chkm_may_force_delete_workspace( $ws ) {
+	return $ws && ( (int) $ws->owner_id === get_current_user_id() || chkm_can( 'edit_workspace', (int) $ws->id ) || chkm_oversees_workspace( $ws ) );
 }
 
 /**

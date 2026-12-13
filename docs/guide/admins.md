@@ -199,7 +199,8 @@ Open a workspace to see its tabs: **Dashboard**, **Settings**, **People**, **Rol
   ![A workspace's Branding section in the app, asking for approval](images/app-ws-branding.png)
 
 - **Check-in stations** lists the tablets set up as stations for this workspace. Click **Revoke** to end one at once, for example when a tablet is lost.
-- **Archive workspace** stops its links but keeps everything. **Delete workspace** works only when it has no activities.
+- **Archive workspace** stops its links but keeps everything. **Delete workspace** works only when it has no activities and no check-in history left from deleted ones.
+- **Delete everything** (the owner, workspace admins and site overseers) deletes the workspace with all its activities, check-ins, registrations, permission slips, rooms, stations, team, messages and alerts, even while people are checked in. Type the workspace's name to confirm. Families keep their household and their place in other workspaces. The deletion, with who did it and the reason, is kept in the site log.
 
 ## 3. People and roles
 
@@ -299,6 +300,12 @@ Below the code you can see how many people are here now, and links to **Who's he
 - **Check-in rules**: whether people can check in and out with the QR code, whether guests can check in and register without an account, whether check-out needs the pickup code (or a signed-in household adult) with **Secure check-out**, and **Who checks people in**: **Families on their phones, or an attendant** (the default), **An attendant: families show their pass** (families' phones show their pass; only staff and staff stations check people in and out), or **Families on their phones (no attendant)**. **Scan at the classroom door** (Off, Optional or Required; Required for kids' activities) says whether children a family checked in themselves must be scanned by staff at the classroom door before they count as in class; see [Verifying children at the door](staff.md#verifying-children-at-the-door).
 
 Click **Save activity**.
+
+### Delete an activity
+
+At the bottom of the activity, **Delete activity** works once everyone is checked out and **Status** is **Closed** (a checklist shows what's left). Its check-in history, registrations and signed permission slips stay in **Reports**, where it is named "(deleted)".
+
+Workspace owners and admins also see **Delete everything**. It deletes the activity right away, even when it is open or people are still checked in, together with its check-ins, registrations, permission slips and volunteer schedule. Type the activity's name to confirm, and add a reason if you like. Who did it, the reason and how much was deleted are kept in the workspace's **Log**. Messages and urgent alerts already sent stay with the families.
 
 ## 6. Registration
 

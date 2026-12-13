@@ -191,8 +191,9 @@ function chkm_render_workspace_dashboard_tab( $ws ) {
 	$rows   = chkm_get_report_checkins( $ws->id, $range['from'], $range['to'] );
 	$first  = chkm_get_first_time_keys( $ws->id, $range['from'], $range['to'] );
 	$sum    = chkm_summarize_attendance( $rows, $first, $range['from'], $range['to'], chkm_report_week_start(), $tz );
-	$events = array();
-	$listed = array();
+	$events  = array();
+	$listed  = array();
+	$deleted = chkm_deleted_event_titles( (int) $ws->id );
 	foreach ( chkm_get_events( array( 'workspace_ids' => array( (int) $ws->id ) ) ) as $event ) {
 		$events[ (int) $event->id ] = $event;
 		if ( isset( $sum['activities'][ (int) $event->id ] ) || 'open' === $event->status ) {
@@ -325,7 +326,7 @@ function chkm_render_workspace_dashboard_tab( $ws ) {
 				<tr>
 					<td><?php echo esc_html( $person['name'] ); ?></td>
 					<td><?php echo esc_html( chkm_report_date( $person['date'] ) ); ?></td>
-					<td><?php echo esc_html( isset( $events[ $person['event_id'] ] ) ? $events[ $person['event_id'] ]->title : '' ); ?></td>
+					<td><?php echo esc_html( isset( $events[ $person['event_id'] ] ) ? $events[ $person['event_id'] ]->title : ( $deleted[ $person['event_id'] ] ?? '' ) ); ?></td>
 				</tr>
 			<?php endforeach; ?>
 			</tbody>
@@ -456,6 +457,7 @@ function chkm_handle_report_export() {
 		foreach ( chkm_get_events( array( 'workspace_ids' => array( $ws_id ) ) ) as $e ) {
 			$titles[ (int) $e->id ] = $e->title;
 		}
+		$titles += chkm_deleted_event_titles( $ws_id );
 		$rooms = array();
 		foreach ( chkm_get_rooms( $ws_id ) as $room ) {
 			$rooms[ (int) $room->id ] = $room->name;
