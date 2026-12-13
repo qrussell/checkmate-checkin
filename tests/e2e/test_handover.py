@@ -127,3 +127,28 @@ def test_lobby_kiosk_qr_then_door_scan_of_the_parents_phone(visitor, fx):
     door.submit(form.locator('button[type=submit]'))
     assert page.get_by_role('button', name='Verify and let in').count() == 0
     assert "couldn't find that code" in page.content() or 'find that code' in page.inner_text('body')
+
+
+def test_signing_in_again_ends_the_hand_over_even_when_its_cookie_comes_back(visitor, fx):
+    """Coming back from Google's sign-in, the SameSite=Strict hand-over cookie
+    is not sent, so it can't be cleared then; on the next page it is sent
+    again. That kept the phone signed out: a sign-in loop (Android, 2026-12-13)."""
+    v = visitor('phone', user='sam')
+    page = v.go('/checkmate/app/?s=handover&event=%d' % fx['sunday'])
+    page.evaluate("document.querySelectorAll('details').forEach(d => d.open = true)")
+    page.fill('input[name=pin]', '2468')
+    page.fill('input[name=pin2]', '2468')
+    v.submit(page.get_by_role('button', name='Hand to a parent now'))
+    assert page.locator('.chkm-app-back-staff').is_visible(), 'kiosk'
+
+    kept = [c for c in v.context.cookies() if c['name'] == 'chkm_handover']
+    assert kept, 'hand-over cookie set'
+    # Sign in again as if from Google: the request does not carry the cookie.
+    v.context.clear_cookies()
+    v.login('sam')
+    v.context.add_cookies(kept)
+
+    page = v.go('/checkmate/app/')
+    assert page.locator('.chkm-app-back-staff').count() == 0, 'not a kiosk any more'
+    assert page.locator('.chkm-app-nav').is_visible(), 'signed in, staff app'
+    assert not [c for c in v.context.cookies() if c['name'] == 'chkm_handover'], 'stale hand-over cookie cleared'

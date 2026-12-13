@@ -32,7 +32,7 @@ define( 'CHKM_HANDOVER_PIN_META', 'chkm_handover_pin' );
 /**
  * The signed cookie value for a hand-over.
  *
- * @param array{u: int, e: int, r: int, x: int} $data User, event, door room, expiry.
+ * @param array{u: int, e: int, r: int, x: int, t: string} $data User, event, door room, expiry, sign-in session.
  * @return string
  */
 function chkm_handover_sign( array $data ) {
@@ -44,7 +44,7 @@ function chkm_handover_sign( array $data ) {
  * The hand-over in a cookie value, when its signature and time hold.
  *
  * @param string $value Cookie value.
- * @return array{u: int, e: int, r: int, x: int}|null
+ * @return array{u: int, e: int, r: int, x: int, t: string}|null
  */
 function chkm_handover_read( $value ) {
 	$parts = explode( '.', (string) $value );
@@ -60,7 +60,21 @@ function chkm_handover_read( $value ) {
 		'e' => (int) $data['e'],
 		'r' => (int) ( $data['r'] ?? 0 ),
 		'x' => (int) $data['x'],
+		't' => (string) ( $data['t'] ?? '' ),
 	);
+}
+
+/**
+ * A short fingerprint of this browser's sign-in session, so a hand-over only
+ * holds for the sign-in it started under. Signing in again makes a new
+ * session, which ends the hand-over even when its cookie could not be
+ * cleared (a SameSite=Strict cookie is not sent back from Google's sign-in).
+ *
+ * @return string
+ */
+function chkm_handover_session() {
+	$token = wp_get_session_token();
+	return '' === $token ? '' : substr( hash_hmac( 'sha256', $token, wp_salt( 'auth' ) ), 0, 16 );
 }
 
 /**
@@ -112,6 +126,11 @@ function chkm_handover_user( $user_id ) {
 	}
 	$data = chkm_handover_read( sanitize_text_field( wp_unslash( $_COOKIE[ CHKM_HANDOVER_COOKIE ] ) ) );
 	if ( ! $data || (int) $user_id !== $data['u'] ) {
+		return $user_id;
+	}
+	if ( ! hash_equals( $data['t'], chkm_handover_session() ) ) {
+		// Signed in again since the hand-over began: it is over.
+		chkm_set_handover_cookie( '' );
 		return $user_id;
 	}
 	$GLOBALS['chkm_handover'] = $data;
@@ -174,11 +193,15 @@ function chkm_handover_actor() {
 }
 
 add_action( 'wp_login', 'chkm_handover_end_on_sign_in' );
-/** Signing in again ends a hand-over (the way back when the PIN is forgotten). */
+add_action( 'wp_logout', 'chkm_handover_end_on_sign_in' );
+/**
+ * Signing in again ends a hand-over (the way back when the PIN is forgotten),
+ * and so does signing out. The cookie is cleared even when this request did
+ * not carry it: coming back from Google's sign-in, a SameSite=Strict cookie
+ * is not sent, but it would be on the next page.
+ */
 function chkm_handover_end_on_sign_in() {
-	if ( ! empty( $_COOKIE[ CHKM_HANDOVER_COOKIE ] ) ) {
-		chkm_set_handover_cookie( '' );
-	}
+	chkm_set_handover_cookie( '' );
 }
 
 /**
@@ -261,6 +284,7 @@ function chkm_start_handover( array $post ) {
 				'e' => (int) $event->id,
 				'r' => $room ? (int) $room->id : 0,
 				'x' => time() + CHKM_HANDOVER_TTL,
+				't' => chkm_handover_session(),
 			)
 		)
 	);
