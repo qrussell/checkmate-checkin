@@ -109,4 +109,34 @@ final class AccountsTest extends CHKM_Integration_TestCase {
 		$this->assertWPError( $result );
 		$this->assertSame( 'chkm_locked_account', $result->get_error_code() );
 	}
+
+	public function test_googles_return_address_hands_over_to_admin_post() {
+		// The return page is a front-end address that host caches stand in front of;
+		// the sign-in itself happens on admin-post.php, like the emailed code.
+		$_GET     = array(
+			'state' => 'abcDEF123',
+			'code'  => '4/0AbC-x_y',
+			'scope' => 'email',
+		);
+		$location = '';
+		$catch    = function ( $to ) use ( &$location ) {
+			$location = $to;
+			throw new RuntimeException( 'redirected' );
+		};
+		add_filter( 'wp_redirect', $catch );
+		try {
+			chkm_bounce_google_return();
+		} catch ( RuntimeException $e ) {
+			$this->assertSame( 'redirected', $e->getMessage() );
+		}
+		remove_filter( 'wp_redirect', $catch );
+		$_GET = array();
+		$this->assertStringStartsWith( admin_url( 'admin-post.php' ), $location );
+		parse_str( (string) wp_parse_url( $location, PHP_URL_QUERY ), $q );
+		$this->assertSame( 'chkm_google_return', $q['action'] );
+		$this->assertSame( 'abcDEF123', $q['state'] );
+		$this->assertSame( '4/0AbC-x_y', $q['code'] );
+		$this->assertArrayNotHasKey( 'scope', $q );
+		$this->assertSame( 10, has_action( 'admin_post_nopriv_chkm_google_return', 'chkm_finish_google' ) );
+	}
 }
