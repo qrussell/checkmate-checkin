@@ -56,7 +56,7 @@ On **Today** (in **Serving** mode), each activity you run has big buttons: **Sca
 
 **Who's here** lists everyone checked in to the activity today. **Rooms** shows each room's count in one line; tap it for capacities, adults and **I'm in this room**. Each person is one short row: name, room and check-in time, with **Not verified**, an alert (such as an allergy) or **Pickup limits** flagged when they apply. Tap the name to open the row: door status and alerts in full, **Verify** and **Check out** side by side, and **Message parent**. Inside, tap **Details** for who checked them in, the phone number, notes and who may pick up. With more than three people, **Find a name** narrows the list as you type.
 
-![Who's here on a tablet: 11 here, Urgent message to families, room counts in one line, the door picker and filters, Find a name, then each child with Verify, Check out and Message parent](images/staff-whos-here.png)
+![Who's here on a tablet: 15 here, Urgent message to families, room counts in one line, the door picker and filters, Find a name, then one row per child with their name, room, Not verified and Pickup limits flags, and the time](images/staff-whos-here.png)
 
 For each person you see:
 
@@ -111,7 +111,7 @@ When a family checks a child in on their own phone, with their family code, as a
 
 **Or find them on the list.** In **Who's here**, tap **Not verified at the door** to see only the children nobody has verified yet, then tap the child's name and **Verify**. Each child shows **Not verified at the door yet** or **Verified by** who and when. The **Station** screen and the check-in page show how many are still waiting.
 
-<img src="images/staff-door-whos-here.png" alt="Leo Diaz in Who's here: Not verified at the door yet, his allergy and pickup warning, Details, then Verify and Check out side by side" width="300">
+<img src="images/staff-door-whos-here.png" alt="Leo Diaz's row opened in Who's here: Not verified at the door yet, his allergy and pickup warning, Details, then Verify and Check out side by side" width="300">
 
 When you verify a child, their parents hear that the child arrived, in the way each of them chose (see [For families](families.md)). At pickup, a child who was never verified shows a red warning: check that they were in class before you hand them over. The check-out still goes ahead.
 
@@ -145,6 +145,8 @@ There are two ways to check a child out of a kids' activity.
 
 **From Who's here.** Who's here lists everyone by name; tap a name to open that child's buttons and details. For each child, choose who is picking up under **Picked up by** (the family's parents and the people allowed to pick up are listed, with whoever dropped the child off already chosen; pick **Someone else…** to type a name), type the **Pickup code**, then tap **Check out**. If the parent lost the code, tick **No code: I checked who is picking up another way** only after you have checked who they are, for example against the **May pick up** list and a photo ID.
 
+<img src="images/staff-whos-here-pickup.png" alt="Check out opened on Leo Diaz's row: Picked up by shows Maria Diaz already chosen, then the pickup code, No code, the not-allowed-list tick and Check out" width="300">
+
 **With a card number.** When your workspace hands out numbered cards (the **Card numbers** module), each child's card shows in Who's here as a yellow **Card 7** tag, and on their label. When a parent hands the card back, type its number in **Check out by card** at the top of Who's here and tap **Find**: only the children holding that card are listed, with the card number already filled in. Type who is picking up and tap **Check out** for each child. Brothers and sisters can share a card, so after the first one you come back to the same card for the next. If a family checked in before they got a card, open **Add card number** under the child to give them one. Families cannot check out with a card from their own phone.
 
 ![Who's here filtered to card 12: the child holding it, ready to check out](images/staff-card-find.png)
@@ -155,7 +157,7 @@ A self check-in kiosk never checks anyone out; children leave through staff.
 
 ## Alerts and pickup warnings
 
-![Who's here for children with an allergy alert and a not-allowed pickup warning; the custody note is under Details](images/staff-whos-here-alerts.png)
+![Who's here with Leo Diaz's row open: his allergy alert and a not-allowed pickup warning, the custody note under Details, then Verify, Check out and Message parent](images/staff-whos-here-alerts.png)
 
 - **Alerts** (such as "Peanut allergy (EpiPen in bag)") are shown in red to everyone who runs check-in, and printed on name labels.
 - **Notes** are private notes for staff, shown only to roles with "See medical, allergy and custody notes". They never print.
