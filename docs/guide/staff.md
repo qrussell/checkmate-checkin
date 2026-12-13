@@ -21,11 +21,12 @@ Open the app at `your-site/checkmate/app/` (your admin may have given it a short
 | Home, My pass, Household | Anyone with a household | Your own family (see [For families](families.md)) |
 | My schedule | Volunteers | Your shifts and days you cannot serve |
 | Sign up | Members | Events open for registration |
-| Messages | Everyone in a conversation, staff and team | Conversations with families, group messages and the team chat (see [Messages](#messages)) |
 | Station | People who run check-in | Who's here for each activity, and turning a tablet into a station |
 | Coordinator | Coordinators and admins | Counts, registrations and links for each activity |
 | My workspaces | Everyone in a workspace | Each workspace; **Settings**, **People** and **Activities and posters** for the ones you manage |
 | Users, Notifications, Appearance, Account | As allowed | Settings, and a red **Sign out** at the bottom |
+
+<img src="images/staff-menu.png" alt="Menu in Serving mode: Home, My schedule, Sign up and Household, each workspace with Settings, People and Activities and posters, then Notifications, Account and Appearance" width="300">
 
 ## The Coordinator screen
 
