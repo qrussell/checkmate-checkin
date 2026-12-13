@@ -649,7 +649,9 @@ function chkm_bounce_google_return() {
 	}
 	// phpcs:enable WordPress.Security.NonceVerification.Recommended
 	nocache_headers();
-	header( 'Referrer-Policy: no-referrer', true );
+	if ( ! headers_sent() ) {
+		header( 'Referrer-Policy: no-referrer', true );
+	}
 	wp_safe_redirect( add_query_arg( $args, admin_url( 'admin-post.php' ) ) );
 	exit;
 }
