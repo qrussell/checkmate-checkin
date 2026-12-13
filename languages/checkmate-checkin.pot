@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-13T02:49:19+00:00\n"
+"POT-Creation-Date: 2026-12-13T04:03:43+00:00\n"
 "Project-Id-Version: CheckMate 0.1.0-beta.13\n"
 "Report-Msgid-Bugs-To: https://github.com/qrussell/checkmate-checkin/issues\n"
 "X-Domain: checkmate-checkin\n"
@@ -5896,25 +5896,31 @@ msgid "This browser cannot keep data safely, so offline check-in is off on this 
 msgstr ""
 
 #. translators: %s: address pattern such as /checkmate
-#: includes/page-cache.php:149
+#: includes/page-cache.php:242
 #, php-format
 msgid "A page cache (your host's, a caching plugin's or Cloudflare's) is storing CheckMate's pages and showing everyone the same copy, so people who sign in can still see the sign-in page, and sign-in forms go stale. Turn caching off for %s (a \"Bypass cache\" rule in Cloudflare, or your host's or caching plugin's exclusions), then clear the cache."
 msgstr ""
 
-#: includes/page-cache.php:162
+#: includes/page-cache.php:255
 msgid "CheckMate pages are being cached."
 msgstr ""
 
-#: includes/page-cache.php:174
-#: includes/page-cache.php:188
+#: includes/page-cache.php:267
+#: includes/page-cache.php:282
 msgid "CheckMate pages are not cached"
 msgstr ""
 
-#: includes/page-cache.php:194
+#: includes/page-cache.php:288
 msgid "Sign-in and check-in pages reach each visitor fresh."
 msgstr ""
 
-#: includes/page-cache.php:198
+#. translators: %s: query argument such as ?nocache=1
+#: includes/page-cache.php:293
+#, php-format
+msgid "This site's page cache stores pages, so CheckMate adds %s to the links to its own pages, which this cache skips. Old links and printed QR codes still work: their pages notice a signed-in visitor and load fresh."
+msgstr ""
+
+#: includes/page-cache.php:296
 msgid "CheckMate pages are being cached"
 msgstr ""
 

@@ -17,4 +17,30 @@ final class PageCacheTest extends TestCase {
 		$this->assertSame( [ 'cdn_hit' ], chkm_page_cache_header_problems( [ 'x-cache' => 'HIT from varnish' ] ) );
 		$this->assertSame( [ 'cdn_hit' ], chkm_page_cache_header_problems( [ 'age' => '120' ] ) );
 	}
+
+	public function test_only_checkmate_pages_skip_the_cache_and_never_googles_return_address() {
+		$this->assertTrue( chkm_is_cache_skip_path( 'checkmate/app/' ) );
+		$this->assertTrue( chkm_is_cache_skip_path( '/checkmate/account/' ) );
+		$this->assertTrue( chkm_is_cache_skip_path( 'checkmate/go/abc/signup/' ) );
+		$this->assertTrue( chkm_is_cache_skip_path( 'checkmate/0123456789abcdef0123456789abcdef/' ) );
+		$this->assertFalse( chkm_is_cache_skip_path( 'checkmate/google/' ) );
+		$this->assertFalse( chkm_is_cache_skip_path( 'checkmate/google' ) );
+		$this->assertFalse( chkm_is_cache_skip_path( 'checkmate/app/sw.js' ) );
+		$this->assertFalse( chkm_is_cache_skip_path( 'checkmate/app/manifest.webmanifest' ) );
+		$this->assertFalse( chkm_is_cache_skip_path( '/' ) );
+		$this->assertFalse( chkm_is_cache_skip_path( 'about/checkmate/' ) );
+	}
+
+	public function test_links_carry_nocache_only_when_the_check_found_it_needed() {
+		$GLOBALS['chkm_test_options'] = [];
+		$this->assertSame( 'https://x.test/checkmate/app/', chkm_cache_skip_home_url( 'https://x.test/checkmate/app/', 'checkmate/app/' ) );
+		$GLOBALS['chkm_test_options'] = [ 'chkm_cache_skip' => [ 'arg' => 'nocache', 'checked' => 1 ] ];
+		$this->assertSame( 'https://x.test/checkmate/app/?nocache=1', chkm_cache_skip_home_url( 'https://x.test/checkmate/app/', 'checkmate/app/' ) );
+		$this->assertSame( 'https://x.test/checkmate/google/', chkm_cache_skip_home_url( 'https://x.test/checkmate/google/', 'checkmate/google/' ) );
+		$this->assertSame( 'https://x.test/', chkm_cache_skip_home_url( 'https://x.test/', '/' ) );
+		$GLOBALS['chkm_raw_links'] = true;
+		$this->assertSame( 'https://x.test/checkmate/app/', chkm_cache_skip_home_url( 'https://x.test/checkmate/app/', 'checkmate/app/' ) );
+		unset( $GLOBALS['chkm_raw_links'] );
+		$GLOBALS['chkm_test_options'] = [];
+	}
 }

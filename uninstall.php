@@ -31,6 +31,9 @@ wp_clear_scheduled_hook( 'chkm_registration_reminders' );
 wp_clear_scheduled_hook( 'chkm_screening_cleanup' );
 wp_clear_scheduled_hook( 'chkm_retention_cleanup' );
 delete_option( 'chkm_flush_rewrites' );
+delete_option( 'chkm_cache_skip' );
+delete_transient( 'chkm_page_cache_check' );
+wp_clear_scheduled_hook( 'chkm_page_cache_check' );
 
 $chkm_opts = get_option( 'chkm_settings', array() );
 if ( empty( $chkm_opts['delete_on_uninstall'] ) ) {

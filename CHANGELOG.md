@@ -17,6 +17,7 @@ All notable changes to CheckMate. Each version's section is published word for w
 
 ### Fixed
 * **App notifications on iPhone and iPad.** Notifications are now signed in the way Apple's notification service is known to accept (the site admin's email as the contact address), and messages to people are sent as time-sensitive, so phones saving power no longer hold them back. Each device under **Notifications → My devices** now shows when the last notification was handed to the phone's notification service, or why it failed (for example "HTTP 403: BadJwtToken"), and **Send a test** says what the notification service answered when it fails. On iPhone, notifications still work only in the app added to the Home Screen and opened from there.
+* **Sign-in works on hosts whose page cache can't be told to skip CheckMate, such as GoDaddy Managed WordPress.** CheckMate now checks once a day whether the host's cache stores its pages. If it does, and the cache skips addresses ending in `?nocache=1` (GoDaddy's does), CheckMate adds that to the links to its own pages, so the app, sign-in and check-in pages always arrive fresh. Nothing to set. Google's return address is unchanged, and old links and printed QR codes keep working. **Tools → Site Health** says when this is on.
 
 ## 0.1.0-beta.13 (2026-12-12)
 

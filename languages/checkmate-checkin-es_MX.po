@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: CheckMate 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/qrussell/checkmate-checkin/issues\n"
-"POT-Creation-Date: 2026-12-13T02:49:19+00:00\n"
+"POT-Creation-Date: 2026-12-13T04:03:43+00:00\n"
 "PO-Revision-Date: 2026-12-07 00:00+0000\n"
 "Last-Translator: CheckMate\n"
 "Language-Team: Spanish\n"
@@ -139,7 +139,8 @@ msgstr "Aún no abierta"
 msgid "Registrations"
 msgstr "Inscripciones"
 
-#. translators: 1: registration state, 2: people confirmed, 3: capacity text, 4: people waitlisted
+#. translators: 1: registration state, 2: people confirmed, 3: capacity text,
+#. 4: people waitlisted
 #: admin/events.php:306
 #, php-format
 msgid "Registration: %1$s. Confirmed: %2$d%3$s. Waitlist: %4$d."
@@ -2383,7 +2384,8 @@ msgstr ""
 "piden conservar, sobre todo la asistencia de niños. Para eliminar los datos "
 "de una persona, usa Herramientas → Borrar datos personales."
 
-#. translators: 1: date, 2: attendance rows, 3: slips, 4: messages, 5: log entries
+#. translators: 1: date, 2: attendance rows, 3: slips, 4: messages, 5: log
+#. entries
 #: admin/settings.php:752
 #, php-format
 msgid ""
@@ -4964,7 +4966,8 @@ msgstr "Limitó a %1$s a las salas %2$s."
 msgid "Let %s work in every room."
 msgstr "Permitió a %s trabajar en todas las salas."
 
-#. translators: 1: new households, 2: households that got new details, 3: people added
+#. translators: 1: new households, 2: households that got new details, 3:
+#. people added
 #: admin/workspaces.php:2135
 #, php-format
 msgid ""
@@ -4982,7 +4985,8 @@ msgstr "asistencia"
 msgid "registrations"
 msgstr "inscripciones"
 
-#. translators: 1: attendance or registrations, 2: what the file covers, 3: number of rows
+#. translators: 1: attendance or registrations, 2: what the file covers, 3:
+#. number of rows
 #: admin/workspaces.php:2142
 #, php-format
 msgid "Exported %1$s as CSV (%2$s, %3$d rows)."
@@ -6235,7 +6239,8 @@ msgstr "Día"
 msgid "Year"
 msgstr "Año"
 
-#. translators: Order of the month (m), day (d) and year (y) lists for a date of birth, separated by spaces. English: "m d y"; Spanish: "d m y".
+#. translators: Order of the month (m), day (d) and year (y) lists for a date
+#. of birth, separated by spaces. English: "m d y"; Spanish: "d m y".
 #: includes/kids.php:160
 msgctxt "date of birth order"
 msgid "m d y"
@@ -6896,7 +6901,7 @@ msgstr ""
 "sin conexión está desactivada en este dispositivo."
 
 #. translators: %s: address pattern such as /checkmate
-#: includes/page-cache.php:149
+#: includes/page-cache.php:242
 #, php-format
 msgid ""
 "A page cache (your host's, a caching plugin's or Cloudflare's) is storing "
@@ -6913,21 +6918,34 @@ msgstr ""
 "Cloudflare, o las exclusiones de tu hosting o de tu plugin de caché) y luego "
 "vacía la caché."
 
-#: includes/page-cache.php:162
+#: includes/page-cache.php:255
 msgid "CheckMate pages are being cached."
 msgstr "Las páginas de CheckMate se están guardando en caché."
 
-#: includes/page-cache.php:174 includes/page-cache.php:188
+#: includes/page-cache.php:267 includes/page-cache.php:282
 msgid "CheckMate pages are not cached"
 msgstr "Las páginas de CheckMate no se guardan en caché"
 
-#: includes/page-cache.php:194
+#: includes/page-cache.php:288
 msgid "Sign-in and check-in pages reach each visitor fresh."
 msgstr ""
 "Las páginas de inicio de sesión y de registro de entrada llegan nuevas a "
 "cada visitante."
 
-#: includes/page-cache.php:198
+#. translators: %s: query argument such as ?nocache=1
+#: includes/page-cache.php:293
+#, php-format
+msgid ""
+"This site's page cache stores pages, so CheckMate adds %s to the links to "
+"its own pages, which this cache skips. Old links and printed QR codes still "
+"work: their pages notice a signed-in visitor and load fresh."
+msgstr ""
+"La caché de páginas de este sitio guarda las páginas, así que CheckMate "
+"agrega %s a los enlaces de sus propias páginas, que esta caché omite. Los "
+"enlaces antiguos y los códigos QR impresos siguen funcionando: sus páginas "
+"detectan a un visitante con la sesión iniciada y se cargan de nuevo."
+
+#: includes/page-cache.php:296
 msgid "CheckMate pages are being cached"
 msgstr "Las páginas de CheckMate se están guardando en caché"
 
@@ -11089,7 +11107,8 @@ msgstr ""
 "Última notificación entregada al servicio de notificaciones del teléfono el "
 "%s"
 
-#. translators: 1: date and time, 2: the push service's answer, e.g. "HTTP 403: BadJwtToken"
+#. translators: 1: date and time, 2: the push service's answer, e.g. "HTTP
+#. 403: BadJwtToken"
 #: public/app-push.php:101
 #, php-format
 msgid "Last notification failed %1$s (%2$s)"

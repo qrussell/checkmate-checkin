@@ -142,6 +142,7 @@ function chkm_deactivate() {
 	wp_clear_scheduled_hook( 'chkm_registration_reminders' );
 	wp_clear_scheduled_hook( 'chkm_screening_cleanup' );
 	wp_clear_scheduled_hook( 'chkm_code_refresh' );
+	wp_clear_scheduled_hook( 'chkm_page_cache_check' );
 	flush_rewrite_rules();
 }
 
