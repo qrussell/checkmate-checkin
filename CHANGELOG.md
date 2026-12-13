@@ -2,7 +2,9 @@
 
 All notable changes to CheckMate. Each version's section is published word for word as the release notes on GitLab and GitHub.
 
-## Unreleased
+## 0.1.0-beta.14 (2026-12-13)
+
+**The fourteenth preview of CheckMate 0.1.0**: a phone app that's quicker to find your way around. People who serve switch between **My family** and **Serving**, staff get big colored Scan, Who's here and Check out buttons, Who's here is much shorter, families see their pass and where each child is on Home, and Messages makes clear what opens and who you're writing as. Also: hand a staff phone to a parent at the classroom door, door scans that are off, optional or required, kiosks at a classroom door, check-in on your own phone from the kiosk, a pickup code guests can't lose, urgent messages and delivery badges, and iPhone notification fixes. Try it on a test or staging site before you rely on it, or try it in your browser first with the demo at https://checkmate.cielocloud.org. Install it from Plugins → Add New Plugin → Upload Plugin with the `checkmate-checkin.zip` below, or over an earlier preview the same way (WordPress offers to replace the installed version). Sites running a preview are offered 0.1.0 as an update when it is released.
 
 ### New
 * **Clearer Messages.** Conversations, team chats and group messages are now cards with an initial and an arrow, so it's plain what opens. Someone who is both a parent and staff gets **As a parent** and **As staff** at the top of Messages (Serving mode opens on As staff), so their family's messages and their work stay apart. Above every reply box, **You're writing as** names who the message goes out as and to whom, and every Messages screen has a big **All messages** back button.
@@ -18,17 +20,19 @@ All notable changes to CheckMate. Each version's section is published word for w
 * **A Menu tab, and Sign out where you can find it.** The tab bar now has at most five tabs and ends with **Menu**: the other screens, each of your workspaces (with **Settings**, **People** and **Activities and posters** for the ones you manage), Users, Notifications, Appearance, Account and a red **Sign out**.
 * **Your family pass on Home.** Home now opens with the family card: one QR code, the family code under it, and **Show full screen**. The card says what the QR code is for right now: **Show when you check in**, **Show at the classroom door** once you have checked your children in, and **Show at pick-up** (today's pickup code) once staff have received them. **My pass** shows the same card, larger.
 * **Where each child is today.** The family card lists everyone checked in today with their status: **Checked in, not in class yet**, **In class · Elementary** once staff receive them at the door, and **Picked up**.
-
 * **Hand your phone to a parent.** At a classroom door, staff tap **Hand to a parent** on the activity, and their phone becomes a check-in screen for that activity only: the parent checks in with their family code, their pass or the guest form, and can't open anything else. **Back to staff** and the staff member's own PIN (chosen the first time) give the phone back; signing in again also does, including with Google, and signing out does too. Children checked in this way for the room the phone is at (**I'm at the door of**) count as received by that staff member.
 * **Door scan: Off, Optional or Required.** **Door check** is now **Scan at the classroom door**, with three choices for each activity. **Optional** counts children as in class as soon as they are checked in, while staff may still scan them; **Required** (as before, and the default for kids' activities) keeps children checked in away from the door waiting for the scan. Existing activities keep what they had.
 * **Kiosks at a classroom door.** **Make this device a station** asks **Where is this kiosk?**: in the lobby, or at the door of a room. At a door, children checked in for that room go straight in; children for other rooms still wait for their own door.
 * **Check in on your own phone from the kiosk.** Kiosks show a QR code that opens the activity's check-in on the parent's own phone, with no account needed, so nobody waits for the tablet. When the door scan is required, the parent's phone then shows a one-time door code (QR code and text) for staff to scan at the classroom door. It is different from the kiosk's QR code and from the pickup code, works only for that check-in, and stops working once the children are received or after six hours, so a photo of it can't let anyone in later.
 
-### Fixed
+### Fixes
 * **Group message results match the rest of Messages.** Each family in a group message's results is now a card with its initial, like conversations and team chats.
 * **"Receives", not "checks in again".** After a family checks in on their phone, the done screen now says a staff member *receives* the children at the classroom door, since the check-in itself is already done.
 * **App notifications on iPhone and iPad.** Notifications are now signed in the way Apple's notification service is known to accept (the site admin's email as the contact address), and messages to people are sent as time-sensitive, so phones saving power no longer hold them back. Each device under **Notifications → My devices** now shows when the last notification was handed to the phone's notification service, or why it failed (for example "HTTP 403: BadJwtToken"), and **Send a test** says what the notification service answered when it fails. On iPhone, notifications still work only in the app added to the Home Screen and opened from there.
 * **Sign-in works on hosts whose page cache can't be told to skip CheckMate, such as GoDaddy Managed WordPress.** CheckMate now checks once a day whether the host's cache stores its pages. If it does, and the cache skips addresses ending in `?nocache=1` (GoDaddy's does), CheckMate adds that to the links to its own pages, so the app, sign-in and check-in pages always arrive fresh. Nothing to set. Google's return address is unchanged, and old links and printed QR codes keep working. **Tools → Site Health** says when this is on.
+
+### Upgrading
+* **Your data is updated for you.** CheckMate adds a column for where each kiosk stands and one for how each message was delivered the first time the site loads after the update. Activities keep their door check setting (**Required** where it was on). As with any preview, back up the site first.
 
 ## 0.1.0-beta.13 (2026-12-12)
 
