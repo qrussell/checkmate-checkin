@@ -114,7 +114,7 @@ def test_lobby_kiosk_qr_then_door_scan_of_the_parents_phone(visitor, fx):
     # At the door, staff scan (or type) the code and receive Kai.
     door = visitor('phone', user='jordan')
     page = door.go('/checkmate/app/?s=checkin&event=%d&mode=serve' % fx['sunday'])
-    form = page.locator('form:has(input[value="chkm_checkin_code"])').first
+    form = page.locator('form:has(input[name=code][type=text])').first
     form.locator('input[name=code]').fill(code)
     door.submit(form.locator('button[type=submit]'))
     door.submit(page.get_by_role('button', name='Verify and let in').first)
@@ -122,7 +122,7 @@ def test_lobby_kiosk_qr_then_door_scan_of_the_parents_phone(visitor, fx):
 
     # The same code no longer works: a photo of it can't let anyone in again.
     page = door.go('/checkmate/app/?s=checkin&event=%d&mode=serve' % fx['sunday'])
-    form = page.locator('form:has(input[value="chkm_checkin_code"])').first
+    form = page.locator('form:has(input[name=code][type=text])').first
     form.locator('input[name=code]').fill(code)
     door.submit(form.locator('button[type=submit]'))
     assert page.get_by_role('button', name='Verify and let in').count() == 0
