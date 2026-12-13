@@ -1242,7 +1242,15 @@ function chkm_render_checkin_result( $event, array $result, $staff ) {
 		<?php endif; ?>
 		<?php if ( function_exists( 'chkm_handover' ) && chkm_handover() ) : ?>
 			<p class="chkm-panel chkm-handover-done"><strong><?php esc_html_e( 'All done. Please hand the phone back to the staff member.', 'checkmate-checkin' ); ?></strong></p>
-			<p><a class="chkm-button chkm-button-secondary" href="<?php echo esc_url( chkm_app_url( array( 's' => 'checkin', 'event' => (int) $event->id ) ) ); ?>"><?php esc_html_e( 'Next family', 'checkmate-checkin' ); ?></a></p>
+			<?php
+			$next = chkm_app_url(
+				array(
+					's'     => 'checkin',
+					'event' => (int) $event->id,
+				)
+			);
+			?>
+			<p><a class="chkm-button chkm-button-secondary" href="<?php echo esc_url( $next ); ?>"><?php esc_html_e( 'Next family', 'checkmate-checkin' ); ?></a></p>
 		<?php endif; ?>
 		<?php if ( ! empty( $result['no_room'] ) ) : ?>
 			<p class="chkm-alert" role="alert">

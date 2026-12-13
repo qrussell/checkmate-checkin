@@ -36,7 +36,7 @@ define( 'CHKM_HANDOVER_PIN_META', 'chkm_handover_pin' );
  * @return string
  */
 function chkm_handover_sign( array $data ) {
-	$body = rtrim( strtr( base64_encode( (string) wp_json_encode( $data ) ), '+/', '-_' ), '=' );
+	$body = rtrim( strtr( base64_encode( (string) wp_json_encode( $data ) ), '+/', '-_' ), '=' ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- a signed cookie, not code.
 	return $body . '.' . hash_hmac( 'sha256', $body, wp_salt( 'auth' ) );
 }
 
@@ -248,7 +248,7 @@ function chkm_start_handover( array $post ) {
 		if ( ! chkm_station_pin_ok( $pin ) ) {
 			return 'handover_pin';
 		}
-		if ( $pin !== (string) ( $post['pin2'] ?? '' ) ) {
+		if ( (string) ( $post['pin2'] ?? '' ) !== $pin ) {
 			return 'pin_mismatch';
 		}
 		update_user_meta( $uid, CHKM_HANDOVER_PIN_META, wp_hash_password( $pin ) );
