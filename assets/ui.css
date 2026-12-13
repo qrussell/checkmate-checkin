@@ -1611,27 +1611,141 @@ label.chkm-choice small {
 	list-style: none;
 }
 
-.chkm-conv-list li {
-	border-bottom: 1px solid var(--chkm-line);
+/* Each conversation is a card you can tap: initial, name, last message, arrow. */
+.chkm-conv-list li + li {
+	margin-top: 8px;
 }
 
 .chkm-conv-list a {
-	display: flex;
-	flex-direction: column;
-	gap: 2px;
-	padding: 10px 0;
+	position: relative;
+	display: grid;
+	grid-template-columns: 44px minmax(0, 1fr);
+	column-gap: 12px;
+	row-gap: 2px;
+	align-items: start;
+	padding: 12px 40px 12px 12px;
+	border: 1px solid var(--chkm-line);
+	border-radius: 14px;
+	background: transparent;
 	color: inherit;
 	text-decoration: none;
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
 }
 
-.chkm-conv-list a > span {
+.chkm-conv-list a:hover,
+.chkm-conv-list a:focus-visible {
+	border-color: var(--chkm-primary);
+}
+
+.chkm-conv-list a:active {
+	background: var(--chkm-primary-soft);
+}
+
+.chkm-conv-list a::after {
+	content: "";
+	position: absolute;
+	top: 50%;
+	right: 16px;
+	width: 9px;
+	height: 9px;
+	border-top: 2px solid var(--chkm-primary);
+	border-right: 2px solid var(--chkm-primary);
+	transform: translateY(-50%) rotate(45deg);
+}
+
+.chkm-conv-list a > * {
+	grid-column: 2;
+}
+
+.chkm-conv-list a > .chkm-conv-avatar {
+	grid-column: 1;
+	grid-row: 1 / span 4;
+}
+
+.chkm-conv-avatar {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 44px;
+	height: 44px;
+	border-radius: 50%;
+	background: var(--chkm-primary-soft);
+	color: var(--chkm-primary);
+	font-size: 1.2rem;
+	font-weight: 800;
+}
+
+.chkm-conv-avatar-group {
+	border-radius: 12px;
+	background: var(--chkm-in-soft);
+	color: var(--chkm-in);
+}
+
+.chkm-conv-list a > span:not(.chkm-conv-avatar):not(.chkm-badge):not(.chkm-alert-badge) {
 	color: var(--chkm-muted);
 	font-size: 0.9rem;
 }
 
 .chkm-conv-list a > .chkm-badge,
 .chkm-conv-list a > .chkm-alert-badge {
-	align-self: flex-start;
+	justify-self: start;
+}
+
+.chkm-conv-unread a {
+	border-color: var(--chkm-primary);
+	border-width: 2px;
+}
+
+/* As a parent | As staff */
+.chkm-msg-side {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 4px;
+	margin: 8px 0 4px;
+	padding: 4px;
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--chkm-text, #1d2333) 10%, transparent);
+}
+
+.chkm-msg-side a {
+	padding: 10px 12px;
+	border-radius: 999px;
+	color: inherit;
+	font-weight: 700;
+	text-align: center;
+	text-decoration: none;
+}
+
+.chkm-msg-side a[aria-current="page"] {
+	background: var(--chkm-primary);
+	color: var(--chkm-primary-ink);
+}
+
+.chkm-msg-side-note {
+	margin-top: 4px;
+}
+
+/* A big Back, and who you are writing as. */
+.chkm-back-button {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 44px;
+	padding: 8px 16px 8px 12px;
+	border: 2px solid var(--chkm-primary);
+	border-radius: 999px;
+	color: var(--chkm-primary);
+	font-weight: 700;
+	text-decoration: none;
+}
+
+.chkm-writing-as {
+	margin: 0 0 6px;
+	padding: 8px 12px;
+	border-left: 4px solid var(--chkm-primary);
+	border-radius: 6px;
+	background: var(--chkm-primary-soft);
+	font-weight: 600;
 }
 
 .chkm-conv-actions {

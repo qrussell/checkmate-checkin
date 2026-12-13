@@ -81,7 +81,7 @@ For each person you see:
 
 ## Messages
 
-**Messages** in the app's menu is the inbox of every workspace you work in:
+**Messages** in the app's menu is the inbox of every workspace you work in. Each conversation is a card with an arrow: tap it to open it, and **All messages** takes you back. If you also have a family, **As a parent** and **As staff** at the top keep your own family's messages apart from your work (in **Serving** mode it opens on **As staff**). Above every reply box, **You're writing as** says who the message goes out as and to whom.
 
 - **Conversations with families**: one per family, newest and unread first. Start one with **Message** next to a registration (on the activity's Registrations), a volunteer on the schedule, or a household under **People** in WordPress (**Message this family**). **Archive** takes a conversation out of the inbox until the family writes again; **Archived conversations** lists them, with those quiet for 30 days.
 - **Team chat**: one conversation per workspace for its owner, coordinators, staff and volunteers, to swap rooms or ask for help. Families never see it. Coordinators get each message by email when no phone of theirs takes app notifications; others get app notifications.
