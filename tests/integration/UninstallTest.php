@@ -97,7 +97,7 @@ final class UninstallTest extends CHKM_Integration_TestCase {
 		update_option( 'chkm_branding', array( 'logo_id' => $in_page ) );
 		update_option( 'chkm_poster_styles', array( 'default' => array( 'logo_id' => $featured ) ) );
 		self::factory()->post->create( array( 'post_content' => '<img class="wp-image-' . $in_page . '" src="x.png">' ) );
-		set_post_thumbnail( self::factory()->post->create(), $featured );
+		update_post_meta( self::factory()->post->create(), '_thumbnail_id', $featured );
 
 		$this->assertSame( array(), chkm_uninstall_media_ids() );
 	}
@@ -116,13 +116,17 @@ final class UninstallTest extends CHKM_Integration_TestCase {
 	}
 
 	public function test_full_removal_setting_needs_the_data_box_too() {
-		$on  = chkm_sanitize_settings(
-			array(
-				'delete_on_uninstall'       => '1',
-				'delete_users_on_uninstall' => '1',
+		$base = array_merge( chkm_get_settings(), array( 'delete_on_uninstall' => false ) );
+		$on   = chkm_sanitize_settings(
+			array_merge(
+				$base,
+				array(
+					'delete_on_uninstall'       => '1',
+					'delete_users_on_uninstall' => '1',
+				)
 			)
 		);
-		$off = chkm_sanitize_settings( array( 'delete_users_on_uninstall' => '1' ) );
+		$off  = chkm_sanitize_settings( array_merge( $base, array( 'delete_users_on_uninstall' => '1' ) ) );
 		$this->assertTrue( $on['delete_users_on_uninstall'] );
 		$this->assertFalse( $off['delete_users_on_uninstall'] );
 	}
