@@ -40,7 +40,7 @@ Not now? Tap **×** on the card and it stays away for 30 days. Scan a QR code an
 
 <img src="images/member-app-home.png" alt="The app's home screen: today's pickup code with Share code, My workspaces tiles and activities open for check-in" width="300">
 
-**Home** shows the programs you belong to (with your role in each) and what is open for check-in. The menu at the bottom has **My pass**, **My schedule** (if you volunteer), **Sign up** and **Household**. **Account**, at the top right, is where you change your contact details and password, and link or unlink Google. The half-filled circle next to **Account** switches the app between **Light**, **Dark** and **System** (follows your phone); **Account → Appearance** has the same choice. If you run a workspace, **Manage workspaces** on Home opens its settings, people and roles; if your organization lets members start their own (a potluck sheet, say), **New workspace** is there too.
+**Home** shows the programs you belong to (with your role in each) and what is open for check-in. The tabs at the bottom are **Home**, **My pass**, **Messages** and **Household**; **Menu**, the last tab, has the rest (**My schedule** if you volunteer, **Sign up**, your workspaces, notifications, appearance, **Account** and **Sign out**). **Account**, at the top right, is where you change your contact details and password, and link or unlink Google. The half-filled circle next to **Account** switches the app between **Light**, **Dark** and **System** (follows your phone); **Account → Appearance** has the same choice. If you run a workspace, **Manage workspaces** on Home opens its settings, people and roles; if your organization lets members start their own (a potluck sheet, say), **New workspace** is there too.
 
 ![The app in light and dark mode, and the Light, Dark and System choice](images/theme-switch.png)
 
@@ -105,7 +105,13 @@ Until they join, the invite shows as "invited, not joined yet" with **Cancel inv
 
 ## My pass
 
-**My pass** shows your family code as a QR code. While your children are checked in, a yellow **pickup code** card with its own QR code shows above it.
+Your family card is at the top of **Home**, and larger on **My pass**. It shows one QR code at a time and says what it is for right now:
+
+- **Show when you check in**: your family code, before anyone is checked in.
+- **Show at the classroom door**: still your family code, after you check your children in on your phone or at the kiosk. Staff scan it at the door to receive them.
+- **Show at pick-up**: today's yellow pickup code, once staff have received your children (or as soon as you check in, where there is no door check).
+
+Under the code, everyone checked in today is listed with where they are: **Checked in, not in class yet**, **In class · Elementary**, or **Picked up**.
 
 <img src="images/member-pass.png" alt="My pass: the household's QR code and code CGWXJS" width="300">
 

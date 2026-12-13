@@ -947,23 +947,20 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <h3 id="staff--your-app">Your app</h3>
 <p>Open the app at <code>your-site/checkmate/app/</code> (your admin may have given it a shorter address) and sign in. Add it to your home screen so it opens like an app: see <a href="#families--add-the-app-to-your-phone">Add the app to your phone</a>.</p>
 <figure class="ck-fig"><img loading="lazy" src="images/staff-app-home.png" alt="The app's home screen for a coordinator, with three workspace tiles and the activities open for check-in" width="300"></figure>
-<p><strong>Home</strong> shows your workspaces with your role in each, and the activities you can check in to. The menu at the bottom shows only the screens your roles allow:</p>
+<p><strong>Home</strong> shows your workspaces with your role in each, and the activities you can check in to.</p>
+<p><strong>My family and Serving.</strong> If you serve somewhere and also have a family, the switch at the top of the app moves between the two. <strong>Serving</strong> has the staff tabs: <strong>Today</strong> (your activities open now, with Check out and Who's here), <strong>Who's here</strong> (straight to the roster when only one activity is open), <strong>Messages</strong> and <strong>Coordinator</strong>. <strong>My family</strong> has <strong>Home</strong>, <strong>My pass</strong>, <strong>Messages</strong> and <strong>Household</strong>. Your phone remembers the choice. In Serving mode an activity's screen shows only the staff tools; tap <strong>Check in my own family</strong> to switch.</p>
+<p><strong>Menu</strong>, the last tab, holds everything else, and only the screens your roles allow:</p>
 <div class="ck-scroll"><table>
 <thead>
 <tr>
-<th>Screen</th>
+<th>In Menu</th>
 <th>Who sees it</th>
 <th>What it is for</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Home</td>
-<td>Everyone</td>
-<td>Your workspaces and what is open for check-in</td>
-</tr>
-<tr>
-<td>My pass, Household</td>
+<td>Home, My pass, Household</td>
 <td>Anyone with a household</td>
 <td>Your own family (see <a href="#families">For families</a>)</td>
 </tr>
@@ -986,6 +983,16 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <td>Coordinator</td>
 <td>Coordinators and admins</td>
 <td>Counts, registrations and links for each activity</td>
+</tr>
+<tr>
+<td>My workspaces</td>
+<td>Everyone in a workspace</td>
+<td>Each workspace; <strong>Settings</strong>, <strong>People</strong> and <strong>Activities and posters</strong> for the ones you manage</td>
+</tr>
+<tr>
+<td>Users, Notifications, Appearance, Account</td>
+<td>As allowed</td>
+<td>Settings, and a red <strong>Sign out</strong> at the bottom</td>
 </tr>
 </tbody>
 </table></div>
@@ -1284,7 +1291,7 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <p><img loading="lazy" src="images/member-install-android.png" alt="The Install the app card on Android, with an Install button" width="300"> <img loading="lazy" src="images/member-install-iphone.png" alt="The Install the app card on iPhone: tap Share, scroll down and tap Add to Home Screen, then tap Add" width="300"></p>
 <p>Not now? Tap <strong>×</strong> on the card and it stays away for 30 days. Scan a QR code and tap <strong>Get the app</strong> whenever you want it back. The card never shows inside the installed app, or on a check-in station.</p>
 <figure class="ck-fig"><img loading="lazy" src="images/member-app-home.png" alt="The app's home screen: today's pickup code with Share code, My workspaces tiles and activities open for check-in" width="300"></figure>
-<p><strong>Home</strong> shows the programs you belong to (with your role in each) and what is open for check-in. The menu at the bottom has <strong>My pass</strong>, <strong>My schedule</strong> (if you volunteer), <strong>Sign up</strong> and <strong>Household</strong>. <strong>Account</strong>, at the top right, is where you change your contact details and password, and link or unlink Google. The half-filled circle next to <strong>Account</strong> switches the app between <strong>Light</strong>, <strong>Dark</strong> and <strong>System</strong> (follows your phone); <strong>Account → Appearance</strong> has the same choice. If you run a workspace, <strong>Manage workspaces</strong> on Home opens its settings, people and roles; if your organization lets members start their own (a potluck sheet, say), <strong>New workspace</strong> is there too.</p>
+<p><strong>Home</strong> shows the programs you belong to (with your role in each) and what is open for check-in. The tabs at the bottom are <strong>Home</strong>, <strong>My pass</strong>, <strong>Messages</strong> and <strong>Household</strong>; <strong>Menu</strong>, the last tab, has the rest (<strong>My schedule</strong> if you volunteer, <strong>Sign up</strong>, your workspaces, notifications, appearance, <strong>Account</strong> and <strong>Sign out</strong>). <strong>Account</strong>, at the top right, is where you change your contact details and password, and link or unlink Google. The half-filled circle next to <strong>Account</strong> switches the app between <strong>Light</strong>, <strong>Dark</strong> and <strong>System</strong> (follows your phone); <strong>Account → Appearance</strong> has the same choice. If you run a workspace, <strong>Manage workspaces</strong> on Home opens its settings, people and roles; if your organization lets members start their own (a potluck sheet, say), <strong>New workspace</strong> is there too.</p>
 <figure class="ck-fig"><img loading="lazy" alt="The app in light and dark mode, and the Light, Dark and System choice" src="images/theme-switch.png" /></figure>
 <h3 id="families--notifications-on-your-phone">Notifications on your phone</h3>
 <p>Turn on notifications and your pickup code, check-in confirmations, volunteer reminders and registration messages arrive on your phone right away, instead of by email. If someone else in your household checks the children in, you get a notification too.</p>
@@ -1339,7 +1346,13 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <li>Someone who should only pick up, such as a grandparent, belongs under <strong>Who else may pick up the children</strong> instead.</li>
 </ul>
 <h3 id="families--my-pass">My pass</h3>
-<p><strong>My pass</strong> shows your family code as a QR code. While your children are checked in, a yellow <strong>pickup code</strong> card with its own QR code shows above it.</p>
+<p>Your family card is at the top of <strong>Home</strong>, and larger on <strong>My pass</strong>. It shows one QR code at a time and says what it is for right now:</p>
+<ul>
+<li><strong>Show when you check in</strong>: your family code, before anyone is checked in.</li>
+<li><strong>Show at the classroom door</strong>: still your family code, after you check your children in on your phone or at the kiosk. Staff scan it at the door to receive them.</li>
+<li><strong>Show at pick-up</strong>: today's yellow pickup code, once staff have received your children (or as soon as you check in, where there is no door check).</li>
+</ul>
+<p>Under the code, everyone checked in today is listed with where they are: <strong>Checked in, not in class yet</strong>, <strong>In class · Elementary</strong>, or <strong>Picked up</strong>.</p>
 <figure class="ck-fig"><img loading="lazy" src="images/member-pass.png" alt="My pass: the household's QR code and code CGWXJS" width="300"></figure>
 <p><strong>To check in</strong>, show the household QR code to the attendant. They scan it, see your children, tick who is here and tap <strong>Check in</strong>. At a station without an attendant, tap <strong>Scan a pass</strong> and hold your phone up to the tablet's camera, or type the code shown under the QR code.</p>
 <p><strong>To pick up</strong>, show the yellow pickup code card. The attendant scans it, sees the children checked in with it and checks them out. The household QR code only checks children in: it never checks them out, so a copy of it can't be used to take your children.</p>

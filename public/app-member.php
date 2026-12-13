@@ -2,7 +2,8 @@
 /**
  * The app's screens for everyone (see public/app.php):
  *
- * - My pass: the family code as a QR code, for a station to scan.
+ * - My pass: the family card (family code or today's pickup code as a QR
+ *   code, and where everyone checked in today stands).
  * - My schedule: the person's volunteer shifts (accept, decline, ask for a
  *   swap), swaps they could take, and their blockout dates.
  * - Sign up: activities open for registration, linking to their sign-up page.
@@ -83,7 +84,7 @@ function chkm_handle_app_shift() {
 	exit;
 }
 
-/** My pass: the family code, big and as a QR code. */
+/** My pass: the family card, full size. */
 function chkm_render_app_pass() {
 	$household = chkm_get_household_for_user( get_current_user_id() );
 	echo '<h1>' . esc_html__( 'My pass', 'checkmate-checkin' ) . '</h1>';
@@ -92,22 +93,186 @@ function chkm_render_app_pass() {
 		echo '<p><a class="chkm-button" href="' . esc_url( chkm_app_url( array( 's' => 'household' ) ) ) . '">' . esc_html__( 'Set up my household', 'checkmate-checkin' ) . '</a></p>';
 		return;
 	}
-	chkm_render_pickup_code_cards();
-	$names = array();
-	foreach ( chkm_get_household_members( $household->id ) as $member ) {
-		$names[] = $member->first_name;
+	chkm_render_family_card( true );
+}
+
+/**
+ * Where each of a household's people stands today: one row per check-in of
+ * an activity open today, newest last.
+ *
+ * @param int $household_id Household id.
+ * @return array<int, array{name: string, event: object, status: string, room: string, code: string}>
+ *         status: waiting (checked in, not in class yet), in_class (received
+ *         at the door), checked_in (no door check), picked_up.
+ */
+function chkm_household_today( $household_id ) {
+	global $wpdb;
+	if ( ! $household_id ) {
+		return array();
 	}
+	$table = chkm_table( 'attendance' );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table().
+	$sql  = $wpdb->prepare( "SELECT a.*, o.id AS out_id FROM {$table} a LEFT JOIN {$table} o ON o.checkin_id = a.id AND o.action = 'check_out' WHERE a.household_id = %d AND a.action = 'check_in' AND a.created_at >= %s ORDER BY a.created_at ASC, a.id ASC", absint( $household_id ), gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS ) );
+	$rows = (array) $wpdb->get_results( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- prepared above.
+	$out  = array();
+	$evs  = array();
+	foreach ( $rows as $row ) {
+		$id = (int) $row->event_id;
+		if ( ! array_key_exists( $id, $evs ) ) {
+			$evs[ $id ] = chkm_get_event( $id );
+		}
+		$event = $evs[ $id ];
+		if ( ! $event || 'open' !== $event->status ) {
+			continue;
+		}
+		if ( ! empty( $event->repeat_weekly ) && chkm_event_session_date( $event ) !== (string) $row->session_date ) {
+			continue;
+		}
+		if ( $row->out_id ) {
+			$status = 'picked_up';
+		} elseif ( 'waiting' === (string) $row->door_status ) {
+			$status = 'waiting';
+		} elseif ( 'verified' === (string) $row->door_status ) {
+			$status = 'in_class';
+		} else {
+			$status = 'checked_in';
+		}
+		$room_id = 'in_class' === $status && ! empty( $row->verified_room_id ) ? (int) $row->verified_room_id : (int) $row->room_id;
+		$room    = $room_id ? chkm_get_room( $room_id ) : null;
+		// One line per person and activity: a later check-in replaces an earlier one.
+		$out[ $id . ':' . ( $row->member_id ? 'm' . (int) $row->member_id : 'n' . $row->member_name ) ] = array(
+			'name'   => (string) $row->member_name,
+			'event'  => $event,
+			'status' => $status,
+			'room'   => $room ? (string) $room->name : '',
+			'code'   => 'picked_up' === $status ? '' : (string) $row->pickup_code,
+		);
+	}
+	return array_values( $out );
+}
+
+/**
+ * The words for a status from chkm_household_today().
+ *
+ * @param string $status Status key.
+ * @param string $room   Room name, may be empty.
+ * @return string
+ */
+function chkm_today_status_label( $status, $room ) {
+	switch ( $status ) {
+		case 'waiting':
+			return __( 'Checked in, not in class yet', 'checkmate-checkin' );
+		case 'in_class':
+			/* translators: %s: room name */
+			return '' !== $room ? sprintf( __( 'In class · %s', 'checkmate-checkin' ), $room ) : __( 'In class', 'checkmate-checkin' );
+		case 'picked_up':
+			return __( 'Picked up', 'checkmate-checkin' );
+	}
+	/* translators: %s: room name */
+	return '' !== $room ? sprintf( __( 'Checked in · %s', 'checkmate-checkin' ), $room ) : __( 'Checked in', 'checkmate-checkin' );
+}
+
+/**
+ * The family card: one QR code with what to do with it right now, the
+ * family code, and where everyone checked in today stands.
+ *
+ * Before drop-off (or with nobody checked in) the QR is the family code, to
+ * show at the classroom door or to an attendant. Once children are in class
+ * (or checked in where there is no door check) it is today's pickup code.
+ *
+ * @param bool $full The My pass screen: bigger, with a Share button.
+ */
+function chkm_render_family_card( $full = false ) {
+	$household = chkm_get_household_for_user( get_current_user_id() );
+	if ( ! $household ) {
+		return;
+	}
+	$today   = chkm_household_today( (int) $household->id );
+	$pickups = array();
+	$waiting = false;
+	foreach ( $today as $item ) {
+		if ( 'waiting' === $item['status'] ) {
+			$waiting = true;
+		} elseif ( '' !== $item['code'] ) {
+			$key = (int) $item['event']->id . ':' . $item['code'];
+			if ( ! isset( $pickups[ $key ] ) ) {
+				$pickups[ $key ] = array(
+					'code'  => $item['code'],
+					'event' => $item['event'],
+					'names' => array(),
+				);
+			}
+			$pickups[ $key ]['names'][] = $item['name'];
+		}
+	}
+	$name = '' !== $household->household_name ? $household->household_name : __( 'My household', 'checkmate-checkin' );
+	$size = $full ? 260 : 176;
 	?>
-	<div class="chkm-pass">
-		<p class="chkm-pass-name"><?php echo esc_html( '' !== $household->household_name ? $household->household_name : __( 'My household', 'checkmate-checkin' ) ); ?></p>
-		<div class="chkm-pass-qr" data-code="<?php echo esc_attr( $household->household_code ); ?>" role="img" aria-label="<?php esc_attr_e( 'QR code of your family code', 'checkmate-checkin' ); ?>"></div>
-		<p class="chkm-code"><?php echo esc_html( $household->household_code ); ?></p>
-		<?php if ( $names ) : ?>
-			<p class="chkm-meta"><?php echo esc_html( implode( ', ', $names ) ); ?></p>
+	<section class="chkm-family-card<?php echo $full ? ' chkm-family-card-full' : ''; ?>" aria-label="<?php esc_attr_e( 'My pass', 'checkmate-checkin' ); ?>">
+		<p class="chkm-family-card-name"><?php echo esc_html( $name ); ?></p>
+		<?php if ( $pickups && ! $waiting ) : ?>
+			<?php foreach ( $pickups as $item ) : ?>
+				<?php
+				$names = implode( ', ', $item['names'] );
+				/* translators: 1: children's names, 2: activity, 3: pickup code */
+				$share = sprintf( __( 'Pickup code for %1$s at %2$s: %3$s', 'checkmate-checkin' ), $names, $item['event']->title, $item['code'] );
+				?>
+				<div class="chkm-family-qr chkm-family-qr-pickup">
+					<p class="chkm-family-qr-for"><?php esc_html_e( 'Show at pick-up', 'checkmate-checkin' ); ?></p>
+					<div class="chkm-pickup-qr"><?php echo chkm_qr_svg( $item['code'], $size, __( 'QR code of your pickup code', 'checkmate-checkin' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- SVG built from escaped parts. ?></div>
+					<p class="chkm-code"><?php echo esc_html( $item['code'] ); ?></p>
+					<p class="chkm-meta"><?php echo esc_html( $names . ' · ' . $item['event']->title ); ?></p>
+					<?php if ( $full ) : ?>
+						<button type="button" class="chkm-button chkm-button-out" data-chkm-share="<?php echo esc_attr( $share ); ?>" data-chkm-copied="<?php esc_attr_e( 'Copied. Paste it in a message.', 'checkmate-checkin' ); ?>"><?php esc_html_e( 'Share pickup code', 'checkmate-checkin' ); ?></button>
+					<?php endif; ?>
+				</div>
+			<?php endforeach; ?>
+			<p class="chkm-family-code-line">
+				<?php esc_html_e( 'Family code', 'checkmate-checkin' ); ?>: <strong class="chkm-code-inline"><?php echo esc_html( $household->household_code ); ?></strong>
+			</p>
+		<?php else : ?>
+			<div class="chkm-family-qr">
+				<p class="chkm-family-qr-for"><?php echo $waiting ? esc_html__( 'Show at the classroom door', 'checkmate-checkin' ) : esc_html__( 'Show when you check in', 'checkmate-checkin' ); ?></p>
+				<div class="chkm-pass-qr chkm-pass-qr-ready"><?php echo chkm_qr_svg( $household->household_code, $size, __( 'QR code of your family code', 'checkmate-checkin' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- SVG built from escaped parts. ?></div>
+				<p class="chkm-family-code-line"><?php esc_html_e( 'Family code', 'checkmate-checkin' ); ?></p>
+				<p class="chkm-code"><?php echo esc_html( $household->household_code ); ?></p>
+			</div>
+			<?php foreach ( $pickups as $item ) : ?>
+				<p class="chkm-family-code-line chkm-family-pickup-line">
+					<?php
+					/* translators: %s: children's names */
+					echo esc_html( sprintf( __( 'Pickup code for %s', 'checkmate-checkin' ), implode( ', ', $item['names'] ) ) . ': ' );
+					?>
+					<strong class="chkm-code-inline"><?php echo esc_html( $item['code'] ); ?></strong>
+				</p>
+			<?php endforeach; ?>
 		<?php endif; ?>
-	</div>
-	<?php chkm_hint( __( 'Show this to the attendant to scan when you check in, or type the code at a station. It checks children in only: at pickup, show the yellow pickup code above. Share it only with people you trust.', 'checkmate-checkin' ) ); ?>
+		<?php if ( $today ) : ?>
+			<ul class="chkm-today-list">
+				<?php foreach ( $today as $item ) : ?>
+					<li class="chkm-today-<?php echo esc_attr( $item['status'] ); ?>">
+						<strong><?php echo esc_html( $item['name'] ); ?></strong>
+						<span class="chkm-today-status"><?php echo esc_html( chkm_today_status_label( $item['status'], $item['room'] ) ); ?></span>
+					</li>
+				<?php endforeach; ?>
+			</ul>
+		<?php endif; ?>
+		<?php if ( ! $full ) : ?>
+			<p><a class="chkm-button chkm-button-secondary" href="<?php echo esc_url( chkm_app_url( array( 's' => 'pass' ) ) ); ?>"><?php esc_html_e( 'Show full screen', 'checkmate-checkin' ); ?></a></p>
+		<?php else : ?>
+			<?php
+			if ( $pickups && ! $waiting ) {
+				chkm_hint( __( 'At pick-up, show this to staff to scan, or give the code. Share it only with someone you trust to pick up. The family code checks children in only.', 'checkmate-checkin' ) );
+			} else {
+				chkm_hint( __( 'Check your children in on your phone or at the kiosk first. Then show this at the classroom door: staff scan it to receive your children, and their status here changes to In class. Share it only with people you trust.', 'checkmate-checkin' ) );
+			}
+			?>
+		<?php endif; ?>
+	</section>
 	<?php
+	if ( $full && $pickups ) {
+		chkm_page_script( chkm_app_file_url( 'share.js' ), true );
+	}
 }
 
 /** My schedule: shifts, swaps to take, blockout dates. */
