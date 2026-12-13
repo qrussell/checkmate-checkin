@@ -6,6 +6,7 @@ All notable changes to CheckMate. Each version's section is published word for w
 
 ### Fixes
 * **Deleting an activity.** An activity can now be deleted once everyone is checked out and it is set to **Closed**; before, any activity that had ever had a check-in could never be deleted, and the message wrongly said to close it. Its check-in history, registrations and permission slips stay in Reports, named "(deleted)". The delete button now shows a checklist of what's left.
+* **Sign-in no longer loops when the site has two names.** On a site whose address is `www.example.org` but that also answers at `example.org` (or the other way round), CheckMate's pages opened on the other name: you signed in, with Google or a code, on the site's own address, but the page you came back to was on the other one, where you still looked signed out. CheckMate pages now always move to the site's own address first, as WordPress already does for ordinary pages.
 
 ### New
 * **Pick who is picking up from a list.** On **Who's here**, **Picked up by** is now a list of the family's parents and the people allowed to pick up, with the person who dropped the child off already chosen (or the first parent). Pick **Someone else…** to type another name. Guests without a family still get the name box.

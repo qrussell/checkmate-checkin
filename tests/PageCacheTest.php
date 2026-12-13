@@ -43,4 +43,16 @@ final class PageCacheTest extends TestCase {
 		unset( $GLOBALS['chkm_raw_links'] );
 		$GLOBALS['chkm_test_options'] = [];
 	}
+
+	public function test_checkmate_pages_on_the_sites_other_name_move_to_its_address() {
+		// acocg.org answered CheckMate pages for www.acocg.org, so sign-in cookies (on www) never applied there.
+		$this->assertSame( 'https://example.org/checkmate/app/?nocache=1', chkm_site_host_url( 'www.example.org', '/checkmate/app/?nocache=1' ) );
+		$this->assertSame( 'https://example.org/checkmate/account/', chkm_site_host_url( 'WWW.example.org', '/checkmate/account/' ) );
+		$this->assertSame( 'https://example.org/?chkm_account=google&state=a', chkm_site_host_url( 'www.example.org', '/?chkm_account=google&state=a' ) );
+		$this->assertSame( '', chkm_site_host_url( 'example.org', '/checkmate/app/' ), 'already there' );
+		$this->assertSame( '', chkm_site_host_url( 'www.example.org', '/about/' ), 'not a CheckMate page: WordPress handles it' );
+		$this->assertSame( '', chkm_site_host_url( 'evil.test', '/checkmate/app/' ), 'never to or from another site' );
+		$this->assertSame( '', chkm_site_host_url( 'www.example.org.evil.test', '/checkmate/app/' ) );
+		$this->assertSame( '', chkm_site_host_url( '', '/checkmate/app/' ) );
+	}
 }

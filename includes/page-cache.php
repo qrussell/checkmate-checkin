@@ -300,3 +300,59 @@ function chkm_page_cache_site_health_result() {
 	}
 	return $result;
 }
+
+add_action( 'template_redirect', 'chkm_redirect_to_site_host', -20 );
+/**
+ * Send CheckMate pages opened on another name of the site (acocg.org when the
+ * site is www.acocg.org) to the site's own address.
+ *
+ * WordPress does this for ordinary pages (redirect_canonical), but CheckMate
+ * draws its pages before that runs, so they also answered on the other name.
+ * Sign-in cookies belong to one name only: Google, the emailed links and
+ * every CheckMate link sign people in on the site's address, so on the
+ * other name they still looked signed out and were sent to sign in again,
+ * over and over. Some hosts also cache the other name's pages.
+ */
+function chkm_redirect_to_site_host() {
+	if ( 'GET' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) && 'HEAD' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) {
+		return;
+	}
+	$target = chkm_site_host_url( (string) ( $_SERVER['HTTP_HOST'] ?? '' ), (string) ( $_SERVER['REQUEST_URI'] ?? '' ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- compared and rebuilt, never echoed.
+	if ( '' === $target ) {
+		return;
+	}
+	nocache_headers();
+	wp_redirect( $target, 301 ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- the site's own address.
+	exit;
+}
+
+/**
+ * The address on the site's own host for a CheckMate page asked for on
+ * another host, or '' when no move is needed.
+ *
+ * @param string $host        Host the request came to (Host header, may have a port).
+ * @param string $request_uri Path and query of the request.
+ * @return string
+ */
+function chkm_site_host_url( $host, $request_uri ) {
+	$home      = wp_parse_url( home_url( '/' ) );
+	$home_host = strtolower( (string) ( $home['host'] ?? '' ) . ( isset( $home['port'] ) ? ':' . $home['port'] : '' ) );
+	$host      = strtolower( trim( $host ) );
+	if ( '' === $host || '' === $home_host || $host === $home_host ) {
+		return '';
+	}
+	// Only the other name of the same site (www. or not): never send anyone to a host from the request.
+	$bare = preg_replace( '/^www\./', '', $home_host );
+	if ( preg_replace( '/^www\./', '', $host ) !== $bare ) {
+		return '';
+	}
+	$path      = (string) wp_parse_url( $request_uri, PHP_URL_PATH );
+	$query     = (string) wp_parse_url( $request_uri, PHP_URL_QUERY );
+	$home_path = rtrim( (string) ( $home['path'] ?? '' ), '/' );
+	$ours      = 0 === strpos( $path, $home_path . '/' . CHKM_URL_BASE . '/' ) || $path === $home_path . '/' . CHKM_URL_BASE
+		|| (bool) preg_match( '/(^|&)chkm_[a-z_]+=/', $query );
+	if ( ! $ours ) {
+		return '';
+	}
+	return ( $home['scheme'] ?? 'https' ) . '://' . $home_host . $request_uri;
+}
