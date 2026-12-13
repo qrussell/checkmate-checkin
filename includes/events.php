@@ -300,19 +300,168 @@ function chkm_count_event_attendance( $id ) {
 }
 
 /**
- * Delete an event that nobody has checked in to yet. An event with attendance
- * is kept, so its records stay complete: close it instead.
+ * Why an activity can't be deleted the normal way yet. Empty when it can:
+ * it is Closed and nobody is still checked in (today's session, for a
+ * weekly activity, as on Who's here).
+ *
+ * @param object $event Event row.
+ * @return string[] Reasons: not_closed, checked_in.
+ */
+function chkm_event_delete_blockers( $event ) {
+	$out = array();
+	if ( 'closed' !== (string) $event->status ) {
+		$out[] = 'not_closed';
+	}
+	if ( chkm_get_open_checkins( (int) $event->id ) ) {
+		$out[] = 'checked_in';
+	}
+	return $out;
+}
+
+/**
+ * Delete an activity that is Closed with nobody checked in. Its check-in
+ * history, registrations and signed permission slips are kept, so reports
+ * stay complete: they show it as "(deleted)". Its set-up goes: volunteer
+ * positions and schedule, room staff, and stations point at no activity.
  *
  * @param int $id Event id.
- * @return bool False if it has attendance or could not be deleted.
+ * @return bool False if it is not Closed, someone is checked in, or it could not be deleted.
  */
 function chkm_delete_event( $id ) {
-	global $wpdb;
-	if ( chkm_count_event_attendance( $id ) > 0 ) {
+	$event = chkm_get_event( absint( $id ) );
+	if ( ! $event || chkm_event_delete_blockers( $event ) ) {
 		return false;
 	}
-	$wpdb->delete( chkm_table( 'slips' ), array( 'event_id' => absint( $id ) ) );
-	return (bool) $wpdb->delete( chkm_table( 'events' ), array( 'id' => absint( $id ) ) );
+	$checkins = chkm_count_event_attendance( $event->id );
+	if ( ! chkm_delete_event_rows( $event, false ) ) {
+		return false;
+	}
+	chkm_log(
+		'activity_deleted',
+		(int) $event->workspace_id,
+		'event',
+		(int) $event->id,
+		array(
+			'title'        => $event->title,
+			'history_kept' => $checkins,
+		)
+	);
+	return true;
+}
+
+/**
+ * Delete an activity whatever its state, with its whole history: check-ins,
+ * registrations, permission slips, volunteer schedule. Messages and urgent
+ * alerts sent about it stay with the families, no longer tied to it.
+ * Callers check the permission and the typed confirmation.
+ *
+ * @param object $event  Event row.
+ * @param string $reason Optional note for the log.
+ * @return bool
+ */
+function chkm_force_delete_event( $event, $reason = '' ) {
+	$details = array(
+		'title'         => $event->title,
+		'status'        => $event->status,
+		'checked_in'    => count( chkm_get_open_checkins( (int) $event->id ) ),
+		'checkins'      => chkm_count_event_attendance( $event->id ),
+		'registrations' => chkm_count_event_rows( 'registrations', (int) $event->id ),
+	);
+	if ( '' !== trim( $reason ) ) {
+		$details['reason'] = mb_substr( sanitize_text_field( $reason ), 0, 200 );
+	}
+	if ( ! chkm_delete_event_rows( $event, true ) ) {
+		return false;
+	}
+	chkm_log( 'activity_force_deleted', (int) $event->workspace_id, 'event', (int) $event->id, $details );
+	return true;
+}
+
+/**
+ * Rows in a table that belong to an activity.
+ *
+ * @param string $table    Table key for chkm_table().
+ * @param int    $event_id Event id.
+ * @return int
+ */
+function chkm_count_event_rows( $table, $event_id ) {
+	global $wpdb;
+	$t = chkm_table( $table );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table().
+	return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$t} WHERE event_id = %d", absint( $event_id ) ) );
+}
+
+/**
+ * Remove an activity and what hangs off it.
+ *
+ * @param object $event   Event row.
+ * @param bool   $history Also delete check-ins, registrations and slips.
+ * @return bool Whether the activity row was deleted.
+ */
+function chkm_delete_event_rows( $event, $history ) {
+	global $wpdb;
+	$id    = absint( $event->id );
+	$where = array( 'event_id' => $id );
+	foreach ( array( 'positions', 'assignments', 'room_staff' ) as $table ) {
+		$wpdb->delete( chkm_table( $table ), $where );
+	}
+	if ( $history ) {
+		foreach ( array( 'attendance', 'slips', 'registration_people', 'registrations' ) as $table ) {
+			$wpdb->delete( chkm_table( $table ), $where );
+		}
+	}
+	// Messages, alerts and stations outlive the activity, tied to none.
+	$wpdb->update( chkm_table( 'stations' ), array( 'event_id' => null ), $where );
+	foreach ( array( 'conversations', 'alerts' ) as $table ) {
+		$wpdb->update( chkm_table( $table ), array( 'event_id' => 0 ), $where );
+	}
+	$wpdb->update( chkm_table( 'broadcasts' ), array( 'event_id' => null ), $where );
+	$ok = (bool) $wpdb->delete( chkm_table( 'events' ), array( 'id' => $id ) );
+	/**
+	 * An activity was deleted.
+	 *
+	 * @param object $event   The deleted event row.
+	 * @param bool   $history Whether its history was deleted too.
+	 */
+	do_action( 'chkm_event_deleted', $event, $history );
+	return $ok;
+}
+
+/**
+ * Titles of a workspace's deleted activities whose history was kept, from the
+ * log, as "Title (deleted)", so reports can still name them.
+ *
+ * @param int $workspace_id Workspace id.
+ * @return array<int, string> Event id => label.
+ */
+function chkm_deleted_event_titles( $workspace_id ) {
+	global $wpdb;
+	$log = chkm_table( 'audit_log' );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table().
+	$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT object_id, details FROM {$log} WHERE workspace_id = %d AND action = 'activity_deleted' AND object_type = 'event'", absint( $workspace_id ) ) );
+	$out  = array();
+	foreach ( $rows as $row ) {
+		$details = json_decode( (string) $row->details, true );
+		$title   = is_array( $details ) && isset( $details['title'] ) ? (string) $details['title'] : '';
+		/* translators: %s: name of an activity that was deleted */
+		$out[ (int) $row->object_id ] = sprintf( __( '%s (deleted)', 'checkmate-checkin' ), '' !== $title ? $title : __( 'Activity', 'checkmate-checkin' ) );
+	}
+	return $out;
+}
+
+/**
+ * Whether a typed confirmation matches a name: same text, ignoring case and
+ * extra spaces.
+ *
+ * @param string $typed What the person typed.
+ * @param string $name  The activity or workspace name.
+ * @return bool
+ */
+function chkm_typed_name_matches( $typed, $name ) {
+	$norm = static function ( $text ) {
+		return mb_strtolower( trim( (string) preg_replace( '/\s+/u', ' ', (string) $text ) ) );
+	};
+	return '' !== $norm( $name ) && $norm( $typed ) === $norm( $name );
 }
 
 /** The site's time zone, for event dates typed and shown in the admin. */

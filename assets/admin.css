@@ -695,3 +695,21 @@
 .chkm-import-cancel {
 	color: #b32d2e;
 }
+
+.chkm-force-delete {
+	margin-top: 16px;
+	max-width: 720px;
+	padding: 8px 16px;
+	border: 1px solid #d63638;
+	border-radius: 4px;
+}
+
+.chkm-force-delete summary {
+	cursor: pointer;
+	color: #b32d2e;
+	font-weight: 600;
+}
+
+.chkm-delete-steps {
+	margin: 4px 0 12px 4px;
+}

@@ -8,9 +8,9 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-13T17:20:41+00:00\n"
-"Project-Id-Version: CheckMate 0.1.0-beta.13\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/checkmate-checkin\n"
+"POT-Creation-Date: 2026-12-13T20:30:06+00:00\n"
+"Project-Id-Version: CheckMate 0.1.0-beta.14\n"
+"Report-Msgid-Bugs-To: https://github.com/qrussell/checkmate-checkin/issues\n"
 "X-Domain: checkmate-checkin\n"
 "X-Generator: WP-CLI 3.0.1\n"
 
@@ -50,15 +50,15 @@ msgid "Draft"
 msgstr ""
 
 #: admin/events.php:32
-#: admin/events.php:296
-#: admin/events.php:320
+#: admin/events.php:340
+#: admin/events.php:364
 #: admin/settings.php:361
 #: public/app.php:991
 msgid "Open"
 msgstr ""
 
 #: admin/events.php:33
-#: admin/events.php:297
+#: admin/events.php:341
 #: public/app.php:991
 msgid "Closed"
 msgstr ""
@@ -95,92 +95,104 @@ msgstr ""
 msgid "You are not allowed to do that."
 msgstr ""
 
-#: admin/events.php:256
+#: admin/events.php:297
 msgid "Activity created. Its QR code is below."
 msgstr ""
 
-#: admin/events.php:257
+#: admin/events.php:298
 msgid "Activity saved."
 msgstr ""
 
-#: admin/events.php:258
-msgid "Activity deleted."
-msgstr ""
-
-#: admin/events.php:259
-msgid "A new secret URL was made for this activity. Print or download the new QR code: the old one no longer works."
-msgstr ""
-
-#: admin/events.php:260
-msgid "Give the activity a name."
-msgstr ""
-
-#: admin/events.php:261
-msgid "This activity has check-ins, so it was kept. Set it to Closed instead."
-msgstr ""
-
-#: admin/events.php:262
-msgid "The activity could not be saved."
-msgstr ""
-
-#: admin/events.php:263
-msgid "This event has a new sign-up link. The old link, and links already sent to people who registered, no longer work."
-msgstr ""
-
-#: admin/events.php:264
-msgid "Registration cancelled. The person was told, and anyone who now fits was moved off the waitlist."
-msgstr ""
-
-#: admin/events.php:294
-msgid "Off"
-msgstr ""
-
-#: admin/events.php:295
-msgid "Not open yet"
+#: admin/events.php:299
+msgid "Activity deleted. Its check-in history is kept in Reports."
 msgstr ""
 
 #: admin/events.php:300
+msgid "Activity deleted with all its check-ins, registrations and permission slips. This was recorded in the workspace log."
+msgstr ""
+
+#: admin/events.php:301
+msgid "Someone is still checked in to this activity, so it was kept. Check everyone out on Who's here, set it to Closed, then delete it."
+msgstr ""
+
+#: admin/events.php:302
+msgid "Nothing was deleted: type the activity's name exactly to confirm."
+msgstr ""
+
+#: admin/events.php:303
+msgid "A new secret URL was made for this activity. Print or download the new QR code: the old one no longer works."
+msgstr ""
+
+#: admin/events.php:304
+msgid "Give the activity a name."
+msgstr ""
+
+#: admin/events.php:305
+msgid "Only a Closed activity can be deleted. Set Status to Closed and save, then delete it."
+msgstr ""
+
+#: admin/events.php:306
+msgid "The activity could not be saved."
+msgstr ""
+
+#: admin/events.php:307
+msgid "This event has a new sign-up link. The old link, and links already sent to people who registered, no longer work."
+msgstr ""
+
+#: admin/events.php:308
+msgid "Registration cancelled. The person was told, and anyone who now fits was moved off the waitlist."
+msgstr ""
+
+#: admin/events.php:338
+msgid "Off"
+msgstr ""
+
+#: admin/events.php:339
+msgid "Not open yet"
+msgstr ""
+
+#: admin/events.php:344
 msgid "Registrations"
 msgstr ""
 
 #. translators: 1: registration state, 2: people confirmed, 3: capacity text, 4: people waitlisted
-#: admin/events.php:306
+#: admin/events.php:350
 #, php-format
 msgid "Registration: %1$s. Confirmed: %2$d%3$s. Waitlist: %4$d."
 msgstr ""
 
-#: admin/events.php:317
+#: admin/events.php:361
 msgid "Sign-up link"
 msgstr ""
 
 #. translators: %s: shortcode
-#: admin/events.php:327
+#: admin/events.php:371
 #, php-format
 msgid "Share this link (it does not open check-in), or put the form on any page with %s."
 msgstr ""
 
-#: admin/events.php:339
+#: admin/events.php:383
 msgid "Make a new sign-up link? The old link and the links already sent to people who registered stop working."
 msgstr ""
 
-#: admin/events.php:339
+#: admin/events.php:383
 msgid "Make a new sign-up link"
 msgstr ""
 
-#: admin/events.php:346
+#: admin/events.php:390
 msgid "No registrations yet."
 msgstr ""
 
-#: admin/events.php:351
+#: admin/events.php:395
 #: admin/households.php:335
 #: admin/households.php:368
 #: admin/households.php:442
-#: admin/reports.php:234
-#: admin/reports.php:256
-#: admin/reports.php:588
+#: admin/reports.php:235
+#: admin/reports.php:257
+#: admin/reports.php:590
 #: admin/settings.php:108
 #: admin/settings.php:109
-#: admin/workspaces.php:1183
+#: admin/workspaces.php:1199
 #: includes/privacy.php:499
 #: includes/reports.php:426
 #: public/app-nav.php:255
@@ -188,19 +200,19 @@ msgstr ""
 msgid "People"
 msgstr ""
 
-#: admin/events.php:352
+#: admin/events.php:396
 #: admin/households.php:370
 #: includes/privacy.php:495
 msgid "Contact"
 msgstr ""
 
-#: admin/events.php:353
-#: admin/events.php:516
-#: admin/events.php:696
+#: admin/events.php:397
+#: admin/events.php:560
+#: admin/events.php:740
 #: admin/organizations.php:333
-#: admin/reports.php:584
-#: admin/workspaces.php:977
-#: admin/workspaces.php:1601
+#: admin/reports.php:586
+#: admin/workspaces.php:993
+#: admin/workspaces.php:1654
 #: includes/privacy.php:498
 #: includes/privacy.php:535
 #: includes/reports.php:379
@@ -208,65 +220,65 @@ msgstr ""
 msgid "Status"
 msgstr ""
 
-#: admin/events.php:354
+#: admin/events.php:398
 #: admin/households.php:367
 #: public/account.php:1074
 msgid "Code"
 msgstr ""
 
-#: admin/events.php:358
-#: admin/reports.php:259
-#: admin/reports.php:590
+#: admin/events.php:402
+#: admin/reports.php:260
+#: admin/reports.php:592
 #: includes/reports.php:379
 #: includes/reports.php:426
 #: public/app.php:996
 msgid "Registered"
 msgstr ""
 
-#: admin/events.php:359
+#: admin/events.php:403
 #: admin/households.php:482
 #: admin/households.php:508
 #: admin/organizations.php:334
 #: admin/volunteers.php:167
-#: admin/workspaces.php:881
-#: admin/workspaces.php:941
-#: admin/workspaces.php:1483
-#: admin/workspaces.php:1780
-#: admin/workspaces.php:1809
+#: admin/workspaces.php:897
+#: admin/workspaces.php:957
+#: admin/workspaces.php:1499
+#: admin/workspaces.php:1833
+#: admin/workspaces.php:1862
 #: includes/workspace-branding.php:398
 #: public/app-users.php:386
 msgid "Actions"
 msgstr ""
 
-#: admin/events.php:407
+#: admin/events.php:451
 msgid "Cancel this registration? The person will be told."
 msgstr ""
 
-#: admin/events.php:407
+#: admin/events.php:451
 #: admin/transfer.php:215
 msgid "Cancel"
 msgstr ""
 
-#: admin/events.php:421
+#: admin/events.php:465
 #: includes/reports.php:387
 msgid "Confirmed"
 msgstr ""
 
-#: admin/events.php:422
-#: admin/reports.php:260
+#: admin/events.php:466
+#: admin/reports.php:261
 #: includes/reports.php:388
 #: public/app.php:997
 msgid "Waitlist"
 msgstr ""
 
-#: admin/events.php:423
+#: admin/events.php:467
 #: includes/reports.php:389
 msgid "Cancelled"
 msgstr ""
 
-#: admin/events.php:472
-#: admin/reports.php:247
-#: admin/reports.php:585
+#: admin/events.php:516
+#: admin/reports.php:248
+#: admin/reports.php:587
 #: admin/settings.php:82
 #: admin/settings.php:83
 #: admin/transfer.php:180
@@ -274,33 +286,34 @@ msgstr ""
 msgid "Activities"
 msgstr ""
 
-#: admin/events.php:484
-#: admin/events.php:588
+#: admin/events.php:528
+#: admin/events.php:632
 msgid "Add activity"
 msgstr ""
 
-#: admin/events.php:490
+#: admin/events.php:534
 msgid "Activities belong to a workspace, and there are none you can manage yet."
 msgstr ""
 
-#: admin/events.php:492
+#: admin/events.php:536
 msgid "Add a workspace"
 msgstr ""
 
-#: admin/events.php:499
-#: admin/workspaces.php:1055
-#: admin/workspaces.php:1210
+#: admin/events.php:543
+#: admin/workspaces.php:1071
+#: admin/workspaces.php:1226
 #: public/app-nav.php:278
 msgid "All workspaces"
 msgstr ""
 
-#: admin/events.php:507
+#: admin/events.php:551
 msgid "No activities yet. Add one to get its check-in QR code."
 msgstr ""
 
-#: admin/events.php:512
-#: admin/reports.php:253
-#: admin/reports.php:321
+#: admin/events.php:556
+#: admin/reports.php:254
+#: admin/reports.php:322
+#: includes/events.php:447
 #: includes/offline.php:573
 #: includes/privacy.php:494
 #: includes/privacy.php:514
@@ -313,12 +326,12 @@ msgstr ""
 msgid "Activity"
 msgstr ""
 
-#: admin/events.php:513
-#: admin/events.php:648
+#: admin/events.php:557
+#: admin/events.php:692
 #: admin/organizations.php:331
-#: admin/reports.php:580
-#: admin/workspaces.php:939
-#: admin/workspaces.php:972
+#: admin/reports.php:582
+#: admin/workspaces.php:955
+#: admin/workspaces.php:988
 #: includes/privacy.php:399
 #: includes/reports.php:426
 #: includes/workspace-branding.php:396
@@ -327,71 +340,71 @@ msgstr ""
 msgid "Workspace"
 msgstr ""
 
-#: admin/events.php:514
-#: admin/workspaces.php:2165
+#: admin/events.php:558
+#: admin/workspaces.php:2218
 #: includes/privacy.php:594
 #: includes/privacy.php:615
 msgid "When"
 msgstr ""
 
-#: admin/events.php:515
-#: admin/events.php:659
+#: admin/events.php:559
+#: admin/events.php:703
 #: admin/households.php:149
 #: admin/households.php:454
 #: admin/households.php:478
 #: admin/organizations.php:286
 #: admin/organizations.php:317
-#: admin/workspaces.php:1317
-#: admin/workspaces.php:1597
+#: admin/workspaces.php:1333
+#: admin/workspaces.php:1650
 #: includes/reports.php:332
 #: includes/reports.php:379
 #: includes/reports.php:426
 msgid "Type"
 msgstr ""
 
-#: admin/events.php:573
+#: admin/events.php:617
 msgid "There is no active workspace you can add activities to."
 msgstr ""
 
-#: admin/events.php:590
+#: admin/events.php:634
 msgid "All activities"
 msgstr ""
 
-#: admin/events.php:597
+#: admin/events.php:641
 msgid "Check-in QR code"
 msgstr ""
 
-#: admin/events.php:598
+#: admin/events.php:642
 msgid "People scan this code to check in to this activity only. Print poster makes a sign in your colors, with your logo and pictures that fit the activity, to print or save as PDF."
 msgstr ""
 
 #. translators: 1: people here now, 2: check-ins, 3: check-outs
-#: admin/events.php:606
+#: admin/events.php:650
 #, php-format
 msgid "Here now: %1$d. Check-ins: %2$d. Check-outs: %3$d."
 msgstr ""
 
-#: admin/events.php:614
+#: admin/events.php:658
 msgid "Open Who's here (check people out from a phone or tablet)"
 msgstr ""
 
-#: admin/events.php:632
+#: admin/events.php:676
 #: admin/households.php:558
 #: includes/privacy.php:596
 #: public/checkin.php:2407
 msgid "Details"
 msgstr ""
 
-#: admin/events.php:643
+#: admin/events.php:687
 #: admin/households.php:504
 #: admin/households.php:544
 #: admin/organizations.php:284
 #: admin/organizations.php:313
-#: admin/reports.php:319
+#: admin/reports.php:320
 #: admin/setup.php:525
-#: admin/workspaces.php:1076
-#: admin/workspaces.php:1313
-#: admin/workspaces.php:1958
+#: admin/workspaces.php:1092
+#: admin/workspaces.php:1329
+#: admin/workspaces.php:2011
 #: includes/privacy.php:446
 #: includes/privacy.php:466
 #: includes/reports.php:332
@@ -400,182 +413,242 @@ msgstr ""
 msgid "Name"
 msgstr ""
 
-#: admin/events.php:673
+#: admin/events.php:717
 msgid "Starts"
 msgstr ""
 
-#: admin/events.php:677
+#: admin/events.php:721
 msgid "Ends"
 msgstr ""
 
 #. translators: %s: time zone name
-#: admin/events.php:679
+#: admin/events.php:723
 #, php-format
 msgid "Times are in the site time zone (%s)."
 msgstr ""
 
-#: admin/events.php:682
+#: admin/events.php:726
 msgid "Repeats"
 msgstr ""
 
-#: admin/events.php:683
+#: admin/events.php:727
 msgid "Every week, on the day and at the time it starts"
 msgstr ""
 
-#: admin/events.php:684
+#: admin/events.php:728
 msgid "One activity with one QR code for every week, such as Sunday school. Check-in opens on that weekday, and each week's Who's here starts empty."
 msgstr ""
 
-#: admin/events.php:687
+#: admin/events.php:731
 msgid "Location"
 msgstr ""
 
-#: admin/events.php:691
-#: admin/workspaces.php:1437
-#: admin/workspaces.php:1477
+#: admin/events.php:735
+#: admin/workspaces.php:1453
+#: admin/workspaces.php:1493
 msgid "Capacity"
 msgstr ""
 
-#: admin/events.php:693
+#: admin/events.php:737
 msgid "Leave empty for no limit."
 msgstr ""
 
-#: admin/events.php:703
+#: admin/events.php:747
 msgid "Only open activities take check-ins."
 msgstr ""
 
-#: admin/events.php:708
+#: admin/events.php:752
 msgid "Check-in rules"
 msgstr ""
 
-#: admin/events.php:711
+#: admin/events.php:755
 msgid "People can check in and out with the QR code"
 msgstr ""
 
-#: admin/events.php:713
+#: admin/events.php:757
 msgid "Guests can check in and register without an account"
 msgstr ""
 
-#: admin/events.php:715
+#: admin/events.php:759
 msgid "Secure check-out: hand out a pickup code at check-in and require it (or a signed-in household adult) at check-out"
 msgstr ""
 
-#: admin/events.php:718
+#: admin/events.php:762
 msgid "Scan at the classroom door"
 msgstr ""
 
-#: admin/events.php:724
+#: admin/events.php:768
 msgid "Staff receive children at the room door from Who's here or by scanning the family's pass. Kiosks and staff phones at a door count as received; see \"Where is this kiosk?\" when you make a station."
 msgstr ""
 
-#: admin/events.php:727
+#: admin/events.php:771
 msgid "Who checks people in"
 msgstr ""
 
-#: admin/events.php:733
+#: admin/events.php:777
 msgid "With an attendant, families' phones show their pass instead of check-in buttons, and the attendant scans it, chooses who is here and checks them in. At pickup the attendant scans the family's pickup code. Families on their phones: families check themselves in and out with the app."
 msgstr ""
 
-#: admin/events.php:736
+#: admin/events.php:780
 msgid "Rules for modules this workspace has switched off are hidden."
 msgstr ""
 
-#: admin/events.php:743
+#: admin/events.php:787
 msgid "Screening questions"
 msgstr ""
 
-#: admin/events.php:747
+#: admin/events.php:791
 msgid "Optional yes or no questions asked at every check-in, one per line. A Yes answer stops the check-in; add \"| no\" after a question when a No answer should stop it. Families are asked to see a staff member, and staff can let them in. Only the result is kept, for the days set under CheckMate → Settings."
 msgstr ""
 
-#: admin/events.php:751
+#: admin/events.php:795
 #: includes/slips.php:264
 msgid "Permission slip"
 msgstr ""
 
-#: admin/events.php:753
+#: admin/events.php:797
 msgid "I give permission for my child to take part in this activity, including the trip to the park. In an emergency, staff may seek medical treatment for my child."
 msgstr ""
 
-#: admin/events.php:754
+#: admin/events.php:798
 msgid "Optional. When filled in, a parent signs it on their phone (typing their name) the first time each child checks in to this activity, and again if you change the text. Staff see on Who's here who signed, and can check a child in without it."
 msgstr ""
 
-#: admin/events.php:764
+#: admin/events.php:808
 #: includes/workspaces.php:124
 msgid "Registration"
 msgstr ""
 
-#: admin/events.php:767
+#: admin/events.php:811
 msgid "Sign-up"
 msgstr ""
 
-#: admin/events.php:769
+#: admin/events.php:813
 msgid "People can register ahead of time"
 msgstr ""
 
-#: admin/events.php:770
+#: admin/events.php:814
 msgid "When the event is full, put new registrations on a waitlist"
 msgstr ""
 
-#: admin/events.php:771
+#: admin/events.php:815
 msgid "Capacity above limits how many people can be confirmed."
 msgstr ""
 
-#: admin/events.php:775
+#: admin/events.php:819
 msgid "Registration opens"
 msgstr ""
 
-#: admin/events.php:777
+#: admin/events.php:821
 msgid "Leave empty to open now."
 msgstr ""
 
-#: admin/events.php:780
+#: admin/events.php:824
 msgid "Registration closes"
 msgstr ""
 
-#: admin/events.php:782
+#: admin/events.php:826
 msgid "Leave empty to close when the event ends (or starts, if it has no end)."
 msgstr ""
 
-#: admin/events.php:785
+#: admin/events.php:829
 msgid "Questions"
 msgstr ""
 
-#: admin/events.php:788
+#: admin/events.php:832
 msgid "Optional. One question per line: Question | type | required | choices. Types: text, textarea, email, phone, number, select (list the choices, separated by commas), checkbox."
 msgstr ""
 
-#: admin/events.php:792
+#: admin/events.php:836
 msgid "Confirmation note"
 msgstr ""
 
-#: admin/events.php:794
+#: admin/events.php:838
 msgid "Optional. Added to the confirmation email and page, e.g. what to bring or where to park."
 msgstr ""
 
-#: admin/events.php:797
+#: admin/events.php:841
 msgid "Reminder"
 msgstr ""
 
-#: admin/events.php:804
+#: admin/events.php:848
 msgid "Confirmed registrations get a reminder by email, or by text message when that is how they asked to be contacted. A weekly activity sends one before each week."
 msgstr ""
 
-#: admin/events.php:814
+#: admin/events.php:858
 msgid "Create activity"
 msgstr ""
 
-#: admin/events.php:814
+#: admin/events.php:858
 msgid "Save activity"
 msgstr ""
 
-#: admin/events.php:832
+#: admin/events.php:888
+#: admin/events.php:910
 msgid "Delete activity"
 msgstr ""
 
-#: admin/events.php:833
-msgid "Only activities with no check-ins can be deleted."
+#: admin/events.php:895
+msgid "To delete this activity:"
+msgstr ""
+
+#. translators: %d: number of people still checked in
+#: admin/events.php:901
+#, php-format
+msgid "Check everyone out: %d person is still checked in."
+msgid_plural "Check everyone out: %d people are still checked in."
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/events.php:903
+msgid "Everyone is checked out."
+msgstr ""
+
+#: admin/events.php:907
+msgid "Set Status to Closed above and save."
+msgstr ""
+
+#: admin/events.php:910
+msgid "Delete this activity? Its check-in history stays in Reports."
+msgstr ""
+
+#: admin/events.php:914
+msgid "Its check-in history, registrations and signed permission slips are kept in Reports."
+msgstr ""
+
+#: admin/events.php:916
+msgid "Only Closed activities with nobody checked in can be deleted."
+msgstr ""
+
+#: admin/events.php:923
+msgid "Delete everything (workspace admins and owners only)"
+msgstr ""
+
+#: admin/events.php:930
+msgid "Deletes this activity now, even if it is open or people are checked in, with all its check-ins, registrations, signed permission slips and volunteer schedule. This can't be undone. Messages and urgent alerts sent about it stay with the families. Who did it, and how much was deleted, is kept in the workspace log."
+msgstr ""
+
+#. translators: %d: number of people still checked in
+#: admin/events.php:935
+#, php-format
+msgid "%d person is still checked in. Their check-in will be deleted, and nobody will be able to check them out."
+msgid_plural "%d people are still checked in. Their check-ins will be deleted, and nobody will be able to check them out."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: activity name
+#: admin/events.php:943
+#, php-format
+msgid "Type the activity's name, %s, to confirm"
+msgstr ""
+
+#: admin/events.php:949
+#: admin/workspaces.php:1607
+msgid "Reason (optional, kept in the log)"
+msgstr ""
+
+#: admin/events.php:952
+msgid "Delete activity and all its history"
 msgstr ""
 
 #: admin/households.php:149
@@ -608,7 +681,7 @@ msgstr ""
 #: admin/households.php:408
 #: admin/households.php:563
 #: admin/households.php:569
-#: admin/workspaces.php:1768
+#: admin/workspaces.php:1821
 #: includes/door-check.php:73
 #: includes/import.php:45
 #: includes/privacy.php:413
@@ -737,8 +810,8 @@ msgstr ""
 
 #: admin/households.php:235
 #: admin/organizations.php:373
-#: admin/workspaces.php:952
-#: admin/workspaces.php:1678
+#: admin/workspaces.php:968
+#: admin/workspaces.php:1731
 #: includes/workspace-branding.php:412
 msgid "Approve"
 msgstr ""
@@ -829,13 +902,13 @@ msgid "You have changes to this household that are not saved yet."
 msgstr ""
 
 #: admin/households.php:293
-#: admin/workspaces.php:1472
+#: admin/workspaces.php:1488
 msgid "Removed when you save."
 msgstr ""
 
 #: admin/households.php:294
 #: admin/volunteers.php:160
-#: admin/workspaces.php:1472
+#: admin/workspaces.php:1488
 msgid "Undo"
 msgstr ""
 
@@ -871,10 +944,10 @@ msgstr ""
 
 #: admin/households.php:369
 #: admin/organizations.php:332
-#: admin/workspaces.php:940
-#: admin/workspaces.php:976
-#: admin/workspaces.php:1084
-#: admin/workspaces.php:1587
+#: admin/workspaces.php:956
+#: admin/workspaces.php:992
+#: admin/workspaces.php:1100
+#: admin/workspaces.php:1640
 #: public/app-users.php:371
 msgid "Owner"
 msgstr ""
@@ -950,9 +1023,9 @@ msgstr ""
 #: admin/organizations.php:396
 #: admin/volunteers.php:153
 #: admin/volunteers.php:262
-#: admin/workspaces.php:1461
-#: admin/workspaces.php:1463
-#: admin/workspaces.php:1841
+#: admin/workspaces.php:1477
+#: admin/workspaces.php:1479
+#: admin/workspaces.php:1894
 #: public/app-member.php:385
 #: public/app-push.php:110
 #: public/checkin.php:2826
@@ -1020,7 +1093,7 @@ msgid "Account email (optional)"
 msgstr ""
 
 #: admin/households.php:551
-#: admin/workspaces.php:1758
+#: admin/workspaces.php:1811
 #: public/app-member.php:400
 #: public/checkin.php:2840
 #: public/checkin.php:2872
@@ -1334,7 +1407,7 @@ msgid "This organization was not found."
 msgstr ""
 
 #: admin/organizations.php:155
-#: admin/workspaces.php:646
+#: admin/workspaces.php:660
 #: public/account.php:227
 #: public/account.php:321
 msgid "Unknown request."
@@ -1361,7 +1434,7 @@ msgid "That person is already an admin of this organization."
 msgstr ""
 
 #: admin/organizations.php:166
-#: admin/workspaces.php:673
+#: admin/workspaces.php:687
 msgid "Workspace approved. It is live now."
 msgstr ""
 
@@ -1374,17 +1447,17 @@ msgid "Only an organization with no workspaces, other than the main one, can be 
 msgstr ""
 
 #: admin/organizations.php:169
-#: admin/workspaces.php:684
+#: admin/workspaces.php:700
 msgid "Give it a name."
 msgstr ""
 
 #: admin/organizations.php:170
-#: admin/workspaces.php:685
+#: admin/workspaces.php:701
 msgid "No account has that username or email. The person needs an account first."
 msgstr ""
 
 #: admin/organizations.php:171
-#: admin/workspaces.php:706
+#: admin/workspaces.php:722
 msgid "That could not be saved."
 msgstr ""
 
@@ -1401,13 +1474,13 @@ msgid "Each organization has its own admins, who add and run its workspaces and 
 msgstr ""
 
 #: admin/organizations.php:246
-#: admin/reports.php:582
+#: admin/reports.php:584
 #: admin/setup.php:69
-#: admin/workspaces.php:974
-#: admin/workspaces.php:1093
-#: admin/workspaces.php:1323
-#: admin/workspaces.php:1592
-#: admin/workspaces.php:1623
+#: admin/workspaces.php:990
+#: admin/workspaces.php:1109
+#: admin/workspaces.php:1339
+#: admin/workspaces.php:1645
+#: admin/workspaces.php:1676
 #: includes/posters.php:1747
 #: includes/reports.php:426
 msgid "Organization"
@@ -1422,14 +1495,14 @@ msgstr ""
 #: admin/settings.php:74
 #: admin/settings.php:75
 #: admin/transfer.php:178
-#: admin/workspaces.php:785
+#: admin/workspaces.php:801
 #: public/app-users.php:358
 msgid "Workspaces"
 msgstr ""
 
 #: admin/organizations.php:249
 #: admin/users.php:123
-#: admin/workspaces.php:935
+#: admin/workspaces.php:951
 #: includes/users.php:33
 #: public/app-users.php:137
 msgid "Waiting for approval"
@@ -1468,8 +1541,8 @@ msgid "Add one"
 msgstr ""
 
 #: admin/organizations.php:358
-#: admin/workspaces.php:852
-#: admin/workspaces.php:1009
+#: admin/workspaces.php:868
+#: admin/workspaces.php:1025
 msgid "Draft, waiting for approval"
 msgstr ""
 
@@ -1480,13 +1553,13 @@ msgid "Started by %s"
 msgstr ""
 
 #: admin/organizations.php:364
-#: admin/workspaces.php:846
-#: admin/workspaces.php:1010
+#: admin/workspaces.php:862
+#: admin/workspaces.php:1026
 msgid "Archived"
 msgstr ""
 
 #: admin/organizations.php:364
-#: admin/workspaces.php:1008
+#: admin/workspaces.php:1024
 msgid "Live"
 msgstr ""
 
@@ -1503,8 +1576,8 @@ msgid "No organization admins yet. Administrators and CheckMate Managers run it 
 msgstr ""
 
 #: admin/organizations.php:410
-#: admin/workspaces.php:1614
-#: admin/workspaces.php:1755
+#: admin/workspaces.php:1667
+#: admin/workspaces.php:1808
 msgid "Username or email"
 msgstr ""
 
@@ -1514,7 +1587,7 @@ msgstr ""
 
 #: admin/organizations.php:416
 #: admin/volunteers.php:151
-#: admin/workspaces.php:893
+#: admin/workspaces.php:909
 msgid "Delete"
 msgstr ""
 
@@ -1578,18 +1651,18 @@ msgid "Week of"
 msgstr ""
 
 #: admin/reports.php:149
-#: admin/reports.php:226
-#: admin/reports.php:255
-#: admin/reports.php:297
-#: admin/reports.php:587
+#: admin/reports.php:227
+#: admin/reports.php:256
+#: admin/reports.php:298
+#: admin/reports.php:589
 #: includes/reports.php:426
 #: public/app.php:994
 msgid "Check-ins"
 msgstr ""
 
 #: admin/reports.php:150
-#: admin/reports.php:235
-#: admin/reports.php:589
+#: admin/reports.php:236
+#: admin/reports.php:591
 #: includes/reports.php:426
 msgid "First-time"
 msgstr ""
@@ -1606,144 +1679,144 @@ msgstr ""
 msgid "%1$d of %2$d (%3$d%%) on %4$s"
 msgstr ""
 
-#: admin/reports.php:222
+#: admin/reports.php:223
 msgid "This range has more check-ins than one report reads. Choose fewer dates for exact numbers."
 msgstr ""
 
 #. translators: 1: children, 2: adults
-#: admin/reports.php:230
+#: admin/reports.php:231
 #, php-format
 msgid "%1$d children, %2$d adults"
 msgstr ""
 
-#: admin/reports.php:234
+#: admin/reports.php:235
 msgid "Each counted once"
 msgstr ""
 
-#: admin/reports.php:235
+#: admin/reports.php:236
 msgid "First check-in in this workspace"
 msgstr ""
 
-#: admin/reports.php:236
+#: admin/reports.php:237
 msgid "Average per session"
 msgstr ""
 
 #. translators: %d: number of sessions
-#: admin/reports.php:240
+#: admin/reports.php:241
 #, php-format
 msgid "%d session"
 msgid_plural "%d sessions"
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/reports.php:249
+#: admin/reports.php:250
 msgid "No check-ins in these dates, and no open activities."
 msgstr ""
 
-#: admin/reports.php:254
-#: admin/reports.php:586
+#: admin/reports.php:255
+#: admin/reports.php:588
 #: includes/reports.php:426
 msgid "Sessions"
 msgstr ""
 
-#: admin/reports.php:257
-#: admin/reports.php:298
+#: admin/reports.php:258
+#: admin/reports.php:299
 msgid "Busiest session"
 msgstr ""
 
-#: admin/reports.php:293
+#: admin/reports.php:294
 #: admin/transfer.php:179
-#: admin/workspaces.php:1189
+#: admin/workspaces.php:1205
 #: public/checkin.php:2282
 msgid "Rooms"
 msgstr ""
 
-#: admin/reports.php:296
+#: admin/reports.php:297
 #: includes/labels.php:156
 #: includes/reports.php:332
 msgid "Room"
 msgstr ""
 
-#: admin/reports.php:313
+#: admin/reports.php:314
 msgid "First-time guests"
 msgstr ""
 
-#: admin/reports.php:315
+#: admin/reports.php:316
 msgid "Nobody checked in here for the first time in these dates."
 msgstr ""
 
-#: admin/reports.php:320
+#: admin/reports.php:321
 msgid "First came"
 msgstr ""
 
-#: admin/reports.php:334
+#: admin/reports.php:335
 msgid "The 50 most recent. The attendance download marks every first-time check-in."
 msgstr ""
 
-#: admin/reports.php:339
+#: admin/reports.php:340
 msgid "How people checked in"
 msgstr ""
 
-#: admin/reports.php:348
+#: admin/reports.php:349
 msgid "Download"
 msgstr ""
 
-#: admin/reports.php:350
+#: admin/reports.php:351
 msgid "Downloads are not available with emergency access."
 msgstr ""
 
-#: admin/reports.php:353
-#: admin/reports.php:386
+#: admin/reports.php:354
+#: admin/reports.php:387
 msgid "Attendance (CSV)"
 msgstr ""
 
-#: admin/reports.php:355
+#: admin/reports.php:356
 msgid "Registrations made in these dates (CSV)"
 msgstr ""
 
-#: admin/reports.php:362
+#: admin/reports.php:363
 msgid "Files include phone and email. Each download is recorded in the Log. Keep the files somewhere safe and delete them when you are done."
 msgstr ""
 
-#: admin/reports.php:363
+#: admin/reports.php:364
 msgid "Files leave out phone and email, because your role does not include contact details. Each download is recorded in the Log."
 msgstr ""
 
-#: admin/reports.php:385
+#: admin/reports.php:386
 msgid "Download:"
 msgstr ""
 
-#: admin/reports.php:388
+#: admin/reports.php:389
 msgid "Registrations (CSV)"
 msgstr ""
 
-#: admin/reports.php:399
+#: admin/reports.php:400
 msgid "Workspace dashboard"
 msgstr ""
 
-#: admin/reports.php:568
+#: admin/reports.php:570
 #: admin/settings.php:90
 #: admin/settings.php:91
 msgid "Reports"
 msgstr ""
 
-#: admin/reports.php:570
+#: admin/reports.php:572
 msgid "Download CSV"
 msgstr ""
 
-#: admin/reports.php:573
+#: admin/reports.php:575
 msgid "Totals for each workspace you oversee or report on. Only numbers are shown here, never names. A workspace's own Dashboard, with names, is open to the people in it whose role includes reports."
 msgstr ""
 
-#: admin/reports.php:576
+#: admin/reports.php:578
 msgid "You do not oversee or report on any workspace."
 msgstr ""
 
-#: admin/reports.php:625
+#: admin/reports.php:627
 msgid "All"
 msgstr ""
 
-#: admin/reports.php:635
+#: admin/reports.php:637
 msgid "People are counted once in each workspace, so the All line can count someone more than once if they came to several workspaces."
 msgstr ""
 
@@ -1753,7 +1826,7 @@ msgid "CheckMate Settings"
 msgstr ""
 
 #: admin/settings.php:117
-#: admin/workspaces.php:1180
+#: admin/workspaces.php:1196
 #: public/app-nav.php:254
 #: public/app-nav.php:287
 msgid "Settings"
@@ -2047,7 +2120,7 @@ msgid "Most self-serve workspaces per person"
 msgstr ""
 
 #: admin/settings.php:664
-#: admin/workspaces.php:1660
+#: admin/workspaces.php:1713
 #: public/app.php:815
 msgid "Emergency access"
 msgstr ""
@@ -2228,12 +2301,12 @@ msgid "Give people CheckMate access under Users → Edit user. It sits beside th
 msgstr ""
 
 #: admin/settings.php:819
-#: admin/workspaces.php:1757
-#: admin/workspaces.php:1770
-#: admin/workspaces.php:1779
-#: admin/workspaces.php:1808
-#: admin/workspaces.php:1828
-#: admin/workspaces.php:1982
+#: admin/workspaces.php:1810
+#: admin/workspaces.php:1823
+#: admin/workspaces.php:1832
+#: admin/workspaces.php:1861
+#: admin/workspaces.php:1881
+#: admin/workspaces.php:2035
 #: includes/privacy.php:400
 msgid "Role"
 msgstr ""
@@ -2430,7 +2503,7 @@ msgid "Families see this name at the top of the app, on check-in screens and in 
 msgstr ""
 
 #: admin/setup.php:529
-#: admin/workspaces.php:1522
+#: admin/workspaces.php:1538
 msgid "Kind"
 msgstr ""
 
@@ -2543,8 +2616,8 @@ msgstr ""
 
 #. translators: %s: room names
 #: admin/setup.php:712
-#: admin/workspaces.php:1875
-#: admin/workspaces.php:1883
+#: admin/workspaces.php:1928
+#: admin/workspaces.php:1936
 #, php-format
 msgid "Rooms: %s"
 msgstr ""
@@ -2847,7 +2920,7 @@ msgid "Set up again on this site: check-in stations, app notifications (families
 msgstr ""
 
 #: admin/transfer.php:214
-#: admin/workspaces.php:1192
+#: admin/workspaces.php:1208
 msgid "Import"
 msgstr ""
 
@@ -2908,7 +2981,7 @@ msgid "Sorry, you are not allowed to do that."
 msgstr ""
 
 #: admin/users.php:19
-#: admin/workspaces.php:1962
+#: admin/workspaces.php:2015
 #: public/checkin.php:3040
 msgid "None"
 msgstr ""
@@ -3035,8 +3108,8 @@ msgstr ""
 
 #: admin/volunteers.php:148
 #: admin/volunteers.php:166
-#: admin/workspaces.php:1458
-#: admin/workspaces.php:1482
+#: admin/workspaces.php:1474
+#: admin/workspaces.php:1498
 msgid "Order"
 msgstr ""
 
@@ -3097,7 +3170,7 @@ msgid "Nobody in this workspace has a role that sees their own shifts."
 msgstr ""
 
 #: admin/volunteers.php:275
-#: admin/workspaces.php:1807
+#: admin/workspaces.php:1860
 msgid "Person"
 msgstr ""
 
@@ -3113,135 +3186,143 @@ msgstr ""
 msgid "This workspace was not found."
 msgstr ""
 
-#: admin/workspaces.php:656
+#: admin/workspaces.php:670
 msgid "Workspace created with its default roles, and you are its owner and Workspace admin. Add people under People, and activities under Activities."
 msgstr ""
 
-#: admin/workspaces.php:657
+#: admin/workspaces.php:671
 msgid "Workspace created. Its owner is its Workspace admin; you see it here by name and status only."
 msgstr ""
 
-#: admin/workspaces.php:658
+#: admin/workspaces.php:672
 msgid "Owner changed. The new owner is a Workspace admin now."
 msgstr ""
 
-#: admin/workspaces.php:659
+#: admin/workspaces.php:673
 msgid "Workspace moved to the other organization."
 msgstr ""
 
-#: admin/workspaces.php:660
+#: admin/workspaces.php:674
 msgid "Write the reason you need to look inside (at least a sentence). It is sent to the owner and kept in the log."
 msgstr ""
 
-#: admin/workspaces.php:661
+#: admin/workspaces.php:675
 msgid "Emergency access is open for one hour. The owner was told why, and it is in the log."
 msgstr ""
 
-#: admin/workspaces.php:662
+#: admin/workspaces.php:676
 msgid "Emergency access ended."
 msgstr ""
 
-#: admin/workspaces.php:663
+#: admin/workspaces.php:677
 msgid "Workspace suspended. Its links and screens are closed to everyone until a site admin lifts it, and its owner was told."
 msgstr ""
 
-#: admin/workspaces.php:664
+#: admin/workspaces.php:678
 msgid "New workspace link made. The old link and its QR codes no longer work."
 msgstr ""
 
-#: admin/workspaces.php:665
+#: admin/workspaces.php:679
 msgid "Rooms saved."
 msgstr ""
 
-#: admin/workspaces.php:666
+#: admin/workspaces.php:680
 msgid "Rooms saved, except a row with no name: give it a name and save again."
 msgstr ""
 
-#: admin/workspaces.php:667
+#: admin/workspaces.php:681
 msgid "Station revoked. That device is not a station any more."
 msgstr ""
 
-#: admin/workspaces.php:668
+#: admin/workspaces.php:682
 msgid "Suspension lifted. The workspace works again."
 msgstr ""
 
-#: admin/workspaces.php:669
+#: admin/workspaces.php:683
 msgid "Request sent. Another admin must approve it before you can look inside; they were emailed."
 msgstr ""
 
-#: admin/workspaces.php:670
+#: admin/workspaces.php:684
 msgid "Approved. They have emergency access for one hour, and the owner was told."
 msgstr ""
 
-#: admin/workspaces.php:671
+#: admin/workspaces.php:685
 msgid "Request declined. They were told."
 msgstr ""
 
-#: admin/workspaces.php:672
+#: admin/workspaces.php:686
 msgid "Draft workspace created, and you are its Workspace admin. Only signed-in people can open it, and kids check-in features stay off, until it is approved. The approvers were told by email."
 msgstr ""
 
-#: admin/workspaces.php:674
+#: admin/workspaces.php:688
 msgid "You have reached the most workspaces you can start yourself. Archive one, or ask a CheckMate Manager."
 msgstr ""
 
-#: admin/workspaces.php:675
+#: admin/workspaces.php:689
 msgid "That role holds permissions you do not have, so you cannot hand it out or change it."
 msgstr ""
 
-#: admin/workspaces.php:676
+#: admin/workspaces.php:690
 msgid "Workspace saved."
 msgstr ""
 
-#: admin/workspaces.php:677
+#: admin/workspaces.php:691
 msgid "Workspace archived. Its links stop working until it is made active again."
 msgstr ""
 
-#: admin/workspaces.php:678
+#: admin/workspaces.php:692
 msgid "Workspace is active again."
 msgstr ""
 
-#: admin/workspaces.php:679
+#: admin/workspaces.php:693
 msgid "Workspace deleted."
 msgstr ""
 
-#: admin/workspaces.php:680
-msgid "This workspace has activities, so it was kept. Archive it instead."
+#: admin/workspaces.php:694
+msgid "This workspace has activities or check-in history, so it was kept. Archive it, or use Delete everything."
 msgstr ""
 
-#: admin/workspaces.php:681
+#: admin/workspaces.php:695
+msgid "Workspace deleted with all its activities and check-in history. This was recorded in the site log."
+msgstr ""
+
+#: admin/workspaces.php:696
+msgid "Nothing was deleted: type the workspace's name exactly to confirm."
+msgstr ""
+
+#: admin/workspaces.php:697
 msgid "Saved as a template. It is offered when adding a workspace."
 msgstr ""
 
-#: admin/workspaces.php:682
+#: admin/workspaces.php:698
 msgid "CheckMate is set up. Here is your first program: check its rooms and activities, and add more programs from Workspaces → Add workspace."
 msgstr ""
 
-#: admin/workspaces.php:683
+#: admin/workspaces.php:699
 msgid "Template deleted."
 msgstr ""
 
-#: admin/workspaces.php:686
+#: admin/workspaces.php:702
 msgid "You cannot change your own role. Ask another Workspace admin, or the person who oversees this workspace to transfer it."
 msgstr ""
 
-#: admin/workspaces.php:687
+#: admin/workspaces.php:703
 msgid "Person added."
 msgstr ""
 
-#: admin/workspaces.php:688
+#: admin/workspaces.php:704
 msgid "Invite sent. They join with this role when they open the link and sign in or create their account."
 msgstr ""
 
-#: admin/workspaces.php:689
+#: admin/workspaces.php:705
 msgid "Invite withdrawn. Its link no longer works."
 msgstr ""
 
-#: admin/workspaces.php:690
+#: admin/workspaces.php:706
 msgid "That email already has an account: add them under Add a person instead."
 msgstr ""
 
-#: admin/workspaces.php:691
+#: admin/workspaces.php:707
 #: includes/accounts.php:622
 #: includes/registration.php:257
 #: public/account.php:937
@@ -3251,456 +3332,456 @@ msgstr ""
 msgid "Enter a valid email address."
 msgstr ""
 
-#: admin/workspaces.php:692
+#: admin/workspaces.php:708
 msgid "Person removed from this workspace."
 msgstr ""
 
-#: admin/workspaces.php:693
+#: admin/workspaces.php:709
 msgid "Role changed."
 msgstr ""
 
-#: admin/workspaces.php:694
+#: admin/workspaces.php:710
 msgid "Rooms saved. On Who's here they see and check out only the children in their rooms."
 msgstr ""
 
-#: admin/workspaces.php:695
+#: admin/workspaces.php:711
 msgid "Roles saved."
 msgstr ""
 
-#: admin/workspaces.php:696
+#: admin/workspaces.php:712
 msgid "Role added. Tick its permissions below and save."
 msgstr ""
 
-#: admin/workspaces.php:697
+#: admin/workspaces.php:713
 msgid "Role deleted."
 msgstr ""
 
-#: admin/workspaces.php:698
+#: admin/workspaces.php:714
 msgid "Default roles, and roles people still hold, cannot be deleted."
 msgstr ""
 
-#: admin/workspaces.php:699
+#: admin/workspaces.php:715
 msgid "Branding saved."
 msgstr ""
 
-#: admin/workspaces.php:700
+#: admin/workspaces.php:716
 msgid "Branding sent for approval. The workspace keeps its current look until it is approved, and you will get an email."
 msgstr ""
 
-#: admin/workspaces.php:701
+#: admin/workspaces.php:717
 msgid "This site does not allow workspaces to have their own branding."
 msgstr ""
 
-#: admin/workspaces.php:702
+#: admin/workspaces.php:718
 #: includes/posters.php:2111
 #: includes/workspace-branding.php:272
 msgid "Choose a PNG, JPG, GIF or WebP image of up to 2 MB."
 msgstr ""
 
-#: admin/workspaces.php:703
+#: admin/workspaces.php:719
 msgid "Request withdrawn."
 msgstr ""
 
-#: admin/workspaces.php:704
+#: admin/workspaces.php:720
 msgid "Branding approved. The workspace shows it now, and the person who asked was told."
 msgstr ""
 
-#: admin/workspaces.php:705
+#: admin/workspaces.php:721
 msgid "Branding declined. The person who asked was told."
 msgstr ""
 
-#: admin/workspaces.php:787
-#: admin/workspaces.php:1054
+#: admin/workspaces.php:803
+#: admin/workspaces.php:1070
 msgid "Add workspace"
 msgstr ""
 
-#: admin/workspaces.php:796
+#: admin/workspaces.php:812
 msgid "Each workspace is one program, such as Sunday school check-in, VBS registration or a volunteer team, with its own activities, links, staff and roles. Households are shared by every workspace."
 msgstr ""
 
-#: admin/workspaces.php:798
+#: admin/workspaces.php:814
 msgid "You do not belong to any workspace yet."
 msgstr ""
 
 #. translators: 1: number of activities, 2: number of people
-#: admin/workspaces.php:830
+#: admin/workspaces.php:846
 #, php-format
 msgid "%1$d activities · %2$d people"
 msgstr ""
 
 #. translators: %s: workspace role
-#: admin/workspaces.php:841
+#: admin/workspaces.php:857
 #, php-format
 msgid "Your role: %s"
 msgstr ""
 
-#: admin/workspaces.php:843
+#: admin/workspaces.php:859
 msgid "Emergency access open"
 msgstr ""
 
-#: admin/workspaces.php:849
+#: admin/workspaces.php:865
 msgid "Suspended"
 msgstr ""
 
-#: admin/workspaces.php:863
+#: admin/workspaces.php:879
 msgid "Suspending and transferring workspaces you oversee, emergency access and saved templates are in wp-admin."
 msgstr ""
 
-#: admin/workspaces.php:864
+#: admin/workspaces.php:880
 msgid "Open in wp-admin"
 msgstr ""
 
-#: admin/workspaces.php:869
+#: admin/workspaces.php:885
 msgid "Workspaces you oversee"
 msgstr ""
 
-#: admin/workspaces.php:870
+#: admin/workspaces.php:886
 msgid "Each workspace is private to its members. Here you see only its name, owner and status, and can approve, archive, transfer or delete it. To look inside, ask the owner to add you, or use emergency access, which tells the owner and is logged."
 msgstr ""
 
-#: admin/workspaces.php:875
+#: admin/workspaces.php:891
 msgid "Saved templates"
 msgstr ""
 
-#: admin/workspaces.php:878
+#: admin/workspaces.php:894
 msgid "Template"
 msgstr ""
 
-#: admin/workspaces.php:879
+#: admin/workspaces.php:895
 msgid "Based on"
 msgstr ""
 
-#: admin/workspaces.php:880
-#: admin/workspaces.php:1186
+#: admin/workspaces.php:896
+#: admin/workspaces.php:1202
 msgid "Roles"
 msgstr ""
 
-#: admin/workspaces.php:893
+#: admin/workspaces.php:909
 msgid "Delete this template? Workspaces made from it are not changed."
 msgstr ""
 
-#: admin/workspaces.php:936
+#: admin/workspaces.php:952
 msgid "Approving makes a draft live for its audience and emails its owner. You see only its name, owner and type, not its people."
 msgstr ""
 
-#: admin/workspaces.php:948
-#: admin/workspaces.php:996
+#: admin/workspaces.php:964
+#: admin/workspaces.php:1012
 msgid "No owner"
 msgstr ""
 
-#: admin/workspaces.php:1011
+#: admin/workspaces.php:1027
 msgid "Suspended by a site admin"
 msgstr ""
 
-#: admin/workspaces.php:1025
+#: admin/workspaces.php:1041
 msgid "Color"
 msgstr ""
 
-#: admin/workspaces.php:1029
+#: admin/workspaces.php:1045
 msgid "Icon"
 msgstr ""
 
 #. translators: %d: most self-serve workspaces per person
-#: admin/workspaces.php:1062
+#: admin/workspaces.php:1078
 #, php-format
 msgid "A workspace you start yourself is a draft until it is approved: only signed-in people can open it, it is left off the public check-in page, and kids check-in features (secure pickup, rooms, labels) stay off. You can start up to %d."
 msgstr ""
 
-#: admin/workspaces.php:1067
+#: admin/workspaces.php:1083
 msgid "Workspaces in an organization you run go live at once."
 msgstr ""
 
-#: admin/workspaces.php:1078
+#: admin/workspaces.php:1094
 msgid "Sunday school"
 msgstr ""
 
-#: admin/workspaces.php:1079
+#: admin/workspaces.php:1095
 msgid "Leave empty to use the name of the ready-made program."
 msgstr ""
 
-#: admin/workspaces.php:1086
+#: admin/workspaces.php:1102
 msgid "Username or email (empty: you)"
 msgstr ""
 
-#: admin/workspaces.php:1087
+#: admin/workspaces.php:1103
 msgid "The owner becomes its Workspace admin and runs it. They do not need to be a WordPress admin. If you set someone else, you see the workspace by name and status only."
 msgstr ""
 
-#: admin/workspaces.php:1101
+#: admin/workspaces.php:1117
 msgid "(draft, needs approval)"
 msgstr ""
 
-#: admin/workspaces.php:1111
+#: admin/workspaces.php:1127
 #: public/app-alerts.php:269
 msgid "Start from"
 msgstr ""
 
-#: admin/workspaces.php:1114
+#: admin/workspaces.php:1130
 msgid "Ready-made programs"
 msgstr ""
 
-#: admin/workspaces.php:1115
+#: admin/workspaces.php:1131
 msgid "Comes with rooms by age and grade, the activity with its day and times, and sign-up questions or volunteer positions where they fit. Change anything afterwards."
 msgstr ""
 
-#: admin/workspaces.php:1127
+#: admin/workspaces.php:1143
 msgid "Start empty, by kind"
 msgstr ""
 
 #. translators: 1: examples, 2: modules switched on
-#: admin/workspaces.php:1139
+#: admin/workspaces.php:1155
 #, php-format
 msgid "%1$s. Starts with: %2$s."
 msgstr ""
 
 #. translators: %s: workspace type
-#: admin/workspaces.php:1151
+#: admin/workspaces.php:1167
 #, php-format
 msgid "Saved template, based on %s, with its own roles."
 msgstr ""
 
-#: admin/workspaces.php:1157
+#: admin/workspaces.php:1173
 msgid "This only sets where you start. You can change any of it afterwards."
 msgstr ""
 
-#: admin/workspaces.php:1161
+#: admin/workspaces.php:1177
 msgid "The workspace starts with the color and icon of its type; change them under Settings."
 msgstr ""
 
-#: admin/workspaces.php:1162
+#: admin/workspaces.php:1178
 msgid "Create workspace"
 msgstr ""
 
-#: admin/workspaces.php:1177
+#: admin/workspaces.php:1193
 #: public/app.php:1071
 msgid "Dashboard"
 msgstr ""
 
-#: admin/workspaces.php:1195
+#: admin/workspaces.php:1211
 msgid "Log"
 msgstr ""
 
-#: admin/workspaces.php:1198
+#: admin/workspaces.php:1214
 msgid "Oversight"
 msgstr ""
 
 #. translators: %d: number of activities
-#: admin/workspaces.php:1215
+#: admin/workspaces.php:1231
 #, php-format
 msgid "Activities (%d)"
 msgstr ""
 
-#: admin/workspaces.php:1221
+#: admin/workspaces.php:1237
 msgid "This workspace is archived: its check-in and sign-up links do not work."
 msgstr ""
 
-#: admin/workspaces.php:1224
+#: admin/workspaces.php:1240
 msgid "This workspace is suspended by a site admin: its links and screens are closed to its members until the suspension is lifted."
 msgstr ""
 
-#: admin/workspaces.php:1227
+#: admin/workspaces.php:1243
 msgid "You are looking with emergency access: view only. Nothing can be changed, and every page you open here is recorded in the workspace's Log."
 msgstr ""
 
-#: admin/workspaces.php:1232
+#: admin/workspaces.php:1248
 msgid "Draft, waiting for approval."
 msgstr ""
 
 #. translators: %s: person
-#: admin/workspaces.php:1237
+#: admin/workspaces.php:1253
 #, php-format
 msgid "Started by %s."
 msgstr ""
 
-#: admin/workspaces.php:1239
+#: admin/workspaces.php:1255
 msgid "Only signed-in people can open its links, it is left off the public check-in page, and kids check-in features stay off until it is approved."
 msgstr ""
 
-#: admin/workspaces.php:1245
+#: admin/workspaces.php:1261
 msgid "Approve and make live"
 msgstr ""
 
-#: admin/workspaces.php:1294
+#: admin/workspaces.php:1310
 msgid "Open Activities to manage this workspace's activities and registrations."
 msgstr ""
 
-#: admin/workspaces.php:1319
+#: admin/workspaces.php:1335
 msgid "The type only set the starting modules and roles; change them here and under Roles."
 msgstr ""
 
-#: admin/workspaces.php:1329
+#: admin/workspaces.php:1345
 msgid "Who can use its links"
 msgstr ""
 
-#: admin/workspaces.php:1336
+#: admin/workspaces.php:1352
 msgid "Anyone: guests can check in and sign up where an activity allows guests. Signed-in members: people must sign in first. Invited only: people must hold a role in this workspace that lets them register and check in their household."
 msgstr ""
 
-#: admin/workspaces.php:1340
+#: admin/workspaces.php:1356
 msgid "Modules"
 msgstr ""
 
-#: admin/workspaces.php:1349
+#: admin/workspaces.php:1365
 msgid "(after approval)"
 msgstr ""
 
-#: admin/workspaces.php:1351
+#: admin/workspaces.php:1367
 msgid "(coming in a later update)"
 msgstr ""
 
-#: admin/workspaces.php:1357
+#: admin/workspaces.php:1373
 msgid "Switching Registration, Check-in or Secure pickup off turns it off on every activity in this workspace."
 msgstr ""
 
-#: admin/workspaces.php:1362
+#: admin/workspaces.php:1378
 #: includes/workspaces.php:144
 msgid "Card numbers"
 msgstr ""
 
-#: admin/workspaces.php:1364
+#: admin/workspaces.php:1380
 msgid "Used when the Card numbers module is on. Siblings can share one card by entering the same number; two families can never hold the same card at once."
 msgstr ""
 
-#: admin/workspaces.php:1366
+#: admin/workspaces.php:1382
 msgid "Card number at check-in"
 msgstr ""
 
-#: admin/workspaces.php:1367
+#: admin/workspaces.php:1383
 msgid "Optional: enter a card number when one is handed out"
 msgstr ""
 
-#: admin/workspaces.php:1368
+#: admin/workspaces.php:1384
 msgid "Required: every child checked in needs a card number"
 msgstr ""
 
-#: admin/workspaces.php:1371
+#: admin/workspaces.php:1387
 msgid "Card numbers are"
 msgstr ""
 
-#: admin/workspaces.php:1377
+#: admin/workspaces.php:1393
 msgid "up to"
 msgstr ""
 
-#: admin/workspaces.php:1379
+#: admin/workspaces.php:1395
 msgid "characters long"
 msgstr ""
 
-#: admin/workspaces.php:1381
+#: admin/workspaces.php:1397
 msgid "Staff can check a child out with their card (Who's here and staff stations), in place of the pickup code"
 msgstr ""
 
-#: admin/workspaces.php:1382
+#: admin/workspaces.php:1398
 msgid "Families never check out with a card from their own phone: a short number is too easy to guess."
 msgstr ""
 
-#: admin/workspaces.php:1386
+#: admin/workspaces.php:1402
 msgid "Save workspace"
 msgstr ""
 
-#: admin/workspaces.php:1394
+#: admin/workspaces.php:1410
 msgid "Save as a template"
 msgstr ""
 
-#: admin/workspaces.php:1397
+#: admin/workspaces.php:1413
 msgid "Template name"
 msgstr ""
 
-#: admin/workspaces.php:1399
+#: admin/workspaces.php:1415
 msgid "Save as template"
 msgstr ""
 
-#: admin/workspaces.php:1400
+#: admin/workspaces.php:1416
 msgid "Keeps this workspace's modules, audience and roles, so new workspaces can start from them."
 msgstr ""
 
-#: admin/workspaces.php:1406
-#: admin/workspaces.php:1651
+#: admin/workspaces.php:1422
+#: admin/workspaces.php:1704
 msgid "Archive or delete"
 msgstr ""
 
-#: admin/workspaces.php:1410
-#: admin/workspaces.php:1655
+#: admin/workspaces.php:1426
+#: admin/workspaces.php:1708
 msgid "Make active again"
 msgstr ""
 
-#: admin/workspaces.php:1410
-#: admin/workspaces.php:1655
+#: admin/workspaces.php:1426
+#: admin/workspaces.php:1708
 msgid "Archive workspace"
 msgstr ""
 
-#: admin/workspaces.php:1436
-#: admin/workspaces.php:1476
+#: admin/workspaces.php:1452
+#: admin/workspaces.php:1492
 msgid "Room or group"
 msgstr ""
 
-#: admin/workspaces.php:1439
+#: admin/workspaces.php:1455
 msgid "Youngest age"
 msgstr ""
 
-#: admin/workspaces.php:1441
+#: admin/workspaces.php:1457
 msgid "Oldest age"
 msgstr ""
 
-#: admin/workspaces.php:1446
+#: admin/workspaces.php:1462
 msgid "Highest grade"
 msgstr ""
 
-#: admin/workspaces.php:1446
+#: admin/workspaces.php:1462
 msgid "Lowest grade"
 msgstr ""
 
-#: admin/workspaces.php:1455
-#: admin/workspaces.php:1480
+#: admin/workspaces.php:1471
+#: admin/workspaces.php:1496
 msgid "Children per adult"
 msgstr ""
 
-#: admin/workspaces.php:1457
-#: admin/workspaces.php:1481
+#: admin/workspaces.php:1473
+#: admin/workspaces.php:1497
 msgid "Adults at least"
 msgstr ""
 
-#: admin/workspaces.php:1470
+#: admin/workspaces.php:1486
 msgid "At check-in, each child goes to the first room, from the top, whose ages or grades fit and that has space. Ages come from the child's date of birth, grades from their school grade, both kept in the household. A room with no rules takes anyone. A child who fits no room, or whose rooms are full, is still checked in, with a warning."
 msgstr ""
 
-#: admin/workspaces.php:1471
+#: admin/workspaces.php:1487
 msgid "Children per adult and Adults at least set the staff-to-child ratio: for a 1 to 4 nursery with a two-adult rule, type 4 and 2. Staff tap \"I'm in this room\" on Who's here, which then warns when a room has fewer adults than it needs. To limit someone to some rooms, use the People tab."
 msgstr ""
 
-#: admin/workspaces.php:1472
+#: admin/workspaces.php:1488
 msgid "You have changes to the rooms that are not saved yet."
 msgstr ""
 
-#: admin/workspaces.php:1478
+#: admin/workspaces.php:1494
 msgid "Ages (years)"
 msgstr ""
 
-#: admin/workspaces.php:1479
+#: admin/workspaces.php:1495
 msgid "Grades"
 msgstr ""
 
-#: admin/workspaces.php:1494
+#: admin/workspaces.php:1510
 msgid "+ Add another room"
 msgstr ""
 
-#: admin/workspaces.php:1495
-#: admin/workspaces.php:1893
+#: admin/workspaces.php:1511
+#: admin/workspaces.php:1946
 msgid "Save rooms"
 msgstr ""
 
-#: admin/workspaces.php:1497
+#: admin/workspaces.php:1513
 msgid "Type a new room in the empty row at the bottom. Nothing changes until you press Save rooms."
 msgstr ""
 
-#: admin/workspaces.php:1512
+#: admin/workspaces.php:1528
 msgid "Check-in stations"
 msgstr ""
 
-#: admin/workspaces.php:1514
+#: admin/workspaces.php:1530
 msgid "No devices are stations. People who run check-in can make a shared tablet a station in the app, under Station."
 msgstr ""
 
-#: admin/workspaces.php:1521
+#: admin/workspaces.php:1537
 #: includes/practice.php:988
 #: includes/workspace-link.php:177
 #: public/app.php:262
@@ -3709,462 +3790,492 @@ msgstr ""
 msgid "Station"
 msgstr ""
 
-#: admin/workspaces.php:1523
+#: admin/workspaces.php:1539
 msgid "Set up by"
 msgstr ""
 
-#: admin/workspaces.php:1524
+#: admin/workspaces.php:1540
 msgid "Last used"
 msgstr ""
 
-#: admin/workspaces.php:1525
-#: admin/workspaces.php:1539
+#: admin/workspaces.php:1541
+#: admin/workspaces.php:1555
 msgid "Revoke"
 msgstr ""
 
-#: admin/workspaces.php:1558
+#: admin/workspaces.php:1577
 msgid "Delete this workspace with its roles and people list?"
 msgstr ""
 
-#: admin/workspaces.php:1558
+#: admin/workspaces.php:1577
 msgid "Delete workspace"
 msgstr ""
 
-#: admin/workspaces.php:1559
+#. translators: %d: number of activities
+#: admin/workspaces.php:1582
+#, php-format
+msgid "It has %d activity. Delete it first, or archive the workspace."
+msgid_plural "It has %d activities. Delete them first, or archive the workspace."
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/workspaces.php:1584
+msgid "It still has check-in history from deleted activities, so only Delete everything can remove it."
+msgstr ""
+
+#: admin/workspaces.php:1586
 msgid "Only workspaces with no activities can be deleted."
 msgstr ""
 
-#: admin/workspaces.php:1584
-msgid "This workspace is private to its members. You see its name, owner and status, and can approve, move, archive, transfer or delete it. To see its people and check-ins, ask the owner to add you, or open emergency access below."
+#: admin/workspaces.php:1593
+msgid "Delete everything (owner and admins only)"
 msgstr ""
 
-#: admin/workspaces.php:1588
-msgid "Nobody"
+#: admin/workspaces.php:1596
+msgid "Deletes this workspace now with all its activities, check-ins, registrations, signed permission slips, rooms, stations, team, messages and alerts. This can't be undone. Families keep their own household details and their place in other workspaces. Who did it, and how much was deleted, is kept in the site log."
 msgstr ""
 
-#: admin/workspaces.php:1605
-msgid "Started"
+#. translators: %s: workspace name
+#: admin/workspaces.php:1601
+#, php-format
+msgid "Type the workspace's name, %s, to confirm"
 msgstr ""
 
 #: admin/workspaces.php:1610
-msgid "Transfer ownership"
-msgstr ""
-
-#: admin/workspaces.php:1613
-msgid "New owner"
-msgstr ""
-
-#: admin/workspaces.php:1615
-msgid "Make owner"
-msgstr ""
-
-#: admin/workspaces.php:1616
-msgid "The new owner becomes a Workspace admin. Everyone else keeps their role."
-msgstr ""
-
-#: admin/workspaces.php:1620
-msgid "Move to another organization"
-msgstr ""
-
-#: admin/workspaces.php:1629
-msgid "Move"
-msgstr ""
-
-#: admin/workspaces.php:1633
-msgid "Suspend"
+msgid "Delete workspace and everything in it"
 msgstr ""
 
 #: admin/workspaces.php:1637
+msgid "This workspace is private to its members. You see its name, owner and status, and can approve, move, archive, transfer or delete it. To see its people and check-ins, ask the owner to add you, or open emergency access below."
+msgstr ""
+
+#: admin/workspaces.php:1641
+msgid "Nobody"
+msgstr ""
+
+#: admin/workspaces.php:1658
+msgid "Started"
+msgstr ""
+
+#: admin/workspaces.php:1663
+msgid "Transfer ownership"
+msgstr ""
+
+#: admin/workspaces.php:1666
+msgid "New owner"
+msgstr ""
+
+#: admin/workspaces.php:1668
+msgid "Make owner"
+msgstr ""
+
+#: admin/workspaces.php:1669
+msgid "The new owner becomes a Workspace admin. Everyone else keeps their role."
+msgstr ""
+
+#: admin/workspaces.php:1673
+msgid "Move to another organization"
+msgstr ""
+
+#: admin/workspaces.php:1682
+msgid "Move"
+msgstr ""
+
+#: admin/workspaces.php:1686
+msgid "Suspend"
+msgstr ""
+
+#: admin/workspaces.php:1690
 msgid "Lift suspension"
 msgstr ""
 
-#: admin/workspaces.php:1642
+#: admin/workspaces.php:1695
 msgid "Reason (sent to the owner, optional)"
 msgstr ""
 
-#: admin/workspaces.php:1644
+#: admin/workspaces.php:1697
 msgid "Closes its links and screens to everyone, the owner included, until you lift it. Unlike archiving, only a site admin can undo it. Nothing is deleted."
 msgstr ""
 
-#: admin/workspaces.php:1645
+#: admin/workspaces.php:1698
 msgid "Suspend workspace"
 msgstr ""
 
 #. translators: 1: person, 2: reason
-#: admin/workspaces.php:1672
+#: admin/workspaces.php:1725
 #, php-format
 msgid "%1$s asks for emergency access. Reason: %2$s"
 msgstr ""
 
-#: admin/workspaces.php:1683
+#: admin/workspaces.php:1736
 #: includes/workspace-branding.php:416
 #: public/app-member.php:339
 msgid "Decline"
 msgstr ""
 
-#: admin/workspaces.php:1688
+#: admin/workspaces.php:1741
 msgid "You asked for emergency access. It opens when another admin approves it."
 msgstr ""
 
 #. translators: %s: time
-#: admin/workspaces.php:1693
+#: admin/workspaces.php:1746
 #, php-format
 msgid "You have emergency access until %s. The owner was told and it is in the log."
 msgstr ""
 
-#: admin/workspaces.php:1698
+#: admin/workspaces.php:1751
 msgid "End emergency access"
 msgstr ""
 
-#: admin/workspaces.php:1703
+#: admin/workspaces.php:1756
 msgid "Why do you need to look inside?"
 msgstr ""
 
-#: admin/workspaces.php:1707
+#: admin/workspaces.php:1760
 msgid "For a safeguarding concern or when the owner cannot be reached. Access lasts one hour as a Workspace admin. The owner and the workspace admins get an email with your reason, and it is kept in the log."
 msgstr ""
 
-#: admin/workspaces.php:1709
+#: admin/workspaces.php:1762
 msgid "On this site another admin must approve it first."
 msgstr ""
 
-#: admin/workspaces.php:1713
+#: admin/workspaces.php:1766
 msgid "Open emergency access"
 msgstr ""
 
-#: admin/workspaces.php:1752
+#: admin/workspaces.php:1805
 msgid "Add a person"
 msgstr ""
 
-#: admin/workspaces.php:1760
+#: admin/workspaces.php:1813
 msgid "You can hand out only roles whose permissions you hold yourself."
 msgstr ""
 
-#: admin/workspaces.php:1762
+#: admin/workspaces.php:1815
 msgid "For someone who already has an account on this site."
 msgstr ""
 
-#: admin/workspaces.php:1765
+#: admin/workspaces.php:1818
 msgid "Invite by email"
 msgstr ""
 
-#: admin/workspaces.php:1771
+#: admin/workspaces.php:1824
 #: public/checkin.php:2984
 msgid "Send invite"
 msgstr ""
 
-#: admin/workspaces.php:1772
+#: admin/workspaces.php:1825
 msgid "For someone without an account yet. The link lets them create one, even when new accounts are invite only, and works for 14 days."
 msgstr ""
 
-#: admin/workspaces.php:1778
+#: admin/workspaces.php:1831
 msgid "Invited"
 msgstr ""
 
-#: admin/workspaces.php:1791
+#: admin/workspaces.php:1844
 msgid "Withdraw"
 msgstr ""
 
-#: admin/workspaces.php:1800
+#: admin/workspaces.php:1853
 msgid "People in this workspace"
 msgstr ""
 
-#: admin/workspaces.php:1802
+#: admin/workspaces.php:1855
 msgid "No one has a role here yet. Add the owner as Workspace admin under Oversight."
 msgstr ""
 
-#: admin/workspaces.php:1823
+#: admin/workspaces.php:1876
 msgid "Your own role"
 msgstr ""
 
-#: admin/workspaces.php:1823
+#: admin/workspaces.php:1876
 msgid "Holds more than you can grant"
 msgstr ""
 
-#: admin/workspaces.php:1829
+#: admin/workspaces.php:1882
 msgid "Change"
 msgstr ""
 
-#: admin/workspaces.php:1841
+#: admin/workspaces.php:1894
 msgid "Remove this person from the workspace? Their account and household stay."
 msgstr ""
 
-#: admin/workspaces.php:1869
+#: admin/workspaces.php:1922
 msgid "All rooms"
 msgstr ""
 
-#: admin/workspaces.php:1871
+#: admin/workspaces.php:1924
 msgid "All rooms (can edit the workspace)"
 msgstr ""
 
-#: admin/workspaces.php:1892
+#: admin/workspaces.php:1945
 msgid "They see and check out only the children of the rooms ticked here on Who's here. Tick none for every room."
 msgstr ""
 
-#: admin/workspaces.php:1913
+#: admin/workspaces.php:1966
 msgid "A role is a bundle of permissions. Tick what each role can do in this workspace. The server checks these on every request; the app only hides what a person cannot use."
 msgstr ""
 
-#: admin/workspaces.php:1919
+#: admin/workspaces.php:1972
 msgid "Permission"
 msgstr ""
 
-#: admin/workspaces.php:1925
+#: admin/workspaces.php:1978
 msgid "Role name"
 msgstr ""
 
 #. translators: %d: number of people
-#: admin/workspaces.php:1931
+#: admin/workspaces.php:1984
 #, php-format
 msgid "%d person"
 msgid_plural "%d people"
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/workspaces.php:1951
+#: admin/workspaces.php:2004
 msgid "Workspace admin always holds every permission, so a workspace can never be left without someone who can manage it. You can tick or untick only permissions you hold yourself."
 msgstr ""
 
-#: admin/workspaces.php:1952
+#: admin/workspaces.php:2005
 msgid "Save roles"
 msgstr ""
 
-#: admin/workspaces.php:1955
+#: admin/workspaces.php:2008
 msgid "Add a role"
 msgstr ""
 
-#: admin/workspaces.php:1959
+#: admin/workspaces.php:2012
 msgid "Nursery lead"
 msgstr ""
 
-#: admin/workspaces.php:1960
+#: admin/workspaces.php:2013
 msgid "Start with the permissions of"
 msgstr ""
 
-#: admin/workspaces.php:1967
+#: admin/workspaces.php:2020
 msgid "Add role"
 msgstr ""
 
-#: admin/workspaces.php:1979
+#: admin/workspaces.php:2032
 msgid "Delete a role"
 msgstr ""
 
-#: admin/workspaces.php:1983
+#: admin/workspaces.php:2036
 msgid "Delete role"
 msgstr ""
 
-#: admin/workspaces.php:1984
+#: admin/workspaces.php:2037
 msgid "Only custom roles that nobody holds can be deleted."
 msgstr ""
 
-#: admin/workspaces.php:2018
+#: admin/workspaces.php:2071
 msgid "Created the workspace."
 msgstr ""
 
 #. translators: %s: changed fields
-#: admin/workspaces.php:2021
+#: admin/workspaces.php:2074
 #, php-format
 msgid "Changed %s."
 msgstr ""
 
-#: admin/workspaces.php:2023
+#: admin/workspaces.php:2076
 msgid "Made a new workspace link."
 msgstr ""
 
 #. translators: 1: person, 2: old role, 3: new role
-#: admin/workspaces.php:2026
+#: admin/workspaces.php:2079
 #, php-format
 msgid "Changed %1$s from %2$s to %3$s."
 msgstr ""
 
 #. translators: 1: person, 2: old role, 3: new role
-#: admin/workspaces.php:2027
+#: admin/workspaces.php:2080
 #, php-format
 msgid "Gave %1$s the role %2$s."
 msgstr ""
 
 #. translators: %s: person
-#: admin/workspaces.php:2030
+#: admin/workspaces.php:2083
 #, php-format
 msgid "Removed %s from the workspace."
 msgstr ""
 
 #. translators: %s: role
-#: admin/workspaces.php:2033
+#: admin/workspaces.php:2086
 #, php-format
 msgid "Added the role %s."
 msgstr ""
 
 #. translators: %s: permissions
-#: admin/workspaces.php:2038
+#: admin/workspaces.php:2091
 #, php-format
 msgid "added %s"
 msgstr ""
 
 #. translators: %s: permissions
-#: admin/workspaces.php:2042
+#: admin/workspaces.php:2095
 #, php-format
 msgid "removed %s"
 msgstr ""
 
 #. translators: 1: role, 2: changes
-#: admin/workspaces.php:2045
+#: admin/workspaces.php:2098
 #, php-format
 msgid "Changed the role %1$s: %2$s."
 msgstr ""
 
-#: admin/workspaces.php:2045
+#: admin/workspaces.php:2098
 msgid "renamed"
 msgstr ""
 
 #. translators: %s: role key
-#: admin/workspaces.php:2048
+#: admin/workspaces.php:2101
 #, php-format
 msgid "Deleted the role %s."
 msgstr ""
 
-#: admin/workspaces.php:2050
+#: admin/workspaces.php:2103
 msgid "Approved the draft. It went live."
 msgstr ""
 
 #. translators: 1: old organization, 2: new organization
-#: admin/workspaces.php:2055
+#: admin/workspaces.php:2108
 #, php-format
 msgid "Moved from %1$s to %2$s."
 msgstr ""
 
 #. translators: 1: email, 2: role
-#: admin/workspaces.php:2058
+#: admin/workspaces.php:2111
 #, php-format
 msgid "Invited %1$s as %2$s."
 msgstr ""
 
 #. translators: 1: person, 2: role
-#: admin/workspaces.php:2061
+#: admin/workspaces.php:2114
 #, php-format
 msgid "%1$s accepted an invite as %2$s."
 msgstr ""
 
-#: admin/workspaces.php:2063
+#: admin/workspaces.php:2116
 msgid "Withdrew an invite."
 msgstr ""
 
 #. translators: %s: person
-#: admin/workspaces.php:2066
+#: admin/workspaces.php:2119
 #, php-format
 msgid "Made %s the owner."
 msgstr ""
 
 #. translators: 1: person, 2: reason
-#: admin/workspaces.php:2069
+#: admin/workspaces.php:2122
 #, php-format
 msgid "%1$s opened emergency access. Reason: %2$s"
 msgstr ""
 
 #. translators: %s: person
-#: admin/workspaces.php:2072
+#: admin/workspaces.php:2125
 #, php-format
 msgid "%s ended emergency access."
 msgstr ""
 
 #. translators: 1: person, 2: page
-#: admin/workspaces.php:2075
+#: admin/workspaces.php:2128
 #, php-format
 msgid "%1$s viewed %2$s with emergency access."
 msgstr ""
 
 #. translators: %s: reason
-#: admin/workspaces.php:2078
+#: admin/workspaces.php:2131
 #, php-format
 msgid "Suspended by a site admin. Reason: %s"
 msgstr ""
 
-#: admin/workspaces.php:2078
+#: admin/workspaces.php:2131
 msgid "Suspended by a site admin."
 msgstr ""
 
-#: admin/workspaces.php:2080
+#: admin/workspaces.php:2133
 msgid "Suspension lifted."
 msgstr ""
 
 #. translators: %s: room name
-#: admin/workspaces.php:2083
+#: admin/workspaces.php:2136
 #, php-format
 msgid "Saved the room %s."
 msgstr ""
 
-#: admin/workspaces.php:2085
+#: admin/workspaces.php:2138
 msgid "Removed a room."
 msgstr ""
 
 #. translators: %s: station name
-#: admin/workspaces.php:2088
+#: admin/workspaces.php:2141
 #, php-format
 msgid "Made a device the check-in station %s."
 msgstr ""
 
 #. translators: %s: station name
-#: admin/workspaces.php:2091
+#: admin/workspaces.php:2144
 #, php-format
 msgid "Revoked the check-in station %s."
 msgstr ""
 
 #. translators: %s: station name
-#: admin/workspaces.php:2094
+#: admin/workspaces.php:2147
 #, php-format
 msgid "The check-in station %s was ended on its device with its PIN."
 msgstr ""
 
 #. translators: 1: person, 2: reason
-#: admin/workspaces.php:2097
+#: admin/workspaces.php:2150
 #, php-format
 msgid "%1$s asked for emergency access. Reason: %2$s"
 msgstr ""
 
 #. translators: %s: person
-#: admin/workspaces.php:2100
+#: admin/workspaces.php:2153
 #, php-format
 msgid "Emergency access for %s was declined."
 msgstr ""
 
 #. translators: 1: family, 2: how it arrived, 3: message
-#: admin/workspaces.php:2104
+#: admin/workspaces.php:2157
 #, php-format
 msgid "Messaged %1$s (%2$s): \"%3$s\""
 msgstr ""
 
 #. translators: 1: family, 2: person checked in, 3: how it arrived, 4: message
-#: admin/workspaces.php:2107
+#: admin/workspaces.php:2160
 #, php-format
 msgid "Messaged %1$s about %2$s (%3$s): \"%4$s\""
 msgstr ""
 
 #. translators: 1: family, 2: the reply
-#: admin/workspaces.php:2111
+#: admin/workspaces.php:2164
 #, php-format
 msgid "%1$s wrote: \"%2$s\""
 msgstr ""
 
 #. translators: 1: family, 2: people the conversation is about, 3: the reply
-#: admin/workspaces.php:2114
+#: admin/workspaces.php:2167
 #, php-format
 msgid "%1$s replied about %2$s: \"%3$s\""
 msgstr ""
 
 #. translators: %s: message
-#: admin/workspaces.php:2117
+#: admin/workspaces.php:2170
 #, php-format
 msgid "Wrote to the team: \"%s\""
 msgstr ""
 
 #. translators: 1: who it went to, 2: number of families, 3: message
-#: admin/workspaces.php:2121
+#: admin/workspaces.php:2174
 #, php-format
 msgid "Sent a group message to %1$s (%2$d): \"%3$s\""
 msgstr ""
 
 #. translators: %d: children
-#: admin/workspaces.php:2124
+#: admin/workspaces.php:2177
 #, php-format
 msgid "Checked in %d child without a signed permission slip."
 msgid_plural "Checked in %d children without a signed permission slip."
@@ -4172,57 +4283,57 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: person, 2: rooms
-#: admin/workspaces.php:2132
+#: admin/workspaces.php:2185
 #, php-format
 msgid "Limited %1$s to the rooms %2$s."
 msgstr ""
 
 #. translators: %s: person
-#: admin/workspaces.php:2132
+#: admin/workspaces.php:2185
 #, php-format
 msgid "Let %s work in every room."
 msgstr ""
 
 #. translators: 1: new households, 2: households that got new details, 3: people added
-#: admin/workspaces.php:2135
+#: admin/workspaces.php:2188
 #, php-format
 msgid "Imported families from a CSV file: %1$d new households, %2$d updated, %3$d people added."
 msgstr ""
 
-#: admin/workspaces.php:2138
+#: admin/workspaces.php:2191
 msgid "attendance"
 msgstr ""
 
-#: admin/workspaces.php:2139
+#: admin/workspaces.php:2192
 msgid "registrations"
 msgstr ""
 
 #. translators: 1: attendance or registrations, 2: what the file covers, 3: number of rows
-#: admin/workspaces.php:2142
+#: admin/workspaces.php:2195
 #, php-format
 msgid "Exported %1$s as CSV (%2$s, %3$d rows)."
 msgstr ""
 
 #. translators: %s: template name
-#: admin/workspaces.php:2145
+#: admin/workspaces.php:2198
 #, php-format
 msgid "Saved as the template %s."
 msgstr ""
 
-#: admin/workspaces.php:2159
+#: admin/workspaces.php:2212
 msgid "No changes yet."
 msgstr ""
 
-#: admin/workspaces.php:2166
+#: admin/workspaces.php:2219
 #: includes/privacy.php:613
 msgid "Who"
 msgstr ""
 
-#: admin/workspaces.php:2167
+#: admin/workspaces.php:2220
 msgid "What"
 msgstr ""
 
-#: admin/workspaces.php:2173
+#: admin/workspaces.php:2226
 #: includes/ui.php:140
 msgid "System"
 msgstr ""
@@ -5166,8 +5277,14 @@ msgstr ""
 msgid "Children are checked in by an adult who gets a pickup code. Check-out needs that code, or the household owner or an authorized adult signed in."
 msgstr ""
 
+#. translators: %s: name of an activity that was deleted
+#: includes/events.php:447
+#, php-format
+msgid "%s (deleted)"
+msgstr ""
+
 #. translators: 1: weekday, 2: time
-#: includes/events.php:340
+#: includes/events.php:489
 #, php-format
 msgid "Every %1$s, %2$s"
 msgstr ""
@@ -5231,72 +5348,72 @@ msgid "To sign in on the new website, use your email address: we will email you 
 msgstr ""
 
 #. translators: %s: staff member's name
-#: includes/handover.php:142
+#: includes/handover.php:161
 #, php-format
 msgid "%s's phone"
 msgstr ""
 
-#: includes/handover.php:285
-#: includes/handover.php:333
+#: includes/handover.php:309
+#: includes/handover.php:357
 #: public/checkin.php:3333
 msgid "Hand to a parent"
 msgstr ""
 
-#: includes/handover.php:287
+#: includes/handover.php:311
 msgid "Your phone becomes a check-in screen for this activity only. The parent checks in with their family code, their pass or the guest form, and can't open anything else."
 msgstr ""
 
 #. translators: %s: room name
-#: includes/handover.php:293
+#: includes/handover.php:317
 #, php-format
 msgid "You are at the door of %s: children checked in here count as received (In class)."
 msgstr ""
 
-#: includes/handover.php:295
+#: includes/handover.php:319
 msgid "No door chosen on this phone: children checked in here wait for the door scan. To count them as received, choose your room under \"I'm at the door of\" on Who's here first."
 msgstr ""
 
-#: includes/handover.php:297
+#: includes/handover.php:321
 msgid "The door scan is optional for this activity: children checked in here count as in class."
 msgstr ""
 
-#: includes/handover.php:308
+#: includes/handover.php:332
 msgid "Choose a PIN of 4 to 8 digits. You type it to get your phone back. It is the same on all your phones until you change it."
 msgstr ""
 
-#: includes/handover.php:310
+#: includes/handover.php:334
 msgid "Change my PIN"
 msgstr ""
 
-#: includes/handover.php:312
+#: includes/handover.php:336
 #: public/app.php:1128
 msgid "PIN"
 msgstr ""
 
-#: includes/handover.php:314
+#: includes/handover.php:338
 #: public/app.php:950
 msgid "PIN again"
 msgstr ""
 
-#: includes/handover.php:319
+#: includes/handover.php:343
 msgid "Hand to a parent now"
 msgstr ""
 
-#: includes/handover.php:341
-#: includes/handover.php:347
+#: includes/handover.php:365
+#: includes/handover.php:371
 #: templates/app-page.php:54
 msgid "Back to staff"
 msgstr ""
 
-#: includes/handover.php:345
+#: includes/handover.php:369
 msgid "Your PIN"
 msgstr ""
 
-#: includes/handover.php:349
+#: includes/handover.php:373
 msgid "Forgot your PIN? Sign in again with your account: that ends the hand-over too."
 msgstr ""
 
-#: includes/handover.php:349
+#: includes/handover.php:373
 #: includes/posters.php:1856
 #: public/account.php:955
 #: public/account.php:988
@@ -8103,25 +8220,25 @@ msgid "Events"
 msgstr ""
 
 #. translators: %s: workspace name
-#: includes/workspaces.php:1637
+#: includes/workspaces.php:1751
 #, php-format
 msgid "Your workspace %s is approved"
 msgstr ""
 
 #. translators: %s: workspace name
-#: includes/workspaces.php:1639
+#: includes/workspaces.php:1753
 #, php-format
 msgid "Your CheckMate workspace \"%s\" was approved and is now live."
 msgstr ""
 
 #. translators: %s: workspace name
-#: includes/workspaces.php:1666
+#: includes/workspaces.php:1780
 #, php-format
 msgid "New workspace waiting for approval: %s"
 msgstr ""
 
 #. translators: 1: person, 2: workspace name, 3: link
-#: includes/workspaces.php:1668
+#: includes/workspaces.php:1782
 #, php-format
 msgid ""
 "%1$s started the CheckMate workspace \"%2$s\". It stays a draft, open only to signed-in people, until it is approved:\n"
@@ -8130,13 +8247,13 @@ msgid ""
 msgstr ""
 
 #. translators: %s: workspace
-#: includes/workspaces.php:1813
+#: includes/workspaces.php:1927
 #, php-format
 msgid "Approve emergency access to %s?"
 msgstr ""
 
 #. translators: 1: person, 2: workspace, 3: reason, 4: link
-#: includes/workspaces.php:1815
+#: includes/workspaces.php:1929
 #, php-format
 msgid ""
 "%1$s asks for emergency access to the workspace \"%2$s\". The reason they gave:\n"
@@ -8149,7 +8266,7 @@ msgid ""
 msgstr ""
 
 #. translators: 1: person, 2: workspace, 3: reason, 4: minutes
-#: includes/workspaces.php:1846
+#: includes/workspaces.php:1960
 #, php-format
 msgid ""
 "%1$s opened the workspace \"%2$s\" with emergency access, for up to %4$d minutes. The reason they gave:\n"
@@ -8160,91 +8277,91 @@ msgid ""
 msgstr ""
 
 #. translators: %s: person
-#: includes/workspaces.php:1849
+#: includes/workspaces.php:1963
 #, php-format
 msgid "Approved by %s."
 msgstr ""
 
 #. translators: %s: workspace
-#: includes/workspaces.php:1852
+#: includes/workspaces.php:1966
 #, php-format
 msgid "Emergency access to your workspace %s"
 msgstr ""
 
 #. translators: %s: workspace
-#: includes/workspaces.php:1923
+#: includes/workspaces.php:2037
 #, php-format
 msgid "Emergency access to %s was declined"
 msgstr ""
 
 #. translators: 1: person, 2: workspace
-#: includes/workspaces.php:1923
+#: includes/workspaces.php:2037
 #, php-format
 msgid "%1$s declined your request for emergency access to the workspace \"%2$s\"."
 msgstr ""
 
 #. translators: %s: workspace
-#: includes/workspaces.php:1950
+#: includes/workspaces.php:2064
 #, php-format
 msgid "Emergency access to %s was approved"
 msgstr ""
 
 #. translators: 1: person, 2: workspace, 3: minutes
-#: includes/workspaces.php:1950
+#: includes/workspaces.php:2064
 #, php-format
 msgid "%1$s approved your emergency access to the workspace \"%2$s\". It lasts %3$d minutes."
 msgstr ""
 
-#: includes/workspaces.php:2003
+#: includes/workspaces.php:2117
 msgid "Someone"
 msgstr ""
 
-#: includes/workspaces.php:2006
+#: includes/workspaces.php:2120
 msgid "CheckMate: emergency access now needs a second admin"
 msgstr ""
 
-#: includes/workspaces.php:2006
+#: includes/workspaces.php:2120
 msgid "CheckMate: emergency access no longer needs a second admin"
 msgstr ""
 
 #. translators: 1: person, 2: site
-#: includes/workspaces.php:2008
+#: includes/workspaces.php:2122
 #, php-format
 msgid "%1$s turned on second-admin approval for emergency access on %2$s. From now on, looking inside a workspace you do not belong to needs another admin to approve it."
 msgstr ""
 
 #. translators: 1: person, 2: site
-#: includes/workspaces.php:2009
+#: includes/workspaces.php:2123
 #, php-format
 msgid "%1$s turned off second-admin approval for emergency access on %2$s. From now on, an admin can open emergency access on their own; the workspace owner is still told and it is still logged."
 msgstr ""
 
 #. translators: %s: workspace
-#: includes/workspaces.php:2050
+#: includes/workspaces.php:2164
 #, php-format
 msgid "A site admin suspended your workspace \"%s\". Its links and screens are closed until they lift it. Nothing was deleted."
 msgstr ""
 
 #. translators: %s: reason
-#: includes/workspaces.php:2053
+#: includes/workspaces.php:2167
 #, php-format
 msgid "Reason: %s"
 msgstr ""
 
 #. translators: %s: workspace
-#: includes/workspaces.php:2056
+#: includes/workspaces.php:2170
 #, php-format
 msgid "Your workspace %s is suspended"
 msgstr ""
 
 #. translators: %s: workspace
-#: includes/workspaces.php:2080
+#: includes/workspaces.php:2194
 #, php-format
 msgid "Your workspace %s works again"
 msgstr ""
 
 #. translators: %s: workspace
-#: includes/workspaces.php:2080
+#: includes/workspaces.php:2194
 #, php-format
 msgid "A site admin lifted the suspension of your workspace \"%s\"."
 msgstr ""

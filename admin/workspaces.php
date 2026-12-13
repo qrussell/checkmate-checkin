@@ -460,6 +460,20 @@ function chkm_handle_workspace() {
 			chkm_workspace_redirect( $id, chkm_workspace_home_tab( $ws ), 'not_deleted' );
 			break;
 
+		case 'force_delete':
+			if ( ! chkm_may_force_delete_workspace( $ws ) ) {
+				chkm_forbidden();
+			}
+			$back = chkm_can( 'edit_workspace', $id ) ? 'settings' : 'oversight';
+			if ( ! chkm_typed_name_matches( (string) ( $post['confirm_name'] ?? '' ), (string) $ws->name ) ) {
+				chkm_workspace_redirect( $id, $back, 'confirm_name' );
+			}
+			if ( chkm_force_delete_workspace( $ws, (string) ( $post['reason'] ?? '' ) ) ) {
+				chkm_workspace_redirect( 0, '', 'force_deleted' );
+			}
+			chkm_workspace_redirect( $id, $back, 'error' );
+			break;
+
 		case 'transfer':
 			if ( ! chkm_oversees_workspace( $ws ) ) {
 				chkm_forbidden();
@@ -677,7 +691,9 @@ function chkm_workspaces_notice( $notice ) {
 		'archived'            => array( 'success', __( 'Workspace archived. Its links stop working until it is made active again.', 'checkmate-checkin' ) ),
 		'unarchived'          => array( 'success', __( 'Workspace is active again.', 'checkmate-checkin' ) ),
 		'deleted'             => array( 'success', __( 'Workspace deleted.', 'checkmate-checkin' ) ),
-		'not_deleted'         => array( 'error', __( 'This workspace has activities, so it was kept. Archive it instead.', 'checkmate-checkin' ) ),
+		'not_deleted'         => array( 'error', __( 'This workspace has activities or check-in history, so it was kept. Archive it, or use Delete everything.', 'checkmate-checkin' ) ),
+		'force_deleted'       => array( 'success', __( 'Workspace deleted with all its activities and check-in history. This was recorded in the site log.', 'checkmate-checkin' ) ),
+		'confirm_name'        => array( 'error', __( 'Nothing was deleted: type the workspace\'s name exactly to confirm.', 'checkmate-checkin' ) ),
 		'template_saved'      => array( 'success', __( 'Saved as a template. It is offered when adding a workspace.', 'checkmate-checkin' ) ),
 		'setup_done'          => array( 'success', __( 'CheckMate is set up. Here is your first program: check its rooms and activities, and add more programs from Workspaces → Add workspace.', 'checkmate-checkin' ) ),
 		'template_deleted'    => array( 'success', __( 'Template deleted.', 'checkmate-checkin' ) ),
@@ -1552,12 +1568,49 @@ function chkm_render_workspace_stations( $ws ) {
  * @param object $ws Workspace row.
  */
 function chkm_render_workspace_delete_form( $ws ) {
+	$activities = chkm_count_workspace_events( (int) $ws->id );
+	$history    = chkm_count_workspace_history( (int) $ws->id );
+	$blocked    = $activities > 0 || $history > 0;
 	?>
 	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-inline-form">
 		<?php chkm_workspace_form_fields( 'delete', (int) $ws->id ); ?>
-		<button type="submit" class="button button-link-delete" onclick="return window.confirm(this.getAttribute('data-confirm'));" data-confirm="<?php esc_attr_e( 'Delete this workspace with its roles and people list?', 'checkmate-checkin' ); ?>"><?php esc_html_e( 'Delete workspace', 'checkmate-checkin' ); ?></button>
-		<span class="description"><?php esc_html_e( 'Only workspaces with no activities can be deleted.', 'checkmate-checkin' ); ?></span>
+		<button type="submit" class="button button-link-delete" <?php disabled( $blocked ); ?> onclick="return window.confirm(this.getAttribute('data-confirm'));" data-confirm="<?php esc_attr_e( 'Delete this workspace with its roles and people list?', 'checkmate-checkin' ); ?>"><?php esc_html_e( 'Delete workspace', 'checkmate-checkin' ); ?></button>
+		<span class="description">
+			<?php
+			if ( $activities ) {
+				/* translators: %d: number of activities */
+				echo esc_html( sprintf( _n( 'It has %d activity. Delete it first, or archive the workspace.', 'It has %d activities. Delete them first, or archive the workspace.', $activities, 'checkmate-checkin' ), $activities ) );
+			} elseif ( $history ) {
+				esc_html_e( 'It still has check-in history from deleted activities, so only Delete everything can remove it.', 'checkmate-checkin' );
+			} else {
+				esc_html_e( 'Only workspaces with no activities can be deleted.', 'checkmate-checkin' );
+			}
+			?>
+		</span>
 	</form>
+	<?php if ( $blocked && chkm_may_force_delete_workspace( $ws ) ) : ?>
+		<details class="chkm-force-delete">
+			<summary><?php esc_html_e( 'Delete everything (owner and admins only)', 'checkmate-checkin' ); ?></summary>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+				<?php chkm_workspace_form_fields( 'force_delete', (int) $ws->id ); ?>
+				<p><?php esc_html_e( 'Deletes this workspace now with all its activities, check-ins, registrations, signed permission slips, rooms, stations, team, messages and alerts. This can\'t be undone. Families keep their own household details and their place in other workspaces. Who did it, and how much was deleted, is kept in the site log.', 'checkmate-checkin' ); ?></p>
+				<p>
+					<label for="chkm-ws-force-name">
+					<?php
+					/* translators: %s: workspace name */
+					echo esc_html( sprintf( __( 'Type the workspace\'s name, %s, to confirm', 'checkmate-checkin' ), $ws->name ) );
+					?>
+					</label><br>
+					<input type="text" id="chkm-ws-force-name" name="confirm_name" class="regular-text" autocomplete="off" required>
+				</p>
+				<p>
+					<label for="chkm-ws-force-reason"><?php esc_html_e( 'Reason (optional, kept in the log)', 'checkmate-checkin' ); ?></label><br>
+					<input type="text" id="chkm-ws-force-reason" name="reason" class="regular-text" maxlength="200">
+				</p>
+				<button type="submit" class="button button-link-delete"><?php esc_html_e( 'Delete workspace and everything in it', 'checkmate-checkin' ); ?></button>
+			</form>
+		</details>
+	<?php endif; ?>
 	<?php
 }
 

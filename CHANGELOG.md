@@ -2,6 +2,14 @@
 
 All notable changes to CheckMate. Each version's section is published word for word as the release notes on GitLab and GitHub.
 
+## Unreleased
+
+### Fixes
+* **Deleting an activity.** An activity can now be deleted once everyone is checked out and it is set to **Closed**; before, any activity that had ever had a check-in could never be deleted, and the message wrongly said to close it. Its check-in history, registrations and permission slips stay in Reports, named "(deleted)". The delete button now shows a checklist of what's left.
+
+### New
+* **Delete everything, for activities and workspaces.** Workspace owners and admins (and site overseers, for a workspace) can delete an activity or a whole workspace with all its history, even while it is open or people are checked in. You type its name to confirm, can add a reason, and who did it and how much was deleted is kept in the log. Families keep their own household details.
+
 ## 0.1.0-beta.14 (2026-12-13)
 
 **The fourteenth preview of CheckMate 0.1.0**: a phone app that's quicker to find your way around. People who serve switch between **My family** and **Serving**, staff get big colored Scan, Who's here and Check out buttons, Who's here is much shorter, families see their pass and where each child is on Home, and Messages makes clear what opens and who you're writing as. Also: hand a staff phone to a parent at the classroom door, door scans that are off, optional or required, kiosks at a classroom door, check-in on your own phone from the kiosk, a pickup code guests can't lose, urgent messages and delivery badges, and iPhone notification fixes. Try it on a test or staging site before you rely on it, or try it in your browser first with the demo at https://checkmate.cielocloud.org. Install it from Plugins → Add New Plugin → Upload Plugin with the `checkmate-checkin.zip` below, or over an earlier preview the same way (WordPress offers to replace the installed version). Sites running a preview are offered 0.1.0 as an update when it is released.
