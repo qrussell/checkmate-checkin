@@ -63,6 +63,8 @@ While it is a station, the app keeps the tablet's screen on. A web page can't st
 
 ## Using a station
 
+A self check-in kiosk also shows **Check in on your own phone** with a QR code. Families who don't want to wait scan it with their phone's camera and check in on their own phone, with no account. When the activity's door scan is required, their phone then shows a door code to show at the classroom door: staff scan it (or type the code under it) and tap **Verify and let in**. The door code works once, for that check-in only, and is not the kiosk's QR code or the pickup code, so a photo of either can't be used at the door. Families keep their pickup code for pick-up.
+
 ![A staff station's check-in screen: Have a code?, Scan a pass, and the guest form](images/station-checkin.png)
 
 The station's name shows at the top right. Families:

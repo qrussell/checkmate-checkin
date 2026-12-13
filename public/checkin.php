@@ -423,6 +423,18 @@ function chkm_handle_checkin_code() {
 	$code    = (string) ( $post['code'] ?? '' );
 	$kind    = chkm_code_kind( $code );
 	$session = null;
+	if ( 0 === stripos( trim( $code ), 'DOOR-' ) ) {
+		// A family's one-time door code: only staff at the door use it.
+		if ( chkm_is_attendant( $event ) && null !== chkm_door_token_ids( $code, $event ) ) {
+			$session = array(
+				'kind'      => 'door',
+				'door_code' => strtoupper( trim( $code ) ),
+			);
+			// Once its children are all in, the code is spent.
+			$session = chkm_checkin_session_scope( $event, $session ) ? $session : null;
+		}
+		$kind = 'door';
+	}
 	if ( 'pickup' === $kind ) {
 		foreach ( chkm_get_open_checkins( $event->id ) as $row ) {
 			if ( chkm_pickup_code_matches( $code, (string) $row->pickup_code ) ) {
@@ -538,6 +550,25 @@ function chkm_checkin_session_scope( $event, array $session ) {
 			'open'   => $here,
 		);
 	}
+	if ( 'door' === $session['kind'] ) {
+		$ids  = chkm_door_token_ids( (string) ( $session['door_code'] ?? '' ), $event );
+		$here = array();
+		foreach ( $open as $row ) {
+			if ( $ids && in_array( (int) $row->id, $ids, true ) && 'waiting' === (string) $row->door_status ) {
+				$here[ (int) $row->id ] = $row;
+			}
+		}
+		if ( ! $here ) {
+			// Everyone it stood for is in (or gone): the code is used up.
+			chkm_door_token_spend( (string) ( $session['door_code'] ?? '' ) );
+			return null;
+		}
+		return array(
+			'title'  => __( 'At the door', 'checkmate-checkin' ),
+			'people' => array(),
+			'open'   => $here,
+		);
+	}
 	if ( 'pickup' === $session['kind'] ) {
 		$here = array();
 		foreach ( $open as $row ) {
@@ -565,6 +596,10 @@ function chkm_handle_checkin_session() {
 	$session = chkm_checkin_session_get( $event, (string) ( $post['session'] ?? '' ) );
 	$scope   = $session ? chkm_checkin_session_scope( $event, $session ) : null;
 	if ( ! $scope ) {
+		chkm_checkin_fail( $event, __( 'That code has timed out. Please type it again.', 'checkmate-checkin' ) );
+	}
+	if ( 'door' === $session['kind'] ) {
+		// A door code only lets children into class.
 		chkm_checkin_fail( $event, __( 'That code has timed out. Please type it again.', 'checkmate-checkin' ) );
 	}
 	$args = array( 'chkm_s' => $session['token'] );
@@ -1195,6 +1230,15 @@ function chkm_render_checkin_result( $event, array $result, $staff ) {
 		<?php endif; ?>
 		<?php if ( $in && ! $staff && ! empty( $result['ids'] ) && chkm_door_required( $event ) && in_array( 'waiting', wp_list_pluck( chkm_get_attendance_rows( $result['ids'] ), 'door_status' ), true ) ) : ?>
 			<p class="chkm-note chkm-door-next"><?php esc_html_e( 'At the classroom door, a staff member checks your children in again. Show your pass there, or give your family name.', 'checkmate-checkin' ); ?></p>
+			<?php if ( ! chkm_acting_station() ) : ?>
+				<?php $door_code = chkm_door_token_create( $event, $result['ids'] ); ?>
+				<div class="chkm-door-qr">
+					<p class="chkm-family-qr-for"><?php esc_html_e( 'Show at the classroom door', 'checkmate-checkin' ); ?></p>
+					<div class="chkm-pickup-qr"><?php echo chkm_qr_svg( $door_code, 200, __( 'QR code for staff to scan at the classroom door', 'checkmate-checkin' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- SVG built from escaped parts. ?></div>
+					<p class="chkm-door-code"><?php echo esc_html( $door_code ); ?></p>
+					<p class="chkm-note"><?php esc_html_e( 'Staff scan this at the door to receive your children. It works once, for today\'s check-in only. Keep your pickup code below for pick-up.', 'checkmate-checkin' ); ?></p>
+				</div>
+			<?php endif; ?>
 		<?php endif; ?>
 		<?php if ( function_exists( 'chkm_handover' ) && chkm_handover() ) : ?>
 			<p class="chkm-panel chkm-handover-done"><strong><?php esc_html_e( 'All done. Please hand the phone back to the staff member.', 'checkmate-checkin' ); ?></strong></p>
@@ -1270,6 +1314,7 @@ function chkm_render_checkin_home( $event, array $old ) {
 	$station  = (bool) chkm_acting_station();
 	$practice = chkm_event_is_practice( $event );
 	chkm_render_staff_checkout_entry( $event );
+	chkm_render_own_phone_qr( $event );
 	if ( ! $practice && ! chkm_self_checkin_allowed( $event ) ) {
 		chkm_render_attendant_only( $event, $user, $station );
 		return;
@@ -1295,7 +1340,7 @@ function chkm_render_checkin_home( $event, array $old ) {
 		<?php chkm_checkin_form_fields( $event, 'chkm_checkin_code' ); ?>
 		<h2><?php esc_html_e( 'Have a code?', 'checkmate-checkin' ); ?></h2>
 		<label><span><?php echo $kids ? esc_html__( 'Family code, confirmation code, or pickup code', 'checkmate-checkin' ) : esc_html__( 'Family code or confirmation code', 'checkmate-checkin' ); ?></span>
-			<input type="text" name="code" class="chkm-code-input" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="10" required></label>
+			<input type="text" name="code" class="chkm-code-input" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="16" required></label>
 		<button type="submit" class="chkm-button"><?php esc_html_e( 'Continue', 'checkmate-checkin' ); ?></button>
 		<?php if ( ! empty( $GLOBALS['chkm_in_app'] ) ) : ?>
 			<button type="button" class="chkm-button chkm-button-secondary chkm-scan-pass" hidden><?php esc_html_e( 'Scan a pass', 'checkmate-checkin' ); ?></button>
@@ -1841,6 +1886,11 @@ function chkm_render_checkin_session( $event, array $session, array $scope, arra
 	}
 	// Staff who scanned a family's pass at a classroom door see first whether each child may go in.
 	chkm_render_door_panel( $event, $session, $scope );
+	if ( 'door' === $session['kind'] ) {
+		// A door code only lets children in; pick-up needs the pickup code.
+		echo '<p class="chkm-footer-links"><a href="' . esc_url( chkm_checkin_page_url( $event ) ) . '">' . esc_html__( 'Done', 'checkmate-checkin' ) . '</a></p>';
+		return;
+	}
 	?>
 	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-form chkm-section">
 		<?php chkm_checkin_form_fields( $event, 'chkm_checkin_session' ); ?>
@@ -3098,12 +3148,35 @@ function chkm_render_checkout_code_box( $event, $can_out ) {
 		<?php chkm_checkin_form_fields( $event, 'chkm_checkin_code' ); ?>
 		<h2><?php esc_html_e( 'Check out', 'checkmate-checkin' ); ?></h2>
 		<label><span><?php echo ! empty( $event->secure_checkout ) ? esc_html__( 'Pickup code or family code', 'checkmate-checkin' ) : esc_html__( 'Family code or confirmation code', 'checkmate-checkin' ); ?></span>
-			<input type="text" name="code" class="chkm-code-input" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="10" required></label>
+			<input type="text" name="code" class="chkm-code-input" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="16" required></label>
 		<button type="submit" class="chkm-button chkm-button-out"><?php esc_html_e( 'Find and check out', 'checkmate-checkin' ); ?></button>
 		<?php if ( ! empty( $GLOBALS['chkm_in_app'] ) ) : ?>
 			<button type="button" class="chkm-button chkm-button-secondary chkm-scan-pass" hidden><?php esc_html_e( 'Scan pickup code', 'checkmate-checkin' ); ?></button>
 		<?php endif; ?>
 		<?php chkm_hint( __( 'Scan the yellow pickup code on the family\'s phone, or type the code from their phone, email or label. Or find the child in the list below and tap Check out beside their name.', 'checkmate-checkin' ) ); ?>
 	</form>
+	<?php
+}
+
+/**
+ * On a kiosk: a QR code families can scan to check in on their own phone,
+ * without signing in, so nobody waits for the tablet. Their phone then shows
+ * a code for staff to scan at the classroom door.
+ *
+ * @param object $event Event row.
+ */
+function chkm_render_own_phone_qr( $event ) {
+	$station = chkm_acting_station();
+	if ( ! $station || ! empty( $station->handover ) || chkm_event_is_practice( $event ) || 'attendant' === chkm_event_checkin_mode( $event ) ) {
+		return;
+	}
+	?>
+	<section class="chkm-panel chkm-own-phone">
+		<div class="chkm-pickup-qr"><?php echo chkm_qr_svg( chkm_event_url( $event ), 132, __( 'QR code to check in on your own phone', 'checkmate-checkin' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- SVG built from escaped parts. ?></div>
+		<div>
+			<h2><?php esc_html_e( 'Check in on your own phone', 'checkmate-checkin' ); ?></h2>
+			<p><?php esc_html_e( 'Scan this with your phone\'s camera. No account needed. Then show the code on your phone at the classroom door.', 'checkmate-checkin' ); ?></p>
+		</div>
+	</section>
 	<?php
 }

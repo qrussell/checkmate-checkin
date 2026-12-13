@@ -792,3 +792,55 @@ function chkm_render_door_panel( $event, array $session, array $scope ) {
 	</section>
 	<?php
 }
+
+/**
+ * A one-time door code for children a family just checked in on their own
+ * phone: its QR code is what staff scan at the classroom door. It differs
+ * from the activity's QR code (which only opens the check-in page), works
+ * only for these check-ins while they wait, and stops working once they are
+ * all received or after a few hours.
+ *
+ * @param object $event Event row.
+ * @param int[]  $ids   Attendance ids of the check-ins.
+ * @return string The code, e.g. DOOR-7KQ2M9XP4A.
+ */
+function chkm_door_token_create( $event, array $ids ) {
+	$code = 'DOOR-' . strtoupper( wp_generate_password( 10, false, false ) );
+	set_transient(
+		'chkm_door_' . md5( $code ),
+		array(
+			'e'   => (int) $event->id,
+			'ids' => array_values( array_map( 'intval', $ids ) ),
+		),
+		6 * HOUR_IN_SECONDS
+	);
+	return $code;
+}
+
+/**
+ * The check-ins a door code stands for, when it is a live code of this activity.
+ *
+ * @param string $code  Scanned or typed code.
+ * @param object $event Event row.
+ * @return int[]|null
+ */
+function chkm_door_token_ids( $code, $event ) {
+	$code = strtoupper( trim( (string) $code ) );
+	if ( 1 !== preg_match( '/^DOOR-[A-Z0-9]{10}$/', $code ) ) {
+		return null;
+	}
+	$data = get_transient( 'chkm_door_' . md5( $code ) );
+	if ( ! is_array( $data ) || (int) ( $data['e'] ?? 0 ) !== (int) $event->id ) {
+		return null;
+	}
+	return array_map( 'intval', (array) ( $data['ids'] ?? array() ) );
+}
+
+/**
+ * Forget a door code once it has done its job.
+ *
+ * @param string $code Door code.
+ */
+function chkm_door_token_spend( $code ) {
+	delete_transient( 'chkm_door_' . md5( strtoupper( trim( (string) $code ) ) ) );
+}

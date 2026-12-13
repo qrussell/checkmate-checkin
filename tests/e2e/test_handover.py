@@ -83,3 +83,47 @@ def test_door_scan_optional_or_required(visitor, fx):
         assert item.get_by_role('button', name='Verify at the door').count() == 1, 'staff may still scan'
     finally:
         sql("UPDATE wp_chkm_events SET door_check = 1 WHERE id = %d" % fx['sunday'])
+
+
+def test_lobby_kiosk_qr_then_door_scan_of_the_parents_phone(visitor, fx):
+    sql("UPDATE wp_chkm_events SET door_check = 1 WHERE id = %d" % fx['sunday'])
+    staff = visitor('tablet', user='sam')
+    page = staff.go('/checkmate/app/?s=station')
+    page.locator('summary', has_text='Make this device a station').click()
+    form = page.locator('form:has(input[value=make_station])')
+    form.locator('select[name=event_id]').select_option(str(fx['sunday']))
+    form.locator('input[name=label]').fill('Lobby kiosk')
+    form.locator('input[name=pin]').fill('5555')
+    form.locator('input[name=pin2]').fill('5555')
+    staff.submit(form.get_by_role('button', name='Make this device a station'))
+    kiosk = staff.go('/checkmate/app/?s=checkin&event=%d' % fx['sunday'])
+    own = kiosk.locator('.chkm-own-phone')
+    assert own.is_visible() and own.locator('svg').count() == 1, 'the kiosk offers check-in on your own phone'
+
+    # The parent scans it: the activity's page, no account.
+    parent = visitor('phone')
+    page = parent.go('/checkmate/%s/' % fx['sunday_key'])
+    page.locator('summary', has_text='without an account').click()
+    parent.submit(guest_form(page, 'Kai', 'Kiosk').get_by_role('button', name='Check in', exact=True))
+    door_qr = page.locator('.chkm-door-qr')
+    assert door_qr.is_visible() and door_qr.locator('svg').count() == 1, 'the phone shows a code for the door'
+    assert door_status('Kai Kiosk')['door_status'] == 'waiting'
+    code = door_qr.locator('.chkm-door-code').inner_text().strip()
+    assert code.startswith('DOOR-'), 'the door code is not the pickup code'
+
+    # At the door, staff scan (or type) the code and receive Kai.
+    door = visitor('phone', user='jordan')
+    page = door.go('/checkmate/app/?s=checkin&event=%d&mode=serve' % fx['sunday'])
+    form = page.locator('form:has(input[value="chkm_checkin_code"])').first
+    form.locator('input[name=code]').fill(code)
+    door.submit(form.locator('button[type=submit]'))
+    door.submit(page.get_by_role('button', name='Verify and let in').first)
+    assert door_status('Kai Kiosk')['door_status'] == 'verified'
+
+    # The same code no longer works: a photo of it can't let anyone in again.
+    page = door.go('/checkmate/app/?s=checkin&event=%d&mode=serve' % fx['sunday'])
+    form = page.locator('form:has(input[value="chkm_checkin_code"])').first
+    form.locator('input[name=code]').fill(code)
+    door.submit(form.locator('button[type=submit]'))
+    assert page.get_by_role('button', name='Verify and let in').count() == 0
+    assert "couldn't find that code" in page.content() or 'find that code' in page.inner_text('body')
