@@ -1850,3 +1850,46 @@ button.is-busy::before {
 .chkm-push-pref-note {
 	margin: 8px 0;
 }
+
+/* Done screen: the pickup code's QR code, where the email went, download. */
+.chkm-pickup > .chkm-pickup-qr {
+	margin: 4px auto 10px;
+}
+
+.chkm-pickup-copy {
+	display: grid;
+	gap: 10px;
+	margin-top: 12px;
+	text-align: center;
+}
+
+.chkm-pickup-copy p {
+	margin: 0;
+}
+
+.chkm-sent-to {
+	font-weight: 600;
+	word-break: break-all;
+}
+
+.chkm-fix-email {
+	text-align: left;
+}
+
+.chkm-fix-email summary {
+	cursor: pointer;
+	color: var(--chkm-accent, #2f6fde);
+	font-weight: 600;
+	text-align: center;
+}
+
+.chkm-fix-email form {
+	margin-top: 10px;
+}
+
+.chkm-pickup-qr-later summary {
+	cursor: pointer;
+	color: var(--chkm-accent, #2f6fde);
+	font-weight: 600;
+	margin-bottom: 8px;
+}

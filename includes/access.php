@@ -448,6 +448,65 @@ function chkm_qr_svg( $url, $size, $label ) {
 }
 
 /**
+ * A QR code as a PNG image (black on white), for emails and downloads. Plain
+ * PHP: needs only zlib, not GD.
+ *
+ * @param string $text   Text to encode.
+ * @param int    $scale  Pixels per module.
+ * @param int    $margin Quiet zone, in modules.
+ * @return string PNG bytes, or '' when the text can't be encoded.
+ */
+function chkm_qr_png( $text, $scale = 8, $margin = 4 ) {
+	$matrix = chkm_qr_matrix( $text );
+	if ( ! $matrix || ! function_exists( 'gzcompress' ) ) {
+		return '';
+	}
+	$n     = count( $matrix );
+	$scale = max( 1, (int) $scale );
+	$m     = max( 0, (int) $margin );
+	$side  = ( $n + 2 * $m ) * $scale;
+	$raw   = '';
+	for ( $y = 0; $y < $side; $y++ ) {
+		$r    = intdiv( $y, $scale ) - $m;
+		$line = "\0"; // Filter: none.
+		for ( $x = 0; $x < $side; $x++ ) {
+			$c     = intdiv( $x, $scale ) - $m;
+			$dark  = $r >= 0 && $r < $n && $c >= 0 && $c < $n && $matrix[ $r ][ $c ];
+			$line .= $dark ? "\0" : "\xff";
+		}
+		$raw .= $line;
+	}
+	$chunk = static function ( $type, $data ) {
+		return pack( 'N', strlen( $data ) ) . $type . $data . pack( 'N', crc32( $type . $data ) );
+	};
+	return "\x89PNG\r\n\x1a\n"
+		. $chunk( 'IHDR', pack( 'NNCCCCC', $side, $side, 8, 0, 0, 0, 0 ) )
+		. $chunk( 'IDAT', gzcompress( $raw, 9 ) )
+		. $chunk( 'IEND', '' );
+}
+
+/**
+ * A QR code's modules: rows of booleans, true for dark.
+ *
+ * @param string $text Text to encode.
+ * @return bool[][]|null
+ */
+function chkm_qr_matrix( $text ) {
+	$qr = chkm_qr_make( $text );
+	if ( ! $qr ) {
+		return null;
+	}
+	$n   = $qr->getModuleCount();
+	$out = array();
+	for ( $r = 0; $r < $n; $r++ ) {
+		for ( $c = 0; $c < $n; $c++ ) {
+			$out[ $r ][ $c ] = (bool) $qr->isDark( $r, $c );
+		}
+	}
+	return $out;
+}
+
+/**
  * A QR code as one SVG path, one unit per module (error correction M).
  *
  * @param string $url    Link to encode.
@@ -455,6 +514,33 @@ function chkm_qr_svg( $url, $size, $label ) {
  * @return array{path:string,box:int}|null Null when the link is empty or too long (QR versions 1-10).
  */
 function chkm_qr_path( $url, $margin = 2 ) {
+	$qr = chkm_qr_make( $url );
+	if ( ! $qr ) {
+		return null;
+	}
+	$n    = $qr->getModuleCount();
+	$m    = (int) $margin;
+	$path = '';
+	for ( $r = 0; $r < $n; $r++ ) {
+		for ( $c = 0; $c < $n; $c++ ) {
+			if ( $qr->isDark( $r, $c ) ) {
+				$path .= 'M' . ( $c + $m ) . ' ' . ( $r + $m ) . 'h1v1h-1z';
+			}
+		}
+	}
+	return array(
+		'path' => $path,
+		'box'  => $n + 2 * $m,
+	);
+}
+
+/**
+ * Build a QR code (error correction M, versions 1-10).
+ *
+ * @param string $url Text to encode.
+ * @return \Chkm\QR\QRCode|null Null when the text is empty or too long.
+ */
+function chkm_qr_make( $url ) {
 	require_once __DIR__ . '/vendor/qrcode.php';
 	$url   = (string) $url;
 	$level = \Chkm\QR\QR_ERROR_CORRECT_LEVEL_M;
@@ -473,20 +559,7 @@ function chkm_qr_path( $url, $margin = 2 ) {
 	$qr->setErrorCorrectLevel( $level );
 	$qr->addData( $url, \Chkm\QR\QR_MODE_8BIT_BYTE );
 	$qr->make();
-	$n    = $qr->getModuleCount();
-	$m    = (int) $margin;
-	$path = '';
-	for ( $r = 0; $r < $n; $r++ ) {
-		for ( $c = 0; $c < $n; $c++ ) {
-			if ( $qr->isDark( $r, $c ) ) {
-				$path .= 'M' . ( $c + $m ) . ' ' . ( $r + $m ) . 'h1v1h-1z';
-			}
-		}
-	}
-	return array(
-		'path' => $path,
-		'box'  => $n + 2 * $m,
-	);
+	return $qr;
 }
 
 /** Load the QR code drawing for [checkmate_qr] and the settings page. */
