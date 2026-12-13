@@ -1084,6 +1084,20 @@ details.chkm-section[open] > summary {
 	font-weight: 700;
 }
 
+.chkm-practice-banner form {
+	margin: 0;
+}
+
+.chkm-practice-banner .chkm-button {
+	min-height: 0;
+	padding: 3px 12px;
+	font-size: 0.85rem;
+}
+
+.chkm-practice-card-end {
+	margin-top: 8px;
+}
+
 .chkm-practice-card {
 	border-left: 6px solid #ffd25a;
 }

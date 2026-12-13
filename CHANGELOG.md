@@ -5,6 +5,7 @@ All notable changes to CheckMate. Each version's section is published word for w
 ## Unreleased
 
 ### Fixes
+* **Ending practice is easy to find.** **End practice** is now on the striped Practice bar at the top of every practice page, on the Home card, and in **Menu** (Practice is on: open or end it), and Start over and End practice sit at the top of the practice screen instead of the bottom. Whoever started a practice, or is an admin of it, can always end it, even after the real workspace is archived, suspended or has check-in turned off; before, the button could disappear.
 * **Deleting an activity.** An activity can now be deleted once everyone is checked out and it is set to **Closed**; before, any activity that had ever had a check-in could never be deleted, and the message wrongly said to close it. Its check-in history, registrations and permission slips stay in Reports, named "(deleted)". The delete button now shows a checklist of what's left.
 * **Sign-in no longer loops when the site has two names.** On a site whose address is `www.example.org` but that also answers at `example.org` (or the other way round), CheckMate's pages opened on the other name: you signed in, with Google or a code, on the site's own address, but the page you came back to was on the other one, where you still looked signed out. CheckMate pages now always move to the site's own address first, as WordPress already does for ordinary pages.
 
