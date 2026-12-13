@@ -46,7 +46,7 @@ function chkm_print_session_check() {
 		if ( ! window.fetch || ! window.URL ) {
 			return;
 		}
-		var here = new URL( window.location.href ), arg = <?php echo wp_json_encode( CHKM_FRESH_ARG ); ?>;
+		var here = new URL( window.location.href ), arg = <?php echo wp_json_encode( CHKM_FRESH_ARG ); ?>, skip = <?php echo wp_json_encode( chkm_cache_skip_arg() ); ?>;
 		if ( here.searchParams.has( arg ) ) {
 			// Already a fresh copy: tidy the address and stop, so this can never loop.
 			here.searchParams.delete( arg );
@@ -60,6 +60,9 @@ function chkm_print_session_check() {
 		} ).then( function ( data ) {
 			if ( data && data.in ) {
 				here.searchParams.set( arg, String( Date.now() ) );
+				if ( skip ) {
+					here.searchParams.set( skip, '1' );
+				}
 				window.location.replace( here.toString() );
 			}
 		} ).catch( function () {} );
@@ -68,21 +71,111 @@ function chkm_print_session_check() {
 	<?php
 }
 
+/** Query argument some hosts' caches skip (GoDaddy Managed WordPress, among others). */
+const CHKM_CACHE_SKIP_ARG = 'nocache';
+
 /**
- * Whether a cache keeps the app page, looked up at most twice a day.
+ * Whether a cache keeps the app page, looked up at most twice a day. When one
+ * does and adding ?nocache=1 gets past it, CheckMate's links carry that from
+ * then on (chkm_cache_skip_arg()), so nobody has to set anything.
  *
  * @param bool $fresh Look now instead of using the last answer.
  * @return string[] Problem codes: cdn_hit (a cache served a stored copy),
  *                  long_cache (the page goes out marked as storable).
+ *                  Empty when CheckMate's links already get past the cache.
  */
 function chkm_page_cache_problems( $fresh = false ) {
 	$saved = get_transient( 'chkm_page_cache_check' );
 	if ( ! $fresh && is_array( $saved ) ) {
 		return $saved;
 	}
-	$problems = chkm_detect_page_cache( chkm_app_url() );
+	$state    = chkm_check_page_cache();
+	$problems = '' !== $state['skip'] ? array() : $state['problems'];
 	set_transient( 'chkm_page_cache_check', $problems, 12 * HOUR_IN_SECONDS );
 	return $problems;
+}
+
+/**
+ * Look at the app page as a signed-out visitor and save whether CheckMate's
+ * links need ?nocache=1 to get past a cache.
+ *
+ * @return array{problems: string[], skip: string}
+ */
+function chkm_check_page_cache() {
+	$GLOBALS['chkm_raw_links'] = true; // The plain address, as a visitor's old link or QR code has it.
+	$url                       = chkm_app_url();
+	unset( $GLOBALS['chkm_raw_links'] );
+	$problems = chkm_detect_page_cache( $url );
+	$skip     = '';
+	if ( $problems && ! chkm_detect_page_cache( add_query_arg( CHKM_CACHE_SKIP_ARG, '1', $url ) ) ) {
+		$skip = CHKM_CACHE_SKIP_ARG;
+	}
+	update_option(
+		'chkm_cache_skip',
+		array(
+			'arg'     => $skip,
+			'checked' => time(),
+		)
+	);
+	return array(
+		'problems' => $problems,
+		'skip'     => $skip,
+	);
+}
+
+/**
+ * The query argument CheckMate's links carry to get past this site's page
+ * cache, or '' when none is needed. Filter chkm_cache_skip_arg to force it.
+ *
+ * @return string
+ */
+function chkm_cache_skip_arg() {
+	$saved = get_option( 'chkm_cache_skip', array() );
+	$arg   = is_array( $saved ) && isset( $saved['arg'] ) ? (string) $saved['arg'] : '';
+	return (string) apply_filters( 'chkm_cache_skip_arg', $arg );
+}
+
+/**
+ * Whether a home_url() path is a CheckMate page that should get past the
+ * cache. Not Google's return address (it must match Google Cloud Console
+ * exactly), the service worker or the manifest.
+ *
+ * @param string $path Path given to home_url().
+ * @return bool
+ */
+function chkm_is_cache_skip_path( $path ) {
+	$base = preg_quote( CHKM_URL_BASE, '#' );
+	$path = ltrim( (string) $path, '/' );
+	return (bool) preg_match( '#^' . $base . '/#', $path ) && ! preg_match( '#^' . $base . '/(google/?|app/sw\.js|app/manifest\.webmanifest)$#', $path );
+}
+
+add_filter( 'home_url', 'chkm_cache_skip_home_url', 10, 2 );
+/**
+ * Add ?nocache=1 to CheckMate's own page links when the host's cache needs it.
+ *
+ * @param string $url  URL.
+ * @param string $path Path given to home_url().
+ * @return string
+ */
+function chkm_cache_skip_home_url( $url, $path ) {
+	if ( ! empty( $GLOBALS['chkm_raw_links'] ) || ! is_string( $path ) || ! chkm_is_cache_skip_path( $path ) ) {
+		return $url;
+	}
+	$arg = chkm_cache_skip_arg();
+	return '' !== $arg ? add_query_arg( $arg, '1', $url ) : $url;
+}
+
+add_action( 'init', 'chkm_schedule_page_cache_check' );
+/** Look at the cache once a day, so links follow a host that starts or stops caching. */
+function chkm_schedule_page_cache_check() {
+	if ( ! wp_next_scheduled( 'chkm_page_cache_check' ) ) {
+		wp_schedule_event( time() + MINUTE_IN_SECONDS, 'daily', 'chkm_page_cache_check' );
+	}
+}
+add_action( 'chkm_page_cache_check', 'chkm_run_page_cache_check' );
+/** The daily look. */
+function chkm_run_page_cache_check() {
+	chkm_page_cache_problems( true );
 }
 
 /**
@@ -184,6 +277,7 @@ function chkm_page_cache_site_health( $tests ) {
  */
 function chkm_page_cache_site_health_result() {
 	$problems = chkm_page_cache_problems( true );
+	$skip     = chkm_cache_skip_arg();
 	$result   = array(
 		'label'       => __( 'CheckMate pages are not cached', 'checkmate-checkin' ),
 		'status'      => 'good',
@@ -194,6 +288,10 @@ function chkm_page_cache_site_health_result() {
 		'description' => '<p>' . esc_html__( 'Sign-in and check-in pages reach each visitor fresh.', 'checkmate-checkin' ) . '</p>',
 		'test'        => 'chkm_page_cache',
 	);
+	if ( '' !== $skip ) {
+		/* translators: %s: query argument such as ?nocache=1 */
+		$result['description'] = '<p>' . esc_html( sprintf( __( 'This site\'s page cache stores pages, so CheckMate adds %s to the links to its own pages, which this cache skips. Old links and printed QR codes still work: their pages notice a signed-in visitor and load fresh.', 'checkmate-checkin' ), '?' . $skip . '=1' ) ) . '</p>';
+	}
 	if ( $problems ) {
 		$result['label']          = __( 'CheckMate pages are being cached', 'checkmate-checkin' );
 		$result['status']         = 'critical';
