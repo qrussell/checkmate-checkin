@@ -274,18 +274,20 @@ function chkm_upload_logo_file( $field ) {
 	require_once ABSPATH . 'wp-admin/includes/file.php';
 	require_once ABSPATH . 'wp-admin/includes/image.php';
 	require_once ABSPATH . 'wp-admin/includes/media.php';
-	return media_handle_upload(
-		$field,
-		0,
-		array(),
-		array(
-			'test_form' => false,
-			'mimes'     => array(
-				'png'          => 'image/png',
-				'jpg|jpeg|jpe' => 'image/jpeg',
-				'gif'          => 'image/gif',
-				'webp'         => 'image/webp',
-			),
+	return chkm_mark_media(
+		media_handle_upload(
+			$field,
+			0,
+			array(),
+			array(
+				'test_form' => false,
+				'mimes'     => array(
+					'png'          => 'image/png',
+					'jpg|jpeg|jpe' => 'image/jpeg',
+					'gif'          => 'image/gif',
+					'webp'         => 'image/webp',
+				),
+			)
 		)
 	);
 }

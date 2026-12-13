@@ -75,6 +75,7 @@ require_once CHKM_DIR . 'includes/broadcasts.php';
 require_once CHKM_DIR . 'includes/privacy.php';
 require_once CHKM_DIR . 'includes/family-codes.php';
 require_once CHKM_DIR . 'includes/transfer.php';
+require_once CHKM_DIR . 'includes/uninstall.php';
 require_once CHKM_DIR . 'public/registration.php';
 require_once CHKM_DIR . 'public/checkin.php';
 require_once CHKM_DIR . 'public/account.php';

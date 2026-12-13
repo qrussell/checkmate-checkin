@@ -539,6 +539,7 @@ function chkm_transfer_import_logo( $logo ) {
 	}
 	require_once ABSPATH . 'wp-admin/includes/image.php';
 	wp_update_attachment_metadata( $id, wp_generate_attachment_metadata( $id, $saved['file'] ) );
+	chkm_mark_media( (int) $id );
 	return (int) $id;
 }
 
