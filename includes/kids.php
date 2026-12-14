@@ -561,8 +561,14 @@ function chkm_room_counts( array $open ) {
  * Place the children of a check-in batch in rooms. Changes $people in place
  * (room_id) and returns the names of children who got no room.
  *
+ * Each child goes to the room chosen for them (room_choice) when it is one of
+ * the activity's rooms with space, whether or not their age fits: the
+ * suggestion never forces a room. Otherwise they go to the suggested room
+ * (chkm_suggest_room()): the one they went to last time if they still fit it,
+ * else the first that fits.
+ *
  * @param object   $event  Event row.
- * @param array    $people People to check in (with member_id, member_type).
+ * @param array    $people People to check in (with member_id, member_type, optional room_choice).
  * @param object[] $open   Open check-ins now.
  * @return string[] Names placed in no room.
  */
@@ -573,26 +579,34 @@ function chkm_assign_rooms( $event, array &$people, array $open ) {
 	}
 	$counts  = chkm_room_counts( $open );
 	$today   = chkm_event_session_date( $event );
-	$members = chkm_get_members_by_ids( array_filter( array_map( 'absint', array_column( $people, 'member_id' ) ) ) );
-	$none    = array();
+	$ids     = array_filter( array_map( 'absint', array_column( $people, 'member_id' ) ) );
+	$members = chkm_get_members_by_ids( $ids );
+	$usual   = chkm_usual_rooms( (int) ( $event->workspace_id ?? 0 ), $ids );
+	$by_id   = array();
+	foreach ( $rooms as $room ) {
+		$by_id[ (int) $room->id ] = $room;
+	}
+	$none = array();
 	foreach ( $people as $i => $person ) {
 		if ( 'child' !== ( $person['member_type'] ?? '' ) ) {
 			continue;
 		}
-		$member = ! empty( $person['member_id'] ) ? ( $members[ (int) $person['member_id'] ] ?? null ) : null;
-		$pick   = chkm_pick_room(
-			$rooms,
-			array(
-				'birthdate' => $member ? (string) $member->birthdate : (string) ( $person['birthdate'] ?? '' ),
-				'grade'     => $member ? $member->grade : ( $person['grade'] ?? null ),
-			),
-			$counts,
-			$today
+		$mid    = ! empty( $person['member_id'] ) ? (int) $person['member_id'] : 0;
+		$member = $mid ? ( $members[ $mid ] ?? null ) : null;
+		$child  = array(
+			'birthdate' => $member ? (string) $member->birthdate : (string) ( $person['birthdate'] ?? '' ),
+			'grade'     => $member ? $member->grade : ( $person['grade'] ?? null ),
 		);
-		if ( $pick['room'] ) {
-			$people[ $i ]['room_id']           = (int) $pick['room']->id;
-			$people[ $i ]['room_name']         = $pick['room']->name;
-			$counts[ (int) $pick['room']->id ] = ( $counts[ (int) $pick['room']->id ] ?? 0 ) + 1;
+		$chosen = $by_id[ (int) ( $person['room_choice'] ?? 0 ) ] ?? null;
+		$room   = $chosen && ! chkm_room_is_full( $chosen, $counts ) ? $chosen : null;
+		if ( ! $room ) {
+			$pick = chkm_suggest_room( $rooms, $child, $counts, $today, $usual[ $mid ] ?? 0 );
+			$room = $pick['room'];
+		}
+		if ( $room ) {
+			$people[ $i ]['room_id']   = (int) $room->id;
+			$people[ $i ]['room_name'] = $room->name;
+			$counts[ (int) $room->id ] = ( $counts[ (int) $room->id ] ?? 0 ) + 1;
 		} else {
 			$none[] = chkm_person_name( $person['first_name'], $person['last_name'] ?? '' );
 		}

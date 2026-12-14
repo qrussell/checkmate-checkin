@@ -51,6 +51,7 @@ Further down:
 - **Emergency access second approval**: makes an admin's emergency look inside a workspace wait for a second admin.
 - **Offline check-in**: lets stations keep working when the internet drops. Read the yellow warning first: the day's check-in list is then kept, encrypted, on stations and on the phones of people who run check-in. Members' phones never get it.
 - **New family codes**: give every family a new family code **Every week** or **After each session of their activities**, so an old code someone saw or kept stops working. **Never** is the default. A code never changes while someone in the family is checked in, or on a day one of their activities meets, so station check-in lists and pickups keep working. The app always shows the current code under **My pass**; a printed or saved pass stops working when its code changes. Leave **Email families their new code** ticked to email each family its new code.
+- **New school year**: the day every child's school grade moves up by one (August 1 unless you change it), so suggested classes and class rosters stay right. After Grade 12 the grade is cleared. Families can change a grade at any time.
 - **Keep old records**: how long to keep names on attendance, signed permission slips, urgent messages and the change log. Every choice is **Forever** until you change it. Once a day, older records go: attendance keeps its counts for reports with names, signatures, phone numbers, pickup codes and notes removed; the other three are deleted. Households and accounts are never removed this way. Check what your organization, insurer or local law asks you to keep first, especially for children's attendance.
 - **Visitor addresses**: if your site is behind Cloudflare or another proxy (your host will know), say so here. Otherwise every visitor seems to come from the proxy's address and a few wrong codes can make many people wait. The page warns you when it sees Cloudflare and the setting is off.
 - **When the plugin is deleted**: leave unticked so your records survive a reinstall. To take CheckMate off the site completely, tick it and **Also delete the accounts that only have CheckMate roles**, then delete the plugin: every CheckMate table, setting, file and logo goes, and so do the accounts whose only roles are CheckMate Member or CheckMate Manager. Anyone with another role, Subscriber included, is kept and loses only their CheckMate role and data.
@@ -254,7 +255,26 @@ With the rooms module on, the **Rooms** tab lists the rooms children are placed 
 2. Use **Order** to set which room is tried first.
 3. Type a new room in the empty row at the bottom (**+ Add another room** gives you more rows), and click **Remove** on a room to take it away (**Undo** brings it back). Then click **Save rooms** once: it saves every row together. If you try to leave with changes not saved, you are asked first.
 
-At check-in each child goes to the first room that fits and has space. Guests are asked each child's age, or grade when your rooms go by grade, so their children are placed too; the age is used only to choose the room and is not kept. A household child whose age and grade are unknown, a child no room fits, or one whose rooms are all full is still checked in, and the screen tells the family to see a staff member. Families add a child's date of birth and grade under **My household**; you can also do it in the People directory.
+**Suggested class.** At check-in, a **Class** list beside each child shows the room the app suggests: the room they went to last time if they still fit it and it has space, otherwise the first room, from the top, that fits and has space. Families and staff may pick any other room from the list (each with its ages or grades); nobody is forced, and a full room they pick falls back to the suggestion. Guests are asked each child's date of birth, or grade when your rooms go by grade, and the suggestion follows as they choose it. A household child whose age and grade are unknown, a child no room fits, or one whose rooms are all full is still checked in, and the screen tells the family to see a staff member. Families add a child's date of birth and grade under **My household**; you can also do it in the People directory. Grades move up by one each school year on the date under **Settings → New school year** (August 1 unless you change it).
+
+Staff can move a checked-in child to another room on **Who's here**: open the child's row, tap **Move to another room**, pick the room and tap **Move**. With door check on, the new room's staff receive the child at their door. Each move is in the **Log**.
+
+### Class rosters
+
+Each room keeps a roster of every child who has been checked in to it. Open the workspace's **Class rosters** tab (in the app: **Menu → Class rosters**, or **Class rosters** under the rooms on **Who's here**). Each room shows how many children are **coming**, **not seen lately** and **aged out**; tap a room for its list.
+
+<img src="images/staff-class-rosters.png" alt="Class rosters: Nursery with 1 moved on, Preschool with 9 coming and 3 not seen lately, Elementary with 9 coming, and the Not seen lately after 6 weeks setting" width="300">
+
+For each child you see their age and grade today, when they were last here and how many times they came, with:
+
+- **Not seen lately**: no visit in the last 6 weeks. Workspace admins change the number of weeks under the list of rooms.
+- **Aged out**: their age or grade is now past the room's, with the room they fit now (**Fits Elementary now**). **Younger than the room** is the other way round.
+- **Moved on**: they now go to another room (**Now in Preschool**).
+- **Guest**: checked in with the guest form; their date of birth is the one typed at their last check-in, and a guest is the same child when the name and phone number match.
+
+Tap **Everyone**, **Coming**, **Not seen lately** or **Aged out** to narrow the list, and **Download as spreadsheet (CSV)** for the room's whole list (the download is recorded in the **Log**). Workspace admins and people who see reports see every room; staff who run check-in see the rooms they serve in (only their own rooms when their role is limited to some).
+
+<img src="images/staff-class-roster.png" alt="The Preschool roster: children who are coming, guests, Not seen lately tags, and Download as spreadsheet" width="300">
 
 ### Staff-to-child ratios and room-limited roles
 

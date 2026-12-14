@@ -168,6 +168,7 @@ require_once dirname( __DIR__ ) . '/includes/posters.php';
 require_once dirname( __DIR__ ) . '/includes/app-icon.php';
 require_once dirname( __DIR__ ) . '/includes/import.php';
 require_once dirname( __DIR__ ) . '/includes/ratios.php';
+require_once dirname( __DIR__ ) . '/includes/rosters.php';
 require_once dirname( __DIR__ ) . '/includes/notify-parent.php';
 require_once dirname( __DIR__ ) . '/includes/conversations.php';
 require_once dirname( __DIR__ ) . '/includes/broadcasts.php';

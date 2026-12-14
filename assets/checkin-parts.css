@@ -701,3 +701,138 @@ details.chkm-section > summary h2 {
 .chkm-pickup-other[hidden] {
 	display: none;
 }
+
+/* Class rosters (includes/rosters.php) and the suggested class at check-in. */
+.chkm-choice-with-card .chkm-room-pick,
+.chkm-person .chkm-room-pick {
+	grid-column: 1 / -1;
+}
+
+.chkm-choice-with-room {
+	display: grid;
+	gap: 6px;
+	margin-bottom: 10px;
+}
+
+.chkm-choice-with-room .chkm-room-pick {
+	margin-left: 2.4em;
+}
+
+.chkm-room-pick > span {
+	font-size: 0.85rem;
+}
+
+.chkm-class-rooms,
+.chkm-class-list {
+	margin: 12px 0;
+	padding: 0;
+	list-style: none;
+}
+
+.chkm-class-rooms li + li,
+.chkm-class-list li + li {
+	margin-top: 8px;
+}
+
+.chkm-class-room {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 10px;
+	align-items: center;
+	padding: 12px 14px;
+	border: 1px solid var(--chkm-line, #dcdcde);
+	border-radius: var(--chkm-radius, 8px);
+	color: inherit;
+	text-decoration: none;
+}
+
+.chkm-class-room:hover,
+.chkm-class-room:focus-visible {
+	border-color: var(--chkm-primary, #2f6fde);
+}
+
+.chkm-class-counts {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	width: 100%;
+}
+
+.chkm-classes .chkm-muted {
+	color: var(--chkm-muted, #50575e);
+	font-weight: 400;
+}
+
+.chkm-classes h2 .chkm-muted {
+	font-size: 0.9rem;
+}
+
+.chkm-class-kid {
+	display: grid;
+	gap: 2px;
+	padding: 10px 12px;
+	border-left: 4px solid var(--chkm-in, #1a7f37);
+	border-radius: 6px;
+	background: var(--chkm-in-soft, #e4f4e8);
+}
+
+.chkm-class-kid.chkm-class-away {
+	border-left-color: var(--chkm-line, #c3c4c7);
+	background: transparent;
+	box-shadow: inset 0 0 0 1px var(--chkm-line, #dcdcde);
+}
+
+.chkm-class-kid.chkm-class-aged_out,
+.chkm-class-kid.chkm-class-too_young {
+	border-left-color: var(--chkm-out, #ffd25a);
+	background: var(--chkm-out-soft, #fff6d9);
+}
+
+.chkm-class-name {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 8px;
+	align-items: center;
+}
+
+.chkm-class-facts {
+	font-size: 0.9rem;
+}
+
+.chkm-class-fits {
+	font-size: 0.9rem;
+	font-weight: 600;
+}
+
+.chkm-tag.chkm-class-active {
+	background: var(--chkm-in-soft, #e4f4e8);
+	color: var(--chkm-in, #1a7f37);
+}
+
+.chkm-tag.chkm-class-aged {
+	background: var(--chkm-out, #ffd25a);
+	color: var(--chkm-out-ink, #3a2c00);
+}
+
+.chkm-tag.chkm-class-away {
+	background: rgba(127, 127, 127, 0.18);
+}
+
+.chkm-class-filter .chkm-chip.is-on {
+	background: var(--chkm-primary, #2f6fde);
+	color: var(--chkm-primary-ink, #fff);
+}
+
+.chkm-class-weeks {
+	margin-top: 16px;
+}
+
+.chkm-class-weeks label {
+	display: inline-flex;
+	gap: 6px;
+	align-items: center;
+}
+
+.chkm-class-weeks input[type="number"] {
+	width: 5em;
+}

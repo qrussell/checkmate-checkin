@@ -53,7 +53,7 @@ final class EmailCodeTest extends TestCase {
 		);
 		$this->assertSame( "Check Sam's date of birth: choose the month, day and year.", $error ); // In the future.
 		$this->assertCount( 2, $people );
-		$this->assertSame( [ 'first_name' => 'Olivia', 'last_name' => 'Hart', 'birthdate' => '2019-05-02', 'grade' => null, 'alerts' => 'Peanut allergy' ], $people[0] );
+		$this->assertSame( [ 'first_name' => 'Olivia', 'last_name' => 'Hart', 'birthdate' => '2019-05-02', 'grade' => null, 'alerts' => 'Peanut allergy', 'room' => 0 ], $people[0] );
 		$this->assertNull( $people[1]['birthdate'] );
 		$this->assertSame( 1, $people[1]['grade'] );
 

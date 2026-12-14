@@ -102,7 +102,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** Bump when the schema below changes; chkm_maybe_upgrade() then runs dbDelta. */
-define( 'CHKM_DB_VERSION', '23' );
+define( 'CHKM_DB_VERSION', '24' );
 
 /** Option that holds the id of the organization new events belong to by default. */
 define( 'CHKM_DEFAULT_ORG_OPTION', 'chkm_default_organization_id' );
@@ -413,6 +413,8 @@ function chkm_schema( $prefix, $collate ) {
   verified_by_name varchar(191) NOT NULL DEFAULT '',
   verified_room_id bigint(20) unsigned DEFAULT NULL,
   slip varchar(10) NOT NULL DEFAULT '',
+  birthdate date DEFAULT NULL,
+  grade tinyint(4) DEFAULT NULL,
   created_at datetime NOT NULL,
   PRIMARY KEY  (id),
   UNIQUE KEY client_ref (client_ref),
@@ -423,7 +425,8 @@ function chkm_schema( $prefix, $collate ) {
   KEY member_id (member_id),
   KEY household_id (household_id),
   KEY checkin_id (checkin_id),
-  KEY registration_person_id (registration_person_id)
+  KEY registration_person_id (registration_person_id),
+  KEY workspace_room (workspace_id,room_id)
 ) {$collate};",
 		"CREATE TABLE {$t}slips (
   id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
@@ -868,6 +871,8 @@ function chkm_record_attendance( array $entry ) {
 			'verified_by_name'       => mb_substr( sanitize_text_field( (string) ( $entry['verified_by_name'] ?? '' ) ), 0, 191 ),
 			'verified_room_id'       => ! empty( $entry['verified_room_id'] ) ? absint( $entry['verified_room_id'] ) : null,
 			'slip'                   => in_array( $entry['slip'] ?? '', array( 'signed', 'on_file', 'staff' ), true ) ? $entry['slip'] : '',
+			'birthdate'              => isset( $entry['birthdate'] ) && preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) $entry['birthdate'] ) ? $entry['birthdate'] : null,
+			'grade'                  => isset( $entry['grade'] ) && '' !== $entry['grade'] ? chkm_sanitize_grade( $entry['grade'] ) : null,
 			'created_at'             => ! empty( $entry['created_at'] ) ? $entry['created_at'] : current_time( 'mysql', true ),
 		)
 	);

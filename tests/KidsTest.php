@@ -183,9 +183,10 @@ final class KidsTest extends TestCase {
 		$this->assertSame( [ 'age' => true, 'grade' => true ], chkm_rooms_ask( [ $this->room( [ 'min_age_months' => 24 ] ), $this->room( [ 'min_grade' => 0 ] ) ] ) );
 	}
 
-	public function test_guest_rows_keep_age_and_grade_when_given() {
-		list( $people ) = chkm_parse_people_rows( [ [ 'first_name' => 'Ada', 'age' => ' 4 ', 'grade' => '' ], [ 'first_name' => 'Bo' ] ] );
-		$this->assertSame( [ 'first_name' => 'Ada', 'last_name' => '', 'age' => '4' ], $people[0] );
+	public function test_guest_rows_keep_birthdate_grade_and_class_when_given() {
+		$born           = [ 'm' => '5', 'd' => '2', 'y' => '2021' ];
+		list( $people ) = chkm_parse_people_rows( [ [ 'first_name' => 'Ada', 'birthdate' => $born, 'grade' => '', 'room' => ' 7 ', 'age' => '4' ], [ 'first_name' => 'Bo' ] ] );
+		$this->assertSame( [ 'first_name' => 'Ada', 'last_name' => '', 'room' => '7', 'birthdate' => $born ], $people[0] );
 		$this->assertSame( [ 'first_name' => 'Bo', 'last_name' => '' ], $people[1] );
 	}
 }

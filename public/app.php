@@ -616,6 +616,9 @@ function chkm_app_state() {
 	} elseif ( 'alert' === $screen && chkm_app_may_send_alerts() ) {
 		// Reached from Coordinator and Who's here (see public/app-alerts.php).
 		$screen = 'alert';
+	} elseif ( 'classes' === $screen && $uid && chkm_roster_workspaces() ) {
+		// Reached from Menu, Who's here and a workspace's Classes tab (see includes/rosters.php).
+		$screen = 'classes';
 	} elseif ( 'activities' === $screen && chkm_app_may_manage_activities() ) {
 		// Reached from Coordinator and the Workspaces screen.
 		$screen = 'activities';
@@ -689,6 +692,9 @@ function chkm_render_app_screen( array $state ) {
 			break;
 		case 'activities':
 			chkm_render_app_activities();
+			break;
+		case 'classes':
+			chkm_render_app_classes();
 			break;
 		case 'alert':
 			chkm_render_app_alert();
