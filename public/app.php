@@ -30,12 +30,23 @@ if ( ! defined( 'ABSPATH' ) ) {
 // Routes and addresses
 // ---------------------------------------------------------------------------
 
+/** Raise when the app's routes change, so an update rebuilds rewrite rules. */
+const CHKM_APP_ROUTES = '2';
+
 add_action( 'init', 'chkm_register_app_rewrite' );
 /** Route /checkmate/app/, its manifest and its service worker. */
 function chkm_register_app_rewrite() {
 	add_rewrite_rule( '^' . CHKM_URL_BASE . '/app/?$', 'index.php?chkm_app=shell', 'top' );
 	add_rewrite_rule( '^' . CHKM_URL_BASE . '/app/manifest\.webmanifest$', 'index.php?chkm_app=manifest', 'top' );
+	// The worker's address has no .js: hosts such as GoDaddy hand every *.js
+	// address to their web server, which answers 404 before WordPress runs.
+	add_rewrite_rule( '^' . CHKM_URL_BASE . '/app/sw/?$', 'index.php?chkm_app=sw', 'top' );
+	// Phones that installed the worker from the old address update from it.
 	add_rewrite_rule( '^' . CHKM_URL_BASE . '/app/sw\.js$', 'index.php?chkm_app=sw', 'top' );
+	if ( CHKM_APP_ROUTES !== get_option( 'chkm_app_routes' ) ) {
+		update_option( 'chkm_app_routes', CHKM_APP_ROUTES );
+		update_option( 'chkm_flush_rewrites', 1 );
+	}
 }
 
 add_filter(
@@ -101,7 +112,7 @@ function chkm_app_url( array $args = array() ) {
  */
 function chkm_app_asset_url( $which ) {
 	if ( get_option( 'permalink_structure' ) ) {
-		return home_url( CHKM_URL_BASE . '/app/' . ( 'sw' === $which ? 'sw.js' : 'manifest.webmanifest' ) );
+		return home_url( CHKM_URL_BASE . '/app/' . ( 'sw' === $which ? 'sw/' : 'manifest.webmanifest' ) );
 	}
 	return add_query_arg( 'chkm_app', $which, home_url( '/' ) );
 }
