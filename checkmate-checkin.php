@@ -94,6 +94,7 @@ require_once CHKM_DIR . 'admin/organizations.php';
 require_once CHKM_DIR . 'admin/events.php';
 require_once CHKM_DIR . 'admin/volunteers.php';
 require_once CHKM_DIR . 'admin/households.php';
+require_once CHKM_DIR . 'admin/families.php';
 require_once CHKM_DIR . 'admin/import.php';
 require_once CHKM_DIR . 'admin/reports.php';
 require_once CHKM_DIR . 'admin/users.php';

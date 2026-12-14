@@ -36,5 +36,6 @@ Where things live in the plugin, for people changing the code. To report a bug o
 * `includes/family-codes.php`: family code refresh (setting code_refresh never/weekly/activity, hourly cron chkm_code_refresh, households.code_changed_at; never while checked in or on a session day) and the queued "your new family code" emails (option chkm_code_email_queue, cron chkm_send_code_emails)
 * `includes/import.php` and `admin/import.php`: a workspace's Import tab (CSV of families from KidCheck, Planning Center or any spreadsheet: column guessing, grouping into households, matching by email or phone, `household_workspaces`, claiming an imported household on sign-up)
 * `admin/households.php`: CheckMate → People (households of one's own workspaces, CSV export, accounts waiting for approval)
+* `admin/families.php`: a workspace's Families tab (every household tied to the workspace, search, CSV, Message; needs View reports), in wp-admin and the app
 * `templates/`: the page a QR code opens and the sign-up page
 * `tests/`: PHPUnit tests for the pure helpers (`composer test`)

@@ -648,7 +648,7 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <h3 id="admins--2-workspaces">2. Workspaces</h3>
 <p>A workspace is one program. Go to <strong>CheckMate → Workspaces</strong> to see yours. Each card shows the workspace's color, type, who can use its links, how many activities and people it has, and your role in it.</p>
 <figure class="ck-fig"><img loading="lazy" alt="The Workspaces list with three workspace cards" src="images/admin-workspaces.png" /></figure>
-<p><strong>Workspace owners and admins never need wp-admin: everything in sections 2 to 10 for their own workspaces is in the app.</strong> On the app's <strong>Home</strong>, tap <strong>Manage workspaces</strong> (or <strong>New workspace</strong>, when self-serve workspaces are on) for the Dashboard, Settings, People, Roles, Rooms and Log; open <strong>Activities</strong> from there, or <strong>Manage activities</strong> on the Coordinator screen, for activities, QR codes, registrations, volunteer schedules and CSV downloads. The screens are the same, laid out for a phone, with the same permission checks, and every change is logged. Site admins also approve new workspaces there: Home says how many are waiting, and <strong>Waiting for approval</strong> has an <strong>Approve</strong> button. Suspending, transferring, emergency access, saved templates and the site-wide Reports stay in wp-admin.</p>
+<p><strong>Workspace owners and admins never need wp-admin: everything in sections 2 to 10 for their own workspaces is in the app.</strong> On the app's <strong>Home</strong>, tap <strong>Manage workspaces</strong> (or <strong>New workspace</strong>, when self-serve workspaces are on) for the Dashboard, Settings, People, Families, Roles, Rooms and Log; open <strong>Activities</strong> from there, or <strong>Manage activities</strong> on the Coordinator screen, for activities, QR codes, registrations, volunteer schedules and CSV downloads. The screens are the same, laid out for a phone, with the same permission checks, and every change is logged. Site admins also approve new workspaces there: Home says how many are waiting, and <strong>Waiting for approval</strong> has an <strong>Approve</strong> button. Suspending, transferring, emergency access, saved templates and the site-wide Reports stay in wp-admin.</p>
 <figure class="ck-fig"><img loading="lazy" alt="The app's Workspaces screen on a phone: the People tab" src="images/app-manage-people.png" /></figure>
 <figure class="ck-fig"><img loading="lazy" alt="Waiting for approval in the app, with an Approve button" src="images/app-approve.png" /></figure>
 <h4 id="admins--add-a-workspace">Add a workspace</h4>
@@ -738,7 +738,7 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <li>Click <strong>Create workspace</strong>.</li>
 </ol>
 <h4 id="admins--workspace-settings">Workspace settings</h4>
-<p>Open a workspace to see its tabs: <strong>Dashboard</strong>, <strong>Settings</strong>, <strong>People</strong>, <strong>Roles</strong>, <strong>Rooms</strong> (when the rooms module is on), <strong>Log</strong>, and <strong>Oversight</strong> for site admins.</p>
+<p>Open a workspace to see its tabs: <strong>Dashboard</strong>, <strong>Settings</strong>, <strong>People</strong>, <strong>Families</strong>, <strong>Roles</strong>, <strong>Rooms</strong> (when the rooms module is on), <strong>Log</strong>, and <strong>Oversight</strong> for site admins.</p>
 <figure class="ck-fig"><img loading="lazy" alt="A workspace's Settings tab: name, color, icon, audience and modules" src="images/admin-ws-settings.png" /></figure>
 <ul>
 <li><strong>Color</strong> and <strong>Icon</strong> show on the workspace's tile in the app and on its activities.</li>
@@ -769,6 +769,10 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <li><strong>People in this workspace</strong>: change a role with the drop-down and <strong>Change</strong>, or <strong>Remove</strong> someone. The owner cannot be removed.</li>
 </ul>
 <p>You can only give out roles and permissions that you hold yourself.</p>
+<h4 id="admins--see-every-family-in-a-workspace">See every family in a workspace</h4>
+<p>The <strong>Families</strong> tab lists every family tied to the workspace: they signed up or checked in at one of its activities, registered, were imported, or a parent has a role there. Parents who join from a QR code don't get a role, so they show here and not under <strong>People</strong>. Each family shows its parents and the others allowed to pick up, its children with their age (or grade), contact details, alerts and the date of its last check-in here, with a <strong>Message</strong> button when messaging is on. Search by family name, a person's name, family code, email or phone, and <strong>Download CSV</strong> for a spreadsheet (one family per row, recorded in the <strong>Log</strong>).</p>
+<figure class="ck-fig"><img loading="lazy" alt="The Families tab in the app: each family with its parents, children, contact and last check-in" src="images/app-families.png" /></figure>
+<p>Anyone whose role has <strong>View reports</strong> (Workspace admin and Coordinator by default) sees the tab, in the app under <strong>Menu</strong>, next to the workspace's <strong>Settings</strong> and <strong>People</strong>, or in wp-admin. Contact details need <strong>See contact details</strong>, and alerts <strong>See medical, allergy and custody notes</strong>. The list is read only: families change their own details under <strong>My household</strong>, and site admins can edit any household in <strong>CheckMate → People</strong> (see <a href="#admins--8-the-people-directory">The People directory</a>).</p>
 <h4 id="admins--roles-and-what-they-allow">Roles and what they allow</h4>
 <p>The <strong>Roles</strong> tab shows each role's permissions. Tick or untick boxes and click <strong>Save roles</strong>.</p>
 <figure class="ck-fig"><img loading="lazy" alt="The Roles tab: permissions for Workspace admin, Coordinator, Staff, Volunteer and Member" src="images/admin-ws-roles.png" /></figure>
@@ -893,7 +897,7 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 </ol>
 <p>The volunteer gets an email, answers in <strong>My schedule</strong> in their app, and gets a reminder the day before. If they ask for a swap, the shift stays theirs until someone else takes it. Reminders rely on WordPress' scheduler; on a quiet site set up a real server cron so they go out on time.</p>
 <h3 id="admins--8-the-people-directory">8. The People directory</h3>
-<p><strong>CheckMate → People</strong> lists households. You see the households of the workspaces you belong to, and the ones you added yourself.</p>
+<p><strong>CheckMate → People</strong> lists households, for Administrators and CheckMate Managers. You see the households of the workspaces you belong to, and the ones you added yourself. Workspace admins and coordinators see their own workspace's families in its <strong>Families</strong> tab instead.</p>
 <figure class="ck-fig"><img loading="lazy" alt="CheckMate → People: households with their code, people, owner and contact" src="images/admin-people.png" /></figure>
 <ul>
 <li><strong>Search</strong> by household or person name, code, email or phone.</li>
@@ -1006,7 +1010,7 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <tr>
 <td>My workspaces</td>
 <td>Everyone in a workspace</td>
-<td>Each workspace; <strong>Settings</strong>, <strong>People</strong> and <strong>Activities and posters</strong> for the ones you manage</td>
+<td>Each workspace; <strong>Settings</strong>, <strong>People</strong>, <strong>Families</strong> and <strong>Activities and posters</strong> for the ones you manage</td>
 </tr>
 <tr>
 <td>Users, Notifications, Appearance, Account</td>

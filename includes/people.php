@@ -99,18 +99,70 @@ function chkm_household_workspace_ids( $user_id ) {
  * @return string Safe SQL (integers only).
  */
 function chkm_household_scope_sql( array $workspace_ids, $user_id, $prefix ) {
+	$uid = absint( $user_id );
+	// Practice sample families never show in the directory (see includes/practice.php).
+	return "h.practice_ws = 0 AND (h.created_by = {$uid} OR " . chkm_household_ties_sql( $workspace_ids, $prefix ) . ')';
+}
+
+/**
+ * SQL condition (on households aliased h) for households tied to any of these
+ * workspaces: the household's owner, a co-parent or one of its people holds a
+ * role there, the workspace imported it, or it registered or checked in to
+ * one of its activities.
+ *
+ * @param int[]  $workspace_ids Workspace ids.
+ * @param string $prefix        Table prefix including "chkm_".
+ * @return string Safe SQL (integers only), in parentheses.
+ */
+function chkm_household_ties_sql( array $workspace_ids, $prefix ) {
 	$ids = array_filter( array_map( 'absint', $workspace_ids ) );
 	$in  = $ids ? implode( ',', $ids ) : '0';
-	$uid = absint( $user_id );
 	$p   = preg_replace( '/[^A-Za-z0-9_]/', '', (string) $prefix );
-	// Practice sample families never show in the directory (see includes/practice.php).
-	return "h.practice_ws = 0 AND (h.created_by = {$uid}"
-		. " OR h.owner_user_id IN (SELECT user_id FROM {$p}workspace_people WHERE workspace_id IN ({$in}))"
+	return "(h.owner_user_id IN (SELECT user_id FROM {$p}workspace_people WHERE workspace_id IN ({$in}))"
 		. " OR h.id IN (SELECT household_id FROM {$p}authorized_adults WHERE co_parent = 1 AND user_id IN (SELECT user_id FROM {$p}workspace_people WHERE workspace_id IN ({$in})))"
 		. " OR h.id IN (SELECT household_id FROM {$p}members WHERE user_id IN (SELECT user_id FROM {$p}workspace_people WHERE workspace_id IN ({$in})))"
 		. " OR h.id IN (SELECT household_id FROM {$p}household_workspaces WHERE workspace_id IN ({$in}))"
 		. " OR h.id IN (SELECT household_id FROM {$p}registrations WHERE household_id IS NOT NULL AND workspace_id IN ({$in}))"
 		. " OR h.id IN (SELECT household_id FROM {$p}attendance WHERE household_id IS NOT NULL AND workspace_id IN ({$in})))";
+}
+
+/**
+ * The households of one workspace, for its Families tab: every household tied
+ * to it (chkm_household_ties_sql()), with member counts and when someone from
+ * it last checked in there. Practice sample families are left out.
+ *
+ * @param int    $workspace_id Workspace id.
+ * @param string $query        Search: household name, code, email, phone or a member's name.
+ * @param int    $limit        Most rows.
+ * @param int    $offset       Rows to skip.
+ * @return array{rows: object[], total: int}
+ */
+function chkm_workspace_households( $workspace_id, $query = '', $limit = 50, $offset = 0 ) {
+	global $wpdb;
+	$ws_id   = absint( $workspace_id );
+	$homes   = chkm_table( 'households' );
+	$members = chkm_table( 'members' );
+	$att     = chkm_table( 'attendance' );
+	$where   = 'h.practice_ws = 0 AND ' . chkm_household_ties_sql( array( $ws_id ), $wpdb->prefix . 'chkm_' );
+	$args    = array();
+	$query   = trim( (string) $query );
+	if ( '' !== $query ) {
+		$like   = '%' . $wpdb->esc_like( $query ) . '%';
+		$where .= " AND (h.household_name LIKE %s OR h.household_code LIKE %s OR h.email LIKE %s OR h.phone LIKE %s OR h.id IN (SELECT household_id FROM {$members} WHERE active = 1 AND CONCAT(first_name, ' ', last_name) LIKE %s))";
+		$args   = array( $like, $like, $like, $like, $like );
+	}
+	// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- table names from chkm_table(); ids are integers; placeholders match $args.
+	$count = "SELECT COUNT(*) FROM {$homes} h WHERE {$where}";
+	$list  = "SELECT h.*, (SELECT COUNT(*) FROM {$members} m WHERE m.household_id = h.id AND m.active = 1) AS member_count,"
+		. " (SELECT MAX(a.created_at) FROM {$att} a WHERE a.household_id = h.id AND a.workspace_id = {$ws_id} AND a.action = 'check_in') AS last_checkin"
+		. " FROM {$homes} h WHERE {$where} ORDER BY h.household_name ASC, h.id ASC LIMIT %d OFFSET %d";
+	$total = (int) $wpdb->get_var( $args ? $wpdb->prepare( $count, ...$args ) : $count );
+	$rows  = (array) $wpdb->get_results( $wpdb->prepare( $list, ...array_merge( $args, array( max( 1, absint( $limit ) ), absint( $offset ) ) ) ) );
+	// phpcs:enable
+	return array(
+		'rows'  => $rows,
+		'total' => $total,
+	);
 }
 
 /**
