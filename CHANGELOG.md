@@ -2,6 +2,15 @@
 
 All notable changes to CheckMate. Each version's section is published word for word as the release notes on GitLab and GitHub.
 
+## Unreleased
+
+### New
+* **Delete a conversation with a family.** Workspace owners and workspace admins now see **Delete this conversation** at the bottom of a conversation in the app's **Messages**. After a confirming tick box, it deletes every message in it for everyone, the family included, and takes their text out of the workspace log, which keeps only that a message was sent and that the conversation was deleted. The family's next message starts a new conversation. Coordinators and staff can still archive, not delete.
+* **Delete old messages automatically, per workspace.** A new **Delete old messages** setting on each workspace's **Settings** (in the app and in wp-admin) deletes messages with families, team chat messages and group messages once they are 30 days, 90 days, 6 months, 1 year or 2 years old, once a day, along with their text in the workspace log. It is off (keep them) until you choose; the site-wide **Keep old records** setting still applies too.
+
+### Fixes
+* **Archive is easier to find.** The **Archive** button (and **Back to the inbox** for an archived conversation) now sits at the top of a conversation instead of below the reply box.
+
 ## 0.1.0-beta.17 (2026-12-14)
 
 **The seventeenth preview of CheckMate 0.1.0**: class rosters with a suggested class at check-in, a Families tab for every workspace, sample screening questions and permission slip you can use, and opening a weekly activity for today. Also: the check-in page says why it is closed, guests give a date of birth, and QR posters print on one page. Try it on a test or staging site before you rely on it, or try it in your browser first with the demo at https://checkmate.cielocloud.org. Install it from Plugins → Add New Plugin → Upload Plugin with the `checkmate-checkin.zip` below, or over an earlier preview the same way (WordPress offers to replace the installed version). Sites running a preview are offered 0.1.0 as an update when it is released.

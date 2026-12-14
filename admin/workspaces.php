@@ -352,6 +352,9 @@ function chkm_handle_workspace() {
 					)
 				);
 			}
+			if ( isset( $post['message_keep_days'] ) ) {
+				$data['message_keep_days'] = chkm_clean_message_keep_days( $post['message_keep_days'] );
+			}
 			chkm_update_workspace( $id, $data );
 			chkm_workspace_redirect( $id, 'settings', 'saved' );
 			break;
@@ -1419,6 +1422,17 @@ function chkm_render_workspace_settings_tab( $ws ) {
 					<p class="description"><?php esc_html_e( 'Families never check out with a card from their own phone: a short number is too easy to guess.', 'checkmate-checkin' ); ?></p>
 				</td>
 			</tr>
+			<tr class="chkm-message-keep">
+				<th scope="row"><label for="chkm-message-keep"><?php esc_html_e( 'Delete old messages', 'checkmate-checkin' ); ?></label></th>
+				<td>
+					<select id="chkm-message-keep" name="message_keep_days">
+						<?php foreach ( chkm_message_keep_choices() as $days => $label ) : ?>
+							<option value="<?php echo esc_attr( (string) $days ); ?>" <?php selected( (int) ( $ws->message_keep_days ?? 0 ), $days ); ?>><?php echo esc_html( $label ); ?></option>
+						<?php endforeach; ?>
+					</select>
+					<p class="description"><?php esc_html_e( 'Once a day, messages with families, team chat messages and group messages older than this are deleted for everyone, and their text is taken out of the workspace log. Used when Messages with families is on.', 'checkmate-checkin' ); ?></p>
+				</td>
+			</tr>
 		</table>
 		<?php submit_button( __( 'Save workspace', 'checkmate-checkin' ) ); ?>
 	</form>
@@ -2194,6 +2208,9 @@ function chkm_describe_log_entry( $row, array $roles ) {
 			}
 			/* translators: 1: family, 2: people the conversation is about, 3: the reply */
 			return sprintf( __( '%1$s replied about %2$s: "%3$s"', 'checkmate-checkin' ), $d['family'] ?? '', $d['person'] ?? '', $d['message'] ?? '' );
+		case 'conversation_deleted':
+			/* translators: 1: family, 2: number of messages */
+			return sprintf( _n( 'Deleted the conversation with %1$s (%2$d message).', 'Deleted the conversation with %1$s (%2$d messages).', (int) ( $d['messages'] ?? 0 ), 'checkmate-checkin' ), $d['family'] ?? '', (int) ( $d['messages'] ?? 0 ) );
 		case 'team_message':
 			/* translators: %s: message */
 			return sprintf( __( 'Wrote to the team: "%s"', 'checkmate-checkin' ), $d['message'] ?? '' );
