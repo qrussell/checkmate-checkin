@@ -13,6 +13,9 @@ All notable changes to CheckMate. Each version's section is published word for w
 * **Grades move up each school year.** On **Settings → New school year** (August 1 unless you change it), every child's school grade moves up by one; after Grade 12 it is cleared.
 * **Guests give a date of birth instead of an age.** The guest form now asks each child's date of birth, like the family forms, so the suggested class is right and the child's age stays right on the class roster. It is kept with the guest's check-in and removed with it by **Keep old records**.
 
+### Fixes
+* **QR posters print on one page.** A printed poster could start lower than it should and push its bottom onto a second page in some browsers. Activity, workspace and front-door posters now shrink to fit whatever printable area the browser and printer leave, on Letter or A4, even when the print dialog adds margins or the paper is the other size.
+
 ## 0.1.0-beta.16 (2026-12-14)
 
 **The sixteenth preview of CheckMate 0.1.0**: app notifications now work on GoDaddy Managed WordPress and similar hosts. Try it on a test or staging site before you rely on it, or try it in your browser first with the demo at https://checkmate.cielocloud.org. Install it from Plugins → Add New Plugin → Upload Plugin with the `checkmate-checkin.zip` below, or over an earlier preview the same way (WordPress offers to replace the installed version). Sites running a preview are offered 0.1.0 as an update when it is released.
