@@ -143,7 +143,7 @@ Everyone you type is saved to your household, so next time you only tick their n
 
 <img src="images/member-checkin-select.png" alt="The check-in page for a signed-in parent: Leo and Sofia, each with a Class list showing the suggested class, then Check in" width="300">
 
-Tick who is checking in and tap **Check in**. (**Check out** works the same way when you leave.) When the activity has more than one class, a **Class** list beside each child shows the class we suggest from their age or grade (or the one they went to last time); leave it, or pick another class.
+Tick who is checking in and tap **Check in**. When you leave, the **Check out** box at the top of the same screen lists only who is checked in: tick who is going home and tap **Check out**. When the activity has more than one class, a **Class** list beside each child shows the class we suggest from their age or grade (or the one they went to last time); leave it, or pick another class.
 
 **Permission slip.** Some activities ask a parent to sign a permission slip the first time each child comes. Read it in the box under the names, tick **I am the parent or guardian and I agree**, check your name under **Type your full name to sign** and tap **Check in**. You sign once per child for that activity; you are asked again only if the activity changes the slip's text.
 
@@ -175,7 +175,7 @@ You get a pickup code by text (and by email, if you typed one), and the screen s
 
 ### Picking up
 
-Show or tell the staff member your **pickup code**, or type it at a staff station, tick who is going home and tap **Check out**. If you are signed in, or someone you added under "Who else may pick up" is signed in, you can also check your children out from your own phone. Self check-in kiosks don't do check-outs: pick up through staff.
+Show or tell the staff member your **pickup code**, or type it at a staff station, tick who is going home and tap **Check out**. If you are signed in, or someone you added under "Who else may pick up" is signed in, you can also check your children out from your own phone: open the activity, tick who is going home in the **Check out** box and tap **Check out**. If you also serve, do this in **My family** mode. Self check-in kiosks don't do check-outs: pick up through staff.
 
 ### Urgent messages
 
