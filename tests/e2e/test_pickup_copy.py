@@ -1,6 +1,6 @@
 """A guest's pickup code: QR code on the done screen and in the email, where
 the email went, fixing a mistyped address, and a download."""
-from conftest import sql, mail_log
+from conftest import sql, mail_log, fill_birthdate
 
 
 def guest_check_in(v, fx, first, last, email):
@@ -10,7 +10,7 @@ def guest_check_in(v, fx, first, last, email):
     form = page.locator('form:has(input[value="chkm_checkin_guest"])')
     form.locator('input[name="people[0][first_name]"]').fill(first)
     form.locator('input[name="people[0][last_name]"]').fill(last)
-    form.locator('select[name="people[0][age]"]').select_option('6')
+    fill_birthdate(form, 0, '6')
     form.locator('input[name="signature"]').fill('Parent ' + last)
     form.locator('input[name="phone"]').fill('5125550177')
     if email:

@@ -434,7 +434,7 @@ function chkm_handle_move_room() {
 		chkm_checkin_fail( $event, __( 'This child is in a room you are not working in. Ask staff of that room or a coordinator.', 'checkmate-checkin' ), array(), $args );
 	}
 	$to   = null;
-	$want = absint( $post['room_id'] ?? 0 );
+	$want = absint( $post['move_to'] ?? 0 );
 	foreach ( chkm_event_rooms( $event ) as $room ) {
 		if ( (int) $room->id === $want ) {
 			$to = $room;
@@ -505,7 +505,7 @@ function chkm_render_move_room( $event, $row, array $rooms ) {
 			<?php chkm_checkin_form_fields( $event, 'chkm_checkin_move_room' ); ?>
 			<input type="hidden" name="checkin_id" value="<?php echo esc_attr( (string) $row->id ); ?>">
 			<label>
-				<select name="room_id" aria-label="<?php esc_attr_e( 'Room', 'checkmate-checkin' ); ?>">
+				<select name="move_to" aria-label="<?php esc_attr_e( 'Room', 'checkmate-checkin' ); ?>">
 					<?php foreach ( $rooms as $room ) : ?>
 						<?php $rules = chkm_room_rules_text( $room ); ?>
 						<option value="<?php echo esc_attr( (string) $room->id ); ?>" <?php selected( (int) $row->room_id, (int) $room->id ); ?>><?php echo esc_html( $room->name . ( '' !== $rules ? ' (' . $rules . ')' : '' ) ); ?></option>
