@@ -271,7 +271,7 @@ function chkm_checkin_posted_event( array $post ) {
 		chkm_checkin_fail( $event, __( 'Please sign in to check in.', 'checkmate-checkin' ) );
 	}
 	if ( ! chkm_checkin_is_open( $event ) ) {
-		chkm_checkin_fail( $event, __( 'Check-in for this event is not open.', 'checkmate-checkin' ) );
+		chkm_checkin_fail( $event, chkm_checkin_closed_reason( $event ) );
 	}
 	return $event;
 }
@@ -529,6 +529,79 @@ function chkm_checkin_fail_unless_self_allowed( $event ) {
 	if ( ! chkm_self_checkin_allowed( $event ) ) {
 		chkm_checkin_fail( $event, __( 'Here an attendant checks everyone in and out. Show your pass to the attendant.', 'checkmate-checkin' ) );
 	}
+}
+
+/**
+ * Whether the person may open a weekly activity for today only: it is open,
+ * takes check-ins, and doesn't meet today; they create and edit activities.
+ *
+ * @param object $event Event row.
+ * @return bool
+ */
+function chkm_may_open_today( $event ) {
+	return $event && ! empty( $event->repeat_weekly ) && 'open' === $event->status
+		&& ( ! isset( $event->checkin_enabled ) || ! empty( $event->checkin_enabled ) )
+		&& ! chkm_acting_station()
+		&& chkm_can_in_event( 'manage_activities', $event );
+}
+
+/**
+ * Staff button to open a weekly activity today (closed page), or a note with
+ * Undo once it was opened today.
+ *
+ * @param object $event  Event row.
+ * @param bool   $closed Check-in is closed now.
+ */
+function chkm_render_open_today_form( $event, $closed ) {
+	if ( ! chkm_may_open_today( $event ) ) {
+		return;
+	}
+	$opened = chkm_event_opened_today( $event );
+	if ( ! $closed && ! $opened ) {
+		return;
+	}
+	if ( $closed && ! chkm_event_meets_today_by_schedule( $event ) ) {
+		$label = __( 'Open check-in today', 'checkmate-checkin' );
+		$note  = __( 'Staff only: open it until midnight, for a test or an extra session. Its weekly day stays the same.', 'checkmate-checkin' );
+		$op    = 'open';
+	} elseif ( $opened && ! $closed ) {
+		$label = __( 'Close it again', 'checkmate-checkin' );
+		$note  = __( 'Opened for today only by staff. It closes at midnight.', 'checkmate-checkin' );
+		$op    = 'close';
+	} else {
+		return;
+	}
+	?>
+	<form class="chkm-open-today" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+		<input type="hidden" name="action" value="chkm_open_today">
+		<input type="hidden" name="event_id" value="<?php echo (int) $event->id; ?>">
+		<input type="hidden" name="op" value="<?php echo esc_attr( $op ); ?>">
+		<input type="hidden" name="back" value="<?php echo esc_url( chkm_checkin_page_url( $event ) ); ?>">
+		<?php wp_nonce_field( 'chkm_open_today_' . (int) $event->id ); ?>
+		<p class="chkm-note"><?php echo esc_html( $note ); ?></p>
+		<button type="submit" class="chkm-button <?php echo 'open' === $op ? '' : 'chkm-button-secondary'; ?>"><?php echo esc_html( $label ); ?></button>
+	</form>
+	<?php
+}
+
+add_action( 'admin_post_chkm_open_today', 'chkm_handle_open_today' );
+/** Form handler: staff open a weekly activity for today, or close it again. */
+function chkm_handle_open_today() {
+	// phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked just below, per event.
+	$event = chkm_get_event( absint( $_POST['event_id'] ?? 0 ) );
+	if ( ! $event ) {
+		wp_die( esc_html__( 'That activity no longer exists.', 'checkmate-checkin' ), 404 );
+	}
+	check_admin_referer( 'chkm_open_today_' . (int) $event->id );
+	if ( ! chkm_may_open_today( $event ) ) {
+		wp_die( esc_html__( 'You do not have permission to do that.', 'checkmate-checkin' ), 403 );
+	}
+	$open = 'open' === sanitize_key( wp_unslash( $_POST['op'] ?? '' ) );
+	chkm_set_event_opened_today( $event, $open );
+	chkm_log( $open ? 'activity_opened_today' : 'activity_open_today_undone', (int) $event->workspace_id, 'event', (int) $event->id, array( 'title' => $event->title ) );
+	$back = esc_url_raw( wp_unslash( $_POST['back'] ?? '' ) );
+	wp_safe_redirect( wp_validate_redirect( $back, chkm_event_url( $event ) ) );
+	exit;
 }
 
 add_action( 'admin_post_chkm_checkin_code', 'chkm_handle_checkin_code' );
@@ -1272,9 +1345,11 @@ function chkm_render_checkin( $event ) {
 		return;
 	}
 	if ( ! chkm_checkin_is_open( $event ) ) {
-		echo '<p class="chkm-note">' . esc_html__( 'Check-in for this event is not open.', 'checkmate-checkin' ) . '</p>';
+		echo '<p class="chkm-note">' . esc_html( chkm_checkin_closed_reason( $event ) ) . '</p>';
+		chkm_render_open_today_form( $event, true );
 		return;
 	}
+	chkm_render_open_today_form( $event, false );
 	$result = chkm_checkin_result_get( $event );
 	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- display-only routing.
 	$view = isset( $_GET['chkm_view'] ) ? sanitize_key( wp_unslash( $_GET['chkm_view'] ) ) : '';

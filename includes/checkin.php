@@ -48,6 +48,42 @@ function chkm_checkin_is_open( $event ) {
 }
 
 /**
+ * Why an event takes no check-ins now, and when it will, in words for the
+ * check-in page. Start and end times never open or close check-in: the
+ * status, the Check-in switch and (weekly) the weekday do.
+ *
+ * @param object   $event Event row.
+ * @param int|null $now   Unix time; now when null.
+ * @return string Empty when check-in is open.
+ */
+function chkm_checkin_closed_reason( $event, $now = null ) {
+	if ( 'draft' === $event->status ) {
+		return __( 'This activity is still a draft. Check-in opens when its status is set to Open.', 'checkmate-checkin' );
+	}
+	if ( 'open' !== $event->status ) {
+		return __( 'This activity is closed, so check-in is not open.', 'checkmate-checkin' );
+	}
+	if ( isset( $event->checkin_enabled ) && empty( $event->checkin_enabled ) ) {
+		return __( 'Check-in is turned off for this activity.', 'checkmate-checkin' );
+	}
+	if ( ! chkm_event_meets_today( $event, $now ) ) {
+		$next = chkm_event_upcoming_dates( $event, 1, $now );
+		if ( ! $next ) {
+			return __( 'Check-in for this event is not open.', 'checkmate-checkin' );
+		}
+		$tz  = chkm_site_timezone();
+		$day = new DateTime( $next[0] . ' 12:00:00', $tz );
+		return sprintf(
+			/* translators: 1: weekday, e.g. Sunday, 2: date of the next session */
+			__( 'This activity meets on %1$s. Check-in is open all day then, next on %2$s.', 'checkmate-checkin' ),
+			wp_date( 'l', $day->getTimestamp(), $tz ),
+			wp_date( get_option( 'date_format', 'F j, Y' ), $day->getTimestamp(), $tz )
+		);
+	}
+	return chkm_checkin_is_open( $event ) ? '' : __( 'Check-in for this event is not open.', 'checkmate-checkin' );
+}
+
+/**
  * What kind of code a person typed: a pickup code is shorter than household
  * and confirmation codes, which share a length and are told apart by lookup.
  *

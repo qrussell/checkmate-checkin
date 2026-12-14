@@ -161,6 +161,41 @@ final class KidsTest extends TestCase {
 		$this->assertSame( [], chkm_event_upcoming_dates( $once, 4, $monday ) );
 	}
 
+	public function test_staff_can_open_a_weekly_activity_for_today_only() {
+		$GLOBALS['chkm_test_options'] = [];
+		$event  = (object) [
+			'id'            => 7,
+			'status'        => 'open',
+			'starts_at'     => '2026-12-06 15:00:00', // A Sunday.
+			'repeat_weekly' => 1,
+		];
+		$monday  = strtotime( '2026-12-14 10:00:00 UTC' );
+		$tuesday = strtotime( '2026-12-15 10:00:00 UTC' );
+		$this->assertStringContainsString( 'Sunday', chkm_checkin_closed_reason( $event, $monday ) );
+		$this->assertStringContainsString( 'December 20, 2026', chkm_checkin_closed_reason( $event, $monday ) );
+
+		chkm_set_event_opened_today( $event, true, $monday );
+		$this->assertTrue( chkm_event_meets_today( $event, $monday ) );
+		$this->assertFalse( chkm_event_meets_today_by_schedule( $event, $monday ) );
+		$this->assertSame( '', chkm_checkin_closed_reason( $event, $monday ) );
+		$this->assertFalse( chkm_event_meets_today( $event, $tuesday ), 'Only for that day.' );
+
+		chkm_set_event_opened_today( $event, false, $monday );
+		$this->assertFalse( chkm_event_meets_today( $event, $monday ) );
+
+		chkm_set_event_opened_today( $event, true, $monday );
+		chkm_set_event_opened_today( (object) [ 'id' => 8 ], true, $tuesday );
+		$this->assertSame( [ 8 => '2026-12-15' ], get_option( 'chkm_open_today' ), 'Past days are dropped.' );
+		$GLOBALS['chkm_test_options'] = [];
+	}
+
+	public function test_the_closed_reason_names_the_cause() {
+		$this->assertStringContainsString( 'draft', chkm_checkin_closed_reason( (object) [ 'status' => 'draft' ] ) );
+		$this->assertStringContainsString( 'closed', chkm_checkin_closed_reason( (object) [ 'status' => 'closed' ] ) );
+		$this->assertStringContainsString( 'turned off', chkm_checkin_closed_reason( (object) [ 'status' => 'open', 'checkin_enabled' => 0 ] ) );
+		$this->assertSame( '', chkm_checkin_closed_reason( (object) [ 'status' => 'open', 'starts_at' => '2026-12-06 15:00:00' ] ) );
+	}
+
 	public function test_a_guest_childs_age_stands_in_for_a_birth_date() {
 		$this->assertSame( '2023-06-07', chkm_birthdate_for_age( '3', '2026-12-07' ) );
 		$this->assertSame( '2026-06-07', chkm_birthdate_for_age( 0, '2026-12-07' ) );

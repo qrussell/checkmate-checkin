@@ -751,7 +751,7 @@ function chkm_render_event_form( $event, $ws_id = 0 ) {
 			<tr>
 				<th scope="row"><?php esc_html_e( 'Repeats', 'checkmate-checkin' ); ?></th>
 				<td><label><input type="checkbox" name="repeat_weekly" value="1" <?php checked( (int) $val( 'repeat_weekly', 0 ), 1 ); ?>> <?php esc_html_e( 'Every week, on the day and at the time it starts', 'checkmate-checkin' ); ?></label>
-				<p class="description"><?php esc_html_e( "One activity with one QR code for every week, such as Sunday school. Check-in opens on that weekday, and each week's Who's here starts empty.", 'checkmate-checkin' ); ?></p></td>
+				<p class="description"><?php esc_html_e( "One activity with one QR code for every week, such as Sunday school. Check-in is open all day on that weekday (the times are shown to families but don't open or close it), and each week's Who's here starts empty.", 'checkmate-checkin' ); ?></p></td>
 			</tr>
 			<tr>
 				<th scope="row"><label for="chkm-location"><?php esc_html_e( 'Location', 'checkmate-checkin' ); ?></label></th>
