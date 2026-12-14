@@ -102,7 +102,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** Bump when the schema below changes; chkm_maybe_upgrade() then runs dbDelta. */
-define( 'CHKM_DB_VERSION', '24' );
+define( 'CHKM_DB_VERSION', '25' );
 
 /** Option that holds the id of the organization new events belong to by default. */
 define( 'CHKM_DEFAULT_ORG_OPTION', 'chkm_default_organization_id' );
@@ -157,6 +157,7 @@ function chkm_schema( $prefix, $collate ) {
   audience varchar(10) NOT NULL DEFAULT 'public',
   modules text NULL,
   card_settings text NULL,
+  message_keep_days smallint(5) unsigned NOT NULL DEFAULT 0,
   status varchar(10) NOT NULL DEFAULT 'active',
   self_serve tinyint(1) NOT NULL DEFAULT 0,
   is_practice tinyint(1) NOT NULL DEFAULT 0,

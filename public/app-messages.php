@@ -658,6 +658,15 @@ function chkm_render_conversation( $conversation, $side, $key = '' ) {
 		}
 		?>
 	</p>
+	<?php if ( ! $team && 'staff' === $side && ! chkm_emergency_only( (int) $conversation->workspace_id ) ) : ?>
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-inline-form chkm-conv-archive">
+			<input type="hidden" name="action" value="chkm_conversation">
+			<input type="hidden" name="op" value="<?php echo $archived ? 'unarchive' : 'archive'; ?>">
+			<input type="hidden" name="conversation_id" value="<?php echo esc_attr( (string) $conversation->id ); ?>">
+			<?php wp_nonce_field( 'chkm_conversation' ); ?>
+			<button type="submit" class="chkm-small-button"><?php echo $archived ? esc_html__( 'Back to the inbox', 'checkmate-checkin' ) : esc_html__( 'Archive', 'checkmate-checkin' ); ?></button>
+		</form>
+	<?php endif; ?>
 	<ol class="chkm-conv">
 		<?php foreach ( chkm_conversation_messages( (int) $conversation->id ) as $msg ) : ?>
 			<?php
@@ -741,14 +750,19 @@ function chkm_render_conversation( $conversation, $side, $key = '' ) {
 			?>
 		</p>
 	<?php endif; ?>
-	<?php if ( ! $team && 'staff' === $side && ! chkm_emergency_only( (int) $conversation->workspace_id ) ) : ?>
-		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-inline-form chkm-conv-archive">
-			<input type="hidden" name="action" value="chkm_conversation">
-			<input type="hidden" name="op" value="<?php echo $archived ? 'unarchive' : 'archive'; ?>">
-			<input type="hidden" name="conversation_id" value="<?php echo esc_attr( (string) $conversation->id ); ?>">
-			<?php wp_nonce_field( 'chkm_conversation' ); ?>
-			<button type="submit" class="chkm-small-button"><?php echo $archived ? esc_html__( 'Back to the inbox', 'checkmate-checkin' ) : esc_html__( 'Archive', 'checkmate-checkin' ); ?></button>
-		</form>
+	<?php if ( ! $team && 'staff' === $side && chkm_may_delete_conversation( $conversation ) ) : ?>
+		<details class="chkm-panel chkm-conv-delete">
+			<summary><?php esc_html_e( 'Delete this conversation', 'checkmate-checkin' ); ?></summary>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-form">
+				<input type="hidden" name="action" value="chkm_conversation">
+				<input type="hidden" name="op" value="delete">
+				<input type="hidden" name="conversation_id" value="<?php echo esc_attr( (string) $conversation->id ); ?>">
+				<?php wp_nonce_field( 'chkm_conversation' ); ?>
+				<p class="chkm-note"><?php esc_html_e( 'Deletes every message here for everyone: staff, leaders and the family. Their text is also taken out of the workspace log, which keeps only that a message was sent. This cannot be undone. To just tidy the inbox, use Archive.', 'checkmate-checkin' ); ?></p>
+				<label class="chkm-check"><input type="checkbox" name="confirm" value="1" required> <?php esc_html_e( 'Yes, delete this conversation for everyone', 'checkmate-checkin' ); ?></label>
+				<button type="submit" class="chkm-button chkm-button-danger"><?php esc_html_e( 'Delete conversation', 'checkmate-checkin' ); ?></button>
+			</form>
+		</details>
 	<?php endif; ?>
 	<?php
 }

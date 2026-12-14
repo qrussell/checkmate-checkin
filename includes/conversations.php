@@ -23,7 +23,10 @@
  * conversation's own key, so a guest or someone who registered without an
  * account can answer too. Texts are never read back.
  *
- * Staff can archive a conversation; a new message brings it back. A guest
+ * Staff can archive a conversation; a new message brings it back. The
+ * workspace owner and leaders (edit_workspace) can also delete one for
+ * everyone, and a workspace can delete messages older than a set number of
+ * days (message_keep_days) on its own. A guest
  * check-in's conversation takes replies until CHKM_CONVERSATION_GRACE after
  * the guest's check-out, since nothing else ties a guest to the workspace.
  *
@@ -1477,6 +1480,16 @@ function chkm_handle_conversation() {
 		$done = chkm_team_post( $conversation, (string) ( $post['message'] ?? '' ) );
 		$back( is_wp_error( $done ) ? 'conv_' . $done->get_error_code() : 'conv_sent_team' );
 	}
+	if ( 'delete' === $op ) {
+		if ( ! chkm_may_delete_conversation( $conversation ) ) {
+			$deny();
+		}
+		if ( empty( $post['confirm'] ) ) {
+			$back( 'conv_delete_confirm' );
+		}
+		chkm_delete_conversation( $conversation );
+		$home( 'conv_deleted' );
+	}
 	if ( 'archive' === $op || 'unarchive' === $op ) {
 		global $wpdb;
 		$wpdb->update( chkm_table( 'conversations' ), array( 'status' => 'archive' === $op ? 'archived' : 'open' ), array( 'id' => (int) $conversation->id ) );
@@ -1524,6 +1537,196 @@ function chkm_handle_conversation() {
 		)
 	);
 	$back( 'conv_sent_staff' );
+}
+
+// ---------------------------------------------------------------------------
+// Deleting conversations and old messages
+// ---------------------------------------------------------------------------
+
+/** Log actions whose details hold the text of a message. */
+function chkm_message_log_actions() {
+	return array( 'parent_messaged', 'family_replied', 'team_message', 'group_message_sent', 'group_message_practice' );
+}
+
+/**
+ * Choices for a workspace's "Delete old messages", in days (0 = keep them;
+ * the site's Keep old records setting still applies).
+ *
+ * @return array<int, string>
+ */
+function chkm_message_keep_choices() {
+	return array(
+		0   => __( 'Keep them (only the site\'s Keep old records setting applies)', 'checkmate-checkin' ),
+		30  => __( 'After 30 days', 'checkmate-checkin' ),
+		90  => __( 'After 90 days', 'checkmate-checkin' ),
+		180 => __( 'After 6 months', 'checkmate-checkin' ),
+		365 => __( 'After 1 year', 'checkmate-checkin' ),
+		730 => __( 'After 2 years', 'checkmate-checkin' ),
+	);
+}
+
+/**
+ * A saved "Delete old messages" choice, cleaned.
+ *
+ * @param mixed $days Days.
+ * @return int One of chkm_message_keep_choices()'s keys.
+ */
+function chkm_clean_message_keep_days( $days ) {
+	$days = absint( $days );
+	return array_key_exists( $days, chkm_message_keep_choices() ) ? $days : 0;
+}
+
+/**
+ * Whether the person here may delete a family conversation for everyone:
+ * the workspace owner and leaders (edit_workspace), never on emergency access.
+ *
+ * @param object $conversation Conversation row.
+ * @param int    $user_id      User id; 0 for the current user.
+ * @return bool
+ */
+function chkm_may_delete_conversation( $conversation, $user_id = 0 ) {
+	$user_id = $user_id ? absint( $user_id ) : get_current_user_id();
+	if ( ! $conversation || 'family' !== $conversation->kind || ! $user_id ) {
+		return false;
+	}
+	$ws_id = (int) $conversation->workspace_id;
+	if ( chkm_emergency_only( $ws_id, $user_id ) ) {
+		return false;
+	}
+	$ws = chkm_get_workspace( $ws_id );
+	return ( $ws && (int) $ws->owner_id === $user_id ) || chkm_can( 'edit_workspace', $ws_id, $user_id );
+}
+
+/**
+ * Take the text of messages out of the workspace log, keeping the line that
+ * says a message was sent (who, when, to which family). For a deleted
+ * conversation, or for messages older than a date.
+ *
+ * @param int    $workspace_id    Workspace id.
+ * @param int    $conversation_id Only this conversation's lines (0 for all).
+ * @param string $before          Only lines older than this UTC "Y-m-d H:i:s" ('' for all).
+ * @return int Lines changed.
+ */
+function chkm_scrub_message_log( $workspace_id, $conversation_id = 0, $before = '' ) {
+	global $wpdb;
+	$table   = chkm_table( 'audit_log' );
+	$actions = "'" . implode( "','", chkm_message_log_actions() ) . "'";
+	$where   = $wpdb->prepare( 'workspace_id = %d', absint( $workspace_id ) );
+	if ( '' !== $before ) {
+		$where .= $wpdb->prepare( ' AND created_at < %s', $before );
+	}
+	if ( $conversation_id ) {
+		$where .= $wpdb->prepare(
+			" AND ( ( object_type = 'conversation' AND object_id = %d ) OR details LIKE %s OR details LIKE %s )",
+			absint( $conversation_id ),
+			'%"conversation":' . absint( $conversation_id ) . ',%',
+			'%"conversation":' . absint( $conversation_id ) . '}%'
+		);
+	}
+	$gone    = __( '(message deleted)', 'checkmate-checkin' );
+	$changed = 0;
+	$last    = 0;
+	for ( $i = 0; $i < 50; $i++ ) {
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.DirectDatabaseQuery -- table name from chkm_table(); $actions is a fixed list; $where prepared above.
+		$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, details FROM {$table} WHERE id > %d AND action IN ({$actions}) AND {$where} ORDER BY id LIMIT %d", $last, CHKM_RETENTION_BATCH ) );
+		foreach ( $rows as $row ) {
+			$last = (int) $row->id;
+			$d    = json_decode( (string) $row->details, true );
+			if ( ! is_array( $d ) || ! empty( $d['message_deleted'] ) ) {
+				continue;
+			}
+			foreach ( array( 'message', 'sms' ) as $field ) {
+				if ( isset( $d[ $field ] ) ) {
+					$d[ $field ] = $gone;
+				}
+			}
+			$d['message_deleted'] = 1;
+			$wpdb->update( $table, array( 'details' => wp_json_encode( $d ) ), array( 'id' => (int) $row->id ) );
+			++$changed;
+		}
+		if ( count( $rows ) < CHKM_RETENTION_BATCH ) {
+			break;
+		}
+	}
+	return $changed;
+}
+
+/**
+ * Delete a family conversation for everyone: its messages, the conversation
+ * (the family starts a fresh one next time), and the text of its messages in
+ * the workspace log. Logged as conversation_deleted, without any message.
+ *
+ * @param object $conversation Conversation row.
+ * @return int Messages deleted.
+ */
+function chkm_delete_conversation( $conversation ) {
+	global $wpdb;
+	$id   = (int) $conversation->id;
+	$msgs = chkm_table( 'conversation_messages' );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery -- table name from chkm_table().
+	$count = (int) $wpdb->query( $wpdb->prepare( "DELETE FROM {$msgs} WHERE conversation_id = %d", $id ) );
+	$wpdb->delete( chkm_table( 'conversations' ), array( 'id' => $id ) );
+	chkm_scrub_message_log( (int) $conversation->workspace_id, $id );
+	chkm_log(
+		'conversation_deleted',
+		(int) $conversation->workspace_id,
+		'conversation',
+		$id,
+		array(
+			'family'   => (string) $conversation->label,
+			'messages' => $count,
+		)
+	);
+	return $count;
+}
+
+add_action( 'chkm_retention_cleanup', 'chkm_run_message_cleanup' );
+/**
+ * Delete messages older than each workspace's "Delete old messages" choice:
+ * family and team messages, group messages, and their text in the log. A
+ * family conversation left with no messages goes too.
+ *
+ * @param int|null $now Unix time; now when null.
+ * @return array<int, int> Workspace id => messages deleted.
+ */
+function chkm_run_message_cleanup( $now = null ) {
+	global $wpdb;
+	$now   = null === $now ? time() : (int) $now;
+	$ws    = chkm_table( 'workspaces' );
+	$conv  = chkm_table( 'conversations' );
+	$msgs  = chkm_table( 'conversation_messages' );
+	$casts = chkm_table( 'broadcasts' );
+	$done  = array();
+	// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery -- table names from chkm_table(); $in holds integers only.
+	foreach ( (array) $wpdb->get_results( "SELECT id, message_keep_days FROM {$ws} WHERE message_keep_days > 0" ) as $row ) {
+		$days = chkm_clean_message_keep_days( $row->message_keep_days );
+		if ( ! $days ) {
+			continue;
+		}
+		$ws_id = (int) $row->id;
+		$cut   = gmdate( 'Y-m-d H:i:s', $now - $days * DAY_IN_SECONDS );
+		$n     = 0;
+		for ( $i = 0; $i < 50; $i++ ) {
+			$ids = array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT m.id FROM {$msgs} m JOIN {$conv} c ON c.id = m.conversation_id WHERE c.workspace_id = %d AND m.created_at < %s ORDER BY m.id LIMIT %d", $ws_id, $cut, CHKM_RETENTION_BATCH ) ) );
+			if ( ! $ids ) {
+				break;
+			}
+			$in = implode( ',', $ids );
+			$n += (int) $wpdb->query( "DELETE FROM {$msgs} WHERE id IN ({$in})" );
+			if ( count( $ids ) < CHKM_RETENTION_BATCH ) {
+				break;
+			}
+		}
+		$empty = array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT c.id FROM {$conv} c LEFT JOIN {$msgs} m ON m.conversation_id = c.id WHERE c.workspace_id = %d AND c.kind = 'family' AND c.last_at < %s AND m.id IS NULL", $ws_id, $cut ) ) );
+		if ( $empty ) {
+			$wpdb->query( 'DELETE FROM ' . $conv . ' WHERE id IN (' . implode( ',', $empty ) . ')' );
+		}
+		$wpdb->query( $wpdb->prepare( "DELETE FROM {$casts} WHERE workspace_id = %d AND created_at < %s", $ws_id, $cut ) );
+		chkm_scrub_message_log( $ws_id, 0, $cut );
+		$done[ $ws_id ] = $n;
+	}
+	// phpcs:enable
+	return $done;
 }
 
 /**
@@ -1604,20 +1807,22 @@ function chkm_render_message_button( $workspace_id, array $who, $event_id = 0, $
  */
 function chkm_conversation_messages_text() {
 	return array(
-		'conv_sent'          => array( true, __( 'Sent. The staff will see your reply.', 'checkmate-checkin' ) ),
-		'conv_sent_staff'    => array( true, __( 'Sent to the family.', 'checkmate-checkin' ) ),
-		'conv_sent_team'     => array( true, __( 'Sent to the team.', 'checkmate-checkin' ) ),
-		'conv_empty'         => array( false, __( 'Write your reply first.', 'checkmate-checkin' ) ),
-		'conv_closed'        => array( false, __( 'This conversation is closed. Please contact the organizers directly.', 'checkmate-checkin' ) ),
-		'conv_busy'          => array( false, __( 'You sent several replies just now. Please wait a few minutes, or speak to a staff member.', 'checkmate-checkin' ) ),
-		'conv_db'            => array( false, __( 'Your reply could not be saved. Please try again.', 'checkmate-checkin' ) ),
-		'conv_archived'      => array( true, __( 'Archived. A new message brings it back.', 'checkmate-checkin' ) ),
-		'conv_unarchived'    => array( true, __( 'Back in the inbox.', 'checkmate-checkin' ) ),
-		'reply_notify_saved' => array( true, __( 'Saved.', 'checkmate-checkin' ) ),
-		'group_sent'         => array( true, __( 'Your group message was sent. Each reply comes back to you privately.', 'checkmate-checkin' ) ),
-		'group_empty'        => array( false, __( 'Write a message first.', 'checkmate-checkin' ) ),
-		'group_nobody'       => array( false, __( 'Nobody matches that choice.', 'checkmate-checkin' ) ),
-		'group_denied'       => array( false, __( 'You may not send a group message there.', 'checkmate-checkin' ) ),
-		'group_target'       => array( false, __( 'Choose who it goes to.', 'checkmate-checkin' ) ),
+		'conv_sent'           => array( true, __( 'Sent. The staff will see your reply.', 'checkmate-checkin' ) ),
+		'conv_sent_staff'     => array( true, __( 'Sent to the family.', 'checkmate-checkin' ) ),
+		'conv_sent_team'      => array( true, __( 'Sent to the team.', 'checkmate-checkin' ) ),
+		'conv_empty'          => array( false, __( 'Write your reply first.', 'checkmate-checkin' ) ),
+		'conv_closed'         => array( false, __( 'This conversation is closed. Please contact the organizers directly.', 'checkmate-checkin' ) ),
+		'conv_busy'           => array( false, __( 'You sent several replies just now. Please wait a few minutes, or speak to a staff member.', 'checkmate-checkin' ) ),
+		'conv_db'             => array( false, __( 'Your reply could not be saved. Please try again.', 'checkmate-checkin' ) ),
+		'conv_archived'       => array( true, __( 'Archived. A new message brings it back.', 'checkmate-checkin' ) ),
+		'conv_unarchived'     => array( true, __( 'Back in the inbox.', 'checkmate-checkin' ) ),
+		'conv_deleted'        => array( true, __( 'Conversation deleted for everyone.', 'checkmate-checkin' ) ),
+		'conv_delete_confirm' => array( false, __( 'Tick the box to confirm, then tap Delete again.', 'checkmate-checkin' ) ),
+		'reply_notify_saved'  => array( true, __( 'Saved.', 'checkmate-checkin' ) ),
+		'group_sent'          => array( true, __( 'Your group message was sent. Each reply comes back to you privately.', 'checkmate-checkin' ) ),
+		'group_empty'         => array( false, __( 'Write a message first.', 'checkmate-checkin' ) ),
+		'group_nobody'        => array( false, __( 'Nobody matches that choice.', 'checkmate-checkin' ) ),
+		'group_denied'        => array( false, __( 'You may not send a group message there.', 'checkmate-checkin' ) ),
+		'group_target'        => array( false, __( 'Choose who it goes to.', 'checkmate-checkin' ) ),
 	);
 }

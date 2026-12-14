@@ -1566,6 +1566,26 @@ label.chkm-choice small {
 }
 
 /* Conversations with families (public/app-messages.php). */
+.chkm-conv-archive {
+	margin: 4px 0 0;
+}
+
+.chkm-conv-delete {
+	margin-top: 24px;
+}
+
+.chkm-conv-delete summary {
+	cursor: pointer;
+	color: var(--chkm-danger);
+}
+
+.chkm-conv-delete .chkm-check {
+	display: flex;
+	gap: 8px;
+	align-items: flex-start;
+	margin: 8px 0 12px;
+}
+
 .chkm-conv {
 	display: flex;
 	flex-direction: column;
