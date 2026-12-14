@@ -55,6 +55,7 @@ Turn on notifications and your pickup code, check-in confirmations, volunteer re
 - **Send a test** on the Notifications screen checks that they arrive, and says what went wrong if one doesn't. **My devices** lists every phone or computer where you turned them on, when the last notification was sent to each, or why it failed; **Remove** stops one.
 - If every phone on your account stops taking notifications, CheckMate emails you instead, so you don't miss a message.
 - Signing out on a phone turns its notifications off, so a shared phone does not get your family's messages.
+- Notifications stopped, or the Notifications screen shows them as off after your organization updated CheckMate? Open the app from its icon and tap **Turn on notifications** again.
 
 <img src="images/member-notifications-card.png" alt="The Get notifications on this phone card on Home, with a Turn on notifications button" width="300"> <img src="images/member-notifications.png" alt="The Notifications screen: notifications on for this device, Send a test, Turn off, and My devices with a Remove button" width="300">
 
@@ -168,7 +169,7 @@ Don't want an account? Open **Check in as a guest, without an account** (on a ch
 
 <img src="images/guest-checkin-form.png" alt="The guest check-in form: each child's name, date of birth and school grade, the suggested class, then your name, mobile phone and optional email" width="300">
 
-You get a pickup code by text (and by email, if you typed one), and the screen shows each child's room and the code with its QR code. The screen also says which address the email went to (for example **Sent to j…@gmail.com**): if you mistyped it, tap **Wrong address? Fix it**, type it again and tap **Send again**. With no email typed, **Email me this code** sends it now. Take a screenshot, or tap **Download pickup code** to save a picture of the code and its QR code to your phone. The email shows the QR code too, so staff can scan it from your inbox at pick-up. We ask the age only to choose the room, and don't keep it. Nothing is saved, so you type everyone again next time: choose **I'm new** instead to be remembered. If no room fits, the screen asks you to see a staff member.
+You get a pickup code by text (and by email, if you typed one), and the screen shows each child's room and the code with its QR code. The screen also says which address the email went to (for example **Sent to j…@gmail.com**): if you mistyped it, tap **Wrong address? Fix it**, type it again and tap **Send again**. With no email typed, **Email me this code** sends it now. Take a screenshot, or tap **Download pickup code** to save a picture of the code and its QR code to your phone. The email shows the QR code too, so staff can scan it from your inbox at pick-up. We keep each child's date of birth and grade with this check-in only, to suggest the class and show the right age on the class list; it is removed with the check-in. Nothing is saved, so you type everyone again next time: choose **I'm new** instead to be remembered. If no room fits, the screen asks you to see a staff member.
 
 <img src="images/guest-checkin-done.png" alt="A guest's check-in: Olivia Hart checked in to Preschool, a door QR code, the pickup code with QR code for pick-up, Download pickup code and Email me this code" width="300">
 

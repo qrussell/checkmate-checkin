@@ -29,7 +29,7 @@ The ready-made programs are **Sunday kids**, **Vacation Bible School (VBS)**, **
 **Set it up**
 
 1. Add a workspace from the **Sunday kids** ready-made program (or the **Kids check-in** type). It turns on **Check-in**, **Secure pickup**, **Rooms and ratios** and **Messages with families**, and makes a weekly activity on Sundays. Name labels are optional: the **Kids check-in** type also turns on **Labels**, and you can turn it on later on the workspace's **Settings** tab.
-2. Open the workspace's **Rooms** tab. Check the rooms, ages, grades and capacities, then **Save rooms**. Children go to the first room that fits and has space. See [Rooms](admins.md#4-rooms-kids-check-in).
+2. Open the workspace's **Rooms** tab. Check the rooms, ages, grades and capacities, then **Save rooms**. At check-in each child gets a suggested class: last week's room if they still fit it, otherwise the first room that fits and has space. Families and staff can pick another. See [Rooms](admins.md#4-rooms-kids-check-in).
 3. Open the activity (**Activities** → **Sunday School**, or the name you gave it). Check the day and times under **Details**, that **Repeats: Every week** is ticked and **Status** is **Open**. Under **Check-in rules**, keep **Secure check-out** ticked. See [Details](admins.md#details).
 4. Invite your team on the workspace's **People** tab: your kids' pastor or coordinator as **Coordinator**, classroom teachers and the check-in desk as **Staff**. See [People and roles](admins.md#3-people-and-roles).
 5. Print or show the activity's **Check-in QR code** at the entrance and classroom doors. See [The activity's QR code](admins.md#the-activitys-qr-code).
@@ -38,7 +38,7 @@ The ready-made programs are **Sunday kids**, **Vacation Bible School (VBS)**, **
 
 - Families scan the code and tick their children. The first time, they type their name and email, get a 6-digit code, and add each child once (date of birth, grade and allergies). See [Checking in and picking up](families.md#checking-in-and-picking-up).
 - Every check-in hands out a 4-character **pickup code**, shown on the phone and sent as a notification or email.
-- Staff watch **Who's here** by room, with allergies in red and who may and may not pick up each child. See [Who's here](staff.md#whos-here).
+- Staff watch **Who's here** by room, with allergies in red and who may and may not pick up each child, and can move a child to another room. See [Who's here](staff.md#whos-here).
 - At pickup, staff type the parent's pickup code (or the parent shows it), tick the children, type who is picking up and tap **Check out**. See [Checking children out](staff.md#checking-children-out).
 
 <img src="images/member-checkin-done.png" alt="Checked in: Leo to Elementary, Sofia to Preschool, and the pickup code" width="260"> <img src="images/staff-coordinator.png" alt="The Coordinator screen with Here now, Check-ins and Registered counts" width="260">
@@ -48,6 +48,7 @@ The ready-made programs are **Sunday kids**, **Vacation Bible School (VBS)**, **
 - Parents add other adults who may pick up (grandparents, a nanny) and anyone who must never pick up, under **My household**. A second parent can share the household with **Invite another parent**. See [Your household](families.md#your-household).
 - Signed-in parents, and the authorized adults they added who have an account, can check their own children out from their phone without the code.
 - Turn on the **Labels** module to print name labels with room, allergies and pickup code, and a parent stub. See [Labels and passes](../STATIONS.md#labels-and-passes).
+- Each room's **Class roster** lists every child who has come, who hasn't been seen lately and who has aged out, and the workspace's **Families** tab lists every family, with contact details for coordinators. Grades move up each year on **Settings → New school year**. See [Class rosters](admins.md#class-rosters) and [See every family in a workspace](admins.md#see-every-family-in-a-workspace).
 
 ## Welcoming first-time guest families
 
@@ -60,7 +61,7 @@ The ready-made programs are **Sunday kids**, **Vacation Bible School (VBS)**, **
 
 **What guests see**
 
-The check-in page offers **I'm new** (name and email, then a 6-digit code to create a household, which is best for families who will come back) and **Check in as a guest, without an account** (names, each child's age or grade, their own name and mobile phone; nothing is saved for next time). Guests get a pickup code like everyone else. Their child's age is used only to choose a room.
+The check-in page offers **I'm new** (name and email, then a 6-digit code to create a household, which is best for families who will come back) and **Check in as a guest, without an account** (names, each child's date of birth or grade, their own name and mobile phone; nothing is saved for next time). Guests get a pickup code like everyone else, and a suggested class from the date of birth or grade. The date of birth stays with that check-in, so the class roster shows the right age; **Keep old records** removes it with the rest of the check-in.
 
 <img src="images/guest-checkin-start.png" alt="A check-in page for someone not signed in: I'm new, Sign in, Have a code? and Check in as a guest" width="260"> <img src="images/guest-checkin-form.png" alt="The guest form: each child's name, age and grade, then your name and mobile phone" width="260"> <img src="images/guest-checkin-done.png" alt="A guest is checked in to Preschool with a pickup code" width="260">
 
@@ -166,7 +167,7 @@ The **Dashboard** shows attendance per week and per group, and who came for the 
 4. Add a weekly activity for each day you meet (for example Monday to Friday, each repeating weekly), or one activity per class.
 5. Put a [staff station](#a-tablet-at-the-welcome-desk-or-a-self-check-in-kiosk) at the door, and consider [card numbers](#numbered-cards-at-the-check-in-table) if you hand out tags.
 
-Parents check in with their family code or from their phone, and the pickup list (and **Not allowed to pick up**) protects every pickup.
+Parents check in with their family code or from their phone, and the pickup list (and **Not allowed to pick up**) protects every pickup. Each room's [class roster](admins.md#class-rosters) shows who is enrolled and coming, who hasn't been seen lately and who has aged out, and grades move up each school year on their own.
 
 ## Several organizations with their own admins
 

@@ -109,7 +109,7 @@ A workspace is created from a **type**, a starting template that switches module
 Each workspace has:
 
 - **Audience:** anyone with the link, signed-in site members, or invited people only.
-- **Modules:** registration, check-in, secure pickup, rooms and ratios, volunteer shifts, labels, messaging, and later payments. All of them work except messaging, which can already be switched on but does nothing yet.
+- **Modules:** registration, check-in, secure pickup, rooms and ratios, volunteer shifts, labels, messaging, and later payments. All of them work.
 - **Custom fields:** person fields (allergies, grade, T-shirt size), registration questions and check-in questions. A field can be required, private to staff, or printed on labels.
 - **Rules:** who may check in or out, whether guests are allowed, age limits, capacity, waitlist, registration window, reminder timing.
 - **Branding:** a color and an icon on its tile and in the app header, and the text of its messages.
@@ -241,7 +241,7 @@ A workspace starts with these roles. Its admins can change which permissions eac
 
 Nobody can hand out a role, or tick a permission, that they do not hold themselves. Every change to a workspace, its roles and who holds them is written to the workspace's **Log** tab.
 
-Planned options for a role: limit it to certain rooms (a nursery volunteer sees only the nursery roster), and require a background check or training date, with a warning when it lapses.
+A role can be limited to certain rooms (a nursery volunteer sees only the nursery's children and roster). Planned: require a background check or training date, with a warning when it lapses.
 
 ### One person, many roles
 
@@ -275,6 +275,8 @@ In code, `chkm_can( $permission, $workspace_id )` answers the workspace part, an
 ## People and households
 
 People and households are stored once for the whole site and shared by every workspace. Staff and admins see a household only through a workspace they belong to; the People directory in wp-admin follows the same rule.
+
+Each workspace's **Families** tab (wp-admin and the app) lists the households tied to that workspace: families who signed up or checked in at one of its activities, registered, were imported, or have a parent with a role there. It needs **View reports**; contact details follow **See contact details**, alerts **See medical, allergy and custody notes**. It is read only, with search, a logged CSV download and a Message button.
 
 - A **household** has a family code, contact details (email or phone, and the preferred one), its people (children and adults) and its **authorized pickup adults**. A parent can add another user as someone allowed to pick up their children; an email typed for someone with no account yet is linked once an account confirms that address.
 - **Co-parents** keep a household with its owner. The owner or a co-parent invites one by email; the invite works only for an account with that address, for 14 days. Co-parents have the owner's rights in the household except removing other parents, which only the owner can do. Anyone may leave; when the owner leaves or is deleted, the longest-standing co-parent becomes owner. Invites, joins, removals, leaving and ownership changes are logged, and the people affected are emailed.
@@ -354,7 +356,9 @@ Built in phase 4.
 
 **Recurring activities.** An activity can repeat every week on the weekday it starts (every Sunday). Each check-in is recorded with its session date, so Who's here, the counts and the station show only today's session, and a weekly activity takes check-ins only on its day.
 
-**Rooms and groups** (the rooms module). A workspace's **Rooms** tab lists rooms in order, each with an optional capacity, an age range (2 to 3 means until the 4th birthday) and a grade range. At check-in each child goes to the first room that fits and has space. A room with both rules takes a child who fits either. A guest's form asks each child's age when some room has an age rule, and their school grade when some room has a grade rule (either one will do when rooms use both). The age only chooses the room: it is not stored. A child who fits no room, or whose rooms are all full, is still checked in, and the screen says so. Who's here groups people by room, with each room's count out of its capacity.
+**Rooms and groups** (the rooms module). A workspace's **Rooms** tab lists rooms in order, each with an optional capacity, an age range (2 to 3 means until the 4th birthday) and a grade range. At check-in each child gets a suggested room in a **Class** list: the room they went to last time if they still fit it and it has space, else the first room that fits and has space. Families and staff may pick another room; nothing is forced. A room with both rules takes a child who fits either. A guest's form asks each child's date of birth when some room has an age rule, and their school grade when some room has a grade rule (either one will do when rooms use both); both are kept with the guest's check-in for the class roster and cleared by Keep old records. A child who fits no room, or whose rooms are all full, is still checked in, and the screen says so. Who's here groups people by room, with each room's count out of its capacity, and staff can move a checked-in child to another room (logged; with the door scan on, the new room receives them).
+
+**Class rosters** are built from attendance: each room lists every child checked in to it, with age and grade today, first and last visit and number of visits, and a status (Coming, Not seen lately after 6 weeks by default per workspace, Aged out with the room they fit now, Younger than the room, Moved on). Rosters have filters and a CSV download (logged). School grades move up by one each year on the date in **Settings → New school year** (August 1 by default); Grade 12 is cleared.
 
 **Alerts and private notes.** Each person in a household has a date of birth, a school grade, **alerts** (a short line such as "Peanut allergy") and **private notes**. Alerts show to people who run check-in and print on name labels. Private notes show only to roles with "See medical, allergy and custody notes" and never print.
 

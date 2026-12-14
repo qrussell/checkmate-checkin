@@ -42,7 +42,7 @@ Under **General**:
 - **App notifications** need nothing from you: the site makes its own key, with no account at Google or Apple. Pickup codes, check-in confirmations, volunteer reminders and registration messages go first to the phones where people turned notifications on in the app, and by email to everyone else. The row says **Not available** if your server's PHP lacks OpenSSL; ask your host to enable it.
 - **Text messages** are optional: leave Off to use app notifications and email only, or choose **Twilio** or **Telnyx** and enter its details. People without app notifications who chose texts then get their pickup codes and confirmations by text. Telnyx usually costs about half what Twilio does per text. In the US either one needs carrier registration (10DLC) or a toll-free number before texts are delivered.
 
-![More settings: offline check-in, what happens when the plugin is deleted, and site roles](images/admin-settings-more.png)
+![More settings: offline check-in, new family codes and photos](images/admin-settings-more.png)
 
 Further down:
 
@@ -52,9 +52,15 @@ Further down:
 - **Offline check-in**: lets stations keep working when the internet drops. Read the yellow warning first: the day's check-in list is then kept, encrypted, on stations and on the phones of people who run check-in. Members' phones never get it.
 - **New family codes**: give every family a new family code **Every week** or **After each session of their activities**, so an old code someone saw or kept stops working. **Never** is the default. A code never changes while someone in the family is checked in, or on a day one of their activities meets, so station check-in lists and pickups keep working. The app always shows the current code under **My pass**; a printed or saved pass stops working when its code changes. Leave **Email families their new code** ticked to email each family its new code.
 - **New school year**: the day every child's school grade moves up by one (August 1 unless you change it), so suggested classes and class rosters stay right. After Grade 12 the grade is cleared. Families can change a grade at any time.
+
+![New school year: move every child's school grade up on August 1](images/admin-settings-school-year.png)
+
 - **Keep old records**: how long to keep names on attendance, signed permission slips, urgent messages and the change log. Every choice is **Forever** until you change it. Once a day, older records go: attendance keeps its counts for reports with names, signatures, phone numbers, pickup codes and notes removed; the other three are deleted. Households and accounts are never removed this way. Check what your organization, insurer or local law asks you to keep first, especially for children's attendance.
 - **Visitor addresses**: if your site is behind Cloudflare or another proxy (your host will know), say so here. Otherwise every visitor seems to come from the proxy's address and a few wrong codes can make many people wait. The page warns you when it sees Cloudflare and the setting is off.
 - **When the plugin is deleted**: leave unticked so your records survive a reinstall. To take CheckMate off the site completely, tick it and **Also delete the accounts that only have CheckMate roles**, then delete the plugin: every CheckMate table, setting, file and logo goes, and so do the accounts whose only roles are CheckMate Member or CheckMate Manager. Anyone with another role, Subscriber included, is kept and loses only their CheckMate role and data.
+
+![When the plugin is deleted: Delete all CheckMate data, and Also delete the 5 accounts that only have CheckMate roles](images/admin-settings-uninstall.png)
+
 - **Site roles** at the bottom is a reminder of what each kind of admin can do.
 
 Click **Save Changes** when you are done.
@@ -326,6 +332,12 @@ Below the code you can see how many people are here now, and links to **Who's he
 - **Capacity**: leave empty for no limit.
 - **Status**: only **Open** activities take check-ins.
 - **Check-in rules**: whether people can check in and out with the QR code, whether guests can check in and register without an account, whether check-out needs the pickup code (or a signed-in household adult) with **Secure check-out**, and **Who checks people in**: **Families on their phones, or an attendant** (the default), **An attendant: families show their pass** (families' phones show their pass; only staff and staff stations check people in and out), or **Families on their phones (no attendant)**. **Scan at the classroom door** (Off, Optional or Required; Required for kids' activities) says whether children a family checked in themselves must be scanned by staff at the classroom door before they count as in class; see [Verifying children at the door](staff.md#verifying-children-at-the-door).
+
+- **Screening questions** (optional): yes or no questions asked at every check-in, one per line, such as "Has anyone had a fever in the last 24 hours?". A Yes answer stops the check-in; add `| no` after a question when a No answer should stop it. The family is asked to see a staff member, and staff can let them in.
+- **Permission slip** (optional): the text a parent signs on their phone, by typing their name, the first time each child checks in to this activity, and again if you change the text.
+- Tick **Use the sample questions** or **Use the sample permission slip** to fill the box with ready-made text you can edit or keep as it is. Untick it to put back what was there. On a Spanish site the samples are in Spanish.
+
+![Screening questions and Permission slip filled from the samples, with Use the sample questions and Use the sample permission slip ticked](images/admin-activity-sample-text.png)
 
 Click **Save activity**.
 

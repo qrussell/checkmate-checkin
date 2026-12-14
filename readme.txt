@@ -26,7 +26,7 @@ CheckMate gives every program its own workspace, and every activity in it a chec
 * **Check-in and check-out from phones.** Members tap their household; anyone can use a family code or registration confirmation code; guests type names.
 * **Secure pickup for children.** Kids' check-in hands the adult a pickup code. Check-out needs that code, the parent or an authorized adult signed in, or a coordinator.
 * **Who's here** for staff, grouped by room, with alerts, notes for staff, who may pick up each child and who may not.
-* **Kids' ministry tools.** Weekly activities, rooms with age or grade rules and capacity, alerts that print on name labels, private notes that never print, and a not-allowed-to-pick-up list.
+* **Kids' ministry tools.** Weekly activities, rooms with age or grade rules and capacity, a suggested class for each child at check-in that families and staff can change, class rosters (who's coming, not seen lately, aged out), grades that move up each school year, alerts that print on name labels, private notes that never print, and a not-allowed-to-pick-up list.
 * **Volunteer shifts.** Positions per activity, scheduling with blockout warnings, accept or decline, swaps and reminders, from the app's My schedule.
 * **The CheckMate app** at /checkmate/app/ or `[checkmate_app]`: installable, with My pass, My schedule, Sign up, check-in stations and optional offline check-in.
 * **My household** for members, also on any page with `[checkmate_household]`.
@@ -36,6 +36,7 @@ CheckMate gives every program its own workspace, and every activity in it a chec
 * **QR codes only** (optional): hide the app and sign-in page from people who just browse to them; people get in with the sign-in and sign-up QR codes (`[checkmate_qr]`), an activity's QR code or an invite. Optional Cloudflare Turnstile spam check on sign-ups.
 * **Site roles:** Administrator, CheckMate Manager (oversees every workspace, keeps the People directory of their own workspaces), CheckMate Member (parents and members), and Guest (no account). CheckMate access sits beside the WordPress role and never adds WordPress admin rights.
 * **People directory** for Administrators and Managers, limited to the households of their own workspaces, with CSV export.
+* **Families tab** on every workspace: workspace admins and coordinators see every family tied to their program, with search, CSV and Message, in the app or wp-admin.
 * **Households** with a family code, contact details (email or phone), members (children and adults) and authorized adults.
 * **Attendance** records every check-in and check-out for each event.
 

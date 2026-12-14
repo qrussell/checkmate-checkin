@@ -212,6 +212,8 @@ Guests cannot open workspaces whose audience is "signed-in members" or "invited 
 | My schedule (shifts, swaps, blockout dates) | member of it | member of it | volunteer | | |
 | Schedule volunteers (positions, who serves when) | member of it | member of it | coordinator | | |
 | Rooms tab (age and grade rules, capacity) | member of it | member of it | workspace admin | | |
+| Families tab (every family tied to the workspace, CSV; contacts and alerts by permission) | member of it | member of it | coordinator (View reports) | | |
+| Class rosters (each room's children, Not seen lately, Aged out, CSV) | member of it | member of it | coordinator; staff for the rooms they serve | | |
 | Print labels | member of it | member of it | staff, stations | | |
 | Offline check-in list on the device (when turned on) | member of it | member of it | staff, stations | never | never |
 | My workspaces, My household, My pass | ✅ | ✅ | ✅ | ✅ | |

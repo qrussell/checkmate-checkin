@@ -1,6 +1,6 @@
 # CheckMate roadmap
 
-Last updated 2026-12-13, after the preview 0.1.0-beta.13. Each step ends with a merge request reviewed before merge. Thirteen previews, 0.1.0-beta.1 to 0.1.0-beta.13, were released from 2026-12-07 to 2026-12-12, and everything marked done below is in them; the [changelog](../CHANGELOG.md) lists each preview's changes. 0.1.0 follows once it has been tried on real devices.
+Last updated 2026-12-14, after the preview 0.1.0-beta.16. Each step ends with a merge request reviewed before merge. Sixteen previews, 0.1.0-beta.1 to 0.1.0-beta.16, were released from 2026-12-07 to 2026-12-14, and everything marked done below is in them; the [changelog](../CHANGELOG.md) lists each preview's changes, and its Unreleased section what the next preview brings. 0.1.0 follows once it has been tried on real devices.
 
 Want something on this list sooner, or something that is missing? See [Reporting issues](CONTRIBUTING.md#asking-for-a-feature).
 
@@ -22,9 +22,10 @@ flowchart LR
     N["Next<br/>import, permission slips,<br/>notify a parent, ratios"]:::done
     PR["Privacy tools,<br/>fair limits on shared Wi-Fi"]:::done
     M["Messages with families,<br/>move to a new site, labels"]:::done
-    Q["Quicker on a phone<br/>modes, family pass,<br/>one Scan button"]:::now
+    Q["Quicker on a phone<br/>modes, family pass,<br/>one Scan button"]:::done
+    U["Next preview<br/>class rosters, suggested class,<br/>Families tab"]:::now
     L["Later<br/>one at a time"]:::later
-    F --> R --> C --> P1 --> P2 --> P3 --> P4 --> P5 --> P6 --> E --> N --> PR --> M --> Q --> T --> L
+    F --> R --> C --> P1 --> P2 --> P3 --> P4 --> P5 --> P6 --> E --> N --> PR --> M --> Q --> U --> T --> L
 
     classDef done fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
     classDef now fill:#fff3c4,stroke:#f9a825,color:#5d4037
@@ -58,6 +59,9 @@ Green is done and released in a preview, yellow is in progress, blue is planned,
 | Door check, import and more (0.1.0-beta.11) | Verify children at the classroom door, import families from a spreadsheet, staff-to-child ratios, message a parent from Who's here, signed permission slips, limit a role to some rooms, the Playground demo |
 | Security update (0.1.0-beta.12) | Accounts made in advance with someone else's email can't be taken over; room-limited roles hold everywhere |
 | Messages, moving and labels (0.1.0-beta.13) | Conversations with families, registrants and volunteers, group messages and a team chat; text a parent from your own phone; move CheckMate to a new site; new family codes every week or session; label preview and one-tap printing; WordPress privacy tools and Keep old records; fair limits on shared Wi-Fi; posters and branding per workspace; your logo as the app icon; loading feedback; a fix for sign-in on cached sites |
+| Quicker on a phone (0.1.0-beta.14) | **My family** / **Serving** modes, a Menu tab with Sign out, the family pass and each child's status on Home, one staff **Scan** button, a shorter Who's here, clearer Messages, hand a staff phone to a parent, door scan Off / Optional / Required, kiosks at a classroom door, urgent messages to a parent and delivery badges, iPhone notification fixes |
+| Sign-in, delete and uninstall (0.1.0-beta.15) | Continue with Google on caching hosts, one site address, Who's here as name rows, **Picked up by** chosen from a list, delete an activity or a whole workspace, ending practice from anywhere, a complete uninstall that can also remove CheckMate-only accounts |
+| Notifications on GoDaddy (0.1.0-beta.16) | The app's service worker moved to `/checkmate/app/sw/`, so phones get notifications on hosts that answer `.js` addresses themselves |
 
 ## Phase 1: Workspaces and permissions (merged)
 
@@ -195,7 +199,7 @@ Activating CheckMate used to create no workspace, activity or rooms, so a new ad
 
 | Item | Why |
 |---|---|
-| Quicker on a phone, in three steps agreed on 2026-12-12: (1) a **My family** / **Serving** switch with five tabs and a Menu (with Sign out), and the family pass on Home with each child's status (Waiting, In class, Picked up); (2) one staff **Scan** button that receives a child at the door, checks in or checks out, and a shorter Who's here with filters; (3) clearer messages: tappable cards and "You're writing as" a parent or as staff. Step 1 is in review | Parents who also serve switch without hunting, and check-in stays fast on a phone |
+| In the next preview (merged, in the changelog's Unreleased section): a **Families** tab for each workspace; [class rosters and a suggested class](#class-rosters-and-suggested-classes-unreleased), moving a child to another room, grades that move up each school year, and a date of birth on the guest form; **Use the sample questions** and **Use the sample permission slip** on activities | Organizers see every family and every class without wp-admin; children land in the right class without anyone being forced |
 | Field test on real phones and tablets: the installed app on iPhone and Android, app notifications on both, offline check-in on a tablet, scanning the family pass and pickup code with the camera (iPhone and iPad especially), screening questions offline, printing the QR posters | 0.1.0 follows once these are tried |
 | Coding standards: bring the code closer to the WordPress coding standards and Plugin Check, a little at a time, without removing the GitHub updater | Fewer surprises for site owners and reviewers, and an easier path to WordPress.org later |
 
@@ -204,9 +208,9 @@ Activating CheckMate used to create no workspace, activity or rooms, so a new ad
 | Item | Why |
 |---|---|
 | Short how-to videos (about 30 seconds per job) in the guide and behind the ? hints, and an in-app quick card for volunteers | Training a team in 15 minutes |
-| Move a child to another room after check-in, and check a whole room out at the end of a service | Asked for while walking through a Sunday morning |
+| Check a whole room out at the end of a service (moving a child to another room is in the next preview) | Asked for while walking through a Sunday morning |
 
-The items started on 2026-12-09 (Playground demo, permission slips, import, notify a parent, ratios, rooms per role) shipped in 0.1.0-beta.11. Privacy tools, fair limits on shared Wi-Fi and the end-to-end checks in CI shipped by 0.1.0-beta.13.
+The items started on 2026-12-09 (Playground demo, permission slips, import, notify a parent, ratios, rooms per role) shipped in 0.1.0-beta.11. Privacy tools, fair limits on shared Wi-Fi and the end-to-end checks in CI shipped by 0.1.0-beta.13, and the quicker phone app in 0.1.0-beta.14.
 
 ## Later, one at a time
 

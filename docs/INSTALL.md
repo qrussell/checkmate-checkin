@@ -77,6 +77,8 @@ Workspaces are private to their members: the person who creates a workspace owns
 
 Households live in **CheckMate → People**, shared by every workspace. Administrators and CheckMate Managers can add families there ahead of time, and export contact details as CSV. It shows each admin only the households of workspaces they belong to, and the ones they added.
 
+Workspace admins and coordinators don't need that screen: each workspace's **Families** tab, in the app and in wp-admin, lists every family tied to it (they signed up, checked in, registered, were imported or a parent has a role there), with search, **Download CSV** and **Message**.
+
 ### 6. Add an activity and its QR code
 
 Go to **CheckMate → Activities** and add an activity (an event) to the workspace: its time, place, capacity and status. Its screen shows the private check-in address and QR code: download it as PNG or SVG, or print a sign. Turn on registration to get a separate sign-up link, or put the form on any page with `[checkmate_register event="ID"]`.
@@ -86,7 +88,7 @@ Go to **CheckMate → Activities** and add an activity (an event) to the workspa
 Switch modules on or off in the workspace's **Settings** tab.
 
 - **Weekly activities:** tick **Repeats: Every week** on an activity, so Sunday school is one activity with one QR code. Check-ins are counted per Sunday.
-- **Rooms:** in the workspace's **Rooms** tab, add rooms from youngest to oldest with their ages or grades and capacity. Families add each child's date of birth or grade under My household (or you do it in CheckMate → People).
+- **Rooms:** in the workspace's **Rooms** tab, add rooms from youngest to oldest with their ages or grades and capacity. Families add each child's date of birth or grade under My household (or you do it in CheckMate → People); guests give a date of birth on the guest form. At check-in each child gets a suggested class (last week's room if they still fit it, else the first that fits), which families and staff can change. Each room keeps a **Class roster** of the children who come, who hasn't been seen lately and who has aged out. Grades move up once a year on the date under **CheckMate → Settings → New school year** (August 1 by default).
 - **Alerts and pickup:** families add alerts such as allergies, and the people who must not pick their children up, under My household. Staff see both on Who's here.
 - **Labels:** with the labels module on, stations print a name label and parent stub after each check-in. Set the printer to 2.25 x 1.25 inch labels.
 - **Volunteers:** open an activity under **CheckMate → Activities**, add its positions under **Volunteers**, then pick a date and schedule people. Give volunteers a role that includes "See own shifts". WordPress sends reminders with its own scheduler, which on a quiet site only runs when someone visits: set up a real server cron if reminders must go out on time.
@@ -113,6 +115,7 @@ CheckMate updates itself like any plugin: when a new release is published, it ap
 |---|---|
 | QR code opens "Page not found" | Settings → Permalinks → Save Changes. Check a security plugin is not blocking `/checkmate/` addresses |
 | Camera or install prompts do not appear on phones | The site must use HTTPS |
+| Phones can't turn on app notifications, or never get them | The site must use HTTPS, and on iPhone the app must be added to the Home Screen and opened from there. Open `https://<your site>/checkmate/app/sw/` in a browser: it should show JavaScript, not "Page not found" (if it doesn't, Settings → Permalinks → Save Changes, and check a security or caching plugin isn't blocking it). Hosts that answer every `.js` address themselves, such as GoDaddy Managed WordPress, need 0.1.0-beta.16 or later; after updating, phones turn notifications on again under **Notifications**. **Notifications → My devices** shows why the last one failed |
 | Confirmation emails never arrive | Install an SMTP plugin and send a test email; check spam folders |
 | Texts are not sent | Check the Twilio or Telnyx details and account balance, and that your number is registered (10DLC or toll-free in the US); numbers must include the country code |
 | A page shows another person's data, or stale data | Exclude `/checkmate/` and pages with CheckMate shortcodes from page caching |
