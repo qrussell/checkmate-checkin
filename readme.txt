@@ -4,7 +4,7 @@ Tags: check-in, event registration, attendance, qr code, kids check-in
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.0-beta.16
+Stable tag: 0.1.0-beta.17
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -79,6 +79,15 @@ English and Spanish (Spain es_ES, and Mexico and Latin America es_MX). CheckMate
 Open the event (or Settings, for the front door code) and use "Make a new secret URL". The old URL and printed QR codes stop working at once; print the new code.
 
 == Changelog ==
+
+= 0.1.0-beta.17 =
+* Preview release of 0.1.0 for testing.
+* Feature: class rosters per room, with a suggested class at check-in and grades that move up each school year.
+* Feature: Families tab on each workspace (app and wp-admin) with search, CSV and Message.
+* Feature: tick boxes to use the sample screening questions and permission slip.
+* Feature: staff can open a weekly activity for today; the check-in page says why it is closed.
+* Feature: guests give each child's date of birth instead of an age.
+* Fix: QR posters print on one page, with a printing tip.
 
 = 0.1.0-beta.16 =
 * Preview release of 0.1.0 for testing.
