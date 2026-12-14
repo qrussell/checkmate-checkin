@@ -2,7 +2,9 @@
 
 All notable changes to CheckMate. Each version's section is published word for word as the release notes on GitLab and GitHub.
 
-## Unreleased
+## 0.1.0-beta.17 (2026-12-14)
+
+**The seventeenth preview of CheckMate 0.1.0**: class rosters with a suggested class at check-in, a Families tab for every workspace, sample screening questions and permission slip you can use, and opening a weekly activity for today. Also: the check-in page says why it is closed, guests give a date of birth, and QR posters print on one page. Try it on a test or staging site before you rely on it, or try it in your browser first with the demo at https://checkmate.cielocloud.org. Install it from Plugins → Add New Plugin → Upload Plugin with the `checkmate-checkin.zip` below, or over an earlier preview the same way (WordPress offers to replace the installed version). Sites running a preview are offered 0.1.0 as an update when it is released.
 
 ### New
 * **Start from the sample screening questions and permission slip.** On an activity, the screening questions and permission slip boxes showed sample text in grey that you couldn't use. A **Use the sample questions** and a **Use the sample permission slip** tick box under each now fill the box with that text, ready to edit or save as it is. Untick it to put back what was there. The sample is in Spanish on Spanish sites.
