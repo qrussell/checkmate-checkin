@@ -554,12 +554,65 @@ function chkm_event_meets_today( $event, $now = null ) {
 	if ( empty( $event->repeat_weekly ) || empty( $event->starts_at ) ) {
 		return true;
 	}
+	return chkm_event_opened_today( $event, $now ) || chkm_event_meets_today_by_schedule( $event, $now );
+}
+
+/**
+ * Whether a weekly activity's own schedule has a session today (ignoring
+ * Open today).
+ *
+ * @param object   $event Event row.
+ * @param int|null $now   Unix time; now when null.
+ * @return bool
+ */
+function chkm_event_meets_today_by_schedule( $event, $now = null ) {
+	if ( empty( $event->repeat_weekly ) || empty( $event->starts_at ) ) {
+		return true;
+	}
 	$tz    = chkm_site_timezone();
 	$start = new DateTime( $event->starts_at, new DateTimeZone( 'UTC' ) );
 	$start->setTimezone( $tz );
 	$today = new DateTime( '@' . ( null === $now ? time() : (int) $now ) );
 	$today->setTimezone( $tz );
 	return $start->format( 'N' ) === $today->format( 'N' ) && $today->format( 'Y-m-d' ) >= $start->format( 'Y-m-d' );
+}
+
+/**
+ * Whether staff opened a weekly activity for today only (Open today), on a
+ * day it doesn't meet: for testing, or an extra session.
+ *
+ * @param object   $event Event row.
+ * @param int|null $now   Unix time; now when null.
+ * @return bool
+ */
+function chkm_event_opened_today( $event, $now = null ) {
+	$days = (array) get_option( 'chkm_open_today', array() );
+	$id   = (int) ( $event->id ?? 0 );
+	return $id && isset( $days[ $id ] ) && chkm_site_today( $now ) === (string) $days[ $id ];
+}
+
+/**
+ * Open a weekly activity for today only, or take that back. Days that have
+ * passed are dropped from the option as it is saved.
+ *
+ * @param object   $event Event row.
+ * @param bool     $open  True to open it today, false to undo.
+ * @param int|null $now   Unix time; now when null.
+ */
+function chkm_set_event_opened_today( $event, $open, $now = null ) {
+	$today = chkm_site_today( $now );
+	$days  = array_filter(
+		(array) get_option( 'chkm_open_today', array() ),
+		function ( $day ) use ( $today ) {
+			return (string) $day >= $today;
+		}
+	);
+	if ( $open ) {
+		$days[ (int) $event->id ] = $today;
+	} else {
+		unset( $days[ (int) $event->id ] );
+	}
+	update_option( 'chkm_open_today', $days, false );
 }
 
 /**
