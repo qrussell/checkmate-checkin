@@ -11693,3 +11693,11 @@ msgstr ""
 #: templates/install-banner.php:44
 msgid "Open your browser menu (⋮) and tap \"Install app\" or \"Add to Home screen\"."
 msgstr ""
+
+#: includes/posters.php:1708
+msgid ""
+"Printing tip: to fill the whole sheet, set Margins to Default or None in the "
+"print dialog (not Minimum or Custom) and keep Scale at 100%. Most printers "
+"still leave a thin white edge; for edge to edge, turn on Borderless in the "
+"printer's own settings if it has it. Download PDF always fills the page."
+msgstr ""

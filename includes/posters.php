@@ -1705,6 +1705,7 @@ function chkm_poster_page( array $page ) {
 		<button type="button" data-chkm-poster="png"><?php esc_html_e( 'Download PNG', 'checkmate-checkin' ); ?></button>
 		<button type="button" data-chkm-poster="svg"><?php esc_html_e( 'Download SVG', 'checkmate-checkin' ); ?></button>
 	</div>
+	<p class="chkm-poster-help"><?php esc_html_e( 'Printing tip: to fill the whole sheet, set Margins to Default or None in the print dialog (not Minimum or Custom) and keep Scale at 100%. Most printers still leave a thin white edge; for edge to edge, turn on Borderless in the printer\'s own settings if it has it. Download PDF always fills the page.', 'checkmate-checkin' ); ?></p>
 	<p class="chkm-poster-status" role="status" aria-live="polite"></p>
 </form>
 	<?php if ( ! empty( $page['key'] ) && chkm_poster_may_style( $page['key'] ) ) : ?>

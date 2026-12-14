@@ -14,7 +14,7 @@ All notable changes to CheckMate. Each version's section is published word for w
 * **Guests give a date of birth instead of an age.** The guest form now asks each child's date of birth, like the family forms, so the suggested class is right and the child's age stays right on the class roster. It is kept with the guest's check-in and removed with it by **Keep old records**.
 
 ### Fixes
-* **QR posters print on one page.** A printed poster could start lower than it should and push its bottom onto a second page in some browsers. Activity, workspace and front-door posters now shrink to fit whatever printable area the browser and printer leave, on Letter or A4, even when the print dialog adds margins or the paper is the other size.
+* **QR posters print on one page.** A printed poster could start lower than it should and push its bottom onto a second page in some browsers. Activity, workspace and front-door posters now shrink to fit whatever printable area the browser and printer leave, on Letter or A4, even when the print dialog adds margins or the paper is the other size. A short printing tip under the **Print** button explains how to fill the whole sheet (Margins **Default** or **None**, and **Borderless** if the printer has it).
 
 ## 0.1.0-beta.16 (2026-12-14)
 
