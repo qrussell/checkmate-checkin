@@ -2,6 +2,11 @@
 
 All notable changes to CheckMate. Each version's section is published word for word as the release notes on GitLab and GitHub.
 
+## Unreleased
+
+### Fixes
+* **App notifications work on GoDaddy and similar hosts.** The app's service worker, which phones need to turn notifications on and receive them, lived at an address ending in `.js`. Some hosts (GoDaddy Managed WordPress) answer every `.js` address themselves with "Not found" before WordPress runs, so no phone, Android or iPhone, could get notifications there. It now has an address without `.js` (`/checkmate/app/sw/`); the old one keeps working where it did. After updating, open the app once and turn notifications on again under **Notifications** if your phone shows them as off.
+
 ## 0.1.0-beta.15 (2026-12-14)
 
 **The fifteenth preview of CheckMate 0.1.0**: sign-in fixes for sites like GoDaddy Managed WordPress, where coming back from **Continue with Google** left you on the sign-in page, and for sites that answer at both `www.` and the bare name. Also: a shorter Who's here made of name rows, picking who is picking up from a list, deleting activities and whole workspaces, ending practice from anywhere, and a complete uninstall. Try it on a test or staging site before you rely on it, or try it in your browser first with the demo at https://checkmate.cielocloud.org. Install it from Plugins → Add New Plugin → Upload Plugin with the `checkmate-checkin.zip` below, or over an earlier preview the same way (WordPress offers to replace the installed version). Sites running a preview are offered 0.1.0 as an update when it is released.

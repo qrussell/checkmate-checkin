@@ -26,6 +26,7 @@ final class PageCacheTest extends TestCase {
 		$this->assertFalse( chkm_is_cache_skip_path( 'checkmate/google/' ) );
 		$this->assertFalse( chkm_is_cache_skip_path( 'checkmate/google' ) );
 		$this->assertFalse( chkm_is_cache_skip_path( 'checkmate/app/sw.js' ) );
+		$this->assertFalse( chkm_is_cache_skip_path( 'checkmate/app/sw/' ) );
 		$this->assertFalse( chkm_is_cache_skip_path( 'checkmate/app/manifest.webmanifest' ) );
 		$this->assertFalse( chkm_is_cache_skip_path( '/' ) );
 		$this->assertFalse( chkm_is_cache_skip_path( 'about/checkmate/' ) );

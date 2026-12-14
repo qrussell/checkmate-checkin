@@ -146,7 +146,7 @@ function chkm_cache_skip_arg() {
 function chkm_is_cache_skip_path( $path ) {
 	$base = preg_quote( CHKM_URL_BASE, '#' );
 	$path = ltrim( (string) $path, '/' );
-	return (bool) preg_match( '#^' . $base . '/#', $path ) && ! preg_match( '#^' . $base . '/(google/?|app/sw\.js|app/manifest\.webmanifest)$#', $path );
+	return (bool) preg_match( '#^' . $base . '/#', $path ) && ! preg_match( '#^' . $base . '/(google/?|app/sw/?|app/sw\.js|app/manifest\.webmanifest)$#', $path );
 }
 
 add_filter( 'home_url', 'chkm_cache_skip_home_url', 10, 2 );
