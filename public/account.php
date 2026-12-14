@@ -42,7 +42,7 @@ add_action( 'template_redirect', 'chkm_maybe_render_account_page', 0 );
 function chkm_maybe_render_account_page() {
 	$which = (string) get_query_var( 'chkm_account' );
 	if ( 'google' === $which ) {
-		chkm_finish_google();
+		chkm_bounce_google_return();
 		exit;
 	}
 	if ( 'main' !== $which ) {
@@ -631,6 +631,33 @@ function chkm_start_google() {
 	exit;
 }
 
+/**
+ * Google's return address (/checkmate/google/) is a front-end page, and some
+ * hosts' page caches stand in front of those: on GoDaddy Managed WordPress
+ * people came back from Google and were still signed out, while the emailed
+ * code, which signs in on admin-post.php, worked. So the return address only
+ * passes Google's answer on to admin-post.php, which hosts never cache, and
+ * the sign-in happens there.
+ */
+function chkm_bounce_google_return() {
+	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- passed on as is; chkm_finish_google() checks the state.
+	$args = array( 'action' => 'chkm_google_return' );
+	foreach ( array( 'state', 'code', 'error' ) as $key ) {
+		if ( isset( $_GET[ $key ] ) ) {
+			$args[ $key ] = rawurlencode( sanitize_text_field( wp_unslash( $_GET[ $key ] ) ) );
+		}
+	}
+	// phpcs:enable WordPress.Security.NonceVerification.Recommended
+	nocache_headers();
+	if ( ! headers_sent() ) {
+		header( 'Referrer-Policy: no-referrer', true );
+	}
+	wp_safe_redirect( add_query_arg( $args, admin_url( 'admin-post.php' ) ) );
+	exit;
+}
+
+add_action( 'admin_post_chkm_google_return', 'chkm_finish_google' );
+add_action( 'admin_post_nopriv_chkm_google_return', 'chkm_finish_google' );
 /** Google sent the visitor back: check the state, ask Google who it is, act. */
 function chkm_finish_google() {
 	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- the state value and cookie stand in for a nonce.
