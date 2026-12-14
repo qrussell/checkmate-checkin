@@ -254,10 +254,14 @@ function chkm_render_app_menu( array $state ) {
 					'workspace' => (int) $ws->id,
 				);
 				echo '<span class="chkm-menu-ws-links">';
-				foreach ( array(
+				$chips = array(
 					'settings' => __( 'Settings', 'checkmate-checkin' ),
 					'people'   => __( 'People', 'checkmate-checkin' ),
-				) as $tab => $label ) {
+				);
+				if ( chkm_may_see_families( (int) $ws->id ) ) {
+					$chips['families'] = __( 'Families', 'checkmate-checkin' );
+				}
+				foreach ( $chips as $tab => $label ) {
 					echo '<a class="chkm-chip" href="' . esc_url( chkm_app_url( array_merge( $base, array( 'tab' => $tab ) ) ) ) . '">' . esc_html( $label ) . '</a>';
 				}
 				if ( chkm_app_may_manage_activities() ) {

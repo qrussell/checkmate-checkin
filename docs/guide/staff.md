@@ -23,7 +23,7 @@ Open the app at `your-site/checkmate/app/` (your admin may have given it a short
 | Sign up | Members | Events open for registration |
 | Station | People who run check-in | Who's here for each activity, and turning a tablet into a station |
 | Coordinator | Coordinators and admins | Counts, registrations and links for each activity |
-| My workspaces | Everyone in a workspace | Each workspace; **Settings**, **People** and **Activities and posters** for the ones you manage |
+| My workspaces | Everyone in a workspace | Each workspace; **Settings**, **People**, **Families** and **Activities and posters** for the ones you manage |
 | Users, Notifications, Appearance, Account | As allowed | Settings, and a red **Sign out** at the bottom |
 
 <img src="images/staff-menu.png" alt="Menu in Serving mode: Home, My schedule, Sign up and Household, each workspace with Settings, People and Activities and posters, then Notifications, Account and Appearance" width="300">

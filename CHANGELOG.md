@@ -2,6 +2,11 @@
 
 All notable changes to CheckMate. Each version's section is published word for word as the release notes on GitLab and GitHub.
 
+## Unreleased
+
+### New
+* **See every family in a workspace.** A new **Families** tab on each workspace, in the app and in wp-admin, lists every family tied to it: families who signed up or checked in at one of its activities, registered, were imported, or have a parent with a role there. Each shows its parents and others allowed to pick up, its children with ages, contact details, alerts and the last check-in, with search, **Download CSV** and a **Message** button. Workspace admins and coordinators see it (any role with **View reports**); contact details and alerts follow **See contact details** and **See medical, allergy and custody notes**. Before, only site Administrators and CheckMate Managers could list families, in wp-admin.
+
 ## 0.1.0-beta.16 (2026-12-14)
 
 **The sixteenth preview of CheckMate 0.1.0**: app notifications now work on GoDaddy Managed WordPress and similar hosts. Try it on a test or staging site before you rely on it, or try it in your browser first with the demo at https://checkmate.cielocloud.org. Install it from Plugins → Add New Plugin → Upload Plugin with the `checkmate-checkin.zip` below, or over an earlier preview the same way (WordPress offers to replace the installed version). Sites running a preview are offered 0.1.0 as an update when it is released.

@@ -30,4 +30,12 @@ final class PeopleTest extends TestCase {
 		$this->assertStringContainsString( 'created_by bigint(20) unsigned DEFAULT NULL,', implode( "
 ", chkm_schema( 'wp_', '' ) ) );
 	}
+
+	public function test_workspace_ties_cover_one_workspace_without_creator_clause() {
+		$sql = chkm_household_ties_sql( [ 5 ], 'wp_chkm_' );
+		$this->assertSame( 6, substr_count( $sql, 'workspace_id IN (5)' ) );
+		$this->assertStringNotContainsString( 'created_by', $sql );
+		$this->assertStringStartsWith( '(', $sql );
+		$this->assertStringEndsWith( ')', $sql );
+	}
 }

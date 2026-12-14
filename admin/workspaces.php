@@ -1198,6 +1198,9 @@ function chkm_render_workspace_edit( $ws, $tab, $notice ) {
 	if ( chkm_can( 'assign_roles', $ws->id ) ) {
 		$tabs['people'] = __( 'People', 'checkmate-checkin' );
 	}
+	if ( chkm_may_see_families( $ws->id ) ) {
+		$tabs['families'] = __( 'Families', 'checkmate-checkin' );
+	}
 	if ( chkm_can( 'edit_workspace', $ws->id ) ) {
 		$tabs['roles'] = __( 'Roles', 'checkmate-checkin' );
 	}
@@ -1290,6 +1293,9 @@ function chkm_render_workspace_edit( $ws, $tab, $notice ) {
 			break;
 		case 'people':
 			chkm_render_workspace_people_tab( $ws );
+			break;
+		case 'families':
+			chkm_render_workspace_families_tab( $ws );
 			break;
 		case 'roles':
 			chkm_render_workspace_roles_tab( $ws );
@@ -2186,6 +2192,9 @@ function chkm_describe_log_entry( $row, array $roles ) {
 		case 'families_imported':
 			/* translators: 1: new households, 2: households that got new details, 3: people added */
 			return sprintf( __( 'Imported families from a CSV file: %1$d new households, %2$d updated, %3$d people added.', 'checkmate-checkin' ), (int) ( $d['created'] ?? 0 ), (int) ( $d['updated'] ?? 0 ), (int) ( $d['people'] ?? 0 ) );
+		case 'families_exported':
+			/* translators: %d: number of families */
+			return sprintf( __( 'Downloaded the families list as CSV (%d families).', 'checkmate-checkin' ), (int) ( $d['rows'] ?? 0 ) );
 		case 'report_exported':
 			$kinds = array(
 				'attendance'    => __( 'attendance', 'checkmate-checkin' ),

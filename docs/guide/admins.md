@@ -135,7 +135,7 @@ A workspace is one program. Go to **CheckMate → Workspaces** to see yours. Eac
 
 ![The Workspaces list with three workspace cards](images/admin-workspaces.png)
 
-**Workspace owners and admins never need wp-admin: everything in sections 2 to 10 for their own workspaces is in the app.** On the app's **Home**, tap **Manage workspaces** (or **New workspace**, when self-serve workspaces are on) for the Dashboard, Settings, People, Roles, Rooms and Log; open **Activities** from there, or **Manage activities** on the Coordinator screen, for activities, QR codes, registrations, volunteer schedules and CSV downloads. The screens are the same, laid out for a phone, with the same permission checks, and every change is logged. Site admins also approve new workspaces there: Home says how many are waiting, and **Waiting for approval** has an **Approve** button. Suspending, transferring, emergency access, saved templates and the site-wide Reports stay in wp-admin.
+**Workspace owners and admins never need wp-admin: everything in sections 2 to 10 for their own workspaces is in the app.** On the app's **Home**, tap **Manage workspaces** (or **New workspace**, when self-serve workspaces are on) for the Dashboard, Settings, People, Families, Roles, Rooms and Log; open **Activities** from there, or **Manage activities** on the Coordinator screen, for activities, QR codes, registrations, volunteer schedules and CSV downloads. The screens are the same, laid out for a phone, with the same permission checks, and every change is logged. Site admins also approve new workspaces there: Home says how many are waiting, and **Waiting for approval** has an **Approve** button. Suspending, transferring, emergency access, saved templates and the site-wide Reports stay in wp-admin.
 
 ![The app's Workspaces screen on a phone: the People tab](images/app-manage-people.png)
 
@@ -180,7 +180,7 @@ Click **Add workspace**.
 
 ### Workspace settings
 
-Open a workspace to see its tabs: **Dashboard**, **Settings**, **People**, **Roles**, **Rooms** (when the rooms module is on), **Log**, and **Oversight** for site admins.
+Open a workspace to see its tabs: **Dashboard**, **Settings**, **People**, **Families**, **Roles**, **Rooms** (when the rooms module is on), **Log**, and **Oversight** for site admins.
 
 ![A workspace's Settings tab: name, color, icon, audience and modules](images/admin-ws-settings.png)
 
@@ -215,6 +215,14 @@ Open the workspace's **People** tab.
 - **People in this workspace**: change a role with the drop-down and **Change**, or **Remove** someone. The owner cannot be removed.
 
 You can only give out roles and permissions that you hold yourself.
+
+### See every family in a workspace
+
+The **Families** tab lists every family tied to the workspace: they signed up or checked in at one of its activities, registered, were imported, or a parent has a role there. Parents who join from a QR code don't get a role, so they show here and not under **People**. Each family shows its parents and the others allowed to pick up, its children with their age (or grade), contact details, alerts and the date of its last check-in here, with a **Message** button when messaging is on. Search by family name, a person's name, family code, email or phone, and **Download CSV** for a spreadsheet (one family per row, recorded in the **Log**).
+
+![The Families tab in the app: each family with its parents, children, contact and last check-in](images/app-families.png)
+
+Anyone whose role has **View reports** (Workspace admin and Coordinator by default) sees the tab, in the app under **Menu**, next to the workspace's **Settings** and **People**, or in wp-admin. Contact details need **See contact details**, and alerts **See medical, allergy and custody notes**. The list is read only: families change their own details under **My household**, and site admins can edit any household in **CheckMate → People** (see [The People directory](#8-the-people-directory)).
 
 ### Roles and what they allow
 
@@ -347,7 +355,7 @@ The volunteer gets an email, answers in **My schedule** in their app, and gets a
 
 ## 8. The People directory
 
-**CheckMate → People** lists households. You see the households of the workspaces you belong to, and the ones you added yourself.
+**CheckMate → People** lists households, for Administrators and CheckMate Managers. You see the households of the workspaces you belong to, and the ones you added yourself. Workspace admins and coordinators see their own workspace's families in its **Families** tab instead.
 
 ![CheckMate → People: households with their code, people, owner and contact](images/admin-people.png)
 
