@@ -140,9 +140,9 @@ Everyone you type is saved to your household, so next time you only tick their n
 
 ### When you are signed in
 
-<img src="images/member-checkin-select.png" alt="The check-in page for a signed-in parent: tick Leo and Sofia, then Check in" width="300">
+<img src="images/member-checkin-select.png" alt="The check-in page for a signed-in parent: Leo and Sofia, each with a Class list showing the suggested class, then Check in" width="300">
 
-Tick who is checking in and tap **Check in**. (**Check out** works the same way when you leave.)
+Tick who is checking in and tap **Check in**. (**Check out** works the same way when you leave.) When the activity has more than one class, a **Class** list beside each child shows the class we suggest from their age or grade (or the one they went to last time); leave it, or pick another class.
 
 **Permission slip.** Some activities ask a parent to sign a permission slip the first time each child comes. Read it in the box under the names, tick **I am the parent or guardian and I agree**, check your name under **Type your full name to sign** and tap **Check in**. You sign once per child for that activity; you are asked again only if the activity changes the slip's text.
 
@@ -164,9 +164,9 @@ The same box takes a **confirmation code** from an event registration, and a **p
 
 ### As a guest
 
-Don't want an account? Open **Check in as a guest, without an account** (on a check-in station it says **New here? Check in as a guest**), type each child's name and age, or school grade (tap **+ Add another person** for more), your name and your mobile phone, and, if you like, your email. Tap **Check in**.
+Don't want an account? Open **Check in as a guest, without an account** (on a check-in station it says **New here? Check in as a guest**), type each child's name and date of birth, or school grade (tap **+ Add another person** for more), your name and your mobile phone, and, if you like, your email. The **Class** list then shows the class we suggest for that age or grade; leave it, or pick another. Tap **Check in**.
 
-<img src="images/guest-checkin-form.png" alt="The guest check-in form: each child's name, age and school grade, then your name, mobile phone and optional email" width="300">
+<img src="images/guest-checkin-form.png" alt="The guest check-in form: each child's name, date of birth and school grade, the suggested class, then your name, mobile phone and optional email" width="300">
 
 You get a pickup code by text (and by email, if you typed one), and the screen shows each child's room and the code with its QR code. The screen also says which address the email went to (for example **Sent to j…@gmail.com**): if you mistyped it, tap **Wrong address? Fix it**, type it again and tap **Send again**. With no email typed, **Email me this code** sends it now. Take a screenshot, or tap **Download pickup code** to save a picture of the code and its QR code to your phone. The email shows the QR code too, so staff can scan it from your inbox at pick-up. We ask the age only to choose the room, and don't keep it. Nothing is saved, so you type everyone again next time: choose **I'm new** instead to be remembered. If no room fits, the screen asks you to see a staff member.
 

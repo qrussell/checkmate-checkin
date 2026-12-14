@@ -148,7 +148,7 @@ function chkm_handle_pickup_resend() {
 	if ( (int) ( $result['resends'] ?? 0 ) >= 3 ) {
 		chkm_checkin_redirect( $event, $args + array( 'chkm_mail' => 'limit' ) );
 	}
-	$sent = chkm_send_message(
+	$sent              = chkm_send_message(
 		array(
 			'email'   => $email,
 			'prefers' => 'email',
@@ -156,7 +156,7 @@ function chkm_handle_pickup_resend() {
 		chkm_pickup_message( $event, (array) $result['names'], (string) $result['pickup_code'], (array) ( $result['rooms'] ?? array() ) )
 	);
 	$result['resends'] = (int) ( $result['resends'] ?? 0 ) + 1;
-	$ok = $sent['email'] || $sent['dry_run'];
+	$ok                = $sent['email'] || $sent['dry_run'];
 	if ( $ok ) {
 		$result['email']   = $email;
 		$result['emailed'] = true;
@@ -170,8 +170,8 @@ add_action( 'admin_post_nopriv_chkm_pickup_png', 'chkm_handle_pickup_png' );
 /** Download: the pickup code of a just-finished check-in as a QR code image. */
 function chkm_handle_pickup_png() {
 	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- a download named by the result's own secret token.
-	$event  = chkm_get_event( isset( $_GET['event_id'] ) ? absint( wp_unslash( $_GET['event_id'] ) ) : 0 );
-	$token  = isset( $_GET['chkm_r'] ) ? (string) wp_unslash( $_GET['chkm_r'] ) : '';
+	$event = chkm_get_event( isset( $_GET['event_id'] ) ? absint( wp_unslash( $_GET['event_id'] ) ) : 0 );
+	$token = isset( $_GET['chkm_r'] ) ? (string) wp_unslash( $_GET['chkm_r'] ) : '';
 	// phpcs:enable
 	$result = $event ? chkm_checkin_result_by_token( $event, $token ) : null;
 	$code   = $result ? (string) ( $result['pickup_code'] ?? '' ) : '';
@@ -755,7 +755,7 @@ function chkm_handle_checkin_session() {
 		if ( '' !== $card_error ) {
 			chkm_checkin_fail( $event, $card_error, $post, $args );
 		}
-		$people    = array_values( $people );
+		$people    = array_values( chkm_attach_room_choices( $people, $post ) );
 		$signature = mb_substr( trim( sanitize_text_field( (string) ( $post['signature'] ?? '' ) ) ), 0, 191 );
 		if ( '' === $signature && chkm_batch_needs_pickup_code( $event, $people ) ) {
 			chkm_checkin_fail( $event, __( 'Enter your name: you are checking children in.', 'checkmate-checkin' ), $post, $args );
@@ -840,7 +840,7 @@ function chkm_handle_checkin_account() {
 		if ( '' !== $card_error ) {
 			chkm_checkin_fail( $event, $card_error, $post );
 		}
-		$people = array_values( $people );
+		$people = array_values( chkm_attach_room_choices( $people, $post ) );
 		$screen = chkm_checkin_screening( $event, $post );
 		$people = chkm_checkin_slip( $event, $post, $people );
 		$result = chkm_check_in(
@@ -988,6 +988,7 @@ function chkm_handle_checkin_first() {
 			'member_id'    => (int) $id,
 			'household_id' => (int) $household->id,
 			'phone'        => $phone,
+			'room_choice'  => $person['room'],
 		);
 	}
 	chkm_log( 'household_set_up_at_checkin', null, 'household', $household->id, array( 'people' => count( $checkin ) ) );
@@ -1061,21 +1062,26 @@ function chkm_handle_checkin_guest() {
 	$today = chkm_event_session_date( $event );
 	foreach ( $people as $i => $person ) {
 		$people[ $i ]['member_type'] = $kids ? 'child' : 'adult';
-		$birthdate                   = $ask['age'] && isset( $person['age'] ) ? chkm_birthdate_for_age( $person['age'], $today ) : null;
-		$grade                       = $ask['grade'] && isset( $person['grade'] ) ? chkm_sanitize_grade( $person['grade'] ) : null;
+		if ( $ask['age'] && chkm_birthdate_problem( $person['birthdate'] ?? '', $today ) ) {
+			/* translators: %s: first name */
+			chkm_checkin_fail( $event, sprintf( __( "Check %s's date of birth: choose the month, day and year.", 'checkmate-checkin' ), $person['first_name'] ), $post );
+		}
+		$birthdate = $ask['age'] ? chkm_sanitize_birthdate( $person['birthdate'] ?? '', $today ) : null;
+		$grade     = $ask['grade'] && isset( $person['grade'] ) ? chkm_sanitize_grade( $person['grade'] ) : null;
 		if ( ( $ask['age'] || $ask['grade'] ) && null === $birthdate && null === $grade ) {
 			chkm_checkin_fail(
 				$event,
 				$ask['age']
-					? __( "Enter each child's age, so we can take them to the right room.", 'checkmate-checkin' )
+					? __( "Enter each child's date of birth, so we can take them to the right room.", 'checkmate-checkin' )
 					: __( "Choose each child's school grade, so we can take them to the right room.", 'checkmate-checkin' ),
 				$post
 			);
 		}
-		// Used only to choose a room; a guest's age is not kept.
-		unset( $people[ $i ]['age'], $people[ $i ]['grade'] );
-		$people[ $i ]['birthdate'] = (string) $birthdate;
-		$people[ $i ]['grade']     = $grade;
+		// Kept on the check-in for their class's roster; a guest has no household to keep it in.
+		$people[ $i ]['birthdate']   = (string) $birthdate;
+		$people[ $i ]['grade']       = $grade;
+		$people[ $i ]['room_choice'] = absint( $person['room'] ?? 0 );
+		unset( $people[ $i ]['room'] );
 	}
 	$typed_cards = array();
 	foreach ( $people as $i => $person ) {
@@ -1494,14 +1500,15 @@ function chkm_render_checkin_home( $event, array $old ) {
 
 	<?php if ( ! empty( $event->allow_guests ) ) : ?>
 		<?php
-		$rows   = isset( $old['people'] ) && is_array( $old['people'] ) ? array_values( $old['people'] ) : array();
-		$ask    = $kids ? chkm_rooms_ask( chkm_event_rooms( $event ) ) : array(
+		$rows        = isset( $old['people'] ) && is_array( $old['people'] ) ? array_values( $old['people'] ) : array();
+		$guest_rooms = $kids ? chkm_event_rooms( $event ) : array();
+		$ask         = $kids ? chkm_rooms_ask( $guest_rooms ) : array(
 			'age'   => false,
 			'grade' => false,
 		);
-		$count  = max( 1, count( $rows ) );
-		$cards  = $kids ? chkm_event_card_settings( $event ) : null;
-		$scalar = function ( $key ) use ( $old ) {
+		$count       = max( 1, count( $rows ) );
+		$cards       = $kids ? chkm_event_card_settings( $event ) : null;
+		$scalar      = function ( $key ) use ( $old ) {
 			return isset( $old[ $key ] ) && is_scalar( $old[ $key ] ) ? (string) $old[ $key ] : '';
 		};
 	?>
@@ -1524,7 +1531,7 @@ function chkm_render_checkin_home( $event, array $old ) {
 				<div class="chkm-hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
 				<fieldset class="chkm-fieldset">
 					<legend><?php echo $kids ? esc_html__( 'Children checking in', 'checkmate-checkin' ) : esc_html__( 'Who is checking in?', 'checkmate-checkin' ); ?></legend>
-					<div class="chkm-people-rows" data-next="<?php echo esc_attr( (string) $count ); ?>">
+					<div class="chkm-people-rows" data-next="<?php echo esc_attr( (string) $count ); ?>" <?php echo count( $guest_rooms ) > 1 ? 'data-chkm-rooms="' . esc_attr( chkm_rooms_script_data( $guest_rooms ) ) . '"' : ''; ?>>
 						<?php for ( $i = 0; $i < $count; $i++ ) : ?>
 							<div class="chkm-person">
 								<label><span><?php esc_html_e( 'First name', 'checkmate-checkin' ); ?></span>
@@ -1532,14 +1539,7 @@ function chkm_render_checkin_home( $event, array $old ) {
 								<label><span><?php esc_html_e( 'Last name', 'checkmate-checkin' ); ?></span>
 									<input type="text" name="people[<?php echo (int) $i; ?>][last_name]" autocomplete="off" value="<?php echo esc_attr( (string) ( $rows[ $i ]['last_name'] ?? '' ) ); ?>"></label>
 								<?php if ( $ask['age'] ) : ?>
-									<?php $was = isset( $rows[ $i ]['age'] ) && is_scalar( $rows[ $i ]['age'] ) ? (string) $rows[ $i ]['age'] : ''; ?>
-									<label><span><?php esc_html_e( 'Age', 'checkmate-checkin' ); ?></span>
-										<select name="people[<?php echo (int) $i; ?>][age]" <?php echo $ask['grade'] ? '' : 'required'; ?>>
-											<option value=""></option>
-											<?php for ( $y = 0; $y <= 18; $y++ ) : ?>
-												<option value="<?php echo (int) $y; ?>" <?php selected( $was, (string) $y ); ?>><?php echo 0 === $y ? esc_html__( 'Under 1', 'checkmate-checkin' ) : (int) $y; ?></option>
-											<?php endfor; ?>
-										</select></label>
+									<?php chkm_birthdate_field( 'people[' . (int) $i . '][birthdate]', isset( $rows[ $i ]['birthdate'] ) && ( is_array( $rows[ $i ]['birthdate'] ) || is_string( $rows[ $i ]['birthdate'] ) ) ? $rows[ $i ]['birthdate'] : '' ); ?>
 								<?php endif; ?>
 								<?php if ( $ask['grade'] ) : ?>
 									<?php $was = isset( $rows[ $i ]['grade'] ) && is_scalar( $rows[ $i ]['grade'] ) ? (string) $rows[ $i ]['grade'] : ''; ?>
@@ -1552,6 +1552,9 @@ function chkm_render_checkin_home( $event, array $old ) {
 										</select></label>
 								<?php endif; ?>
 								<?php
+								if ( $kids ) {
+									chkm_render_room_pick( $guest_rooms, 'people[' . (int) $i . '][room]', 0, isset( $rows[ $i ]['room'] ) && is_scalar( $rows[ $i ]['room'] ) ? absint( $rows[ $i ]['room'] ) : 0 );
+								}
 								if ( $cards ) {
 									chkm_render_card_input( $cards, 'people[' . (int) $i . '][card]', isset( $rows[ $i ]['card'] ) && is_scalar( $rows[ $i ]['card'] ) ? (string) $rows[ $i ]['card'] : '' );
 								}
@@ -1643,7 +1646,7 @@ function chkm_render_checkin_account( $event, $user, array $old = array() ) {
 					<span class="chkm-tag"><?php esc_html_e( 'authorized pickup', 'checkmate-checkin' ); ?></span>
 				<?php endif; ?>
 			</legend>
-			<?php chkm_render_people_choices( $members, $by_member, 'member', $cards, chkm_posted_cards( $old ) ); ?>
+			<?php chkm_render_people_choices( $members, $by_member, 'member', $cards, chkm_posted_cards( $old ), array(), false, ! empty( $event->secure_checkout ) ? chkm_room_suggestions( $event, $members ) : null, isset( $old['room_pick'] ) && is_array( $old['room_pick'] ) ? $old['room_pick'] : array() ); ?>
 		</fieldset>
 		<?php
 		foreach ( $members as $member ) {
@@ -1739,7 +1742,8 @@ function chkm_render_attendant_only( $event, $user, $station ) {
  */
 function chkm_render_checkin_first( $event, $user, array $old ) {
 	$kids      = ! empty( $event->secure_checkout );
-	$ask       = $kids ? chkm_rooms_ask( chkm_event_rooms( $event ) ) : array(
+	$rooms     = $kids ? chkm_event_rooms( $event ) : array();
+	$ask       = $kids ? chkm_rooms_ask( $rooms ) : array(
 		'age'   => false,
 		'grade' => false,
 	);
@@ -1765,7 +1769,7 @@ function chkm_render_checkin_first( $event, $user, array $old ) {
 		<p class="chkm-note"><?php echo $kids ? esc_html__( "Add your children once. We'll remember them, so next time you just tick their names.", 'checkmate-checkin' ) : esc_html__( "Who's checking in? We'll remember them, so next time you just tick their names.", 'checkmate-checkin' ); ?></p>
 		<fieldset class="chkm-fieldset">
 			<legend><?php echo $kids ? esc_html__( 'Children checking in', 'checkmate-checkin' ) : esc_html__( 'Who is checking in?', 'checkmate-checkin' ); ?></legend>
-			<div class="chkm-people-rows" data-next="<?php echo esc_attr( (string) $count ); ?>">
+			<div class="chkm-people-rows" data-next="<?php echo esc_attr( (string) $count ); ?>" <?php echo count( $rooms ) > 1 ? 'data-chkm-rooms="' . esc_attr( chkm_rooms_script_data( $rooms ) ) . '"' : ''; ?>>
 				<?php for ( $i = 0; $i < $count; $i++ ) : ?>
 					<div class="chkm-person-block">
 						<div class="chkm-person">
@@ -1789,6 +1793,7 @@ function chkm_render_checkin_first( $event, $user, array $old ) {
 							</div>
 							<label><span><?php esc_html_e( 'Allergies or medical alerts (optional)', 'checkmate-checkin' ); ?></span>
 								<input type="text" name="people[<?php echo (int) $i; ?>][alerts]" maxlength="255" value="<?php echo esc_attr( $value( $i, 'alerts' ) ); ?>"></label>
+							<?php chkm_render_room_pick( $rooms, 'people[' . (int) $i . '][room]', 0, absint( $value( $i, 'room' ) ) ); ?>
 						<?php endif; ?>
 					</div>
 				<?php endfor; ?>
@@ -1819,15 +1824,16 @@ function chkm_render_checkin_first( $event, $user, array $old ) {
  * @param array|null $cards  Card settings, or null for no card boxes.
  * @param array      $old    Card numbers typed before an error, keyed by id.
  */
-function chkm_render_people_choices( array $people, array $open, $kind, $cards = null, array $old = array(), array $details = array(), $medical = false ) {
+function chkm_render_people_choices( array $people, array $open, $kind, $cards = null, array $old = array(), array $details = array(), $medical = false, $rooms = null, array $old_rooms = array() ) {
 	echo '<div class="chkm-members">';
 	foreach ( $people as $key => $person ) {
 		$person = (object) $person;
 		$id     = 'member' === $kind ? (int) $person->id : (int) $key;
 		$here   = isset( $open[ $id ] ) ? $open[ $id ] : null;
 		$card   = $cards && ! $here && 'child' === $person->member_type;
-		if ( $card ) {
-			echo '<div class="chkm-choice-with-card">';
+		$pick   = $rooms && ! $here && 'child' === $person->member_type && count( $rooms['rooms'] ) > 1;
+		if ( $card || $pick ) {
+			echo '<div class="' . ( $card ? 'chkm-choice-with-card' : 'chkm-choice-with-room' ) . '">';
 		}
 		?>
 		<label class="chkm-check chkm-person-choice<?php echo $here ? ' is-here' : ''; ?>">
@@ -1856,6 +1862,11 @@ function chkm_render_people_choices( array $people, array $open, $kind, $cards =
 		if ( $card ) {
 			$was = isset( $old[ $id ] ) && is_scalar( $old[ $id ] ) ? (string) $old[ $id ] : '';
 			chkm_render_card_input( $cards, 'cards[' . $id . ']', $was );
+		}
+		if ( $pick ) {
+			chkm_render_room_pick( $rooms['rooms'], 'room_pick[' . $id . ']', (int) ( $rooms['suggest'][ $key ] ?? 0 ), isset( $old_rooms[ $id ] ) && is_scalar( $old_rooms[ $id ] ) ? absint( $old_rooms[ $id ] ) : 0 );
+		}
+		if ( $card || $pick ) {
 			echo '</div>';
 		}
 	}
@@ -2070,7 +2081,7 @@ function chkm_render_checkin_session( $event, array $session, array $scope, arra
 			foreach ( $scope['people'] as $id => $person ) {
 				$any_card = $any_card || ( 'child' === $person['member_type'] && ! isset( $scope['open'][ $id ] ) );
 			}
-			chkm_render_people_choices( $scope['people'], $scope['open'], 'session', $cards, chkm_posted_cards( $old ), $details, $medical );
+			chkm_render_people_choices( $scope['people'], $scope['open'], 'session', $cards, chkm_posted_cards( $old ), $details, $medical, ! empty( $event->secure_checkout ) ? chkm_room_suggestions( $event, $scope['people'] ) : null, isset( $old['room_pick'] ) && is_array( $old['room_pick'] ) ? $old['room_pick'] : array() );
 			chkm_render_card_note( $any_card ? $cards : null );
 			?>
 		<?php endif; ?>
@@ -2180,16 +2191,16 @@ function chkm_render_pickup_person( $adults, $dropoff, $row_id ) {
  * @param object $event Event row.
  */
 function chkm_render_checkin_roster( $event ) {
-	$open    = chkm_get_open_checkins( $event->id );
-	$counts  = chkm_event_attendance_counts( $event->id );
-	$members = chkm_get_members_by_ids( wp_list_pluck( $open, 'member_id' ) );
-	$adults  = array();
-	$homes   = array();
-	$can_out = chkm_can_in_event( 'check_out', $event );
-	$contact = chkm_can_in_event( 'see_contacts', $event );
-	$medical = chkm_can_in_event( 'see_medical', $event );
-	$photos  = $can_out && chkm_photos_enabled();
-	$tz      = chkm_site_timezone();
+	$open     = chkm_get_open_checkins( $event->id );
+	$counts   = chkm_event_attendance_counts( $event->id );
+	$members  = chkm_get_members_by_ids( wp_list_pluck( $open, 'member_id' ) );
+	$adults   = array();
+	$homes    = array();
+	$can_out  = chkm_can_in_event( 'check_out', $event );
+	$contact  = chkm_can_in_event( 'see_contacts', $event );
+	$medical  = chkm_can_in_event( 'see_medical', $event );
+	$photos   = $can_out && chkm_photos_enabled();
+	$tz       = chkm_site_timezone();
 	$blocked  = array();
 	$handover = array();
 	foreach ( $open as $row ) {
@@ -2198,7 +2209,7 @@ function chkm_render_checkin_roster( $event ) {
 			$homes[ $hid ]    = chkm_get_household( $hid );
 			$handover[ $hid ] = $can_out ? chkm_household_handover_adults( $hid ) : null;
 			$adults[ $hid ]   = array();
-			$blocked[ $hid ] = array();
+			$blocked[ $hid ]  = array();
 			foreach ( chkm_get_authorized_adults( $hid ) as $adult ) {
 				if ( empty( $adult->blocked ) ) {
 					$adults[ $hid ][] = $adult;
@@ -2208,8 +2219,9 @@ function chkm_render_checkin_roster( $event ) {
 			}
 		}
 	}
-	$rooms = array();
-	foreach ( chkm_event_rooms( $event ) as $room ) {
+	$rooms     = array();
+	$all_rooms = chkm_event_rooms( $event );
+	foreach ( $all_rooms as $room ) {
 		$rooms[ (int) $room->id ] = $room;
 	}
 	if ( $rooms ) {
@@ -2377,6 +2389,20 @@ function chkm_render_checkin_roster( $event ) {
 					</li>
 				<?php endforeach; ?>
 			</ul>
+			<?php if ( is_user_logged_in() && ! empty( $event->workspace_id ) ) : ?>
+				<p class="chkm-chips"><a class="chkm-chip" href="
+				<?php
+				echo esc_url(
+					chkm_app_url(
+						array(
+							's'  => 'classes',
+							'ws' => (int) $event->workspace_id,
+						)
+					)
+				);
+				?>
+																	"><?php esc_html_e( 'Class rosters', 'checkmate-checkin' ); ?></a></p>
+			<?php endif; ?>
 			</details>
 		<?php endif; ?>
 		<?php if ( $door_check ) : ?>
@@ -2577,6 +2603,7 @@ function chkm_render_checkin_roster( $event ) {
 							</form>
 						</details>
 					<?php endif; ?>
+					<?php chkm_render_move_room( $event, $row, $all_rooms ); ?>
 					</div>
 					</details>
 				</li>
@@ -3494,7 +3521,7 @@ function chkm_render_pickup_copy( $event, array $result ) {
 		'limit'  => __( 'We can\'t send it again from here. Take a screenshot of your pickup code instead.', 'checkmate-checkin' ),
 		'failed' => __( 'We couldn\'t send the email. Take a screenshot of your pickup code instead.', 'checkmate-checkin' ),
 	);
-	$png = add_query_arg(
+	$png     = add_query_arg(
 		array(
 			'action'   => 'chkm_pickup_png',
 			'event_id' => (int) $event->id,

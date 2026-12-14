@@ -7,7 +7,7 @@ import subprocess
 import tempfile
 import time
 
-from conftest import sql
+from conftest import sql, fill_birthdate
 
 # window.print() would block a headless browser in some versions and prints
 # nothing anyway: count the calls and note the page size asked for instead.
@@ -31,7 +31,7 @@ def staff_checks_in_guest(v, fx, first, last, alerts=''):
     form = page.locator('form:has(input[value="chkm_checkin_guest"])')
     form.locator('input[name="people[0][first_name]"]').fill(first)
     form.locator('input[name="people[0][last_name]"]').fill(last)
-    form.locator('select[name="people[0][age]"]').select_option('6')
+    fill_birthdate(form, 0, '6')
     if alerts and form.locator('input[name="people[0][alerts]"]').count():
         form.locator('input[name="people[0][alerts]"]').fill(alerts)
     form.locator('input[name="signature"]').fill('Parent ' + last)

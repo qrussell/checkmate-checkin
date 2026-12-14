@@ -214,10 +214,14 @@ function chkm_render_app_menu( array $state ) {
 		}
 	}
 	$practice = chkm_practice_menu_row();
-	if ( $go || $practice ) {
+	$classes  = ! empty( $state['mode'] ) && chkm_roster_workspaces();
+	if ( $go || $practice || $classes ) {
 		echo '<ul class="chkm-menu-list">';
 		foreach ( $go as $key => $label ) {
 			chkm_render_menu_row( chkm_app_tab_url( $key ), $label, chkm_app_screen_icon( $key ) );
+		}
+		if ( $classes ) {
+			chkm_render_menu_row( chkm_app_url( array( 's' => 'classes' ) ), __( 'Class rosters', 'checkmate-checkin' ), 'dashicons-groups' );
 		}
 		if ( $practice ) {
 			chkm_render_menu_row( $practice[0], $practice[1], $practice[2], 'chkm-menu-practice' );

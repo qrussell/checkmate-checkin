@@ -153,3 +153,19 @@ def visitor(browser, base_url, request):
 def pickup_code_in(text):
     m = re.search(r'\b([A-HJ-NP-Z2-9]{4})\b', text[text.lower().find('pickup'):]) if 'pickup' in text.lower() else None
     return m.group(1) if m else ''
+
+
+def fill_birthdate(form, index, age):
+    """Pick a date of birth that makes the child `age` years old today
+    (a few weeks past the birthday) in the guest form's date selects."""
+    import datetime
+    today = datetime.date.today()
+    try:
+        born = today.replace(year=today.year - int(age))
+    except ValueError:
+        born = today.replace(year=today.year - int(age), day=28)
+    born -= datetime.timedelta(days=45)
+    prefix = 'select[name="people[%d][birthdate]' % index
+    form.locator(prefix + '[m]"]').select_option(str(born.month))
+    form.locator(prefix + '[d]"]').select_option(str(born.day))
+    form.locator(prefix + '[y]"]').select_option(str(born.year))

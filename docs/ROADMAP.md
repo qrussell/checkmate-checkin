@@ -151,6 +151,15 @@ Asked for on 2026-12-07: a first-time guest's child used to get "No room" becaus
 - At a kids' activity whose workspace has rooms, the guest form asks each child's age (Under 1 to 18) when some room has an age rule, and their school grade when some room has a grade rule. When rooms use both, either one will do; otherwise the one asked is required.
 - The age is turned into a stand-in date of birth halfway through that year of age (so 3 fits rooms for 2 to 3 and for 3 to 5), used to choose the room and then dropped: it is not stored.
 - A child no room fits is still checked in with the warning, as before.
+- Replaced (Unreleased, after 0.1.0-beta.16): guests now give a date of birth, kept with their check-in for the class roster; see Class rosters below.
+
+## Class rosters and suggested classes (Unreleased)
+
+Asked for on 2026-12-14: each class should keep a list of the children who come, their ages, whether they still come and whether they have aged out; and the app should suggest a class by age or grade without forcing it.
+
+- Each room's roster is built from attendance: every child checked in to it, with age and grade today, first and last visit, visits, and **Not seen lately** (6 weeks by default, per workspace), **Aged out** (with the room they fit now), **Younger than the room** or **Moved on**. Filters and a CSV download. Workspace tab **Class rosters**, app **Menu → Class rosters**, link on Who's here. Room-limited staff see their rooms.
+- At check-in each child gets a **Class** list with the suggested room: the one they went to last time if they still fit it and it has space, else the first room that fits. Families and staff may choose another room (a full one falls back to the suggestion). Staff can move a checked-in child from Who's here; with door check on the new room receives them.
+- School grades move up once a year on **Settings → New school year** (August 1 by default); grade 12 is cleared. Guests give a date of birth; it and their grade are kept with the guest's check-in and cleared by Keep old records and erasure.
 
 ## Urgent message to families (released)
 

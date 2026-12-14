@@ -1,6 +1,6 @@
 """Check-in and check-out on phones: a guest, a family by family code,
 a signed-in parent, and staff checking children out with the pickup code."""
-from conftest import sql, pickup_code_in
+from conftest import sql, pickup_code_in, fill_birthdate
 
 
 def guest_check_in(v, fx, first, last, parent, phone, age='6'):
@@ -9,7 +9,7 @@ def guest_check_in(v, fx, first, last, parent, phone, age='6'):
     form = page.locator('form:has(input[value="chkm_checkin_guest"])')
     form.locator('input[name="people[0][first_name]"]').fill(first)
     form.locator('input[name="people[0][last_name]"]').fill(last)
-    form.locator('select[name="people[0][age]"]').select_option(age)
+    fill_birthdate(form, 0, age)
     form.locator('input[name="signature"]').fill(parent)
     form.locator('input[name="phone"]').fill(phone)
     v.submit(form.get_by_role('button', name='Check in', exact=True))

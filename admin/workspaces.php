@@ -1207,6 +1207,9 @@ function chkm_render_workspace_edit( $ws, $tab, $notice ) {
 	if ( chkm_can( 'edit_workspace', $ws->id ) && chkm_workspace_has_module( $ws, 'rooms' ) ) {
 		$tabs['rooms'] = __( 'Rooms', 'checkmate-checkin' );
 	}
+	if ( chkm_roster_rooms_for_user( $ws ) ) {
+		$tabs['classes'] = __( 'Class rosters', 'checkmate-checkin' );
+	}
 	if ( chkm_may_import_families( $ws ) ) {
 		$tabs['import'] = __( 'Import', 'checkmate-checkin' );
 	}
@@ -1305,6 +1308,18 @@ function chkm_render_workspace_edit( $ws, $tab, $notice ) {
 			break;
 		case 'rooms':
 			chkm_render_workspace_rooms_tab( $ws );
+			break;
+		case 'classes':
+			chkm_render_class_rosters(
+				$ws,
+				chkm_workspaces_admin_url(
+					array(
+						'action'    => 'edit',
+						'workspace' => $ws->id,
+						'tab'       => 'classes',
+					)
+				)
+			);
 			break;
 		case 'import':
 			chkm_render_workspace_import_tab( $ws );
@@ -1489,7 +1504,7 @@ function chkm_render_workspace_rooms_tab( $ws ) {
 		<?php
 	};
 	?>
-	<p class="description"><?php esc_html_e( 'At check-in, each child goes to the first room, from the top, whose ages or grades fit and that has space. Ages come from the child\'s date of birth, grades from their school grade, both kept in the household. A room with no rules takes anyone. A child who fits no room, or whose rooms are full, is still checked in, with a warning.', 'checkmate-checkin' ); ?></p>
+	<p class="description"><?php esc_html_e( 'At check-in, each child is offered a suggested room: the one they went to last time if they still fit it, else the first room, from the top, whose ages or grades fit and that has space. Families and staff may choose another room from the list; nobody is forced. Ages come from the child\'s date of birth, grades from their school grade, both kept in the household; grades move up each school year. A room with no rules takes anyone. A child who fits no room, or whose rooms are full, is still checked in, with a warning. Each room keeps a roster of the children checked in to it, under Class rosters.', 'checkmate-checkin' ); ?></p>
 	<p class="description"><?php esc_html_e( 'Children per adult and Adults at least set the staff-to-child ratio: for a 1 to 4 nursery with a two-adult rule, type 4 and 2. Staff tap "I\'m in this room" on Who\'s here, which then warns when a room has fewer adults than it needs. To limit someone to some rooms, use the People tab.', 'checkmate-checkin' ); ?></p>
 	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-rows-form" data-chkm-rows-form data-unsaved="<?php esc_attr_e( 'You have changes to the rooms that are not saved yet.', 'checkmate-checkin' ); ?>" data-removed="<?php esc_attr_e( 'Removed when you save.', 'checkmate-checkin' ); ?>" data-undo="<?php esc_attr_e( 'Undo', 'checkmate-checkin' ); ?>">
 		<?php chkm_workspace_form_fields( 'save_rooms', (int) $ws->id ); ?>
@@ -2142,6 +2157,14 @@ function chkm_describe_log_entry( $row, array $roles ) {
 			return sprintf( __( 'Saved the room %s.', 'checkmate-checkin' ), $d['name'] ?? '' );
 		case 'room_deleted':
 			return __( 'Removed a room.', 'checkmate-checkin' );
+		case 'room_moved':
+			$from = chkm_get_room( (int) ( $d['from'] ?? 0 ) );
+			$to   = chkm_get_room( (int) ( $d['to'] ?? 0 ) );
+			/* translators: 1: child's name, 2: room, 3: room */
+			return sprintf( __( 'Moved %1$s from %2$s to %3$s.', 'checkmate-checkin' ), $d['name'] ?? '', $from ? $from->name : '?', $to ? $to->name : '?' );
+		case 'roster_weeks_set':
+			/* translators: %d: weeks */
+			return sprintf( _n( 'Set "Not seen lately" to %d week.', 'Set "Not seen lately" to %d weeks.', (int) ( $d['weeks'] ?? 0 ), 'checkmate-checkin' ), (int) ( $d['weeks'] ?? 0 ) );
 		case 'station_created':
 			/* translators: %s: station name */
 			return sprintf( __( 'Made a device the check-in station %s.', 'checkmate-checkin' ), $d['label'] ?? '' );
@@ -2199,6 +2222,7 @@ function chkm_describe_log_entry( $row, array $roles ) {
 			$kinds = array(
 				'attendance'    => __( 'attendance', 'checkmate-checkin' ),
 				'registrations' => __( 'registrations', 'checkmate-checkin' ),
+				'roster'        => __( 'a class roster', 'checkmate-checkin' ),
 			);
 			/* translators: 1: attendance or registrations, 2: what the file covers, 3: number of rows */
 			return sprintf( __( 'Exported %1$s as CSV (%2$s, %3$d rows).', 'checkmate-checkin' ), $kinds[ $d['kind'] ?? '' ] ?? '', $d['covers'] ?? '', (int) ( $d['rows'] ?? 0 ) );

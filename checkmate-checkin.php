@@ -69,6 +69,7 @@ require_once CHKM_DIR . 'includes/alerts.php';
 require_once CHKM_DIR . 'includes/posters.php';
 require_once CHKM_DIR . 'includes/import.php';
 require_once CHKM_DIR . 'includes/ratios.php';
+require_once CHKM_DIR . 'includes/rosters.php';
 require_once CHKM_DIR . 'includes/notify-parent.php';
 require_once CHKM_DIR . 'includes/conversations.php';
 require_once CHKM_DIR . 'includes/broadcasts.php';

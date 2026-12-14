@@ -2,7 +2,7 @@
 phone becomes a kiosk for one activity, children checked in there count as
 received, and the staff member's PIN brings their phone back. Also the
 activity's door scan setting (off, optional, required)."""
-from conftest import sql
+from conftest import sql, fill_birthdate
 
 
 def guest_form(page, first, last, age='6'):
@@ -10,7 +10,7 @@ def guest_form(page, first, last, age='6'):
     form = page.locator('form:has(input[value="chkm_checkin_guest"])')
     form.locator('input[name="people[0][first_name]"]').fill(first)
     form.locator('input[name="people[0][last_name]"]').fill(last)
-    form.locator('select[name="people[0][age]"]').select_option(age)
+    fill_birthdate(form, 0, age)
     form.locator('input[name="signature"]').fill('Parent ' + last)
     form.locator('input[name="phone"]').fill('5125550188')
     return form

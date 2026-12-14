@@ -157,11 +157,15 @@ function chkm_parse_people_rows( $rows ) {
 			'first_name' => $first,
 			'last_name'  => $last,
 		);
-		// A guest child's age and grade, only to find their room, and their card number.
-		foreach ( array( 'age', 'grade', 'card' ) as $key ) {
+		// A guest child's grade, card number and the class chosen for them.
+		foreach ( array( 'grade', 'card', 'room' ) as $key ) {
 			if ( isset( $row[ $key ] ) && is_scalar( $row[ $key ] ) && '' !== trim( (string) $row[ $key ] ) ) {
 				$person[ $key ] = trim( (string) $row[ $key ] );
 			}
+		}
+		// Their date of birth: month, day and year lists.
+		if ( isset( $row['birthdate'] ) && ( is_array( $row['birthdate'] ) || is_scalar( $row['birthdate'] ) ) ) {
+			$person['birthdate'] = $row['birthdate'];
 		}
 		$people[] = $person;
 	}
@@ -207,6 +211,7 @@ function chkm_parse_family_rows( $rows, $today ) {
 			'birthdate'  => chkm_sanitize_birthdate( $row['birthdate'] ?? '', $today ),
 			'grade'      => chkm_sanitize_grade( $row['grade'] ?? '' ),
 			'alerts'     => mb_substr( trim( wp_strip_all_tags( (string) ( $row['alerts'] ?? '' ) ) ), 0, 255 ),
+			'room'       => isset( $row['room'] ) && is_scalar( $row['room'] ) ? absint( $row['room'] ) : 0,
 		);
 	}
 	if ( count( $people ) > CHKM_MAX_PEOPLE_PER_CHECKIN ) {
@@ -369,7 +374,7 @@ function chkm_check_in( $event, array $people, array $ctx ) {
 			if ( $at_door ) {
 				$staff = true;
 			}
-			$actor             = $door_check && $staff ? chkm_door_actor() : null;
+			$actor = $door_check && $staff ? chkm_door_actor() : null;
 			if ( chkm_batch_needs_pickup_code( $event, $new ) ) {
 				$in_use = array();
 				foreach ( $open as $row ) {
@@ -412,6 +417,9 @@ function chkm_check_in( $event, array $people, array $ctx ) {
 						'verified_by_name'       => 'verified' === $door ? $actor['name'] : '',
 						'verified_room_id'       => 'verified' === $door ? ( $person['room_id'] ?? null ) : null,
 						'slip'                   => $child ? (string) ( $person['slip'] ?? '' ) : '',
+						// A guest child's date of birth and grade, for their class's roster; a household's are kept with the household.
+						'birthdate'              => $child && empty( $person['member_id'] ) ? (string) ( $person['birthdate'] ?? '' ) : null,
+						'grade'                  => $child && empty( $person['member_id'] ) ? ( $person['grade'] ?? null ) : null,
 					)
 				);
 				if ( $id ) {

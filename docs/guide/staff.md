@@ -75,6 +75,10 @@ For each person you see:
 
 <img src="images/staff-family-reply.png" alt="The conversation with the Diaz family: Jordan's question, the family's reply about a peanut allergy, Jordan's answer, and a box to send another message" width="300">
 
+**Moving a child to another room.** Open the child's row and tap **Move to another room**, pick the room and tap **Move**: for a child who was put in the wrong class, or a sibling who wants to stay with the older one. With door check on, the new room's staff receive the child at their door. The move is in the workspace **Log**.
+
+**Class rosters.** Under the rooms on **Who's here**, **Class rosters** lists every child who has come to each room, their age and grade today, when they were last here, and who is **Not seen lately**, **Aged out** or **Moved on** to another room. It is also under **Menu → Class rosters**. See [Class rosters](admins.md#class-rosters).
+
 **Rooms and ratios.** When you start working in a room, tap **I'm in this room** next to it (tap **Leave room** when you go, or tap another room to move). Each room shows the adults in it, and turns red with **Needs 1 more adult** when it has fewer adults than its ratio needs. If your role is limited to some rooms, Who's here shows only those rooms' children, and you can check out only them, also by scanning a pass or pickup code. At the door you can verify children only into your rooms; with one room, it is already chosen. Your own children you can always pick up.
 
 <img src="images/staff-room-ratio.png" alt="Who's here for a volunteer limited to Preschool: 5 children, 1 adult (Jordan Lee), Needs 1 more adult, and a Leave room button" width="300">

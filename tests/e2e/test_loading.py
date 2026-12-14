@@ -3,7 +3,7 @@ send per form, the "Still working…" note and the reset on Back.
 
 The page is kept from leaving, so what it shows while it waits can be
 checked; one test sends a real check-in."""
-from conftest import sql
+from conftest import sql, fill_birthdate
 
 
 # Let the page do everything it does on a tap, then stop the browser from
@@ -22,7 +22,7 @@ def guest_form(v, fx, first):
     form = page.locator('form:has(input[value="chkm_checkin_guest"])')
     form.locator('input[name="people[0][first_name]"]').fill(first)
     form.locator('input[name="people[0][last_name]"]').fill('Quick')
-    form.locator('select[name="people[0][age]"]').select_option('6')
+    fill_birthdate(form, 0, '6')
     form.locator('input[name="signature"]').fill('Pat Quick')
     form.locator('input[name="phone"]').fill('5125550177')
     return page, form

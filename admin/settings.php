@@ -17,7 +17,7 @@ define( 'CHKM_SETTINGS_OPTION', 'chkm_settings' );
 /**
  * Saved settings merged over the defaults.
  *
- * @return array{delete_on_uninstall: bool, delete_users_on_uninstall: bool, self_serve: bool, self_serve_limit: int, offline: bool, offline_days: int, photos: bool, screening_days: int, proxy: string, proxy_ips: string, keep_attendance: int, keep_slips: int, keep_messages: int, keep_log: int, code_refresh: string, code_refresh_email: bool}
+ * @return array{delete_on_uninstall: bool, delete_users_on_uninstall: bool, self_serve: bool, self_serve_limit: int, offline: bool, offline_days: int, photos: bool, screening_days: int, proxy: string, proxy_ips: string, keep_attendance: int, keep_slips: int, keep_messages: int, keep_log: int, code_refresh: string, code_refresh_email: bool, grade_rollover: string}
  */
 function chkm_get_settings() {
 	$saved = get_option( CHKM_SETTINGS_OPTION, array() );
@@ -41,6 +41,7 @@ function chkm_get_settings() {
 			'keep_log'                  => 0,
 			'code_refresh'              => 'never',
 			'code_refresh_email'        => true,
+			'grade_rollover'            => '08-01',
 		),
 		is_array( $saved ) ? $saved : array()
 	);
@@ -276,6 +277,7 @@ function chkm_sanitize_settings( $input ) {
 		'keep_log'                  => chkm_clean_retention( $input['keep_log'] ?? 0 ),
 		'code_refresh'              => isset( chkm_code_refresh_modes()[ $input['code_refresh'] ?? '' ] ) ? $input['code_refresh'] : 'never',
 		'code_refresh_email'        => ! empty( $input['code_refresh_email'] ),
+		'grade_rollover'            => chkm_clean_rollover( $input['grade_rollover'] ?? '08-01' ),
 	);
 }
 
@@ -730,6 +732,30 @@ function chkm_render_settings_page() {
 						<input type="number" min="1" max="90" id="chkm-screening-days" class="small-text" name="<?php echo esc_attr( CHKM_SETTINGS_OPTION ); ?>[screening_days]" value="<?php echo esc_attr( (string) $settings['screening_days'] ); ?>">
 						<?php esc_html_e( 'days', 'checkmate-checkin' ); ?>
 						<p class="description"><?php esc_html_e( 'Activities can ask yes or no health or screening questions at check-in. Only the result is kept with each check-in (passed, or let in by staff with the question that was flagged), shown to staff who may see medical notes, and wiped after this many days. Individual answers are never stored.', 'checkmate-checkin' ); ?></p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'New school year', 'checkmate-checkin' ); ?></th>
+					<td>
+						<?php
+						global $wp_locale;
+						$chkm_roll = explode( '-', chkm_clean_rollover( $settings['grade_rollover'] ) );
+						?>
+						<fieldset class="chkm-inline-fields">
+							<legend class="screen-reader-text"><?php esc_html_e( 'New school year', 'checkmate-checkin' ); ?></legend>
+							<?php esc_html_e( 'Move every child\'s school grade up on', 'checkmate-checkin' ); ?>
+							<select name="<?php echo esc_attr( CHKM_SETTINGS_OPTION ); ?>[grade_rollover][m]" aria-label="<?php esc_attr_e( 'Month', 'checkmate-checkin' ); ?>">
+								<?php for ( $chkm_m = 1; $chkm_m <= 12; $chkm_m++ ) : ?>
+									<option value="<?php echo (int) $chkm_m; ?>" <?php selected( (int) $chkm_roll[0], $chkm_m ); ?>><?php echo esc_html( $wp_locale ? $wp_locale->get_month( $chkm_m ) : (string) $chkm_m ); ?></option>
+								<?php endfor; ?>
+							</select>
+							<select name="<?php echo esc_attr( CHKM_SETTINGS_OPTION ); ?>[grade_rollover][d]" aria-label="<?php esc_attr_e( 'Day', 'checkmate-checkin' ); ?>">
+								<?php for ( $chkm_d = 1; $chkm_d <= 31; $chkm_d++ ) : ?>
+									<option value="<?php echo (int) $chkm_d; ?>" <?php selected( (int) $chkm_roll[1], $chkm_d ); ?>><?php echo (int) $chkm_d; ?></option>
+								<?php endfor; ?>
+							</select>
+						</fieldset>
+						<p class="description"><?php esc_html_e( 'Families enter a school grade once. Each year on this day, every grade moves up by one (Kindergarten becomes Grade 1), so suggested classes and class rosters stay right. After Grade 12 the grade is cleared. Families can still change a grade at any time in My household.', 'checkmate-checkin' ); ?></p>
 					</td>
 				</tr>
 				<tr>
