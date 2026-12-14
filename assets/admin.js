@@ -152,3 +152,37 @@
 		}
 	} );
 }() );
+
+/*
+ * "Use the sample text" boxes: <input type="checkbox" data-target="textarea-id" data-sample="...">.
+ * Ticking fills the text area with the sample to edit; unticking puts back what
+ * was there if the sample was not changed. Editing the sample away unticks it.
+ */
+( function () {
+	'use strict';
+
+	var norm = function ( s ) {
+		return String( s ).replace( /[ \t]*(\r\n|\r|\n)[ \t]*/g, '\n' ).trim();
+	};
+	var boxes = document.querySelectorAll( '.chkm-use-sample input[data-target]' );
+	Array.prototype.forEach.call( boxes, function ( box ) {
+		var area = document.getElementById( box.getAttribute( 'data-target' ) );
+		if ( ! area ) {
+			return;
+		}
+		var sample = box.getAttribute( 'data-sample' ) || '';
+		var before = '';
+		box.addEventListener( 'change', function () {
+			if ( box.checked ) {
+				before = norm( area.value ) === norm( sample ) ? '' : area.value;
+				area.value = sample;
+				area.focus();
+			} else if ( norm( area.value ) === norm( sample ) ) {
+				area.value = before;
+			}
+		} );
+		area.addEventListener( 'input', function () {
+			box.checked = '' !== norm( area.value ) && norm( area.value ) === norm( sample );
+		} );
+	} );
+}() );
