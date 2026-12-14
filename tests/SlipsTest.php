@@ -3,6 +3,13 @@ use PHPUnit\Framework\TestCase;
 
 final class SlipsTest extends TestCase {
 
+	public function test_use_sample_fills_only_an_empty_field() {
+		$this->assertSame( 'Sample', chkm_text_or_sample( [ 'slip_text' => '  ', 'slip_use_sample' => '1' ], 'slip_text', 'slip_use_sample', 'Sample' ) );
+		$this->assertSame( 'Mine', chkm_text_or_sample( [ 'slip_text' => 'Mine', 'slip_use_sample' => '1' ], 'slip_text', 'slip_use_sample', 'Sample' ) );
+		$this->assertSame( '', chkm_text_or_sample( [ 'slip_text' => '' ], 'slip_text', 'slip_use_sample', 'Sample' ) );
+		$this->assertSame( chkm_normalize_sample( "A?\nB? | no" ), chkm_normalize_sample( " A?  \r\n  B? | no\n" ) );
+	}
+
 	public function test_slip_text_and_hash_ignore_spacing() {
 		$this->assertSame( '', chkm_event_slip( (object) [ 'slip_text' => "  \n " ] ) );
 		$this->assertSame( '', chkm_event_slip( (object) [] ) );

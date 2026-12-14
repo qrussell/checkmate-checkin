@@ -5,6 +5,7 @@ All notable changes to CheckMate. Each version's section is published word for w
 ## Unreleased
 
 ### New
+* **Start from the sample screening questions and permission slip.** On an activity, the screening questions and permission slip boxes showed sample text in grey that you couldn't use. A **Use the sample questions** and a **Use the sample permission slip** tick box under each now fill the box with that text, ready to edit or save as it is. Untick it to put back what was there. The sample is in Spanish on Spanish sites.
 * **See every family in a workspace.** A new **Families** tab on each workspace, in the app and in wp-admin, lists every family tied to it: families who signed up or checked in at one of its activities, registered, were imported, or have a parent with a role there. Each shows its parents and others allowed to pick up, its children with ages, contact details, alerts and the last check-in, with search, **Download CSV** and a **Message** button. Workspace admins and coordinators see it (any role with **View reports**); contact details and alerts follow **See contact details** and **See medical, allergy and custody notes**. Before, only site Administrators and CheckMate Managers could list families, in wp-admin.
 
 ## 0.1.0-beta.16 (2026-12-14)

@@ -19,6 +19,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
+ * A sample permission slip an organizer can start from.
+ *
+ * @return string
+ */
+function chkm_sample_slip_text() {
+	return __( 'I give permission for my child to take part in this activity, including the trip to the park. In an emergency, staff may seek medical treatment for my child.', 'checkmate-checkin' );
+}
+
+/**
  * An activity's slip text.
  *
  * @param object $event Event row.

@@ -169,6 +169,8 @@ function chkm_render_app_activities() {
 		echo '<script>window.CHKM_ADMIN = ' . wp_json_encode( $data, JSON_UNESCAPED_SLASHES ) . ';</script>';
 		chkm_page_script( CHKM_URL . 'assets/vendor/qrcode.js?ver=1.4.4' );
 		chkm_page_script( chkm_app_file_url( 'admin.js' ) );
+	} elseif ( isset( $_GET['action'] ) && 'new' === $_GET['action'] ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only routing.
+		chkm_page_script( chkm_app_file_url( 'admin.js' ) );
 	}
 	chkm_manage_in_app( false );
 }

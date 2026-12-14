@@ -73,7 +73,33 @@ function chkm_events_assets( $hook ) {
 	$event = chkm_current_admin_event();
 	if ( $event ) {
 		chkm_enqueue_qr_assets( chkm_event_url( $event ), $event->title, 'checkmate-' . sanitize_title( $event->title ) . '-qr' );
+	} else {
+		// The "Use the sample text" boxes on the new-activity form.
+		wp_enqueue_script( 'chkm-admin', CHKM_URL . 'assets/admin.js', array(), CHKM_VERSION, true );
 	}
+}
+
+/**
+ * A "Use the sample text" box under a text area. With scripts on, ticking it
+ * fills the text area with the sample to edit; without, the save handler uses
+ * the sample when the text area was left empty (chkm_text_or_sample()).
+ *
+ * @param string $target  Text area id.
+ * @param string $name    Checkbox field name.
+ * @param string $sample  Sample text.
+ * @param string $current Text the field holds now.
+ * @param string $label   Checkbox label.
+ */
+function chkm_render_use_sample( $target, $name, $sample, $current, $label ) {
+	$same = '' !== trim( $current ) && chkm_normalize_sample( $current ) === chkm_normalize_sample( $sample );
+	printf(
+		'<p class="chkm-use-sample"><label><input type="checkbox" name="%1$s" value="1" data-target="%2$s" data-sample="%3$s"%4$s> %5$s</label></p>',
+		esc_attr( $name ),
+		esc_attr( $target ),
+		esc_attr( $sample ),
+		checked( $same, true, false ),
+		esc_html( $label )
+	);
 }
 
 add_action( 'admin_post_chkm_save_event', 'chkm_handle_save_event' );
@@ -108,8 +134,8 @@ function chkm_handle_save_event() {
 		'form_fields'            => $post['form_fields'] ?? '',
 		'confirmation_message'   => $post['confirmation_message'] ?? '',
 		'reminder_hours'         => $post['reminder_hours'] ?? 0,
-		'screening_questions'    => $post['screening_questions'] ?? '',
-		'slip_text'              => $post['slip_text'] ?? '',
+		'screening_questions'    => chkm_text_or_sample( $post, 'screening_questions', 'screening_use_sample', chkm_sample_screening_questions() ),
+		'slip_text'              => chkm_text_or_sample( $post, 'slip_text', 'slip_use_sample', chkm_sample_slip_text() ),
 	);
 	// New events take their rules from the preset; edits keep what was ticked.
 	if ( $id ) {
@@ -786,15 +812,18 @@ function chkm_render_event_form( $event, $ws_id = 0 ) {
 			<tr>
 				<th scope="row"><label for="chkm-screening"><?php esc_html_e( 'Screening questions', 'checkmate-checkin' ); ?></label></th>
 				<td>
-					<?php $screening_example = "Has anyone had a fever in the last 24 hours?\nHas everyone been free of vomiting since yesterday? | no"; ?>
-					<textarea id="chkm-screening" name="screening_questions" rows="3" class="large-text" placeholder="<?php echo esc_attr( $screening_example ); ?>"><?php echo esc_textarea( $event ? chkm_screening_questions_to_text( chkm_event_screening_questions( $event ) ) : '' ); ?></textarea>
+					<?php $screening_text = $event ? chkm_screening_questions_to_text( chkm_event_screening_questions( $event ) ) : ''; ?>
+					<textarea id="chkm-screening" name="screening_questions" rows="3" class="large-text" placeholder="<?php echo esc_attr( chkm_sample_screening_questions() ); ?>"><?php echo esc_textarea( $screening_text ); ?></textarea>
+					<?php chkm_render_use_sample( 'chkm-screening', 'screening_use_sample', chkm_sample_screening_questions(), $screening_text, __( 'Use the sample questions', 'checkmate-checkin' ) ); ?>
 					<p class="description"><?php esc_html_e( 'Optional yes or no questions asked at every check-in, one per line. A Yes answer stops the check-in; add "| no" after a question when a No answer should stop it. Families are asked to see a staff member, and staff can let them in. Only the result is kept, for the days set under CheckMate → Settings.', 'checkmate-checkin' ); ?></p>
 				</td>
 			</tr>
 			<tr>
 				<th scope="row"><label for="chkm-slip"><?php esc_html_e( 'Permission slip', 'checkmate-checkin' ); ?></label></th>
 				<td>
-					<textarea id="chkm-slip" name="slip_text" rows="4" class="large-text" placeholder="<?php esc_attr_e( 'I give permission for my child to take part in this activity, including the trip to the park. In an emergency, staff may seek medical treatment for my child.', 'checkmate-checkin' ); ?>"><?php echo esc_textarea( $event ? (string) ( $event->slip_text ?? '' ) : '' ); ?></textarea>
+					<?php $slip_text = $event ? (string) ( $event->slip_text ?? '' ) : ''; ?>
+					<textarea id="chkm-slip" name="slip_text" rows="4" class="large-text" placeholder="<?php echo esc_attr( chkm_sample_slip_text() ); ?>"><?php echo esc_textarea( $slip_text ); ?></textarea>
+					<?php chkm_render_use_sample( 'chkm-slip', 'slip_use_sample', chkm_sample_slip_text(), $slip_text, __( 'Use the sample permission slip', 'checkmate-checkin' ) ); ?>
 					<p class="description"><?php esc_html_e( 'Optional. When filled in, a parent signs it on their phone (typing their name) the first time each child checks in to this activity, and again if you change the text. Staff see on Who\'s here who signed, and can check a child in without it.', 'checkmate-checkin' ); ?></p>
 				</td>
 			</tr>

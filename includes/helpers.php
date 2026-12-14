@@ -210,3 +210,28 @@ function chkm_utc_to_local_input( $utc, \DateTimeZone $tz ) {
 	$dt->setTimezone( $tz );
 	return $dt->format( 'Y-m-d\TH:i' );
 }
+
+/**
+ * Text with line endings and edge spaces evened out, to compare with a sample.
+ *
+ * @param string $text Text.
+ * @return string
+ */
+function chkm_normalize_sample( $text ) {
+	return trim( preg_replace( '/[ \t]*(\r\n|\r|\n)[ \t]*/', "\n", (string) $text ) );
+}
+
+/**
+ * A posted text field, or the sample when its "Use the sample text" box was
+ * ticked and the field left empty.
+ *
+ * @param array  $post   Posted values (unslashed).
+ * @param string $field  Text field name.
+ * @param string $box    Checkbox field name.
+ * @param string $sample Sample text.
+ * @return string
+ */
+function chkm_text_or_sample( array $post, $field, $box, $sample ) {
+	$text = (string) ( $post[ $field ] ?? '' );
+	return ( '' === trim( $text ) && ! empty( $post[ $box ] ) ) ? $sample : $text;
+}

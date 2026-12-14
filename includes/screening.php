@@ -94,6 +94,23 @@ function chkm_screening_result( array $questions, array $answers ) {
 }
 
 /**
+ * Sample screening questions an organizer can start from, in the text
+ * chkm_parse_screening_questions() reads.
+ *
+ * @return string
+ */
+function chkm_sample_screening_questions() {
+	return implode(
+		"\n",
+		array(
+			__( 'Has anyone had a fever in the last 24 hours?', 'checkmate-checkin' ),
+			/* translators: Keep "| no" in English at the end: it marks a question where a No answer stops the check-in. */
+			__( 'Has everyone been free of vomiting since yesterday? | no', 'checkmate-checkin' ),
+		)
+	);
+}
+
+/**
  * An activity's screening questions.
  *
  * @param object $event Event row.
