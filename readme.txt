@@ -4,7 +4,7 @@ Tags: check-in, event registration, attendance, qr code, kids check-in
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.0-beta.14
+Stable tag: 0.1.0-beta.15
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -78,6 +78,14 @@ English and Spanish (Spain es_ES, and Mexico and Latin America es_MX). CheckMate
 Open the event (or Settings, for the front door code) and use "Make a new secret URL". The old URL and printed QR codes stop working at once; print the new code.
 
 == Changelog ==
+
+= 0.1.0-beta.15 =
+* Preview release of 0.1.0 for testing.
+* Feature: Who's here as name rows, and pick who is picking up from a list.
+* Feature: delete an activity or a whole workspace with its history; optionally remove CheckMate-only accounts on uninstall.
+* Fix: Continue with Google signs you in on hosts that cache pages, such as GoDaddy Managed WordPress.
+* Fix: sign-in no longer loops on sites that answer at both www and the bare name.
+* Fix: End practice is easy to find; deleting the plugin removes everything; closed activities can be deleted.
 
 = 0.1.0-beta.14 =
 * Preview release of 0.1.0 for testing.
