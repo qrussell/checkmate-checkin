@@ -4,7 +4,7 @@ Tags: check-in, event registration, attendance, qr code, kids check-in
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.0-beta.15
+Stable tag: 0.1.0-beta.16
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -78,6 +78,10 @@ English and Spanish (Spain es_ES, and Mexico and Latin America es_MX). CheckMate
 Open the event (or Settings, for the front door code) and use "Make a new secret URL". The old URL and printed QR codes stop working at once; print the new code.
 
 == Changelog ==
+
+= 0.1.0-beta.16 =
+* Preview release of 0.1.0 for testing.
+* Fix: app notifications work on GoDaddy Managed WordPress and similar hosts (service worker no longer at a .js address).
 
 = 0.1.0-beta.15 =
 * Preview release of 0.1.0 for testing.
