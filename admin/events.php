@@ -135,6 +135,8 @@ function chkm_handle_save_event() {
 		'confirmation_message'   => $post['confirmation_message'] ?? '',
 		'payment_url'            => $post['payment_url'] ?? '',
 		'payment_note'           => $post['payment_note'] ?? '',
+		'payment_method'         => $post['payment_method'] ?? 'link',
+		'price'                  => $post['price'] ?? '',
 		'reminder_hours'         => $post['reminder_hours'] ?? 0,
 		'screening_questions'    => chkm_text_or_sample( $post, 'screening_questions', 'screening_use_sample', chkm_sample_screening_questions() ),
 		'slip_text'              => chkm_text_or_sample( $post, 'slip_text', 'slip_use_sample', chkm_sample_slip_text() ),
@@ -891,6 +893,31 @@ function chkm_render_event_form( $event, $ws_id = 0 ) {
 				<td><textarea id="chkm-confirmation" name="confirmation_message" rows="3" class="large-text"><?php echo esc_textarea( (string) $val( 'confirmation_message' ) ); ?></textarea>
 				<p class="description"><?php esc_html_e( 'Optional. Added to the confirmation email and page, e.g. what to bring or where to park.', 'checkmate-checkin' ); ?></p></td>
 			</tr>
+			<?php
+			$chkm_pay_methods = chkm_payment_methods();
+			$chkm_pay_method  = (string) $val( 'payment_method', 'link' );
+			$chkm_price_cents = (int) $val( 'price_cents', 0 );
+			?>
+			<tr>
+				<th scope="row"><?php esc_html_e( 'Payment', 'checkmate-checkin' ); ?></th>
+				<td>
+					<fieldset class="chkm-payment-method">
+						<?php foreach ( $chkm_pay_methods as $chkm_key => $chkm_label ) : ?>
+							<label><input type="radio" name="payment_method" value="<?php echo esc_attr( $chkm_key ); ?>" <?php checked( isset( $chkm_pay_methods[ $chkm_pay_method ] ) ? $chkm_pay_method : 'link', $chkm_key ); ?>> <?php echo esc_html( $chkm_label ); ?></label><br>
+						<?php endforeach; ?>
+					</fieldset>
+					<?php if ( count( $chkm_pay_methods ) < 3 && current_user_can( CHKM_CAP_MANAGE_SETTINGS ) ) : ?>
+						<p class="description"><a href="<?php echo esc_url( admin_url( 'admin.php?page=chkm-settings#chkm-payments' ) ); ?>"><?php esc_html_e( 'Connect Stripe or PayPal in Settings', 'checkmate-checkin' ); ?></a></p>
+					<?php endif; ?>
+					<?php if ( count( $chkm_pay_methods ) > 1 ) : ?>
+						<p><label for="chkm-price"><?php esc_html_e( 'Price per person (Stripe or PayPal)', 'checkmate-checkin' ); ?></label><br>
+						<input type="text" inputmode="decimal" id="chkm-price" name="price" class="small-text" value="<?php echo $chkm_price_cents > 0 ? esc_attr( number_format( $chkm_price_cents / 100, 2, '.', '' ) ) : ''; ?>" placeholder="25.00"> <?php echo esc_html( chkm_payment_settings()['currency'] ); ?></p>
+						<p class="description"><?php esc_html_e( 'Each registration pays the price times its people. Leave empty for a free activity.', 'checkmate-checkin' ); ?></p>
+					<?php else : ?>
+						<input type="hidden" name="price" value="<?php echo $chkm_price_cents > 0 ? esc_attr( number_format( $chkm_price_cents / 100, 2, '.', '' ) ) : ''; ?>">
+					<?php endif; ?>
+				</td>
+			</tr>
 			<tr>
 				<th scope="row"><label for="chkm-payment-url"><?php esc_html_e( 'Payment page', 'checkmate-checkin' ); ?></label></th>
 				<td>
@@ -898,7 +925,7 @@ function chkm_render_event_form( $event, $ws_id = 0 ) {
 					<p class="description"><?php esc_html_e( 'Optional. A link to your payment or giving page (Kindrid, PayPal, Square, Stripe or any other). People who register get a Pay now button, and staff tick Paid on each registration once the payment comes in.', 'checkmate-checkin' ); ?></p>
 					<label for="chkm-payment-note" class="screen-reader-text"><?php esc_html_e( 'Payment note', 'checkmate-checkin' ); ?></label>
 					<input type="text" id="chkm-payment-note" name="payment_note" class="large-text" maxlength="200" placeholder="<?php esc_attr_e( 'e.g. $25 per child. Choose the Camp fund.', 'checkmate-checkin' ); ?>" value="<?php echo esc_attr( (string) $val( 'payment_note' ) ); ?>">
-					<p class="description"><?php esc_html_e( 'Optional. Shown above the Pay now button: the amount, or which fund to choose.', 'checkmate-checkin' ); ?></p>
+					<p class="description"><?php esc_html_e( 'Optional. Shown above the Pay button: the amount, or which fund to choose. The payment page link is used only with the first choice above.', 'checkmate-checkin' ); ?></p>
 				</td>
 			</tr>
 			<tr>
@@ -919,6 +946,8 @@ function chkm_render_event_form( $event, $ws_id = 0 ) {
 			<input type="hidden" name="confirmation_message" value="<?php echo esc_attr( (string) $val( 'confirmation_message' ) ); ?>">
 			<input type="hidden" name="payment_url" value="<?php echo esc_attr( (string) $val( 'payment_url' ) ); ?>">
 			<input type="hidden" name="payment_note" value="<?php echo esc_attr( (string) $val( 'payment_note' ) ); ?>">
+			<input type="hidden" name="payment_method" value="<?php echo esc_attr( (string) $val( 'payment_method', 'link' ) ); ?>">
+			<input type="hidden" name="price" value="<?php echo (int) $val( 'price_cents', 0 ) > 0 ? esc_attr( number_format( (int) $val( 'price_cents', 0 ) / 100, 2, '.', '' ) ) : ''; ?>">
 			<input type="hidden" name="reminder_hours" value="<?php echo esc_attr( (string) $val( 'reminder_hours', 0 ) ); ?>">
 		<?php endif; ?>
 		<?php submit_button( $is_new ? __( 'Create activity', 'checkmate-checkin' ) : __( 'Save activity', 'checkmate-checkin' ) ); ?>

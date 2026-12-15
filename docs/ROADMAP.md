@@ -205,21 +205,21 @@ Activating CheckMate used to create no workspace, activity or rooms, so a new ad
 
 ## Next
 
-Gaps found on 2026-12-15 by comparing CheckMate with KidCheck, Safehold, Planning Center, Breeze and Brightwheel, in the order they will be built. All seven are built: the first three are merged for the next preview, the rest are in review.
+Gaps found on 2026-12-15 by comparing CheckMate with KidCheck, Safehold, Planning Center, Breeze and Brightwheel, in the order they will be built. All seven are merged for the next preview; Stripe and PayPal checkout is in review.
 
 | Order | Item | Why | Seen in |
 |---|---|---|---|
 | 1 (merged) | **Check out a whole room** at the end of a service, with a confirmation and a record of who did it | The last children of a session can be closed in one step instead of one family at a time | KidCheck roster check-out, Safehold |
 | 2 (merged) | **Headcounts**: count people without names (a sanctuary, an adult service, an overflow room), per area and session, with the totals on the Dashboard | Attendance for gatherings where nobody checks in | Planning Center Headcounts (free plan) |
 | 3 (merged) | **First-time guest follow-up**: who came back, a follow-up status and note per guest, and a "came back" rate on the Dashboard | A first visit is the start of a relationship; leaders want to know who returned | Planning Center Workflows, Safehold new vs returning |
-| 4 (in review) | **Background check and training dates** for staff, with who needs them per role, warnings on Home and Who's here before they expire, and a daily email to whoever assigns roles | Child safety for volunteers | KidCheck, Planning Center |
-| 5 (in review) | **Lesson notes** per room and session, short notes per child (note, meal, nap, toilet, mood), and a **Today's report** for parents on the app's Home. Photos later | Kids, rosters, daycares | Safehold, Brightwheel |
-| 6 (in review) | **Planning Center and Breeze sync**, each part a setting: bring families in daily (both), and send check-ins to Breeze attendance hourly. Planning Center's Check-Ins API is read-only, so attendance goes back to Breeze only | Churches that keep their people elsewhere | KidCheck |
-| 7 (in review) | **Payment page per activity**: a link to any payment or giving page (Kindrid, PayPal, Square, Stripe Payment Links), a Pay now button after registering and in the confirmation, and a staff **Paid** tick per registration. CheckMate never handles money or card numbers | Paid events: camps, VBS fees, dinners | Breeze, Planning Center, Eventbrite |
+| 4 (merged) | **Background check and training dates** for staff, with who needs them per role, warnings on Home and Who's here before they expire, and a daily email to whoever assigns roles | Child safety for volunteers | KidCheck, Planning Center |
+| 5 (merged) | **Lesson notes** per room and session, short notes per child (note, meal, nap, toilet, mood), and a **Today's report** for parents on the app's Home. Photos later | Kids, rosters, daycares | Safehold, Brightwheel |
+| 6 (merged) | **Planning Center and Breeze sync**, each part a setting: bring families in daily (both), and send check-ins to Breeze attendance hourly. Planning Center's Check-Ins API is read-only, so attendance goes back to Breeze only | Churches that keep their people elsewhere | KidCheck |
+| 7 (merged; checkout in review) | **Payments**: each activity chooses a link to any payment or giving page (Kindrid and others) with a staff **Paid** tick, or **Stripe** or **PayPal** checkout with a price per person, marked paid automatically. Card numbers never reach the site | Paid events: camps, VBS fees, dinners | Breeze, Planning Center, Eventbrite |
 
 Also open: short how-to videos (about 30 seconds per job) and an in-app quick card for volunteers.
 
-Smaller gaps noted, not yet ranked: an add-to-calendar file for registrations, and an API or webhooks for other tools. Daycare billing, immunization records and meal logs are out of scope unless daycares become a main audience.
+Smaller gaps: **add to calendar** for registrations is in review; an API or webhooks for other tools is not ranked yet. Daycare billing, immunization records and meal logs are out of scope unless daycares become a main audience.
 
 The items started on 2026-12-09 (Playground demo, permission slips, import, notify a parent, ratios, rooms per role) shipped in 0.1.0-beta.11. Privacy tools, fair limits on shared Wi-Fi and the end-to-end checks in CI shipped by 0.1.0-beta.13, and the quicker phone app in 0.1.0-beta.14.
 

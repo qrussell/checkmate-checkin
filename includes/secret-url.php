@@ -175,6 +175,10 @@ function chkm_maybe_render_checkin_page() {
 			chkm_not_found();
 			return;
 		}
+		if ( isset( $_GET['chkm_ics'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only download of what the sign-up page shows.
+			chkm_send_event_ics( $chkm_event );
+			return;
+		}
 		chkm_secret_page_headers();
 		chkm_grant_pass(); // Its "Sign in" links open the account page, even with "QR codes only".
 		include CHKM_DIR . 'templates/registration-page.php';

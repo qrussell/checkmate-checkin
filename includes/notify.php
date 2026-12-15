@@ -158,7 +158,8 @@ function chkm_e164( $phone ) {
  * @param array  $vars   org, event, when, location, code, people (string[]),
  *                       manage_url, extra (the event's confirmation message),
  *                       optional pay_url and pay_note (payment page, see
- *                       includes/payments.php).
+ *                       includes/payments.php), optional calendar (.ics
+ *                       link, see includes/calendar.php).
  * @param bool   $short  True for a text message: fewer lines.
  * @return array{subject: string, body: string}
  */
@@ -247,6 +248,11 @@ function chkm_registration_message( $kind, array $vars, $short = false ) {
 			/* translators: 1: payment page link, 2: confirmation code */
 			$lines[] = sprintf( __( 'Pay here: %1$s (if it asks for a note, add your code %2$s)', 'checkmate-checkin' ), $vars['pay_url'], $vars['code'] );
 		}
+		if ( '' !== ( $vars['calendar'] ?? '' ) ) {
+			$lines[] = '';
+			/* translators: %s: link to a calendar file */
+			$lines[] = sprintf( __( 'Add it to your calendar: %s', 'checkmate-checkin' ), $vars['calendar'] );
+		}
 		if ( '' !== $vars['manage_url'] ) {
 			$lines[] = '';
 			/* translators: %s: link */
@@ -291,6 +297,7 @@ function chkm_notify_registration( $reg, $event, $kind, $start = null ) {
 		'extra'      => (string) $event->confirmation_message,
 		'pay_url'    => 'cancelled' === $kind || 'waitlisted' === $kind ? '' : chkm_registration_payment_url( $event, $reg ),
 		'pay_note'   => (string) ( $event->payment_note ?? '' ),
+		'calendar'   => 'confirmed' === $kind || 'promoted' === $kind ? chkm_calendar_file_url( $event ) : '',
 	);
 	$long   = chkm_registration_message( $kind, $vars );
 	$short  = chkm_registration_message( $kind, $vars, true );

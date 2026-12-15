@@ -45,7 +45,10 @@ function chkm_clean_payment_url( $url ) {
  * @return bool
  */
 function chkm_event_takes_payment( $event ) {
-	return '' !== (string) ( $event->payment_url ?? '' );
+	if ( function_exists( 'chkm_event_checkout_online' ) && chkm_event_checkout_online( $event ) ) {
+		return true;
+	}
+	return 'link' === (string) ( $event->payment_method ?? 'link' ) && '' !== (string) ( $event->payment_url ?? '' );
 }
 
 /**
@@ -70,18 +73,22 @@ function chkm_registration_payment_url( $event, $reg ) {
 	if ( ! chkm_event_takes_payment( $event ) || 'confirmed' !== (string) $reg->status || chkm_registration_is_paid( $reg ) ) {
 		return '';
 	}
-	return (string) $event->payment_url;
+	// Stripe and PayPal start from the registration page, where the Pay button is.
+	return chkm_event_checkout_online( $event ) ? chkm_registration_manage_url( $event, $reg ) : (string) $event->payment_url;
 }
 
 /**
  * Mark a registration paid or not paid.
  *
- * @param object $reg  Registration row.
- * @param bool   $paid True for paid.
- * @param int    $by   User who ticked it.
+ * @param object   $reg    Registration row.
+ * @param bool     $paid   True for paid.
+ * @param int      $by     User who ticked it (0 for an online payment).
+ * @param string   $via    staff, stripe or paypal.
+ * @param string   $ref    The payment's id at Stripe or PayPal.
+ * @param int|null $amount Cents paid online.
  * @return bool Whether it changed.
  */
-function chkm_set_registration_paid( $reg, $paid, $by ) {
+function chkm_set_registration_paid( $reg, $paid, $by, $via = 'staff', $ref = '', $amount = null ) {
 	global $wpdb;
 	if ( chkm_registration_is_paid( $reg ) === (bool) $paid ) {
 		return false;
@@ -90,9 +97,12 @@ function chkm_set_registration_paid( $reg, $paid, $by ) {
 	$wpdb->update(
 		chkm_table( 'registrations' ),
 		array(
-			'paid_at'    => $paid ? current_time( 'mysql', true ) : null,
-			'paid_by'    => $paid ? (int) $by : 0,
-			'updated_at' => current_time( 'mysql', true ),
+			'paid_at'     => $paid ? current_time( 'mysql', true ) : null,
+			'paid_by'     => $paid ? (int) $by : 0,
+			'paid_via'    => $paid ? (string) $via : '',
+			'paid_ref'    => $paid ? mb_substr( (string) $ref, 0, 191 ) : '',
+			'paid_amount' => $paid && null !== $amount ? (int) $amount : 0,
+			'updated_at'  => current_time( 'mysql', true ),
 		),
 		array( 'id' => (int) $reg->id )
 	);
@@ -104,6 +114,8 @@ function chkm_set_registration_paid( $reg, $paid, $by ) {
 		array(
 			'event_id' => (int) $reg->event_id,
 			'code'     => (string) $reg->confirmation_code,
+			'via'      => $paid ? (string) $via : '',
+			'amount'   => $paid && null !== $amount ? (int) $amount : 0,
 		)
 	);
 	return true;
@@ -114,9 +126,14 @@ function chkm_set_registration_paid( $reg, $paid, $by ) {
  *
  * @param object $event Event row.
  * @param object $reg   Registration row.
+ * @param string $state For Stripe and PayPal: how a payment just went (chkm_finish_checkout()).
  */
-function chkm_render_registration_payment( $event, $reg ) {
+function chkm_render_registration_payment( $event, $reg, $state = '' ) {
 	if ( ! chkm_event_takes_payment( $event ) || 'confirmed' !== (string) $reg->status ) {
+		return;
+	}
+	if ( chkm_event_checkout_online( $event ) ) {
+		chkm_render_checkout_box( $event, $reg, $state );
 		return;
 	}
 	?>
@@ -156,6 +173,14 @@ function chkm_render_registration_payment( $event, $reg ) {
 function chkm_render_registration_paid_cell( $event, $reg, $manage ) {
 	$paid = chkm_registration_is_paid( $reg );
 	$when = $paid ? wp_date( get_option( 'date_format' ), strtotime( $reg->paid_at . ' UTC' ) ) : '';
+	$via  = array(
+		'stripe' => 'Stripe',
+		'paypal' => 'PayPal',
+	);
+	if ( $paid && isset( $via[ (string) ( $reg->paid_via ?? '' ) ] ) ) {
+		/* translators: 1: date, 2: Stripe or PayPal, 3: amount */
+		$when = sprintf( __( '%1$s, %2$s %3$s', 'checkmate-checkin' ), $when, $via[ $reg->paid_via ], (int) $reg->paid_amount > 0 ? chkm_format_money( (int) $reg->paid_amount ) : '' );
+	}
 	if ( ! $manage || 'cancelled' === $reg->status ) {
 		echo esc_html( $paid ? $when : '' );
 		return;

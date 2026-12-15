@@ -139,6 +139,8 @@ require_once dirname( __DIR__ ) . '/includes/workspaces.php';
 require_once dirname( __DIR__ ) . '/includes/starters.php';
 require_once dirname( __DIR__ ) . '/includes/events.php';
 require_once dirname( __DIR__ ) . '/includes/payments.php';
+require_once dirname( __DIR__ ) . '/includes/checkout.php';
+require_once dirname( __DIR__ ) . '/includes/calendar.php';
 require_once dirname( __DIR__ ) . '/includes/registration.php';
 require_once dirname( __DIR__ ) . '/includes/checkin.php';
 require_once dirname( __DIR__ ) . '/includes/notify.php';

@@ -78,6 +78,8 @@ require_once CHKM_DIR . 'includes/clearances.php';
 require_once CHKM_DIR . 'includes/lessons.php';
 require_once CHKM_DIR . 'includes/sync.php';
 require_once CHKM_DIR . 'includes/payments.php';
+require_once CHKM_DIR . 'includes/checkout.php';
+require_once CHKM_DIR . 'includes/calendar.php';
 require_once CHKM_DIR . 'includes/notify-parent.php';
 require_once CHKM_DIR . 'includes/conversations.php';
 require_once CHKM_DIR . 'includes/broadcasts.php';
