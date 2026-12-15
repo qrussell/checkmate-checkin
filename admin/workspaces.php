@@ -1204,6 +1204,9 @@ function chkm_render_workspace_edit( $ws, $tab, $notice ) {
 	if ( chkm_may_see_families( $ws->id ) ) {
 		$tabs['families'] = __( 'Families', 'checkmate-checkin' );
 	}
+	if ( chkm_may_manage_clearances( (int) $ws->id ) ) {
+		$tabs['safety'] = __( 'Background checks', 'checkmate-checkin' );
+	}
 	if ( chkm_can( 'edit_workspace', $ws->id ) ) {
 		$tabs['roles'] = __( 'Roles', 'checkmate-checkin' );
 	}
@@ -1302,6 +1305,9 @@ function chkm_render_workspace_edit( $ws, $tab, $notice ) {
 			break;
 		case 'families':
 			chkm_render_workspace_families_tab( $ws );
+			break;
+		case 'safety':
+			chkm_render_workspace_clearances_tab( $ws );
 			break;
 		case 'roles':
 			chkm_render_workspace_roles_tab( $ws );
@@ -2222,6 +2228,21 @@ function chkm_describe_log_entry( $row, array $roles ) {
 		case 'group_message_practice':
 			/* translators: 1: who it went to, 2: number of families, 3: message */
 			return sprintf( __( 'Sent a group message to %1$s (%2$d): "%3$s"', 'checkmate-checkin' ), $d['audience'] ?? '', (int) ( $d['families'] ?? 0 ), $d['message'] ?? '' );
+		case 'clearance_saved':
+			$kinds = chkm_clearance_kinds();
+			/* translators: 1: background check or training, 2: person */
+			return sprintf( __( 'Updated the %1$s of %2$s.', 'checkmate-checkin' ), strtolower( $kinds[ $d['kind'] ?? '' ] ?? '' ), $d['name'] ?? '' );
+		case 'sync_settings_saved':
+			$names = chkm_sync_providers();
+			return '' === (string) ( $d['provider'] ?? '' ) ? __( 'Turned off syncing with Planning Center or Breeze.', 'checkmate-checkin' ) : sprintf( /* translators: %s: Planning Center or Breeze */ __( 'Set up syncing with %s.', 'checkmate-checkin' ), $names[ $d['provider'] ] ?? '' );
+		case 'registration_paid':
+			/* translators: %s: confirmation code */
+			return sprintf( __( 'Marked registration %s paid.', 'checkmate-checkin' ), $d['code'] ?? '' );
+		case 'registration_unpaid':
+			/* translators: %s: confirmation code */
+			return sprintf( __( 'Marked registration %s not paid.', 'checkmate-checkin' ), $d['code'] ?? '' );
+		case 'clearance_settings_saved':
+			return __( 'Changed who needs background checks and training.', 'checkmate-checkin' );
 		case 'room_checked_out':
 			/* translators: 1: number of people, 2: room or activity */
 			return sprintf( _n( 'Checked out %1$d person still in %2$s at once.', 'Checked out %1$d people still in %2$s at once.', (int) ( $d['people'] ?? 0 ), 'checkmate-checkin' ), (int) ( $d['people'] ?? 0 ), '' !== (string) ( $d['room'] ?? '' ) ? $d['room'] : ( $d['activity'] ?? '' ) );

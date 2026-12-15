@@ -183,6 +183,10 @@ You get a pickup code by text (and by email, if you typed one), and the screen s
 
 Show or tell the staff member your **pickup code**, or type it at a staff station, tick who is going home and tap **Check out**. If you are signed in, or someone you added under "Who else may pick up" is signed in, you can also check your children out from your own phone: open the activity, tick who is going home in the **Check out** box and tap **Check out**. If you also serve, do this in **My family** mode. Self check-in kiosks don't do check-outs: pick up through staff.
 
+### Today's report
+
+On the day, **Home** shows **Today's report** under a child's name when the teachers wrote one: the room's lesson and notes about your child, such as what they ate or how they napped.
+
 ### Urgent messages
 
 If something happens while your children are checked in (a lockdown, severe weather, or you need to come now), staff can message every family at once. You get a notification on your phone (if you turned notifications on), an email, a text if the church has texts set up, and a red banner at the top of the app. Tap **Got it** so staff can see you read it.
@@ -216,6 +220,8 @@ Open the sign-up link your organization shared, or **Sign up** in the app, which
 <img src="images/member-register-done.png" alt="You're registered: confirmation code ZKSJVS, the names, the event's note and Cancel registration" width="300">
 
 You get a **confirmation code** and a link by email or text. Keep it: the link lets you see or **cancel** your registration, and the code checks you in at the event. If the event is full and has a waitlist, you are put on the waitlist and told when a place opens up.
+
+For a paid event, the confirmation shows a **Pay now** button that opens the church's payment page. If the page asks for a note, add your confirmation code, so staff can match your payment. Once staff mark it paid, your registration page says **Payment received**.
 
 ## Your volunteer schedule
 

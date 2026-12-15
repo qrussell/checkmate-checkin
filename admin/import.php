@@ -201,6 +201,7 @@ function chkm_render_workspace_import_tab( $ws ) {
 			<li><strong><?php esc_html_e( 'Your own spreadsheet:', 'checkmate-checkin' ); ?></strong> <?php esc_html_e( 'One row per person, with a header row. Useful columns: First name, Last name, Family ID or Household name, Child (yes or no), Date of birth, Grade, Email, Phone, Allergies, Notes, Authorized pickups (separated by semicolons). Save it as CSV.', 'checkmate-checkin' ); ?></li>
 		</ul>
 		<p class="description"><?php esc_html_e( 'The file is kept on this site for an hour at most while you check it, and deleted when you import or cancel.', 'checkmate-checkin' ); ?></p>
+		<?php chkm_render_sync_section( $ws ); ?>
 	</div>
 	<?php
 }

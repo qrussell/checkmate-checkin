@@ -156,7 +156,9 @@ function chkm_e164( $phone ) {
  *
  * @param string $kind   confirmed, waitlisted, promoted, cancelled or reminder.
  * @param array  $vars   org, event, when, location, code, people (string[]),
- *                       manage_url, extra (the event's confirmation message).
+ *                       manage_url, extra (the event's confirmation message),
+ *                       optional pay_url and pay_note (payment page, see
+ *                       includes/payments.php).
  * @param bool   $short  True for a text message: fewer lines.
  * @return array{subject: string, body: string}
  */
@@ -200,6 +202,10 @@ function chkm_registration_message( $kind, array $vars, $short = false ) {
 		if ( '' !== $vars['when'] ) {
 			$lines[] = $vars['when'];
 		}
+		if ( 'cancelled' !== $kind && '' !== ( $vars['pay_url'] ?? '' ) ) {
+			/* translators: %s: link */
+			$lines[] = sprintf( __( 'Pay: %s', 'checkmate-checkin' ), $vars['pay_url'] );
+		}
 		if ( 'cancelled' !== $kind && '' !== $vars['manage_url'] ) {
 			/* translators: %s: link */
 			$lines[] = sprintf( __( 'View or cancel: %s', 'checkmate-checkin' ), $vars['manage_url'] );
@@ -232,6 +238,14 @@ function chkm_registration_message( $kind, array $vars, $short = false ) {
 		if ( '' !== $vars['extra'] ) {
 			$lines[] = '';
 			$lines[] = $vars['extra'];
+		}
+		if ( '' !== ( $vars['pay_url'] ?? '' ) ) {
+			$lines[] = '';
+			if ( '' !== ( $vars['pay_note'] ?? '' ) ) {
+				$lines[] = $vars['pay_note'];
+			}
+			/* translators: 1: payment page link, 2: confirmation code */
+			$lines[] = sprintf( __( 'Pay here: %1$s (if it asks for a note, add your code %2$s)', 'checkmate-checkin' ), $vars['pay_url'], $vars['code'] );
 		}
 		if ( '' !== $vars['manage_url'] ) {
 			$lines[] = '';
@@ -275,6 +289,8 @@ function chkm_notify_registration( $reg, $event, $kind, $start = null ) {
 		'people'     => $people,
 		'manage_url' => chkm_registration_manage_url( $event, $reg ),
 		'extra'      => (string) $event->confirmation_message,
+		'pay_url'    => 'cancelled' === $kind || 'waitlisted' === $kind ? '' : chkm_registration_payment_url( $event, $reg ),
+		'pay_note'   => (string) ( $event->payment_note ?? '' ),
 	);
 	$long   = chkm_registration_message( $kind, $vars );
 	$short  = chkm_registration_message( $kind, $vars, true );

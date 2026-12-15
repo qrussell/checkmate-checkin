@@ -178,6 +178,22 @@
 	text-align: left;
 }
 
+/* Payment page link (includes/payments.php). */
+.chkm-payment {
+	margin: 16px 0;
+	padding: 12px 14px;
+	border: 1px dashed currentColor;
+	border-radius: 10px;
+}
+
+.chkm-payment p {
+	margin: 0 0 8px;
+}
+
+.chkm-paid {
+	font-weight: 700;
+}
+
 .chkm-embed {
 	max-width: 520px;
 }

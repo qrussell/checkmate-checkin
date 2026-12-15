@@ -377,7 +377,7 @@ function chkm_attendance_csv_rows( array $rows, array $opts, \DateTimeZone $tz )
  * @return array<int, string[]>
  */
 function chkm_registrations_csv_rows( array $regs, array $fields, $contacts, \DateTimeZone $tz ) {
-	$header = array( __( 'Activity', 'checkmate-checkin' ), __( 'First name', 'checkmate-checkin' ), __( 'Last name', 'checkmate-checkin' ), __( 'Type', 'checkmate-checkin' ), __( 'Status', 'checkmate-checkin' ), __( 'Confirmation code', 'checkmate-checkin' ), __( 'Registered by', 'checkmate-checkin' ), __( 'Registered', 'checkmate-checkin' ) );
+	$header = array( __( 'Activity', 'checkmate-checkin' ), __( 'First name', 'checkmate-checkin' ), __( 'Last name', 'checkmate-checkin' ), __( 'Type', 'checkmate-checkin' ), __( 'Status', 'checkmate-checkin' ), __( 'Confirmation code', 'checkmate-checkin' ), __( 'Registered by', 'checkmate-checkin' ), __( 'Registered', 'checkmate-checkin' ), __( 'Paid', 'checkmate-checkin' ) );
 	if ( $contacts ) {
 		array_push( $header, __( 'Email', 'checkmate-checkin' ), __( 'Phone', 'checkmate-checkin' ) );
 	}
@@ -402,6 +402,7 @@ function chkm_registrations_csv_rows( array $regs, array $fields, $contacts, \Da
 				(string) $reg->confirmation_code,
 				(string) $reg->contact_name,
 				chkm_format_utc( $reg->created_at, $tz ),
+				empty( $reg->paid_at ) ? '' : chkm_format_utc( $reg->paid_at, $tz ),
 			);
 			if ( $contacts ) {
 				$line[] = (string) $reg->email;
