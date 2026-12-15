@@ -141,13 +141,17 @@ function chkm_household_today( $household_id ) {
 		$room    = $room_id ? chkm_get_room( $room_id ) : null;
 		// One line per person and activity: a later check-in replaces an earlier one.
 		$out[ $id . ':' . ( $row->member_id ? 'm' . (int) $row->member_id : 'n' . $row->member_name ) ] = array(
-			'name'   => (string) $row->member_name,
-			'event'  => $event,
-			'status' => $status,
-			'room'   => $room ? (string) $room->name : '',
-			'code'   => 'picked_up' === $status ? '' : (string) $row->pickup_code,
+			'name'    => (string) $row->member_name,
+			'event'   => $event,
+			'status'  => $status,
+			'room'    => $room ? (string) $room->name : '',
+			'code'    => 'picked_up' === $status ? '' : (string) $row->pickup_code,
 			// Not in class yet where parents may confirm it with the room's door QR.
-			'door'   => 'picked_up' !== $status && 'waiting' === (string) $row->door_status && 'optional' === chkm_event_door_mode( $event ),
+			'door'    => 'picked_up' !== $status && 'waiting' === (string) $row->door_status && 'optional' === chkm_event_door_mode( $event ),
+			// For the day's report: the check-in, its room and session.
+			'id'      => (int) $row->id,
+			'room_id' => (int) $row->room_id,
+			'session' => (string) $row->session_date,
 		);
 	}
 	return array_values( $out );
@@ -379,6 +383,7 @@ function chkm_render_family_card( $full = false ) {
 					<li class="chkm-today-<?php echo esc_attr( $item['status'] ); ?>">
 						<strong><?php echo esc_html( $item['name'] ); ?></strong>
 						<span class="chkm-today-status"><?php echo esc_html( chkm_today_status_label( $item['status'], $item['room'] ) ); ?></span>
+						<?php chkm_render_child_day_report( $item ); ?>
 					</li>
 				<?php endforeach; ?>
 			</ul>

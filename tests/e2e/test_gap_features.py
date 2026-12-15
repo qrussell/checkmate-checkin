@@ -64,7 +64,7 @@ def test_room_check_out_is_one_room_at_a_time_when_chosen(visitor, fx):
 def test_headcount_counter_saves_and_replaces(visitor, fx):
     staff = visitor('phone', user='sam')
     page = staff.go('/checkmate/app/?s=checkin&event=%d' % fx['sunday'])
-    staff.submit(page.locator('.chkm-headcount-entry a'))
+    staff.submit(page.locator('.chkm-headcount-entry a', has_text='Headcount'))
     assert 'chkm_view=headcount' in page.url
     page.fill('#chkm-hc-area', 'Sanctuary')
     for _ in range(3):

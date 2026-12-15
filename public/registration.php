@@ -364,6 +364,7 @@ function chkm_render_registration_status( $event, $reg, $done ) {
 			<?php if ( '' !== (string) $event->confirmation_message ) : ?>
 				<p class="chkm-extra"><?php echo nl2br( esc_html( $event->confirmation_message ) ); ?></p>
 			<?php endif; ?>
+			<?php chkm_render_registration_payment( $event, $reg ); ?>
 			<p class="chkm-note">
 				<?php
 				if ( $done ) {

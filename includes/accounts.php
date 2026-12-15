@@ -434,7 +434,7 @@ add_action( 'deleted_user', 'chkm_forget_deleted_user' );
  */
 function chkm_forget_deleted_user( $user_id ) {
 	global $wpdb;
-	foreach ( array( 'user_logins', 'workspace_people', 'organization_people' ) as $table ) {
+	foreach ( array( 'user_logins', 'workspace_people', 'organization_people', 'clearances' ) as $table ) {
 		$wpdb->delete( chkm_table( $table ), array( 'user_id' => absint( $user_id ) ) );
 	}
 	chkm_reset_permission_cache();

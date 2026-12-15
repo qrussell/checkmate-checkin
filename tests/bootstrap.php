@@ -63,6 +63,10 @@ function sanitize_text_field( $s ) {
 function sanitize_textarea_field( $s ) {
 	return trim( preg_replace( '/[ \t]+/', ' ', strip_tags( (string) $s ) ) );
 }
+function esc_url_raw( $url, $protocols = null ) {
+	$url = str_replace( ' ', '%20', trim( (string) $url ) );
+	return preg_match( '#^https?://#i', $url ) ? $url : '';
+}
 function wp_unslash( $value ) {
 	return is_string( $value ) ? stripslashes( $value ) : $value;
 }
@@ -134,6 +138,7 @@ require_once dirname( __DIR__ ) . '/includes/db.php';
 require_once dirname( __DIR__ ) . '/includes/workspaces.php';
 require_once dirname( __DIR__ ) . '/includes/starters.php';
 require_once dirname( __DIR__ ) . '/includes/events.php';
+require_once dirname( __DIR__ ) . '/includes/payments.php';
 require_once dirname( __DIR__ ) . '/includes/registration.php';
 require_once dirname( __DIR__ ) . '/includes/checkin.php';
 require_once dirname( __DIR__ ) . '/includes/notify.php';

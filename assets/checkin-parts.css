@@ -902,3 +902,36 @@ details.chkm-section > summary h2 {
 	text-decoration: underline;
 	cursor: pointer;
 }
+
+/* Lesson and notes */
+.chkm-child-notes {
+	margin: 0.25rem 0 0.75rem;
+	padding-left: 1.1rem;
+}
+.chkm-child-notes .chkm-note {
+	display: block;
+	margin: 0;
+}
+.chkm-child-note-form {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	align-items: center;
+}
+.chkm-child-note-form input[type="text"] {
+	flex: 1 1 12rem;
+}
+.chkm-day-report {
+	flex-basis: 100%;
+	margin-top: 0.25rem;
+}
+.chkm-day-report summary {
+	cursor: pointer;
+	font-weight: 600;
+}
+.chkm-day-lesson {
+	margin: 0.35rem 0;
+}
+.chkm-room-uncleared {
+	display: block;
+}

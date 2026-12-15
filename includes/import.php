@@ -589,11 +589,15 @@ function chkm_add_household_to_workspace( $household_id, $workspace_id ) {
  * is changed. A household whose email belongs to an account with no
  * household yet becomes that account's.
  *
- * @param array $plan         From chkm_import_plan().
- * @param int   $workspace_id Workspace id.
+ * A family may name its household already (household_id, from a sync's
+ * link); otherwise it is matched by email or phone.
+ *
+ * @param array      $plan         From chkm_import_plan().
+ * @param int        $workspace_id Workspace id.
+ * @param array|null $ids          Filled with each family's key => household id.
  * @return array{created: int, updated: int, people: int, pickups: int, linked: int}
  */
-function chkm_import_run( array $plan, $workspace_id ) {
+function chkm_import_run( array $plan, $workspace_id, &$ids = null ) {
 	global $wpdb;
 	$me    = get_current_user_id();
 	$today = chkm_site_today();
@@ -604,8 +608,10 @@ function chkm_import_run( array $plan, $workspace_id ) {
 		'pickups' => 0,
 		'linked'  => 0,
 	);
-	foreach ( $plan['families'] as $family ) {
-		$home = chkm_import_match_household( $family, $me );
+	$ids = array();
+	foreach ( $plan['families'] as $fkey => $family ) {
+		$home = ! empty( $family['household_id'] ) ? chkm_get_household( (int) $family['household_id'] ) : null;
+		$home = $home ? $home : chkm_import_match_household( $family, $me );
 		if ( $home ) {
 			$id   = (int) $home->id;
 			$fill = array();
@@ -632,7 +638,8 @@ function chkm_import_run( array $plan, $workspace_id ) {
 			}
 		}
 		chkm_add_household_to_workspace( $id, $workspace_id );
-		$changed = false;
+		$ids[ $fkey ] = $id;
+		$changed      = false;
 
 		$known = array();
 		foreach ( chkm_get_household_members( $id ) as $member ) {

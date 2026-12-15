@@ -818,6 +818,7 @@ function chkm_render_app_home() {
 	$family_mode = 'family' === chkm_app_current_mode();
 	if ( ! $family_mode ) {
 		chkm_render_ready_checklist( true );
+		chkm_render_my_clearance_notice( (int) $user->ID );
 	}
 	?>
 	<?php chkm_render_push_card(); ?>
@@ -942,6 +943,11 @@ function chkm_render_app_station() {
 	}
 	?>
 	<h1><?php echo $serving ? esc_html__( 'Today', 'checkmate-checkin' ) : esc_html__( 'Station', 'checkmate-checkin' ); ?></h1>
+	<?php
+	if ( $serving ) {
+		chkm_render_my_clearance_notice( get_current_user_id() );
+	}
+	?>
 	<?php if ( ! $now ) : ?>
 		<p class="chkm-note"><?php esc_html_e( 'None of your activities is on today.', 'checkmate-checkin' ); ?></p>
 	<?php else : ?>

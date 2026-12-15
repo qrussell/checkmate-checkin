@@ -1406,6 +1406,10 @@ function chkm_render_checkin( $event ) {
 		chkm_render_room_checkout( $event );
 		return;
 	}
+	if ( 'lesson' === $view && chkm_may_write_lessons( $event ) ) {
+		chkm_render_lesson_screen( $event );
+		return;
+	}
 	if ( 'headcount' === $view && chkm_may_headcount( $event ) ) {
 		chkm_render_headcount( $event );
 		return;
@@ -2479,6 +2483,8 @@ function chkm_render_checkin_roster( $event ) {
 	$room_counts = chkm_room_counts( $open );
 	$here_count  = count( $open );
 	$room_staff  = $rooms ? chkm_room_staff_now( $event ) : array();
+	// Coordinators see when an adult in a room has no current background check or training.
+	$uncleared = $room_staff && ! empty( $event->workspace_id ) && is_user_logged_in() && chkm_can_in_event( 'manage_activities', $event ) ? chkm_clearance_problems( (int) $event->workspace_id, current_time( 'Y-m-d' ) ) : array();
 	$ratios      = $rooms ? chkm_room_ratio_status( $rooms, $open, $room_staff ) : array();
 	$me          = get_current_user_id();
 	$can_join    = $me && ! chkm_acting_station();
@@ -2599,6 +2605,11 @@ function chkm_render_checkin_roster( $event ) {
 								?>
 							</span>
 						<?php endif; ?>
+						<?php foreach ( array_intersect_key( $uncleared, $room_staff[ (int) $room->id ] ?? array() ) as $flag ) : ?>
+							<span class="chkm-room-short chkm-room-uncleared">
+								<?php echo esc_html( $flag['name'] . ': ' . chkm_clearance_problem_text( $flag['problems'] ) ); ?>
+							</span>
+						<?php endforeach; ?>
 						<?php if ( $status['short'] ) : ?>
 							<span class="chkm-room-short">
 								<?php
@@ -3869,7 +3880,12 @@ function chkm_staff_tiles( $event, $handover = false ) {
 	</nav>
 	<?php echo chkm_door_waiting_link( $event, $roster ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in chkm_door_waiting_link(). ?>
 	<?php if ( chkm_may_headcount( $event ) ) : ?>
-		<p class="chkm-chips chkm-headcount-entry"><a class="chkm-chip" href="<?php echo esc_url( chkm_headcount_url( $event ) ); ?>"><span class="dashicons dashicons-chart-bar" aria-hidden="true"></span> <?php esc_html_e( 'Headcount', 'checkmate-checkin' ); ?></a></p>
+		<p class="chkm-chips chkm-headcount-entry">
+			<a class="chkm-chip" href="<?php echo esc_url( chkm_headcount_url( $event ) ); ?>"><span class="dashicons dashicons-chart-bar" aria-hidden="true"></span> <?php esc_html_e( 'Headcount', 'checkmate-checkin' ); ?></a>
+			<?php if ( chkm_may_write_lessons( $event ) ) : ?>
+				<a class="chkm-chip chkm-lesson-entry" href="<?php echo esc_url( chkm_lesson_url( $event ) ); ?>"><span class="dashicons dashicons-welcome-write-blog" aria-hidden="true"></span> <?php esc_html_e( 'Lesson and notes', 'checkmate-checkin' ); ?></a>
+			<?php endif; ?>
+		</p>
 	<?php endif; ?>
 	<?php if ( $handover && ! empty( $GLOBALS['chkm_in_app'] ) && ! chkm_acting_station() && chkm_can_in_event( 'manage_activities', $event ) ) : ?>
 		<?php

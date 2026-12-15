@@ -93,6 +93,16 @@
  * followups          Follow-up of first-time guests (includes/followups.php):
  *                    a status and a staff note per workspace and person key
  *                    (chkm_person_key()).
+ * clearances         Background checks and safety training of a workspace's
+ *                    people (includes/clearances.php): done and expiry dates,
+ *                    a note, and the last expiry warning sent (notified).
+ * lessons            What a room did in an activity's session (includes/
+ *                    lessons.php): title and notes, shown to its families.
+ * child_notes        Notes about one child's day (meal, nap, toilet, mood,
+ *                    note), each shared with the family or kept for staff.
+ * sync_links         Households and people brought in from Planning Center or
+ *                    Breeze (includes/sync.php): source, kind, the id there,
+ *                    ours. attendance.synced marks check-ins sent back.
  *
  * A weekly activity (repeat_weekly) has a session each week on its start
  * weekday; attendance rows carry the session's date (session_date), so each
@@ -107,7 +117,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** Bump when the schema below changes; chkm_maybe_upgrade() then runs dbDelta. */
-define( 'CHKM_DB_VERSION', '26' );
+define( 'CHKM_DB_VERSION', '27' );
 
 /** Option that holds the id of the organization new events belong to by default. */
 define( 'CHKM_DEFAULT_ORG_OPTION', 'chkm_default_organization_id' );
@@ -125,7 +135,7 @@ function chkm_table( $name ) {
 
 /** Table short names, in creation order. */
 function chkm_table_names() {
-	return array( 'organizations', 'organization_people', 'user_logins', 'invites', 'access_grants', 'stations', 'workspaces', 'workspace_roles', 'workspace_people', 'audit_log', 'households', 'members', 'authorized_adults', 'household_workspaces', 'events', 'attendance', 'slips', 'registrations', 'registration_people', 'rooms', 'room_staff', 'positions', 'assignments', 'blockouts', 'alerts', 'alert_recipients', 'conversations', 'conversation_messages', 'broadcasts', 'headcounts', 'followups' );
+	return array( 'organizations', 'organization_people', 'user_logins', 'invites', 'access_grants', 'stations', 'workspaces', 'workspace_roles', 'workspace_people', 'audit_log', 'households', 'members', 'authorized_adults', 'household_workspaces', 'events', 'attendance', 'slips', 'registrations', 'registration_people', 'rooms', 'room_staff', 'positions', 'assignments', 'blockouts', 'alerts', 'alert_recipients', 'conversations', 'conversation_messages', 'broadcasts', 'headcounts', 'followups', 'clearances', 'lessons', 'child_notes', 'sync_links' );
 }
 
 /**
@@ -379,6 +389,8 @@ function chkm_schema( $prefix, $collate ) {
   form_fields longtext NULL,
   confirmation_message text NULL,
   reminder_hours smallint(5) unsigned NOT NULL DEFAULT 0,
+  payment_url varchar(255) NOT NULL DEFAULT '',
+  payment_note varchar(255) NOT NULL DEFAULT '',
   screening_questions text NULL,
   slip_text text NULL,
   created_by bigint(20) unsigned DEFAULT NULL,
@@ -413,6 +425,7 @@ function chkm_schema( $prefix, $collate ) {
   client_ref varchar(40) DEFAULT NULL,
   screening varchar(10) NOT NULL DEFAULT '',
   screening_note varchar(255) NOT NULL DEFAULT '',
+  synced varchar(10) NOT NULL DEFAULT '',
   door_status varchar(10) NOT NULL DEFAULT '',
   verified_at datetime DEFAULT NULL,
   verified_by bigint(20) unsigned DEFAULT NULL,
@@ -465,6 +478,8 @@ function chkm_schema( $prefix, $collate ) {
   manage_token char(32) NOT NULL,
   answers longtext NULL,
   reminded_for varchar(10) NOT NULL DEFAULT '',
+  paid_at datetime NULL,
+  paid_by bigint(20) unsigned NOT NULL DEFAULT 0,
   created_at datetime NOT NULL,
   updated_at datetime NOT NULL,
   PRIMARY KEY  (id),
@@ -681,6 +696,67 @@ function chkm_schema( $prefix, $collate ) {
   updated_at datetime NOT NULL,
   PRIMARY KEY  (id),
   UNIQUE KEY workspace_person (workspace_id,person_key)
+) {$collate};",
+		"CREATE TABLE {$t}clearances (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  workspace_id bigint(20) unsigned NOT NULL,
+  user_id bigint(20) unsigned NOT NULL,
+  kind varchar(20) NOT NULL,
+  completed_on date DEFAULT NULL,
+  expires_on date DEFAULT NULL,
+  note varchar(191) NOT NULL DEFAULT '',
+  notified varchar(20) NOT NULL DEFAULT '',
+  updated_by bigint(20) unsigned DEFAULT NULL,
+  updated_at datetime NOT NULL,
+  PRIMARY KEY  (id),
+  UNIQUE KEY workspace_user_kind (workspace_id,user_id,kind),
+  KEY user_id (user_id)
+) {$collate};",
+		"CREATE TABLE {$t}lessons (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  workspace_id bigint(20) unsigned NOT NULL,
+  event_id bigint(20) unsigned NOT NULL,
+  session_date date NOT NULL,
+  room_id bigint(20) unsigned NOT NULL DEFAULT 0,
+  title varchar(191) NOT NULL DEFAULT '',
+  body text NOT NULL,
+  written_by bigint(20) unsigned DEFAULT NULL,
+  written_name varchar(191) NOT NULL DEFAULT '',
+  updated_at datetime NOT NULL,
+  PRIMARY KEY  (id),
+  UNIQUE KEY event_session_room (event_id,session_date,room_id),
+  KEY workspace_id (workspace_id)
+) {$collate};",
+		"CREATE TABLE {$t}child_notes (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  workspace_id bigint(20) unsigned NOT NULL,
+  event_id bigint(20) unsigned NOT NULL,
+  attendance_id bigint(20) unsigned NOT NULL,
+  household_id bigint(20) unsigned DEFAULT NULL,
+  kind varchar(20) NOT NULL DEFAULT 'note',
+  body varchar(500) NOT NULL DEFAULT '',
+  shared tinyint(1) NOT NULL DEFAULT 1,
+  written_by bigint(20) unsigned DEFAULT NULL,
+  written_name varchar(191) NOT NULL DEFAULT '',
+  created_at datetime NOT NULL,
+  PRIMARY KEY  (id),
+  KEY attendance_id (attendance_id),
+  KEY household_id (household_id),
+  KEY workspace_id (workspace_id)
+) {$collate};",
+		"CREATE TABLE {$t}sync_links (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  workspace_id bigint(20) unsigned NOT NULL,
+  source varchar(20) NOT NULL,
+  kind varchar(10) NOT NULL DEFAULT 'household',
+  external_id varchar(64) NOT NULL,
+  household_id bigint(20) unsigned NOT NULL,
+  member_id bigint(20) unsigned DEFAULT NULL,
+  synced_at datetime NOT NULL,
+  PRIMARY KEY  (id),
+  UNIQUE KEY workspace_source_ext (workspace_id,source,kind,external_id),
+  KEY household_id (household_id),
+  KEY member_id (member_id)
 ) {$collate};",
 	);
 }

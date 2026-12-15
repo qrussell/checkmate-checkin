@@ -136,6 +136,13 @@ function chkm_run_retention_cleanup( $now = null ) {
 		$table = chkm_table( 'followups' );
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery -- table name from chkm_table().
 		$done['keep_attendance'] += (int) $wpdb->query( $wpdb->prepare( "DELETE FROM {$table} WHERE updated_at < %s", $cut ) );
+		// So do lessons and notes about children's days.
+		$table = chkm_table( 'child_notes' );
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery -- table name from chkm_table().
+		$done['keep_attendance'] += (int) $wpdb->query( $wpdb->prepare( "DELETE FROM {$table} WHERE created_at < %s", $cut ) );
+		$table = chkm_table( 'lessons' );
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery -- table name from chkm_table().
+		$done['keep_attendance'] += (int) $wpdb->query( $wpdb->prepare( "DELETE FROM {$table} WHERE updated_at < %s", $cut ) );
 	}
 
 	$cut = chkm_retention_cutoff( $settings['keep_slips'] ?? 0, $now );
@@ -684,6 +691,8 @@ function chkm_erase_household( $household_id ) {
 	chkm_erase_registrations( $reg_ids, true );
 	$wpdb->query( $wpdb->prepare( "UPDATE {$t( 'alert_recipients' )} SET label = %s, people = '', user_ids = '', household_id = NULL WHERE household_id = %d", $gone, $hid ) );
 	chkm_delete_family_conversations( 'household_id', array( $hid ) );
+	chkm_delete_household_child_notes( $hid );
+	$wpdb->delete( $t( 'sync_links' ), array( 'household_id' => $hid ) );
 	chkm_delete_member_followups( array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT id FROM {$t( 'members' )} WHERE household_id = %d", $hid ) ) ) );
 	foreach ( array( 'members', 'authorized_adults', 'household_workspaces', 'invites' ) as $table ) {
 		$wpdb->delete( $t( $table ), array( 'household_id' => $hid ) );

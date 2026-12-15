@@ -165,6 +165,10 @@ A self check-in kiosk never checks anyone out; children leave through staff.
 
 For a gathering where nobody checks in (the sanctuary, an adult service, an overflow room), tap **Headcount** under the staff buttons on the activity's screen. Type or pick the **Area**, count with the big **+** and **−** buttons (or type the number) and tap **Save count**. Each area has one count per session: saving it again replaces the count, so two people counting don't add the same heads twice. The list below shows this session's counts, who saved each and when, and the total; **Remove** takes a wrong one away. No names are kept. Counts show on the workspace **Dashboard** under **Headcounts**, next to the session's check-ins.
 
+### Lesson and notes for families
+
+Tap **Lesson and notes** under the staff buttons on the activity's screen. Choose the room, write today's lesson (a title such as "Noah and the ark" and what you did) and tap **Save lesson**. Below, open a child's name to add a short note: a **Note**, **Meal or snack**, **Nap**, **Diaper or toilet** or **Mood**. Tick **Only for staff** for a note the family should not see. Parents find the lesson and their child's notes under **Today's report**, below the child's name on **Home** in the app, on the day.
+
 ## Alerts and pickup warnings
 
 ![Who's here with Leo Diaz's row open: his allergy alert and a not-allowed pickup warning, the custody note under Details, then Verify, Check out and Message parent](images/staff-whos-here-alerts.png)

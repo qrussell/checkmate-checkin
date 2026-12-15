@@ -133,6 +133,8 @@ function chkm_handle_save_event() {
 		'waitlist_enabled'       => ! empty( $post['waitlist_enabled'] ),
 		'form_fields'            => $post['form_fields'] ?? '',
 		'confirmation_message'   => $post['confirmation_message'] ?? '',
+		'payment_url'            => $post['payment_url'] ?? '',
+		'payment_note'           => $post['payment_note'] ?? '',
 		'reminder_hours'         => $post['reminder_hours'] ?? 0,
 		'screening_questions'    => chkm_text_or_sample( $post, 'screening_questions', 'screening_use_sample', chkm_sample_screening_questions() ),
 		'slip_text'              => chkm_text_or_sample( $post, 'slip_text', 'slip_use_sample', chkm_sample_slip_text() ),
@@ -331,6 +333,9 @@ function chkm_events_notice( $notice ) {
 		'not_deleted'     => array( 'error', __( 'Only a Closed activity can be deleted. Set Status to Closed and save, then delete it.', 'checkmate-checkin' ) ),
 		'error'           => array( 'error', __( 'The activity could not be saved.', 'checkmate-checkin' ) ),
 		'reg_regenerated' => array( 'success', __( 'This event has a new sign-up link. The old link, and links already sent to people who registered, no longer work.', 'checkmate-checkin' ) ),
+		'reg_paid'        => array( 'success', __( 'Marked paid.', 'checkmate-checkin' ) ),
+		'reg_unpaid'      => array( 'success', __( 'Marked not paid.', 'checkmate-checkin' ) ),
+		'reg_paid_same'   => array( 'info', __( 'Nothing changed.', 'checkmate-checkin' ) ),
 		'reg_cancelled'   => array( 'success', __( 'Registration cancelled. The person was told, and anyone who now fits was moved off the waitlist.', 'checkmate-checkin' ) ),
 	);
 	if ( ! isset( $messages[ $notice ] ) ) {
@@ -350,13 +355,18 @@ function chkm_render_event_registrations( $event ) {
 	$url     = chkm_registration_url( $event );
 	$regs    = chkm_get_event_registrations( $event->id );
 	$fields  = chkm_event_form_fields( $event );
+	$payment = chkm_event_takes_payment( $event );
 	$counts  = array(
 		'confirmed'  => 0,
 		'waitlisted' => 0,
 	);
+	$unpaid  = 0;
 	foreach ( $regs as $reg ) {
 		if ( isset( $counts[ $reg->status ] ) ) {
 			$counts[ $reg->status ] += count( $reg->people );
+		}
+		if ( $payment && 'confirmed' === $reg->status && ! chkm_registration_is_paid( $reg ) ) {
+			++$unpaid;
 		}
 	}
 	$state  = chkm_registration_state( $event, current_time( 'mysql', true ) );
@@ -380,6 +390,15 @@ function chkm_render_event_registrations( $event ) {
 				$counts['waitlisted']
 			)
 		);
+		if ( $payment ) {
+			echo ' ' . esc_html(
+				sprintf(
+					/* translators: %d: confirmed registrations not marked paid */
+					_n( 'Not paid yet: %d registration.', 'Not paid yet: %d registrations.', $unpaid, 'checkmate-checkin' ),
+					$unpaid
+				)
+			);
+		}
 		?>
 	</p>
 	<?php if ( '' !== $url ) : ?>
@@ -426,6 +445,9 @@ function chkm_render_event_registrations( $event ) {
 				<th><?php echo esc_html( $field['label'] ); ?></th>
 			<?php endforeach; ?>
 			<th><?php esc_html_e( 'Registered', 'checkmate-checkin' ); ?></th>
+			<?php if ( $payment ) : ?>
+				<th><?php esc_html_e( 'Paid', 'checkmate-checkin' ); ?></th>
+			<?php endif; ?>
 			<th><span class="screen-reader-text"><?php esc_html_e( 'Actions', 'checkmate-checkin' ); ?></span></th>
 		</tr></thead>
 		<tbody>
@@ -456,6 +478,9 @@ function chkm_render_event_registrations( $event ) {
 					<td><?php echo esc_html( is_array( $answers ) && isset( $answers[ $field['key'] ] ) && is_scalar( $answers[ $field['key'] ] ) ? (string) $answers[ $field['key'] ] : '' ); ?></td>
 				<?php endforeach; ?>
 				<td><?php echo esc_html( wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), strtotime( $reg->created_at . ' UTC' ) ) ); ?></td>
+				<?php if ( $payment ) : ?>
+					<td><?php chkm_render_registration_paid_cell( $event, $reg, $manage ); ?></td>
+				<?php endif; ?>
 				<td>
 					<?php
 					chkm_render_message_button(
@@ -867,6 +892,16 @@ function chkm_render_event_form( $event, $ws_id = 0 ) {
 				<p class="description"><?php esc_html_e( 'Optional. Added to the confirmation email and page, e.g. what to bring or where to park.', 'checkmate-checkin' ); ?></p></td>
 			</tr>
 			<tr>
+				<th scope="row"><label for="chkm-payment-url"><?php esc_html_e( 'Payment page', 'checkmate-checkin' ); ?></label></th>
+				<td>
+					<input type="url" id="chkm-payment-url" name="payment_url" class="large-text" placeholder="https://" value="<?php echo esc_attr( (string) $val( 'payment_url' ) ); ?>">
+					<p class="description"><?php esc_html_e( 'Optional. A link to your payment or giving page (Kindrid, PayPal, Square, Stripe or any other). People who register get a Pay now button, and staff tick Paid on each registration once the payment comes in.', 'checkmate-checkin' ); ?></p>
+					<label for="chkm-payment-note" class="screen-reader-text"><?php esc_html_e( 'Payment note', 'checkmate-checkin' ); ?></label>
+					<input type="text" id="chkm-payment-note" name="payment_note" class="large-text" maxlength="200" placeholder="<?php esc_attr_e( 'e.g. $25 per child. Choose the Camp fund.', 'checkmate-checkin' ); ?>" value="<?php echo esc_attr( (string) $val( 'payment_note' ) ); ?>">
+					<p class="description"><?php esc_html_e( 'Optional. Shown above the Pay now button: the amount, or which fund to choose.', 'checkmate-checkin' ); ?></p>
+				</td>
+			</tr>
+			<tr>
 				<th scope="row"><label for="chkm-reminder"><?php esc_html_e( 'Reminder', 'checkmate-checkin' ); ?></label></th>
 				<td>
 					<select id="chkm-reminder" name="reminder_hours">
@@ -882,6 +917,8 @@ function chkm_render_event_form( $event, $ws_id = 0 ) {
 			<input type="hidden" name="waitlist_enabled" value="<?php echo esc_attr( (string) $val( 'waitlist_enabled', 1 ) ); ?>">
 			<input type="hidden" name="form_fields" value="<?php echo esc_attr( $event ? chkm_form_fields_to_text( chkm_event_form_fields( $event ) ) : '' ); ?>">
 			<input type="hidden" name="confirmation_message" value="<?php echo esc_attr( (string) $val( 'confirmation_message' ) ); ?>">
+			<input type="hidden" name="payment_url" value="<?php echo esc_attr( (string) $val( 'payment_url' ) ); ?>">
+			<input type="hidden" name="payment_note" value="<?php echo esc_attr( (string) $val( 'payment_note' ) ); ?>">
 			<input type="hidden" name="reminder_hours" value="<?php echo esc_attr( (string) $val( 'reminder_hours', 0 ) ); ?>">
 		<?php endif; ?>
 		<?php submit_button( $is_new ? __( 'Create activity', 'checkmate-checkin' ) : __( 'Save activity', 'checkmate-checkin' ) ); ?>

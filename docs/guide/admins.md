@@ -252,6 +252,16 @@ To add a role such as "Nursery lead", use **Add a role** at the bottom: give it 
 
 A person's role belongs to the workspace, so the same parent can be a Member in Kids Church and a Coordinator on the Greeter Team.
 
+### Background checks and safety training
+
+The **Background checks** tab (anyone whose role can **Assign roles**, in the app or in wp-admin) keeps, for each person, when their background check and safety training were done, when they expire and a short note such as the provider's reference. Tap a status to change it; clearing both dates and the note removes the record.
+
+- **Who needs them**: tick the roles that need a current background check (by default every role that can run a station or check children out) and whether they need safety training too, and how many days ahead to warn (30 by default).
+- People whose role needs them are listed first, with **Missing**, **Expired**, **Expiring soon** or **Current**. A yellow box at the top lists who needs attention.
+- The person sees a reminder on **Today** in the app, coordinators see a mark next to their name on **Who's here**, and whoever assigns roles gets one email a day when someone's check starts to expire or has expired (once per change).
+
+CheckMate keeps dates, not the reports themselves: keep those with your background-check provider.
+
 ## 4. Rooms (kids check-in)
 
 With the rooms module on, the **Rooms** tab lists the rooms children are placed in at check-in.
@@ -365,6 +375,7 @@ In a workspace with the registration module, an activity's screen has a **Regist
   ```
 
 - **Confirmation note**: added to the confirmation email and page, such as "Doors open at 5:15 PM."
+- **Payment page**: for a paid event, paste the link to your payment or giving page (Kindrid, PayPal, Square, Stripe Payment Links or any other), and optionally a **Payment note** such as "$25 per child. Choose the Camp fund." People who register see a **Pay now** button on their confirmation page and the link in their confirmation message, and are asked to add their confirmation code in the payment's note. CheckMate never handles money or card numbers.
 
 After saving, the **Registrations** section shows the sign-up link and everyone who registered.
 
@@ -372,6 +383,7 @@ After saving, the **Registrations** section shows the sign-up link and everyone 
 
 - Share the **Sign-up link** by email, in a bulletin or on social media. It never opens check-in. Or put the form on any page of your site with the shortcode shown, such as `[checkmate_register event="2"]`.
 - Each registration shows the people, contact, status (Confirmed or Waitlist), the confirmation code and the answers. **Cancel** cancels one, and the first person on the waitlist moves up.
+- With a payment page, a **Paid** column lets staff who manage registrations tick each registration once the payment shows up on the provider's side (untick to undo). The line above the table counts the confirmed registrations not paid yet, the registrations CSV has a **Paid** column, and each tick is recorded in the **Log**. Once ticked, the family's page says **Payment received** instead of **Pay now**.
 - People who registered can check in at the event with their confirmation code.
 
 ## 7. Volunteer schedules
@@ -415,6 +427,15 @@ Moving from KidCheck, Planning Center or a spreadsheet? A workspace's **Import**
 - Someone is a child when a Child column says yes (or an IsGuardian column says no), when a type column says child or student, or else when they are under 18 or have a school grade.
 - Imported households show in the workspace's People directory. When a family signs up with their household's email, the household becomes theirs, with their children already listed. If that email already has an account with no household, it is linked right away.
 - The uploaded file waits on the site for an hour at most while you check it, and is deleted when you import or cancel. The import is recorded in the workspace's **Log**.
+
+### Sync with Planning Center or Breeze
+
+Under the CSV import, the **Import** tab has **Sync with Planning Center or Breeze**, so a church that keeps its people there doesn't import by hand every month. Each part is a setting:
+
+- **Bring families in every day** (Planning Center and Breeze): active people come in once a day, or now with **Sync now**, grouped by their household there. New families and people are added and blank details filled in, as with the CSV import; nothing a family changed in CheckMate is overwritten, and a household brought in once is updated, never copied.
+- **Send check-ins back** (Breeze only), every hour: pair each activity with a Breeze event, and each check-in of someone who came from Breeze is added to that event's attendance on the day. Planning Center does not accept check-ins from other systems; use the attendance download there.
+
+To connect Planning Center, make a personal access token at api.planningcenteronline.com/oauth/applications while signed in as someone who may see People, and paste its **Application ID** and **Secret**. For Breeze, type your Breeze address and the **API key** the account owner finds under **Manage Account → API Key**. Keys are never shown again after saving. The last sync's result or error shows under the settings, and saving is recorded in the **Log**.
 
 ### Accounts: the Users screen in the app
 
