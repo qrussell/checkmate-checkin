@@ -2,7 +2,9 @@
 
 All notable changes to CheckMate. Each version's section is published word for word as the release notes on GitLab and GitHub.
 
-## Unreleased
+## 0.1.0-beta.18 (2026-12-15)
+
+**The eighteenth preview of CheckMate 0.1.0**: a simpler Sunday. Parents check children out by ticking names, Home shows the one button you need now, parents can confirm their children are in class with the room's door QR, and staff check out a whole family at once. Also: Today shows only today's activities, simpler check-in screens, and messages you can delete by conversation or automatically after a set time. Try it on a test or staging site before you rely on it, or try it in your browser first with the demo at https://checkmate.cielocloud.org. Install it from Plugins → Add New Plugin → Upload Plugin with the `checkmate-checkin.zip` below, or over an earlier preview the same way (WordPress offers to replace the installed version). Sites running a preview are offered 0.1.0 as an update when it is released.
 
 ### New
 * **Parents check children out the way they check them in.** On an activity's check-in screen, a signed-in parent now sees a **Check out** box at the top listing only who is checked in: tick the children going home and tap the yellow **Check out**, which is always on screen. Below it, a separate **Check in** list holds everyone not checked in yet. Before, one list mixed both and a parent who also serves had to find their own children in staff's **Who's here**, opening each child's row to reach its Check out button.
