@@ -251,11 +251,14 @@ function chkm_names_in_words( array $names ) {
  * @param bool  $top     The check-in buttons (above the QR) or the rest (below).
  */
 function chkm_render_family_actions( array $actions, $top ) {
-	$link = function ( $event, $hash = '' ) {
+	$link = function ( $event, $hash = '', array $more = array() ) {
 		return chkm_app_url(
-			array(
-				's'     => 'checkin',
-				'event' => (int) $event->id,
+			array_merge(
+				array(
+					's'     => 'checkin',
+					'event' => (int) $event->id,
+				),
+				$more
 			)
 		) . $hash;
 	};
@@ -263,7 +266,7 @@ function chkm_render_family_actions( array $actions, $top ) {
 		foreach ( $actions['check_in'] as $item ) {
 			/* translators: 1: children's first names, 2: activity */
 			$label = count( $actions['check_in'] ) > 1 ? sprintf( __( 'Check in %1$s · %2$s', 'checkmate-checkin' ), chkm_names_in_words( $item['names'] ), $item['event']->title ) : sprintf( /* translators: %s: children's first names */ __( 'Check in %s', 'checkmate-checkin' ), chkm_names_in_words( $item['names'] ) );
-			echo '<a class="chkm-button chkm-button-in chkm-family-action" href="' . esc_url( $link( $item['event'] ) ) . '">' . esc_html( $label ) . '</a>';
+			echo '<a class="chkm-button chkm-button-in chkm-family-action" href="' . esc_url( $link( $item['event'], '', array( 'chkm_tick' => 'kids' ) ) ) . '">' . esc_html( $label ) . '</a>';
 		}
 		return;
 	}

@@ -29,6 +29,8 @@ def test_home_shows_check_in_then_check_out(visitor, fx):
 
     v.submit(check_in)
     assert '/checkmate/app/' in page.url and 's=checkin' in page.url
+    ticked = page.locator('form.chkm-family-in input[name="ids[]"]:checked')
+    assert ticked.count() == 2, 'the children come already ticked: one more tap checks them in'
     checked_in_diaz(visitor, fx)
     page = v.go('/checkmate/app/?mode=family')
     card = page.locator('.chkm-family-card')

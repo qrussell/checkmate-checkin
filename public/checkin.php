@@ -1816,10 +1816,19 @@ function chkm_render_checkin_account( $event, $user, array $old = array() ) {
 				}
 			}
 			$room_old = isset( $old['room_pick'] ) && is_array( $old['room_pick'] ) ? $old['room_pick'] : array();
+			// From Home's "Check in Leo and Sofia": the children come already ticked.
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only.
+			$tick_kids = ! $old && isset( $_GET['chkm_tick'] ) && 'kids' === $_GET['chkm_tick'];
+			$tick_ids  = array();
+			foreach ( $tick_kids ? $first : array() as $m ) {
+				if ( 'child' === $m->member_type ) {
+					$tick_ids[] = (int) $m->id;
+				}
+			}
 			?>
 			<fieldset class="chkm-fieldset">
 				<?php $legend( $household ); ?>
-				<?php chkm_render_people_choices( $first, $by_member, 'member', $cards, chkm_posted_cards( $old ), array(), false, ! empty( $event->secure_checkout ) ? chkm_room_suggestions( $event, $first ) : null, $room_old ); ?>
+				<?php chkm_render_people_choices( $first, $by_member, 'member', $cards, chkm_posted_cards( $old ), array(), false, ! empty( $event->secure_checkout ) ? chkm_room_suggestions( $event, $first ) : null, $room_old, $tick_ids ); ?>
 				<?php if ( $later ) : ?>
 					<details class="chkm-adults-fold">
 						<summary><?php esc_html_e( 'Check in an adult too', 'checkmate-checkin' ); ?></summary>
