@@ -442,6 +442,8 @@ A workspace's **Dashboard** tab (for roles with "View reports") shows how the pr
 - Pick the **Dates** (last 4 or 12 weeks, or your own range) and click **Show**.
 - The top shows check-ins, people (each counted once), first-time guests and the average per session, then a chart of check-ins per week.
 - Below: each activity's and each room's busiest session against its capacity, first-time guests by name, registrations, and how people checked in (family code, signed in, guest form).
+- **First-time guests** says how many came back (checked in again on a later day) and, for each guest, when they first came and how often they came back since. Filter by **Came back**, **Not yet back** or **Follow-up to do**. Roles with "View reports" set each guest's **Follow-up** (To do, Contacted, Connected, No follow-up) with a short note, so the team shares who has been welcomed. Notes are removed with **Keep old records** (attendance) and when a family is erased, and are never shown with emergency access.
+- **Headcounts** lists the people counted without names on the activity screen's **Headcount** (see the staff guide), per session and area, with the total next to the session's check-ins.
 - **Download** gives the attendance as a CSV file. Phone and email columns are included only for roles with "See contact details". Each download is recorded in the Log.
 
 **CheckMate → Reports** shows totals for every workspace you oversee or report on: activities, sessions, check-ins, people, first-time guests and registrations. It shows numbers only, never names, and links to each workspace's dashboard.

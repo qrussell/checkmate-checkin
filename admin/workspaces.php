@@ -2222,6 +2222,19 @@ function chkm_describe_log_entry( $row, array $roles ) {
 		case 'group_message_practice':
 			/* translators: 1: who it went to, 2: number of families, 3: message */
 			return sprintf( __( 'Sent a group message to %1$s (%2$d): "%3$s"', 'checkmate-checkin' ), $d['audience'] ?? '', (int) ( $d['families'] ?? 0 ), $d['message'] ?? '' );
+		case 'room_checked_out':
+			/* translators: 1: number of people, 2: room or activity */
+			return sprintf( _n( 'Checked out %1$d person still in %2$s at once.', 'Checked out %1$d people still in %2$s at once.', (int) ( $d['people'] ?? 0 ), 'checkmate-checkin' ), (int) ( $d['people'] ?? 0 ), '' !== (string) ( $d['room'] ?? '' ) ? $d['room'] : ( $d['activity'] ?? '' ) );
+		case 'headcount_saved':
+			/* translators: 1: area, 2: number counted */
+			return sprintf( __( 'Saved a headcount: %1$s %2$d.', 'checkmate-checkin' ), $d['area'] ?? '', (int) ( $d['count'] ?? 0 ) );
+		case 'headcount_removed':
+			/* translators: 1: area, 2: number counted */
+			return sprintf( __( 'Removed a headcount: %1$s %2$d.', 'checkmate-checkin' ), $d['area'] ?? '', (int) ( $d['count'] ?? 0 ) );
+		case 'followup_saved':
+			$statuses = chkm_followup_statuses();
+			/* translators: %s: follow-up status */
+			return sprintf( __( 'Set a first-time guest\'s follow-up to %s.', 'checkmate-checkin' ), $statuses[ $d['status'] ?? '' ] ?? '' );
 		case 'slip_waived':
 			/* translators: %d: children */
 			return sprintf( _n( 'Checked in %d child without a signed permission slip.', 'Checked in %d children without a signed permission slip.', (int) ( $d['people'] ?? 0 ), 'checkmate-checkin' ), (int) ( $d['people'] ?? 0 ) );

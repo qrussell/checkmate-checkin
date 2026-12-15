@@ -1402,6 +1402,14 @@ function chkm_render_checkin( $event ) {
 		chkm_render_staff_checkout( $event );
 		return;
 	}
+	if ( 'endroom' === $view && chkm_may_room_checkout( $event ) ) {
+		chkm_render_room_checkout( $event );
+		return;
+	}
+	if ( 'headcount' === $view && chkm_may_headcount( $event ) ) {
+		chkm_render_headcount( $event );
+		return;
+	}
 	if ( 'household' === $view ) {
 		echo '<p><a href="' . esc_url( chkm_checkin_page_url( $event ) ) . '">&larr; ' . esc_html__( 'Back to check-in', 'checkmate-checkin' ) . '</a></p>';
 		chkm_render_household_manager( add_query_arg( 'chkm_view', 'household', chkm_checkin_page_url( $event ) ) );
@@ -2525,6 +2533,9 @@ function chkm_render_checkin_roster( $event ) {
 		?>
 		<?php if ( $can_out && $here_count ) : ?>
 			<p><a class="chkm-button chkm-button-out" href="<?php echo esc_url( chkm_staff_checkout_list_url( $event ) ); ?>"><?php esc_html_e( 'Check out', 'checkmate-checkin' ); ?></a></p>
+			<?php if ( chkm_may_room_checkout( $event ) ) : ?>
+				<p class="chkm-chips"><a class="chkm-chip chkm-room-checkout-link" href="<?php echo esc_url( chkm_room_checkout_url( $event ) ); ?>"><?php echo $rooms ? esc_html__( 'Check out a whole room', 'checkmate-checkin' ) : esc_html__( 'Check out everyone', 'checkmate-checkin' ); ?></a></p>
+			<?php endif; ?>
 		<?php endif; ?>
 		<h2>
 			<?php
@@ -2893,6 +2904,9 @@ function chkm_render_staff_checkout( $event ) {
 		</h2>
 		<?php if ( ! $families ) : ?>
 			<p><?php esc_html_e( 'No one is checked in right now.', 'checkmate-checkin' ); ?></p>
+		<?php endif; ?>
+		<?php if ( count( $families ) > 1 && chkm_may_room_checkout( $event ) ) : ?>
+			<p class="chkm-chips"><a class="chkm-chip chkm-room-checkout-link" href="<?php echo esc_url( chkm_room_checkout_url( $event ) ); ?>"><?php echo $rooms ? esc_html__( 'Check out a whole room', 'checkmate-checkin' ) : esc_html__( 'Check out everyone', 'checkmate-checkin' ); ?></a></p>
 		<?php endif; ?>
 		<?php if ( count( $families ) > 3 ) : ?>
 			<label class="chkm-roster-find"><span class="screen-reader-text"><?php esc_html_e( 'Find a name', 'checkmate-checkin' ); ?></span>
@@ -3854,6 +3868,9 @@ function chkm_staff_tiles( $event, $handover = false ) {
 		<?php endif; ?>
 	</nav>
 	<?php echo chkm_door_waiting_link( $event, $roster ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in chkm_door_waiting_link(). ?>
+	<?php if ( chkm_may_headcount( $event ) ) : ?>
+		<p class="chkm-chips chkm-headcount-entry"><a class="chkm-chip" href="<?php echo esc_url( chkm_headcount_url( $event ) ); ?>"><span class="dashicons dashicons-chart-bar" aria-hidden="true"></span> <?php esc_html_e( 'Headcount', 'checkmate-checkin' ); ?></a></p>
+	<?php endif; ?>
 	<?php if ( $handover && ! empty( $GLOBALS['chkm_in_app'] ) && ! chkm_acting_station() && chkm_can_in_event( 'manage_activities', $event ) ) : ?>
 		<?php
 		$settings = chkm_app_url(

@@ -836,3 +836,69 @@ details.chkm-section > summary h2 {
 .chkm-class-weeks input[type="number"] {
 	width: 5em;
 }
+
+/* Headcount: a big counter */
+.chkm-counter {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	margin: 1rem 0;
+}
+.chkm-counter-step {
+	min-width: 4rem;
+	min-height: 4rem;
+	border-radius: 50%;
+	border: 2px solid currentColor;
+	background: transparent;
+	color: inherit;
+	font-size: 2rem;
+	line-height: 1;
+	cursor: pointer;
+}
+.chkm-counter-plus {
+	background: var(--chkm-accent, #2f6fde);
+	border-color: var(--chkm-accent, #2f6fde);
+	color: #fff;
+}
+.chkm-counter-n {
+	width: 7rem;
+	font-size: 2.25rem;
+	text-align: center;
+	font-variant-numeric: tabular-nums;
+}
+.chkm-headcount-list,
+.chkm-room-checkout-list {
+	list-style: none;
+	margin: 0.5rem 0 1rem;
+	padding: 0;
+}
+.chkm-headcount-list li,
+.chkm-room-checkout-list li {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 0.5rem 0;
+	border-bottom: 1px solid rgba(127, 127, 127, 0.25);
+}
+.chkm-headcount-n {
+	margin-left: auto;
+	font-size: 1.25rem;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+}
+.chkm-headcount-list .chkm-note {
+	flex-basis: 100%;
+	margin: 0;
+}
+.chkm-headcount-list form {
+	margin: 0;
+}
+.chkm-headcount-list .chkm-link-button {
+	background: none;
+	border: 0;
+	padding: 0;
+	color: inherit;
+	text-decoration: underline;
+	cursor: pointer;
+}

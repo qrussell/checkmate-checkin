@@ -183,7 +183,7 @@ function chkm_capacity_share( $count, $capacity ) {
  * @param \DateTimeZone $tz         Site time zone.
  * @return array{check_ins: int, people: int, first_time: int, sessions: int, average: float, children: int, adults: int,
  *               weeks: array<string, array{check_ins: int, first_time: int}>,
- *               activities: array<int, array{check_ins: int, people: int, sessions: int, peak: int, peak_date: string}>,
+ *               activities: array<int, array{check_ins: int, people: int, sessions: int, peak: int, peak_date: string, by_date: array<string, int>}>,
  *               rooms: array<int, array{check_ins: int, peak: int, peak_date: string}>,
  *               methods: array<string, int>,
  *               newcomers: array<string, array{name: string, date: string, event_id: int}>}
@@ -269,6 +269,7 @@ function chkm_summarize_attendance( array $rows, array $first_keys, $from, $to, 
 			'sessions'  => count( $dates ),
 			'peak'      => max( $dates ),
 			'peak_date' => $peak_date,
+			'by_date'   => $dates,
 		);
 		$out['sessions']            += count( $dates );
 	}

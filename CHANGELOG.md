@@ -2,6 +2,16 @@
 
 All notable changes to CheckMate. Each version's section is published word for word as the release notes on GitLab and GitHub.
 
+## Unreleased
+
+### New
+* **Check out a whole room at once.** At the end of a service, staff tap **Check out a whole room** on **Who's here** or the **Check out** list, choose a room (or everyone), read who is still checked in, tick that they have all left with a parent or an adult allowed to pick them up, and check them all out in one step. Each check-out is signed "Room check-out by" the staff member's name and the step is written to the workspace Log. Children whose family has someone who must not pick them up are left out and checked out one at a time as before; volunteers kept to some rooms close only those rooms; a shared station can't do it.
+* **Headcounts.** For a sanctuary, an adult service or an overflow room where nobody checks in, staff tap **Headcount** on an activity's screen, count with big + and − buttons and save the number for an area. Each area keeps one count per session (saving again replaces it), no names are kept, and the workspace **Dashboard** shows each session's counts and total next to its check-ins.
+* **Follow up with first-time guests.** The Dashboard's **First-time guests** now says how many came back and, for each guest, how often they came back since their first visit. Roles that view reports can set a follow-up status (To do, Contacted, Connected, No follow-up) with a short note, and filter to **Came back**, **Not yet back** or **Follow-up to do**. Notes go with **Keep old records** and when a family's data is erased.
+
+### Under the hood
+* Database version 26 adds the `headcounts` and `followups` tables. Deleting an activity with its history, or a whole workspace, removes their headcounts and follow-ups too.
+
 ## 0.1.0-beta.18 (2026-12-15)
 
 **The eighteenth preview of CheckMate 0.1.0**: a simpler Sunday. Parents check children out by ticking names, Home shows the one button you need now, parents can confirm their children are in class with the room's door QR, and staff check out a whole family at once. Also: Today shows only today's activities, simpler check-in screens, and messages you can delete by conversation or automatically after a set time. Try it on a test or staging site before you rely on it, or try it in your browser first with the demo at https://checkmate.cielocloud.org. Install it from Plugins → Add New Plugin → Upload Plugin with the `checkmate-checkin.zip` below, or over an earlier preview the same way (WordPress offers to replace the installed version). Sites running a preview are offered 0.1.0 as an update when it is released.
