@@ -93,7 +93,7 @@ function chkm_poster_logo_sources() {
 /**
  * Whether the signed-in person may change a poster's look, logo and colors.
  *
- * @param string $key Event id, "ws<id>" or "site".
+ * @param string $key Event id, "ws<id>", "room<id>" or "site".
  * @return bool
  */
 function chkm_poster_may_style( $key ) {
@@ -103,6 +103,10 @@ function chkm_poster_may_style( $key ) {
 	}
 	if ( preg_match( '/^ws(\d+)$/', $key, $m ) ) {
 		return chkm_can( 'edit_workspace', (int) $m[1] );
+	}
+	if ( preg_match( '/^room(\d+)$/', $key, $m ) ) {
+		$room = chkm_get_room( (int) $m[1] );
+		return $room && chkm_may_print_door_posters( chkm_get_workspace( (int) $room->workspace_id ) );
 	}
 	$event = ctype_digit( $key ) ? chkm_get_event( (int) $key ) : null;
 	return $event && chkm_can_in_event( 'manage_activities', $event );

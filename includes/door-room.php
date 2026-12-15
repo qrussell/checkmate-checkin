@@ -203,7 +203,123 @@ function chkm_door_posters_url( $ws_id ) {
 	);
 }
 
-/** One poster per room (?s=doorposters&ws=ID), ready to print. */
+/**
+ * Link to a room's door poster page (the same themed poster page as the
+ * activity and workspace posters).
+ *
+ * @param object $room Room row.
+ * @return string
+ */
+function chkm_room_poster_url( $room ) {
+	return add_query_arg(
+		array(
+			'action'   => 'chkm_room_poster',
+			'room_id'  => (int) $room->id,
+			'_wpnonce' => wp_create_nonce( 'chkm_room_poster_' . (int) $room->id ),
+		),
+		admin_url( 'admin-post.php' )
+	);
+}
+
+/**
+ * The texts on a room's door poster, which people can change on the page.
+ *
+ * @param object $room  Room row.
+ * @param object $ws    Workspace row.
+ * @param array  $theme Theme (see chkm_poster_themes()).
+ * @param string $org   Organization name.
+ * @return array<string,string>
+ */
+function chkm_room_poster_texts( $room, $ws, array $theme, $org ) {
+	$texts = array(
+		'title'   => (string) $room->name,
+		'ribbon'  => __( 'Kids in class · Safe & sound', 'checkmate-checkin' ),
+		/* translators: %s: room name */
+		'welcome' => sprintf( __( 'Parents: at the %s door, scan to tell us your children are in class.', 'checkmate-checkin' ), $room->name ),
+		'when'    => (string) $ws->name,
+		'scan'    => __( 'Scan with the app or your phone camera', 'checkmate-checkin' ),
+		'note1'   => __( 'Only your own children checked in to this room are listed.', 'checkmate-checkin' ),
+		'note2'   => __( 'Need help? Just ask any volunteer at the door.', 'checkmate-checkin' ),
+		'step1'   => __( 'Check in', 'checkmate-checkin' ),
+		'step1b'  => __( 'On your phone or at the kiosk', 'checkmate-checkin' ),
+		'step2'   => __( 'Walk over', 'checkmate-checkin' ),
+		/* translators: %s: room name */
+		'step2b'  => sprintf( __( 'Bring your children to %s', 'checkmate-checkin' ), $room->name ),
+		'step3'   => __( 'Scan the code', 'checkmate-checkin' ),
+		'step3b'  => __( 'Scan this QR at the classroom door', 'checkmate-checkin' ),
+		'step4'   => __( 'All set', 'checkmate-checkin' ),
+		'step4b'  => __( 'Tap "They are in class"', 'checkmate-checkin' ),
+		'footer'  => $org,
+	);
+	/**
+	 * Filter a room door poster's texts.
+	 *
+	 * @param array  $texts Texts by field.
+	 * @param object $room  Room row.
+	 */
+	return apply_filters( 'chkm_room_poster_texts', $texts, $room );
+}
+
+add_action( 'admin_post_chkm_room_poster', 'chkm_render_room_poster_page' );
+/** A room's door poster page: themed like the sign-up poster, to print or download. */
+function chkm_render_room_poster_page() {
+	$id = isset( $_GET['room_id'] ) ? absint( $_GET['room_id'] ) : 0;
+	check_admin_referer( 'chkm_room_poster_' . $id );
+	$room = $id ? chkm_get_room( $id ) : null;
+	$ws   = $room ? chkm_get_workspace( (int) $room->workspace_id ) : null;
+	if ( ! $room || ! chkm_may_print_door_posters( $ws ) ) {
+		wp_die( esc_html__( 'You are not allowed to do that.', 'checkmate-checkin' ), 403 );
+	}
+	$themes = chkm_poster_themes();
+	$key    = 'room' . $id;
+	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- checked above.
+	if ( isset( $_GET['theme'] ) ) {
+		$picked = sanitize_key( wp_unslash( $_GET['theme'] ) );
+		chkm_poster_save_theme( $key, 'auto' === $picked ? '' : $picked );
+	}
+	$theme = isset( $_GET['theme'] ) ? sanitize_key( wp_unslash( $_GET['theme'] ) ) : '';
+	// phpcs:enable WordPress.Security.NonceVerification.Recommended
+	$saved = (string) ( ( (array) get_option( CHKM_POSTER_OPTION, array() ) )[ $key ] ?? '' );
+	$auto  = chkm_workspace_poster_theme_for( $ws );
+	$theme = isset( $themes[ $theme ] ) ? $theme : ( isset( $themes[ $saved ] ) ? $saved : $auto );
+	$paper = chkm_poster_requested_paper();
+	// Starts with the workspace poster's layout and colors until this room's are changed.
+	$style = isset( ( (array) get_option( CHKM_POSTER_STYLE_OPTION, array() ) )[ $key ] ) || isset( $_GET['layout'] ) || isset( $_GET['colors'] ) || isset( $_GET['logo'] ) ? chkm_poster_request_style( $key, true ) : chkm_poster_style_for( 'ws' . (int) $ws->id ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- checked above.
+	chkm_poster_page(
+		array(
+			'key'     => $key,
+			/* translators: 1: room, 2: workspace */
+			'name'    => sprintf( __( '%1$s (%2$s)', 'checkmate-checkin' ), $room->name, $ws->name ),
+			'heading' => __( 'Door QR poster', 'checkmate-checkin' ),
+			'help'    => __( 'For this classroom door. Where an activity\'s door scan is Optional, a parent who checked in scans it to mark their children In class. Where it is Required, staff still scan the family\'s pass. Printed copies keep working.', 'checkmate-checkin' ),
+			'fields'  => array(
+				'action'   => 'chkm_room_poster',
+				'room_id'  => $id,
+				'_wpnonce' => wp_create_nonce( 'chkm_room_poster_' . $id ),
+			),
+			'auto'    => $auto,
+			'theme'   => $theme,
+			'paper'   => $paper,
+			'style'   => $style,
+			'svg'     => chkm_poster_draw(
+				array(
+					'style'  => $style,
+					'title'  => (string) $room->name,
+					'url'    => chkm_room_door_url( $room ),
+					'org_id' => chkm_branding_org_id( null, (int) $ws->id ),
+					'texts'  => function ( array $theme, $org ) use ( $room, $ws ) {
+						return chkm_room_poster_texts( $room, $ws, $theme, $org );
+					},
+				),
+				$theme,
+				$paper
+			),
+			'file'    => 'checkmate-' . sanitize_title( $ws->name . ' ' . $room->name ) . '-door-poster',
+		)
+	);
+}
+
+/** The rooms of a workspace (?s=doorposters&ws=ID), each opening its door poster to print or download. */
 function chkm_render_app_door_posters() {
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only.
 	$ws = isset( $_GET['ws'] ) ? chkm_get_workspace( absint( $_GET['ws'] ) ) : null;
@@ -212,21 +328,15 @@ function chkm_render_app_door_posters() {
 		return;
 	}
 	$rooms = chkm_get_rooms( (int) $ws->id );
-	echo '<h1 class="chkm-no-print">' . esc_html__( 'Door QR posters', 'checkmate-checkin' ) . '</h1>';
+	echo '<h1>' . esc_html__( 'Door QR posters', 'checkmate-checkin' ) . '</h1>';
 	chkm_hint( __( 'Put one at each classroom door. When an activity\'s door scan is Optional, a parent who checked in on their phone scans it at the door to mark their children In class. Where the door scan is Required, staff still scan the family\'s pass.', 'checkmate-checkin' ) );
 	if ( ! $rooms ) {
 		echo '<p class="chkm-note">' . esc_html__( 'This workspace has no rooms yet.', 'checkmate-checkin' ) . '</p>';
 		return;
 	}
-	echo '<p class="chkm-no-print"><button type="button" class="chkm-button" onclick="window.print()">' . esc_html__( 'Print', 'checkmate-checkin' ) . '</button></p>';
+	echo '<ul class="chkm-menu-list chkm-door-poster-list">';
 	foreach ( $rooms as $room ) {
-		?>
-		<section class="chkm-door-poster" data-chkm-door-url="<?php echo esc_url( chkm_room_door_url( $room ) ); ?>">
-			<p class="chkm-door-poster-ws"><?php echo esc_html( $ws->name ); ?></p>
-			<h2><?php echo esc_html( $room->name ); ?></h2>
-			<div class="chkm-door-poster-qr"><?php echo chkm_qr_svg( chkm_room_door_url( $room ), 300, __( 'QR code of this classroom door', 'checkmate-checkin' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- SVG built from escaped parts. ?></div>
-			<p class="chkm-door-poster-say"><?php esc_html_e( 'Parents: scan with the CheckMate app to tell us your children are in class.', 'checkmate-checkin' ); ?></p>
-		</section>
-		<?php
+		echo '<li data-chkm-door-url="' . esc_url( chkm_room_door_url( $room ) ) . '"><a class="chkm-menu-row" href="' . esc_url( chkm_room_poster_url( $room ) ) . '" target="_blank" rel="noopener"><span class="dashicons dashicons-format-image" aria-hidden="true"></span><span class="chkm-menu-label">' . esc_html( $room->name ) . '</span></a></li>';
 	}
+	echo '</ul>';
 }

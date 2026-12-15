@@ -51,10 +51,14 @@ def test_parent_confirms_in_class_with_the_door_qr(visitor, fx):
 
         coordinator = visitor('phone', user='jordan')
         page = coordinator.go('/checkmate/app/?s=doorposters&ws=%d' % fx['kids_ws'])
-        posters = page.locator('.chkm-door-poster')
+        posters = page.locator('.chkm-door-poster-list li')
         assert posters.count() == len(fx['rooms']), 'one poster per room'
-        url = page.locator('.chkm-door-poster[data-chkm-door-url*="room=%s&"]' % room).get_attribute('data-chkm-door-url')
-        assert posters.first.locator('svg').count() == 1
+        url = page.locator('.chkm-door-poster-list li[data-chkm-door-url*="room=%s&"]' % room).get_attribute('data-chkm-door-url')
+        # Each room's poster is the themed poster page, like the sign-up poster: logo, pictures, QR.
+        poster = coordinator.go(posters.first.locator('a').get_attribute('href'))
+        assert poster.locator('.chkm-poster-tools select[name=theme]').count() == 1
+        assert poster.locator('svg').count() >= 1
+        assert 'Door QR poster' in coordinator.text()
 
         parent = visitor('phone', user='maria')
         page = parent.go('/checkmate/app/?mode=family')
