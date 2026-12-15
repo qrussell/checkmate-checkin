@@ -834,3 +834,41 @@ body.chkm-app {
 	font-size: 1rem;
 	letter-spacing: 0.06em;
 }
+
+/* Home's family card: the one big button for what to do now. */
+.chkm-family-card .chkm-family-action {
+	margin: 10px 0;
+	font-size: 1.15rem;
+}
+
+.chkm-family-door {
+	margin: 0;
+}
+
+/* Coming up: other days' activities, folded under today's. */
+.chkm-coming-up > summary h2 {
+	display: inline;
+}
+
+/* Staff Check out: one card per family, how many children in a badge. */
+.chkm-out-families .chkm-roster-head .chkm-tile-count {
+	min-width: 2em;
+	padding: 2px 8px;
+	border-radius: 999px;
+	background: var(--chkm-out);
+	color: var(--chkm-out-ink);
+	font-weight: 800;
+	text-align: center;
+}
+
+.chkm-out-kids {
+	color: var(--chkm-muted, #555);
+}
+
+.chkm-activity-settings {
+	margin-top: 8px;
+}
+
+.chkm-roster-alert {
+	margin-top: 24px;
+}

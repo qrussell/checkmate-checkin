@@ -48,14 +48,19 @@ if ( in_array( $chkm_state['screen'], array( 'workspaces', 'activities' ), true 
 	<header class="chkm-app-bar">
 		<a class="chkm-app-title<?php echo '' !== $chkm_brand['logo'] ? ' chkm-app-title-logo' : ''; ?>" href="<?php echo esc_url( chkm_app_url() ); ?>"><?php chkm_brand_logo( $chkm_brand, '#ffffff' === $chkm_brand['header_ink'] ? 'chkm-logo-plate' : '' ); ?><?php echo $chkm_brand['show_name'] ? '<span>' . esc_html( $chkm_org_name ) . '</span>' : ''; ?></a>
 		<span class="chkm-app-bar-end">
-		<?php chkm_theme_switch( true ); ?>
+		<?php
+		if ( $chkm_state['station'] || ! is_user_logged_in() ) {
+			// Signed in, Appearance and Account are in Menu.
+			chkm_theme_switch( true );
+		}
+		?>
 		<?php if ( $chkm_state['station'] ) : ?>
 			<?php if ( ! empty( $chkm_state['station']->handover ) ) : ?>
 				<a class="chkm-app-exit chkm-app-back-staff" href="<?php echo esc_url( chkm_app_url( array( 's' => 'exit' ) ) ); ?>"><span class="dashicons dashicons-lock" aria-hidden="true"></span> <?php esc_html_e( 'Back to staff', 'checkmate-checkin' ); ?></a>
 			<?php else : ?>
 				<a class="chkm-app-exit" href="<?php echo esc_url( chkm_app_url( array( 's' => 'exit' ) ) ); ?>"><?php esc_html_e( 'Station', 'checkmate-checkin' ); ?>: <?php echo esc_html( $chkm_state['station']->label ); ?></a>
 			<?php endif; ?>
-		<?php elseif ( is_user_logged_in() ) : ?>
+		<?php elseif ( is_user_logged_in() && count( $chkm_state['menu'] ) < 2 ) : ?>
 			<a class="chkm-app-account" href="<?php echo esc_url( chkm_account_url() ); ?>"><?php esc_html_e( 'Account', 'checkmate-checkin' ); ?></a>
 		<?php endif; ?>
 		</span>

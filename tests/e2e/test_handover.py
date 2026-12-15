@@ -25,8 +25,11 @@ def test_staff_hand_their_phone_to_a_parent_at_the_door(visitor, fx):
     sql("UPDATE wp_chkm_events SET door_check = 1 WHERE id = %d" % fx['sunday'])
     v = visitor('phone', user='sam')
     page = v.go('/checkmate/app/?s=checkin&event=%d&chkm_view=roster' % fx['sunday'])
-    page.locator('select[name=room_id]').select_option(str(fx['rooms']['Elementary']))
-    v.submit(page.locator('.chkm-door-bar button').first)
+    # Choosing the room saves it: no Set button to find.
+    with page.expect_navigation():
+        page.locator('select[name=room_id]').select_option(str(fx['rooms']['Elementary']))
+    page.wait_for_load_state('networkidle')
+    assert page.locator('select[name=room_id]').input_value() == str(fx['rooms']['Elementary'])
 
     page = v.go('/checkmate/app/?s=checkin&event=%d' % fx['sunday'])
     v.submit(page.locator('a', has_text='Hand to a parent'))
@@ -114,6 +117,7 @@ def test_lobby_kiosk_qr_then_door_scan_of_the_parents_phone(visitor, fx):
     # At the door, staff scan (or type) the code and receive Kai.
     door = visitor('phone', user='jordan')
     page = door.go('/checkmate/app/?s=checkin&event=%d&mode=serve' % fx['sunday'])
+    page.locator('details.chkm-other-ways').evaluate('d => d.open = true')  # Typing a code, under Scan's fallback.
     form = page.locator('form:has(input[name=code][type=text])').first
     form.locator('input[name=code]').fill(code)
     door.submit(form.locator('button[type=submit]'))
@@ -122,6 +126,7 @@ def test_lobby_kiosk_qr_then_door_scan_of_the_parents_phone(visitor, fx):
 
     # The same code no longer works: a photo of it can't let anyone in again.
     page = door.go('/checkmate/app/?s=checkin&event=%d&mode=serve' % fx['sunday'])
+    page.locator('details.chkm-other-ways').evaluate('d => d.open = true')  # Typing a code, under Scan's fallback.
     form = page.locator('form:has(input[name=code][type=text])').first
     form.locator('input[name=code]').fill(code)
     door.submit(form.locator('button[type=submit]'))

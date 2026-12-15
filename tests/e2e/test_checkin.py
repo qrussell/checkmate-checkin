@@ -61,7 +61,7 @@ def test_staff_check_out_needs_the_right_pickup_code(visitor, fx):
     assert code
 
     staff = visitor('tablet', user='sam')
-    roster = '/checkmate/app/?s=checkin&event=%d&chkm_view=roster' % fx['sunday']
+    roster = '/checkmate/app/?s=checkin&event=%d&chkm_view=checkout' % fx['sunday']
 
     def check_out_noah(typed):
         page = staff.go(roster)

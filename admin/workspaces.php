@@ -1547,6 +1547,10 @@ function chkm_render_workspace_rooms_tab( $ws ) {
 		</p>
 		<p class="description"><?php esc_html_e( 'Type a new room in the empty row at the bottom. Nothing changes until you press Save rooms.', 'checkmate-checkin' ); ?></p>
 	</form>
+	<?php if ( $rooms ) : ?>
+		<p><a class="button" href="<?php echo esc_url( chkm_door_posters_url( (int) $ws->id ) ); ?>"><?php esc_html_e( 'Print door QR posters', 'checkmate-checkin' ); ?></a></p>
+		<p class="description"><?php esc_html_e( 'One QR per room, for the classroom door. Where an activity\'s door scan is Optional, parents scan it to mark their children In class.', 'checkmate-checkin' ); ?></p>
+	<?php endif; ?>
 	<?php chkm_rows_form_script(); ?>
 	<?php
 }

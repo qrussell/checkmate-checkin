@@ -29,16 +29,28 @@ def no_code(item):
         box.check()
 
 
-def test_whos_here_rows_open_from_the_name(visitor, fx):
+def test_whos_here_check_out_opens_the_family(visitor, fx):
     checked_in_diaz(visitor, fx)
     staff = visitor('phone', user='sam')
     page = staff.go('/checkmate/app/?s=checkin&event=%d&chkm_view=roster' % fx['sunday'])
     item = page.locator('.chkm-roster-item', has_text='Leo Diaz').first
     assert item.locator('summary.chkm-roster-head strong').inner_text() == 'Leo Diaz'
-    out = item.locator('summary', has_text='Check out')
+    out = item.locator('a', has_text='Check out')
     assert not out.is_visible(), 'a row starts folded: just the name'
     item.locator('summary.chkm-roster-head').click()
-    assert out.is_visible()
+    staff.submit(out)
+    assert 'chkm_view=checkout' in page.url
+    family = page.locator('#chkm-out-%d' % fx['diaz'])
+    assert family.locator('details').evaluate('d => d.open'), "the child's family opens, ready to check out"
+    ticked = family.locator('input[name="checkin_ids[]"]:checked')
+    assert ticked.count() == 2, 'brothers and sisters are ticked together'
+
+
+def family_card(staff, fx):
+    page = staff.go('/checkmate/app/?s=checkin&event=%d&chkm_view=checkout' % fx['sunday'])
+    item = page.locator('#chkm-out-%d' % fx['diaz'])
+    item.locator('details.chkm-roster-row').evaluate('d => d.open = true')
+    return item
 
 
 def test_staff_pick_who_is_picking_up(visitor, fx):
@@ -46,10 +58,7 @@ def test_staff_pick_who_is_picking_up(visitor, fx):
     try:
         checked_in_diaz(visitor, fx)
         staff = visitor('phone', user='sam')
-        page = staff.go('/checkmate/app/?s=checkin&event=%d&chkm_view=roster' % fx['sunday'])
-        item = page.locator('.chkm-roster-item', has_text='Leo Diaz').first
-        item.locator('details.chkm-roster-row').evaluate('d => d.open = true')
-        item.locator('summary', has_text='Check out').click()
+        item = family_card(staff, fx)
         pick = item.locator('select[name="signature_pick"]')
         assert pick.is_visible()
         options = pick.locator('option').all_inner_texts()
@@ -58,17 +67,17 @@ def test_staff_pick_who_is_picking_up(visitor, fx):
         other = item.locator('input[name="signature"]')
         assert not other.is_visible(), 'the name box waits for Someone else'
 
-        # Leo goes home with his grandmother: one pick, no typing.
+        # Leo goes home with his grandmother: untick Sofia, one pick, no typing.
+        item.locator('label.chkm-person-choice', has_text='Sofia Diaz').locator('input').uncheck()
         pick.select_option('Rosa Diaz')
         no_code(item)
         staff.submit(item.get_by_role('button', name='Check out').last)
         assert last_checkout('Leo Diaz') == 'Rosa Diaz (by Sam Okafor)'
+        assert last_checkout('Sofia Diaz') is None or 'Rosa' not in last_checkout('Sofia Diaz')
 
         # Sofia goes with a neighbour: Someone else, then the name.
-        page = staff.go('/checkmate/app/?s=checkin&event=%d&chkm_view=roster' % fx['sunday'])
-        item = page.locator('.chkm-roster-item', has_text='Sofia Diaz').first
-        item.locator('details.chkm-roster-row').evaluate('d => d.open = true')
-        item.locator('summary', has_text='Check out').click()
+        item = family_card(staff, fx)
+        assert item.locator('input[name="checkin_ids[]"]').count() == 1, 'only Sofia is left'
         item.locator('select[name="signature_pick"]').select_option('other')
         other = item.locator('input[name="signature"]')
         assert other.is_visible()
@@ -79,3 +88,13 @@ def test_staff_pick_who_is_picking_up(visitor, fx):
         assert last_checkout('Sofia Diaz') == 'Nina Neighbor (by Sam Okafor)'
     finally:
         sql("DELETE FROM wp_chkm_authorized_adults WHERE household_id = %d AND name = 'Rosa Diaz'" % fx['diaz'])
+
+
+def test_staff_check_out_siblings_together(visitor, fx):
+    checked_in_diaz(visitor, fx)
+    staff = visitor('phone', user='sam')
+    item = family_card(staff, fx)
+    no_code(item)
+    staff.submit(item.get_by_role('button', name='Check out').last)
+    assert last_checkout('Leo Diaz') == last_checkout('Sofia Diaz') == 'Maria Diaz (by Sam Okafor)'
+    assert 'Leo Diaz' in staff.text() and 'Sofia Diaz' in staff.text()

@@ -117,6 +117,8 @@ Your family card is at the top of **Home**, and larger on **My pass**. It shows 
 
 Under the code, everyone checked in today is listed with where they are: **Checked in, not in class yet**, **In class · Elementary**, or **Picked up**.
 
+On **Home**, the card also has the one button you need right now. On the day of a kids' activity, before you check in, a green **Check in Leo and Sofia** opens the activity with your children ready to tick. While they are checked in, a yellow **Check out** opens the activity's Check out box. Where your church lets parents confirm at the door, **At the door? Scan the classroom QR** opens the camera (see [At the classroom door](#when-you-are-signed-in)). **Home** lists today's activities first; activities on other days are under **Coming up**.
+
 <img src="images/member-pass.png" alt="My pass: the household's QR code and code CGWXJS" width="300">
 
 **To check in**, show the household QR code to the attendant. They scan it, see your children, tick who is here and tap **Check in**. At a station without an attendant, tap **Scan a pass** and hold your phone up to the tablet's camera, or type the code shown under the QR code.
@@ -153,7 +155,11 @@ Tick who is checking in and tap **Check in**. When you leave, the **Check out** 
 
 At a kids' activity you see which room each child goes to, and a **pickup code**. You need the pickup code to collect your children. With notifications on, it arrives on your phone as a notification. Without them, we email it to you, so you can find it again later, and text it too if you chose text messages under Household. While your children are checked in, the code also shows at the top of **Home** and **My pass** in the app, and on your account page. Tap **Share code** to send it to whoever picks them up.
 
-**At the classroom door.** At many kids' activities a staff member receives your children at the classroom door, by scanning your pass or finding them on their list. Until then your children show **Staff check at the door** on the check-in page; afterwards they show **Received in class**, and you hear that they arrived (see [Notifications on your phone](#notifications-on-your-phone)).
+**At the classroom door.** At many kids' activities a staff member receives your children at the classroom door, by scanning your pass or finding them on their list. Until then your children show **Not in class yet** on the check-in page; afterwards they show **In class**, and you hear that they arrived (see [Notifications on your phone](#notifications-on-your-phone)).
+
+Where the door scan is optional, each classroom door may also have a **door QR poster**. If no teacher is free to scan your pass, tap **At the door? Scan the classroom QR** on **Home** (or scan the poster with your phone's camera), check the names of the children going into that room and tap **They are in class**. Only children checked in to that room are listed. Where the door scan is required, a staff member still scans your pass.
+
+The check-in screen shows your children first. Codes, the guest form and **Check in someone else** are under **Other ways to check in**, and at a kids' activity, checking in an adult is under **Check in an adult too**.
 
 ### With your family code
 
