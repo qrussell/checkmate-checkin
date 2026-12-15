@@ -1,6 +1,6 @@
 # CheckMate roadmap
 
-Last updated 2026-12-14, after the preview 0.1.0-beta.16. Each step ends with a merge request reviewed before merge. Sixteen previews, 0.1.0-beta.1 to 0.1.0-beta.16, were released from 2026-12-07 to 2026-12-14, and everything marked done below is in them; the [changelog](../CHANGELOG.md) lists each preview's changes, and its Unreleased section what the next preview brings. 0.1.0 follows once it has been tried on real devices.
+Last updated 2026-12-15, after the preview 0.1.0-beta.18, with the gaps found by comparing CheckMate with KidCheck, Safehold, Planning Center, Breeze and Brightwheel. Each step ends with a merge request reviewed before merge. Sixteen previews, 0.1.0-beta.1 to 0.1.0-beta.16, were released from 2026-12-07 to 2026-12-14, and everything marked done below is in them; the [changelog](../CHANGELOG.md) lists each preview's changes, and its Unreleased section what the next preview brings. 0.1.0 follows once it has been tried on real devices.
 
 Want something on this list sooner, or something that is missing? See [Reporting issues](CONTRIBUTING.md#asking-for-a-feature).
 
@@ -205,10 +205,21 @@ Activating CheckMate used to create no workspace, activity or rooms, so a new ad
 
 ## Next
 
-| Item | Why |
-|---|---|
-| Short how-to videos (about 30 seconds per job) in the guide and behind the ? hints, and an in-app quick card for volunteers | Training a team in 15 minutes |
-| Check a whole room out at the end of a service (moving a child to another room is in the next preview) | Asked for while walking through a Sunday morning |
+Gaps found on 2026-12-15 by comparing CheckMate with KidCheck, Safehold, Planning Center, Breeze and Brightwheel, in the order they will be built. The first three are in progress.
+
+| Order | Item | Why | Seen in |
+|---|---|---|---|
+| 1 (in progress) | **Check out a whole room** at the end of a service, with a confirmation and a record of who did it | The last children of a session can be closed in one step instead of one family at a time | KidCheck roster check-out, Safehold |
+| 2 (in progress) | **Headcounts**: count people without names (a sanctuary, an adult service, an overflow room), per area and session, with the totals on the Dashboard | Attendance for gatherings where nobody checks in | Planning Center Headcounts (free plan) |
+| 3 (in progress) | **First-time guest follow-up**: who came back, a follow-up status and note per guest, and a "came back" rate on the Dashboard | A first visit is the start of a relationship; leaders want to know who returned | Planning Center Workflows, Safehold new vs returning |
+| 4 | Background check and training dates on roles, with warnings before they expire | Child safety for volunteers | KidCheck, Planning Center |
+| 5 | Lesson and activity logging per child per session, growing into daily notes and photos for parents | Kids, rosters, daycares | Safehold, Brightwheel |
+| 6 | Planning Center and Breeze sync, after the CSV import | Churches that keep their people elsewhere | KidCheck |
+| 7 | Payments for registrations (Stripe) | Paid events: camps, VBS fees, dinners | Breeze, Planning Center, Eventbrite |
+
+Also open: short how-to videos (about 30 seconds per job) and an in-app quick card for volunteers.
+
+Smaller gaps noted, not yet ranked: an add-to-calendar file for registrations, and an API or webhooks for other tools. Daycare billing, immunization records and meal logs are out of scope unless daycares become a main audience.
 
 The items started on 2026-12-09 (Playground demo, permission slips, import, notify a parent, ratios, rooms per role) shipped in 0.1.0-beta.11. Privacy tools, fair limits on shared Wi-Fi and the end-to-end checks in CI shipped by 0.1.0-beta.13, and the quicker phone app in 0.1.0-beta.14.
 
@@ -218,14 +229,9 @@ Ranked roughly by value. Order can change with feedback.
 
 | Item | Helps |
 |---|---|
-| Lesson and activity logging per child per session, growing into daily notes and photos for parents | Kids, rosters |
-| Leader reports: first-time guests who came back, a PDF summary, a view-only link for a pastor or board | Attendance |
-| Background check and training dates on roles, with expiry warnings | Volunteers, kids |
-| Planning Center sync, after the CSV import | All |
-| Payments for registrations (Stripe) | Registration |
+| Leader reports: a PDF summary and a view-only link for a pastor or board | Attendance |
 | Automatic scheduling (fill a month of shifts from availability) | Volunteers |
 | Sign-up sheets with item slots (potluck, carpool) | Sign-up sheets |
-| Follow-up steps for first-time guests | Attendance |
 | Room and resource booking with clash warnings | All |
 | WordPress.org listing: a directory build without the GitHub updater (the directory does not allow one), screenshots and FAQ. Not planned for now: CheckMate stays on GitHub releases with its updater | Found from Plugins → Add New |
 | Hosted, subscription-based portal where each customer is an organization | Organizations that do not run WordPress |
@@ -234,4 +240,3 @@ Ranked roughly by value. Order can change with feedback.
 
 - Sign-up default: open, approval required, or invite-only?
 - Which other label printers should be supported? 0.1.0-beta.13 prints DYMO 30334 and 30252, 4 × 2 inch Zebra and Rollo, and Brother QL 62 mm and 29 mm rolls, through the browser or QZ Tray. (Labels stay optional: see the direction above.)
-- Are payments needed for registrations, or out of scope?
