@@ -40,11 +40,12 @@ define( 'CHKM_CHECKIN_SESSION_SECONDS', 15 * MINUTE_IN_SECONDS );
 /**
  * Whether an event takes check-ins and check-outs now.
  *
- * @param object $event Event row.
+ * @param object   $event Event row.
+ * @param int|null $now   Unix time; now when null.
  * @return bool
  */
-function chkm_checkin_is_open( $event ) {
-	return 'open' === $event->status && ( ! isset( $event->checkin_enabled ) || ! empty( $event->checkin_enabled ) ) && chkm_event_meets_today( $event );
+function chkm_checkin_is_open( $event, $now = null ) {
+	return 'open' === $event->status && ( ! isset( $event->checkin_enabled ) || ! empty( $event->checkin_enabled ) ) && chkm_event_meets_today( $event, $now );
 }
 
 /**
@@ -80,7 +81,7 @@ function chkm_checkin_closed_reason( $event, $now = null ) {
 			wp_date( get_option( 'date_format', 'F j, Y' ), $day->getTimestamp(), $tz )
 		);
 	}
-	return chkm_checkin_is_open( $event ) ? '' : __( 'Check-in for this event is not open.', 'checkmate-checkin' );
+	return chkm_checkin_is_open( $event, $now ) ? '' : __( 'Check-in for this event is not open.', 'checkmate-checkin' );
 }
 
 /**

@@ -1430,7 +1430,7 @@ function chkm_render_checkin_result( $event, array $result, $staff ) {
 	// From a staff screen: which one (Who's here or Check out) to go back to.
 	$back_view = is_string( $staff ) ? $staff : 'roster';
 	$staff     = (bool) $staff;
-	$in = 'check_in' === $result['action'];
+	$in        = 'check_in' === $result['action'];
 	?>
 	<div class="chkm-status chkm-result">
 		<?php if ( $result['names'] ) : ?>

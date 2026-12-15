@@ -929,8 +929,7 @@ function chkm_render_app_station() {
 		),
 		'chkm_checkin_is_open'
 	);
-	?>
-	<?php
+	$serving = 'serve' === chkm_app_current_mode();
 	// Today's activities (and any with people still here) get the big buttons; the rest wait under Coming up.
 	$now   = array();
 	$later = array();
@@ -942,7 +941,7 @@ function chkm_render_app_station() {
 		}
 	}
 	?>
-	<h1><?php echo 'serve' === chkm_app_current_mode() ? esc_html__( 'Today', 'checkmate-checkin' ) : esc_html__( 'Station', 'checkmate-checkin' ); ?></h1>
+	<h1><?php echo $serving ? esc_html__( 'Today', 'checkmate-checkin' ) : esc_html__( 'Station', 'checkmate-checkin' ); ?></h1>
 	<?php if ( ! $now ) : ?>
 		<p class="chkm-note"><?php esc_html_e( 'None of your activities is on today.', 'checkmate-checkin' ); ?></p>
 	<?php else : ?>

@@ -397,7 +397,7 @@ function chkm_door_notify( $event, array $rows ) {
 		$text = chkm_door_received_text( $event->title, $names );
 		$tos  = array();
 		foreach ( chkm_household_user_ids( $hid ) as $user_id ) {
-			if ( (int) $user_id === get_current_user_id() ) {
+			if ( get_current_user_id() === (int) $user_id ) {
 				continue; // A parent who confirmed at the door (or staff who are the parent) already knows.
 			}
 			$user = get_userdata( $user_id );
