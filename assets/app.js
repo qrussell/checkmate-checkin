@@ -150,6 +150,12 @@
 						return;
 					}
 					read( video ).then( function ( raw ) {
+						// A classroom door QR is an address in this app: open it.
+						if ( /[?&]s=door&/.test( String( raw || '' ) ) && 0 === String( raw ).indexOf( window.location.origin + '/' ) ) {
+							close();
+							window.location.href = String( raw );
+							return;
+						}
 						var value = String( raw || '' ).replace( /[^A-Za-z0-9]/g, '' ).toUpperCase();
 						// A one-time door code keeps its DOOR- prefix.
 						var door = /^DOOR([A-Z0-9]{10})$/.exec( value );

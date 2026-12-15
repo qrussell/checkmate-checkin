@@ -502,6 +502,8 @@ function chkm_app_messages() {
 		'station_mode'     => array( false, __( 'You can only set up a station with what you may do yourself.', 'checkmate-checkin' ) ),
 		'station_db'       => array( false, __( 'The station could not be saved. Please try again.', 'checkmate-checkin' ) ),
 		'not_found'        => array( false, __( 'That activity is not open to you here.', 'checkmate-checkin' ) ),
+		'door_in'          => array( true, __( 'Thank you. Your children are marked In class.', 'checkmate-checkin' ) ),
+		'door_none'        => array( false, __( 'Nobody was marked In class. Tick who is going in.', 'checkmate-checkin' ) ),
 		'handover_pin'     => array( false, __( 'Choose a PIN of 4 to 8 digits.', 'checkmate-checkin' ) ),
 		'handover_locked'  => array( false, __( 'Too many wrong PINs. Try again in 15 minutes, or sign in again with your account.', 'checkmate-checkin' ) ),
 		'handover_back'    => array( true, __( 'Your phone is back in staff mode.', 'checkmate-checkin' ) ),
@@ -622,6 +624,12 @@ function chkm_app_state() {
 	} elseif ( 'activities' === $screen && chkm_app_may_manage_activities() ) {
 		// Reached from Coordinator and the Workspaces screen.
 		$screen = 'activities';
+	} elseif ( 'door' === $screen ) {
+		// A classroom door QR (see includes/door-room.php); it checks the QR's key itself.
+		$screen = 'door';
+	} elseif ( 'doorposters' === $screen ) {
+		// From a workspace's Rooms tab; it checks access itself.
+		$screen = 'doorposters';
 	} elseif ( 'checkin' !== $screen && ! isset( $screens[ $screen ] ) ) {
 		$screen = 'home';
 	}
@@ -730,6 +738,12 @@ function chkm_render_app_screen( array $state ) {
 		case 'whoshere':
 			chkm_render_app_whoshere();
 			break;
+		case 'door':
+			chkm_render_app_door();
+			break;
+		case 'doorposters':
+			chkm_render_app_door_posters();
+			break;
 		default:
 			chkm_render_app_home();
 	}
@@ -799,7 +813,13 @@ function chkm_render_app_home() {
 		chkm_render_family_card();
 	}
 	?>
-	<?php chkm_render_ready_checklist( true ); ?>
+	<?php
+	// In My family mode, Home is only the family's: setup, practice and managing are under Serving and Menu.
+	$family_mode = 'family' === chkm_app_current_mode();
+	if ( ! $family_mode ) {
+		chkm_render_ready_checklist( true );
+	}
+	?>
 	<?php chkm_render_push_card(); ?>
 	<?php if ( $spaces ) : ?>
 		<h2><?php esc_html_e( 'My workspaces', 'checkmate-checkin' ); ?></h2>
@@ -836,16 +856,37 @@ function chkm_render_app_home() {
 			<?php endforeach; ?>
 		</ul>
 	<?php endif; ?>
-	<?php chkm_render_practice_home_card(); ?>
-	<?php chkm_render_app_manage_links(); ?>
-	<?php chkm_render_app_user_links(); ?>
-	<h2><?php esc_html_e( 'Check in', 'checkmate-checkin' ); ?></h2>
 	<?php
+	if ( ! $family_mode || chkm_practice_workspaces_for_user() ) {
+		// Practice that is on stays in sight, so it can be ended.
+		chkm_render_practice_home_card();
+	}
+	if ( ! $family_mode ) {
+		chkm_render_app_manage_links();
+		chkm_render_app_user_links();
+	}
 	$events = chkm_app_upcoming_events();
-	if ( $events ) {
-		chkm_render_app_event_list( $events );
+	$today  = array_values( array_filter( $events, 'chkm_event_is_today' ) );
+	$later  = array_values(
+		array_filter(
+			$events,
+			function ( $event ) {
+				return ! chkm_event_is_today( $event );
+			}
+		)
+	);
+	?>
+	<h2><?php esc_html_e( 'Today', 'checkmate-checkin' ); ?></h2>
+	<?php
+	if ( $today ) {
+		chkm_render_app_event_list( $today );
 	} else {
-		echo '<p class="chkm-note">' . esc_html__( 'Nothing is open for check-in right now.', 'checkmate-checkin' ) . '</p>';
+		echo '<p class="chkm-note">' . esc_html__( 'Nothing is on today.', 'checkmate-checkin' ) . '</p>';
+	}
+	if ( $later ) {
+		echo '<details class="chkm-section chkm-coming-up"><summary><h2>' . esc_html__( 'Coming up', 'checkmate-checkin' ) . '</h2></summary>';
+		chkm_render_app_event_list( $later );
+		echo '</details>';
 	}
 }
 
@@ -889,18 +930,36 @@ function chkm_render_app_station() {
 		'chkm_checkin_is_open'
 	);
 	?>
+	<?php
+	// Today's activities (and any with people still here) get the big buttons; the rest wait under Coming up.
+	$now   = array();
+	$later = array();
+	foreach ( $events as $event ) {
+		if ( chkm_event_is_today( $event ) || chkm_event_attendance_counts( $event->id )['here'] ) {
+			$now[] = $event;
+		} else {
+			$later[] = $event;
+		}
+	}
+	?>
 	<h1><?php echo 'serve' === chkm_app_current_mode() ? esc_html__( 'Today', 'checkmate-checkin' ) : esc_html__( 'Station', 'checkmate-checkin' ); ?></h1>
-	<?php if ( ! $events ) : ?>
-		<p class="chkm-note"><?php esc_html_e( 'None of your activities is open for check-in right now.', 'checkmate-checkin' ); ?></p>
+	<?php if ( ! $now ) : ?>
+		<p class="chkm-note"><?php esc_html_e( 'None of your activities is on today.', 'checkmate-checkin' ); ?></p>
 	<?php else : ?>
 		<?php
 		chkm_render_app_event_list(
-			array_values( $events ),
+			$now,
 			function ( $event ) {
 				return chkm_staff_tiles( $event );
 			}
 		);
 		?>
+	<?php endif; ?>
+	<?php if ( $later ) : ?>
+		<details class="chkm-section chkm-coming-up">
+			<summary><h2><?php esc_html_e( 'Coming up', 'checkmate-checkin' ); ?></h2></summary>
+			<?php chkm_render_app_event_list( $later ); ?>
+		</details>
 	<?php endif; ?>
 
 	<?php if ( $spaces ) : ?>

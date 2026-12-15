@@ -101,7 +101,7 @@ For each person you see:
 
 When a family checks a child in on their own phone, with their family code, as a guest or at a self check-in kiosk, nobody on the team has seen the child yet. With **Door check** on (it is on for kids' activities), the staff member at the classroom door checks each of those children in again before letting them in. Children that staff check in themselves count as verified straight away.
 
-**Say which door you are at.** At the top of **Who's here**, choose your room under **I'm at the door of** and tap **Set**. Your phone or tablet remembers it.
+**Say which door you are at.** At the top of **Who's here**, choose your room under **I'm at the door of**. It is saved as soon as you choose it, and your phone or tablet remembers it.
 
 <img src="images/staff-door-bar.png" alt="I'm at the door of: Elementary, the filters Everyone and Not verified at the door (11), and Find a name" width="300">
 
@@ -122,7 +122,7 @@ When you verify a child, their parents hear that the child arrived, in the way e
 Choose the door scan for each activity under **Check-in rules** → **Scan at the classroom door**:
 
 - **Off**: a check-in is all it takes.
-- **Optional**: children count as in class as soon as they are checked in. Staff may still scan them at the door, and Who's here shows "Not scanned at the door (optional)" until they do. Families get no door step and check-out never warns.
+- **Optional**: children count as in class as soon as they are checked in. Staff may still scan them at the door, and Who's here shows "Not scanned at the door (optional)" until they do. Parents can also scan the room's **door QR poster** to mark their children **In class** (print them from **Door QR posters** on the activity's screen, or **Print door QR posters** on the workspace's **Rooms** tab: one page per room). Families get no other door step and check-out never warns.
 - **Required** (the default for kids' activities): children checked in away from the door show **Checked in, not in class yet** until staff scan them at the door.
 
 Kiosks and staff phones at a classroom door count as the door: children checked in there for that room go straight in (see [Hand your phone to a parent](#hand-your-phone-to-a-parent) and, for tablets, **Where is this kiosk?** in [Set up a station](stations.md#set-up-a-station)). A child checked in there for another room still waits for that room's door.
@@ -147,7 +147,7 @@ There are two ways to check a child out of a kids' activity.
 
 ![A staff station after typing a pickup code: Leo and Sofia ticked, then who is picking up and Check out](images/staff-checkout.png)
 
-**From Who's here.** Who's here lists everyone by name; tap a name to open that child's buttons and details. For each child, choose who is picking up under **Picked up by** (the family's parents and the people allowed to pick up are listed, with whoever dropped the child off already chosen; pick **Someone else…** to type a name), type the **Pickup code**, then tap **Check out**. If the parent lost the code, tick **No code: I checked who is picking up another way** only after you have checked who they are, for example against the **May pick up** list and a photo ID.
+**By family.** Tap the yellow **Check out** button (on **Today**, the activity's screen or **Who's here**). Everyone here is listed one card per family, brothers and sisters together, with **Find a name** to narrow the list. Tap the family: every child here is ticked. Untick anyone staying, choose who is picking up under **Picked up by** (the family's parents and the people allowed to pick up are listed, with whoever dropped the children off already chosen; pick **Someone else…** to type a name), type the **Pickup code**, then tap **Check out** once for all of them. If the parent lost the code, tick **No code: I checked who is picking up another way** only after you have checked who they are, for example against the **May pick up** list and a photo ID. The **Check out** button on a child's row in **Who's here** opens that child's family the same way.
 
 <img src="images/staff-whos-here-pickup.png" alt="Check out opened on Leo Diaz's row: Picked up by shows Maria Diaz already chosen, then the pickup code, No code, the not-allowed-list tick and Check out" width="300">
 

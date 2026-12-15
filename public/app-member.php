@@ -101,7 +101,7 @@ function chkm_render_app_pass() {
  * an activity open today, newest last.
  *
  * @param int $household_id Household id.
- * @return array<int, array{name: string, event: object, status: string, room: string, code: string}>
+ * @return array<int, array{name: string, event: object, status: string, room: string, code: string, door: bool}>
  *         status: waiting (checked in, not in class yet), in_class (received
  *         at the door), checked_in (no door check), picked_up.
  */
@@ -146,6 +146,8 @@ function chkm_household_today( $household_id ) {
 			'status' => $status,
 			'room'   => $room ? (string) $room->name : '',
 			'code'   => 'picked_up' === $status ? '' : (string) $row->pickup_code,
+			// Not in class yet where parents may confirm it with the room's door QR.
+			'door'   => 'picked_up' !== $status && 'waiting' === (string) $row->door_status && 'optional' === chkm_event_door_mode( $event ),
 		);
 	}
 	return array_values( $out );
@@ -170,6 +172,121 @@ function chkm_today_status_label( $status, $room ) {
 	}
 	/* translators: %s: room name */
 	return '' !== $room ? sprintf( __( 'Checked in · %s', 'checkmate-checkin' ), $room ) : __( 'Checked in', 'checkmate-checkin' );
+}
+
+/**
+ * What a family can do now, for the big buttons on Home: check in the
+ * children not yet checked in to a children's activity today, check out
+ * those who are here, and confirm at a classroom door.
+ *
+ * @param object $household Household row.
+ * @param array  $today     From chkm_household_today().
+ * @return array{check_in: array<int, array{event: object, names: string[]}>, check_out: object[], door: bool}
+ */
+function chkm_family_actions( $household, array $today ) {
+	$out = array(
+		'check_in'  => array(),
+		'check_out' => array(),
+		'door'      => false,
+	);
+	foreach ( $today as $item ) {
+		if ( 'picked_up' === $item['status'] ) {
+			continue;
+		}
+		$out['door'] = $out['door'] || ! empty( $item['door'] );
+		if ( chkm_self_checkin_allowed( $item['event'] ) ) {
+			$out['check_out'][ (int) $item['event']->id ] = $item['event'];
+		}
+	}
+	$kids = array_filter(
+		chkm_get_household_members( (int) $household->id ),
+		function ( $m ) {
+			return 'child' === $m->member_type;
+		}
+	);
+	if ( ! $kids || ! function_exists( 'chkm_app_upcoming_events' ) ) {
+		return $out;
+	}
+	foreach ( chkm_app_upcoming_events() as $event ) {
+		if ( empty( $event->secure_checkout ) || ! chkm_checkin_is_open( $event ) || ! chkm_event_is_today( $event ) || ! chkm_self_checkin_allowed( $event ) || 'denied' === chkm_event_access( $event ) ) {
+			continue;
+		}
+		$here  = chkm_open_checkins_by_member( chkm_get_open_checkins( $event->id ) );
+		$names = array();
+		foreach ( $kids as $kid ) {
+			if ( ! isset( $here[ (int) $kid->id ] ) ) {
+				$names[] = (string) $kid->first_name;
+			}
+		}
+		if ( $names ) {
+			$out['check_in'][ (int) $event->id ] = array(
+				'event' => $event,
+				'names' => $names,
+			);
+		}
+	}
+	return $out;
+}
+
+/**
+ * A list of first names in words: "Leo", "Leo and Sofia", "Leo, Sofia and Mia".
+ *
+ * @param string[] $names Names.
+ * @return string
+ */
+function chkm_names_in_words( array $names ) {
+	$names = array_values( $names );
+	if ( count( $names ) < 2 ) {
+		return (string) ( $names[0] ?? '' );
+	}
+	$last = array_pop( $names );
+	/* translators: 1: names separated by commas, 2: last name */
+	return sprintf( __( '%1$s and %2$s', 'checkmate-checkin' ), implode( ', ', $names ), $last );
+}
+
+/**
+ * The big buttons of the family card on Home.
+ *
+ * @param array $actions From chkm_family_actions().
+ * @param bool  $top     The check-in buttons (above the QR) or the rest (below).
+ */
+function chkm_render_family_actions( array $actions, $top ) {
+	$link = function ( $event, $hash = '' ) {
+		return chkm_app_url(
+			array(
+				's'     => 'checkin',
+				'event' => (int) $event->id,
+			)
+		) . $hash;
+	};
+	if ( $top ) {
+		foreach ( $actions['check_in'] as $item ) {
+			/* translators: 1: children's first names, 2: activity */
+			$label = count( $actions['check_in'] ) > 1 ? sprintf( __( 'Check in %1$s · %2$s', 'checkmate-checkin' ), chkm_names_in_words( $item['names'] ), $item['event']->title ) : sprintf( /* translators: %s: children's first names */ __( 'Check in %s', 'checkmate-checkin' ), chkm_names_in_words( $item['names'] ) );
+			echo '<a class="chkm-button chkm-button-in chkm-family-action" href="' . esc_url( $link( $item['event'] ) ) . '">' . esc_html( $label ) . '</a>';
+		}
+		return;
+	}
+	if ( $actions['door'] ) {
+		$url  = chkm_app_url();
+		$args = array();
+		wp_parse_str( (string) wp_parse_url( $url, PHP_URL_QUERY ), $args );
+		?>
+		<form method="get" action="<?php echo esc_url( strtok( $url, '?' ) ); ?>" class="chkm-family-door">
+			<?php foreach ( $args as $key => $value ) : ?>
+				<input type="hidden" name="<?php echo esc_attr( (string) $key ); ?>" value="<?php echo esc_attr( is_scalar( $value ) ? (string) $value : '' ); ?>">
+			<?php endforeach; ?>
+			<input type="hidden" name="s" value="door">
+			<input type="hidden" name="code" value="">
+			<button type="button" class="chkm-button chkm-button-secondary chkm-scan-pass chkm-family-action" hidden><span class="dashicons dashicons-camera" aria-hidden="true"></span> <?php esc_html_e( 'At the door? Scan the classroom QR', 'checkmate-checkin' ); ?></button>
+		</form>
+		<?php
+	}
+	foreach ( $actions['check_out'] as $event ) {
+		/* translators: %s: activity */
+		$label = count( $actions['check_out'] ) > 1 ? sprintf( __( 'Check out · %s', 'checkmate-checkin' ), $event->title ) : __( 'Check out', 'checkmate-checkin' );
+		echo '<a class="chkm-button chkm-button-out chkm-family-action" href="' . esc_url( $link( $event, '#chkm-family-checkout' ) ) . '">' . esc_html( $label ) . '</a>';
+	}
 }
 
 /**
@@ -205,11 +322,17 @@ function chkm_render_family_card( $full = false ) {
 			$pickups[ $key ]['names'][] = $item['name'];
 		}
 	}
-	$name = '' !== $household->household_name ? $household->household_name : __( 'My household', 'checkmate-checkin' );
-	$size = $full ? 260 : 176;
+	$name    = '' !== $household->household_name ? $household->household_name : __( 'My household', 'checkmate-checkin' );
+	$size    = $full ? 260 : 176;
+	$actions = $full ? null : chkm_family_actions( $household, $today );
 	?>
 	<section class="chkm-family-card<?php echo $full ? ' chkm-family-card-full' : ''; ?>" aria-label="<?php esc_attr_e( 'My pass', 'checkmate-checkin' ); ?>">
 		<p class="chkm-family-card-name"><?php echo esc_html( $name ); ?></p>
+		<?php
+		if ( $actions ) {
+			chkm_render_family_actions( $actions, true );
+		}
+		?>
 		<?php if ( $pickups && ! $waiting ) : ?>
 			<?php foreach ( $pickups as $item ) : ?>
 				<?php
@@ -258,6 +381,7 @@ function chkm_render_family_card( $full = false ) {
 			</ul>
 		<?php endif; ?>
 		<?php if ( ! $full ) : ?>
+			<?php chkm_render_family_actions( $actions, false ); ?>
 			<p><a class="chkm-button chkm-button-secondary" href="<?php echo esc_url( chkm_app_url( array( 's' => 'pass' ) ) ); ?>"><?php esc_html_e( 'Show full screen', 'checkmate-checkin' ); ?></a></p>
 		<?php else : ?>
 			<?php

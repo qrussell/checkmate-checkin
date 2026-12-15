@@ -558,6 +558,31 @@ function chkm_event_meets_today( $event, $now = null ) {
 }
 
 /**
+ * Whether an activity happens today, for what the app puts first: a weekly
+ * activity on its day (or opened for today), a one-off activity from its
+ * start date to its end date. One-off activities without a date count as
+ * today. This only sorts screens; check-in itself stays open by status (see
+ * chkm_checkin_is_open()).
+ *
+ * @param object   $event Event row.
+ * @param int|null $now   Unix time; now when null.
+ * @return bool
+ */
+function chkm_event_is_today( $event, $now = null ) {
+	if ( ! empty( $event->repeat_weekly ) ) {
+		return chkm_event_meets_today( $event, $now );
+	}
+	if ( empty( $event->starts_at ) ) {
+		return true;
+	}
+	$tz    = chkm_site_timezone();
+	$today = chkm_site_today( $now );
+	$start = ( new DateTime( $event->starts_at, new DateTimeZone( 'UTC' ) ) )->setTimezone( $tz )->format( 'Y-m-d' );
+	$end   = empty( $event->ends_at ) ? $start : ( new DateTime( $event->ends_at, new DateTimeZone( 'UTC' ) ) )->setTimezone( $tz )->format( 'Y-m-d' );
+	return $today >= $start && $today <= max( $start, $end );
+}
+
+/**
  * Whether a weekly activity's own schedule has a session today (ignoring
  * Open today).
  *

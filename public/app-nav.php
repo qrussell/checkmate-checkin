@@ -104,6 +104,16 @@ function chkm_app_served_events() {
 			}
 		)
 	);
+	// Who's here is about today: activities on another day drop out unless people are still checked in.
+	$today = array_values(
+		array_filter(
+			$cache,
+			function ( $event ) {
+				return chkm_event_is_today( $event ) || chkm_event_attendance_counts( $event->id )['here'];
+			}
+		)
+	);
+	$cache = $today ? $today : $cache;
 	return $cache;
 }
 

@@ -22,8 +22,9 @@
 		input.addEventListener( 'input', function () {
 			var q = input.value.trim().toLowerCase();
 			list.querySelectorAll( '.chkm-roster-item' ).forEach( function ( item ) {
+				// A family card on Check out carries every name in data-chkm-find.
 				var head = item.querySelector( '.chkm-roster-head strong' );
-				var name = head ? head.textContent.toLowerCase() : '';
+				var name = item.getAttribute( 'data-chkm-find' ) || ( head ? head.textContent.toLowerCase() : '' );
 				item.hidden = '' !== q && -1 === name.indexOf( q );
 			} );
 		} );

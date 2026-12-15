@@ -144,7 +144,7 @@ function chkm_door_received_text( $activity, array $names ) {
 function chkm_door_modes() {
 	return array(
 		0 => __( 'Off: a check-in is all it takes', 'checkmate-checkin' ),
-		2 => __( 'Optional: children count as in class at check-in; staff may still scan them at the door', 'checkmate-checkin' ),
+		2 => __( 'Optional: children count as in class at check-in; staff may still scan them at the door, or parents scan the room\'s door QR', 'checkmate-checkin' ),
 		1 => __( 'Required: children checked in away from the door wait until staff scan them at the door', 'checkmate-checkin' ),
 	);
 }
@@ -397,6 +397,9 @@ function chkm_door_notify( $event, array $rows ) {
 		$text = chkm_door_received_text( $event->title, $names );
 		$tos  = array();
 		foreach ( chkm_household_user_ids( $hid ) as $user_id ) {
+			if ( (int) $user_id === get_current_user_id() ) {
+				continue; // A parent who confirmed at the door (or staff who are the parent) already knows.
+			}
 			$user = get_userdata( $user_id );
 			$to   = $user ? chkm_received_recipient(
 				chkm_received_choice( $user_id ),
@@ -650,13 +653,13 @@ function chkm_render_door_room_picker( $event, array $rooms, $door_room, array $
 			<input type="hidden" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( (string) $value ); ?>">
 		<?php endforeach; ?>
 		<label><span><?php esc_html_e( 'I\'m at the door of', 'checkmate-checkin' ); ?></span>
-			<select name="room_id">
+			<select name="room_id" onchange="this.form.requestSubmit ? this.form.requestSubmit() : this.form.submit();">
 				<option value="0"><?php esc_html_e( 'Any room', 'checkmate-checkin' ); ?></option>
 				<?php foreach ( $rooms as $room ) : ?>
 					<option value="<?php echo esc_attr( (string) $room->id ); ?>" <?php selected( (int) $door_room, (int) $room->id ); ?>><?php echo esc_html( $room->name ); ?></option>
 				<?php endforeach; ?>
 			</select></label>
-		<button type="submit" class="chkm-button chkm-button-secondary"><?php esc_html_e( 'Set', 'checkmate-checkin' ); ?></button>
+		<noscript><button type="submit" class="chkm-button chkm-button-secondary"><?php esc_html_e( 'Set', 'checkmate-checkin' ); ?></button></noscript>
 	</form>
 	<?php
 }

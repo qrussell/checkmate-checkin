@@ -834,3 +834,80 @@ body.chkm-app {
 	font-size: 1rem;
 	letter-spacing: 0.06em;
 }
+
+/* Home's family card: the one big button for what to do now. */
+.chkm-family-card .chkm-family-action {
+	margin: 10px 0;
+	font-size: 1.15rem;
+}
+
+.chkm-family-door {
+	margin: 0;
+}
+
+/* Coming up: other days' activities, folded under today's. */
+.chkm-coming-up > summary h2 {
+	display: inline;
+}
+
+/* Staff Check out: one card per family, how many children in a badge. */
+.chkm-out-families .chkm-roster-head .chkm-tile-count {
+	min-width: 2em;
+	padding: 2px 8px;
+	border-radius: 999px;
+	background: var(--chkm-out);
+	color: var(--chkm-out-ink);
+	font-weight: 800;
+	text-align: center;
+}
+
+.chkm-out-kids {
+	color: var(--chkm-muted, #555);
+}
+
+.chkm-activity-settings {
+	margin-top: 8px;
+}
+
+.chkm-roster-alert {
+	margin-top: 24px;
+}
+
+/* Classroom door QR posters: one per printed page. */
+.chkm-door-poster {
+	margin: 24px 0;
+	padding: 24px;
+	border: 2px dashed currentColor;
+	border-radius: 16px;
+	text-align: center;
+}
+
+.chkm-door-poster h2 {
+	font-size: 2.4rem;
+	margin: 4px 0 16px;
+}
+
+.chkm-door-poster-qr svg {
+	width: min(300px, 80vw);
+	height: auto;
+}
+
+.chkm-door-poster-say {
+	font-size: 1.2rem;
+	font-weight: 600;
+}
+
+@media print {
+	.chkm-app-doorposters .chkm-app-bar,
+	.chkm-app-doorposters .chkm-app-nav,
+	.chkm-app-doorposters .chkm-mode-switch,
+	.chkm-app-doorposters .chkm-no-print,
+	.chkm-app-doorposters .chkm-hint {
+		display: none !important;
+	}
+
+	.chkm-door-poster {
+		break-after: page;
+		border: 0;
+	}
+}
