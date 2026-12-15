@@ -88,6 +88,11 @@
  *                    wrote, and the group message it belongs to.
  * broadcasts         Group messages (includes/broadcasts.php): workspace,
  *                    audience, text, sender, how many it reached.
+ * headcounts         People counted without names (includes/headcounts.php):
+ *                    one count per area per activity session, who saved it.
+ * followups          Follow-up of first-time guests (includes/followups.php):
+ *                    a status and a staff note per workspace and person key
+ *                    (chkm_person_key()).
  *
  * A weekly activity (repeat_weekly) has a session each week on its start
  * weekday; attendance rows carry the session's date (session_date), so each
@@ -102,7 +107,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** Bump when the schema below changes; chkm_maybe_upgrade() then runs dbDelta. */
-define( 'CHKM_DB_VERSION', '25' );
+define( 'CHKM_DB_VERSION', '26' );
 
 /** Option that holds the id of the organization new events belong to by default. */
 define( 'CHKM_DEFAULT_ORG_OPTION', 'chkm_default_organization_id' );
@@ -120,7 +125,7 @@ function chkm_table( $name ) {
 
 /** Table short names, in creation order. */
 function chkm_table_names() {
-	return array( 'organizations', 'organization_people', 'user_logins', 'invites', 'access_grants', 'stations', 'workspaces', 'workspace_roles', 'workspace_people', 'audit_log', 'households', 'members', 'authorized_adults', 'household_workspaces', 'events', 'attendance', 'slips', 'registrations', 'registration_people', 'rooms', 'room_staff', 'positions', 'assignments', 'blockouts', 'alerts', 'alert_recipients', 'conversations', 'conversation_messages', 'broadcasts' );
+	return array( 'organizations', 'organization_people', 'user_logins', 'invites', 'access_grants', 'stations', 'workspaces', 'workspace_roles', 'workspace_people', 'audit_log', 'households', 'members', 'authorized_adults', 'household_workspaces', 'events', 'attendance', 'slips', 'registrations', 'registration_people', 'rooms', 'room_staff', 'positions', 'assignments', 'blockouts', 'alerts', 'alert_recipients', 'conversations', 'conversation_messages', 'broadcasts', 'headcounts', 'followups' );
 }
 
 /**
@@ -650,6 +655,32 @@ function chkm_schema( $prefix, $collate ) {
   created_at datetime NOT NULL,
   PRIMARY KEY  (id),
   KEY workspace_id (workspace_id)
+) {$collate};",
+		"CREATE TABLE {$t}headcounts (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  workspace_id bigint(20) unsigned NOT NULL,
+  event_id bigint(20) unsigned NOT NULL,
+  session_date date NOT NULL,
+  area varchar(100) NOT NULL,
+  head_count int(10) unsigned NOT NULL DEFAULT 0,
+  counted_by bigint(20) unsigned DEFAULT NULL,
+  counted_name varchar(191) NOT NULL DEFAULT '',
+  created_at datetime NOT NULL,
+  updated_at datetime NOT NULL,
+  PRIMARY KEY  (id),
+  KEY event_session (event_id,session_date),
+  KEY workspace_date (workspace_id,session_date)
+) {$collate};",
+		"CREATE TABLE {$t}followups (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  workspace_id bigint(20) unsigned NOT NULL,
+  person_key varchar(191) NOT NULL,
+  status varchar(20) NOT NULL DEFAULT 'todo',
+  note text NOT NULL,
+  updated_by bigint(20) unsigned DEFAULT NULL,
+  updated_at datetime NOT NULL,
+  PRIMARY KEY  (id),
+  UNIQUE KEY workspace_person (workspace_id,person_key)
 ) {$collate};",
 	);
 }

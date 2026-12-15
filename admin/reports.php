@@ -311,29 +311,49 @@ function chkm_render_workspace_dashboard_tab( $ws ) {
 		</table>
 	<?php endif; ?>
 
-	<h2><?php esc_html_e( 'First-time guests', 'checkmate-checkin' ); ?></h2>
+	<h2 id="chkm-first-time"><?php esc_html_e( 'First-time guests', 'checkmate-checkin' ); ?></h2>
 	<?php if ( ! $sum['newcomers'] ) : ?>
 		<p><?php esc_html_e( 'Nobody checked in here for the first time in these dates.', 'checkmate-checkin' ); ?></p>
 	<?php else : ?>
+		<?php
+		$titles = $deleted;
+		foreach ( $events as $event_id => $event ) {
+			$titles[ $event_id ] = $event->title;
+		}
+		chkm_render_first_time_guests( $ws, $sum['newcomers'], $titles, current_time( 'Y-m-d' ) );
+		?>
+	<?php endif; ?>
+
+	<?php $heads = chkm_get_report_headcounts( (int) $ws->id, $range['from'], $range['to'] ); ?>
+	<?php if ( $heads ) : ?>
+		<h2><?php esc_html_e( 'Headcounts', 'checkmate-checkin' ); ?></h2>
+		<p class="description"><?php esc_html_e( 'People counted without names, by area. Check-ins are counted separately.', 'checkmate-checkin' ); ?></p>
 		<table class="widefat striped chkm-report-table">
 			<thead><tr>
-				<th><?php esc_html_e( 'Name', 'checkmate-checkin' ); ?></th>
-				<th><?php esc_html_e( 'First came', 'checkmate-checkin' ); ?></th>
+				<th><?php esc_html_e( 'Session', 'checkmate-checkin' ); ?></th>
 				<th><?php esc_html_e( 'Activity', 'checkmate-checkin' ); ?></th>
+				<th><?php esc_html_e( 'Areas', 'checkmate-checkin' ); ?></th>
+				<th class="num"><?php esc_html_e( 'Total', 'checkmate-checkin' ); ?></th>
+				<th class="num"><?php esc_html_e( 'Check-ins', 'checkmate-checkin' ); ?></th>
 			</tr></thead>
 			<tbody>
-			<?php foreach ( array_slice( array_reverse( $sum['newcomers'] ), 0, 50 ) as $person ) : ?>
+			<?php foreach ( $heads as $head ) : ?>
+				<?php
+				$areas = array();
+				foreach ( $head['areas'] as $area => $n ) {
+					$areas[] = $area . ' ' . number_format_i18n( $n );
+				}
+				?>
 				<tr>
-					<td><?php echo esc_html( $person['name'] ); ?></td>
-					<td><?php echo esc_html( chkm_report_date( $person['date'] ) ); ?></td>
-					<td><?php echo esc_html( isset( $events[ $person['event_id'] ] ) ? $events[ $person['event_id'] ]->title : ( $deleted[ $person['event_id'] ] ?? '' ) ); ?></td>
+					<td><?php echo esc_html( chkm_report_date( $head['date'] ) ); ?></td>
+					<td><?php echo esc_html( isset( $events[ $head['event_id'] ] ) ? $events[ $head['event_id'] ]->title : ( $deleted[ $head['event_id'] ] ?? '' ) ); ?></td>
+					<td><?php echo esc_html( implode( ' · ', $areas ) ); ?></td>
+					<td class="num"><strong><?php echo esc_html( number_format_i18n( $head['total'] ) ); ?></strong></td>
+					<td class="num"><?php echo esc_html( number_format_i18n( $sum['activities'][ $head['event_id'] ]['by_date'][ $head['date'] ] ?? 0 ) ); ?></td>
 				</tr>
 			<?php endforeach; ?>
 			</tbody>
 		</table>
-		<?php if ( count( $sum['newcomers'] ) > 50 ) : ?>
-			<p class="description"><?php esc_html_e( 'The 50 most recent. The attendance download marks every first-time check-in.', 'checkmate-checkin' ); ?></p>
-		<?php endif; ?>
 	<?php endif; ?>
 
 	<?php if ( $sum['methods'] ) : ?>

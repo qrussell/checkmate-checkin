@@ -155,9 +155,15 @@ There are two ways to check a child out of a kids' activity.
 
 ![Who's here filtered to card 12: the child holding it, ready to check out](images/staff-card-find.png)
 
+**A whole room at the end of a service.** When the last families have gone, tap **Check out a whole room** on **Who's here** (or on the **Check out** list). Choose a room, or **Everyone**, read the names still checked in, tick that they have all left with a parent or an adult allowed to pick them up, and tap **Check out all**. Each check-out is signed *Room check-out by* your name, and the step is written to the workspace **Log**. Children whose family has someone who must not pick them up are never in it: check them out one at a time. A volunteer kept to some rooms closes only those rooms, and you need to be signed in: a shared station can't do it.
+
 Parents who are signed in, and the authorized adults they added who have an account, can also check their own children out from their phone without the code.
 
 A self check-in kiosk never checks anyone out; children leave through staff.
+
+## Counting heads
+
+For a gathering where nobody checks in (the sanctuary, an adult service, an overflow room), tap **Headcount** under the staff buttons on the activity's screen. Type or pick the **Area**, count with the big **+** and **−** buttons (or type the number) and tap **Save count**. Each area has one count per session: saving it again replaces the count, so two people counting don't add the same heads twice. The list below shows this session's counts, who saved each and when, and the total; **Remove** takes a wrong one away. No names are kept. Counts show on the workspace **Dashboard** under **Headcounts**, next to the session's check-ins.
 
 ## Alerts and pickup warnings
 
