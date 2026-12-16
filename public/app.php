@@ -1082,6 +1082,10 @@ function chkm_render_app_coordinator() {
 					<?php foreach ( chkm_event_short_rooms( $event ) as $short ) : ?>
 						<p class="chkm-coord-short"><?php echo esc_html( chkm_short_room_text( $short ) ); ?></p>
 					<?php endforeach; ?>
+					<?php $too_long = $counts['here'] ? chkm_event_overstay_summary( $event ) : ''; ?>
+					<?php if ( '' !== $too_long ) : ?>
+						<p class="chkm-coord-short chkm-coord-overstay"><?php echo esc_html( $too_long ); ?></p>
+					<?php endif; ?>
 				<?php endif; ?>
 				<?php if ( chkm_staff_can_check_out( $event ) && 'open' === $event->status ) : ?>
 					<a class="chkm-button chkm-button-out chkm-coord-out" href="

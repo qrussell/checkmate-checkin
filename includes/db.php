@@ -43,7 +43,10 @@
  *                    edited or removed. A check-out row points at its check-in
  *                    (checkin_id); a check-in with no check-out is "here".
  *                    Children checked in at a secure event carry the pickup
- *                    code needed to check them out.
+ *                    code needed to check them out, and parent_location
+ *                    where the parent said they would be (includes/
+ *                    parent-location.php). events.time_limit flags children
+ *                    here too long (includes/time-limits.php).
  * slips              Signed permission slips: who signed for which child,
  *                    for which activity, and a hash of the slip's text, so a
  *                    changed slip is signed again. attendance.slip says how
@@ -117,7 +120,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** Bump when the schema below changes; chkm_maybe_upgrade() then runs dbDelta. */
-define( 'CHKM_DB_VERSION', '28' );
+define( 'CHKM_DB_VERSION', '29' );
 
 /** Option that holds the id of the organization new events belong to by default. */
 define( 'CHKM_DEFAULT_ORG_OPTION', 'chkm_default_organization_id' );
@@ -395,6 +398,8 @@ function chkm_schema( $prefix, $collate ) {
   price_cents int(10) unsigned NOT NULL DEFAULT 0,
   screening_questions text NULL,
   slip_text text NULL,
+  time_limit smallint(5) unsigned NOT NULL DEFAULT 0,
+  ask_location tinyint(1) NOT NULL DEFAULT 0,
   created_by bigint(20) unsigned DEFAULT NULL,
   created_at datetime NOT NULL,
   updated_at datetime NOT NULL,
@@ -436,6 +441,7 @@ function chkm_schema( $prefix, $collate ) {
   slip varchar(10) NOT NULL DEFAULT '',
   birthdate date DEFAULT NULL,
   grade tinyint(4) DEFAULT NULL,
+  parent_location varchar(100) NOT NULL DEFAULT '',
   created_at datetime NOT NULL,
   PRIMARY KEY  (id),
   UNIQUE KEY client_ref (client_ref),
@@ -987,6 +993,7 @@ function chkm_record_attendance( array $entry ) {
 			'slip'                   => in_array( $entry['slip'] ?? '', array( 'signed', 'on_file', 'staff' ), true ) ? $entry['slip'] : '',
 			'birthdate'              => isset( $entry['birthdate'] ) && preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) $entry['birthdate'] ) ? $entry['birthdate'] : null,
 			'grade'                  => isset( $entry['grade'] ) && '' !== $entry['grade'] ? chkm_sanitize_grade( $entry['grade'] ) : null,
+			'parent_location'        => chkm_clean_parent_location( $entry['parent_location'] ?? '' ),
 			'created_at'             => ! empty( $entry['created_at'] ) ? $entry['created_at'] : current_time( 'mysql', true ),
 		)
 	);

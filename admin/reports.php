@@ -324,6 +324,8 @@ function chkm_render_workspace_dashboard_tab( $ws ) {
 		?>
 	<?php endif; ?>
 
+	<?php chkm_render_not_seen_lately( $ws, current_time( 'Y-m-d' ) ); ?>
+
 	<?php $heads = chkm_get_report_headcounts( (int) $ws->id, $range['from'], $range['to'] ); ?>
 	<?php if ( $heads ) : ?>
 		<h2><?php esc_html_e( 'Headcounts', 'checkmate-checkin' ); ?></h2>

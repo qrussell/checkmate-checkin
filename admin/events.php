@@ -147,6 +147,8 @@ function chkm_handle_save_event() {
 		$raw['secure_checkout'] = ! empty( $post['secure_checkout'] );
 		$raw['door_check']      = chkm_door_mode_value( $post['door_check'] ?? 0 );
 		$raw['checkin_enabled'] = ! empty( $post['checkin_enabled'] );
+		$raw['time_limit']      = $post['time_limit'] ?? 0;
+		$raw['ask_location']    = ! empty( $post['ask_location'] );
 		if ( isset( $post['checkin_mode'] ) ) {
 			$raw['checkin_mode'] = sanitize_key( (string) $post['checkin_mode'] );
 		}
@@ -828,6 +830,10 @@ function chkm_render_event_form( $event, $ws_id = 0 ) {
 								<?php endforeach; ?>
 							</select></p>
 						<p class="description"><?php esc_html_e( 'With an attendant, families\' phones show their pass instead of check-in buttons, and the attendant scans it, chooses who is here and checks them in. At pickup the attendant scans the family\'s pickup code. Families on their phones: families check themselves in and out with the app.', 'checkmate-checkin' ); ?></p>
+						<p><label for="chkm-time-limit"><?php esc_html_e( 'Time limit for children (minutes)', 'checkmate-checkin' ); ?></label><br>
+							<input type="number" id="chkm-time-limit" name="time_limit" class="small-text" min="0" max="<?php echo (int) CHKM_TIME_LIMIT_MAX; ?>" step="1" value="<?php echo esc_attr( ! empty( $event->time_limit ) ? (string) (int) $event->time_limit : '' ); ?>"></p>
+						<p class="description"><?php esc_html_e( 'Optional, such as 120 for childcare during a meeting. Who\'s here and the Coordinator screen warn about a child checked in longer than this. Children still here 15 minutes after the activity\'s end time are flagged too, with or without a limit.', 'checkmate-checkin' ); ?></p>
+						<label><input type="checkbox" name="ask_location" value="1" <?php checked( (int) ( $event->ask_location ?? 0 ), 1 ); ?>> <?php esc_html_e( 'Ask parents where they will be (an optional box at check-in, shown to staff on Who\'s here)', 'checkmate-checkin' ); ?></label><br>
 					<?php endif; ?>
 					<?php if ( ! $has_checkin || ! $has_pickup ) : ?>
 						<p class="description"><?php esc_html_e( 'Rules for modules this workspace has switched off are hidden.', 'checkmate-checkin' ); ?></p>

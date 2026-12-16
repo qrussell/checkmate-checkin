@@ -61,6 +61,8 @@ require_once CHKM_DIR . 'includes/offline.php';
 require_once CHKM_DIR . 'includes/reports.php';
 require_once CHKM_DIR . 'includes/reminders.php';
 require_once CHKM_DIR . 'includes/screening.php';
+require_once CHKM_DIR . 'includes/time-limits.php';
+require_once CHKM_DIR . 'includes/parent-location.php';
 require_once CHKM_DIR . 'includes/door-check.php';
 require_once CHKM_DIR . 'includes/door-room.php';
 require_once CHKM_DIR . 'includes/slips.php';

@@ -147,6 +147,8 @@ Everyone you type is saved to your household, so next time you only tick their n
 
 Tick who is checking in and tap **Check in**. When you leave, the **Check out** box at the top of the same screen lists only who is checked in: tick who is going home and tap **Check out**. When the activity has more than one class, a **Class** list beside each child shows the class we suggest from their age or grade (or the one they went to last time); leave it, or pick another class.
 
+**Where will you be?** Some activities ask where you will be while your children are there, such as "Sanctuary, left side". It is optional; staff see it on their list so they can find you if your phone is off.
+
 **Permission slip.** Some activities ask a parent to sign a permission slip the first time each child comes. Read it in the box under the names, tick **I am the parent or guardian and I agree**, check your name under **Type your full name to sign** and tap **Check in**. You sign once per child for that activity; you are asked again only if the activity changes the slip's text.
 
 <img src="images/member-permission-slip.png" alt="The check-in page with a permission slip under the names: the slip's text, an I agree tick box and the parent's typed name" width="300">

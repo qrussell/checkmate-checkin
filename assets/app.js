@@ -110,6 +110,94 @@
 		} );
 		return reader;
 	};
+	// What a scan read: a classroom door QR (an address in this app) opens it;
+	// a pass, pickup or door code goes into the form's code box and is sent.
+	// Returns whether the scan was used.
+	var useScan = function ( raw, form, before ) {
+		raw = String( raw || '' ).trim();
+		if ( /[?&]s=door&/.test( raw ) && 0 === raw.indexOf( window.location.origin + '/' ) ) {
+			before();
+			window.location.href = raw;
+			return true;
+		}
+		var input = form.querySelector( 'input[name="code"]' );
+		var value = raw.replace( /[^A-Za-z0-9]/g, '' ).toUpperCase();
+		// A one-time door code keeps its DOOR- prefix.
+		var door = /^DOOR([A-Z0-9]{10})$/.exec( value );
+		value = door ? 'DOOR-' + door[ 1 ] : value;
+		if ( ! input || ! value || ( ! door && value.length > 10 ) ) {
+			return false;
+		}
+		before();
+		input.value = value;
+		if ( window.chkmBusy ) {
+			window.chkmBusy.start( form.querySelector( '[type="submit"], button:not([type])' ) );
+		}
+		form.submit();
+		return true;
+	};
+
+	// A USB or Bluetooth barcode scanner types what it reads, very fast, and
+	// presses Enter. On a screen with a Scan button, such a burst is a scan,
+	// wherever the cursor is: typing by hand is never that fast.
+	var scanForms = [];
+	document.querySelectorAll( '.chkm-scan-pass' ).forEach( function ( scan ) {
+		if ( scan.form && scan.form.querySelector( 'input[name="code"]' ) && -1 === scanForms.indexOf( scan.form ) ) {
+			scanForms.push( scan.form );
+		}
+	} );
+	if ( scanForms.length ) {
+		var burst = '';
+		var last = 0;
+		var steady = true;
+		var field = null;
+		var fieldWas = '';
+		var editable = function ( el ) {
+			return el && ( 'INPUT' === el.tagName || 'TEXTAREA' === el.tagName ) && 'value' in el;
+		};
+		document.addEventListener( 'keydown', function ( e ) {
+			if ( e.ctrlKey || e.metaKey || e.altKey ) {
+				return;
+			}
+			var now = Date.now();
+			if ( 'Enter' === e.key ) {
+				var got = burst;
+				var fast = steady && got.length >= 4 && now - last < 100;
+				burst = '';
+				if ( ! fast ) {
+					return;
+				}
+				var form = scanForms[ 0 ];
+				scanForms.forEach( function ( f ) {
+					if ( f.contains( e.target ) ) {
+						form = f;
+					}
+				} );
+				if ( useScan( got, form, function () {} ) ) {
+					e.preventDefault();
+					// Take back what the scanner typed into another box.
+					if ( editable( field ) && field.name !== 'code' ) {
+						field.value = fieldWas;
+					}
+				}
+				return;
+			}
+			if ( 1 !== e.key.length ) {
+				return;
+			}
+			if ( ! burst || now - last > 100 ) {
+				burst = '';
+				steady = true;
+				field = e.target;
+				fieldWas = editable( field ) ? field.value : '';
+			} else if ( now - last > 50 ) {
+				steady = false;
+			}
+			burst += e.key;
+			last = now;
+		}, true );
+	}
+
 	var canScan = !! ( navigator.mediaDevices && navigator.mediaDevices.getUserMedia ) && ( 'BarcodeDetector' in window || !! config.jsqr );
 	document.querySelectorAll( '.chkm-scan-pass' ).forEach( function ( scan ) {
 		if ( ! canScan ) {
@@ -118,7 +206,6 @@
 		scan.hidden = false;
 		scan.addEventListener( 'click', function () {
 			var form = scan.form;
-			var input = form.querySelector( 'input[name="code"]' );
 			var video = document.createElement( 'video' );
 			var overlay = document.createElement( 'div' );
 			var stop = document.createElement( 'button' );
@@ -150,23 +237,7 @@
 						return;
 					}
 					read( video ).then( function ( raw ) {
-						// A classroom door QR is an address in this app: open it.
-						if ( /[?&]s=door&/.test( String( raw || '' ) ) && 0 === String( raw ).indexOf( window.location.origin + '/' ) ) {
-							close();
-							window.location.href = String( raw );
-							return;
-						}
-						var value = String( raw || '' ).replace( /[^A-Za-z0-9]/g, '' ).toUpperCase();
-						// A one-time door code keeps its DOOR- prefix.
-						var door = /^DOOR([A-Z0-9]{10})$/.exec( value );
-						value = door ? 'DOOR-' + door[ 1 ] : value;
-						if ( value && ( door || value.length <= 10 ) ) {
-							close();
-							input.value = value;
-							if ( window.chkmBusy ) {
-								window.chkmBusy.start( form.querySelector( '[type="submit"], button:not([type])' ) );
-							}
-							form.submit();
+						if ( useScan( raw, form, close ) ) {
 							return;
 						}
 						window.setTimeout( look, 200 );

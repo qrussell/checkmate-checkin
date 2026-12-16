@@ -351,3 +351,114 @@ function chkm_render_photo_form( $kind, $row, $name, $return_url ) {
 	</div>
 	<?php
 }
+
+// ---------------------------------------------------------------------------
+// Staff take a photo at check-in
+// ---------------------------------------------------------------------------
+
+/**
+ * Whether staff (or a staff station) may take a photo of a household member
+ * or pickup adult for an activity: photos on, they may check people out
+ * there, someone of that household is checked in to it now (in a room they
+ * may see), and nobody has added a photo yet. A family's own photo is never
+ * replaced by staff; the family can change or remove a staff photo in My
+ * household.
+ *
+ * @param object $event Event row.
+ * @param string $kind  member or adult.
+ * @param object $row   Member or authorized adult row (id, household_id, photo).
+ * @return bool
+ */
+function chkm_staff_may_take_photo( $event, $kind, $row ) {
+	if ( ! chkm_photos_enabled() || ! $row || '' !== (string) $row->photo || empty( $row->household_id ) ) {
+		return false;
+	}
+	if ( ! function_exists( 'chkm_staff_can_check_out' ) || ! chkm_staff_can_check_out( $event ) || chkm_emergency_only( (int) $event->workspace_id ) ) {
+		return false;
+	}
+	$limits = chkm_event_room_limits( $event );
+	foreach ( chkm_get_open_checkins( (int) $event->id ) as $open ) {
+		if ( (int) $open->household_id !== (int) $row->household_id || ! chkm_room_limit_allows( $limits, (int) $open->room_id ) ) {
+			continue;
+		}
+		if ( 'adult' === $kind || (int) $open->member_id === (int) $row->id ) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/**
+ * The Take photo button for one person on Who's here. On a phone or tablet
+ * the camera opens; elsewhere a file can be chosen.
+ *
+ * @param object $event Event row.
+ * @param string $kind  member or adult.
+ * @param object $row   Member or authorized adult row.
+ * @param string $name  The person's name.
+ */
+function chkm_render_take_photo( $event, $kind, $row, $name ) {
+	$id = 'chkm-take-' . ( 'adult' === $kind ? 'a' : 'm' ) . (int) $row->id;
+	chkm_page_script( CHKM_URL . 'assets/take-photo.js?ver=' . CHKM_VERSION . '.' . (int) @filemtime( CHKM_DIR . 'assets/take-photo.js' ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- a missing file just gets no time.
+	?>
+	<form method="post" enctype="multipart/form-data" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-take-photo">
+		<?php chkm_checkin_form_fields( $event, 'chkm_staff_photo' ); ?>
+		<input type="hidden" name="kind" value="<?php echo esc_attr( 'adult' === $kind ? 'adult' : 'member' ); ?>">
+		<input type="hidden" name="id" value="<?php echo esc_attr( (string) (int) $row->id ); ?>">
+		<label for="<?php echo esc_attr( $id ); ?>" class="chkm-chip chkm-take-photo-label">
+			<?php
+			/* translators: %s: the person's name */
+			echo esc_html( sprintf( __( 'Take photo of %s', 'checkmate-checkin' ), $name ) );
+			?>
+		</label>
+		<input type="file" id="<?php echo esc_attr( $id ); ?>" name="photo" accept="image/*" capture="environment" data-chkm-autosubmit class="chkm-take-photo-input">
+		<button type="submit" class="chkm-button chkm-button-secondary chkm-take-photo-save"><?php esc_html_e( 'Save photo', 'checkmate-checkin' ); ?></button>
+	</form>
+	<?php
+}
+
+add_action( 'admin_post_chkm_staff_photo', 'chkm_handle_staff_photo' );
+add_action( 'admin_post_nopriv_chkm_staff_photo', 'chkm_handle_staff_photo' );
+/** Form handler: staff take a photo of a child or pickup adult from Who's here. */
+function chkm_handle_staff_photo() {
+	$post  = wp_unslash( $_POST ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified in chkm_checkin_posted_event().
+	$event = chkm_checkin_posted_event( $post );
+	$kind  = 'adult' === ( $post['kind'] ?? '' ) ? 'adult' : 'member';
+	$row   = chkm_photo_owner_row( $kind, absint( $post['id'] ?? 0 ) );
+	$back  = array( 'chkm_view' => 'roster' );
+	if ( ! chkm_staff_may_take_photo( $event, $kind, $row ) ) {
+		chkm_checkin_redirect( $event, $back + array( 'chkm_photo' => 'denied' ) );
+	}
+	$stored = chkm_store_photo( isset( $_FILES['photo'] ) && is_array( $_FILES['photo'] ) ? $_FILES['photo'] : array() ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.NonceVerification.Missing -- nonce checked by chkm_checkin_posted_event(); file re-encoded by chkm_store_photo().
+	if ( is_wp_error( $stored ) ) {
+		chkm_checkin_redirect( $event, $back + array( 'chkm_photo' => 'failed' ) );
+	}
+	chkm_set_photo( $kind, (int) $row->id, $stored );
+	chkm_log(
+		'photo_taken_by_staff',
+		(int) $event->workspace_id,
+		'household',
+		(int) $row->household_id,
+		array(
+			'kind'  => $kind,
+			'event' => (int) $event->id,
+		)
+	);
+	chkm_checkin_redirect( $event, $back + array( 'chkm_photo' => 'saved' ) );
+}
+
+/**
+ * The notice on Who's here after Take photo.
+ */
+function chkm_render_take_photo_notice() {
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a notice after a redirect.
+	$done = isset( $_GET['chkm_photo'] ) ? sanitize_key( wp_unslash( $_GET['chkm_photo'] ) ) : '';
+	$all  = array(
+		'saved'  => array( true, __( 'Photo saved. The family sees it in My household and can change it.', 'checkmate-checkin' ) ),
+		'failed' => array( false, __( 'The photo could not be saved. Please try again.', 'checkmate-checkin' ) ),
+		'denied' => array( false, __( 'That photo cannot be taken here: the person already has one, or is not checked in now.', 'checkmate-checkin' ) ),
+	);
+	if ( isset( $all[ $done ] ) ) {
+		printf( '<p class="%1$s" role="status">%2$s</p>', $all[ $done ][0] ? 'chkm-ok' : 'chkm-alert', esc_html( $all[ $done ][1] ) );
+	}
+}

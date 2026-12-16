@@ -71,6 +71,7 @@ The station's name shows at the top right. Families:
 
 - type their **family code** (or a registration **confirmation code**) and tap **Continue**, then tick who is checking in and type their name;
 - tap **Scan a pass** and hold up the QR code from their app's **My pass** (works on Android, iPhone, iPad and Firefox; the tablet asks once for permission to use its camera);
+- or hold the pass under a **barcode scanner**: any USB or Bluetooth scanner that reads QR codes (about $25) and types what it reads, plugged into or paired with the tablet. Nothing to set up: on a screen with **Scan**, a scan goes straight in and opens the family, faster than the camera and without camera permission;
 - or, if they are new, fill in **New here? Check in as a guest** with the children's names, their own name and mobile phone.
 
 A kids' check-in gives the family a **pickup code**. On a staff station, typing that pickup code in the same box starts the check-out (see [Checking children out](staff.md#checking-children-out)). A staff station also has a **Who's here** link at the bottom.
