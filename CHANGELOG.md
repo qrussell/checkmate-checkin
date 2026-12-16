@@ -2,7 +2,9 @@
 
 All notable changes to CheckMate. Each version's section is published word for word as the release notes on GitLab and GitHub.
 
-## Unreleased
+## 0.1.0-beta.20 (2026-12-16)
+
+**The twentieth preview of CheckMate 0.1.0**: a quicker welcome desk. Scan family passes with any barcode scanner, see children who have been checked in too long, let staff take a child's photo from Who's here, follow up with people not seen lately, and note where a parent will be during the service. Try it on a test or staging site before you rely on it, or try it in your browser first with the demo at https://checkmate.cielocloud.org. Install it from Plugins → Add New Plugin → Upload Plugin with the `checkmate-checkin.zip` below, or over an earlier preview the same way (WordPress offers to replace the installed version). Sites running a preview are offered 0.1.0 as an update when it is released.
 
 ### New
 * **Barcode scanners at stations.** Any USB or Bluetooth barcode scanner that reads QR codes now works on screens with **Scan**, with nothing to set up: scan a family pass, pickup code or door code and it opens the family, wherever the cursor is. Faster than the camera at a busy welcome desk, and it works on tablets without camera permission.
