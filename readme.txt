@@ -4,7 +4,7 @@ Tags: check-in, event registration, attendance, qr code, kids check-in
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.0-beta.18
+Stable tag: 0.1.0-beta.19
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -79,6 +79,17 @@ English and Spanish (Spain es_ES, and Mexico and Latin America es_MX). CheckMate
 Open the event (or Settings, for the front door code) and use "Make a new secret URL". The old URL and printed QR codes stop working at once; print the new code.
 
 == Changelog ==
+
+= 0.1.0-beta.19 =
+* Preview release of 0.1.0 for testing.
+* Feature: check out a whole room at once at the end of a service.
+* Feature: headcounts for rooms where nobody checks in, shown on the Dashboard.
+* Feature: follow up with first-time guests: who came back, follow-up status and notes.
+* Feature: background check and safety training dates with expiry reminders.
+* Feature: lesson notes and a Today's report for parents.
+* Feature: sync families with Planning Center or Breeze, and send attendance to Breeze.
+* Feature: payment page link with a staff Paid tick, or pay online with Stripe or PayPal.
+* Feature: Add to calendar after registering.
 
 = 0.1.0-beta.18 =
 * Preview release of 0.1.0 for testing.
