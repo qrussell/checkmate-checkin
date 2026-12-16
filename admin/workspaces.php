@@ -2261,8 +2261,14 @@ function chkm_describe_log_entry( $row, array $roles ) {
 			return sprintf( __( 'Removed a headcount: %1$s %2$d.', 'checkmate-checkin' ), $d['area'] ?? '', (int) ( $d['count'] ?? 0 ) );
 		case 'followup_saved':
 			$statuses = chkm_followup_statuses();
+			if ( 'lapsed' === ( $d['list'] ?? '' ) ) {
+				/* translators: %s: follow-up status */
+				return sprintf( __( 'Set the follow-up of someone not seen lately to %s.', 'checkmate-checkin' ), $statuses[ $d['status'] ?? '' ] ?? '' );
+			}
 			/* translators: %s: follow-up status */
 			return sprintf( __( 'Set a first-time guest\'s follow-up to %s.', 'checkmate-checkin' ), $statuses[ $d['status'] ?? '' ] ?? '' );
+		case 'photo_taken_by_staff':
+			return 'adult' === ( $d['kind'] ?? '' ) ? __( 'Took a photo of a pickup adult at check-in.', 'checkmate-checkin' ) : __( 'Took a photo of a family member at check-in.', 'checkmate-checkin' );
 		case 'slip_waived':
 			/* translators: %d: children */
 			return sprintf( _n( 'Checked in %d child without a signed permission slip.', 'Checked in %d children without a signed permission slip.', (int) ( $d['people'] ?? 0 ), 'checkmate-checkin' ), (int) ( $d['people'] ?? 0 ) );

@@ -67,9 +67,10 @@ final class ConversationsTest extends TestCase {
 
 	public function test_group_message_audiences() {
 		$all = chkm_broadcast_audiences();
-		$this->assertSame( array( 'checked_in', 'registrants', 'waitlist', 'volunteers', 'families', 'team' ), array_keys( $all ) );
+		$this->assertSame( array( 'checked_in', 'registrants', 'waitlist', 'volunteers', 'families', 'lapsed', 'team' ), array_keys( $all ) );
 		$this->assertFalse( $all['families']['event'] );
 		$this->assertFalse( $all['team']['event'] );
+		$this->assertFalse( $all['lapsed']['event'] );
 		$this->assertTrue( $all['registrants']['event'] );
 	}
 

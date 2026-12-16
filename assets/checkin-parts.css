@@ -935,3 +935,68 @@ details.chkm-section > summary h2 {
 .chkm-room-uncleared {
 	display: block;
 }
+
+/* Who's here: children here too long, where the parent will be, Take photo. */
+.chkm-overstay-summary {
+	margin: 8px 0;
+}
+
+.chkm-parent-where {
+	margin: 6px 0 0;
+	padding: 4px 8px;
+	border-radius: 6px;
+	background: color-mix(in srgb, var(--chkm-accent, #2f6fde) 10%, transparent);
+	font-weight: 600;
+}
+
+.chkm-parent-location input {
+	width: 100%;
+	max-width: 28rem;
+}
+
+.chkm-parent-location .chkm-note {
+	display: block;
+}
+
+.chkm-take-photo {
+	position: relative;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin: 8px 0;
+}
+
+.chkm-take-photo-label {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	padding: 6px 14px;
+	border: 1px dashed var(--chkm-primary, #2f6fde);
+	border-radius: 999px;
+	color: var(--chkm-primary, #2f6fde);
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.chkm-take-photo-label::before {
+	content: "\1F4F7";
+	margin-right: 6px;
+}
+
+.chkm-take-photo-input {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	opacity: 0;
+	pointer-events: none;
+}
+
+.chkm-take-photo-input:focus-visible + .chkm-take-photo-save,
+.chkm-take-photo-label:focus-within {
+	outline: 2px solid var(--chkm-primary, #2f6fde);
+}
+
+.chkm-take-photo-auto .chkm-take-photo-save:not(.is-busy) {
+	display: none;
+}

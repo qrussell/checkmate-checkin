@@ -67,7 +67,11 @@ function chkm_event_statuses() {
  *                            chkm_reminder_choices()), screening_questions (typed
  *                            text, see chkm_parse_screening_questions()),
  *                            slip_text (a permission slip parents sign at
- *                            check-in, '' for none; see includes/slips.php).
+ *                            check-in, '' for none; see includes/slips.php),
+ *                            time_limit (minutes, 0 for none; see
+ *                            includes/time-limits.php), ask_location (ask
+ *                            where the parent will be; see
+ *                            includes/parent-location.php).
  * @param \DateTimeZone $tz   The site's time zone, for the dates.
  * @return array|false Column values, or false without a title.
  */
@@ -118,6 +122,8 @@ function chkm_sanitize_event( array $data, \DateTimeZone $tz ) {
 		'reminder_hours'         => isset( chkm_reminder_choices()[ (int) ( $data['reminder_hours'] ?? 0 ) ] ) ? (int) ( $data['reminder_hours'] ?? 0 ) : 0,
 		'screening_questions'    => wp_json_encode( chkm_parse_screening_questions( (string) ( $data['screening_questions'] ?? '' ) ) ),
 		'slip_text'              => mb_substr( trim( sanitize_textarea_field( (string) ( $data['slip_text'] ?? '' ) ) ), 0, 4000 ),
+		'time_limit'             => chkm_clean_time_limit( $data['time_limit'] ?? 0 ),
+		'ask_location'           => (int) ! empty( $data['ask_location'] ),
 	);
 	if ( array_key_exists( 'checkin_mode', $data ) ) {
 		$mode                  = (string) $data['checkin_mode'];

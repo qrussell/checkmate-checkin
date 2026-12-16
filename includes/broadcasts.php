@@ -7,9 +7,9 @@
  * includes/conversations.php), so a family's reply stays between it and the
  * staff; nobody sees who else got it. Audiences: families of everyone checked
  * in to an activity now, everyone registered for an activity (with or
- * without its waitlist), every family of the workspace, volunteers on an
- * activity's upcoming schedule, and the team (posted to the team
- * conversation).
+ * without its waitlist), every family of the workspace, families not seen
+ * lately (includes/followups.php), volunteers on an activity's upcoming
+ * schedule, and the team (posted to the team conversation).
  *
  * Delivery: an app notification, else an email; never a text (texts are for
  * urgent messages). Someone who muted the workspace's group messages is not
@@ -51,6 +51,10 @@ function chkm_broadcast_audiences() {
 		),
 		'families'    => array(
 			'label' => __( 'Every family of this workspace', 'checkmate-checkin' ),
+			'event' => false,
+		),
+		'lapsed'      => array(
+			'label' => __( 'Families not seen lately (see the Dashboard)', 'checkmate-checkin' ),
 			'event' => false,
 		),
 		'team'        => array(
@@ -158,6 +162,13 @@ function chkm_broadcast_targets( $workspace, $audience, $event = null ) {
 			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names from chkm_table().
 			$ids = (array) $wpdb->get_col( $wpdb->prepare( "SELECT household_id FROM {$hw} WHERE workspace_id = %d UNION SELECT household_id FROM {$at} WHERE workspace_id = %d AND household_id IS NOT NULL UNION SELECT household_id FROM {$rg} WHERE workspace_id = %d AND household_id IS NOT NULL", $ws_id, $ws_id, $ws_id ) );
 			foreach ( $ids as $hid ) {
+				if ( chkm_get_household( (int) $hid ) ) {
+					$add( array( 'household_id' => (int) $hid ) );
+				}
+			}
+			break;
+		case 'lapsed':
+			foreach ( chkm_lapsed_household_ids( $ws_id, chkm_site_today() ) as $hid ) {
 				if ( chkm_get_household( (int) $hid ) ) {
 					$add( array( 'household_id' => (int) $hid ) );
 				}

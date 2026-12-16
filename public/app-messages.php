@@ -470,7 +470,12 @@ function chkm_render_group_compose() {
 		return;
 	}
 	$audiences = chkm_broadcast_audiences();
-	$events    = array_values(
+	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- which choice to start on, from a link.
+	$pick    = isset( $_GET['audience'] ) ? sanitize_key( wp_unslash( $_GET['audience'] ) ) : '';
+	$pick    = isset( $audiences[ $pick ] ) ? $pick : 'families';
+	$pick_ws = isset( $_GET['ws'] ) ? absint( $_GET['ws'] ) : 0;
+	// phpcs:enable WordPress.Security.NonceVerification.Recommended
+	$events = array_values(
 		array_filter(
 			chkm_get_events( array( 'workspace_ids' => $spaces ) ),
 			function ( $event ) {
@@ -491,14 +496,14 @@ function chkm_render_group_compose() {
 				<select name="workspace_id" required>
 					<?php foreach ( $spaces as $ws_id ) : ?>
 						<?php $ws = chkm_get_workspace( $ws_id ); ?>
-						<option value="<?php echo esc_attr( (string) $ws_id ); ?>"><?php echo esc_html( $ws ? $ws->name : '' ); ?></option>
+						<option value="<?php echo esc_attr( (string) $ws_id ); ?>"<?php selected( $pick_ws, (int) $ws_id ); ?>><?php echo esc_html( $ws ? $ws->name : '' ); ?></option>
 					<?php endforeach; ?>
 				</select></label>
 		<?php endif; ?>
 		<fieldset>
 			<legend><?php esc_html_e( 'Send to', 'checkmate-checkin' ); ?></legend>
 			<?php foreach ( $audiences as $key => $a ) : ?>
-				<label class="chkm-choice"><input type="radio" name="audience" value="<?php echo esc_attr( $key ); ?>" required <?php checked( 'families', $key ); ?>> <?php echo esc_html( $a['label'] ); ?></label>
+				<label class="chkm-choice"><input type="radio" name="audience" value="<?php echo esc_attr( $key ); ?>" required <?php checked( $pick, $key ); ?>> <?php echo esc_html( $a['label'] ); ?></label>
 			<?php endforeach; ?>
 		</fieldset>
 		<label><span><?php esc_html_e( 'Activity', 'checkmate-checkin' ); ?></span>

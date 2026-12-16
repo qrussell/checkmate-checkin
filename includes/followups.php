@@ -8,6 +8,12 @@
  * Connected, No follow-up) with a short staff note, so a team can share who
  * has been welcomed. The Dashboard also shows how many came back.
  *
+ * Not seen lately: people who came on at least two days in the last year
+ * but not in the last few weeks (the workspace's "Not seen lately" weeks,
+ * the same as on class rosters) get their own list on the Dashboard, with a
+ * follow-up status and note of their own (person key prefixed "lapsed:"),
+ * and a group message can go to their families.
+ *
  * Who counts as one person is the same as everywhere in reports: a household
  * member by their id, a guest by their typed name (chkm_person_key()). Only
  * roles that view reports see or set follow-ups, never with emergency access.
@@ -22,6 +28,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /** Longest follow-up note. */
 define( 'CHKM_FOLLOWUP_NOTE_MAX', 500 );
+
+/** Prefix of a "Not seen lately" follow-up's person key. */
+define( 'CHKM_LAPSED_PREFIX', 'lapsed:' );
+
+/** Days looked back for regulars who stopped coming. */
+define( 'CHKM_LAPSED_LOOKBACK_DAYS', 365 );
 
 /**
  * Follow-up statuses and their labels. "todo" is also what a guest with no
@@ -216,7 +228,7 @@ function chkm_render_first_time_guests( $ws, array $newcomers, array $titles, $t
 	</p>
 	<?php
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a notice after saving.
-	if ( ! empty( $_GET['chkm_fu_saved'] ) ) {
+	if ( ! empty( $_GET['chkm_fu_saved'] ) && 'lapsed' !== $_GET['chkm_fu_saved'] ) {
 		echo '<p class="chkm-ok notice notice-success inline" role="status">' . esc_html__( 'Follow-up saved.', 'checkmate-checkin' ) . '</p>';
 	}
 	$shown = 0;
@@ -303,14 +315,20 @@ function chkm_handle_followup() {
 	}
 	$key    = is_scalar( $post['person'] ?? null ) ? (string) $post['person'] : '';
 	$status = is_scalar( $post['status'] ?? null ) ? sanitize_key( (string) $post['status'] ) : '';
+	$lapsed = 0 === strpos( $key, CHKM_LAPSED_PREFIX );
+	$person = $lapsed ? (string) substr( $key, strlen( CHKM_LAPSED_PREFIX ) ) : $key;
 	// Only someone who has checked in here: no made-up keys.
-	if ( '' === $key || ! chkm_person_visits( $ws, array( $key ), '9999-12-31' ) || ! chkm_save_followup( $ws, $key, $status, is_scalar( $post['note'] ?? null ) ? (string) $post['note'] : '', get_current_user_id() ) ) {
+	if ( '' === $person || ! chkm_person_visits( $ws, array( $person ), '9999-12-31' ) || ! chkm_save_followup( $ws, $key, $status, is_scalar( $post['note'] ?? null ) ? (string) $post['note'] : '', get_current_user_id() ) ) {
 		wp_die( esc_html__( 'That follow-up could not be saved.', 'checkmate-checkin' ), 400 );
 	}
-	chkm_log( 'followup_saved', $ws, 'followup', 0, array( 'status' => $status ) );
+	$details = array(
+		'status' => $status,
+		'list'   => $lapsed ? 'lapsed' : '',
+	);
+	chkm_log( 'followup_saved', $ws, 'followup', 0, array_filter( $details ) );
 	$back = is_scalar( $post['back'] ?? null ) ? (string) $post['back'] : '';
 	$back = wp_validate_redirect( $back, wp_get_referer() ? wp_get_referer() : admin_url() );
-	wp_safe_redirect( add_query_arg( 'chkm_fu_saved', 1, $back ) . '#chkm-first-time' );
+	wp_safe_redirect( add_query_arg( 'chkm_fu_saved', $lapsed ? 'lapsed' : 1, $back ) . ( $lapsed ? '#chkm-not-seen' : '#chkm-first-time' ) );
 	exit;
 }
 
@@ -324,6 +342,7 @@ function chkm_delete_member_followups( array $member_ids ) {
 	$keys = array();
 	foreach ( array_filter( array_map( 'absint', $member_ids ) ) as $id ) {
 		$keys[] = 'm' . $id;
+		$keys[] = CHKM_LAPSED_PREFIX . 'm' . $id;
 	}
 	if ( ! $keys ) {
 		return;
@@ -332,4 +351,212 @@ function chkm_delete_member_followups( array $member_ids ) {
 	$marks = implode( ',', array_fill( 0, count( $keys ), '%s' ) );
 	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare,WordPress.DB.DirectDatabaseQuery -- table name from chkm_table(); one %s per key.
 	$wpdb->query( $wpdb->prepare( "DELETE FROM {$table} WHERE person_key IN ({$marks})", $keys ) );
+}
+
+// ---------------------------------------------------------------------------
+// Not seen lately
+// ---------------------------------------------------------------------------
+
+/**
+ * Whether someone counts as "not seen lately": they came on at least two
+ * days, and their last visit was more than some weeks before today.
+ *
+ * @param int    $visits Days they came (in the look-back).
+ * @param string $last   Y-m-d of their last visit.
+ * @param string $today  Y-m-d.
+ * @param int    $weeks  Weeks without a visit.
+ * @return bool
+ */
+function chkm_is_lapsed( $visits, $last, $today, $weeks ) {
+	if ( (int) $visits < 2 || ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) $last ) ) {
+		return false;
+	}
+	$cut = gmdate( 'Y-m-d', (int) strtotime( $today . ' UTC' ) - max( 1, (int) $weeks ) * WEEK_IN_SECONDS );
+	return (string) $last < $cut;
+}
+
+/**
+ * People of a workspace not seen lately: regulars of the last year who have
+ * not come for the workspace's "Not seen lately" weeks.
+ *
+ * @param int    $workspace_id Workspace id.
+ * @param string $today        Y-m-d.
+ * @return array<string, array{name: string, last: string, visits: int, household_id: int}> By person key, longest gone first.
+ */
+function chkm_lapsed_people( $workspace_id, $today ) {
+	global $wpdb;
+	$att   = chkm_table( 'attendance' );
+	$pkey  = chkm_person_key_sql();
+	$date  = chkm_session_date_sql();
+	$from  = gmdate( 'Y-m-d', (int) strtotime( $today . ' UTC' ) - CHKM_LAPSED_LOOKBACK_DAYS * DAY_IN_SECONDS );
+	$weeks = chkm_roster_weeks( $workspace_id );
+	// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- table name from chkm_table(); $pkey and $date are fixed SQL.
+	$rows = (array) $wpdb->get_results(
+		$wpdb->prepare(
+			"SELECT pkey, COUNT(DISTINCT d) AS visits, MAX(d) AS last_date, MAX(name) AS name, MAX(hid) AS household_id FROM (SELECT {$pkey} AS pkey, {$date} AS d, member_name AS name, household_id AS hid FROM {$att} WHERE workspace_id = %d AND action = 'check_in') t WHERE d >= %s AND d <= %s GROUP BY pkey ORDER BY last_date ASC, pkey ASC",
+			absint( $workspace_id ),
+			$from,
+			$today
+		)
+	);
+	// phpcs:enable
+	$out = array();
+	foreach ( $rows as $row ) {
+		if ( chkm_erased_name() === (string) $row->name || ! chkm_is_lapsed( (int) $row->visits, (string) $row->last_date, $today, $weeks ) ) {
+			continue;
+		}
+		$out[ (string) $row->pkey ] = array(
+			'name'         => (string) $row->name,
+			'last'         => (string) $row->last_date,
+			'visits'       => (int) $row->visits,
+			'household_id' => (int) $row->household_id,
+		);
+	}
+	return $out;
+}
+
+/**
+ * Households to message among people not seen lately, leaving out anyone
+ * whose follow-up says No follow-up.
+ *
+ * @param int    $workspace_id Workspace id.
+ * @param string $today        Y-m-d.
+ * @return int[]
+ */
+function chkm_lapsed_household_ids( $workspace_id, $today ) {
+	$people = chkm_lapsed_people( $workspace_id, $today );
+	$keys   = array();
+	foreach ( array_keys( $people ) as $key ) {
+		$keys[] = CHKM_LAPSED_PREFIX . $key;
+	}
+	$fus = chkm_get_followups( $workspace_id, $keys );
+	$ids = array();
+	foreach ( $people as $key => $person ) {
+		$fu = $fus[ CHKM_LAPSED_PREFIX . $key ] ?? null;
+		if ( $person['household_id'] && ! ( $fu && 'skip' === $fu->status ) ) {
+			$ids[ $person['household_id'] ] = $person['household_id'];
+		}
+	}
+	return array_values( $ids );
+}
+
+/**
+ * The Dashboard's "Not seen lately" list, with a follow-up per person and a
+ * way to message their families.
+ *
+ * @param object $ws    Workspace row.
+ * @param string $today Y-m-d.
+ */
+function chkm_render_not_seen_lately( $ws, $today ) {
+	$people = chkm_lapsed_people( (int) $ws->id, $today );
+	$weeks  = chkm_roster_weeks( (int) $ws->id );
+	$may    = chkm_may_follow_up( (int) $ws->id );
+	$keys   = array();
+	foreach ( array_keys( $people ) as $key ) {
+		$keys[] = CHKM_LAPSED_PREFIX . $key;
+	}
+	$followups = $may ? chkm_get_followups( (int) $ws->id, $keys ) : array();
+	$statuses  = chkm_followup_statuses();
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a filter link.
+	$only = isset( $_GET['chkm_ns'] ) ? sanitize_key( wp_unslash( $_GET['chkm_ns'] ) ) : '';
+	$only = isset( $statuses[ $only ] ) ? $only : '';
+	$here = remove_query_arg( array( 'chkm_ns', 'chkm_fu_saved' ) );
+	?>
+	<h2 id="chkm-not-seen"><?php esc_html_e( 'Not seen lately', 'checkmate-checkin' ); ?></h2>
+	<p class="description">
+		<?php
+		/* translators: %d: weeks */
+		echo esc_html( sprintf( _n( 'People who came on at least two days in the last year, but not in the last %d week. The number of weeks is the one set for class rosters.', 'People who came on at least two days in the last year, but not in the last %d weeks. The number of weeks is the one set for class rosters.', $weeks, 'checkmate-checkin' ), $weeks ) );
+		?>
+	</p>
+	<?php if ( ! $people ) : ?>
+		<p><?php esc_html_e( 'Everyone who comes regularly has been here lately.', 'checkmate-checkin' ); ?></p>
+		<?php
+		return;
+	endif;
+	?>
+	<?php if ( function_exists( 'chkm_may_send_broadcast' ) && chkm_may_send_broadcast( (int) $ws->id ) && chkm_lapsed_household_ids( (int) $ws->id, $today ) ) : ?>
+		<p><a class="button chkm-button chkm-button-secondary chkm-message-lapsed" href="
+		<?php
+		echo esc_url(
+			chkm_app_url(
+				array(
+					's'        => 'messages',
+					'compose'  => 'group',
+					'audience' => 'lapsed',
+					'ws'       => (int) $ws->id,
+				)
+			)
+		);
+		?>
+		"><?php esc_html_e( 'Message these families', 'checkmate-checkin' ); ?></a></p>
+	<?php endif; ?>
+	<?php if ( $may ) : ?>
+		<p class="chkm-chips chkm-followup-filter">
+			<a class="chkm-chip"<?php echo '' === $only ? ' aria-current="page"' : ''; ?> href="<?php echo esc_url( $here . '#chkm-not-seen' ); ?>"><?php esc_html_e( 'All', 'checkmate-checkin' ); ?></a>
+			<a class="chkm-chip"<?php echo 'todo' === $only ? ' aria-current="page"' : ''; ?> href="<?php echo esc_url( add_query_arg( 'chkm_ns', 'todo', $here ) . '#chkm-not-seen' ); ?>"><?php esc_html_e( 'Follow-up to do', 'checkmate-checkin' ); ?></a>
+		</p>
+	<?php endif; ?>
+	<?php
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a notice after saving.
+	if ( isset( $_GET['chkm_fu_saved'] ) && 'lapsed' === $_GET['chkm_fu_saved'] ) {
+		echo '<p class="chkm-ok notice notice-success inline" role="status">' . esc_html__( 'Follow-up saved.', 'checkmate-checkin' ) . '</p>';
+	}
+	$shown = 0;
+	?>
+	<table class="widefat striped chkm-report-table chkm-followups chkm-not-seen">
+		<thead><tr>
+			<th><?php esc_html_e( 'Name', 'checkmate-checkin' ); ?></th>
+			<th><?php esc_html_e( 'Last came', 'checkmate-checkin' ); ?></th>
+			<th class="num"><?php esc_html_e( 'Days in the last year', 'checkmate-checkin' ); ?></th>
+			<?php if ( $may ) : ?>
+				<th><?php esc_html_e( 'Follow-up', 'checkmate-checkin' ); ?></th>
+			<?php endif; ?>
+		</tr></thead>
+		<tbody>
+		<?php foreach ( $people as $key => $person ) : ?>
+			<?php
+			$fkey   = CHKM_LAPSED_PREFIX . $key;
+			$fu     = $followups[ $fkey ] ?? null;
+			$status = $fu && isset( $statuses[ $fu->status ] ) ? (string) $fu->status : 'todo';
+			if ( '' !== $only && $status !== $only ) {
+				continue;
+			}
+			if ( ++$shown > 100 ) {
+				break;
+			}
+			?>
+			<tr>
+				<td><?php echo esc_html( $person['name'] ); ?></td>
+				<td><?php echo esc_html( chkm_report_date( $person['last'] ) ); ?></td>
+				<td class="num"><?php echo esc_html( number_format_i18n( $person['visits'] ) ); ?></td>
+				<?php if ( $may ) : ?>
+					<td>
+						<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-followup-form">
+							<input type="hidden" name="action" value="chkm_followup">
+							<input type="hidden" name="workspace_id" value="<?php echo (int) $ws->id; ?>">
+							<input type="hidden" name="person" value="<?php echo esc_attr( $fkey ); ?>">
+							<input type="hidden" name="back" value="<?php echo esc_attr( $here ); ?>">
+							<?php wp_nonce_field( 'chkm_followup_' . (int) $ws->id ); ?>
+							<label class="screen-reader-text" for="chkm-ns-<?php echo esc_attr( md5( $fkey ) ); ?>"><?php esc_html_e( 'Follow-up', 'checkmate-checkin' ); ?></label>
+							<select name="status" id="chkm-ns-<?php echo esc_attr( md5( $fkey ) ); ?>">
+								<?php foreach ( $statuses as $value => $label ) : ?>
+									<option value="<?php echo esc_attr( $value ); ?>"<?php selected( $status, $value ); ?>><?php echo esc_html( $label ); ?></option>
+								<?php endforeach; ?>
+							</select>
+							<input type="text" name="note" value="<?php echo esc_attr( $fu ? (string) $fu->note : '' ); ?>" maxlength="<?php echo (int) CHKM_FOLLOWUP_NOTE_MAX; ?>" placeholder="<?php esc_attr_e( 'Note (who called, what was said)', 'checkmate-checkin' ); ?>" aria-label="<?php esc_attr_e( 'Note', 'checkmate-checkin' ); ?>">
+							<button type="submit" class="button"><?php esc_html_e( 'Save', 'checkmate-checkin' ); ?></button>
+						</form>
+					</td>
+				<?php endif; ?>
+			</tr>
+		<?php endforeach; ?>
+		</tbody>
+	</table>
+	<?php if ( ! $shown ) : ?>
+		<p><?php esc_html_e( 'Nobody not seen lately matches.', 'checkmate-checkin' ); ?></p>
+	<?php elseif ( $shown > 100 ) : ?>
+		<p class="description"><?php esc_html_e( 'The 100 gone longest.', 'checkmate-checkin' ); ?></p>
+	<?php endif; ?>
+	<?php
 }
