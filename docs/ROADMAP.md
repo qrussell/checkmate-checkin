@@ -223,16 +223,16 @@ Smaller gaps: **add to calendar** for registrations is in review; an API or webh
 
 ### Quick items found on 2026-12-16
 
-A second comparison with KidCheck, Safehold, Planning Center, Tithely (Breeze) and Brightwheel, after the seven items above, ranked by value for effort. Items 1, 2, 3, 5 and 6 are built as one batch (in review); the rest are not started.
+A second comparison with KidCheck, Safehold, Planning Center, Tithely (Breeze) and Brightwheel, after the seven items above, ranked by value for effort. Items 1, 2, 3, 5 and 6 are built as one batch (merged, in the next release); the rest are not started.
 
 | Order | Item | Why | Seen in |
 |---|---|---|---|
-| 1 (in review) | **Barcode scanner at stations**: a USB or Bluetooth scanner reads the family pass, with no camera needed | Faster at a busy welcome desk, on any tablet | Planning Center self stations (December 2026) |
-| 2 (in review) | **Time limits**: warn staff when a child is still checked in a set time after the session ends, or past a limit such as 2 hours of childcare | Nobody is forgotten in a room | KidCheck Premier |
-| 3 (in review) | **Take photo** for staff: someone with the right permission takes a child's or pickup adult's photo with the station or phone camera, for a first-time guest or a family that never added one | Photos at pickup for every family, not only those who added them; storage and privacy rules already exist | KidCheck, Planning Center |
+| 1 (merged, next release) | **Barcode scanner at stations**: a USB or Bluetooth scanner reads the family pass, with no camera needed | Faster at a busy welcome desk, on any tablet | Planning Center self stations (December 2026) |
+| 2 (merged, next release) | **Time limits**: warn staff when a child is still checked in a set time after the session ends, or past a limit such as 2 hours of childcare | Nobody is forgotten in a room | KidCheck Premier |
+| 3 (merged, next release) | **Take photo** for staff: someone with the right permission takes a child's or pickup adult's photo with the station or phone camera, for a first-time guest or a family that never added one | Photos at pickup for every family, not only those who added them; storage and privacy rules already exist | KidCheck, Planning Center |
 | 4 | **Volunteer attendance**: "I'm in this room" counts as showing up for a shift, with no-shows and hours served in a report | Leaders see who served | KidCheck Plus, Planning Center |
-| 5 (in review) | **Follow up on "Not seen lately"**: a list and a "message these families" button, like first-time guest follow-up | Notice families drifting away | Planning Center lists and workflows |
-| 6 (in review) | **Where the parent will be**: an optional note at check-in ("Sanctuary, left side") shown on Who's here | Reach a parent whose notifications are off | KidCheck Parent Location Tracking |
+| 5 (merged, next release) | **Follow up on "Not seen lately"**: a list and a "message these families" button, like first-time guest follow-up | Notice families drifting away | Planning Center lists and workflows |
+| 6 (merged, next release) | **Where the parent will be**: an optional note at check-in ("Sanctuary, left side") shown on Who's here | Reach a parent whose notifications are off | KidCheck Parent Location Tracking |
 | 7 | **Teens check themselves out** when their household allows it | Youth groups without a parent at pickup | KidCheck Plus |
 | 8 | **Attendance trends and a leader summary** (see Leader reports under Later) | Leadership insight | Safehold |
 | 9 | **Photos in Today's report** | Daycares and nurseries | Brightwheel |
