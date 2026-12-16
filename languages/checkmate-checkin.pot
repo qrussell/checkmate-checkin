@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-16T05:02:35+00:00\n"
-"Project-Id-Version: CheckMate 0.1.0-beta.18\n"
+"POT-Creation-Date: 2026-12-16T23:31:10+00:00\n"
+"Project-Id-Version: CheckMate 0.1.0-beta.20\n"
 "Report-Msgid-Bugs-To: https://github.com/qrussell/checkmate-checkin/issues\n"
 "X-Domain: checkmate-checkin\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -53,13 +53,13 @@ msgstr ""
 #: admin/events.php:380
 #: admin/events.php:413
 #: admin/settings.php:365
-#: public/app.php:1072
+#: public/app.php:1082
 msgid "Open"
 msgstr ""
 
 #: admin/events.php:33
 #: admin/events.php:381
-#: public/app.php:1072
+#: public/app.php:1082
 msgid "Closed"
 msgstr ""
 
@@ -234,7 +234,7 @@ msgstr ""
 #: includes/privacy.php:514
 #: includes/reports.php:428
 #: public/app-nav.php:273
-#: public/checkin.php:3367
+#: public/checkin.php:3354
 msgid "People"
 msgstr ""
 
@@ -271,7 +271,7 @@ msgstr ""
 #: admin/reports.php:614
 #: includes/reports.php:380
 #: includes/reports.php:428
-#: public/app.php:1077
+#: public/app.php:1087
 msgid "Registered"
 msgstr ""
 
@@ -313,7 +313,7 @@ msgstr ""
 #: admin/events.php:521
 #: admin/reports.php:261
 #: includes/reports.php:389
-#: public/app.php:1078
+#: public/app.php:1088
 msgid "Waitlist"
 msgstr ""
 
@@ -370,7 +370,7 @@ msgstr ""
 #: includes/reports.php:380
 #: includes/sync.php:727
 #: public/app-messages.php:509
-#: public/app.php:992
+#: public/app.php:1002
 msgid "Activity"
 msgstr ""
 
@@ -385,7 +385,7 @@ msgstr ""
 #: includes/rosters.php:1046
 #: includes/workspace-branding.php:398
 #: public/app-messages.php:495
-#: public/app.php:986
+#: public/app.php:996
 msgid "Workspace"
 msgstr ""
 
@@ -455,13 +455,13 @@ msgstr ""
 #: admin/workspaces.php:2056
 #: includes/clearances.php:331
 #: includes/followups.php:238
-#: includes/followups.php:505
+#: includes/followups.php:509
 #: includes/privacy.php:461
 #: includes/privacy.php:481
 #: includes/reports.php:333
 #: includes/rosters.php:798
 #: public/checkin.php:2182
-#: public/checkin.php:3431
+#: public/checkin.php:3446
 msgid "Name"
 msgstr ""
 
@@ -815,7 +815,7 @@ msgstr ""
 #: admin/families.php:145
 #: admin/families.php:241
 #: public/checkin.php:2405
-#: public/checkin.php:3505
+#: public/checkin.php:3520
 msgid "Parents"
 msgstr ""
 
@@ -855,9 +855,9 @@ msgstr ""
 #: admin/households.php:583
 #: includes/offline.php:540
 #: includes/reports.php:291
-#: public/app-member.php:361
-#: public/app-member.php:367
-#: public/checkin.php:3354
+#: public/app-member.php:426
+#: public/app-member.php:432
+#: public/checkin.php:3406
 msgid "Family code"
 msgstr ""
 
@@ -881,12 +881,12 @@ msgstr ""
 #: includes/reports.php:382
 #: public/account.php:1005
 #: public/account.php:1020
-#: public/account.php:1281
+#: public/account.php:1282
 #: public/app-alerts.php:484
 #: public/app-users.php:311
-#: public/checkin.php:3475
-#: public/checkin.php:3480
-#: public/checkin.php:4054
+#: public/checkin.php:3490
+#: public/checkin.php:3495
+#: public/checkin.php:4069
 #: public/registration.php:499
 #: public/registration.php:508
 msgid "Email"
@@ -945,11 +945,11 @@ msgstr ""
 #: includes/reports.php:380
 #: public/account.php:1000
 #: public/account.php:1081
-#: public/account.php:1271
+#: public/account.php:1272
 #: public/checkin.php:1659
 #: public/checkin.php:2006
-#: public/checkin.php:3380
-#: public/checkin.php:3398
+#: public/checkin.php:3367
+#: public/checkin.php:3385
 #: public/registration.php:481
 msgid "First name"
 msgstr ""
@@ -961,11 +961,11 @@ msgstr ""
 #: includes/reports.php:380
 #: public/account.php:1002
 #: public/account.php:1083
-#: public/account.php:1273
+#: public/account.php:1274
 #: public/checkin.php:1661
 #: public/checkin.php:2008
-#: public/checkin.php:3381
-#: public/checkin.php:3399
+#: public/checkin.php:3368
+#: public/checkin.php:3386
 #: public/registration.php:483
 msgid "Last name"
 msgstr ""
@@ -996,7 +996,7 @@ msgstr ""
 #: admin/households.php:149
 #: admin/households.php:520
 #: admin/households.php:548
-#: public/checkin.php:3442
+#: public/checkin.php:3457
 msgid "Not allowed to pick up"
 msgstr ""
 
@@ -1158,7 +1158,7 @@ msgstr ""
 #: admin/households.php:561
 #: includes/import.php:38
 #: public/checkin.php:3328
-#: public/checkin.php:3474
+#: public/checkin.php:3489
 msgid "Household name"
 msgstr ""
 
@@ -1184,7 +1184,7 @@ msgstr ""
 #: admin/import.php:329
 #: includes/reports.php:346
 #: includes/reports.php:400
-#: public/checkin.php:3566
+#: public/checkin.php:3581
 msgid "Child"
 msgstr ""
 
@@ -1192,7 +1192,7 @@ msgstr ""
 #: admin/import.php:329
 #: includes/reports.php:346
 #: includes/reports.php:400
-#: public/checkin.php:3567
+#: public/checkin.php:3582
 msgid "Adult"
 msgstr ""
 
@@ -1221,12 +1221,12 @@ msgstr ""
 #: admin/workspaces.php:1520
 #: admin/workspaces.php:1939
 #: includes/headcounts.php:265
-#: public/app-member.php:517
+#: public/app-member.php:582
 #: public/app-push.php:110
-#: public/checkin.php:3389
-#: public/checkin.php:3421
-#: public/checkin.php:3453
-#: public/checkin.php:3524
+#: public/checkin.php:3376
+#: public/checkin.php:3436
+#: public/checkin.php:3468
+#: public/checkin.php:3539
 msgid "Remove"
 msgstr ""
 
@@ -1259,7 +1259,7 @@ msgstr ""
 
 #: admin/households.php:505
 #: includes/privacy.php:484
-#: public/checkin.php:3432
+#: public/checkin.php:3447
 msgid "Relationship"
 msgstr ""
 
@@ -1289,17 +1289,17 @@ msgstr ""
 
 #: admin/households.php:551
 #: admin/workspaces.php:1856
-#: public/app-member.php:532
-#: public/checkin.php:3403
-#: public/checkin.php:3435
-#: public/checkin.php:3465
+#: public/app-member.php:597
+#: public/checkin.php:3390
+#: public/checkin.php:3450
+#: public/checkin.php:3480
 msgid "Add"
 msgstr ""
 
 #: admin/households.php:570
 #: includes/door-check.php:74
-#: public/account.php:1282
-#: public/checkin.php:3481
+#: public/account.php:1283
+#: public/checkin.php:3496
 #: public/registration.php:509
 msgid "Text message"
 msgstr ""
@@ -1325,7 +1325,7 @@ msgid "Make a new family code? The old code stops working."
 msgstr ""
 
 #: admin/households.php:586
-#: public/checkin.php:3358
+#: public/checkin.php:3410
 msgid "Make a new code"
 msgstr ""
 
@@ -1338,7 +1338,7 @@ msgstr ""
 #: includes/rosters.php:798
 #: public/checkin.php:1668
 #: public/checkin.php:2016
-#: public/checkin.php:3601
+#: public/checkin.php:3616
 msgid "School grade"
 msgstr ""
 
@@ -1807,7 +1807,7 @@ msgstr ""
 #: admin/reports.php:100
 #: includes/privacy.php:561
 #: includes/privacy.php:593
-#: public/app-member.php:529
+#: public/app-member.php:594
 msgid "From"
 msgstr ""
 
@@ -1855,7 +1855,7 @@ msgstr ""
 #: admin/reports.php:339
 #: admin/reports.php:611
 #: includes/reports.php:428
-#: public/app.php:1075
+#: public/app.php:1085
 msgid "Check-ins"
 msgstr ""
 
@@ -2023,7 +2023,7 @@ msgstr ""
 
 #: admin/reports.php:649
 #: includes/followups.php:222
-#: includes/followups.php:492
+#: includes/followups.php:496
 msgid "All"
 msgstr ""
 
@@ -2332,7 +2332,7 @@ msgstr ""
 
 #: admin/settings.php:668
 #: admin/workspaces.php:1758
-#: public/app.php:853
+#: public/app.php:863
 msgid "Emergency access"
 msgstr ""
 
@@ -2733,7 +2733,7 @@ msgid "Continue"
 msgstr ""
 
 #: admin/setup.php:501
-#: public/checkin.php:3708
+#: public/checkin.php:3723
 msgid "Back"
 msgstr ""
 
@@ -2956,13 +2956,13 @@ msgid "Copy link"
 msgstr ""
 
 #: admin/setup.php:810
-#: public/app-member.php:393
+#: public/app-member.php:458
 msgid "Show full screen"
 msgstr ""
 
 #: admin/setup.php:811
 #: includes/posters.php:1707
-#: public/checkin.php:3707
+#: public/checkin.php:3722
 msgid "Print"
 msgstr ""
 
@@ -3231,7 +3231,7 @@ msgstr ""
 
 #: admin/users.php:19
 #: admin/workspaces.php:2060
-#: public/checkin.php:3603
+#: public/checkin.php:3618
 msgid "None"
 msgstr ""
 
@@ -3577,7 +3577,7 @@ msgstr ""
 #: public/account.php:964
 #: public/checkin.php:1126
 #: public/checkin.php:3305
-#: public/checkin.php:4020
+#: public/checkin.php:4035
 msgid "Enter a valid email address."
 msgstr ""
 
@@ -3802,7 +3802,7 @@ msgid "Create workspace"
 msgstr ""
 
 #: admin/workspaces.php:1196
-#: public/app.php:1156
+#: public/app.php:1166
 msgid "Dashboard"
 msgstr ""
 
@@ -4061,7 +4061,7 @@ msgstr ""
 #: includes/practice.php:1065
 #: includes/workspace-link.php:177
 #: public/app.php:273
-#: public/app.php:945
+#: public/app.php:955
 #: templates/app-page.php:61
 msgid "Station"
 msgstr ""
@@ -4186,7 +4186,7 @@ msgstr ""
 
 #: admin/workspaces.php:1781
 #: includes/workspace-branding.php:418
-#: public/app-member.php:471
+#: public/app-member.php:536
 msgid "Decline"
 msgstr ""
 
@@ -4237,7 +4237,7 @@ msgid "Invite by email"
 msgstr ""
 
 #: admin/workspaces.php:1869
-#: public/checkin.php:3547
+#: public/checkin.php:3562
 msgid "Send invite"
 msgstr ""
 
@@ -5467,7 +5467,7 @@ msgstr ""
 
 #: includes/clearances.php:379
 #: includes/followups.php:290
-#: includes/followups.php:543
+#: includes/followups.php:547
 #: includes/lessons.php:35
 #: includes/lessons.php:344
 #: includes/privacy.php:563
@@ -5482,12 +5482,12 @@ msgstr ""
 #: includes/clearances.php:405
 #: includes/door-check.php:599
 #: includes/followups.php:291
-#: includes/followups.php:544
+#: includes/followups.php:548
 #: includes/rosters.php:917
 #: includes/sync.php:746
-#: public/account.php:1284
-#: public/checkin.php:3385
-#: public/checkin.php:3484
+#: public/account.php:1285
+#: public/checkin.php:3372
+#: public/checkin.php:3499
 msgid "Save"
 msgstr ""
 
@@ -6005,6 +6005,7 @@ msgstr ""
 #: includes/posters.php:1863
 #: includes/posters.php:2027
 #: includes/workspace-link.php:215
+#: public/app-member.php:330
 #: public/checkin.php:1706
 #: public/checkin.php:1893
 #: public/checkin.php:1901
@@ -6055,7 +6056,7 @@ msgid "For this classroom door. Where an activity's door scan is Optional, a par
 msgstr ""
 
 #: includes/door-room.php:331
-#: public/checkin.php:3942
+#: public/checkin.php:3957
 msgid "Door QR posters"
 msgstr ""
 
@@ -6231,12 +6232,12 @@ msgid "Not yet back"
 msgstr ""
 
 #: includes/followups.php:226
-#: includes/followups.php:493
+#: includes/followups.php:497
 msgid "Follow-up to do"
 msgstr ""
 
 #: includes/followups.php:232
-#: includes/followups.php:499
+#: includes/followups.php:503
 msgid "Follow-up saved."
 msgstr ""
 
@@ -6246,8 +6247,8 @@ msgstr ""
 
 #: includes/followups.php:243
 #: includes/followups.php:284
-#: includes/followups.php:509
-#: includes/followups.php:537
+#: includes/followups.php:513
+#: includes/followups.php:541
 msgid "Follow-up"
 msgstr ""
 
@@ -6259,7 +6260,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: includes/followups.php:290
-#: includes/followups.php:543
+#: includes/followups.php:547
 msgid "Note (who called, what was said)"
 msgstr ""
 
@@ -6275,41 +6276,41 @@ msgstr ""
 msgid "That follow-up could not be saved."
 msgstr ""
 
-#: includes/followups.php:461
+#: includes/followups.php:465
 #: includes/rosters.php:672
 #: includes/rosters.php:988
 msgid "Not seen lately"
 msgstr ""
 
 #. translators: %d: weeks
-#: includes/followups.php:465
+#: includes/followups.php:469
 #, php-format
 msgid "People who came on at least two days in the last year, but not in the last %d week. The number of weeks is the one set for class rosters."
 msgid_plural "People who came on at least two days in the last year, but not in the last %d weeks. The number of weeks is the one set for class rosters."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/followups.php:469
+#: includes/followups.php:473
 msgid "Everyone who comes regularly has been here lately."
 msgstr ""
 
-#: includes/followups.php:488
+#: includes/followups.php:492
 msgid "Message these families"
 msgstr ""
 
-#: includes/followups.php:506
+#: includes/followups.php:510
 msgid "Last came"
 msgstr ""
 
-#: includes/followups.php:507
+#: includes/followups.php:511
 msgid "Days in the last year"
 msgstr ""
 
-#: includes/followups.php:553
+#: includes/followups.php:557
 msgid "Nobody not seen lately matches."
 msgstr ""
 
-#: includes/followups.php:555
+#: includes/followups.php:559
 msgid "The 100 gone longest."
 msgstr ""
 
@@ -6321,7 +6322,7 @@ msgstr ""
 
 #: includes/handover.php:309
 #: includes/handover.php:357
-#: public/checkin.php:3915
+#: public/checkin.php:3930
 msgid "Hand to a parent"
 msgstr ""
 
@@ -6352,12 +6353,12 @@ msgid "Change my PIN"
 msgstr ""
 
 #: includes/handover.php:336
-#: public/app.php:1213
+#: public/app.php:1223
 msgid "PIN"
 msgstr ""
 
 #: includes/handover.php:338
-#: public/app.php:1031
+#: public/app.php:1041
 msgid "PIN again"
 msgstr ""
 
@@ -6403,7 +6404,7 @@ msgid "Back to check-in"
 msgstr ""
 
 #: includes/headcounts.php:218
-#: public/checkin.php:3923
+#: public/checkin.php:3938
 msgid "Headcount"
 msgstr ""
 
@@ -6496,7 +6497,7 @@ msgid "Family or household ID"
 msgstr ""
 
 #: includes/import.php:41
-#: public/checkin.php:3463
+#: public/checkin.php:3478
 msgid "Full name"
 msgstr ""
 
@@ -6598,12 +6599,12 @@ msgid "62 × 100 mm (Brother DK-11202)"
 msgstr ""
 
 #: includes/labels.php:153
-#: public/checkin.php:3731
+#: public/checkin.php:3746
 msgid "Pickup"
 msgstr ""
 
 #: includes/labels.php:154
-#: public/checkin.php:3733
+#: public/checkin.php:3748
 msgid "Show this to pick up your children."
 msgstr ""
 
@@ -6632,7 +6633,7 @@ msgid "Choose a printer first."
 msgstr ""
 
 #: includes/labels.php:163
-#: public/checkin.php:3768
+#: public/checkin.php:3783
 msgid "Choose a printer"
 msgstr ""
 
@@ -6685,7 +6686,7 @@ msgid "Mood"
 msgstr ""
 
 #: includes/lessons.php:270
-#: public/checkin.php:3925
+#: public/checkin.php:3940
 msgid "Lesson and notes"
 msgstr ""
 
@@ -7114,11 +7115,11 @@ msgstr ""
 
 #: includes/offline.php:547
 #: includes/reports.php:293
-#: public/app-member.php:619
+#: public/app-member.php:684
 #: public/checkin.php:1528
 #: public/checkin.php:2858
 #: public/checkin.php:3049
-#: public/checkin.php:4046
+#: public/checkin.php:4061
 msgid "Pickup code"
 msgstr ""
 
@@ -7129,7 +7130,7 @@ msgstr ""
 #: includes/offline.php:549
 #: includes/room-checkout.php:129
 #: public/app-member.php:294
-#: public/app.php:1106
+#: public/app.php:1116
 #: public/checkin.php:1874
 #: public/checkin.php:1878
 #: public/checkin.php:2353
@@ -7139,8 +7140,8 @@ msgstr ""
 #: public/checkin.php:2848
 #: public/checkin.php:2867
 #: public/checkin.php:3059
-#: public/checkin.php:3909
-#: public/checkin.php:3964
+#: public/checkin.php:3924
+#: public/checkin.php:3979
 msgid "Check out"
 msgstr ""
 
@@ -7746,7 +7747,7 @@ msgstr ""
 
 #: includes/posters.php:1861
 #: includes/workspace-link.php:224
-#: public/app-member.php:541
+#: public/app-member.php:606
 #: public/app.php:266
 msgid "Sign up"
 msgstr ""
@@ -8277,7 +8278,7 @@ msgstr ""
 #: includes/privacy.php:593
 #: includes/reports.php:295
 #: includes/workspaces.php:101
-#: public/checkin.php:3884
+#: public/checkin.php:3899
 msgid "Staff"
 msgstr ""
 
@@ -9282,7 +9283,7 @@ msgstr ""
 
 #: includes/ui.php:155
 #: includes/ui.php:158
-#: public/account.php:1344
+#: public/account.php:1345
 #: public/app-nav.php:314
 msgid "Appearance"
 msgstr ""
@@ -9591,12 +9592,12 @@ msgstr ""
 #: includes/workspace-link.php:180
 #: includes/workspaces.php:97
 #: public/app.php:279
-#: public/app.php:1050
+#: public/app.php:1060
 msgid "Coordinator"
 msgstr ""
 
 #: includes/workspace-link.php:190
-#: public/app.php:1053
+#: public/app.php:1063
 msgid "Manage activities"
 msgstr ""
 
@@ -10053,7 +10054,7 @@ msgid "Google has not confirmed that email address, so it cannot be used here."
 msgstr ""
 
 #: public/account.php:131
-#: public/account.php:1324
+#: public/account.php:1325
 msgid "Google sign-in is not set up on this site."
 msgstr ""
 
@@ -10220,7 +10221,7 @@ msgid "Email or username"
 msgstr ""
 
 #: public/account.php:1030
-#: public/account.php:1290
+#: public/account.php:1291
 #: public/app-users.php:326
 msgid "Password"
 msgstr ""
@@ -10315,134 +10316,134 @@ msgstr ""
 msgid "Hi, %s"
 msgstr ""
 
-#: public/account.php:1233
+#: public/account.php:1234
 msgid "Your access"
 msgstr ""
 
-#: public/account.php:1235
+#: public/account.php:1236
 msgid "You are a site Administrator: you change CheckMate settings and oversee every workspace."
 msgstr ""
 
-#: public/account.php:1235
+#: public/account.php:1236
 msgid "You are a CheckMate Manager: you oversee every workspace and keep the households of your own workspaces."
 msgstr ""
 
-#: public/account.php:1244
+#: public/account.php:1245
 msgid "(draft)"
 msgstr ""
 
-#: public/account.php:1250
+#: public/account.php:1251
 msgid "You do not have a role in any workspace yet. You can still check your household in where a workspace is open to members."
 msgstr ""
 
-#: public/account.php:1253
+#: public/account.php:1254
 msgid "Open CheckMate admin"
 msgstr ""
 
-#: public/account.php:1256
+#: public/account.php:1257
 msgid "WordPress dashboard"
 msgstr ""
 
 #. translators: 1: username, 2: email
-#: public/account.php:1261
+#: public/account.php:1262
 #, php-format
 msgid "Signed in as %1$s (%2$s)."
 msgstr ""
 
-#: public/account.php:1267
+#: public/account.php:1268
 #: public/checkin.php:1691
 #: public/registration.php:495
 msgid "Your details"
 msgstr ""
 
-#: public/account.php:1277
+#: public/account.php:1278
 #: public/checkin.php:1696
-#: public/checkin.php:3433
-#: public/checkin.php:3476
+#: public/checkin.php:3448
+#: public/checkin.php:3491
 #: public/registration.php:502
 msgid "Mobile phone"
 msgstr ""
 
-#: public/account.php:1280
+#: public/account.php:1281
 msgid "How should we reach you?"
 msgstr ""
 
-#: public/account.php:1289
+#: public/account.php:1290
 msgid "Ways to sign in"
 msgstr ""
 
-#: public/account.php:1292
-#: public/account.php:1303
+#: public/account.php:1293
+#: public/account.php:1304
 msgid "Set password"
 msgstr ""
 
-#: public/account.php:1292
-#: public/account.php:1303
+#: public/account.php:1293
+#: public/account.php:1304
 msgid "Change password"
 msgstr ""
 
-#: public/account.php:1296
+#: public/account.php:1297
 msgid "You sign in with Google. Add a password to sign in without it too."
 msgstr ""
 
-#: public/account.php:1298
+#: public/account.php:1299
 msgid "Current password"
 msgstr ""
 
-#: public/account.php:1301
+#: public/account.php:1302
 msgid "New password"
 msgstr ""
 
-#: public/account.php:1306
+#: public/account.php:1307
 #: public/app-users.php:329
 msgid "Google"
 msgstr ""
 
 #. translators: %s: Google email
-#: public/account.php:1311
+#: public/account.php:1312
 #, php-format
 msgid "Linked to %s."
 msgstr ""
 
-#: public/account.php:1316
+#: public/account.php:1317
 msgid "Unlink Google"
 msgstr ""
 
-#: public/account.php:1318
+#: public/account.php:1319
 msgid "Set a password first."
 msgstr ""
 
-#: public/account.php:1322
+#: public/account.php:1323
 msgid "Link Google"
 msgstr ""
 
-#: public/account.php:1330
+#: public/account.php:1331
 #: public/app-nav.php:306
 #: public/app-push.php:50
 msgid "Notifications"
 msgstr ""
 
 #. translators: %d: number of phones or browsers
-#: public/account.php:1335
+#: public/account.php:1336
 #, php-format
 msgid "On for %d device."
 msgid_plural "On for %d devices."
 msgstr[0] ""
 msgstr[1] ""
 
-#: public/account.php:1336
+#: public/account.php:1337
 msgid "Off. Messages come by email."
 msgstr ""
 
-#: public/account.php:1339
+#: public/account.php:1340
 msgid "Notification settings"
 msgstr ""
 
-#: public/account.php:1346
+#: public/account.php:1347
 msgid "System follows your phone or computer. Your choice is kept on this device only."
 msgstr ""
 
-#: public/account.php:1349
+#: public/account.php:1350
 #: public/app-nav.php:321
 msgid "Sign out"
 msgstr ""
@@ -10677,20 +10678,13 @@ msgid "New workspace"
 msgstr ""
 
 #: public/app-member.php:90
-#: public/app-member.php:336
+#: public/app-member.php:401
 #: public/app.php:260
 msgid "My pass"
 msgstr ""
 
 #: public/app-member.php:92
 msgid "Set up your household first. Your pass then shows here."
-msgstr ""
-
-#. translators: %s: person's name
-#: public/app-member.php:93
-#: public/checkin.php:1944
-#: public/checkin.php:3330
-msgid "Set up my household"
 msgstr ""
 
 #: public/app-member.php:170
@@ -10746,123 +10740,158 @@ msgstr ""
 msgid "Check out · %s"
 msgstr ""
 
-#: public/app-member.php:332
+#: public/app-member.php:326
+msgid "Set up your household"
+msgstr ""
+
+#: public/app-member.php:327
+msgid "Add your children and anyone who comes with you, and who may pick the children up. You do this once."
+msgstr ""
+
+#: public/app-member.php:331
+msgid "When an activity opens, a Check in button shows here. Tick who is coming and you are done."
+msgstr ""
+
+#: public/app-member.php:334
+msgid "Show your pass"
+msgstr ""
+
+#: public/app-member.php:335
+msgid "Staff scan your family pass at the classroom door and at pick-up."
+msgstr ""
+
+#: public/app-member.php:340
+msgid "Start here"
+msgstr ""
+
+#: public/app-member.php:350
+msgid "Add your family"
+msgstr ""
+
+#. translators: %s: person's name
+#: public/app-member.php:357
+#: public/checkin.php:1944
+#: public/checkin.php:3330
+msgid "Set up my household"
+msgstr ""
+
+#: public/app-member.php:397
 #: public/app.php:680
 #: public/checkin.php:1722
 #: public/checkin.php:1954
 #: public/checkin.php:3325
-#: public/checkin.php:3351
+#: public/checkin.php:3398
 msgid "My household"
 msgstr ""
 
 #. translators: 1: children's names, 2: activity, 3: pickup code
-#: public/app-member.php:348
-#: public/app-member.php:616
+#: public/app-member.php:413
+#: public/app-member.php:681
 #, php-format
 msgid "Pickup code for %1$s at %2$s: %3$s"
 msgstr ""
 
-#: public/app-member.php:351
+#: public/app-member.php:416
 msgid "Show at pick-up"
 msgstr ""
 
-#: public/app-member.php:352
-#: public/app-member.php:621
+#: public/app-member.php:417
+#: public/app-member.php:686
 #: public/checkin.php:1530
 msgid "QR code of your pickup code"
 msgstr ""
 
-#: public/app-member.php:356
-#: public/app-member.php:623
+#: public/app-member.php:421
+#: public/app-member.php:688
 msgid "Copied. Paste it in a message."
 msgstr ""
 
-#: public/app-member.php:356
+#: public/app-member.php:421
 msgid "Share pickup code"
 msgstr ""
 
-#: public/app-member.php:365
+#: public/app-member.php:430
 #: public/checkin.php:1488
 msgid "Show at the classroom door"
 msgstr ""
 
-#: public/app-member.php:365
+#: public/app-member.php:430
 msgid "Show when you check in"
 msgstr ""
 
-#: public/app-member.php:366
+#: public/app-member.php:431
 #: public/checkin.php:1955
 msgid "QR code of your family code"
 msgstr ""
 
 #. translators: %s: children's names
-#: public/app-member.php:374
+#: public/app-member.php:439
 #, php-format
 msgid "Pickup code for %s"
 msgstr ""
 
-#: public/app-member.php:397
+#: public/app-member.php:462
 msgid "At pick-up, show this to staff to scan, or give the code. Share it only with someone you trust to pick up. The family code checks children in only."
 msgstr ""
 
-#: public/app-member.php:399
+#: public/app-member.php:464
 msgid "Check your children in on your phone or at the kiosk first. Then show this at the classroom door: staff scan it to receive your children, and their status here changes to In class. Share it only with people you trust."
 msgstr ""
 
-#: public/app-member.php:436
+#: public/app-member.php:501
 #: public/app.php:263
 msgid "My schedule"
 msgstr ""
 
-#: public/app-member.php:438
+#: public/app-member.php:503
 msgid "You are not on the schedule yet."
 msgstr ""
 
-#: public/app-member.php:458
+#: public/app-member.php:523
 msgid "Accept"
 msgstr ""
 
-#: public/app-member.php:483
+#: public/app-member.php:548
 msgid "I can't make it: ask for a swap"
 msgstr ""
 
-#: public/app-member.php:493
+#: public/app-member.php:558
 msgid "Shifts looking for a swap"
 msgstr ""
 
-#: public/app-member.php:500
+#: public/app-member.php:565
 msgid "Take this shift"
 msgstr ""
 
-#: public/app-member.php:507
+#: public/app-member.php:572
 msgid "Days I cannot serve"
 msgstr ""
 
-#: public/app-member.php:507
+#: public/app-member.php:572
 msgid "Schedulers see these days and are warned before putting you on the schedule."
 msgstr ""
 
-#: public/app-member.php:524
+#: public/app-member.php:589
 msgid "+ Add days I cannot serve"
 msgstr ""
 
-#: public/app-member.php:530
+#: public/app-member.php:595
 msgid "To (leave empty for one day)"
 msgstr ""
 
-#: public/app-member.php:531
+#: public/app-member.php:596
 msgid "Note (optional)"
 msgstr ""
 
-#: public/app-member.php:543
+#: public/app-member.php:608
 msgid "Nothing is open for sign-up right now."
 msgstr ""
 
-#: public/app-member.php:623
+#: public/app-member.php:688
 msgid "Share code"
 msgstr ""
 
-#: public/app-member.php:624
+#: public/app-member.php:689
 msgid "At pickup, show this to the attendant to scan, or give the code. Share it only with someone you trust to pick up."
 msgstr ""
 
@@ -11028,7 +11057,7 @@ msgid "Your message"
 msgstr ""
 
 #: public/app-messages.php:458
-#: public/checkin.php:4056
+#: public/checkin.php:4071
 msgid "Send"
 msgstr ""
 
@@ -11261,7 +11290,7 @@ msgid "Menu"
 msgstr ""
 
 #: public/app-nav.php:255
-#: public/app.php:826
+#: public/app.php:836
 msgid "My workspaces"
 msgstr ""
 
@@ -11282,9 +11311,9 @@ msgstr ""
 
 #: public/app-nav.php:338
 #: public/app.php:276
-#: public/app.php:1128
+#: public/app.php:1138
 #: public/checkin.php:3067
-#: public/checkin.php:3898
+#: public/checkin.php:3913
 msgid "Who's here"
 msgstr ""
 
@@ -11565,8 +11594,8 @@ msgid "Check-in, sign-ups and your household."
 msgstr ""
 
 #: public/app.php:309
-#: public/app.php:880
-#: public/app.php:945
+#: public/app.php:890
+#: public/app.php:955
 msgid "Today"
 msgstr ""
 
@@ -11647,158 +11676,158 @@ msgstr ""
 msgid "Check-in and sign-up need a connection. This page will work again when you are back online."
 msgstr ""
 
-#: public/app.php:885
+#: public/app.php:895
 msgid "Nothing is on today."
 msgstr ""
 
-#: public/app.php:888
-#: public/app.php:965
+#: public/app.php:898
+#: public/app.php:975
 msgid "Coming up"
 msgstr ""
 
-#: public/app.php:952
+#: public/app.php:962
 msgid "None of your activities is on today."
 msgstr ""
 
-#: public/app.php:972
-#: public/app.php:1033
+#: public/app.php:982
+#: public/app.php:1043
 msgid "Make this device a station"
 msgstr ""
 
-#: public/app.php:976
+#: public/app.php:986
 msgid "For a shared tablet at the door. You will be signed out here, and the device keeps working as a station without anyone's account. The PIN takes it out of station mode."
 msgstr ""
 
-#: public/app.php:977
+#: public/app.php:987
 msgid "The app keeps the screen on while it is a station. After it starts, lock the tablet in the app with the steps below, so nobody can switch apps."
 msgstr ""
 
-#: public/app.php:994
+#: public/app.php:1004
 msgid "Any open activity of the workspace"
 msgstr ""
 
-#: public/app.php:1000
+#: public/app.php:1010
 msgid "Kind of station"
 msgstr ""
 
-#: public/app.php:1014
+#: public/app.php:1024
 msgid "Where is this kiosk?"
 msgstr ""
 
-#: public/app.php:1016
+#: public/app.php:1026
 msgid "In the lobby: children wait for the door scan when it is required"
 msgstr ""
 
 #. translators: 1: room, 2: workspace
-#: public/app.php:1021
+#: public/app.php:1031
 #, php-format
 msgid "At the door of %1$s (%2$s): children go straight in"
 msgstr ""
 
-#: public/app.php:1027
+#: public/app.php:1037
 msgid "Name of this station"
 msgstr ""
 
-#: public/app.php:1028
+#: public/app.php:1038
 msgid "Front door tablet"
 msgstr ""
 
-#: public/app.php:1029
+#: public/app.php:1039
 msgid "PIN to leave station mode (4 to 8 digits)"
 msgstr ""
 
-#: public/app.php:1056
+#: public/app.php:1066
 msgid "No open or upcoming activities."
 msgstr ""
 
-#: public/app.php:1074
+#: public/app.php:1084
 msgid "Here now"
 msgstr ""
 
-#: public/app.php:1143
+#: public/app.php:1153
 msgid "Edit and registrations"
 msgstr ""
 
-#: public/app.php:1190
+#: public/app.php:1200
 msgid "Nothing is open for check-in at this station right now."
 msgstr ""
 
-#: public/app.php:1198
+#: public/app.php:1208
 msgid "Choose your activity."
 msgstr ""
 
-#: public/app.php:1209
-#: public/app.php:1215
+#: public/app.php:1219
+#: public/app.php:1225
 msgid "Leave station mode"
 msgstr ""
 
 #. translators: %s: station name
-#: public/app.php:1220
+#: public/app.php:1230
 #, php-format
 msgid "This ends the station %s on this device."
 msgstr ""
 
-#: public/app.php:1237
+#: public/app.php:1247
 msgid "Lock this tablet in the app (kiosk mode)"
 msgstr ""
 
-#: public/app.php:1239
+#: public/app.php:1249
 msgid "iPad or iPhone: Guided Access"
 msgstr ""
 
-#: public/app.php:1241
+#: public/app.php:1251
 msgid "Open Settings, then Accessibility, then Guided Access, and turn it on."
 msgstr ""
 
-#: public/app.php:1242
+#: public/app.php:1252
 msgid "Tap Passcode Settings and set a passcode that only staff know."
 msgstr ""
 
-#: public/app.php:1243
+#: public/app.php:1253
 msgid "In the same Guided Access screen, set Display Auto-Lock to Never."
 msgstr ""
 
-#: public/app.php:1244
+#: public/app.php:1254
 msgid "Come back to this app, triple-click the top button (or the Home button), and tap Start."
 msgstr ""
 
-#: public/app.php:1245
+#: public/app.php:1255
 msgid "To leave: triple-click again, type the Guided Access passcode, and tap End."
 msgstr ""
 
-#: public/app.php:1249
+#: public/app.php:1259
 msgid "Android: app pinning"
 msgstr ""
 
-#: public/app.php:1251
+#: public/app.php:1261
 msgid "Open Settings, then Security (on some tablets Security and privacy, then More security settings), and turn on App pinning (also called Screen pinning or Pin app)."
 msgstr ""
 
-#: public/app.php:1252
+#: public/app.php:1262
 msgid "Turn on asking for the PIN, pattern or password before unpinning."
 msgstr ""
 
-#: public/app.php:1253
+#: public/app.php:1263
 msgid "In Settings, then Display, set Screen timeout to the longest time."
 msgstr ""
 
-#: public/app.php:1254
+#: public/app.php:1264
 msgid "Come back to this app, open the recent apps screen, tap this app's icon at the top of its card, and tap Pin."
 msgstr ""
 
-#: public/app.php:1255
+#: public/app.php:1265
 msgid "To leave: touch and hold Back and Recent apps together (or swipe up and hold), then unlock the tablet."
 msgstr ""
 
-#: public/app.php:1261
+#: public/app.php:1271
 msgid "Keep the tablet plugged in: a screen that stays on uses the battery quickly. The station PIN and the tablet's Guided Access or unpinning code are different: the first ends station mode, the second lets someone leave the app."
 msgstr ""
 
-#: public/app.php:1262
+#: public/app.php:1272
 msgid "For a tablet that starts in this app even after a restart, use a device management tool: Single App Mode on iPad (Apple Configurator or an MDM), or a kiosk app such as Fully Kiosk Browser or a managed kiosk mode on Android."
 msgstr ""
 
-#: public/app.php:1264
+#: public/app.php:1274
 msgid "Tips"
 msgstr ""
 
@@ -12092,7 +12121,7 @@ msgid "You need this code to pick up. Write it down or take a screenshot."
 msgstr ""
 
 #: public/checkin.php:1556
-#: public/checkin.php:3705
+#: public/checkin.php:3720
 msgid "Print labels"
 msgstr ""
 
@@ -12122,7 +12151,7 @@ msgid "Family code, confirmation code, or pickup code"
 msgstr ""
 
 #: public/checkin.php:1614
-#: public/checkin.php:3965
+#: public/checkin.php:3980
 msgid "Family code or confirmation code"
 msgstr ""
 
@@ -12250,7 +12279,7 @@ msgid "Who is dropping off?"
 msgstr ""
 
 #: public/checkin.php:2177
-#: public/checkin.php:3519
+#: public/checkin.php:3534
 msgid "parent"
 msgstr ""
 
@@ -12399,7 +12428,7 @@ msgid "No room"
 msgstr ""
 
 #: public/checkin.php:2714
-#: public/checkin.php:3375
+#: public/checkin.php:3362
 msgid "child"
 msgstr ""
 
@@ -12497,7 +12526,7 @@ msgid "Sign in to keep your household and check everyone in with one tap."
 msgstr ""
 
 #: public/checkin.php:3291
-msgid "Your household is set up. Add the people in it below."
+msgid "Your household is set up. Now add your children, and anyone else who comes with you."
 msgstr ""
 
 #: public/checkin.php:3293
@@ -12561,296 +12590,296 @@ msgid "Set up your household once: add your children and anyone else who comes w
 msgstr ""
 
 #: public/checkin.php:3356
-msgid "Type this at check-in when you are not signed in. Share it only with people you trust to check your household in."
-msgstr ""
-
-#: public/checkin.php:3358
-msgid "Make a new family code? The old one stops working."
-msgstr ""
-
-#: public/checkin.php:3369
 msgid "No one yet."
 msgstr ""
 
-#: public/checkin.php:3375
+#: public/checkin.php:3362
 msgid "adult"
 msgstr ""
 
-#: public/checkin.php:3389
+#: public/checkin.php:3376
 msgid "Remove this person from your household?"
 msgstr ""
 
-#: public/checkin.php:3395
+#: public/checkin.php:3382
 msgid "+ Add a person"
 msgstr ""
 
+#: public/checkin.php:3408
+msgid "Type this at check-in when you are not signed in. Share it only with people you trust to check your household in."
+msgstr ""
+
 #: public/checkin.php:3410
+msgid "Make a new family code? The old one stops working."
+msgstr ""
+
+#: public/checkin.php:3425
 msgid "Who else may pick up the children"
 msgstr ""
 
-#: public/checkin.php:3410
+#: public/checkin.php:3425
 msgid "Staff see this list at check-out. Enter the email someone signs in with (or will sign up with) and they can also check your children in and out from their own phone. To share editing the household, invite them as a parent above instead."
 msgstr ""
 
-#: public/checkin.php:3429
+#: public/checkin.php:3444
 msgid "+ Add someone who may pick up"
 msgstr ""
 
-#: public/checkin.php:3432
+#: public/checkin.php:3447
 msgid "Grandparent, neighbor…"
 msgstr ""
 
-#: public/checkin.php:3434
+#: public/checkin.php:3449
 msgid "Their account email (optional)"
 msgstr ""
 
-#: public/checkin.php:3442
+#: public/checkin.php:3457
 msgid "For a custody order or anyone else who must never collect your children. Staff see a warning at check-out and must check the ID of whoever picks up."
 msgstr ""
 
-#: public/checkin.php:3461
+#: public/checkin.php:3476
 msgid "+ Add someone who may not pick up"
 msgstr ""
 
-#: public/checkin.php:3464
+#: public/checkin.php:3479
 msgid "Note for staff (optional)"
 msgstr ""
 
-#: public/checkin.php:3464
+#: public/checkin.php:3479
 msgid "Court order, call 911…"
 msgstr ""
 
-#: public/checkin.php:3472
+#: public/checkin.php:3487
 msgid "Contact details"
 msgstr ""
 
-#: public/checkin.php:3479
+#: public/checkin.php:3494
 msgid "Send messages and pickup codes by"
 msgstr ""
 
-#: public/checkin.php:3505
+#: public/checkin.php:3520
 msgid "Parents keep this household together: each signs in with their own account, checks the children in and out, and can change everything here."
 msgstr ""
 
-#: public/checkin.php:3511
+#: public/checkin.php:3526
 msgid "you, owner"
 msgstr ""
 
-#: public/checkin.php:3511
+#: public/checkin.php:3526
 msgid "owner"
 msgstr ""
 
-#: public/checkin.php:3519
+#: public/checkin.php:3534
 msgid "you, parent"
 msgstr ""
 
-#: public/checkin.php:3524
+#: public/checkin.php:3539
 msgid "Remove this parent? They will no longer see or edit your household, or check the children in and out from their account."
 msgstr ""
 
-#: public/checkin.php:3533
+#: public/checkin.php:3548
 msgid "invited, not joined yet"
 msgstr ""
 
-#: public/checkin.php:3537
+#: public/checkin.php:3552
 msgid "Cancel invite"
 msgstr ""
 
-#: public/checkin.php:3543
+#: public/checkin.php:3558
 msgid "+ Invite another parent"
 msgstr ""
 
-#: public/checkin.php:3545
+#: public/checkin.php:3560
 msgid "Their email address"
 msgstr ""
 
-#: public/checkin.php:3546
+#: public/checkin.php:3561
 msgid "We email them a link. They join by signing in, or creating an account, with this address. Invite only someone you trust with your children: they can change who may pick up."
 msgstr ""
 
-#: public/checkin.php:3552
+#: public/checkin.php:3567
 msgid "Leave this household? The other parent becomes its owner, and you will no longer see or edit it."
 msgstr ""
 
-#: public/checkin.php:3552
+#: public/checkin.php:3567
 msgid "Leave this household? You will no longer see or edit it, or check the children in and out from your account."
 msgstr ""
 
-#: public/checkin.php:3552
+#: public/checkin.php:3567
 msgid "Leave this household"
 msgstr ""
 
-#: public/checkin.php:3609
+#: public/checkin.php:3624
 msgid "Allergies or medical alerts (shown to staff and printed on name labels)"
 msgstr ""
 
-#: public/checkin.php:3610
+#: public/checkin.php:3625
 msgid "Peanut allergy, EpiPen in bag"
 msgstr ""
 
-#: public/checkin.php:3611
+#: public/checkin.php:3626
 msgid "Private notes for staff (never printed)"
 msgstr ""
 
-#: public/checkin.php:3752
+#: public/checkin.php:3767
 msgid "Printer setup for this device"
 msgstr ""
 
-#: public/checkin.php:3754
+#: public/checkin.php:3769
 msgid "Label size"
 msgstr ""
 
-#: public/checkin.php:3762
+#: public/checkin.php:3777
 msgid "How this device prints"
 msgstr ""
 
-#: public/checkin.php:3763
+#: public/checkin.php:3778
 msgid "Print dialog. With Chrome kiosk printing it goes straight to the default printer."
 msgstr ""
 
-#: public/checkin.php:3764
+#: public/checkin.php:3779
 msgid "QZ Tray: choose a printer here and print without a dialog."
 msgstr ""
 
-#: public/checkin.php:3767
+#: public/checkin.php:3782
 msgid "Printer"
 msgstr ""
 
-#: public/checkin.php:3770
+#: public/checkin.php:3785
 msgid "Find printers"
 msgstr ""
 
-#: public/checkin.php:3774
+#: public/checkin.php:3789
 msgid "Install QZ Tray (free, from qz.io) on this computer and start it."
 msgstr ""
 
-#: public/checkin.php:3775
+#: public/checkin.php:3790
 msgid "To print without QZ Tray asking each time, download this site's certificate, save it as override.crt in QZ Tray's install folder (on Windows usually C:\\Program Files\\QZ Tray), and restart QZ Tray. Then tick Remember this decision and Allow the first time."
 msgstr ""
 
-#: public/checkin.php:3776
+#: public/checkin.php:3791
 msgid "Tap Find printers and choose the label printer. Set the printer's own paper size to the label size above in its driver settings."
 msgstr ""
 
-#: public/checkin.php:3778
+#: public/checkin.php:3793
 msgid "Set up QZ Tray"
 msgstr ""
 
-#: public/checkin.php:3781
+#: public/checkin.php:3796
 msgid "Download certificate"
 msgstr ""
 
-#: public/checkin.php:3783
+#: public/checkin.php:3798
 msgid "Print labels right after each check-in on this device"
 msgstr ""
 
-#: public/checkin.php:3784
+#: public/checkin.php:3799
 msgid "Print a test label"
 msgstr ""
 
-#: public/checkin.php:3788
+#: public/checkin.php:3803
 msgid "Kiosk printing: on the station computer, start Chrome with --kiosk --kiosk-printing and this app's address. Print then goes to the default printer with no dialog. Set the label printer as the default printer and its paper size to your labels."
 msgstr ""
 
-#: public/checkin.php:3789
+#: public/checkin.php:3804
 msgid "Print dialog: choose the label printer, set margins to None, turn off headers and footers, and keep the scale at 100%."
 msgstr ""
 
-#: public/checkin.php:3791
+#: public/checkin.php:3806
 msgid "Print dialog tips"
 msgstr ""
 
-#: public/checkin.php:3891
+#: public/checkin.php:3906
 msgid "Scan"
 msgstr ""
 
-#: public/checkin.php:3892
+#: public/checkin.php:3907
 msgid "Family pass, pickup code or door code"
 msgstr ""
 
 #. translators: %d: people checked in now
-#: public/checkin.php:3902
+#: public/checkin.php:3917
 #, php-format
 msgid "%d checked in"
 msgid_plural "%d checked in"
 msgstr[0] ""
 msgstr[1] ""
 
-#: public/checkin.php:3910
+#: public/checkin.php:3925
 msgid "Pickup code or name"
 msgstr ""
 
-#: public/checkin.php:3916
+#: public/checkin.php:3931
 msgid "Your phone becomes a check-in screen"
 msgstr ""
 
-#: public/checkin.php:3940
+#: public/checkin.php:3955
 msgid "Settings for this activity"
 msgstr ""
 
-#: public/checkin.php:3965
+#: public/checkin.php:3980
 msgid "Pickup code or family code"
 msgstr ""
 
-#: public/checkin.php:3967
+#: public/checkin.php:3982
 msgid "Find and check out"
 msgstr ""
 
-#: public/checkin.php:3969
+#: public/checkin.php:3984
 msgid "Scan pickup code"
 msgstr ""
 
-#: public/checkin.php:3971
+#: public/checkin.php:3986
 msgid "Scan the yellow pickup code on the family's phone, or type the code from their phone, email or label. Or find the family below and tick who is going home."
 msgstr ""
 
-#: public/checkin.php:3990
+#: public/checkin.php:4005
 msgid "QR code to check in on your own phone"
 msgstr ""
 
-#: public/checkin.php:3992
+#: public/checkin.php:4007
 msgid "Check in on your own phone"
 msgstr ""
 
-#: public/checkin.php:3993
+#: public/checkin.php:4008
 msgid "Scan this with your phone's camera. No account needed. Then show the code on your phone at the classroom door."
 msgstr ""
 
-#: public/checkin.php:4019
+#: public/checkin.php:4034
 msgid "Sent. Check your inbox (and spam folder) for your pickup code."
 msgstr ""
 
-#: public/checkin.php:4021
+#: public/checkin.php:4036
 msgid "We can't send it again from here. Take a screenshot of your pickup code instead."
 msgstr ""
 
-#: public/checkin.php:4022
+#: public/checkin.php:4037
 msgid "We couldn't send the email. Take a screenshot of your pickup code instead."
 msgstr ""
 
 #. translators: %s: email address, partly hidden
-#: public/checkin.php:4041
+#: public/checkin.php:4056
 #, php-format
 msgid "Sent to %s"
 msgstr ""
 
-#: public/checkin.php:4045
+#: public/checkin.php:4060
 msgid "Take a screenshot now, or download the code, in case the email or text doesn't arrive."
 msgstr ""
 
-#: public/checkin.php:4046
+#: public/checkin.php:4061
 msgid "Download pickup code"
 msgstr ""
 
-#: public/checkin.php:4050
+#: public/checkin.php:4065
 msgid "Wrong address? Fix it"
 msgstr ""
 
-#: public/checkin.php:4050
+#: public/checkin.php:4065
 msgid "Email me this code"
 msgstr ""
 
-#: public/checkin.php:4056
+#: public/checkin.php:4071
 msgid "Send again"
 msgstr ""
 

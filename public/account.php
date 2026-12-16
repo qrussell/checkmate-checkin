@@ -1226,6 +1226,7 @@ function chkm_render_account_home( $user ) {
 	</h2>
 
 	<?php chkm_render_alert_banners( chkm_account_url() ); ?>
+	<?php chkm_render_get_started(); ?>
 	<?php chkm_render_account_start(); ?>
 	<?php chkm_render_pickup_code_cards(); ?>
 

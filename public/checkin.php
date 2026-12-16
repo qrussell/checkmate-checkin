@@ -3122,7 +3122,7 @@ function chkm_handle_household() {
 		if ( ! $household ) {
 			chkm_create_household(
 				array(
-					'household_name' => '' !== trim( (string) ( $post['household_name'] ?? '' ) ) ? $post['household_name'] : sprintf( /* translators: %s: person's name */ __( '%s household', 'checkmate-checkin' ), $user->display_name ),
+					'household_name' => '' !== trim( (string) ( $post['household_name'] ?? '' ) ) ? $post['household_name'] : sprintf( /* translators: %s: person's name */ __( '%s household', 'checkmate-checkin' ), '' !== $user->last_name ? $user->last_name : $user->display_name ),
 					'owner_user_id'  => $user->ID,
 					'email'          => $user->user_email,
 				)
@@ -3288,7 +3288,7 @@ function chkm_render_household_manager( $return_url ) {
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only notice flag.
 	$notice  = isset( $_GET['chkm_hh'] ) ? sanitize_key( wp_unslash( $_GET['chkm_hh'] ) ) : '';
 	$notices = array(
-		'created'          => __( 'Your household is set up. Add the people in it below.', 'checkmate-checkin' ),
+		'created'          => __( 'Your household is set up. Now add your children, and anyone else who comes with you.', 'checkmate-checkin' ),
 		'saved'            => __( 'Saved.', 'checkmate-checkin' ),
 		'new_code'         => __( 'Your household has a new code. The old one no longer works.', 'checkmate-checkin' ),
 		'member_added'     => __( 'Added.', 'checkmate-checkin' ),
@@ -3347,22 +3347,9 @@ function chkm_render_household_manager( $return_url ) {
 		}
 	}
 	$texts = chkm_can_send_texts();
+	// The people come first while there are none: adding the children is the first thing to do.
+	ob_start();
 	?>
-	<h2><?php echo esc_html( '' !== $household->household_name ? $household->household_name : __( 'My household', 'checkmate-checkin' ) ); ?></h2>
-
-	<div class="chkm-status chkm-household-code chkm-panel">
-		<p class="chkm-code-label"><?php esc_html_e( 'Family code', 'checkmate-checkin' ); ?></p>
-		<p class="chkm-code"><?php echo esc_html( $household->household_code ); ?></p>
-		<?php chkm_hint( __( 'Type this at check-in when you are not signed in. Share it only with people you trust to check your household in.', 'checkmate-checkin' ) ); ?>
-		<?php $form( 'new_code', 'chkm-inline' ); ?>
-			<button type="submit" class="chkm-small-button" onclick="return window.confirm(this.getAttribute('data-confirm'));" data-confirm="<?php esc_attr_e( 'Make a new family code? The old one stops working.', 'checkmate-checkin' ); ?>"><?php esc_html_e( 'Make a new code', 'checkmate-checkin' ); ?></button>
-		</form>
-	</div>
-
-	<section class="chkm-panel">
-	<?php chkm_render_household_parents( $household, $user, $form ); ?>
-	</section>
-
 	<section class="chkm-panel">
 	<h3><?php esc_html_e( 'People', 'checkmate-checkin' ); ?></h3>
 	<?php if ( ! $members ) : ?>
@@ -3391,7 +3378,7 @@ function chkm_render_household_manager( $return_url ) {
 			<?php chkm_render_photo_form( 'member', $member, chkm_person_name( $member->first_name, $member->last_name ), $return_url ); ?>
 		</details>
 	<?php endforeach; ?>
-	<details class="chkm-add" <?php echo $members ? '' : 'open'; ?>>
+	<details class="chkm-add" id="chkm-add-person" <?php echo $members ? '' : 'open'; ?>>
 		<summary><?php esc_html_e( '+ Add a person', 'checkmate-checkin' ); ?></summary>
 		<?php $form( 'add_member' ); ?>
 			<div class="chkm-person">
@@ -3405,6 +3392,34 @@ function chkm_render_household_manager( $return_url ) {
 	</details>
 
 	</section>
+	<?php
+	$people_panel = (string) ob_get_clean();
+	?>
+	<h2><?php echo esc_html( '' !== $household->household_name ? $household->household_name : __( 'My household', 'checkmate-checkin' ) ); ?></h2>
+
+	<?php
+	if ( ! $members ) {
+		echo $people_panel; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built above with escaping.
+	}
+	?>
+	<div class="chkm-status chkm-household-code chkm-panel">
+		<p class="chkm-code-label"><?php esc_html_e( 'Family code', 'checkmate-checkin' ); ?></p>
+		<p class="chkm-code"><?php echo esc_html( $household->household_code ); ?></p>
+		<?php chkm_hint( __( 'Type this at check-in when you are not signed in. Share it only with people you trust to check your household in.', 'checkmate-checkin' ) ); ?>
+		<?php $form( 'new_code', 'chkm-inline' ); ?>
+			<button type="submit" class="chkm-small-button" onclick="return window.confirm(this.getAttribute('data-confirm'));" data-confirm="<?php esc_attr_e( 'Make a new family code? The old one stops working.', 'checkmate-checkin' ); ?>"><?php esc_html_e( 'Make a new code', 'checkmate-checkin' ); ?></button>
+		</form>
+	</div>
+
+	<section class="chkm-panel">
+	<?php chkm_render_household_parents( $household, $user, $form ); ?>
+	</section>
+
+	<?php
+	if ( $members ) {
+		echo $people_panel; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built above with escaping.
+	}
+	?>
 
 	<section class="chkm-panel">
 	<?php chkm_heading_hint( __( 'Who else may pick up the children', 'checkmate-checkin' ), __( 'Staff see this list at check-out. Enter the email someone signs in with (or will sign up with) and they can also check your children in and out from their own phone. To share editing the household, invite them as a parent above instead.', 'checkmate-checkin' ) ); ?>
