@@ -1,6 +1,6 @@
 # CheckMate roadmap
 
-Last updated 2026-12-15, after the preview 0.1.0-beta.18, with the gaps found by comparing CheckMate with KidCheck, Safehold, Planning Center, Breeze and Brightwheel. Each step ends with a merge request reviewed before merge. Sixteen previews, 0.1.0-beta.1 to 0.1.0-beta.16, were released from 2026-12-07 to 2026-12-14, and everything marked done below is in them; the [changelog](../CHANGELOG.md) lists each preview's changes, and its Unreleased section what the next preview brings. 0.1.0 follows once it has been tried on real devices.
+Last updated 2026-12-16, after the preview 0.1.0-beta.19, with the gaps found by comparing CheckMate with KidCheck, Safehold, Planning Center, Breeze and Brightwheel. Each step ends with a merge request reviewed before merge. Nineteen previews, 0.1.0-beta.1 to 0.1.0-beta.19, were released from 2026-12-07 to 2026-12-16, and everything marked done below is in them; the [changelog](../CHANGELOG.md) lists each preview's changes, and its Unreleased section what the next preview brings. 0.1.0 follows once it has been tried on real devices.
 
 Want something on this list sooner, or something that is missing? See [Reporting issues](CONTRIBUTING.md#asking-for-a-feature).
 
@@ -23,9 +23,10 @@ flowchart LR
     PR["Privacy tools,<br/>fair limits on shared Wi-Fi"]:::done
     M["Messages with families,<br/>move to a new site, labels"]:::done
     Q["Quicker on a phone<br/>modes, family pass,<br/>one Scan button"]:::done
-    U["Next preview<br/>class rosters, suggested class,<br/>Families tab"]:::now
+    U["Rosters, simpler Sunday,<br/>safety, lessons,<br/>payments and sync"]:::done
+    B["Next preview<br/>scanner, time limits,<br/>photos, follow-up"]:::now
     L["Later<br/>one at a time"]:::later
-    F --> R --> C --> P1 --> P2 --> P3 --> P4 --> P5 --> P6 --> E --> N --> PR --> M --> Q --> U --> T --> L
+    F --> R --> C --> P1 --> P2 --> P3 --> P4 --> P5 --> P6 --> E --> N --> PR --> M --> Q --> U --> B --> T --> L
 
     classDef done fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
     classDef now fill:#fff3c4,stroke:#f9a825,color:#5d4037
@@ -62,6 +63,9 @@ Green is done and released in a preview, yellow is in progress, blue is planned,
 | Quicker on a phone (0.1.0-beta.14) | **My family** / **Serving** modes, a Menu tab with Sign out, the family pass and each child's status on Home, one staff **Scan** button, a shorter Who's here, clearer Messages, hand a staff phone to a parent, door scan Off / Optional / Required, kiosks at a classroom door, urgent messages to a parent and delivery badges, iPhone notification fixes |
 | Sign-in, delete and uninstall (0.1.0-beta.15) | Continue with Google on caching hosts, one site address, Who's here as name rows, **Picked up by** chosen from a list, delete an activity or a whole workspace, ending practice from anywhere, a complete uninstall that can also remove CheckMate-only accounts |
 | Notifications on GoDaddy (0.1.0-beta.16) | The app's service worker moved to `/checkmate/app/sw/`, so phones get notifications on hosts that answer `.js` addresses themselves |
+| Class rosters and the Families tab (0.1.0-beta.17) | [Class rosters and a suggested class](#class-rosters-and-suggested-classes-010-beta17), moving a child to another room, grades that move up each school year, a date of birth on the guest form, a **Families** tab for each workspace, sample questions and permission slip, one-page posters, why check-in is closed and **Open check-in today** |
+| A simpler Sunday (0.1.0-beta.18) | One button on the parent's Home (**Check in**, **Check out**, **At the door? Scan the classroom QR**), parents tick children to check out, door QR posters for parents, staff check-out by family with every child ticked, **Today** shows only today, and deleting old messages per workspace |
+| Gaps closed (0.1.0-beta.19) | Check out a whole room, headcounts, first-time guest follow-up, background check and safety training dates, lesson notes and **Today's report**, Planning Center and Breeze sync, payments (a payment page link with a **Paid** tick, or Stripe or PayPal checkout) and **Add to calendar** |
 
 ## Phase 1: Workspaces and permissions (merged)
 
@@ -155,9 +159,9 @@ Asked for on 2026-12-07: a first-time guest's child used to get "No room" becaus
 - At a kids' activity whose workspace has rooms, the guest form asks each child's age (Under 1 to 18) when some room has an age rule, and their school grade when some room has a grade rule. When rooms use both, either one will do; otherwise the one asked is required.
 - The age is turned into a stand-in date of birth halfway through that year of age (so 3 fits rooms for 2 to 3 and for 3 to 5), used to choose the room and then dropped: it is not stored.
 - A child no room fits is still checked in with the warning, as before.
-- Replaced (Unreleased, after 0.1.0-beta.16): guests now give a date of birth, kept with their check-in for the class roster; see Class rosters below.
+- Replaced in 0.1.0-beta.17: guests now give a date of birth, kept with their check-in for the class roster; see Class rosters below.
 
-## Class rosters and suggested classes (Unreleased)
+## Class rosters and suggested classes (0.1.0-beta.17)
 
 Asked for on 2026-12-14: each class should keep a list of the children who come, their ages, whether they still come and whether they have aged out; and the app should suggest a class by age or grade without forcing it.
 
@@ -199,40 +203,40 @@ Activating CheckMate used to create no workspace, activity or rooms, so a new ad
 
 | Item | Why |
 |---|---|
-| In the next preview (merged, in the changelog's Unreleased section): a **Families** tab for each workspace; [class rosters and a suggested class](#class-rosters-and-suggested-classes-unreleased), moving a child to another room, grades that move up each school year, and a date of birth on the guest form; **Use the sample questions** and **Use the sample permission slip** on activities | Organizers see every family and every class without wp-admin; children land in the right class without anyone being forced |
+| In the next preview, 0.1.0-beta.20: a USB or Bluetooth **barcode scanner** on every Scan screen, **time limits** that flag a child here too long, staff **Take photo**, **Not seen lately** follow-up with **Message these families**, and **where the parent will be** (see [Quick items](#quick-items-found-on-2026-12-16)) | Faster at the welcome desk, nobody forgotten in a room, and families who drift away noticed |
 | Field test on real phones and tablets: the installed app on iPhone and Android, app notifications on both, offline check-in on a tablet, scanning the family pass and pickup code with the camera (iPhone and iPad especially), screening questions offline, printing the QR posters | 0.1.0 follows once these are tried |
 | Coding standards: bring the code closer to the WordPress coding standards and Plugin Check, a little at a time, without removing the GitHub updater | Fewer surprises for site owners and reviewers, and an easier path to WordPress.org later |
 
 ## Next
 
-Gaps found on 2026-12-15 by comparing CheckMate with KidCheck, Safehold, Planning Center, Breeze and Brightwheel, in the order they will be built. All seven are merged for the next preview; Stripe and PayPal checkout is in review.
+Gaps found on 2026-12-15 by comparing CheckMate with KidCheck, Safehold, Planning Center, Breeze and Brightwheel, in the order they were built. All seven shipped in 0.1.0-beta.19, with Stripe and PayPal checkout and add to calendar.
 
 | Order | Item | Why | Seen in |
 |---|---|---|---|
-| 1 (merged) | **Check out a whole room** at the end of a service, with a confirmation and a record of who did it | The last children of a session can be closed in one step instead of one family at a time | KidCheck roster check-out, Safehold |
-| 2 (merged) | **Headcounts**: count people without names (a sanctuary, an adult service, an overflow room), per area and session, with the totals on the Dashboard | Attendance for gatherings where nobody checks in | Planning Center Headcounts (free plan) |
-| 3 (merged) | **First-time guest follow-up**: who came back, a follow-up status and note per guest, and a "came back" rate on the Dashboard | A first visit is the start of a relationship; leaders want to know who returned | Planning Center Workflows, Safehold new vs returning |
-| 4 (merged) | **Background check and training dates** for staff, with who needs them per role, warnings on Home and Who's here before they expire, and a daily email to whoever assigns roles | Child safety for volunteers | KidCheck, Planning Center |
-| 5 (merged) | **Lesson notes** per room and session, short notes per child (note, meal, nap, toilet, mood), and a **Today's report** for parents on the app's Home. Photos later | Kids, rosters, daycares | Safehold, Brightwheel |
-| 6 (merged) | **Planning Center and Breeze sync**, each part a setting: bring families in daily (both), and send check-ins to Breeze attendance hourly. Planning Center's Check-Ins API is read-only, so attendance goes back to Breeze only | Churches that keep their people elsewhere | KidCheck |
-| 7 (merged; checkout in review) | **Payments**: each activity chooses a link to any payment or giving page (Kindrid and others) with a staff **Paid** tick, or **Stripe** or **PayPal** checkout with a price per person, marked paid automatically. Card numbers never reach the site | Paid events: camps, VBS fees, dinners | Breeze, Planning Center, Eventbrite |
+| 1 (0.1.0-beta.19) | **Check out a whole room** at the end of a service, with a confirmation and a record of who did it | The last children of a session can be closed in one step instead of one family at a time | KidCheck roster check-out, Safehold |
+| 2 (0.1.0-beta.19) | **Headcounts**: count people without names (a sanctuary, an adult service, an overflow room), per area and session, with the totals on the Dashboard | Attendance for gatherings where nobody checks in | Planning Center Headcounts (free plan) |
+| 3 (0.1.0-beta.19) | **First-time guest follow-up**: who came back, a follow-up status and note per guest, and a "came back" rate on the Dashboard | A first visit is the start of a relationship; leaders want to know who returned | Planning Center Workflows, Safehold new vs returning |
+| 4 (0.1.0-beta.19) | **Background check and training dates** for staff, with who needs them per role, warnings on Home and Who's here before they expire, and a daily email to whoever assigns roles | Child safety for volunteers | KidCheck, Planning Center |
+| 5 (0.1.0-beta.19) | **Lesson notes** per room and session, short notes per child (note, meal, nap, toilet, mood), and a **Today's report** for parents on the app's Home. Photos later | Kids, rosters, daycares | Safehold, Brightwheel |
+| 6 (0.1.0-beta.19) | **Planning Center and Breeze sync**, each part a setting: bring families in daily (both), and send check-ins to Breeze attendance hourly. Planning Center's Check-Ins API is read-only, so attendance goes back to Breeze only | Churches that keep their people elsewhere | KidCheck |
+| 7 (0.1.0-beta.19) | **Payments**: each activity chooses a link to any payment or giving page (Kindrid and others) with a staff **Paid** tick, or **Stripe** or **PayPal** checkout with a price per person, marked paid automatically. Card numbers never reach the site | Paid events: camps, VBS fees, dinners | Breeze, Planning Center, Eventbrite |
 
 Also open: short how-to videos (about 30 seconds per job) and an in-app quick card for volunteers.
 
-Smaller gaps: **add to calendar** for registrations is in review; an API or webhooks for other tools is not ranked yet. Daycare billing, immunization records and meal logs are out of scope unless daycares become a main audience.
+Smaller gaps: **add to calendar** for registrations shipped in 0.1.0-beta.19; an API or webhooks for other tools is not ranked yet. Daycare billing, immunization records and meal logs are out of scope unless daycares become a main audience.
 
 ### Quick items found on 2026-12-16
 
-A second comparison with KidCheck, Safehold, Planning Center, Tithely (Breeze) and Brightwheel, after the seven items above, ranked by value for effort. Items 1, 2, 3, 5 and 6 are built as one batch (merged, in the next release); the rest are not started.
+A second comparison with KidCheck, Safehold, Planning Center, Tithely (Breeze) and Brightwheel, after the seven items above, ranked by value for effort. Items 1, 2, 3, 5 and 6 are built as one batch for 0.1.0-beta.20; the rest are not started.
 
 | Order | Item | Why | Seen in |
 |---|---|---|---|
-| 1 (merged, next release) | **Barcode scanner at stations**: a USB or Bluetooth scanner reads the family pass, with no camera needed | Faster at a busy welcome desk, on any tablet | Planning Center self stations (December 2026) |
-| 2 (merged, next release) | **Time limits**: warn staff when a child is still checked in a set time after the session ends, or past a limit such as 2 hours of childcare | Nobody is forgotten in a room | KidCheck Premier |
-| 3 (merged, next release) | **Take photo** for staff: someone with the right permission takes a child's or pickup adult's photo with the station or phone camera, for a first-time guest or a family that never added one | Photos at pickup for every family, not only those who added them; storage and privacy rules already exist | KidCheck, Planning Center |
+| 1 (0.1.0-beta.20) | **Barcode scanner at stations**: a USB or Bluetooth scanner reads the family pass, with no camera needed | Faster at a busy welcome desk, on any tablet | Planning Center self stations (December 2026) |
+| 2 (0.1.0-beta.20) | **Time limits**: warn staff when a child is still checked in a set time after the session ends, or past a limit such as 2 hours of childcare | Nobody is forgotten in a room | KidCheck Premier |
+| 3 (0.1.0-beta.20) | **Take photo** for staff: someone with the right permission takes a child's or pickup adult's photo with the station or phone camera, for a first-time guest or a family that never added one | Photos at pickup for every family, not only those who added them; storage and privacy rules already exist | KidCheck, Planning Center |
 | 4 | **Volunteer attendance**: "I'm in this room" counts as showing up for a shift, with no-shows and hours served in a report | Leaders see who served | KidCheck Plus, Planning Center |
-| 5 (merged, next release) | **Follow up on "Not seen lately"**: a list and a "message these families" button, like first-time guest follow-up | Notice families drifting away | Planning Center lists and workflows |
-| 6 (merged, next release) | **Where the parent will be**: an optional note at check-in ("Sanctuary, left side") shown on Who's here | Reach a parent whose notifications are off | KidCheck Parent Location Tracking |
+| 5 (0.1.0-beta.20) | **Follow up on "Not seen lately"**: a list and a "message these families" button, like first-time guest follow-up | Notice families drifting away | Planning Center lists and workflows |
+| 6 (0.1.0-beta.20) | **Where the parent will be**: an optional note at check-in ("Sanctuary, left side") shown on Who's here | Reach a parent whose notifications are off | KidCheck Parent Location Tracking |
 | 7 | **Teens check themselves out** when their household allows it | Youth groups without a parent at pickup | KidCheck Plus |
 | 8 | **Attendance trends and a leader summary** (see Leader reports under Later) | Leadership insight | Safehold |
 | 9 | **Photos in Today's report** | Daycares and nurseries | Brightwheel |

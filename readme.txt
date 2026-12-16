@@ -39,8 +39,15 @@ CheckMate gives every program its own workspace, and every activity in it a chec
 * **Families tab** on every workspace: workspace admins and coordinators see every family tied to their program, with search, CSV and Message, in the app or wp-admin.
 * **Households** with a family code, contact details (email or phone), members (children and adults) and authorized adults.
 * **Attendance** records every check-in and check-out for each event.
-
-This is an early release: attendance reports and CSV export follow in the next version.
+* **One button for parents.** The app's Home shows the step a family needs now: Check in the children, Check out (tick who is going home), or scan the classroom's door QR poster to say they are in class.
+* **Quick check-out for staff.** Check out by family with every child ticked, check out a whole room at the end of a service, or by pickup code or card number. USB and Bluetooth barcode scanners work on every Scan screen with nothing to set up.
+* **Safety.** Background check and safety training dates for each role, with reminders before they expire; time limits that flag a child still here too long; staff take a child's or pickup adult's photo from Who's here; parents can say where they will be.
+* **Lesson notes.** Teachers write today's lesson and short notes per child (meal, nap, mood); parents see Today's report on the app's Home.
+* **Headcounts** for gatherings where nobody checks in, per area and session, with the totals on the Dashboard.
+* **Follow-up.** First-time guests and people not seen lately, each with a follow-up status and note, and a Message these families button.
+* **Payments for paid events.** A link to any payment or giving page with a staff Paid tick, or Stripe or PayPal checkout marked paid automatically. Card numbers never reach your site. Registrations also get Add to calendar links.
+* **Planning Center and Breeze sync.** Bring families in every day, and send check-ins back to Breeze.
+* **Dashboards and reports.** Check-ins per week, first-time guests, busiest sessions against capacity and CSV downloads, per workspace.
 
 == Installation ==
 
@@ -69,6 +76,14 @@ Yes. Put `[checkmate_register event="ID"]` on any page (the event's screen shows
 = How do text message confirmations work? =
 
 Add your Twilio Account SID, Auth Token and number under CheckMate → Settings. People can then choose a text instead of an email. Without Twilio, confirmations go by email.
+
+= Does it take payments? =
+
+It never handles money itself. Each paid activity either links to your own payment or giving page (Kindrid, Square, PayPal or any other) and staff tick Paid, or sends people to Stripe or PayPal checkout after they register, once a site admin connects them under CheckMate → Settings → Online payments. Those registrations are marked paid automatically.
+
+= Can it work with Planning Center or Breeze? =
+
+Yes. A workspace's Import tab can bring families in from Planning Center or Breeze every day, and send check-ins back to Breeze attendance every hour. Each part is a setting. Planning Center does not accept check-ins from other systems.
 
 = Which languages does it support? =
 

@@ -215,6 +215,14 @@ Guests cannot open workspaces whose audience is "signed-in members" or "invited 
 | Families tab (every family tied to the workspace, CSV; contacts and alerts by permission) | member of it | member of it | coordinator (View reports) | | |
 | Class rosters (each room's children, Not seen lately, Aged out, CSV) | member of it | member of it | coordinator; staff for the rooms they serve | | |
 | Print labels | member of it | member of it | staff, stations | | |
+| Check out a whole room | member of it | member of it | staff, signed in (not stations); room-limited staff for their rooms | | |
+| Headcount, lesson and notes per child | member of it | member of it | staff, stations | | |
+| Today's report (the lesson and notes about their own child) | | | | own children, on the day | |
+| Background checks tab (dates and notes per person) | member of it | member of it | roles that can assign roles | own reminder only | |
+| First-time guest and Not seen lately follow-up (Dashboard) | member of it | member of it | coordinator (View reports) | | |
+| Paid tick on registrations | member of it | member of it | coordinator (manage registrations) | sees Payment received | sees Payment received |
+| Online payments keys (Stripe, PayPal) | Administrator | | | | |
+| Planning Center or Breeze sync (Import tab) | member of it | member of it | workspace admin (Import tab) | | |
 | Offline check-in list on the device (when turned on) | member of it | member of it | staff, stations | never | never |
 | My workspaces, My household, My pass | ✅ | ✅ | ✅ | ✅ | |
 | Sign up for activities | ✅ | ✅ | ✅ | ✅ | public links |

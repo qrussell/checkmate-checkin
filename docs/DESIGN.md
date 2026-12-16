@@ -19,6 +19,7 @@ This document explains the structure. [Who sees what](AUDIENCES.md) shows each a
 - [Offline check-in](#offline-check-in)
 - [Dashboard and reports](#dashboard-and-reports)
 - [Reminders, photos and screening](#reminders-photos-and-screening)
+- [Sunday tools added after the first previews](#sunday-tools-added-after-the-first-previews)
 - [Secret links and QR codes](#secret-links-and-qr-codes)
 - [Data model](#data-model)
 - [Code map](#code-map)
@@ -447,6 +448,24 @@ flowchart LR
 - A self check-in kiosk, a member or a guest whose answer needs attention is not checked in. Only someone who runs check-in and is not a kiosk (a signed-in staff member or a staff station) can let them in, by ticking a box; the site checks this, so a forged field from a member does nothing.
 - Results show on Who's here to roles that see medical notes. They are not in downloads, and the daily `chkm_screening_cleanup` task clears them after `screening_days` (14 by default, 1 to 90).
 - Offline, the list carries the questions (not results). The device works out the result the same way and sends it with the check-in; the site accepts an override only from a staff station or staff member.
+
+## Sunday tools added after the first previews
+
+Built for 0.1.0-beta.18 to 0.1.0-beta.20, after comparing CheckMate with KidCheck, Safehold, Planning Center, Breeze and Brightwheel. Each is part of an existing module and follows the same permission checks.
+
+- **One button for parents.** The family card on Home shows the next step only: Check in (the activity opens with the children ticked), Check out while they are here, and, where the door scan is Optional, **At the door? Scan the classroom QR**. A room's door QR holds the room id and a key made from the site's salts, so it can't be made up; only a signed-in adult of the family can mark their own children who are checked in to that room as in class. Where the door scan is Required, only staff can.
+- **Check-out by staff.** The Check out list groups everyone here by family with each child ticked. **Check out a whole room** needs a signed-in person (never a station), a confirming tick, and leaves out children whose family has someone who must not pick them up. Each check-out is signed "Room check-out by" the person and written to the Log.
+- **Headcounts** (table `headcounts`): one count per area and session, saved again to replace it, no names.
+- **Lessons and notes** (tables `lessons`, `child_notes`): one lesson per room and session, and short notes per child (note, meal, nap, toilet, mood), some for staff only. The family sees **Today's report** on Home on that day only.
+- **Background checks** (table `clearances`): dates and a short note per person and kind (background, training), never the reports. Who needs them is set per role; a daily task emails whoever assigns roles once per change.
+- **Follow-up** (table `followups`): a status and note per first-time guest, and per person **not seen lately** (keys prefixed `lapsed:`), for roles with "View reports". Removed with Keep old records and when a family is erased; never shown with emergency access.
+- **Time limits.** `events.time_limit` minutes; a child still here past it, or 15 minutes after the session ends, is flagged on Who's here and the Coordinator screen. Nothing is sent to families.
+- **Where the parent will be** (`attendance.parent_location`): optional, per activity (`events.ask_location`), shown on Who's here, cleared by Keep old records and erasure.
+- **Staff photos.** With photos on, staff who can check out may take a photo of a checked-in child or a pickup adult who has none, with the same resizing and private folder as family photos. A family's own photo is never replaced, and each one taken is logged.
+- **Barcode scanners.** A USB or Bluetooth scanner types like a keyboard: a fast burst of characters ending in Enter on a Scan screen is read as a scanned code.
+- **Payments.** An activity either links to any payment page (`events.payment_url`) with a staff **Paid** tick per registration, or sends people to Stripe Checkout or PayPal after they register, at `events.price_cents` per person. The site never sees card numbers. Stripe payments are confirmed by its webhook (`/wp-json/checkmate/v1/stripe`, signed) or on return; PayPal payments are captured on return. Registrations keep when, how and how much was paid.
+- **Planning Center and Breeze sync** (option `chkm_sync_settings`, table `sync_links`): a daily task brings active people in, grouped by household, adding new people and filling blanks without overwriting what families changed. Breeze can also receive check-ins hourly for paired activities; Planning Center's Check-Ins API does not accept them.
+- **Add to calendar.** A registration's link serves an `.ics` file, with Google Calendar and Outlook.com links beside it.
 
 ## Secret links and QR codes
 
