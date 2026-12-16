@@ -2,7 +2,9 @@
 
 All notable changes to CheckMate. Each version's section is published word for word as the release notes on GitLab and GitHub.
 
-## Unreleased
+## 0.1.0-beta.19 (2026-12-16)
+
+**The nineteenth preview of CheckMate 0.1.0**: closing time and the paperwork around it. Check out a whole room at once, count heads where nobody checks in, follow up with first-time guests, track background checks and safety training, share the day's lesson and notes with parents, sync families with Planning Center or Breeze, and take payment for events through a payment page, Stripe or PayPal, with an Add to calendar button after registering. Try it on a test or staging site before you rely on it, or try it in your browser first with the demo at https://checkmate.cielocloud.org. Install it from Plugins → Add New Plugin → Upload Plugin with the `checkmate-checkin.zip` below, or over an earlier preview the same way (WordPress offers to replace the installed version). Sites running a preview are offered 0.1.0 as an update when it is released.
 
 ### New
 * **Check out a whole room at once.** At the end of a service, staff tap **Check out a whole room** on **Who's here** or the **Check out** list, choose a room (or everyone), read who is still checked in, tick that they have all left with a parent or an adult allowed to pick them up, and check them all out in one step. Each check-out is signed "Room check-out by" the staff member's name and the step is written to the workspace Log. Children whose family has someone who must not pick them up are left out and checked out one at a time as before; volunteers kept to some rooms close only those rooms; a shared station can't do it.
@@ -14,6 +16,9 @@ All notable changes to CheckMate. Each version's section is published word for w
 * **Payment page for paid events.** An activity with registration can link to any payment or giving page (Kindrid, PayPal, Square, Stripe Payment Links and others) with a short note such as the amount. People who register get a **Pay now** button on their confirmation page and the link in their confirmation message; staff tick **Paid** on each registration once the payment comes in, see how many are not paid yet, and get a **Paid** column in the registrations CSV. CheckMate never handles money or card numbers.
 * **Pay online with Stripe or PayPal.** Site admins connect Stripe (card, Apple Pay, Google Pay) or PayPal (PayPal, Venmo, card) under **Settings → Online payments**. An activity can then take its price per person through either one: after registering, people tap **Pay by card** or **Pay with PayPal**, pay on Stripe's or PayPal's own page and come back to **Payment received**, and the registration is marked paid by itself, with the amount, in the registrations table, the CSV and the Log. A Stripe webhook catches payments made by people who close the page before coming back. Card numbers never reach your site. The payment page link with a staff Paid tick stays for Kindrid and any other provider.
 * **Add to calendar.** The registration confirmation page has **Add to your calendar**: an .ics file for Apple Calendar, Android and Outlook, and links that fill in Google Calendar and Outlook.com. Weekly activities repeat in the calendar. The confirmation email has the calendar link too.
+
+### Upgrading
+* Online payments with Stripe or PayPal were tested only against sample answers, not live accounts: before taking real payments, make one test payment in Stripe's test mode or PayPal's sandbox. The Planning Center and Breeze sync was tested the same way, so try it on a test workspace first.
 
 ### Under the hood
 * Database version 26 adds the `headcounts` and `followups` tables. Deleting an activity with its history, or a whole workspace, removes their headcounts and follow-ups too.
