@@ -260,6 +260,8 @@ The **Background checks** tab (anyone whose role can **Assign roles**, in the ap
 - People whose role needs them are listed first, with **Missing**, **Expired**, **Expiring soon** or **Current**. A yellow box at the top lists who needs attention.
 - The person sees a reminder on **Today** in the app, coordinators see a mark next to their name on **Who's here**, and whoever assigns roles gets one email a day when someone's check starts to expire or has expired (once per change).
 
+![The Background checks tab: 2 people need attention, then each person with their role, background check and safety training status (Current, Expiring soon, Expired) and Who needs them](images/admin-ws-background-checks.png)
+
 CheckMate keeps dates, not the reports themselves: keep those with your background-check provider.
 
 ## 4. Rooms (kids check-in)
@@ -378,9 +380,11 @@ In a workspace with the registration module, an activity's screen has a **Regist
 - **Payment**: choose how people pay for a paid event. **Stripe** (card, Apple Pay, Google Pay) and **PayPal** (PayPal, Venmo, card) show once a site admin connects them (see [Online payments](#online-payments-stripe-and-paypal)); type the **Price per person**, and each registration pays the price times its people on Stripe's or PayPal's own page, then is marked paid by itself. The first choice, a link, works with any other provider:
 - **Payment page**: for a paid event, paste the link to your payment or giving page (Kindrid, PayPal, Square, Stripe Payment Links or any other), and optionally a **Payment note** such as "$25 per child. Choose the Camp fund." People who register see a **Pay now** button on their confirmation page and the link in their confirmation message, and are asked to add their confirmation code in the payment's note. CheckMate never handles money or card numbers.
 
+![An activity's Payment choice: a link to a payment page, Stripe or PayPal, the price per person and the payment note](images/admin-activity-payment.png)
+
 After saving, the **Registrations** section shows the sign-up link and everyone who registered.
 
-![Registrations: the sign-up link and the list of registrations with their answers](images/admin-activity-registrations.png)
+![Registrations: the sign-up link, Not paid yet: 0 registrations, and Grace Turner's registration with its confirmation code and the Paid tick with the date](images/admin-activity-registrations.png)
 
 - Share the **Sign-up link** by email, in a bulletin or on social media. It never opens check-in. Or put the form on any page of your site with the shortcode shown, such as `[checkmate_register event="2"]`.
 - Each registration shows the people, contact, status (Confirmed or Waitlist), the confirmation code and the answers. **Cancel** cancels one, and the first person on the waitlist moves up.
@@ -390,6 +394,8 @@ After saving, the **Registrations** section shows the sign-up link and everyone 
 ### Online payments (Stripe and PayPal)
 
 Site admins connect payments once, under **CheckMate → Settings → Online payments**: choose the currency, then paste a Stripe **Secret key** (Stripe: **Developers → API keys**; try a `sk_test_` key first) and/or a PayPal **Client ID** and **Secret** (PayPal Developer Dashboard: **Apps & Credentials → Create App**, with **Sandbox** ticked to try it). Keys are never shown again; **Disconnect** removes one.
+
+![CheckMate Settings, Online payments: currency, the Stripe secret key and webhook signing secret, and the PayPal client ID and secret with Sandbox ticked](images/admin-settings-payments.png)
 
 For Stripe, also add a webhook so a payment is marked even when someone closes the page before coming back: in Stripe, **Developers → Webhooks → Add endpoint**, use the address shown in Settings (`/wp-json/checkmate/v1/stripe` on your site) and the event `checkout.session.completed`, then paste its **signing secret**. PayPal payments are taken when the person comes back from PayPal; if they close the page first, no money is taken and they can pay again.
 
@@ -446,6 +452,8 @@ Under the CSV import, the **Import** tab has **Sync with Planning Center or Bree
 
 To connect Planning Center, make a personal access token at api.planningcenteronline.com/oauth/applications while signed in as someone who may see People, and paste its **Application ID** and **Secret**. For Breeze, type your Breeze address and the **API key** the account owner finds under **Manage Account → API Key**. Keys are never shown again after saving. The last sync's result or error shows under the settings, and saving is recorded in the **Log**.
 
+![Sync with Planning Center or Breeze on the Import tab: Off, Planning Center or Breeze, the keys for each, Bring families in every day and Send check-ins back (Breeze)](images/admin-ws-sync.png)
+
 ### Accounts: the Users screen in the app
 
 Administrators and CheckMate Managers manage every account from a phone, without wp-admin. On the app's **Home**, tap **Manage users**. Home also says how many new accounts are waiting for approval, and the "waiting for approval" email links straight there.
@@ -476,6 +484,10 @@ A workspace's **Dashboard** tab (for roles with "View reports") shows how the pr
 - **Not seen lately** lists people who came on at least two days in the last year but not in the last few weeks (the number of weeks set for class rosters, 6 by default), longest gone first, with when they last came. Each gets its own **Follow-up** status and note, like first-time guests, and **Message these families** opens a group message to their families (leaving out anyone marked **No follow-up**) for roles that may send group messages.
 - **Headcounts** lists the people counted without names on the activity screen's **Headcount** (see the staff guide), per session and area, with the total next to the session's check-ins.
 - **Download** gives the attendance as a CSV file. Phone and email columns are included only for roles with "See contact details". Each download is recorded in the Log.
+
+![First-time guests on the Dashboard: 4 of 8 came back, filters, and a Follow-up status and note for each guest](images/admin-ws-followup.png)
+
+![Not seen lately on the Dashboard: Message these families, then Hana Kim and Mateo Lopez with when they last came and their follow-up; Headcounts below](images/admin-ws-not-seen.png)
 
 **CheckMate → Reports** shows totals for every workspace you oversee or report on: activities, sessions, check-ins, people, first-time guests and registrations. It shows numbers only, never names, and links to each workspace's dashboard.
 

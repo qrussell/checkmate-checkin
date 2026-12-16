@@ -38,9 +38,9 @@ The CheckMate app is at `your-site/checkmate/app/`. Install it on your home scre
 
 Not now? Tap **×** on the card and it stays away for 30 days. Scan a QR code and tap **Get the app** whenever you want it back. The card never shows inside the installed app, or on a check-in station.
 
-<img src="images/member-app-home.png" alt="The app's home screen: today's pickup code with Share code, My workspaces tiles and activities open for check-in" width="300">
+<img src="images/member-home-check-in.png" alt="Home before check-in: the Diaz family card with a green Check in Leo and Sofia button above the family pass" width="300"> <img src="images/member-app-home.png" alt="Home while the children are here: the pickup code FGVV, Leo and Sofia checked in to their rooms, At the door? Scan the classroom QR and a yellow Check out button" width="300">
 
-**Home** shows the programs you belong to (with your role in each) and what is open for check-in. The tabs at the bottom are **Home**, **My pass**, **Messages** and **Household**; **Menu**, the last tab, has the rest (**My schedule** if you volunteer, **Sign up**, your workspaces, notifications, appearance, **Account** and **Sign out**). **Account**, at the top right, is where you change your contact details and password, and link or unlink Google. The half-filled circle next to **Account** switches the app between **Light**, **Dark** and **System** (follows your phone); **Account → Appearance** has the same choice. If you run a workspace, **Manage workspaces** on Home opens its settings, people and roles; if your organization lets members start their own (a potluck sheet, say), **New workspace** is there too.
+**Home** shows the programs you belong to (with your role in each) and what is open for check-in. The tabs at the bottom are **Home**, **My pass**, **Messages** and **Household**; **Menu**, the last tab, has the rest (**My schedule** if you volunteer, **Sign up**, your workspaces, notifications, appearance, **Account** and **Sign out**). **Menu → Account** is where you change your contact details and password, and link or unlink Google. **Appearance**, at the bottom of **Menu**, switches the app between **Light**, **Dark** and **System** (follows your phone). If you run a workspace, **Manage workspaces** on Home opens its settings, people and roles; if your organization lets members start their own (a potluck sheet, say), **New workspace** is there too.
 
 ![The app in light and dark mode, and the Light, Dark and System choice](images/theme-switch.png)
 
@@ -143,7 +143,7 @@ Everyone you type is saved to your household, so next time you only tick their n
 
 ### When you are signed in
 
-<img src="images/member-checkin-select.png" alt="The check-in page for a signed-in parent: Leo and Sofia, each with a Class list showing the suggested class, then Check in" width="300">
+<img src="images/member-checkin-select.png" alt="The check-in page for a signed-in parent: Leo and Sofia ticked, each with a Class list showing the suggested class, Where will you be? filled in as Sanctuary, left side, then Check in" width="300">
 
 Tick who is checking in and tap **Check in**. When you leave, the **Check out** box at the top of the same screen lists only who is checked in: tick who is going home and tap **Check out**. When the activity has more than one class, a **Class** list beside each child shows the class we suggest from their age or grade (or the one they went to last time); leave it, or pick another class.
 
@@ -160,6 +160,8 @@ At a kids' activity you see which room each child goes to, and a **pickup code**
 **At the classroom door.** At many kids' activities a staff member receives your children at the classroom door, by scanning your pass or finding them on their list. Until then your children show **Not in class yet** on the check-in page; afterwards they show **In class**, and you hear that they arrived (see [Notifications on your phone](#notifications-on-your-phone)).
 
 Where the door scan is optional, each classroom door may also have a **door QR poster**. If no teacher is free to scan your pass, tap **At the door? Scan the classroom QR** on **Home** (or scan the poster with your phone's camera), check the names of the children going into that room and tap **They are in class**. Only children checked in to that room are listed. Where the door scan is required, a staff member still scans your pass.
+
+<img src="images/member-door-confirm.png" alt="After scanning the Elementary door poster: Leo Diaz ticked, Sunday School, and They are in class" width="300">
 
 The check-in screen shows your children first. Codes, the guest form and **Check in someone else** are under **Other ways to check in**, and at a kids' activity, checking in an adult is under **Check in an adult too**.
 
@@ -187,7 +189,9 @@ Show or tell the staff member your **pickup code**, or type it at a staff statio
 
 ### Today's report
 
-On the day, **Home** shows **Today's report** under a child's name when the teachers wrote one: the room's lesson and notes about your child, such as what they ate or how they napped.
+On the day, **Home** shows **Today's report** under a child's name when the teachers wrote one: the room's lesson and notes about your child, such as what they ate or how they napped. Tap it to open it.
+
+<img src="images/member-today-report.png" alt="Home with Today's report open under Leo Diaz: the lesson Noah and the ark, a Meal or snack note and a Mood note" width="300">
 
 ### Urgent messages
 
@@ -219,7 +223,7 @@ Open the sign-up link your organization shared, or **Sign up** in the app, which
 2. Fill in your name, email and mobile phone, and choose whether to get your confirmation by **Email** or **Text message**.
 3. Answer the event's questions, and tap **Register**.
 
-<img src="images/member-register-done.png" alt="You're registered: confirmation code ZKSJVS, the names, the event's note and Cancel registration" width="300">
+<img src="images/member-register-done.png" alt="You're registered for the Family Christmas Dinner: confirmation code V2K4G6, the event's note, Payment $15.00 with Pay by card, Add to your calendar links and Cancel registration" width="300">
 
 You get a **confirmation code** and a link by email or text. Keep it: the link lets you see or **cancel** your registration, and the code checks you in at the event. If the event is full and has a waitlist, you are put on the waitlist and told when a place opens up.
 

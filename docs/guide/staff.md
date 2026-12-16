@@ -40,7 +40,9 @@ Most families check themselves in: they scan the activity's QR code and tap thei
 
 At a welcome desk, use a **staff station** on a tablet instead of your own phone, so that your account is not left signed in on a shared device. See [Check-in stations and kiosks](stations.md).
 
-**Your big buttons.** Each activity's screen starts with four buttons, each in its own color: blue **Scan** (a family pass, a pickup code or a door code: the code decides what happens next), green **Who's here** with the number checked in, yellow **Check out**, and **Hand to a parent**. **Today** shows the first three for each activity open now.
+**Your big buttons.** Each activity's screen starts with four buttons, each in its own color: blue **Scan** (a family pass, a pickup code or a door code: the code decides what happens next), green **Who's here** with the number checked in, yellow **Check out**, and **Hand to a parent**. **Today** shows the first three for each activity open now. Below them, **Headcount** and **Lesson and notes** open [Counting heads](#counting-heads) and [Lesson and notes for families](#lesson-and-notes-for-families).
+
+<img src="images/staff-activity-buttons.png" alt="An activity's screen in Serving mode: blue Scan, green Who's here with 15, yellow Check out, Hand to a parent, then Headcount and Lesson and notes" width="300">
 
 **Scanning a family's pass.** Open the activity in the app and tap **Scan**, then point the camera at the QR code on the parent's **My pass**. A USB or Bluetooth barcode scanner that reads QR codes works too, with nothing to set up: on any screen with **Scan**, just scan the pass (or a pickup or door code) and the scanner's reading goes straight in, wherever the cursor is. You see the household: each child with their photo and allergy alerts (and their notes, if you may see medical notes), the ones already here, and under **Who is dropping off?** the parents and the people allowed to pick up, with anyone who must not pick up shown in red. Tick the children who are here, tap the adult who brought them (or type another name), and tap **Check in**.
 
@@ -48,9 +50,9 @@ At a welcome desk, use a **staff station** on a tablet instead of your own phone
 
 **Attendant-only activities.** Under the activity's **Check-in rules**, **Who checks people in** can be set to **An attendant: families show their pass**. Families' phones then show their pass instead of check-in buttons, and only staff and staff stations can check people in and out.
 
-On **Today** (in **Serving** mode), each activity you run has big buttons: **Scan** (a family pass, pickup code or door code), **Who's here** with how many are here now, **Check out**, and **Hand to a parent** where that is allowed.
+On **Today** (in **Serving** mode), each of today's activities you run has big buttons: **Scan** (a family pass, pickup code or door code), **Who's here** with how many are here now, **Check out**, **Hand to a parent** where that is allowed, and **Headcount** and **Lesson and notes**. Activities on other days are not listed. A red box at the top reminds you when your background check or safety training is missing or about to expire.
 
-<img src="images/staff-station.png" alt="Today in Serving mode: each activity with a blue Scan button, a green Who's here button showing how many are here, and a yellow Check out button" width="300">
+<img src="images/staff-station.png" alt="Today in Serving mode for Sam: a reminder that their Kids Church background check expires December 31, then Sunday School with Scan, Who's here (15), Check out, Headcount and Lesson and notes" width="300">
 
 ## Who's here
 
@@ -80,6 +82,8 @@ For each person you see:
 **Time limits.** When an activity has a **Time limit for children** (such as 120 minutes for childcare during a meeting), a child checked in longer than that gets a red **Too long** tag, and the row says how long they have been here. Children still checked in 15 minutes after the activity's end time are flagged the same way, with or without a limit, so nobody is forgotten in a room. Who's here says at the top how many children have been here too long, and so does the Coordinator screen. Nothing is sent to families: message the parent or check the child out as usual.
 
 **Take a photo.** When photos are on (Settings) and a checked-in child, or someone on their **May pick up** list, has no photo yet, open the row and tap **Take photo of …**. On a phone or tablet the camera opens; take the picture and it is saved at once. Use it for a family's first visit or a grandparent picking up, so the next person at the door can match faces. A family's own photo is never replaced, the family sees the new photo in **My household** and can change or remove it, and the workspace **Log** records who took it. Guests checked in with the guest form have no household to keep a photo in.
+
+<img src="images/staff-whos-here-time-limit.png" alt="Mia Johnson's row open in Who's here: Over the time limit: here 1 h 25 min in red, Parent will be: Fellowship Hall, back table, Take photo of Mia Johnson, then Verify and Check out" width="300">
 
 **Moving a child to another room.** Open the child's row and tap **Move to another room**, pick the room and tap **Move**: for a child who was put in the wrong class, or a sibling who wants to stay with the older one. With door check on, the new room's staff receive the child at their door. The move is in the workspace **Log**.
 
@@ -131,6 +135,8 @@ Choose the door scan for each activity under **Check-in rules** → **Scan at th
 - **Optional**: children count as in class as soon as they are checked in. Staff may still scan them at the door, and Who's here shows "Not scanned at the door (optional)" until they do. Parents can also scan the room's **door QR poster** to mark their children **In class** (print them from **Door QR posters** on the activity's screen, or **Print door QR posters** on the workspace's **Rooms** tab: one themed poster per room, with the same looks, colors, logo and downloads as the other QR posters). Families get no other door step and check-out never warns.
 - **Required** (the default for kids' activities): children checked in away from the door show **Checked in, not in class yet** until staff scan them at the door.
 
+<img src="images/staff-door-posters.png" alt="Door QR posters: one poster for each room, Nursery, Preschool and Elementary" width="300">
+
 Kiosks and staff phones at a classroom door count as the door: children checked in there for that room go straight in (see [Hand your phone to a parent](#hand-your-phone-to-a-parent) and, for tablets, **Where is this kiosk?** in [Set up a station](stations.md#set-up-a-station)). A child checked in there for another room still waits for that room's door.
 
 ## Hand your phone to a parent
@@ -155,6 +161,8 @@ There are two ways to check a child out of a kids' activity.
 
 **By family.** Tap the yellow **Check out** button (on **Today**, the activity's screen or **Who's here**). Everyone here is listed one card per family, brothers and sisters together, with **Find a name** to narrow the list. Tap the family: every child here is ticked. Untick anyone staying, choose who is picking up under **Picked up by** (the family's parents and the people allowed to pick up are listed, with whoever dropped the children off already chosen; pick **Someone else…** to type a name), type the **Pickup code**, then tap **Check out** once for all of them. If the parent lost the code, tick **No code: I checked who is picking up another way** only after you have checked who they are, for example against the **May pick up** list and a photo ID. The **Check out** button on a child's row in **Who's here** opens that child's family the same way.
 
+<img src="images/staff-checkout-family.png" alt="The Check out list with the Garcia family open: Emma, Isla and Lucas ticked, a warning that not every child was verified at the door, Picked up by Elena Garcia, the pickup code box and Check out" width="300">
+
 <img src="images/staff-whos-here-pickup.png" alt="Check out opened on Leo Diaz's row: Picked up by shows Maria Diaz already chosen, then the pickup code, No code, the not-allowed-list tick and Check out" width="300">
 
 **With a card number.** When your workspace hands out numbered cards (the **Card numbers** module), each child's card shows in Who's here as a yellow **Card 7** tag, and on their label. When a parent hands the card back, type its number in **Check out by card** at the top of Who's here and tap **Find**: only the children holding that card are listed, with the card number already filled in. Type who is picking up and tap **Check out** for each child. Brothers and sisters can share a card, so after the first one you come back to the same card for the next. If a family checked in before they got a card, open **Add card number** under the child to give them one. Families cannot check out with a card from their own phone.
@@ -162,6 +170,8 @@ There are two ways to check a child out of a kids' activity.
 ![Who's here filtered to card 12: the child holding it, ready to check out](images/staff-card-find.png)
 
 **A whole room at the end of a service.** When the last families have gone, tap **Check out a whole room** on **Who's here** (or on the **Check out** list). Choose a room, or **Everyone**, read the names still checked in, tick that they have all left with a parent or an adult allowed to pick them up, and tap **Check out all**. Each check-out is signed *Room check-out by* your name, and the step is written to the workspace **Log**. Children whose family has someone who must not pick them up are never in it: check them out one at a time. A volunteer kept to some rooms closes only those rooms, and you need to be signed in: a shared station can't do it.
+
+<img src="images/staff-room-checkout.png" alt="Check out a whole room: Everyone, Nursery, Preschool and Elementary, a red note that Leo and Sofia Diaz must be checked out one at a time, the 13 children still checked in, the tick that every child left with an allowed adult, and Check out all 13" width="300">
 
 Parents who are signed in, and the authorized adults they added who have an account, can also check their own children out from their phone without the code.
 
@@ -171,9 +181,13 @@ A self check-in kiosk never checks anyone out; children leave through staff.
 
 For a gathering where nobody checks in (the sanctuary, an adult service, an overflow room), tap **Headcount** under the staff buttons on the activity's screen. Type or pick the **Area**, count with the big **+** and **−** buttons (or type the number) and tap **Save count**. Each area has one count per session: saving it again replaces the count, so two people counting don't add the same heads twice. The list below shows this session's counts, who saved each and when, and the total; **Remove** takes a wrong one away. No names are kept. Counts show on the workspace **Dashboard** under **Headcounts**, next to the session's check-ins.
 
+<img src="images/staff-headcount.png" alt="Headcount: the Area box, minus and plus buttons around the count, Save count, then This session: 160 counted with Sanctuary 142 and Overflow room 18" width="300">
+
 ### Lesson and notes for families
 
 Tap **Lesson and notes** under the staff buttons on the activity's screen. Choose the room, write today's lesson (a title such as "Noah and the ark" and what you did) and tap **Save lesson**. Below, open a child's name to add a short note: a **Note**, **Meal or snack**, **Nap**, **Diaper or toilet** or **Mood**. Tick **Only for staff** for a note the family should not see. Parents find the lesson and their child's notes under **Today's report**, below the child's name on **Home** in the app, on the day.
+
+<img src="images/staff-lesson-notes.png" alt="Lesson and notes for Elementary: the lesson Noah and the ark, and Leo Diaz opened with a Meal or snack note, a Mood note and a box to add another" width="300">
 
 ## Alerts and pickup warnings
 

@@ -39,7 +39,8 @@ The ready-made programs are **Sunday kids**, **Vacation Bible School (VBS)**, **
 - Families scan the code and tick their children. The first time, they type their name and email, get a 6-digit code, and add each child once (date of birth, grade and allergies). See [Checking in and picking up](families.md#checking-in-and-picking-up).
 - Every check-in hands out a 4-character **pickup code**, shown on the phone and sent as a notification or email.
 - Staff watch **Who's here** by room, with allergies in red and who may and may not pick up each child, and can move a child to another room. See [Who's here](staff.md#whos-here).
-- At pickup, staff type the parent's pickup code (or the parent shows it), tick the children, type who is picking up and tap **Check out**. See [Checking children out](staff.md#checking-children-out).
+- Parents see one button on the app's **Home**: **Check in** their children before, **Check out** while they are here.
+- At pickup, staff type the parent's pickup code (or the parent shows it), or tap the family on the yellow **Check out** list: the children are ticked, staff choose who is picking up and tap **Check out**. When the last families have gone, **Check out a whole room** closes the room in one step. See [Checking children out](staff.md#checking-children-out).
 
 <img src="images/member-checkin-done.png" alt="Checked in: Leo to Elementary, Sofia to Preschool, and the pickup code" width="260"> <img src="images/staff-coordinator.png" alt="The Coordinator screen with Here now, Check-ins and Registered counts" width="260">
 
@@ -48,6 +49,10 @@ The ready-made programs are **Sunday kids**, **Vacation Bible School (VBS)**, **
 - Parents add other adults who may pick up (grandparents, a nanny) and anyone who must never pick up, under **My household**. A second parent can share the household with **Invite another parent**. See [Your household](families.md#your-household).
 - Signed-in parents, and the authorized adults they added who have an account, can check their own children out from their phone without the code.
 - Turn on the **Labels** module to print name labels with room, allergies and pickup code, and a parent stub. See [Labels and passes](../STATIONS.md#labels-and-passes).
+- With **Scan at the classroom door** set to **Optional**, print a **door QR poster** for each room (**Door QR posters** on the activity's screen): parents scan it to say their children are in class when no teacher is free. See [Verifying children at the door](staff.md#verifying-children-at-the-door).
+- Teachers can write **Lesson and notes** for their room (the lesson, and a meal, nap or mood note per child), which parents read as **Today's report** on Home. See [Lesson and notes for families](staff.md#lesson-and-notes-for-families).
+- Count the adults in the sanctuary with **Headcount** on the same activity, without names. See [Counting heads](staff.md#counting-heads).
+- Ask staff to keep their background check and safety training current on the workspace's **Background checks** tab. See [Background checks and safety training](admins.md#background-checks-and-safety-training).
 - Each room's **Class roster** lists every child who has come, who hasn't been seen lately and who has aged out, and the workspace's **Families** tab lists every family, with contact details for coordinators. Grades move up each year on **Settings → New school year**. See [Class rosters](admins.md#class-rosters) and [See every family in a workspace](admins.md#see-every-family-in-a-workspace).
 
 ## Welcoming first-time guest families
@@ -65,7 +70,7 @@ The check-in page offers **I'm new** (name and email, then a 6-digit code to cre
 
 <img src="images/guest-checkin-start.png" alt="A check-in page for someone not signed in: I'm new, Sign in, Have a code? and Check in as a guest" width="260"> <img src="images/guest-checkin-form.png" alt="The guest form: each child's name, age and grade, then your name and mobile phone" width="260"> <img src="images/guest-checkin-done.png" alt="A guest is checked in to Preschool with a pickup code" width="260">
 
-First-time guests are counted on the workspace **Dashboard**, with their names, so someone can follow up. See [Dashboard and reports](admins.md#9-dashboard-and-reports).
+First-time guests are listed on the workspace **Dashboard**, with when they first came and whether they came back. Give each a **Follow-up** status (To do, Contacted, Connected) and a note, so the team shares who has been welcomed. **Not seen lately** below lists regular families who stopped coming, with **Message these families**. See [Dashboard and reports](admins.md#9-dashboard-and-reports).
 
 ## How families get an account
 
@@ -92,17 +97,19 @@ Families then keep their own details under **My household**: children, birthdays
 1. Add a workspace from the **Vacation Bible School (VBS)** ready-made program, or the **Event registration** type. VBS comes with grade rooms, pickup codes and the questions T-shirt size, photo permission and a friend to be grouped with.
 2. Open the activity. Set the real **Starts** and **Ends** dates and the **Capacity**.
 3. Under **Registration**, tick **People can register ahead of time**, and tick the waitlist box if people may wait for a place. Set when **Registration opens** and **closes**, write your **Questions** (one per line, like `T-shirt size | select | required | S, M, L, XL`) and a **Confirmation note**. See [Registration](admins.md#6-registration).
-4. Save. Under **Registrations**, copy the **Sign-up link** for your email, bulletin or social media, or put the form on a page of your website with the shortcode shown, such as `[checkmate_register event="2"]`.
-5. For VBS week, switch check-in on: in the ready-made VBS program it is off until then.
+4. For a paid event, choose the **Payment**: a link to your own payment or giving page (staff tick **Paid** on each registration), or **Stripe** or **PayPal** checkout with a **Price per person**, marked paid on its own, once a site admin connects them under **CheckMate → Settings → Online payments**. See [Online payments](admins.md#online-payments-stripe-and-paypal).
+5. Save. Under **Registrations**, copy the **Sign-up link** for your email, bulletin or social media, or put the form on a page of your website with the shortcode shown, such as `[checkmate_register event="2"]`.
+6. For VBS week, switch check-in on: in the ready-made VBS program it is off until then.
 
 **What happens**
 
-- Signed-in families tick people from their household; guests type names. Everyone gets a **confirmation code** and a private link to see or cancel their registration.
+- Signed-in families tick people from their household; guests type names. Everyone gets a **confirmation code**, a private link to see or cancel their registration, and **Add to your calendar** links.
+- For a paid event, the confirmation shows the amount and **Pay by card**, **Pay with PayPal** or **Pay now**, and says **Payment received** once it is paid.
 - When the event is full, people join the waitlist and move up, oldest first, when a place frees up.
 - A reminder goes out before the event (choose how long before on the activity).
 - At the door, people check in with their confirmation code, their household, or as a guest.
 
-<img src="images/member-register-form.png" alt="The registration form: who is registering, contact details and the event's questions" width="260"> <img src="images/member-register-done.png" alt="You're registered: confirmation code, names, the event's note and Cancel registration" width="260">
+<img src="images/member-register-form.png" alt="The registration form: who is registering, contact details and the event's questions" width="260"> <img src="images/member-register-done.png" alt="You're registered: confirmation code, the event's note, the payment with Pay by card, Add to your calendar and Cancel registration" width="260">
 
 Download registrations with their answers as a CSV from the activity or the workspace **Dashboard**.
 
@@ -136,6 +143,8 @@ Each volunteer gets a notification or email, answers in **My schedule** in the a
 
 Reminders use WordPress' scheduler. On a quiet site, ask your host for a real server cron so they go out on time.
 
+For teams who work with children, tick the roles that need a current background check and safety training on the workspace's **Background checks** tab, and keep each person's dates there. People see a reminder before theirs expires, and whoever assigns roles gets a daily email. See [Background checks and safety training](admins.md#background-checks-and-safety-training).
+
 ## Youth group: students check themselves in
 
 **Good for:** middle school and high school nights, where students check in on their own phone and leave on their own.
@@ -167,7 +176,7 @@ The **Dashboard** shows attendance per week and per group, and who came for the 
 4. Add a weekly activity for each day you meet (for example Monday to Friday, each repeating weekly), or one activity per class.
 5. Put a [staff station](#a-tablet-at-the-welcome-desk-or-a-self-check-in-kiosk) at the door, and consider [card numbers](#numbered-cards-at-the-check-in-table) if you hand out tags.
 
-Parents check in with their family code or from their phone, and the pickup list (and **Not allowed to pick up**) protects every pickup. Each room's [class roster](admins.md#class-rosters) shows who is enrolled and coming, who hasn't been seen lately and who has aged out, and grades move up each school year on their own.
+Parents check in with their family code or from their phone, and the pickup list (and **Not allowed to pick up**) protects every pickup. Set a **Time limit for children** on the activity (for example 120 minutes) and Who's here flags any child still here too long; teachers can send a **Today's report** with notes on meals, naps and mood. Each room's [class roster](admins.md#class-rosters) shows who is enrolled and coming, who hasn't been seen lately and who has aged out, and grades move up each school year on their own.
 
 ## Several organizations with their own admins
 
@@ -307,9 +316,11 @@ Under **CheckMate → Settings → Branding**, choose **CheckMate blue**, **Use 
 
 ![The same screens with the website's logo and color, and with a chosen logo and color](images/branding-examples.png)
 
-Each person can also pick **Light**, **Dark** or **System** in the app's top bar or under **Account → Appearance**.
+Each person can also pick **Light**, **Dark** or **System** under **Appearance** at the bottom of the app's **Menu**.
 
 ## Moving to a new website
+
+Coming from Planning Center or Breeze? A workspace's **Import** tab can bring your families in once a day, and send check-ins back to Breeze. See [Sync with Planning Center or Breeze](admins.md#sync-with-planning-center-or-breeze).
 
 When CheckMate moves to another WordPress site, use **CheckMate → Move to a new site** on the old site to download one file (with families, if you tick **Include families**), then import it from the new site's setup wizard. Secret links, stations, Google, text and printer settings don't move, so print new posters and set those up again; every family gets a new family code by email. See [Move CheckMate to a new website](admins.md#move-checkmate-to-a-new-website).
 
@@ -322,6 +333,7 @@ Before your first real Sunday, a workspace admin or coordinator opens **Home →
 ## Dashboards, reports and downloads
 
 - Each workspace's **Dashboard** (in the app and in wp-admin) shows check-ins, people, first-time guests and the average per session, a chart per week, each room's busiest session against its capacity, and how people checked in.
+- It also lists first-time guests with who came back, people **not seen lately**, each with a follow-up status and note, and the **headcounts** taken without names.
 - **Download** gives attendance as a CSV. Phone and email columns are included only for roles with **See contact details**, and each download is logged.
 - **CheckMate → Reports** totals every workspace you oversee, with numbers only.
 - **CheckMate → People → Export CSV** downloads households' contact details.

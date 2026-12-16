@@ -23,20 +23,20 @@ CheckMate is a free WordPress plugin for churches, schools, daycares, clubs and 
 
 | | |
 |---|---|
-| **Check-in and check-out** | Families tap their names, type a family code, or check in as guests. Staff check out with the pickup code, a card number or from Who's here. A site-wide front door QR code lists everything open now. |
-| **Kids' ministry** | Rooms by age or grade with capacity, a suggested class for each child at check-in (never forced) and class rosters that show who's coming, who hasn't been seen lately and who has aged out, allergies and medical alerts in red, private notes for staff, authorized and not-allowed pickup lists, optional photos and screening questions, staff verify each child at the classroom door, staff-to-child ratios, signed permission slips, and optional name labels with a preview and one-tap printing (DYMO, Brother QL, Zebra, Rollo). |
+| **Check-in and check-out** | Families tap their names, type a family code, or check in as guests. Parents get one button on Home: check the children in, check them out, or scan the classroom's door QR. Staff check out by family with every child ticked, by pickup code or card number, or a whole room at the end of a service, and USB or Bluetooth barcode scanners work with nothing to set up. A site-wide front door QR code lists everything open now. |
+| **Kids' ministry** | Rooms by age or grade with capacity, a suggested class for each child at check-in (never forced) and class rosters that show who's coming, who hasn't been seen lately and who has aged out, allergies and medical alerts in red, private notes for staff, authorized and not-allowed pickup lists, optional photos and screening questions, staff verify each child at the classroom door, staff-to-child ratios, time limits that flag a child here too long, photos staff can take at the door, where the parent will be, lesson notes and a Today's report for parents, signed permission slips, and optional name labels with a preview and one-tap printing (DYMO, Brother QL, Zebra, Rollo). |
 | **Email-first accounts** | No passwords needed: people sign up and sign in with a 6-digit code by email, or with Google. Open sign-up, approval first, or invite only. Co-parents share one household. |
-| **Registration** | Sign-up links and website forms with questions, capacity, a waitlist that moves people up, confirmation codes and reminders. |
-| **Volunteer schedules** | Positions per activity, scheduling with warnings for days people cannot serve, accept, decline, swaps and reminders in the app. |
+| **Registration and payments** | Sign-up links and website forms with questions, capacity, a waitlist that moves people up, confirmation codes, reminders and Add to calendar. Paid events link to any payment page with a staff Paid tick, or take Stripe or PayPal checkout and are marked paid on their own; card numbers never reach your site. |
+| **Volunteer schedules** | Positions per activity, scheduling with warnings for days people cannot serve, accept, decline, swaps and reminders in the app, and background check and safety training dates per role with reminders before they expire. |
 | **Stations and kiosks** | Turn any tablet into a staff station or a self check-in kiosk, locked with a PIN, with step-by-step Guided Access and app pinning instructions. Optional offline check-in. |
 | **Messages with families** | One lasting conversation per family in each program, shared by its staff: message a parent from Who's here, families reply in the app (even from a text or email link, signed out), group messages to everyone checked in, registered, volunteering or in the program with private replies and read counts, and a team chat for staff and volunteers. |
 | **Notifications and texts** | App notifications first (no push service account needed), email as a fallback, optional texts through Twilio or Telnyx, or from a staff member's own phone. Urgent messages reach every checked-in family in a few taps. |
 | **Workspaces and roles** | One workspace per program, with Workspace admin, Coordinator, Staff, Volunteer, Member or your own roles. Optional organizations with their own admins, and self-serve workspaces that members start and admins approve. |
 | **Run it from your phone** | Workspace owners manage people, roles, rooms, activities, registrations, schedules, dashboards and accounts in the app, and organizers see every family in their program on its Families tab. Nobody needs wp-admin for day-to-day work. |
-| **Dashboards and reports** | Check-ins, first-time guests, busiest sessions against capacity, attendance per week, and CSV downloads, with every download logged. |
+| **Dashboards and follow-up** | Check-ins, first-time guests and who came back, people not seen lately with a follow-up status and Message these families, headcounts for gatherings without names, busiest sessions against capacity, attendance per week, and CSV downloads, with every download logged. |
 | **QR posters** | Printable posters for every activity, the front door and each workspace's sign-in and sign-up codes, in three layouts with your logo and colors, as PDF, PNG or SVG. |
 | **Your look, your language** | Your logo and colors (or your website's), per-workspace branding with approval, your logo as the home screen app icon, light and dark mode, and English or Spanish (Spain and Latin America). |
-| **Privacy and moving** | WordPress's Export and Erase Personal Data cover CheckMate, suggested privacy policy text, an optional Keep old records clean-up, fair wrong-code limits on shared Wi-Fi, CSV import from other systems, and one file to move CheckMate to a new site. |
+| **Privacy and moving** | WordPress's Export and Erase Personal Data cover CheckMate, suggested privacy policy text, an optional Keep old records clean-up, fair wrong-code limits on shared Wi-Fi, CSV import from other systems, daily sync with Planning Center or Breeze, and one file to move CheckMate to a new site. |
 
 ## A look around
 
@@ -44,12 +44,12 @@ CheckMate is a free WordPress plugin for churches, schools, daycares, clubs and 
 
 <p>
 <img src="docs/guide/images/member-account-signin.png" alt="I'm new and Sign in: name and email, then Email me a code" width="200">
-<img src="docs/guide/images/member-checkin-select.png" alt="A signed-in parent ticks Leo and Sofia, then Check in" width="200">
-<img src="docs/guide/images/member-app-home.png" alt="The app's home screen with today's pickup code and Share code" width="200">
+<img src="docs/guide/images/member-checkin-select.png" alt="A signed-in parent ticks Leo and Sofia, sees the suggested class for each, then Check in" width="200">
+<img src="docs/guide/images/member-app-home.png" alt="The app's home screen with today's pickup code, each child's room and a Check out button" width="200">
 <img src="docs/guide/images/member-household-pickup.png" alt="Who else may pick up the children, and Not allowed to pick up" width="200">
 </p>
 
-Sign up with just a name and an email code, check in with one tap, share today's pickup code with whoever is collecting the children, and keep the household up to date: birthdays, grades, allergies and who may pick up. Guests can check in without an account.
+Sign up with just a name and an email code, check in and out with one button on Home, read Today's report from the teachers, share today's pickup code with whoever is collecting the children, and keep the household up to date: birthdays, grades, allergies and who may pick up. Guests can check in without an account.
 
 ### For staff and coordinators
 
@@ -58,6 +58,13 @@ Sign up with just a name and an email code, check in with one tap, share today's
 <img src="docs/guide/images/staff-practice-guide.png" alt="The practice guide with sample families" width="200">
 <img src="docs/guide/images/member-schedule.png" alt="My schedule: shifts to accept or decline, and days I cannot serve" width="200">
 <img src="docs/guide/images/staff-messages-inbox.png" alt="Messages: conversations with families, group messages and the team chat" width="200">
+</p>
+
+<p>
+<img src="docs/guide/images/staff-checkout-family.png" alt="Check out by family: the Garcia children ticked, Picked up by and the pickup code" width="200">
+<img src="docs/guide/images/staff-room-checkout.png" alt="Check out a whole room at the end of a service" width="200">
+<img src="docs/guide/images/staff-whos-here-time-limit.png" alt="Who's here: over the time limit, where the parent will be, and Take photo" width="200">
+<img src="docs/guide/images/staff-lesson-notes.png" alt="Lesson and notes for a room, with notes about one child" width="200">
 </p>
 
 ![Who's here on a tablet: a child's allergy alert, a not-allowed pickup warning and a custody note](docs/guide/images/staff-whos-here-alerts.png)
@@ -81,14 +88,14 @@ More screens, step by step, in the [help guide](docs/guide/README.md).
 [Set up CheckMate for your program](docs/guide/scenarios.md) walks through each of these with the exact settings to choose:
 
 - Sunday kids check-in with rooms and secure pickup, and first-time guest families
-- Event registration: VBS, camp, retreats, dinners and classes
+- Event registration: VBS, camp, retreats, dinners and classes, free or paid
 - Volunteer teams and schedules
 - Youth group, small groups, classes and members-only attendance
 - Daycare, preschool, school class or club rosters
 - Several organizations with their own admins, and member-run self-serve workspaces
 - Check-in stations, self check-in kiosks, numbered cards, offline check-in, screening questions and photos
 - QR codes only, Google sign-in, app notifications, texts through Twilio or Telnyx, urgent messages, messages with families and the team
-- Branding, QR posters, name labels, practice mode, dashboards and reports, Spanish, moving to a new site
+- Branding, QR posters, name labels, practice mode, dashboards and reports, follow-up, background checks, Planning Center and Breeze sync, Spanish, moving to a new site
 
 ## Install
 
