@@ -2236,8 +2236,15 @@ function chkm_describe_log_entry( $row, array $roles ) {
 			$names = chkm_sync_providers();
 			return '' === (string) ( $d['provider'] ?? '' ) ? __( 'Turned off syncing with Planning Center or Breeze.', 'checkmate-checkin' ) : sprintf( /* translators: %s: Planning Center or Breeze */ __( 'Set up syncing with %s.', 'checkmate-checkin' ), $names[ $d['provider'] ] ?? '' );
 		case 'registration_paid':
+			if ( in_array( $d['via'] ?? '', array( 'stripe', 'paypal' ), true ) ) {
+				/* translators: 1: confirmation code, 2: Stripe or PayPal, 3: amount */
+				return sprintf( __( 'Registration %1$s was paid online with %2$s: %3$s.', 'checkmate-checkin' ), $d['code'] ?? '', 'stripe' === $d['via'] ? 'Stripe' : 'PayPal', chkm_format_money( (int) ( $d['amount'] ?? 0 ) ) );
+			}
 			/* translators: %s: confirmation code */
 			return sprintf( __( 'Marked registration %s paid.', 'checkmate-checkin' ), $d['code'] ?? '' );
+		case 'payment_failed':
+			/* translators: 1: Stripe or PayPal, 2: confirmation code, 3: the provider's error */
+			return sprintf( __( '%1$s checkout for registration %2$s could not start: %3$s', 'checkmate-checkin' ), 'stripe' === ( $d['via'] ?? '' ) ? 'Stripe' : 'PayPal', $d['code'] ?? '', $d['error'] ?? '' );
 		case 'registration_unpaid':
 			/* translators: %s: confirmation code */
 			return sprintf( __( 'Marked registration %s not paid.', 'checkmate-checkin' ), $d['code'] ?? '' );

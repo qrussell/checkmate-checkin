@@ -117,7 +117,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** Bump when the schema below changes; chkm_maybe_upgrade() then runs dbDelta. */
-define( 'CHKM_DB_VERSION', '27' );
+define( 'CHKM_DB_VERSION', '28' );
 
 /** Option that holds the id of the organization new events belong to by default. */
 define( 'CHKM_DEFAULT_ORG_OPTION', 'chkm_default_organization_id' );
@@ -391,6 +391,8 @@ function chkm_schema( $prefix, $collate ) {
   reminder_hours smallint(5) unsigned NOT NULL DEFAULT 0,
   payment_url varchar(255) NOT NULL DEFAULT '',
   payment_note varchar(255) NOT NULL DEFAULT '',
+  payment_method varchar(10) NOT NULL DEFAULT 'link',
+  price_cents int(10) unsigned NOT NULL DEFAULT 0,
   screening_questions text NULL,
   slip_text text NULL,
   created_by bigint(20) unsigned DEFAULT NULL,
@@ -480,6 +482,10 @@ function chkm_schema( $prefix, $collate ) {
   reminded_for varchar(10) NOT NULL DEFAULT '',
   paid_at datetime NULL,
   paid_by bigint(20) unsigned NOT NULL DEFAULT 0,
+  paid_via varchar(10) NOT NULL DEFAULT '',
+  paid_ref varchar(191) NOT NULL DEFAULT '',
+  paid_amount int(10) unsigned NOT NULL DEFAULT 0,
+  pay_session varchar(191) NOT NULL DEFAULT '',
   created_at datetime NOT NULL,
   updated_at datetime NOT NULL,
   PRIMARY KEY  (id),

@@ -194,6 +194,27 @@
 	font-weight: 700;
 }
 
+/* Add to calendar (includes/calendar.php). */
+.chkm-add-calendar {
+	margin: 16px 0;
+}
+
+.chkm-add-calendar p {
+	margin: 0 0 6px;
+}
+
+.chkm-calendar-links a {
+	color: var(--chkm-accent, var(--chkm-accent-fallback));
+	font-weight: 600;
+}
+
+.chkm-calendar-links {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 8px 16px;
+}
+
 .chkm-embed {
 	max-width: 520px;
 }

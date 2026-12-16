@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: CheckMate 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/qrussell/checkmate-checkin/issues\n"
-"POT-Creation-Date: 2026-12-15T21:45:05+00:00\n"
+"POT-Creation-Date: 2026-12-15T22:50:01+00:00\n"
 "PO-Revision-Date: 2026-12-07 00:00+0000\n"
 "Last-Translator: CheckMate\n"
 "Language-Team: Spanish\n"
@@ -54,12 +54,12 @@ msgstr "https://cielocloud.org/"
 msgid "Draft"
 msgstr "Borrador"
 
-#: admin/events.php:32 admin/events.php:376 admin/events.php:409
+#: admin/events.php:32 admin/events.php:378 admin/events.php:411
 #: admin/settings.php:365 public/app.php:1072
 msgid "Open"
 msgstr "Abierta"
 
-#: admin/events.php:33 admin/events.php:377 public/app.php:1072
+#: admin/events.php:33 admin/events.php:379 public/app.php:1072
 msgid "Closed"
 msgstr "Cerrada"
 
@@ -71,8 +71,8 @@ msgstr "Cerrada"
 #: includes/clearances.php:459 includes/conversations.php:1397
 #: includes/door-room.php:160 includes/door-room.php:271
 #: includes/door-room.php:327 includes/followups.php:302
-#: includes/headcounts.php:282 includes/lessons.php:361
-#: includes/lessons.php:383 includes/lessons.php:419
+#: includes/headcounts.php:282 includes/lessons.php:365
+#: includes/lessons.php:387 includes/lessons.php:423
 #: includes/notify-parent.php:224 includes/posters.php:1563
 #: includes/posters.php:1929 includes/posters.php:2059
 #: includes/posters.php:2109 includes/practice.php:738 includes/ratios.php:289
@@ -84,19 +84,19 @@ msgstr "Cerrada"
 msgid "You are not allowed to do that."
 msgstr "No tienes permiso para hacer eso."
 
-#: admin/events.php:325
+#: admin/events.php:327
 msgid "Activity created. Its QR code is below."
 msgstr "Actividad creada. Su código QR está abajo."
 
-#: admin/events.php:326
+#: admin/events.php:328
 msgid "Activity saved."
 msgstr "Actividad guardada."
 
-#: admin/events.php:327
+#: admin/events.php:329
 msgid "Activity deleted. Its check-in history is kept in Reports."
 msgstr "Actividad eliminada. Su historial de entradas se conserva en Informes."
 
-#: admin/events.php:328
+#: admin/events.php:330
 msgid ""
 "Activity deleted with all its check-ins, registrations and permission slips. "
 "This was recorded in the workspace log."
@@ -104,7 +104,7 @@ msgstr ""
 "Actividad eliminada con todas sus entradas, inscripciones y hojas de "
 "permiso. Quedó anotado en el registro del espacio de trabajo."
 
-#: admin/events.php:329
+#: admin/events.php:331
 msgid ""
 "Someone is still checked in to this activity, so it was kept. Check everyone "
 "out on Who's here, set it to Closed, then delete it."
@@ -113,13 +113,13 @@ msgstr ""
 "conservó. Registra la salida de todos en Quién está aquí, ponla en Cerrada y "
 "luego elimínala."
 
-#: admin/events.php:330
+#: admin/events.php:332
 msgid "Nothing was deleted: type the activity's name exactly to confirm."
 msgstr ""
 "No se eliminó nada: escribe el nombre de la actividad exactamente para "
 "confirmar."
 
-#: admin/events.php:331
+#: admin/events.php:333
 msgid ""
 "A new secret URL was made for this activity. Print or download the new QR "
 "code: the old one no longer works."
@@ -127,11 +127,11 @@ msgstr ""
 "Se creó una nueva URL secreta para esta actividad. Imprime o descarga el "
 "nuevo código QR: el anterior ya no funciona."
 
-#: admin/events.php:332
+#: admin/events.php:334
 msgid "Give the activity a name."
 msgstr "Ponle un nombre a la actividad."
 
-#: admin/events.php:333
+#: admin/events.php:335
 msgid ""
 "Only a Closed activity can be deleted. Set Status to Closed and save, then "
 "delete it."
@@ -139,11 +139,11 @@ msgstr ""
 "Solo se puede eliminar una actividad Cerrada. Pon el Estado en Cerrada y "
 "guarda; luego elimínala."
 
-#: admin/events.php:334
+#: admin/events.php:336
 msgid "The activity could not be saved."
 msgstr "No se pudo guardar la actividad."
 
-#: admin/events.php:335
+#: admin/events.php:337
 msgid ""
 "This event has a new sign-up link. The old link, and links already sent to "
 "people who registered, no longer work."
@@ -151,19 +151,19 @@ msgstr ""
 "Este evento tiene un nuevo enlace de inscripción. El enlace anterior y los "
 "enlaces ya enviados a quienes se inscribieron dejan de funcionar."
 
-#: admin/events.php:336
+#: admin/events.php:338
 msgid "Marked paid."
 msgstr "Marcado como pagado."
 
-#: admin/events.php:337
+#: admin/events.php:339
 msgid "Marked not paid."
 msgstr "Marcado como no pagado."
 
-#: admin/events.php:338 public/app-users.php:105
+#: admin/events.php:340 public/app-users.php:105
 msgid "Nothing changed."
 msgstr "No ha cambiado nada."
 
-#: admin/events.php:339
+#: admin/events.php:341
 msgid ""
 "Registration cancelled. The person was told, and anyone who now fits was "
 "moved off the waitlist."
@@ -171,39 +171,39 @@ msgstr ""
 "Inscripción cancelada. Se avisó a la persona, y quien ahora tiene sitio "
 "salió de la lista de espera."
 
-#: admin/events.php:374 includes/sync.php:702
+#: admin/events.php:376 includes/sync.php:702
 msgid "Off"
 msgstr "Desactivada"
 
-#: admin/events.php:375
+#: admin/events.php:377
 msgid "Not open yet"
 msgstr "Aún no abierta"
 
-#: admin/events.php:380
+#: admin/events.php:382
 msgid "Registrations"
 msgstr "Inscripciones"
 
 #. translators: 1: registration state, 2: people confirmed, 3: capacity text,
 #. 4: people waitlisted
-#: admin/events.php:386
+#: admin/events.php:388
 #, php-format
 msgid "Registration: %1$s. Confirmed: %2$d%3$s. Waitlist: %4$d."
 msgstr "Inscripción: %1$s. Confirmadas: %2$d%3$s. En lista de espera: %4$d."
 
 #. translators: %d: confirmed registrations not marked paid
-#: admin/events.php:397
+#: admin/events.php:399
 #, php-format
 msgid "Not paid yet: %d registration."
 msgid_plural "Not paid yet: %d registrations."
 msgstr[0] "Sin pagar todavía: %d inscripción."
 msgstr[1] "Sin pagar todavía: %d inscripciones."
 
-#: admin/events.php:406
+#: admin/events.php:408
 msgid "Sign-up link"
 msgstr "Enlace de inscripción"
 
 #. translators: %s: shortcode
-#: admin/events.php:416
+#: admin/events.php:418
 #, php-format
 msgid ""
 "Share this link (it does not open check-in), or put the form on any page "
@@ -212,7 +212,7 @@ msgstr ""
 "Comparte este enlace (no abre el registro de entrada) o pon el formulario en "
 "cualquier página con %s."
 
-#: admin/events.php:428
+#: admin/events.php:430
 msgid ""
 "Make a new sign-up link? The old link and the links already sent to people "
 "who registered stop working."
@@ -220,15 +220,15 @@ msgstr ""
 "¿Crear un nuevo enlace de inscripción? El enlace anterior y los enlaces ya "
 "enviados a quienes se inscribieron dejarán de funcionar."
 
-#: admin/events.php:428
+#: admin/events.php:430
 msgid "Make a new sign-up link"
 msgstr "Crear un nuevo enlace de inscripción"
 
-#: admin/events.php:435
+#: admin/events.php:437
 msgid "No registrations yet."
 msgstr "Aún no hay inscripciones."
 
-#: admin/events.php:440 admin/households.php:335 admin/households.php:368
+#: admin/events.php:442 admin/households.php:335 admin/households.php:368
 #: admin/households.php:442 admin/reports.php:235 admin/reports.php:257
 #: admin/reports.php:610 admin/settings.php:110 admin/settings.php:111
 #: admin/workspaces.php:1202 includes/privacy.php:514 includes/reports.php:428
@@ -236,32 +236,32 @@ msgstr "Aún no hay inscripciones."
 msgid "People"
 msgstr "Personas"
 
-#: admin/events.php:441 admin/families.php:148 admin/households.php:370
+#: admin/events.php:443 admin/families.php:148 admin/households.php:370
 #: includes/privacy.php:510
 msgid "Contact"
 msgstr "Contacto"
 
-#: admin/events.php:442 admin/events.php:611 admin/events.php:791
+#: admin/events.php:444 admin/events.php:613 admin/events.php:793
 #: admin/organizations.php:333 admin/reports.php:606 admin/workspaces.php:996
 #: admin/workspaces.php:1699 includes/privacy.php:513 includes/privacy.php:550
 #: includes/reports.php:380 includes/reports.php:428 includes/rosters.php:798
 msgid "Status"
 msgstr "Estado"
 
-#: admin/events.php:443 admin/households.php:367 public/account.php:1101
+#: admin/events.php:445 admin/households.php:367 public/account.php:1101
 msgid "Code"
 msgstr "Código"
 
-#: admin/events.php:447 admin/reports.php:260 admin/reports.php:612
+#: admin/events.php:449 admin/reports.php:260 admin/reports.php:612
 #: includes/reports.php:380 includes/reports.php:428 public/app.php:1077
 msgid "Registered"
 msgstr "Inscrito"
 
-#: admin/events.php:449 includes/payments.php:172 includes/reports.php:380
+#: admin/events.php:451 includes/payments.php:197 includes/reports.php:380
 msgid "Paid"
 msgstr "Pagado"
 
-#: admin/events.php:451 admin/households.php:482 admin/households.php:508
+#: admin/events.php:453 admin/households.php:482 admin/households.php:508
 #: admin/organizations.php:334 admin/volunteers.php:167
 #: admin/workspaces.php:900 admin/workspaces.php:960 admin/workspaces.php:1540
 #: admin/workspaces.php:1878 admin/workspaces.php:1907
@@ -269,67 +269,67 @@ msgstr "Pagado"
 msgid "Actions"
 msgstr "Acciones"
 
-#: admin/events.php:502
+#: admin/events.php:504
 msgid "Cancel this registration? The person will be told."
 msgstr "¿Cancelar esta inscripción? Se avisará a la persona."
 
-#: admin/events.php:502 admin/transfer.php:215
+#: admin/events.php:504 admin/transfer.php:215
 msgid "Cancel"
 msgstr "Cancelar"
 
-#: admin/events.php:516 includes/reports.php:388
+#: admin/events.php:518 includes/reports.php:388
 msgid "Confirmed"
 msgstr "Confirmada"
 
-#: admin/events.php:517 admin/reports.php:261 includes/reports.php:389
+#: admin/events.php:519 admin/reports.php:261 includes/reports.php:389
 #: public/app.php:1078
 msgid "Waitlist"
 msgstr "Lista de espera"
 
-#: admin/events.php:518 includes/reports.php:390
+#: admin/events.php:520 includes/reports.php:390
 msgid "Cancelled"
 msgstr "Cancelada"
 
-#: admin/events.php:567 admin/reports.php:248 admin/reports.php:607
+#: admin/events.php:569 admin/reports.php:248 admin/reports.php:607
 #: admin/settings.php:84 admin/settings.php:85 admin/transfer.php:180
 #: includes/reports.php:428
 msgid "Activities"
 msgstr "Actividades"
 
-#: admin/events.php:579 admin/events.php:683
+#: admin/events.php:581 admin/events.php:685
 msgid "Add activity"
 msgstr "Agregar actividad"
 
-#: admin/events.php:585
+#: admin/events.php:587
 msgid ""
 "Activities belong to a workspace, and there are none you can manage yet."
 msgstr ""
 "Las actividades pertenecen a un espacio de trabajo, y aún no hay ninguno que "
 "puedas gestionar."
 
-#: admin/events.php:587
+#: admin/events.php:589
 msgid "Add a workspace"
 msgstr "Agregar un espacio de trabajo"
 
-#: admin/events.php:594 admin/workspaces.php:1074 admin/workspaces.php:1238
+#: admin/events.php:596 admin/workspaces.php:1074 admin/workspaces.php:1238
 #: public/app-nav.php:300
 msgid "All workspaces"
 msgstr "Todos los espacios de trabajo"
 
-#: admin/events.php:602
+#: admin/events.php:604
 msgid "No activities yet. Add one to get its check-in QR code."
 msgstr ""
 "Aún no hay actividades. Agrega una para obtener su código QR de entrada."
 
-#: admin/events.php:607 admin/reports.php:254 admin/reports.php:334
-#: includes/events.php:449 includes/followups.php:228 includes/offline.php:573
+#: admin/events.php:609 admin/reports.php:254 admin/reports.php:334
+#: includes/events.php:451 includes/followups.php:228 includes/offline.php:573
 #: includes/privacy.php:509 includes/privacy.php:529 includes/privacy.php:547
 #: includes/privacy.php:627 includes/reports.php:333 includes/reports.php:380
 #: includes/sync.php:727 public/app-messages.php:504 public/app.php:992
 msgid "Activity"
 msgstr "Actividad"
 
-#: admin/events.php:608 admin/events.php:743 admin/organizations.php:331
+#: admin/events.php:610 admin/events.php:745 admin/organizations.php:331
 #: admin/reports.php:602 admin/workspaces.php:958 admin/workspaces.php:991
 #: includes/privacy.php:414 includes/reports.php:428 includes/rosters.php:1046
 #: includes/workspace-branding.php:398 public/app-messages.php:490
@@ -337,12 +337,12 @@ msgstr "Actividad"
 msgid "Workspace"
 msgstr "Espacio de trabajo"
 
-#: admin/events.php:609 admin/workspaces.php:2306 includes/privacy.php:609
+#: admin/events.php:611 admin/workspaces.php:2313 includes/privacy.php:609
 #: includes/privacy.php:630
 msgid "When"
 msgstr "Cuándo"
 
-#: admin/events.php:610 admin/events.php:754 admin/households.php:149
+#: admin/events.php:612 admin/events.php:756 admin/households.php:149
 #: admin/households.php:454 admin/households.php:478
 #: admin/organizations.php:286 admin/organizations.php:317
 #: admin/workspaces.php:1363 admin/workspaces.php:1695 includes/reports.php:333
@@ -350,20 +350,20 @@ msgstr "Cuándo"
 msgid "Type"
 msgstr "Tipo"
 
-#: admin/events.php:668
+#: admin/events.php:670
 msgid "There is no active workspace you can add activities to."
 msgstr ""
 "No hay ningún espacio de trabajo activo al que puedas agregar actividades."
 
-#: admin/events.php:685
+#: admin/events.php:687
 msgid "All activities"
 msgstr "Todas las actividades"
 
-#: admin/events.php:692
+#: admin/events.php:694
 msgid "Check-in QR code"
 msgstr "Código QR de entrada"
 
-#: admin/events.php:693
+#: admin/events.php:695
 msgid ""
 "People scan this code to check in to this activity only. Print poster makes "
 "a sign in your colors, with your logo and pictures that fit the activity, to "
@@ -374,21 +374,21 @@ msgstr ""
 "imágenes que van con la actividad, para imprimirlo o guardarlo como PDF."
 
 #. translators: 1: people here now, 2: check-ins, 3: check-outs
-#: admin/events.php:701
+#: admin/events.php:703
 #, php-format
 msgid "Here now: %1$d. Check-ins: %2$d. Check-outs: %3$d."
 msgstr "Aquí ahora: %1$d. Entradas: %2$d. Salidas: %3$d."
 
-#: admin/events.php:709
+#: admin/events.php:711
 msgid "Open Who's here (check people out from a phone or tablet)"
 msgstr "Abrir Quién está aquí (registrar salidas desde un teléfono o tableta)"
 
-#: admin/events.php:727 admin/households.php:558 includes/privacy.php:611
+#: admin/events.php:729 admin/households.php:558 includes/privacy.php:611
 #: public/checkin.php:2751
 msgid "Details"
 msgstr "Detalles"
 
-#: admin/events.php:738 admin/households.php:504 admin/households.php:544
+#: admin/events.php:740 admin/households.php:504 admin/households.php:544
 #: admin/organizations.php:284 admin/organizations.php:313 admin/setup.php:525
 #: admin/workspaces.php:1095 admin/workspaces.php:1359
 #: admin/workspaces.php:2056 includes/clearances.php:331
@@ -398,29 +398,29 @@ msgstr "Detalles"
 msgid "Name"
 msgstr "Nombre"
 
-#: admin/events.php:768
+#: admin/events.php:770
 msgid "Starts"
 msgstr "Empieza"
 
-#: admin/events.php:772
+#: admin/events.php:774
 msgid "Ends"
 msgstr "Termina"
 
 #. translators: %s: time zone name
-#: admin/events.php:774
+#: admin/events.php:776
 #, php-format
 msgid "Times are in the site time zone (%s)."
 msgstr "Las horas están en la zona horaria del sitio (%s)."
 
-#: admin/events.php:777
+#: admin/events.php:779
 msgid "Repeats"
 msgstr "Se repite"
 
-#: admin/events.php:778
+#: admin/events.php:780
 msgid "Every week, on the day and at the time it starts"
 msgstr "Cada semana, el mismo día y a la hora en que empieza"
 
-#: admin/events.php:779
+#: admin/events.php:781
 msgid ""
 "One activity with one QR code for every week, such as Sunday school. Check-"
 "in is open all day on that weekday (the times are shown to families but "
@@ -431,35 +431,35 @@ msgstr ""
 "horarios se muestran a las familias, pero no la abren ni la cierran), y la "
 "lista de Quién está aquí empieza vacía cada semana."
 
-#: admin/events.php:782
+#: admin/events.php:784
 msgid "Location"
 msgstr "Lugar"
 
-#: admin/events.php:786 admin/workspaces.php:1494 admin/workspaces.php:1534
+#: admin/events.php:788 admin/workspaces.php:1494 admin/workspaces.php:1534
 msgid "Capacity"
 msgstr "Capacidad"
 
-#: admin/events.php:788
+#: admin/events.php:790
 msgid "Leave empty for no limit."
 msgstr "Déjalo vacío para no poner límite."
 
-#: admin/events.php:798
+#: admin/events.php:800
 msgid "Only open activities take check-ins."
 msgstr "Solo las actividades abiertas aceptan entradas."
 
-#: admin/events.php:803
+#: admin/events.php:805
 msgid "Check-in rules"
 msgstr "Reglas de entrada"
 
-#: admin/events.php:806
+#: admin/events.php:808
 msgid "People can check in and out with the QR code"
 msgstr "Las personas pueden registrar su entrada y salida con el código QR"
 
-#: admin/events.php:808
+#: admin/events.php:810
 msgid "Guests can check in and register without an account"
 msgstr "Los visitantes pueden registrar su entrada e inscribirse sin cuenta"
 
-#: admin/events.php:810
+#: admin/events.php:812
 msgid ""
 "Secure check-out: hand out a pickup code at check-in and require it (or a "
 "signed-in household adult) at check-out"
@@ -468,11 +468,11 @@ msgstr ""
 "pedirlo (o un adulto de la familia con sesión iniciada) al registrar la "
 "salida"
 
-#: admin/events.php:813
+#: admin/events.php:815
 msgid "Scan at the classroom door"
 msgstr "Escaneo en la puerta del salón"
 
-#: admin/events.php:819
+#: admin/events.php:821
 msgid ""
 "Staff receive children at the room door from Who's here or by scanning the "
 "family's pass. Kiosks and staff phones at a door count as received; see "
@@ -483,11 +483,11 @@ msgstr ""
 "una puerta cuentan como recibidos; consulta \"¿Dónde está este quiosco?\" al "
 "crear una estación."
 
-#: admin/events.php:822
+#: admin/events.php:824
 msgid "Who checks people in"
 msgstr "Quién registra la entrada"
 
-#: admin/events.php:828
+#: admin/events.php:830
 msgid ""
 "With an attendant, families' phones show their pass instead of check-in "
 "buttons, and the attendant scans it, chooses who is here and checks them in. "
@@ -500,21 +500,21 @@ msgstr ""
 "de la familia. Las familias en su teléfono: las familias registran su propia "
 "entrada y salida con la app."
 
-#: admin/events.php:831
+#: admin/events.php:833
 msgid "Rules for modules this workspace has switched off are hidden."
 msgstr ""
 "Las reglas de los módulos que este espacio de trabajo tiene desactivados "
 "están ocultas."
 
-#: admin/events.php:838
+#: admin/events.php:840
 msgid "Screening questions"
 msgstr "Preguntas previas"
 
-#: admin/events.php:842
+#: admin/events.php:844
 msgid "Use the sample questions"
 msgstr "Usar las preguntas de ejemplo"
 
-#: admin/events.php:843
+#: admin/events.php:845
 msgid ""
 "Optional yes or no questions asked at every check-in, one per line. A Yes "
 "answer stops the check-in; add \"| no\" after a question when a No answer "
@@ -528,15 +528,15 @@ msgstr ""
 "con alguien del personal, y el personal puede dejarlas pasar. Solo se guarda "
 "el resultado, durante los días fijados en CheckMate → Ajustes."
 
-#: admin/events.php:847 includes/slips.php:273
+#: admin/events.php:849 includes/slips.php:273
 msgid "Permission slip"
 msgstr "Hoja de permiso"
 
-#: admin/events.php:851
+#: admin/events.php:853
 msgid "Use the sample permission slip"
 msgstr "Usar la hoja de permiso de ejemplo"
 
-#: admin/events.php:852
+#: admin/events.php:854
 msgid ""
 "Optional. When filled in, a parent signs it on their phone (typing their "
 "name) the first time each child checks in to this activity, and again if you "
@@ -548,52 +548,52 @@ msgstr ""
 "esta actividad, y otra vez si cambias el texto. El personal ve en Quién está "
 "aquí quién firmó, y puede registrar la entrada de un niño sin él."
 
-#: admin/events.php:862 includes/workspaces.php:124
+#: admin/events.php:864 includes/workspaces.php:124
 msgid "Registration"
 msgstr "Inscripción"
 
-#: admin/events.php:865
+#: admin/events.php:867
 msgid "Sign-up"
 msgstr "Inscripción"
 
-#: admin/events.php:867
+#: admin/events.php:869
 msgid "People can register ahead of time"
 msgstr "Las personas pueden inscribirse con antelación"
 
-#: admin/events.php:868
+#: admin/events.php:870
 msgid "When the event is full, put new registrations on a waitlist"
 msgstr ""
 "Cuando el evento esté lleno, poner las nuevas inscripciones en lista de "
 "espera"
 
-#: admin/events.php:869
+#: admin/events.php:871
 msgid "Capacity above limits how many people can be confirmed."
 msgstr ""
 "La capacidad indicada arriba limita cuántas personas pueden confirmarse."
 
-#: admin/events.php:873
+#: admin/events.php:875
 msgid "Registration opens"
 msgstr "La inscripción abre"
 
-#: admin/events.php:875
+#: admin/events.php:877
 msgid "Leave empty to open now."
 msgstr "Déjalo vacío para abrirla ya."
 
-#: admin/events.php:878
+#: admin/events.php:880
 msgid "Registration closes"
 msgstr "La inscripción cierra"
 
-#: admin/events.php:880
+#: admin/events.php:882
 msgid "Leave empty to close when the event ends (or starts, if it has no end)."
 msgstr ""
 "Déjalo vacío para cerrarla cuando termine el evento (o cuando empiece, si no "
 "tiene fin)."
 
-#: admin/events.php:883
+#: admin/events.php:885
 msgid "Questions"
 msgstr "Preguntas"
 
-#: admin/events.php:886
+#: admin/events.php:888
 msgid ""
 "Optional. One question per line: Question | type | required | choices. "
 "Types: text, textarea, email, phone, number, select (list the choices, "
@@ -603,11 +603,11 @@ msgstr ""
 "Tipos: text, textarea, email, phone, number, select (escribe las opciones "
 "separadas por comas), checkbox."
 
-#: admin/events.php:890
+#: admin/events.php:892
 msgid "Confirmation note"
 msgstr "Nota de confirmación"
 
-#: admin/events.php:892
+#: admin/events.php:894
 msgid ""
 "Optional. Added to the confirmation email and page, e.g. what to bring or "
 "where to park."
@@ -615,11 +615,31 @@ msgstr ""
 "Opcional. Se agrega al correo y a la página de confirmación, por ejemplo qué "
 "traer o dónde estacionar."
 
-#: admin/events.php:895
+#: admin/events.php:902 includes/checkout.php:717 includes/payments.php:144
+msgid "Payment"
+msgstr "Pago"
+
+#: admin/events.php:910
+msgid "Connect Stripe or PayPal in Settings"
+msgstr "Conecta Stripe o PayPal en Ajustes"
+
+#: admin/events.php:913
+msgid "Price per person (Stripe or PayPal)"
+msgstr "Precio por persona (Stripe o PayPal)"
+
+#: admin/events.php:915
+msgid ""
+"Each registration pays the price times its people. Leave empty for a free "
+"activity."
+msgstr ""
+"Cada inscripción paga el precio por el número de personas. Déjalo vacío para "
+"una actividad gratuita."
+
+#: admin/events.php:922
 msgid "Payment page"
 msgstr "Página de pago"
 
-#: admin/events.php:898
+#: admin/events.php:925
 msgid ""
 "Optional. A link to your payment or giving page (Kindrid, PayPal, Square, "
 "Stripe or any other). People who register get a Pay now button, and staff "
@@ -629,27 +649,27 @@ msgstr ""
 "Square, Stripe u otra). Quienes se inscriben ven un botón Pagar ahora, y el "
 "personal marca Pagado en cada inscripción cuando llega el pago."
 
-#: admin/events.php:899
+#: admin/events.php:926
 msgid "Payment note"
 msgstr "Nota de pago"
 
-#: admin/events.php:900
+#: admin/events.php:927
 msgid "e.g. $25 per child. Choose the Camp fund."
 msgstr "p. ej. $25 por niño. Elige el fondo Campamento."
 
-#: admin/events.php:901
+#: admin/events.php:928
 msgid ""
-"Optional. Shown above the Pay now button: the amount, or which fund to "
-"choose."
+"Optional. Shown above the Pay button: the amount, or which fund to choose. "
+"The payment page link is used only with the first choice above."
 msgstr ""
-"Opcional. Se muestra encima del botón Pagar ahora: el monto o qué fondo "
-"elegir."
+"Opcional. Se muestra encima del botón Pagar: el monto o qué fondo elegir. El "
+"enlace a la página de pago solo se usa con la primera opción de arriba."
 
-#: admin/events.php:905
+#: admin/events.php:932
 msgid "Reminder"
 msgstr "Recordatorio"
 
-#: admin/events.php:912
+#: admin/events.php:939
 msgid ""
 "Confirmed registrations get a reminder by email, or by text message when "
 "that is how they asked to be contacted. A weekly activity sends one before "
@@ -659,24 +679,24 @@ msgstr ""
 "electrónico, o por mensaje de texto cuando así pidieron que se les "
 "contactara. Una actividad semanal envía uno antes de cada semana."
 
-#: admin/events.php:924
+#: admin/events.php:953
 msgid "Create activity"
 msgstr "Crear actividad"
 
-#: admin/events.php:924
+#: admin/events.php:953
 msgid "Save activity"
 msgstr "Guardar actividad"
 
-#: admin/events.php:954 admin/events.php:976
+#: admin/events.php:983 admin/events.php:1005
 msgid "Delete activity"
 msgstr "Eliminar actividad"
 
-#: admin/events.php:961
+#: admin/events.php:990
 msgid "To delete this activity:"
 msgstr "Para eliminar esta actividad:"
 
 #. translators: %d: number of people still checked in
-#: admin/events.php:967
+#: admin/events.php:996
 #, php-format
 msgid "Check everyone out: %d person is still checked in."
 msgid_plural "Check everyone out: %d people are still checked in."
@@ -686,20 +706,20 @@ msgstr[1] ""
 "Registra la salida de todos: %d personas todavía tienen la entrada "
 "registrada."
 
-#: admin/events.php:969
+#: admin/events.php:998
 msgid "Everyone is checked out."
 msgstr "Todos tienen la salida registrada."
 
-#: admin/events.php:973
+#: admin/events.php:1002
 msgid "Set Status to Closed above and save."
 msgstr "Pon el Estado en Cerrada arriba y guarda."
 
-#: admin/events.php:976
+#: admin/events.php:1005
 msgid "Delete this activity? Its check-in history stays in Reports."
 msgstr ""
 "¿Eliminar esta actividad? Su historial de entradas se queda en Informes."
 
-#: admin/events.php:980
+#: admin/events.php:1009
 msgid ""
 "Its check-in history, registrations and signed permission slips are kept in "
 "Reports."
@@ -707,18 +727,18 @@ msgstr ""
 "Su historial de entradas, sus inscripciones y las hojas de permiso firmadas "
 "se conservan en Informes."
 
-#: admin/events.php:982
+#: admin/events.php:1011
 msgid "Only Closed activities with nobody checked in can be deleted."
 msgstr ""
 "Solo se pueden eliminar actividades Cerradas sin nadie con la entrada "
 "registrada."
 
-#: admin/events.php:989
+#: admin/events.php:1018
 msgid "Delete everything (workspace admins and owners only)"
 msgstr ""
 "Eliminar todo (solo administradores y propietarios del espacio de trabajo)"
 
-#: admin/events.php:996
+#: admin/events.php:1025
 msgid ""
 "Deletes this activity now, even if it is open or people are checked in, with "
 "all its check-ins, registrations, signed permission slips and volunteer "
@@ -733,7 +753,7 @@ msgstr ""
 "hizo, y cuánto se eliminó, se guarda en el registro del espacio de trabajo."
 
 #. translators: %d: number of people still checked in
-#: admin/events.php:1001
+#: admin/events.php:1030
 #, php-format
 msgid ""
 "%d person is still checked in. Their check-in will be deleted, and nobody "
@@ -749,16 +769,16 @@ msgstr[1] ""
 "y nadie podrá registrar su salida."
 
 #. translators: %s: activity name
-#: admin/events.php:1009
+#: admin/events.php:1038
 #, php-format
 msgid "Type the activity's name, %s, to confirm"
 msgstr "Escribe el nombre de la actividad, %s, para confirmar"
 
-#: admin/events.php:1015 admin/workspaces.php:1652
+#: admin/events.php:1044 admin/workspaces.php:1652
 msgid "Reason (optional, kept in the log)"
 msgstr "Motivo (opcional, se guarda en el registro)"
 
-#: admin/events.php:1018
+#: admin/events.php:1047
 msgid "Delete activity and all its history"
 msgstr "Eliminar la actividad y todo su historial"
 
@@ -866,8 +886,8 @@ msgstr "También recoge"
 #: includes/reports.php:335 includes/reports.php:382 public/account.php:1005
 #: public/account.php:1020 public/account.php:1281 public/app-alerts.php:484
 #: public/app-users.php:311 public/checkin.php:3436 public/checkin.php:3441
-#: public/checkin.php:4015 public/registration.php:496
-#: public/registration.php:505
+#: public/checkin.php:4015 public/registration.php:499
+#: public/registration.php:508
 msgid "Email"
 msgstr "Correo electrónico"
 
@@ -902,7 +922,7 @@ msgstr "Contactar por"
 #: includes/import.php:39 includes/reports.php:380 public/account.php:1000
 #: public/account.php:1081 public/account.php:1271 public/checkin.php:1659
 #: public/checkin.php:2004 public/checkin.php:3341 public/checkin.php:3359
-#: public/registration.php:478
+#: public/registration.php:481
 msgid "First name"
 msgstr "Nombre"
 
@@ -910,7 +930,7 @@ msgstr "Nombre"
 #: includes/import.php:40 includes/reports.php:380 public/account.php:1002
 #: public/account.php:1083 public/account.php:1273 public/checkin.php:1661
 #: public/checkin.php:2006 public/checkin.php:3342 public/checkin.php:3360
-#: public/registration.php:480
+#: public/registration.php:483
 msgid "Last name"
 msgstr "Apellidos"
 
@@ -968,7 +988,7 @@ msgstr "Familia agregada. Agrega abajo a sus miembros."
 
 #: admin/households.php:259 includes/clearances.php:311
 #: includes/conversations.php:1821 includes/door-check.php:572
-#: includes/lessons.php:269 includes/rosters.php:851 includes/sync.php:678
+#: includes/lessons.php:273 includes/rosters.php:851 includes/sync.php:678
 #: public/account.php:120 public/checkin.php:3253
 msgid "Saved."
 msgstr "Guardado."
@@ -1160,7 +1180,7 @@ msgid "Date of birth and grade"
 msgstr "Fecha de nacimiento y grado"
 
 #: admin/households.php:493 public/checkin.php:1688 public/checkin.php:2029
-#: public/registration.php:485
+#: public/registration.php:488
 msgid "+ Add another person"
 msgstr "+ Agregar otra persona"
 
@@ -1226,7 +1246,7 @@ msgid "Add"
 msgstr "Agregar"
 
 #: admin/households.php:570 includes/door-check.php:74 public/account.php:1282
-#: public/checkin.php:3442 public/registration.php:506
+#: public/checkin.php:3442 public/registration.php:509
 msgid "Text message"
 msgstr "Mensaje de texto"
 
@@ -2048,7 +2068,7 @@ msgstr "Código QR de la página de entrada"
 msgid "Secret check-in URL"
 msgstr "URL secreta de entrada"
 
-#: admin/settings.php:362 admin/settings.php:889
+#: admin/settings.php:362 admin/settings.php:891
 msgid "Copy"
 msgstr "Copiar"
 
@@ -2844,11 +2864,11 @@ msgstr ""
 "dueño elige en la configuración del espacio. Las solicitudes aparecen en la "
 "pantalla Espacios de trabajo, y se avisa por correo a quienes las aprueban."
 
-#: admin/settings.php:860
+#: admin/settings.php:862
 msgid "Site roles"
 msgstr "Roles del sitio"
 
-#: admin/settings.php:861
+#: admin/settings.php:863
 msgid ""
 "Give people CheckMate access under Users → Edit user. It sits beside their "
 "WordPress role and never adds WordPress admin rights. What they can do "
@@ -2862,22 +2882,22 @@ msgstr ""
 "espacio: quien crea un espacio de trabajo es su titular, y nadie más ve a "
 "sus personas salvo que el titular le agregue."
 
-#: admin/settings.php:863 admin/workspaces.php:1855 admin/workspaces.php:1868
+#: admin/settings.php:865 admin/workspaces.php:1855 admin/workspaces.php:1868
 #: admin/workspaces.php:1877 admin/workspaces.php:1906
 #: admin/workspaces.php:1926 admin/workspaces.php:2080
 #: includes/clearances.php:332 includes/privacy.php:415
 msgid "Role"
 msgstr "Rol"
 
-#: admin/settings.php:863
+#: admin/settings.php:865
 msgid "Can"
 msgstr "Puede"
 
-#: admin/settings.php:865 includes/users.php:48
+#: admin/settings.php:867 includes/users.php:48
 msgid "Administrator"
 msgstr "Administrador"
 
-#: admin/settings.php:865
+#: admin/settings.php:867
 msgid ""
 "These settings, sign-in, organizations and oversight of every workspace: "
 "approve, transfer, archive or delete it. A workspace's people and check-ins "
@@ -2890,11 +2910,11 @@ msgstr ""
 "sus miembros; verlo por dentro requiere el acceso de emergencia, que avisa "
 "al titular y queda registrado."
 
-#: admin/settings.php:866 public/account.php:1218
+#: admin/settings.php:868 public/account.php:1218
 msgid "Organization admin"
 msgstr "Administrador de organización"
 
-#: admin/settings.php:866
+#: admin/settings.php:868
 msgid ""
 "Only when Organizations is on below. Not a WordPress role: given per "
 "organization under CheckMate → Organizations. Creates the workspaces of that "
@@ -2906,11 +2926,11 @@ msgstr ""
 "de trabajo de esa organización, aprueba sus borradores y los supervisa de la "
 "misma forma, sin ver su interior."
 
-#: admin/settings.php:867 includes/roles.php:55 includes/users.php:49
+#: admin/settings.php:869 includes/roles.php:55 includes/users.php:49
 msgid "CheckMate Manager"
 msgstr "Gestor de CheckMate"
 
-#: admin/settings.php:867
+#: admin/settings.php:869
 msgid ""
 "Create workspaces and templates, keep the households of their own workspaces "
 "(the People directory) and oversee every workspace like an Administrator, "
@@ -2921,11 +2941,11 @@ msgstr ""
 "espacios de trabajo como un administrador, sin permisos de administrador de "
 "WordPress."
 
-#: admin/settings.php:868 includes/roles.php:59
+#: admin/settings.php:870 includes/roles.php:59
 msgid "CheckMate Member"
 msgstr "Miembro de CheckMate"
 
-#: admin/settings.php:868
+#: admin/settings.php:870
 msgid ""
 "Parents and members: keep their own household and authorized adults, and "
 "check themselves or their children in and out. Workspace roles add more."
@@ -2934,11 +2954,11 @@ msgstr ""
 "registran su propia entrada y salida o la de sus hijos. Los roles de espacio "
 "de trabajo agregan más."
 
-#: admin/settings.php:869 includes/rosters.php:798 includes/rosters.php:970
+#: admin/settings.php:871 includes/rosters.php:798 includes/rosters.php:970
 msgid "Guest"
 msgstr "Visitante"
 
-#: admin/settings.php:869
+#: admin/settings.php:871
 msgid ""
 "No account. Registers or checks in by typing names and a phone number or "
 "email, where the workspace is open to anyone."
@@ -2946,7 +2966,7 @@ msgstr ""
 "Sin cuenta. Se inscribe o registra su entrada escribiendo los nombres y un "
 "teléfono o correo, donde el espacio de trabajo está abierto a todos."
 
-#: admin/settings.php:883
+#: admin/settings.php:885
 msgid ""
 "This site's address starts with http://, and Google only accepts https:// "
 "redirect URIs. Turn on HTTPS for the site (and set the WordPress Address and "
@@ -2958,7 +2978,7 @@ msgstr ""
 "Dirección de WordPress y la Dirección del sitio en Ajustes → Generales a "
 "https://) antes de configurar el inicio de sesión con Google."
 
-#: admin/settings.php:884
+#: admin/settings.php:886
 msgid ""
 "This site's address is an IP address, and Google only accepts a domain name. "
 "Give the site a domain name first."
@@ -2966,7 +2986,7 @@ msgstr ""
 "La dirección de este sitio es una dirección IP, y Google solo acepta un "
 "nombre de dominio. Primero dale al sitio un nombre de dominio."
 
-#: admin/settings.php:885
+#: admin/settings.php:887
 msgid ""
 "This site's address does not end in a public domain (such as .org or .com), "
 "and Google will refuse it. Google sign-in works once the site is on its "
@@ -2976,11 +2996,11 @@ msgstr ""
 "com), y Google la rechazará. El inicio de sesión con Google funciona cuando "
 "el sitio está en su dirección pública."
 
-#: admin/settings.php:887
+#: admin/settings.php:889
 msgid "Authorized redirect URI. Copy it exactly as shown:"
 msgstr "URI de redireccionamiento autorizado. Cópialo tal como aparece:"
 
-#: admin/settings.php:894
+#: admin/settings.php:896
 msgid ""
 "In Google Cloud Console, open APIs & Services → Credentials and create an "
 "OAuth client ID of type \"Web application\" (or open the one you have)."
@@ -2988,11 +3008,11 @@ msgstr ""
 "En Google Cloud Console, abre APIs y servicios → Credenciales y crea un ID "
 "de cliente de OAuth de tipo \"Aplicación web\" (o abre el que ya tienes)."
 
-#: admin/settings.php:894
+#: admin/settings.php:896
 msgid "Open Google Cloud Console credentials"
 msgstr "Abrir las credenciales de Google Cloud Console"
 
-#: admin/settings.php:895
+#: admin/settings.php:897
 msgid ""
 "Under \"Authorized redirect URIs\", add the address above. It must match "
 "exactly: https, www or no www, and the slash at the end. Leave \"Authorized "
@@ -3002,7 +3022,7 @@ msgstr ""
 "Debe coincidir exactamente: https, con o sin www, y la barra al final. Deja "
 "vacío \"Orígenes autorizados de JavaScript\"."
 
-#: admin/settings.php:896
+#: admin/settings.php:898
 msgid ""
 "Save, then paste the client ID and secret here. Google can take a few "
 "minutes to apply a new redirect URI."
@@ -3010,7 +3030,7 @@ msgstr ""
 "Guarda y luego pega aquí el ID de cliente y el secreto. Google puede tardar "
 "unos minutos en aplicar un URI de redireccionamiento nuevo."
 
-#: admin/settings.php:898
+#: admin/settings.php:900
 msgid ""
 "If Google shows \"Error 400: redirect_uri_mismatch\", the address in Google "
 "Cloud Console differs from the one above. If the site's address changes (a "
@@ -5420,24 +5440,37 @@ msgstr "Desactivó la sincronización con Planning Center o Breeze."
 msgid "Set up syncing with %s."
 msgstr "Configuró la sincronización con %s."
 
+#. translators: 1: confirmation code, 2: Stripe or PayPal, 3: amount
+#: admin/workspaces.php:2241
+#, php-format
+msgid "Registration %1$s was paid online with %2$s: %3$s."
+msgstr "La inscripción %1$s se pagó en línea con %2$s: %3$s."
+
 #. translators: %s: confirmation code
-#: admin/workspaces.php:2240
+#: admin/workspaces.php:2244
 #, php-format
 msgid "Marked registration %s paid."
 msgstr "Marcó la inscripción %s como pagada."
 
+#. translators: 1: Stripe or PayPal, 2: confirmation code, 3: the provider's
+#. error
+#: admin/workspaces.php:2247
+#, php-format
+msgid "%1$s checkout for registration %2$s could not start: %3$s"
+msgstr "No se pudo iniciar el pago con %1$s de la inscripción %2$s: %3$s"
+
 #. translators: %s: confirmation code
-#: admin/workspaces.php:2243
+#: admin/workspaces.php:2250
 #, php-format
 msgid "Marked registration %s not paid."
 msgstr "Marcó la inscripción %s como no pagada."
 
-#: admin/workspaces.php:2245
+#: admin/workspaces.php:2252
 msgid "Changed who needs background checks and training."
 msgstr "Cambió quién necesita verificación de antecedentes y capacitación."
 
 #. translators: 1: number of people, 2: room or activity
-#: admin/workspaces.php:2248
+#: admin/workspaces.php:2255
 #, php-format
 msgid "Checked out %1$d person still in %2$s at once."
 msgid_plural "Checked out %1$d people still in %2$s at once."
@@ -5445,25 +5478,25 @@ msgstr[0] "Registró a la vez la salida de %1$d persona que seguía en %2$s."
 msgstr[1] "Registró a la vez la salida de %1$d personas que seguían en %2$s."
 
 #. translators: 1: area, 2: number counted
-#: admin/workspaces.php:2251
+#: admin/workspaces.php:2258
 #, php-format
 msgid "Saved a headcount: %1$s %2$d."
 msgstr "Guardó un conteo: %1$s %2$d."
 
 #. translators: 1: area, 2: number counted
-#: admin/workspaces.php:2254
+#: admin/workspaces.php:2261
 #, php-format
 msgid "Removed a headcount: %1$s %2$d."
 msgstr "Quitó un conteo: %1$s %2$d."
 
 #. translators: %s: follow-up status
-#: admin/workspaces.php:2258
+#: admin/workspaces.php:2265
 #, php-format
 msgid "Set a first-time guest's follow-up to %s."
 msgstr "Cambió el seguimiento de un visitante por primera vez a %s."
 
 #. translators: %d: children
-#: admin/workspaces.php:2261
+#: admin/workspaces.php:2268
 #, php-format
 msgid "Checked in %d child without a signed permission slip."
 msgid_plural "Checked in %d children without a signed permission slip."
@@ -5471,20 +5504,20 @@ msgstr[0] "Se registró la entrada de %d niño sin hoja de permiso firmada."
 msgstr[1] "Se registró la entrada de %d niños sin hoja de permiso firmada."
 
 #. translators: 1: person, 2: rooms
-#: admin/workspaces.php:2269
+#: admin/workspaces.php:2276
 #, php-format
 msgid "Limited %1$s to the rooms %2$s."
 msgstr "Limitó a %1$s a las salas %2$s."
 
 #. translators: %s: person
-#: admin/workspaces.php:2269
+#: admin/workspaces.php:2276
 #, php-format
 msgid "Let %s work in every room."
 msgstr "Permitió a %s trabajar en todas las salas."
 
 #. translators: 1: new households, 2: households that got new details, 3:
 #. people added
-#: admin/workspaces.php:2272
+#: admin/workspaces.php:2279
 #, php-format
 msgid ""
 "Imported families from a CSV file: %1$d new households, %2$d updated, %3$d "
@@ -5494,49 +5527,49 @@ msgstr ""
 "actualizadas, %3$d personas agregadas."
 
 #. translators: %d: number of families
-#: admin/workspaces.php:2275
+#: admin/workspaces.php:2282
 #, php-format
 msgid "Downloaded the families list as CSV (%d families)."
 msgstr "Descargó la lista de familias como CSV (%d familias)."
 
-#: admin/workspaces.php:2278
+#: admin/workspaces.php:2285
 msgid "attendance"
 msgstr "asistencia"
 
-#: admin/workspaces.php:2279
+#: admin/workspaces.php:2286
 msgid "registrations"
 msgstr "inscripciones"
 
-#: admin/workspaces.php:2280
+#: admin/workspaces.php:2287
 msgid "a class roster"
 msgstr "una lista de clase"
 
 #. translators: 1: attendance or registrations, 2: what the file covers, 3:
 #. number of rows
-#: admin/workspaces.php:2283
+#: admin/workspaces.php:2290
 #, php-format
 msgid "Exported %1$s as CSV (%2$s, %3$d rows)."
 msgstr "Exportó %1$s como CSV (%2$s, filas: %3$d)."
 
 #. translators: %s: template name
-#: admin/workspaces.php:2286
+#: admin/workspaces.php:2293
 #, php-format
 msgid "Saved as the template %s."
 msgstr "Lo guardó como la plantilla %s."
 
-#: admin/workspaces.php:2300
+#: admin/workspaces.php:2307
 msgid "No changes yet."
 msgstr "Aún no hay cambios."
 
-#: admin/workspaces.php:2307 includes/privacy.php:628
+#: admin/workspaces.php:2314 includes/privacy.php:628
 msgid "Who"
 msgstr "Quién"
 
-#: admin/workspaces.php:2308
+#: admin/workspaces.php:2315
 msgid "What"
 msgstr "Qué"
 
-#: admin/workspaces.php:2314 includes/ui.php:140
+#: admin/workspaces.php:2321 includes/ui.php:140
 msgid "System"
 msgstr "Sistema"
 
@@ -6018,6 +6051,22 @@ msgstr "El chat del equipo (titular, coordinadores, personal y voluntarios)"
 msgid "Message from %s"
 msgstr "Mensaje de %s"
 
+#: includes/calendar.php:225
+msgid "Add to your calendar"
+msgstr "Agregar a tu calendario"
+
+#: includes/calendar.php:227
+msgid "Apple, Android or Outlook (.ics)"
+msgstr "Apple, Android u Outlook (.ics)"
+
+#: includes/calendar.php:228
+msgid "Google Calendar"
+msgstr "Google Calendar"
+
+#: includes/calendar.php:230
+msgid "Outlook.com"
+msgstr "Outlook.com"
+
 #: includes/cards.php:50
 msgid "Numbers only"
 msgstr "Solo números"
@@ -6132,6 +6181,167 @@ msgstr "Un encargado: las familias muestran su pase"
 msgid "Families on their phones (no attendant)"
 msgstr "Las familias en su teléfono (sin encargado)"
 
+#: includes/checkout.php:105
+msgid "Link to a payment page (staff tick Paid)"
+msgstr "Enlace a una página de pago (el personal marca Pagado)"
+
+#: includes/checkout.php:107
+msgid "Stripe: card, Apple Pay and Google Pay, marked paid automatically"
+msgstr ""
+"Stripe: tarjeta, Apple Pay y Google Pay, se marca pagado automáticamente"
+
+#: includes/checkout.php:110
+msgid "PayPal: PayPal, Venmo or card, marked paid automatically"
+msgstr "PayPal: PayPal, Venmo o tarjeta, se marca pagado automáticamente"
+
+#: includes/checkout.php:634
+msgid "This registration link is no longer valid."
+msgstr "Este enlace de inscripción ya no es válido."
+
+#: includes/checkout.php:705 includes/payments.php:142
+msgid "Payment received. Thank you!"
+msgstr "Pago recibido. ¡Gracias!"
+
+#: includes/checkout.php:711
+msgid "Payment was not finished. You can try again."
+msgstr "El pago no se completó. Puedes intentarlo de nuevo."
+
+#: includes/checkout.php:713
+msgid ""
+"The payment page could not be opened. Please try again in a few minutes, or "
+"ask the organizers."
+msgstr ""
+"No se pudo abrir la página de pago. Inténtalo de nuevo en unos minutos o "
+"pregunta a los organizadores."
+
+#: includes/checkout.php:715
+msgid ""
+"We have not had word of your payment yet. If you paid, it shows here within "
+"a few minutes; reload this page."
+msgstr ""
+"Todavía no tenemos noticia de tu pago. Si pagaste, aparecerá aquí en unos "
+"minutos; vuelve a cargar esta página."
+
+#: includes/checkout.php:723
+#, php-format
+msgid "%1$s (%2$d × %3$s)"
+msgstr "%1$s (%2$d × %3$s)"
+
+#: includes/checkout.php:735
+msgid "Pay by card"
+msgstr "Pagar con tarjeta"
+
+#: includes/checkout.php:735
+msgid "Pay with PayPal"
+msgstr "Pagar con PayPal"
+
+#: includes/checkout.php:738
+msgid "You pay on Stripe's secure page, then come back here."
+msgstr "Pagas en la página segura de Stripe y luego vuelves aquí."
+
+#: includes/checkout.php:738
+msgid "You pay on PayPal's secure page, then come back here."
+msgstr "Pagas en la página segura de PayPal y luego vuelves aquí."
+
+#: includes/checkout.php:753
+msgid "Online payments"
+msgstr "Pagos en línea"
+
+#: includes/checkout.php:754
+msgid ""
+"Connect Stripe or PayPal so people pay for paid activities when they "
+"register, and their registration is marked paid by itself. Each activity "
+"then chooses Stripe, PayPal or a link to any payment page (such as Kindrid). "
+"People pay on Stripe's or PayPal's own page: card numbers never reach this "
+"site. Refunds are made in your Stripe or PayPal dashboard."
+msgstr ""
+"Conecta Stripe o PayPal para que las personas paguen las actividades de pago "
+"al inscribirse y su inscripción se marque como pagada sola. Cada actividad "
+"elige Stripe, PayPal o un enlace a cualquier página de pago (como Kindrid). "
+"Se paga en la propia página de Stripe o PayPal: los números de tarjeta nunca "
+"llegan a este sitio. Los reembolsos se hacen en tu panel de Stripe o PayPal."
+
+#: includes/checkout.php:756
+msgid "Payment settings saved."
+msgstr "Ajustes de pago guardados."
+
+#: includes/checkout.php:763
+msgid "Currency"
+msgstr "Moneda"
+
+#: includes/checkout.php:771
+msgid "Stripe"
+msgstr "Stripe"
+
+#: includes/checkout.php:773
+msgid "Secret key"
+msgstr "Clave secreta"
+
+#: includes/checkout.php:774 includes/checkout.php:780
+#: includes/checkout.php:800 includes/sync.php:711 includes/sync.php:717
+msgid "Saved. Type to replace it."
+msgstr "Guardado. Escribe para reemplazarlo."
+
+#: includes/checkout.php:776 includes/checkout.php:802
+msgid "Disconnect"
+msgstr "Desconectar"
+
+#: includes/checkout.php:778
+msgid ""
+"In Stripe: Developers → API keys. A restricted key needs write access to "
+"Checkout Sessions. Use a test key (sk_test_…) to try it first."
+msgstr ""
+"En Stripe: Developers → API keys. Una clave restringida necesita permiso de "
+"escritura en Checkout Sessions. Usa primero una clave de prueba (sk_test_…)."
+
+#: includes/checkout.php:779
+msgid "Webhook signing secret (recommended)"
+msgstr "Secreto de firma del webhook (recomendado)"
+
+#. translators: %s: webhook address
+#: includes/checkout.php:786
+#, php-format
+msgid ""
+"So a payment is marked even when someone closes the page before coming back: "
+"in Stripe, Developers → Webhooks → Add endpoint, address %s, event checkout."
+"session.completed. Then paste its signing secret here."
+msgstr ""
+"Para que un pago se marque aunque alguien cierre la página antes de volver: "
+"en Stripe, Developers → Webhooks → Add endpoint, dirección %s, evento "
+"checkout.session.completed. Luego pega aquí su secreto de firma."
+
+#: includes/checkout.php:795
+msgid "PayPal"
+msgstr "PayPal"
+
+#: includes/checkout.php:797
+msgid "Client ID"
+msgstr "Client ID"
+
+#: includes/checkout.php:799 includes/sync.php:711
+msgid "Secret"
+msgstr "Secret"
+
+#: includes/checkout.php:804
+msgid "Sandbox (test payments only)"
+msgstr "Sandbox (solo pagos de prueba)"
+
+#: includes/checkout.php:805
+msgid ""
+"In the PayPal Developer Dashboard: Apps & Credentials → Create App (a "
+"Business account), then copy its Client ID and Secret."
+msgstr ""
+"En el PayPal Developer Dashboard: Apps & Credentials → Create App (una "
+"cuenta Business), y copia su Client ID y Secret."
+
+#: includes/checkout.php:809
+msgid "Save payment settings"
+msgstr "Guardar ajustes de pago"
+
+#: includes/checkout.php:818 public/checkin.php:597
+msgid "You do not have permission to do that."
+msgstr "No tienes permiso para hacer eso."
+
 #: includes/clearances.php:38
 msgid "Background check"
 msgstr "Verificación de antecedentes"
@@ -6211,7 +6421,7 @@ msgid "Expires on"
 msgstr "Vence el"
 
 #: includes/clearances.php:379 includes/followups.php:278
-#: includes/lessons.php:35 includes/lessons.php:340 includes/privacy.php:563
+#: includes/lessons.php:35 includes/lessons.php:344 includes/privacy.php:563
 msgid "Note"
 msgstr "Nota"
 
@@ -6522,7 +6732,7 @@ msgstr "%1$s dejó %2$s. Ya no puede verla ni editarla."
 msgid "%1$s left %2$s"
 msgstr "%1$s dejó %2$s"
 
-#: includes/db.php:869
+#: includes/db.php:875
 msgid "My organization"
 msgstr "Mi organización"
 
@@ -6949,13 +7159,13 @@ msgstr ""
 "adulto autorizado haya iniciado sesión."
 
 #. translators: %s: name of an activity that was deleted
-#: includes/events.php:449
+#: includes/events.php:451
 #, php-format
 msgid "%s (deleted)"
 msgstr "%s (eliminada)"
 
 #. translators: 1: weekday, 2: time
-#: includes/events.php:491
+#: includes/events.php:493
 #, php-format
 msgid "Every %1$s, %2$s"
 msgstr "Cada %1$s, %2$s"
@@ -7203,7 +7413,7 @@ msgstr ""
 
 #: includes/handover.php:373 includes/posters.php:1861 public/account.php:982
 #: public/account.php:1015 public/account.php:1033 public/checkin.php:3246
-#: public/registration.php:315 templates/account-page.php:18
+#: public/registration.php:316 templates/account-page.php:18
 msgid "Sign in"
 msgstr "Iniciar sesión"
 
@@ -7211,7 +7421,7 @@ msgstr "Iniciar sesión"
 msgid "Main room"
 msgstr "Sala principal"
 
-#: includes/headcounts.php:217 includes/lessons.php:265 public/checkin.php:1418
+#: includes/headcounts.php:217 includes/lessons.php:269 public/checkin.php:1418
 #: public/checkin.php:2534 public/checkin.php:2908
 msgid "Back to check-in"
 msgstr "Volver a la entrada"
@@ -7277,7 +7487,7 @@ msgid "Enter how many people you counted."
 msgstr "Escribe cuántas personas contaste."
 
 #. translators: %s: station name
-#: includes/headcounts.php:312 includes/lessons.php:229 public/checkin.php:1264
+#: includes/headcounts.php:312 includes/lessons.php:233 public/checkin.php:1264
 #, php-format
 msgid "Station %s"
 msgstr "Estación %s"
@@ -7499,11 +7709,11 @@ msgstr "Pañal o baño"
 msgid "Mood"
 msgstr "Ánimo"
 
-#: includes/lessons.php:266 public/checkin.php:3886
+#: includes/lessons.php:270 public/checkin.php:3886
 msgid "Lesson and notes"
 msgstr "Lección y notas"
 
-#: includes/lessons.php:267
+#: includes/lessons.php:271
 msgid ""
 "Families see the lesson and the notes about their child under the child's "
 "name in the app today."
@@ -7512,75 +7722,75 @@ msgstr ""
 "niño en la app."
 
 #. translators: %s: room
-#: includes/lessons.php:284
+#: includes/lessons.php:288
 #, php-format
 msgid "Today's lesson in %s"
 msgstr "La lección de hoy en %s"
 
-#: includes/lessons.php:284
+#: includes/lessons.php:288
 msgid "Today's lesson"
 msgstr "La lección de hoy"
 
-#: includes/lessons.php:287 includes/posters.php:1753
+#: includes/lessons.php:291 includes/posters.php:1753
 msgid "Title"
 msgstr "Título"
 
-#: includes/lessons.php:288
+#: includes/lessons.php:292
 msgid "David and Goliath"
 msgstr "David y Goliat"
 
-#: includes/lessons.php:289
+#: includes/lessons.php:293
 msgid "What we did"
 msgstr "Lo que hicimos"
 
-#: includes/lessons.php:290
+#: includes/lessons.php:294
 msgid "The story, the craft, a question to ask at home."
 msgstr "La historia, la manualidad, una pregunta para hacer en casa."
 
 #. translators: 1: who wrote it, 2: time
-#: includes/lessons.php:295
+#: includes/lessons.php:299
 #, php-format
 msgid "Last saved by %1$s at %2$s."
 msgstr "Guardado por última vez por %1$s a las %2$s."
 
-#: includes/lessons.php:299
+#: includes/lessons.php:303
 msgid "Save lesson"
 msgstr "Guardar lección"
 
-#: includes/lessons.php:302
+#: includes/lessons.php:306
 msgid "Notes about a child"
 msgstr "Notas sobre un niño"
 
-#: includes/lessons.php:304
+#: includes/lessons.php:308
 msgid "Nobody has checked in here today yet."
 msgstr "Hoy todavía nadie ha registrado la entrada aquí."
 
-#: includes/lessons.php:323 includes/lessons.php:342
+#: includes/lessons.php:327 includes/lessons.php:346
 msgid "Only for staff"
 msgstr "Solo para el personal"
 
-#: includes/lessons.php:334
+#: includes/lessons.php:338
 msgid "Kind of note"
 msgstr "Tipo de nota"
 
-#: includes/lessons.php:341
+#: includes/lessons.php:345
 msgid "Ate all of the snack"
 msgstr "Se comió toda la merienda"
 
-#: includes/lessons.php:343
+#: includes/lessons.php:347
 msgid "Add note"
 msgstr "Agregar nota"
 
-#: includes/lessons.php:393 includes/notify-parent.php:221
+#: includes/lessons.php:397 includes/notify-parent.php:221
 #: includes/rosters.php:430 public/checkin.php:1210 public/checkin.php:1295
 msgid "That check-in was not found."
 msgstr "No se encontró esa entrada."
 
-#: includes/lessons.php:397
+#: includes/lessons.php:401
 msgid "Write the note first."
 msgstr "Escribe primero la nota."
 
-#: includes/lessons.php:443
+#: includes/lessons.php:447
 msgid "Today's report"
 msgstr "El informe de hoy"
 
@@ -7825,12 +8035,12 @@ msgstr ""
 "sitio, así que también llámalos o escríbeles tú."
 
 #. translators: %s: event name
-#: includes/notify.php:170
+#: includes/notify.php:171
 #, php-format
 msgid "You're on the waitlist for %s"
 msgstr "Estás en la lista de espera de %s"
 
-#: includes/notify.php:171
+#: includes/notify.php:172
 msgid ""
 "The event is full, so you're on the waitlist. We'll let you know if a place "
 "opens up."
@@ -7839,22 +8049,22 @@ msgstr ""
 "se libera un sitio."
 
 #. translators: %s: event name
-#: includes/notify.php:175
+#: includes/notify.php:176
 #, php-format
 msgid "You're in: %s"
 msgstr "Ya tienes plaza: %s"
 
-#: includes/notify.php:176
+#: includes/notify.php:177
 msgid "A place opened up and your registration is now confirmed."
 msgstr "Se liberó un sitio y tu inscripción ya está confirmada."
 
 #. translators: %s: event name
-#: includes/notify.php:180
+#: includes/notify.php:181
 #, php-format
 msgid "Reminder: %s"
 msgstr "Recordatorio: %s"
 
-#: includes/notify.php:181
+#: includes/notify.php:182
 msgid ""
 "You're registered, and we look forward to seeing you. If your plans have "
 "changed, please cancel so someone else can have your place."
@@ -7863,61 +8073,67 @@ msgstr ""
 "cancela tu inscripción para que otra persona pueda ocupar tu sitio."
 
 #. translators: %s: event name
-#: includes/notify.php:185
+#: includes/notify.php:186
 #, php-format
 msgid "Registration cancelled: %s"
 msgstr "Inscripción cancelada: %s"
 
-#: includes/notify.php:186
+#: includes/notify.php:187
 msgid "Your registration has been cancelled."
 msgstr "Tu inscripción se ha cancelado."
 
 #. translators: %s: event name
-#: includes/notify.php:190
+#: includes/notify.php:191
 #, php-format
 msgid "You're registered for %s"
 msgstr "Estás inscrito en %s"
 
-#: includes/notify.php:191
+#: includes/notify.php:192
 msgid "Your registration is confirmed."
 msgstr "Tu inscripción está confirmada."
 
 #. translators: %s: confirmation code
-#: includes/notify.php:200
+#: includes/notify.php:201
 #, php-format
 msgid "Code: %s"
 msgstr "Código: %s"
 
 #. translators: %s: link
-#: includes/notify.php:207
+#: includes/notify.php:208
 #, php-format
 msgid "Pay: %s"
 msgstr "Pagar: %s"
 
 #. translators: %s: link
-#: includes/notify.php:211
+#: includes/notify.php:212
 #, php-format
 msgid "View or cancel: %s"
 msgstr "Ver o cancelar: %s"
 
-#: includes/notify.php:229
+#: includes/notify.php:230
 msgid "People:"
 msgstr "Personas:"
 
 #. translators: %s: confirmation code
-#: includes/notify.php:237
+#: includes/notify.php:238
 #, php-format
 msgid "Confirmation code: %s"
 msgstr "Código de confirmación: %s"
 
 #. translators: 1: payment page link, 2: confirmation code
-#: includes/notify.php:248
+#: includes/notify.php:249
 #, php-format
 msgid "Pay here: %1$s (if it asks for a note, add your code %2$s)"
 msgstr "Paga aquí: %1$s (si pide una nota, agrega tu código %2$s)"
 
+#. translators: %s: link to a calendar file
+#: includes/notify.php:254
+#, php-format
+msgid "Add it to your calendar: %s"
+msgstr "Agrégalo a tu calendario: %s"
+
 #. translators: %s: link
-#: includes/notify.php:253
+#: includes/notify.php:259
 #, php-format
 msgid "See or cancel your registration: %s"
 msgstr "Ver o cancelar tu inscripción: %s"
@@ -8176,20 +8392,12 @@ msgstr ""
 msgid "CheckMate pages are being cached"
 msgstr "Las páginas de CheckMate se están guardando en caché"
 
-#: includes/payments.php:125
-msgid "Payment received. Thank you!"
-msgstr "Pago recibido. ¡Gracias!"
-
-#: includes/payments.php:127
-msgid "Payment"
-msgstr "Pago"
-
-#: includes/payments.php:131
+#: includes/payments.php:148
 msgid "Pay now"
 msgstr "Pagar ahora"
 
 #. translators: %s: confirmation code
-#: includes/payments.php:137
+#: includes/payments.php:154
 #, php-format
 msgid ""
 "Opens the payment page in a new tab. If it asks for a note, add your "
@@ -8200,11 +8408,17 @@ msgstr ""
 "código de confirmación %s. El personal marca tu inscripción como pagada "
 "cuando llega el pago."
 
-#: includes/payments.php:174
+#. translators: 1: date, 2: Stripe or PayPal, 3: amount
+#: includes/payments.php:182
+#, php-format
+msgid "%1$s, %2$s %3$s"
+msgstr "%1$s, %2$s %3$s"
+
+#: includes/payments.php:199
 msgid "Not paid"
 msgstr "No pagado"
 
-#: includes/payments.php:174
+#: includes/payments.php:199
 msgid "Mark paid"
 msgstr "Marcar pagado"
 
@@ -9602,7 +9816,7 @@ msgid "Signed in"
 msgstr "Con sesión iniciada"
 
 #: includes/reports.php:292 includes/reports.php:380
-#: public/registration.php:353
+#: public/registration.php:355
 msgid "Confirmation code"
 msgstr "Código de confirmación"
 
@@ -10344,14 +10558,6 @@ msgstr ""
 #: includes/sync.php:710
 msgid "Application ID"
 msgstr "Application ID"
-
-#: includes/sync.php:711
-msgid "Secret"
-msgstr "Secret"
-
-#: includes/sync.php:711 includes/sync.php:717
-msgid "Saved. Type to replace it."
-msgstr "Guardado. Escribe para reemplazarlo."
 
 #: includes/sync.php:714
 msgid "Breeze"
@@ -11763,12 +11969,12 @@ msgstr "Escritorio de WordPress"
 msgid "Signed in as %1$s (%2$s)."
 msgstr "Sesión iniciada como %1$s (%2$s)."
 
-#: public/account.php:1267 public/checkin.php:1691 public/registration.php:492
+#: public/account.php:1267 public/checkin.php:1691 public/registration.php:495
 msgid "Your details"
 msgstr "Tus datos"
 
 #: public/account.php:1277 public/checkin.php:1696 public/checkin.php:3394
-#: public/checkin.php:3437 public/registration.php:499
+#: public/checkin.php:3437 public/registration.php:502
 msgid "Mobile phone"
 msgstr "Teléfono celular"
 
@@ -13549,10 +13755,6 @@ msgstr "El equipo la abrió solo por hoy. Se cierra a la medianoche."
 msgid "That activity no longer exists."
 msgstr "Esa actividad ya no existe."
 
-#: public/checkin.php:597
-msgid "You do not have permission to do that."
-msgstr "No tienes permiso para hacer eso."
-
 #: public/checkin.php:616
 msgid ""
 "Too many codes that didn't match. Please wait a few minutes, or ask a staff "
@@ -13869,7 +14071,7 @@ msgstr "Grado escolar (si va a la escuela)"
 msgid "Contact (optional)"
 msgstr "Contacto (opcional)"
 
-#: public/checkin.php:1693 public/checkin.php:2322 public/registration.php:493
+#: public/checkin.php:1693 public/checkin.php:2322 public/registration.php:496
 msgid "Your name"
 msgstr "Tu nombre"
 
@@ -14738,129 +14940,129 @@ msgstr "Lo sentimos, este evento está lleno."
 msgid "Registration not found."
 msgstr "No se encontró la inscripción."
 
-#: public/registration.php:310
+#: public/registration.php:311
 msgid ""
 "This sign-up is only for people invited to it. Ask the organizer to add you."
 msgstr ""
 "Esta inscripción es solo para las personas invitadas. Pide al organizador "
 "que te agregue."
 
-#: public/registration.php:314
+#: public/registration.php:315
 msgid "Please sign in to register."
 msgstr "Inicia sesión para inscribirte."
 
 #. translators: %s: date and time
-#: public/registration.php:322
+#: public/registration.php:323
 #, php-format
 msgid "Registration opens %s."
 msgstr "La inscripción abre el %s."
 
-#: public/registration.php:326
+#: public/registration.php:327
 msgid "Registration for this event is closed."
 msgstr "La inscripción a este evento está cerrada."
 
-#: public/registration.php:344
+#: public/registration.php:346
 msgid "You're registered!"
 msgstr "¡Estás inscrito!"
 
-#: public/registration.php:344
+#: public/registration.php:346
 msgid "Registration confirmed"
 msgstr "Inscripción confirmada"
 
-#: public/registration.php:346
+#: public/registration.php:348
 msgid "You're on the waitlist"
 msgstr "Estás en la lista de espera"
 
-#: public/registration.php:347
+#: public/registration.php:349
 msgid "The event is full. We'll let you know if a place opens up."
 msgstr "El evento está lleno. Te avisaremos si se libera un sitio."
 
-#: public/registration.php:349
+#: public/registration.php:351
 msgid "Registration cancelled"
 msgstr "Inscripción cancelada"
 
-#: public/registration.php:373
+#: public/registration.php:376
 msgid "We texted you this link. Keep it to see or cancel your registration."
 msgstr ""
 "Te enviamos este enlace por mensaje de texto. Guárdalo para ver o cancelar "
 "tu inscripción."
 
-#: public/registration.php:374
+#: public/registration.php:377
 msgid "We emailed you this link. Keep it to see or cancel your registration."
 msgstr ""
 "Te enviamos este enlace por correo electrónico. Guárdalo para ver o cancelar "
 "tu inscripción."
 
-#: public/registration.php:379
+#: public/registration.php:382
 msgid "Cancel this registration?"
 msgstr "¿Cancelar esta inscripción?"
 
-#: public/registration.php:382
+#: public/registration.php:385
 msgid "Cancel registration"
 msgstr "Cancelar inscripción"
 
-#: public/registration.php:435
+#: public/registration.php:438
 msgid "Please check the highlighted fields."
 msgstr "Revisa los campos marcados."
 
 #. translators: %d: places left
-#: public/registration.php:443
+#: public/registration.php:446
 #, php-format
 msgid "%d place left."
 msgid_plural "%d places left."
 msgstr[0] "Queda %d plaza."
 msgstr[1] "Quedan %d plazas."
 
-#: public/registration.php:445
+#: public/registration.php:448
 msgid "This event is full. New registrations join the waitlist."
 msgstr ""
 "Este evento está lleno. Las nuevas inscripciones pasan a la lista de espera."
 
-#: public/registration.php:447
+#: public/registration.php:450
 msgid "This event is full."
 msgstr "Este evento está lleno."
 
-#: public/registration.php:454
+#: public/registration.php:457
 msgid "Sign in to register"
 msgstr "Inicia sesión para inscribirte"
 
-#: public/registration.php:462
+#: public/registration.php:465
 msgid "Who is coming?"
 msgstr "¿Quién viene?"
 
-#: public/registration.php:462
+#: public/registration.php:465
 msgid "Who is registering?"
 msgstr "¿Quién hace la inscripción?"
 
-#: public/registration.php:473
+#: public/registration.php:476
 msgid "Someone else?"
 msgstr "¿Alguien más?"
 
-#: public/registration.php:487
+#: public/registration.php:490
 msgid "Save new people to my household for next time"
 msgstr "Guardar a las personas nuevas en mi familia para la próxima vez"
 
-#: public/registration.php:503 public/registration.php:504
+#: public/registration.php:506 public/registration.php:507
 msgid "Send my confirmation by"
 msgstr "Enviar mi confirmación por"
 
-#: public/registration.php:515
+#: public/registration.php:518
 msgid "A few questions"
 msgstr "Algunas preguntas"
 
-#: public/registration.php:521
+#: public/registration.php:524
 msgid "required"
 msgstr "obligatorio"
 
-#: public/registration.php:531
+#: public/registration.php:534
 msgid "Choose…"
 msgstr "Elige…"
 
-#: public/registration.php:558
+#: public/registration.php:561
 msgid "Register"
 msgstr "Inscribirse"
 
-#: public/registration.php:560
+#: public/registration.php:563
 msgid "Have an account? Sign in to use your household."
 msgstr "¿Tienes una cuenta? Inicia sesión para usar tu familia."
 
@@ -14932,6 +15134,13 @@ msgid ""
 msgstr ""
 "Abre el menú del navegador (⋮) y toca \"Instalar app\" o \"Agregar a la "
 "pantalla principal\"."
+
+#~ msgid ""
+#~ "Optional. Shown above the Pay now button: the amount, or which fund to "
+#~ "choose."
+#~ msgstr ""
+#~ "Opcional. Se muestra encima del botón Pagar ahora: el monto o qué fondo "
+#~ "elegir."
 
 #~ msgid ""
 #~ "The 50 most recent. The attendance download marks every first-time check-"

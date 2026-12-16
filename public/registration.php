@@ -300,7 +300,8 @@ function chkm_render_registration( $event, $return_url ) {
 	if ( '' !== $token ) {
 		$reg = chkm_get_registration_by_token( $token );
 		if ( $reg && (int) $reg->event_id === (int) $event->id ) {
-			chkm_render_registration_status( $event, $reg, $done );
+			list( $reg, $pay_state ) = chkm_finish_checkout( $event, $reg );
+			chkm_render_registration_status( $event, $reg, $done, $pay_state );
 			return;
 		}
 	}
@@ -332,11 +333,12 @@ function chkm_render_registration( $event, $return_url ) {
 /**
  * A registration's status, people and code, with a cancel button.
  *
- * @param object $event Event row.
- * @param object $reg   Registration row.
- * @param bool   $done  Just submitted.
+ * @param object $event     Event row.
+ * @param object $reg       Registration row.
+ * @param bool   $done      Just submitted.
+ * @param string $pay_state How a Stripe or PayPal payment just went (chkm_finish_checkout()).
  */
-function chkm_render_registration_status( $event, $reg, $done ) {
+function chkm_render_registration_status( $event, $reg, $done, $pay_state = '' ) {
 	$people = chkm_get_registration_people( $reg->id );
 	?>
 	<div class="chkm-status chkm-status-<?php echo esc_attr( $reg->status ); ?>" id="chkm-register">
@@ -364,7 +366,8 @@ function chkm_render_registration_status( $event, $reg, $done ) {
 			<?php if ( '' !== (string) $event->confirmation_message ) : ?>
 				<p class="chkm-extra"><?php echo nl2br( esc_html( $event->confirmation_message ) ); ?></p>
 			<?php endif; ?>
-			<?php chkm_render_registration_payment( $event, $reg ); ?>
+			<?php chkm_render_registration_payment( $event, $reg, $pay_state ); ?>
+			<?php chkm_render_add_to_calendar( $event, $reg ); ?>
 			<p class="chkm-note">
 				<?php
 				if ( $done ) {

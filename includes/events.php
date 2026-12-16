@@ -113,6 +113,8 @@ function chkm_sanitize_event( array $data, \DateTimeZone $tz ) {
 		'confirmation_message'   => mb_substr( trim( wp_strip_all_tags( (string) ( $data['confirmation_message'] ?? '' ) ) ), 0, 1000 ),
 		'payment_url'            => chkm_clean_payment_url( $data['payment_url'] ?? '' ),
 		'payment_note'           => mb_substr( trim( sanitize_text_field( (string) ( $data['payment_note'] ?? '' ) ) ), 0, 200 ),
+		'payment_method'         => in_array( (string) ( $data['payment_method'] ?? '' ), array( 'stripe', 'paypal' ), true ) ? (string) $data['payment_method'] : 'link',
+		'price_cents'            => chkm_parse_price_cents( $data['price'] ?? '' ),
 		'reminder_hours'         => isset( chkm_reminder_choices()[ (int) ( $data['reminder_hours'] ?? 0 ) ] ) ? (int) ( $data['reminder_hours'] ?? 0 ) : 0,
 		'screening_questions'    => wp_json_encode( chkm_parse_screening_questions( (string) ( $data['screening_questions'] ?? '' ) ) ),
 		'slip_text'              => mb_substr( trim( sanitize_textarea_field( (string) ( $data['slip_text'] ?? '' ) ) ), 0, 4000 ),

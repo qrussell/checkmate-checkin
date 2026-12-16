@@ -375,6 +375,7 @@ In a workspace with the registration module, an activity's screen has a **Regist
   ```
 
 - **Confirmation note**: added to the confirmation email and page, such as "Doors open at 5:15 PM."
+- **Payment**: choose how people pay for a paid event. **Stripe** (card, Apple Pay, Google Pay) and **PayPal** (PayPal, Venmo, card) show once a site admin connects them (see [Online payments](#online-payments-stripe-and-paypal)); type the **Price per person**, and each registration pays the price times its people on Stripe's or PayPal's own page, then is marked paid by itself. The first choice, a link, works with any other provider:
 - **Payment page**: for a paid event, paste the link to your payment or giving page (Kindrid, PayPal, Square, Stripe Payment Links or any other), and optionally a **Payment note** such as "$25 per child. Choose the Camp fund." People who register see a **Pay now** button on their confirmation page and the link in their confirmation message, and are asked to add their confirmation code in the payment's note. CheckMate never handles money or card numbers.
 
 After saving, the **Registrations** section shows the sign-up link and everyone who registered.
@@ -385,6 +386,14 @@ After saving, the **Registrations** section shows the sign-up link and everyone 
 - Each registration shows the people, contact, status (Confirmed or Waitlist), the confirmation code and the answers. **Cancel** cancels one, and the first person on the waitlist moves up.
 - With a payment page, a **Paid** column lets staff who manage registrations tick each registration once the payment shows up on the provider's side (untick to undo). The line above the table counts the confirmed registrations not paid yet, the registrations CSV has a **Paid** column, and each tick is recorded in the **Log**. Once ticked, the family's page says **Payment received** instead of **Pay now**.
 - People who registered can check in at the event with their confirmation code.
+
+### Online payments (Stripe and PayPal)
+
+Site admins connect payments once, under **CheckMate → Settings → Online payments**: choose the currency, then paste a Stripe **Secret key** (Stripe: **Developers → API keys**; try a `sk_test_` key first) and/or a PayPal **Client ID** and **Secret** (PayPal Developer Dashboard: **Apps & Credentials → Create App**, with **Sandbox** ticked to try it). Keys are never shown again; **Disconnect** removes one.
+
+For Stripe, also add a webhook so a payment is marked even when someone closes the page before coming back: in Stripe, **Developers → Webhooks → Add endpoint**, use the address shown in Settings (`/wp-json/checkmate/v1/stripe` on your site) and the event `checkout.session.completed`, then paste its **signing secret**. PayPal payments are taken when the person comes back from PayPal; if they close the page first, no money is taken and they can pay again.
+
+People pay on Stripe's or PayPal's own page, so card numbers never reach your site. The registrations table shows **Paid** with the date, Stripe or PayPal and the amount; a failed start is recorded in the **Log**. Refunds are made in your Stripe or PayPal dashboard: untick **Paid** afterwards.
 
 ## 7. Volunteer schedules
 
