@@ -221,6 +221,24 @@ Also open: short how-to videos (about 30 seconds per job) and an in-app quick ca
 
 Smaller gaps: **add to calendar** for registrations is in review; an API or webhooks for other tools is not ranked yet. Daycare billing, immunization records and meal logs are out of scope unless daycares become a main audience.
 
+### Quick items found on 2026-12-16
+
+A second comparison with KidCheck, Safehold, Planning Center, Tithely (Breeze) and Brightwheel, after the seven items above. Not started; ranked by value for effort.
+
+| Order | Item | Why | Seen in |
+|---|---|---|---|
+| 1 | **Barcode scanner at stations**: a USB or Bluetooth scanner reads the family pass, with no camera needed | Faster at a busy welcome desk, on any tablet | Planning Center self stations (December 2026) |
+| 2 | **Time limits**: warn staff when a child is still checked in a set time after the session ends, or past a limit such as 2 hours of childcare | Nobody is forgotten in a room | KidCheck Premier |
+| 3 | **Take photo** for staff: someone with the right permission takes a child's or pickup adult's photo with the station or phone camera, for a first-time guest or a family that never added one | Photos at pickup for every family, not only those who added them; storage and privacy rules already exist | KidCheck, Planning Center |
+| 4 | **Volunteer attendance**: "I'm in this room" counts as showing up for a shift, with no-shows and hours served in a report | Leaders see who served | KidCheck Plus, Planning Center |
+| 5 | **Follow up on "Not seen lately"**: a list and a "message these families" button, like first-time guest follow-up | Notice families drifting away | Planning Center lists and workflows |
+| 6 | **Where the parent will be**: an optional note at check-in ("Sanctuary, left side") shown on Who's here | Reach a parent whose notifications are off | KidCheck Parent Location Tracking |
+| 7 | **Teens check themselves out** when their household allows it | Youth groups without a parent at pickup | KidCheck Plus |
+| 8 | **Attendance trends and a leader summary** (see Leader reports under Later) | Leadership insight | Safehold |
+| 9 | **Photos in Today's report** | Daycares and nurseries | Brightwheel |
+
+Already covered, not gaps: paging (app notifications), room load balancing (suggested class with space), check-in surveys (screening questions), several campuses (workspaces) and required forms (permission slips at check-in). Parked: an "Ask AI" helper like Planning Center's.
+
 The items started on 2026-12-09 (Playground demo, permission slips, import, notify a parent, ratios, rooms per role) shipped in 0.1.0-beta.11. Privacy tools, fair limits on shared Wi-Fi and the end-to-end checks in CI shipped by 0.1.0-beta.13, and the quicker phone app in 0.1.0-beta.14.
 
 ## Later, one at a time
