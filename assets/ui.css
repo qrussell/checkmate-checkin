@@ -399,6 +399,60 @@
 	}
 }
 
+/* Start here: a new person's first steps (household first). */
+.chkm-get-started {
+	border: 2px solid var(--chkm-primary);
+	background: var(--chkm-primary-soft);
+}
+
+.chkm-get-started-steps {
+	margin: 0 0 14px;
+	padding: 0;
+	list-style: none;
+	counter-reset: chkm-step;
+}
+
+.chkm-get-started-steps li {
+	position: relative;
+	margin: 0 0 10px;
+	padding-left: 40px;
+	counter-increment: chkm-step;
+	color: var(--chkm-muted);
+}
+
+.chkm-get-started-steps li::before {
+	content: counter(chkm-step);
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 28px;
+	height: 28px;
+	border: 2px solid var(--chkm-line);
+	border-radius: 50%;
+	font-weight: 700;
+	line-height: 24px;
+	text-align: center;
+}
+
+.chkm-get-started-steps strong,
+.chkm-get-started-steps span {
+	display: block;
+}
+
+.chkm-get-started-steps .chkm-get-started-now {
+	color: inherit;
+}
+
+.chkm-get-started-steps .chkm-get-started-now::before {
+	border-color: var(--chkm-primary);
+	background: var(--chkm-primary);
+	color: var(--chkm-primary-ink);
+}
+
+.chkm-get-started .chkm-get-started-go {
+	width: 100%;
+}
+
 .chkm-panel-warn {
 	border-color: color-mix(in srgb, var(--chkm-danger) 35%, transparent);
 }

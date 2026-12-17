@@ -4,6 +4,11 @@ body.chkm-app {
 	padding: 0 0 calc(76px + env(safe-area-inset-bottom));
 }
 
+/* Links to a part of a screen (#...) stop below the sticky app bar. */
+html {
+	scroll-padding-top: 72px;
+}
+
 .chkm-app-bar {
 	position: sticky;
 	top: 0;

@@ -807,9 +807,15 @@ function chkm_render_app_home() {
 		echo esc_html( sprintf( __( 'Hi, %s', 'checkmate-checkin' ), $user->display_name ) );
 		?>
 	</h1>
-	<?php chkm_render_messages_home_card(); ?>
 	<?php
-	if ( 'serve' !== chkm_app_current_mode() ) {
+	$getting_started = 'serve' !== chkm_app_current_mode() && chkm_needs_household_setup();
+	if ( $getting_started ) {
+		// A new person: one clear first step before anything else.
+		chkm_render_get_started();
+	}
+	chkm_render_messages_home_card();
+	if ( 'serve' !== chkm_app_current_mode() && ! $getting_started ) {
+		// The pass waits until there is someone on it.
 		chkm_render_family_card();
 	}
 	?>
@@ -821,7 +827,11 @@ function chkm_render_app_home() {
 		chkm_render_my_clearance_notice( (int) $user->ID );
 	}
 	?>
-	<?php chkm_render_push_card(); ?>
+	<?php
+	if ( ! $getting_started ) {
+		chkm_render_push_card();
+	}
+	?>
 	<?php if ( $spaces ) : ?>
 		<h2><?php esc_html_e( 'My workspaces', 'checkmate-checkin' ); ?></h2>
 		<ul class="chkm-app-tiles">

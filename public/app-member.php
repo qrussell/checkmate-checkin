@@ -88,9 +88,9 @@ function chkm_handle_app_shift() {
 function chkm_render_app_pass() {
 	$household = chkm_get_household_for_user( get_current_user_id() );
 	echo '<h1>' . esc_html__( 'My pass', 'checkmate-checkin' ) . '</h1>';
-	if ( ! $household ) {
+	if ( ! $household || chkm_needs_household_setup() ) {
 		echo '<p>' . esc_html__( 'Set up your household first. Your pass then shows here.', 'checkmate-checkin' ) . '</p>';
-		echo '<p><a class="chkm-button" href="' . esc_url( chkm_app_url( array( 's' => 'household' ) ) ) . '">' . esc_html__( 'Set up my household', 'checkmate-checkin' ) . '</a></p>';
+		chkm_render_get_started();
 		return;
 	}
 	chkm_render_family_card( true );
@@ -294,6 +294,71 @@ function chkm_render_family_actions( array $actions, $top ) {
 		$label = count( $actions['check_out'] ) > 1 ? sprintf( __( 'Check out · %s', 'checkmate-checkin' ), $event->title ) : __( 'Check out', 'checkmate-checkin' );
 		echo '<a class="chkm-button chkm-button-out chkm-family-action" href="' . esc_url( $link( $event, '#chkm-family-checkout' ) ) . '">' . esc_html( $label ) . '</a>';
 	}
+}
+
+/**
+ * Whether the signed-in person still has to set up their household: they
+ * keep none, or it has nobody in it yet.
+ *
+ * @return bool
+ */
+function chkm_needs_household_setup() {
+	$user_id = get_current_user_id();
+	if ( ! $user_id ) {
+		return false;
+	}
+	$household = chkm_get_household_for_user( $user_id );
+	return ! $household || ! chkm_get_household_members( (int) $household->id );
+}
+
+/**
+ * Start here: a new person's first steps, setting up the household first.
+ * Shown until the household has someone in it.
+ */
+function chkm_render_get_started() {
+	if ( ! chkm_needs_household_setup() ) {
+		return;
+	}
+	$household = chkm_get_household_for_user( get_current_user_id() );
+	$return    = chkm_app_url( array( 's' => 'household' ) );
+	$steps     = array(
+		array(
+			__( 'Set up your household', 'checkmate-checkin' ),
+			__( 'Add your children and anyone who comes with you, and who may pick the children up. You do this once.', 'checkmate-checkin' ),
+		),
+		array(
+			__( 'Check in', 'checkmate-checkin' ),
+			__( 'When an activity opens, a Check in button shows here. Tick who is coming and you are done.', 'checkmate-checkin' ),
+		),
+		array(
+			__( 'Show your pass', 'checkmate-checkin' ),
+			__( 'Staff scan your family pass at the classroom door and at pick-up.', 'checkmate-checkin' ),
+		),
+	);
+	?>
+	<section class="chkm-panel chkm-get-started" aria-labelledby="chkm-get-started-title">
+		<h2 id="chkm-get-started-title"><?php esc_html_e( 'Start here', 'checkmate-checkin' ); ?></h2>
+		<ol class="chkm-get-started-steps">
+			<?php foreach ( $steps as $i => $step ) : ?>
+				<li<?php echo 0 === $i ? ' class="chkm-get-started-now" aria-current="step"' : ''; ?>>
+					<strong><?php echo esc_html( $step[0] ); ?></strong>
+					<span><?php echo esc_html( $step[1] ); ?></span>
+				</li>
+			<?php endforeach; ?>
+		</ol>
+		<?php if ( $household ) : ?>
+			<a class="chkm-button chkm-get-started-go" href="<?php echo esc_url( $return . '#chkm-household' ); ?>"><?php esc_html_e( 'Add your family', 'checkmate-checkin' ); ?></a>
+		<?php else : ?>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+				<input type="hidden" name="action" value="chkm_household">
+				<input type="hidden" name="op" value="create">
+				<input type="hidden" name="return" value="<?php echo esc_url( $return ); ?>">
+				<?php wp_nonce_field( 'chkm_household' ); ?>
+				<button type="submit" class="chkm-button chkm-get-started-go"><?php esc_html_e( 'Set up my household', 'checkmate-checkin' ); ?></button>
+			</form>
+		<?php endif; ?>
+	</section>
+	<?php
 }
 
 /**
