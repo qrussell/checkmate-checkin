@@ -2,7 +2,9 @@
 
 All notable changes to CheckMate. Each version's section is published word for word as the release notes on GitLab and GitHub.
 
-## Unreleased
+## 0.1.0-beta.21 (2026-12-17)
+
+**The twenty-first preview of CheckMate 0.1.0**: a clearer first step for new families. After signing in for the first time, people see **Start here** and set up their household before anything else. Try it on a test or staging site before you rely on it, or try it in your browser first with the demo at https://checkmate.cielocloud.org. Install it from Plugins → Add New Plugin → Upload Plugin with the `checkmate-checkin.zip` below, or over an earlier preview the same way (WordPress offers to replace the installed version). Sites running a preview are offered 0.1.0 as an update when it is released.
 
 ### Changed
 * **New accounts know where to start.** Until their household has someone in it, a new person's app Home (and account page) opens with **Start here**: three steps (set up your household, check in, show your pass) with the first one highlighted and one button, **Set up my household**, that makes the household and opens it at the **Add a person** form. The family pass and the notifications card wait until someone is in the household, and **My pass** shows the same steps until then. The household is named after the person's last name, as the household screen already suggested.
