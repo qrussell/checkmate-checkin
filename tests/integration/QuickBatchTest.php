@@ -99,10 +99,14 @@ final class QuickBatchTest extends CHKM_Integration_TestCase {
 		// A weekly activity ends at its end time on the session's day.
 		$weekly                = clone $this->event;
 		$weekly->repeat_weekly = 1;
-		$weekly->starts_at     = gmdate( 'Y-m-d H:i:s', $now - 30 * DAY_IN_SECONDS );
-		$weekly->ends_at       = gmdate( 'Y-m-d H:i:s', $now - 30 * DAY_IN_SECONDS + HOUR_IN_SECONDS );
+		// End an hour from now, but before the site's midnight, so the end
+		// time of day stays on the session's day whenever the test runs.
+		$midnight              = ( new DateTime( 'tomorrow', chkm_site_timezone() ) )->getTimestamp() - MINUTE_IN_SECONDS;
+		$ends                  = min( $now + HOUR_IN_SECONDS, $midnight );
+		$weekly->starts_at     = gmdate( 'Y-m-d H:i:s', $ends - 30 * DAY_IN_SECONDS - HOUR_IN_SECONDS );
+		$weekly->ends_at       = gmdate( 'Y-m-d H:i:s', $ends - 30 * DAY_IN_SECONDS );
 		$end                   = chkm_session_end_time( $weekly, $open[0]->session_date );
-		$this->assertSame( gmdate( 'H:i', $now + HOUR_IN_SECONDS ), gmdate( 'H:i', $end ), 'the end time of day' );
+		$this->assertSame( gmdate( 'H:i', $ends ), gmdate( 'H:i', $end ), 'the end time of day' );
 		$over = chkm_event_overstays( $weekly, $open, $end + 20 * MINUTE_IN_SECONDS );
 		$this->assertCount( 2, $over );
 		$this->assertSame( 'ended', reset( $over )['reason'] );
