@@ -58,7 +58,7 @@ add_action( 'chkm_loaded', function () {
 | `chkm_registration_message_vars` | filter | `$vars, $event, $reg, $kind` | Registration emails and texts; add paragraphs to `$vars['more']`. |
 | `chkm_registration_csv_columns` | filter | `$columns` | Extra columns in a registrations CSV. |
 | `chkm_registration_csv_value` | filter | `$value, $key, $reg, $tz` | One cell of such a column. |
-| `chkm_log_entry_text` | filter | `$text, $row, $details` | Sentence for a workspace Log entry an add-on wrote with `chkm_audit()`. |
+| `chkm_log_entry_text` | filter | `$text, $row, $details` | Sentence for a workspace Log entry an add-on wrote with `chkm_log()`. |
 | `chkm_transfer_tables` | filter | `$tables` | Add-on tables in the site transfer file. |
 | `chkm_transfer_option_rules` | filter | `$rules` | Add-on settings in the site transfer file. |
 | `chkm_transfer_secret_options` | filter | `$names` | Add-on options that must never be in a transfer file. |

@@ -2304,7 +2304,7 @@ function chkm_describe_log_entry( $row, array $roles ) {
 	}
 	/**
 	 * The sentence for a workspace Log entry CheckMate itself doesn't know,
-	 * such as one an add-on wrote with chkm_audit().
+	 * such as one an add-on wrote with chkm_log().
 	 *
 	 * @param string $text Default: the entry's action key.
 	 * @param object $row  Log row (action, details, ...).
