@@ -2,7 +2,9 @@
 /**
  * Drives CheckMate's license client on the e2e site for test_license.py:
  *   php license-drive.php '<json>'
- * with {"domain": "...", "mode": {...switches...}, "do": [steps]}. The site's
+ * with {"domain": "...", "mode": {...switches...}, "do": [steps], "addon": "pay"}
+ * ("addon" drives an add-on's client instead of CheckMate's, e.g. "pay" for
+ * chkm_pay_license_client()). The site's
  * address is changed to "domain" (as if a copy on another site), the pretend
  * server's switches set, the client's caches emptied, then each step runs and
  * its result is printed as one JSON object. See site/license-mock.php.
@@ -37,8 +39,11 @@ global $wpdb;
 $wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '%cls_client_%'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 wp_cache_flush();
 
-$chkm_c   = chkm_license_client();
-$chkm_out = array();
+$chkm_pre  = empty( $chkm_in['addon'] ) ? 'chkm' : 'chkm_' . preg_replace( '/[^a-z]/', '', $chkm_in['addon'] );
+$chkm_c    = call_user_func( $chkm_pre . '_license_client' );
+$chkm_file = constant( strtoupper( $chkm_pre ) . '_FILE' );
+$chkm_ver  = constant( strtoupper( $chkm_pre ) . '_VERSION' );
+$chkm_out  = array();
 foreach ( isset( $chkm_in['do'] ) ? $chkm_in['do'] : array() as $chkm_i => $chkm_step ) {
 	$chkm_name = $chkm_step[0];
 	switch ( $chkm_name ) {
@@ -59,27 +64,27 @@ foreach ( isset( $chkm_in['do'] ) ? $chkm_in['do'] : array() as $chkm_i => $chkm
 			break;
 		case 'active':
 			$r = array(
-				'active'  => chkm_license_is_active(),
-				'updates' => chkm_license_includes( 'updates' ),
+				'active'  => $chkm_c->is_active(),
+				'updates' => $chkm_c->includes( 'updates' ),
 			);
 			break;
 		case 'update':
 			// What WordPress's update check would list for CheckMate.
 			$t    = $chkm_c->add_update(
 				(object) array(
-					'checked'   => array( plugin_basename( CHKM_FILE ) => CHKM_VERSION ),
+					'checked'   => array( plugin_basename( $chkm_file ) => $chkm_ver ),
 					'response'  => array(),
 					'no_update' => array(),
 				)
 			);
-			$item = isset( $t->response[ plugin_basename( CHKM_FILE ) ] ) ? $t->response[ plugin_basename( CHKM_FILE ) ] : null;
+			$item = isset( $t->response[ plugin_basename( $chkm_file ) ] ) ? $t->response[ plugin_basename( $chkm_file ) ] : null;
 			$r    = $item ? array(
 				'new_version' => $item->new_version,
 				'package'     => $item->package,
 			) : null;
 			break;
 		case 'download':
-			$f = $chkm_c->download_package( false, 'ignored', null, array( 'plugin' => plugin_basename( CHKM_FILE ) ) );
+			$f = $chkm_c->download_package( false, 'ignored', null, array( 'plugin' => plugin_basename( $chkm_file ) ) );
 			if ( is_wp_error( $f ) ) {
 				$r = $f->get_error_code();
 			} else {
@@ -91,14 +96,14 @@ foreach ( isset( $chkm_in['do'] ) ? $chkm_in['do'] : array() as $chkm_i => $chkm
 			// Pretend the last good answer is this many days old.
 			$l       = $chkm_c->get();
 			$l['ok'] = time() - (int) $chkm_step[1] * DAY_IN_SECONDS;
-			update_option( 'chkm_license', $l, false );
+			update_option( $chkm_pre . '_license', $l, false );
 			$r = true;
 			break;
 		case 'box':
 			// The License box's text, as an administrator sees it.
 			wp_set_current_user( 1 );
 			ob_start();
-			chkm_render_license_box();
+			call_user_func( $chkm_pre . '_render_license_box' );
 			$r = wp_strip_all_tags( ob_get_clean() );
 			break;
 		default:
