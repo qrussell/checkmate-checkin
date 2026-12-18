@@ -284,7 +284,7 @@ function chkm_notify_registration( $reg, $event, $kind, $start = null ) {
 	foreach ( chkm_get_registration_people( $reg->id ) as $person ) {
 		$people[] = trim( $person->first_name . ' ' . $person->last_name );
 	}
-	$vars   = array(
+	$vars = array(
 		'org'        => chkm_organization_name(),
 		'event'      => $event->title,
 		'when'       => null === $start ? chkm_event_when( $event ) : wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $start, chkm_site_timezone() ),
