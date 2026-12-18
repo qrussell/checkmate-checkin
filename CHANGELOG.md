@@ -8,9 +8,11 @@ All notable changes to CheckMate. Each version's section is published word for w
 * **Payments moved to an add-on.** Taking payment at registration (a payment page link with a staff **Paid** tick, Stripe and PayPal) is now the separate **CheckMate Payments** plugin, so sites that don't take payments don't carry it. Its settings, activity options, Paid column and Pay buttons appear once it is installed. Calendar links stay in CheckMate.
 
 ### New
+* **License (optional, free).** CheckMate → Settings → **License**: click **Get license**, confirm the email, and the site has a free license from Cielo Cloud. CheckMate and its updates stay free without one; a license links the site to your email for security and end-of-support notices, and tells Cielo Cloud one more site uses CheckMate. The Plugins screen shows **Get a free license** until one is active. Deleting the plugin frees the license.
 * **Add-ons.** CheckMate → Settings → **Add-ons** lists the add-on plugins with a Download button, or whether each is active. An add-on that needs a newer CheckMate stays off and says so, instead of breaking the site.
 
 ### Under the hood
+* **Updates come through Cielo Cloud's license server** instead of the built-in GitHub updater (plugin-update-checker, removed). The server points sites at the same GitHub releases, so nothing changes for site owners; sites running a beta are offered newer betas too. Answers must be signed with Cielo Cloud's key and the zip must match GitHub's SHA-256. What is sent and when is listed under External services in readme.txt. The plugin header has `Update URI:`, so WordPress.org never offers a same-named plugin as an update.
 * The add-on API: `CHKM_API_VERSION` 1, the `chkm_loaded` action, `chkm_register_addon()`, and hooks for workspace modules and tabs, Settings sections, activity form fields, the Registrations table, the registration page, registration messages, the registrations CSV, Log sentences and site transfer. They are listed in docs/ADDON-API.md, and a test fails if one of them disappears.
 * The payment columns are no longer created in `events` and `registrations`; the add-on keeps its own tables.
 

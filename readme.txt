@@ -50,6 +50,12 @@ CheckMate gives every program its own workspace, and every activity in it a chec
 * **Planning Center and Breeze sync.** Bring families in every day, and send check-ins back to Breeze.
 * **Dashboards and reports.** Check-ins per week, first-time guests, busiest sessions against capacity and CSV downloads, per workspace.
 
+== External services ==
+
+**Updates and the optional license: Cielo Cloud's license server.** CheckMate gets its updates through Cielo Cloud's license server at https://cielocloud.org/. When WordPress checks for updates (at most every 12 hours), your server sends it this site's domain, the plugin's slug (checkmate-checkin) and the installed version, and, once a license is saved, the license email and key too. The same is sent when an administrator clicks Get license (the email for the license and this site's domain, then a check every few seconds whether the email link was confirmed), activates, checks or deactivates a license under CheckMate → Settings → License, and when the plugin is deleted (to free the license). Cielo Cloud uses it to answer where the update is and to count the sites that use CheckMate. Answers are accepted only when signed with Cielo Cloud's key. Nothing about your site's people, households, check-ins or messages is sent. CheckMate and its updates work the same without a license. Cielo Cloud terms and privacy: https://cielocloud.org/.
+
+**Downloading updates: GitHub.** The new version's zip is downloaded from the GitHub releases of https://github.com/qrussell/checkmate-checkin, as the license server points, and installed only when its SHA-256 matches GitHub's checksum. GitHub receives a plain request with nothing about your site or license. GitHub terms: https://docs.github.com/site-policy/github-terms/github-terms-of-service, privacy: https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement.
+
 == Installation ==
 
 1. Upload the plugin ZIP under Plugins → Add New → Upload Plugin, then activate it.

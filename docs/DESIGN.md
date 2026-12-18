@@ -551,7 +551,7 @@ The audit log records changes to each workspace, who granted which role, and who
 
 | Path | What it does |
 |---|---|
-| `checkmate-checkin.php` | Plugin header, constants, updater, activation and upgrades |
+| `checkmate-checkin.php` | Plugin header, constants, license and updates loader, activation and upgrades |
 | `includes/roles.php` | Site roles and capabilities |
 | `includes/workspaces.php` | Workspaces, types, modules, workspace roles and `chkm_can()` permission checks, organization admins, self-serve drafts and approval, templates, audit log, migration |
 | `includes/people.php` | The shared People directory |

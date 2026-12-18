@@ -2,9 +2,10 @@
 
 Where things live in the plugin, for people changing the code. To report a bug or propose a change, see [Reporting issues and contributing](CONTRIBUTING.md).
 
-* `checkmate-checkin.php`: plugin header, constants, updater, activation
+* `checkmate-checkin.php`: plugin header, constants, license and updates loader, activation
 * `includes/`: helpers, site roles and capabilities, database tables, workspaces (types, modules, workspace roles and `chkm_can()` permission checks, organization admins, self-serve drafts, templates, audit log, migration), events and presets, the People directory helpers, registration, check-in/check-out and households, email/text notifications, secret URLs
 * `public/registration.php`: the sign-up form, its handlers and the `[checkmate_register]` shortcode
+* `includes/license.php` and `includes/class-chkm-license-client.php`: the optional free license and updates from Cielo Cloud's license server (renamed copy of the server's drop-in client; option `chkm_license`, License box on Settings `#chkm-license`, Plugins row link while no license is active)
 * `includes/accounts.php`: sign-in settings, sign-up modes, Google sign-in (OAuth code flow with PKCE), linked sign-ins, lockouts, account creation, email confirmation, approval and invites
 * `includes/page-cache.php`: page caches that store CheckMate's pages: signed-out sign-in screens ask admin-ajax (`chkm_session`) whether the browser is signed in and reload past the cache (`chkm_fresh`); a daily check (`chkm_page_cache_check`) finds a cache that skips `?nocache=1` (GoDaddy) and then a `home_url` filter adds it to CheckMate's page links (option `chkm_cache_skip`, filter `chkm_cache_skip_arg`; never Google's return address); admins are warned on CheckMate's screens and in Site Health
 * `public/account.php`: the account page (/checkmate/account/ and `[checkmate_account]`): sign in, sign up, link Google, profile and password; keeps CheckMate-only members out of wp-admin

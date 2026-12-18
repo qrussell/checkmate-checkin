@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-18T04:48:52+00:00\n"
+"POT-Creation-Date: 2026-12-18T23:28:15+00:00\n"
 "Project-Id-Version: CheckMate 0.1.0-beta.21\n"
 "Report-Msgid-Bugs-To: https://github.com/qrussell/checkmate-checkin/issues\n"
 "X-Domain: checkmate-checkin\n"
@@ -276,6 +276,7 @@ msgstr ""
 
 #: admin/events.php:530
 #: admin/transfer.php:215
+#: includes/class-chkm-license-client.php:865
 msgid "Cancel"
 msgstr ""
 
@@ -2002,7 +2003,7 @@ msgid "Secret check-in URL"
 msgstr ""
 
 #: admin/settings.php:362
-#: admin/settings.php:898
+#: admin/settings.php:904
 msgid "Copy"
 msgstr ""
 
@@ -2477,15 +2478,15 @@ msgstr ""
 msgid "Whether a workspace can have its own logo and colors, set by its owner under the workspace's Settings. Requests show on the Workspaces screen, and the approvers are emailed."
 msgstr ""
 
-#: admin/settings.php:869
+#: admin/settings.php:875
 msgid "Site roles"
 msgstr ""
 
-#: admin/settings.php:870
+#: admin/settings.php:876
 msgid "Give people CheckMate access under Users → Edit user. It sits beside their WordPress role and never adds WordPress admin rights. What they can do inside a workspace comes only from their workspace role there: the person who creates a workspace owns it, and nobody else sees its people unless the owner adds them."
 msgstr ""
 
-#: admin/settings.php:872
+#: admin/settings.php:878
 #: admin/workspaces.php:1872
 #: admin/workspaces.php:1885
 #: admin/workspaces.php:1894
@@ -2497,90 +2498,90 @@ msgstr ""
 msgid "Role"
 msgstr ""
 
-#: admin/settings.php:872
+#: admin/settings.php:878
 msgid "Can"
 msgstr ""
 
-#: admin/settings.php:874
+#: admin/settings.php:880
 #: includes/users.php:48
 msgid "Administrator"
 msgstr ""
 
-#: admin/settings.php:874
+#: admin/settings.php:880
 msgid "These settings, sign-in, organizations and oversight of every workspace: approve, transfer, archive or delete it. A workspace's people and check-ins stay private to its members; looking inside takes emergency access, which tells the owner and is logged."
 msgstr ""
 
-#: admin/settings.php:875
+#: admin/settings.php:881
 #: public/account.php:1218
 msgid "Organization admin"
 msgstr ""
 
-#: admin/settings.php:875
+#: admin/settings.php:881
 msgid "Only when Organizations is on below. Not a WordPress role: given per organization under CheckMate → Organizations. Creates the workspaces of that organization, approves its drafts and oversees them the same way, without seeing inside."
 msgstr ""
 
-#: admin/settings.php:876
+#: admin/settings.php:882
 #: includes/roles.php:55
 #: includes/users.php:49
 msgid "CheckMate Manager"
 msgstr ""
 
-#: admin/settings.php:876
+#: admin/settings.php:882
 msgid "Create workspaces and templates, keep the households of their own workspaces (the People directory) and oversee every workspace like an Administrator, without WordPress admin rights."
 msgstr ""
 
-#: admin/settings.php:877
+#: admin/settings.php:883
 #: includes/roles.php:59
 msgid "CheckMate Member"
 msgstr ""
 
-#: admin/settings.php:877
+#: admin/settings.php:883
 msgid "Parents and members: keep their own household and authorized adults, and check themselves or their children in and out. Workspace roles add more."
 msgstr ""
 
-#: admin/settings.php:878
+#: admin/settings.php:884
 #: includes/rosters.php:798
 #: includes/rosters.php:970
 msgid "Guest"
 msgstr ""
 
-#: admin/settings.php:878
+#: admin/settings.php:884
 msgid "No account. Registers or checks in by typing names and a phone number or email, where the workspace is open to anyone."
 msgstr ""
 
-#: admin/settings.php:892
+#: admin/settings.php:898
 msgid "This site's address starts with http://, and Google only accepts https:// redirect URIs. Turn on HTTPS for the site (and set the WordPress Address and Site Address under Settings → General to https://) before setting up Google sign-in."
 msgstr ""
 
-#: admin/settings.php:893
+#: admin/settings.php:899
 msgid "This site's address is an IP address, and Google only accepts a domain name. Give the site a domain name first."
 msgstr ""
 
-#: admin/settings.php:894
+#: admin/settings.php:900
 msgid "This site's address does not end in a public domain (such as .org or .com), and Google will refuse it. Google sign-in works once the site is on its public address."
 msgstr ""
 
-#: admin/settings.php:896
+#: admin/settings.php:902
 msgid "Authorized redirect URI. Copy it exactly as shown:"
 msgstr ""
 
-#: admin/settings.php:903
+#: admin/settings.php:909
 msgid "In Google Cloud Console, open APIs & Services → Credentials and create an OAuth client ID of type \"Web application\" (or open the one you have)."
 msgstr ""
 
-#: admin/settings.php:903
+#: admin/settings.php:909
 msgid "Open Google Cloud Console credentials"
 msgstr ""
 
-#: admin/settings.php:904
+#: admin/settings.php:910
 msgid "Under \"Authorized redirect URIs\", add the address above. It must match exactly: https, www or no www, and the slash at the end. Leave \"Authorized JavaScript origins\" empty."
 msgstr ""
 
-#: admin/settings.php:905
+#: admin/settings.php:911
 msgid "Save, then paste the client ID and secret here. Google can take a few minutes to apply a new redirect URI."
 msgstr ""
 
-#: admin/settings.php:907
+#: admin/settings.php:913
 msgid "If Google shows \"Error 400: redirect_uri_mismatch\", the address in Google Cloud Console differs from the one above. If the site's address changes (a new domain, or moving to https), update it there too."
 msgstr ""
 
@@ -3163,6 +3164,7 @@ msgstr ""
 #: admin/transfer.php:272
 #: admin/transfer.php:291
 #: admin/transfer.php:334
+#: includes/class-chkm-license-client.php:933
 msgid "Sorry, you are not allowed to do that."
 msgstr ""
 
@@ -5219,6 +5221,196 @@ msgstr ""
 msgid "Families on their phones (no attendant)"
 msgstr ""
 
+#: includes/class-chkm-license-client.php:241
+#: includes/class-chkm-license-client.php:475
+#: includes/class-chkm-license-client.php:791
+#: includes/class-chkm-license-client.php:967
+msgid "The license server did not answer. Please try again later."
+msgstr ""
+
+#: includes/class-chkm-license-client.php:270
+msgid "The license server is busy. Please try again in a few minutes."
+msgstr ""
+
+#: includes/class-chkm-license-client.php:341
+msgid "Enter the email address and the key from your license email."
+msgstr ""
+
+#: includes/class-chkm-license-client.php:379
+msgid "The key was removed from this site, but the license server could not be reached to free it. Free the site on the store's My licenses page before activating elsewhere."
+msgstr ""
+
+#: includes/class-chkm-license-client.php:471
+msgid "Too many requests just now. Please try again later."
+msgstr ""
+
+#: includes/class-chkm-license-client.php:491
+msgid "Enter the email address the license should go to."
+msgstr ""
+
+#: includes/class-chkm-license-client.php:572
+msgid "The request ran out before it was confirmed. Click Get license again."
+msgstr ""
+
+#: includes/class-chkm-license-client.php:763
+msgid "The downloaded update does not match the one the license server announced, so it was not installed."
+msgstr ""
+
+#: includes/class-chkm-license-client.php:787
+msgid "Active on this site."
+msgstr ""
+
+#: includes/class-chkm-license-client.php:789
+msgid "Your license's plan does not include updates. Upgrade it on the store to get new versions."
+msgstr ""
+
+#: includes/class-chkm-license-client.php:793
+msgid "Not active on this site. Click Activate."
+msgstr ""
+
+#. translators: %s: the site that holds the license
+#: includes/class-chkm-license-client.php:796
+#, php-format
+msgid "This license is already active on %s. Deactivate it there first, or free that site on the store's My licenses page."
+msgstr ""
+
+#: includes/class-chkm-license-client.php:796
+msgid "another site"
+msgstr ""
+
+#: includes/class-chkm-license-client.php:798
+msgid "This license has ended. The plugin keeps working; updates need a renewed license."
+msgstr ""
+
+#: includes/class-chkm-license-client.php:800
+msgid "This license has been turned off. Please contact the store."
+msgstr ""
+
+#: includes/class-chkm-license-client.php:802
+msgid "This key belongs to a different email address. Use the email the key was sent to."
+msgstr ""
+
+#: includes/class-chkm-license-client.php:805
+msgid "This key was not found for this plugin. Check the key in your license email."
+msgstr ""
+
+#: includes/class-chkm-license-client.php:807
+msgid "No license yet. The plugin works without one; a license brings updates."
+msgstr ""
+
+#: includes/class-chkm-license-client.php:825
+msgid "License"
+msgstr ""
+
+#: includes/class-chkm-license-client.php:832
+#: includes/class-chkm-license-client.php:952
+#: includes/class-chkm-license-client.php:961
+msgid "License activated. This site now gets updates."
+msgstr ""
+
+#: includes/class-chkm-license-client.php:835
+msgid "The license server has not answered for more than 30 days. The plugin keeps working; updates resume once it answers again."
+msgstr ""
+
+#: includes/class-chkm-license-client.php:840
+msgid "Status:"
+msgstr ""
+
+#. translators: 1: plan, 2: what it includes, such as "updates, templates"
+#: includes/class-chkm-license-client.php:844
+#, php-format
+msgid "Plan: %1$s (%2$s)"
+msgstr ""
+
+#: includes/class-chkm-license-client.php:846
+msgid "Lifetime"
+msgstr ""
+
+#. translators: %s: date
+#: includes/class-chkm-license-client.php:846
+#, php-format
+msgid "Through %s"
+msgstr ""
+
+#: includes/class-chkm-license-client.php:856
+msgid "Waiting for your order. Finish the purchase in the store's checkout; the license turns on here by itself once it is paid."
+msgstr ""
+
+#. translators: %s: email address
+#: includes/class-chkm-license-client.php:859
+#, php-format
+msgid "We emailed a link to %s. Open it and click Confirm; the license turns on here by itself."
+msgstr ""
+
+#: includes/class-chkm-license-client.php:864
+#: includes/class-chkm-license-client.php:921
+msgid "Check now"
+msgstr ""
+
+#: includes/class-chkm-license-client.php:887
+msgid "Email for the license"
+msgstr ""
+
+#: includes/class-chkm-license-client.php:891
+msgid "Get license"
+msgstr ""
+
+#: includes/class-chkm-license-client.php:894
+msgid "Buy a license"
+msgstr ""
+
+#. translators: %s: this site's domain
+#: includes/class-chkm-license-client.php:900
+#, php-format
+msgid "Sends the email and this site's address (%s) to the license server. You get an email with a link to confirm; nothing else to copy or paste."
+msgstr ""
+
+#: includes/class-chkm-license-client.php:903
+msgid "Already have a key?"
+msgstr ""
+
+#: includes/class-chkm-license-client.php:905
+msgid "License email"
+msgstr ""
+
+#: includes/class-chkm-license-client.php:906
+msgid "License key"
+msgstr ""
+
+#. translators: %s: this site's domain
+#: includes/class-chkm-license-client.php:910
+#, php-format
+msgid "Activating sends the email, the key and this site's address (%s) to the license server."
+msgstr ""
+
+#: includes/class-chkm-license-client.php:912
+msgid "Get a key"
+msgstr ""
+
+#: includes/class-chkm-license-client.php:916
+msgid "Activate"
+msgstr ""
+
+#: includes/class-chkm-license-client.php:922
+msgid "Deactivate on this site"
+msgstr ""
+
+#: includes/class-chkm-license-client.php:949
+msgid "Check your email and click the link in it."
+msgstr ""
+
+#: includes/class-chkm-license-client.php:952
+msgid "Not confirmed yet."
+msgstr ""
+
+#: includes/class-chkm-license-client.php:955
+msgid "Request cancelled."
+msgstr ""
+
+#: includes/class-chkm-license-client.php:964
+msgid "License deactivated on this site. You can now activate it on another site."
+msgstr ""
+
 #: includes/clearances.php:38
 msgid "Background check"
 msgstr ""
@@ -6596,6 +6788,28 @@ msgstr ""
 
 #: includes/lessons.php:447
 msgid "Today's report"
+msgstr ""
+
+#: includes/license.php:121
+msgid "License and updates"
+msgstr ""
+
+#: includes/license.php:122
+msgid "CheckMate and its updates are free, with or without a license. A free license is optional but recommended: it links this site to your email on cielocloud.org, so you hear about security and end-of-support notices, and it tells Cielo Cloud that one more site uses CheckMate. One license works on one site at a time: moving to a new domain, deactivate here first, then activate on the new site."
+msgstr ""
+
+#: includes/license.php:126
+msgid "Updates are offered for as long as Cielo Cloud offers them. Cielo Cloud may stop support or updates for CheckMate at its sole discretion, after giving license holders at least one year's notice. CheckMate keeps working on your site either way."
+msgstr ""
+
+#. translators: %s: link to the GitHub issues page
+#: includes/license.php:130
+#, php-format
+msgid "Found a problem or have an idea? <a href=\"%s\" target=\"_blank\" rel=\"noopener\">Report it on GitHub</a>. Anyone can, with or without a license."
+msgstr ""
+
+#: includes/license.php:150
+msgid "Get a free license"
 msgstr ""
 
 #: includes/mail.php:110
