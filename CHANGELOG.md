@@ -2,6 +2,18 @@
 
 All notable changes to CheckMate. Each version's section is published word for word as the release notes on GitLab and GitHub.
 
+## Unreleased
+
+### Changed
+* **Payments moved to an add-on.** Taking payment at registration (a payment page link with a staff **Paid** tick, Stripe and PayPal) is now the separate **CheckMate Payments** plugin, so sites that don't take payments don't carry it. Its settings, activity options, Paid column and Pay buttons appear once it is installed. Calendar links stay in CheckMate.
+
+### New
+* **Add-ons.** CheckMate → Settings → **Add-ons** lists the add-on plugins with a Download button, or whether each is active. An add-on that needs a newer CheckMate stays off and says so, instead of breaking the site.
+
+### Under the hood
+* The add-on API: `CHKM_API_VERSION` 1, the `chkm_loaded` action, `chkm_register_addon()`, and hooks for workspace modules and tabs, Settings sections, activity form fields, the Registrations table, the registration page, registration messages, the registrations CSV, Log sentences and site transfer. They are listed in docs/ADDON-API.md, and a test fails if one of them disappears.
+* The payment columns are no longer created in `events` and `registrations`; the add-on keeps its own tables.
+
 ## 0.1.0-beta.21 (2026-12-17)
 
 **The twenty-first preview of CheckMate 0.1.0**: a clearer first step for new families. After signing in for the first time, people see **Start here** and set up their household before anything else. Try it on a test or staging site before you rely on it, or try it in your browser first with the demo at https://checkmate.cielocloud.org. Install it from Plugins → Add New Plugin → Upload Plugin with the `checkmate-checkin.zip` below, or over an earlier preview the same way (WordPress offers to replace the installed version). Sites running a preview are offered 0.1.0 as an update when it is released.

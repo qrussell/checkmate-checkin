@@ -157,9 +157,9 @@ function chkm_e164( $phone ) {
  * @param string $kind   confirmed, waitlisted, promoted, cancelled or reminder.
  * @param array  $vars   org, event, when, location, code, people (string[]),
  *                       manage_url, extra (the event's confirmation message),
- *                       optional pay_url and pay_note (payment page, see
- *                       includes/payments.php), optional calendar (.ics
- *                       link, see includes/calendar.php).
+ *                       optional more (string[]: paragraphs add-ons add, see
+ *                       chkm_registration_message_vars), optional calendar
+ *                       (.ics link, see includes/calendar.php).
  * @param bool   $short  True for a text message: fewer lines.
  * @return array{subject: string, body: string}
  */
@@ -240,13 +240,11 @@ function chkm_registration_message( $kind, array $vars, $short = false ) {
 			$lines[] = '';
 			$lines[] = $vars['extra'];
 		}
-		if ( '' !== ( $vars['pay_url'] ?? '' ) ) {
-			$lines[] = '';
-			if ( '' !== ( $vars['pay_note'] ?? '' ) ) {
-				$lines[] = $vars['pay_note'];
+		foreach ( (array) ( $vars['more'] ?? array() ) as $more ) {
+			if ( '' !== trim( (string) $more ) ) {
+				$lines[] = '';
+				$lines[] = (string) $more;
 			}
-			/* translators: 1: payment page link, 2: confirmation code */
-			$lines[] = sprintf( __( 'Pay here: %1$s (if it asks for a note, add your code %2$s)', 'checkmate-checkin' ), $vars['pay_url'], $vars['code'] );
 		}
 		if ( '' !== ( $vars['calendar'] ?? '' ) ) {
 			$lines[] = '';
@@ -286,7 +284,7 @@ function chkm_notify_registration( $reg, $event, $kind, $start = null ) {
 	foreach ( chkm_get_registration_people( $reg->id ) as $person ) {
 		$people[] = trim( $person->first_name . ' ' . $person->last_name );
 	}
-	$vars   = array(
+	$vars = array(
 		'org'        => chkm_organization_name(),
 		'event'      => $event->title,
 		'when'       => null === $start ? chkm_event_when( $event ) : wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $start, chkm_site_timezone() ),
@@ -295,10 +293,19 @@ function chkm_notify_registration( $reg, $event, $kind, $start = null ) {
 		'people'     => $people,
 		'manage_url' => chkm_registration_manage_url( $event, $reg ),
 		'extra'      => (string) $event->confirmation_message,
-		'pay_url'    => 'cancelled' === $kind || 'waitlisted' === $kind ? '' : chkm_registration_payment_url( $event, $reg ),
-		'pay_note'   => (string) ( $event->payment_note ?? '' ),
 		'calendar'   => 'confirmed' === $kind || 'promoted' === $kind ? chkm_calendar_file_url( $event ) : '',
+		'more'       => array(),
 	);
+	/**
+	 * What a registration message says. Add-ons add paragraphs to 'more'
+	 * (e.g. a payment link), shown after the confirmation note.
+	 *
+	 * @param array  $vars  See chkm_registration_message().
+	 * @param object $event Event row.
+	 * @param object $reg   Registration row.
+	 * @param string $kind  confirmed, waitlisted, promoted, cancelled or reminder.
+	 */
+	$vars   = (array) apply_filters( 'chkm_registration_message_vars', $vars, $event, $reg, $kind );
 	$long   = chkm_registration_message( $kind, $vars );
 	$short  = chkm_registration_message( $kind, $vars, true );
 	$result = chkm_send_message(

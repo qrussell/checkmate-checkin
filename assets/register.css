@@ -178,22 +178,6 @@
 	text-align: left;
 }
 
-/* Payment page link (includes/payments.php). */
-.chkm-payment {
-	margin: 16px 0;
-	padding: 12px 14px;
-	border: 1px dashed currentColor;
-	border-radius: 10px;
-}
-
-.chkm-payment p {
-	margin: 0 0 8px;
-}
-
-.chkm-paid {
-	font-weight: 700;
-}
-
 /* Add to calendar (includes/calendar.php). */
 .chkm-add-calendar {
 	margin: 16px 0;

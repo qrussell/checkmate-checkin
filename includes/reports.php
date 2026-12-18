@@ -377,11 +377,21 @@ function chkm_attendance_csv_rows( array $rows, array $opts, \DateTimeZone $tz )
  * @return array<int, string[]>
  */
 function chkm_registrations_csv_rows( array $regs, array $fields, $contacts, \DateTimeZone $tz ) {
-	$header = array( __( 'Activity', 'checkmate-checkin' ), __( 'First name', 'checkmate-checkin' ), __( 'Last name', 'checkmate-checkin' ), __( 'Type', 'checkmate-checkin' ), __( 'Status', 'checkmate-checkin' ), __( 'Confirmation code', 'checkmate-checkin' ), __( 'Registered by', 'checkmate-checkin' ), __( 'Registered', 'checkmate-checkin' ), __( 'Paid', 'checkmate-checkin' ) );
+	$header = array( __( 'Activity', 'checkmate-checkin' ), __( 'First name', 'checkmate-checkin' ), __( 'Last name', 'checkmate-checkin' ), __( 'Type', 'checkmate-checkin' ), __( 'Status', 'checkmate-checkin' ), __( 'Confirmation code', 'checkmate-checkin' ), __( 'Registered by', 'checkmate-checkin' ), __( 'Registered', 'checkmate-checkin' ) );
 	if ( $contacts ) {
 		array_push( $header, __( 'Email', 'checkmate-checkin' ), __( 'Phone', 'checkmate-checkin' ) );
 	}
 	foreach ( $fields as $label ) {
+		$header[] = (string) $label;
+	}
+	/**
+	 * Extra columns at the end of a registrations CSV (e.g. Paid). Each
+	 * cell comes from the filter chkm_registration_csv_value.
+	 *
+	 * @param array $columns Key => heading.
+	 */
+	$extra = (array) apply_filters( 'chkm_registration_csv_columns', array() );
+	foreach ( $extra as $label ) {
 		$header[] = (string) $label;
 	}
 	$statuses = array(
@@ -402,7 +412,6 @@ function chkm_registrations_csv_rows( array $regs, array $fields, $contacts, \Da
 				(string) $reg->confirmation_code,
 				(string) $reg->contact_name,
 				chkm_format_utc( $reg->created_at, $tz ),
-				empty( $reg->paid_at ) ? '' : chkm_format_utc( $reg->paid_at, $tz ),
 			);
 			if ( $contacts ) {
 				$line[] = (string) $reg->email;
@@ -411,6 +420,17 @@ function chkm_registrations_csv_rows( array $regs, array $fields, $contacts, \Da
 			foreach ( array_keys( $fields ) as $key ) {
 				$value  = is_array( $answers ) && isset( $answers[ $key ] ) ? $answers[ $key ] : '';
 				$line[] = is_bool( $value ) ? ( $value ? __( 'Yes', 'checkmate-checkin' ) : '' ) : ( is_scalar( $value ) ? (string) $value : '' );
+			}
+			foreach ( array_keys( $extra ) as $key ) {
+				/**
+				 * One cell of an add-on's registrations CSV column.
+				 *
+				 * @param string        $value Default ''.
+				 * @param string        $key   Column key.
+				 * @param object        $reg   Registration row.
+				 * @param \DateTimeZone $tz    Site time zone.
+				 */
+				$line[] = (string) apply_filters( 'chkm_registration_csv_value', '', $key, $reg, $tz );
 			}
 			$out[] = $line;
 		}

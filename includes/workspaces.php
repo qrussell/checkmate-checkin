@@ -119,7 +119,7 @@ function chkm_default_workspace_roles() {
  * @return array<string, array{label: string, description: string, available: bool}>
  */
 function chkm_workspace_modules() {
-	return array(
+	$modules = array(
 		'registration'  => array(
 			'label'       => __( 'Registration', 'checkmate-checkin' ),
 			'description' => __( 'People sign up ahead of time, with questions, capacity and a waitlist.', 'checkmate-checkin' ),
@@ -161,6 +161,12 @@ function chkm_workspace_modules() {
 			'available'   => true,
 		),
 	);
+	/**
+	 * Modules a workspace can switch on. Add-ons add their own here.
+	 *
+	 * @param array $modules Key => label, description, available.
+	 */
+	return (array) apply_filters( 'chkm_workspace_modules', $modules );
 }
 
 /**

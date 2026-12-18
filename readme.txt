@@ -45,7 +45,8 @@ CheckMate gives every program its own workspace, and every activity in it a chec
 * **Lesson notes.** Teachers write today's lesson and short notes per child (meal, nap, mood); parents see Today's report on the app's Home.
 * **Headcounts** for gatherings where nobody checks in, per area and session, with the totals on the Dashboard.
 * **Follow-up.** First-time guests and people not seen lately, each with a follow-up status and note, and a Message these families button.
-* **Payments for paid events.** A link to any payment or giving page with a staff Paid tick, or Stripe or PayPal checkout marked paid automatically. Card numbers never reach your site. Registrations also get Add to calendar links.
+* **Add to calendar** links on every registration.
+* **Add-ons.** Features only some sites need come as separate plugins. CheckMate Payments takes payment at registration (Stripe, PayPal, Square, Authorize.net, Braintree, Mollie, Razorpay, or a Pay button for Tithe.ly, Pushpay or any giving page).
 * **Planning Center and Breeze sync.** Bring families in every day, and send check-ins back to Breeze.
 * **Dashboards and reports.** Check-ins per week, first-time guests, busiest sessions against capacity and CSV downloads, per workspace.
 
@@ -79,7 +80,7 @@ Add your Twilio Account SID, Auth Token and number under CheckMate → Settings.
 
 = Does it take payments? =
 
-It never handles money itself. Each paid activity either links to your own payment or giving page (Kindrid, Square, PayPal or any other) and staff tick Paid, or sends people to Stripe or PayPal checkout after they register, once a site admin connects them under CheckMate → Settings → Online payments. Those registrations are marked paid automatically.
+With the free CheckMate Payments add-on (listed under CheckMate → Settings → Add-ons). CheckMate itself never handles money.
 
 = Can it work with Planning Center or Breeze? =
 

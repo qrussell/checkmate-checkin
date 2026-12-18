@@ -229,7 +229,7 @@ You get a **confirmation code** and a link by email or text. Keep it: the link l
 
 Under **Add to your calendar**, tap **Apple, Android or Outlook (.ics)**, **Google Calendar** or **Outlook.com** to put the event in your calendar; the confirmation email has the calendar link too.
 
-For a paid event paid online, the confirmation shows the amount and **Pay by card** (Stripe) or **Pay with PayPal**: you pay on their secure page and come back to **Payment received**. Otherwise it shows a **Pay now** button that opens the church's payment page. If the page asks for a note, add your confirmation code, so staff can match your payment. Once staff mark it paid, your registration page says **Payment received**.
+When an event takes payment (with the CheckMate Payments add-on), paid online, the confirmation shows the amount and **Pay by card** (Stripe) or **Pay with PayPal**: you pay on their secure page and come back to **Payment received**. Otherwise it shows a **Pay now** button that opens the church's payment page. If the page asks for a note, add your confirmation code, so staff can match your payment. Once staff mark it paid, your registration page says **Payment received**.
 
 ## Your volunteer schedule
 

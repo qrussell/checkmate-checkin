@@ -220,8 +220,8 @@ Guests cannot open workspaces whose audience is "signed-in members" or "invited 
 | Today's report (the lesson and notes about their own child) | | | | own children, on the day | |
 | Background checks tab (dates and notes per person) | member of it | member of it | roles that can assign roles | own reminder only | |
 | First-time guest and Not seen lately follow-up (Dashboard) | member of it | member of it | coordinator (View reports) | | |
-| Paid tick on registrations | member of it | member of it | coordinator (manage registrations) | sees Payment received | sees Payment received |
-| Online payments keys (Stripe, PayPal) | Administrator | | | | |
+| Paid tick on registrations (Payments add-on) | member of it | member of it | coordinator (manage registrations) | sees Payment received | sees Payment received |
+| Payment provider keys (Payments add-on) | Administrator | | | | |
 | Planning Center or Breeze sync (Import tab) | member of it | member of it | workspace admin (Import tab) | | |
 | Offline check-in list on the device (when turned on) | member of it | member of it | staff, stations | never | never |
 | My workspaces, My household, My pass | ✅ | ✅ | ✅ | ✅ | |

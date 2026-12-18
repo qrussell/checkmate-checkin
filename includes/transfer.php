@@ -46,7 +46,7 @@ define( 'CHKM_TRANSFER_VERSION', 1 );
  * @return array<string, array>
  */
 function chkm_transfer_tables() {
-	return array(
+	$tables = array(
 		'organizations'        => array(
 			'group' => 'setup',
 		),
@@ -119,6 +119,15 @@ function chkm_transfer_tables() {
 			'drop'  => array( 'added_by' ),
 		),
 	);
+	/**
+	 * Add-ons' tables in the site transfer file, added after CheckMate's own
+	 * (so their refs can point at them). Each needs an id column; the key is
+	 * the table name without the wp_chkm_ prefix.
+	 *
+	 * @param array $tables Name => group, drop, users, refs, where.
+	 */
+	$more = (array) apply_filters( 'chkm_transfer_tables', array() );
+	return $tables + array_diff_key( $more, $tables );
 }
 
 /**
@@ -128,13 +137,21 @@ function chkm_transfer_tables() {
  * @return array<string, string[]|null> Option name => keys to drop (null: carry none of it but the listed keep keys).
  */
 function chkm_transfer_option_rules() {
-	return array(
+	$rules = array(
 		'chkm_settings'            => array(),
 		'chkm_branding'            => array(),
 		'chkm_workspace_templates' => array(),
 		'chkm_signin'              => array( 'google_client_id', 'google_client_secret' ),
 		'chkm_access'              => array( 'turnstile_site_key', 'turnstile_secret' ),
 	);
+	/**
+	 * Add-ons' settings in the site transfer file, with their secret keys
+	 * to leave out. Secret options (chkm_transfer_secret_options) never go.
+	 *
+	 * @param array $more Option name => keys to drop.
+	 */
+	$more = (array) apply_filters( 'chkm_transfer_option_rules', array() );
+	return $rules + array_diff_key( $more, $rules );
 }
 
 /**
@@ -144,7 +161,14 @@ function chkm_transfer_option_rules() {
  * @return string[]
  */
 function chkm_transfer_secret_options() {
-	return array( 'chkm_push_vapid', 'chkm_qz_signing', 'chkm_text_settings', 'chkm_secret_key', 'chkm_access_key' );
+	$own = array( 'chkm_push_vapid', 'chkm_qz_signing', 'chkm_text_settings', 'chkm_secret_key', 'chkm_access_key' );
+	/**
+	 * Add-ons' options that must never be in a transfer file. CheckMate's own
+	 * stay on the list whatever this returns.
+	 *
+	 * @param string[] $more Option names.
+	 */
+	return array_values( array_unique( array_merge( $own, array_map( 'strval', (array) apply_filters( 'chkm_transfer_secret_options', array() ) ) ) ) );
 }
 
 /**

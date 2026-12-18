@@ -1225,6 +1225,14 @@ function chkm_render_workspace_edit( $ws, $tab, $notice ) {
 	if ( chkm_oversees_workspace( $ws ) ) {
 		$tabs['oversight'] = __( 'Oversight', 'checkmate-checkin' );
 	}
+	/**
+	 * Tabs of a workspace's screen. An add-on adds key => label here and
+	 * prints the tab on chkm_workspace_tab_{key}.
+	 *
+	 * @param array  $tabs Key => label, only those the viewer may open.
+	 * @param object $ws   Workspace row.
+	 */
+	$tabs = (array) apply_filters( 'chkm_workspace_tabs', $tabs, $ws );
 	if ( chkm_manage_in_app() ) {
 		// Oversight (suspend, transfer, emergency access) stays in wp-admin.
 		unset( $tabs['oversight'] );
@@ -1337,6 +1345,15 @@ function chkm_render_workspace_edit( $ws, $tab, $notice ) {
 			chkm_render_workspace_oversight_tab( $ws );
 			break;
 		default:
+			if ( has_action( 'chkm_workspace_tab_' . $tab ) ) {
+				/**
+				 * An add-on's workspace tab (see chkm_workspace_tabs).
+				 *
+				 * @param object $ws Workspace row.
+				 */
+				do_action( 'chkm_workspace_tab_' . $tab, $ws );
+				break;
+			}
 			echo '<p>' . esc_html__( 'Open Activities to manage this workspace\'s activities and registrations.', 'checkmate-checkin' ) . '</p>';
 	}
 }
@@ -2235,19 +2252,6 @@ function chkm_describe_log_entry( $row, array $roles ) {
 		case 'sync_settings_saved':
 			$names = chkm_sync_providers();
 			return '' === (string) ( $d['provider'] ?? '' ) ? __( 'Turned off syncing with Planning Center or Breeze.', 'checkmate-checkin' ) : sprintf( /* translators: %s: Planning Center or Breeze */ __( 'Set up syncing with %s.', 'checkmate-checkin' ), $names[ $d['provider'] ] ?? '' );
-		case 'registration_paid':
-			if ( in_array( $d['via'] ?? '', array( 'stripe', 'paypal' ), true ) ) {
-				/* translators: 1: confirmation code, 2: Stripe or PayPal, 3: amount */
-				return sprintf( __( 'Registration %1$s was paid online with %2$s: %3$s.', 'checkmate-checkin' ), $d['code'] ?? '', 'stripe' === $d['via'] ? 'Stripe' : 'PayPal', chkm_format_money( (int) ( $d['amount'] ?? 0 ) ) );
-			}
-			/* translators: %s: confirmation code */
-			return sprintf( __( 'Marked registration %s paid.', 'checkmate-checkin' ), $d['code'] ?? '' );
-		case 'payment_failed':
-			/* translators: 1: Stripe or PayPal, 2: confirmation code, 3: the provider's error */
-			return sprintf( __( '%1$s checkout for registration %2$s could not start: %3$s', 'checkmate-checkin' ), 'stripe' === ( $d['via'] ?? '' ) ? 'Stripe' : 'PayPal', $d['code'] ?? '', $d['error'] ?? '' );
-		case 'registration_unpaid':
-			/* translators: %s: confirmation code */
-			return sprintf( __( 'Marked registration %s not paid.', 'checkmate-checkin' ), $d['code'] ?? '' );
 		case 'clearance_settings_saved':
 			return __( 'Changed who needs background checks and training.', 'checkmate-checkin' );
 		case 'room_checked_out':
@@ -2298,7 +2302,15 @@ function chkm_describe_log_entry( $row, array $roles ) {
 			/* translators: %s: template name */
 			return sprintf( __( 'Saved as the template %s.', 'checkmate-checkin' ), $d['label'] ?? '' );
 	}
-	return (string) $row->action;
+	/**
+	 * The sentence for a workspace Log entry CheckMate itself doesn't know,
+	 * such as one an add-on wrote with chkm_log().
+	 *
+	 * @param string $text Default: the entry's action key.
+	 * @param object $row  Log row (action, details, ...).
+	 * @param array  $d    Its details, decoded.
+	 */
+	return (string) apply_filters( 'chkm_log_entry_text', (string) $row->action, $row, $d );
 }
 
 /**
