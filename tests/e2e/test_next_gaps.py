@@ -1,9 +1,9 @@
 """Gaps 4 to 7 of the 2026-12-15 comparison: background checks and training
 dates, lesson notes and the parents' daily report, Planning Center / Breeze
-sync settings, and payments through any payment page with a staff Paid tick."""
+sync settings."""
 import os
 
-from conftest import sql, mail_log
+from conftest import sql
 from test_pickup_person import checked_in_diaz
 
 SHOTS = os.environ.get('E2E_SHOTS', '')
@@ -85,38 +85,3 @@ def test_sync_settings_keep_the_key_secret(visitor, fx):
     # Leave sync off for the other tests.
     page.locator('input[name=provider][value=""]').check()
     admin.submit(page.locator('form:has(input[name=op][value=save]) button[type=submit]'))
-
-
-def test_payment_page_and_paid_tick(visitor, fx):
-    sql("UPDATE wp_chkm_events SET payment_url = 'https://kindrid.example/give/dinner', payment_note = '$10 per person. Choose the Dinner fund.' WHERE id = %d" % fx['dinner'])
-    try:
-        guest = visitor('phone')
-        page = guest.go('/checkmate/register/%s/' % fx['dinner_reg_key'])
-        form = page.locator('form#chkm-register')
-        form.locator('input[name="people[0][first_name]"]').fill('Pat')
-        form.locator('input[name="people[0][last_name]"]').fill('Payer')
-        form.locator('input[name=contact_name]').fill('Pat Payer')
-        form.locator('input[name=email]').fill('pat@example.com')
-        guest.submit(form.locator('button[type=submit]').last)
-        pay = page.locator('.chkm-payment a', has_text='Pay now')
-        assert pay.get_attribute('href') == 'https://kindrid.example/give/dinner'
-        assert 'Choose the Dinner fund' in page.locator('.chkm-payment').inner_text()
-        shot(page, 'registration-pay-now')
-        assert 'https://kindrid.example/give/dinner' in mail_log()
-
-        admin = visitor('desktop', user='admin')
-        page = admin.go('/wp-admin/admin.php?page=chkm-events&action=edit&event=%d' % fx['dinner'])
-        assert page.locator('#chkm-payment-url').input_value() == 'https://kindrid.example/give/dinner'
-        row = page.locator('table.chkm-registrations tr', has_text='Pat Payer')
-        with page.expect_navigation():
-            row.locator('.chkm-paid-form input[type=checkbox]').check()
-        page.wait_for_load_state('networkidle')
-        assert 'Marked paid.' in page.content()
-        paid = sql("SELECT paid_at FROM wp_chkm_registrations WHERE email = 'pat@example.com'")
-        assert paid and paid[0]['paid_at'] not in (None, '', 'NULL')
-        page.locator('table.chkm-registrations').scroll_into_view_if_needed()
-        shot(page, 'registrations-paid')
-    finally:
-        sql("UPDATE wp_chkm_events SET payment_url = '', payment_note = '' WHERE id = %d" % fx['dinner'])
-        sql("DELETE p FROM wp_chkm_registration_people p JOIN wp_chkm_registrations r ON r.id = p.registration_id WHERE r.email = 'pat@example.com'")
-        sql("DELETE FROM wp_chkm_registrations WHERE email = 'pat@example.com'")

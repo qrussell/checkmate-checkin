@@ -857,7 +857,14 @@ function chkm_render_settings_page() {
 			<?php submit_button(); ?>
 		</form>
 
-		<?php chkm_render_payment_settings(); ?>
+		<?php
+		/**
+		 * Add-ons' own sections of the Settings page, each with its own form.
+		 */
+		do_action( 'chkm_settings_sections' );
+		?>
+
+		<?php chkm_render_addons_section(); ?>
 
 		<h2><?php esc_html_e( 'Site roles', 'checkmate-checkin' ); ?></h2>
 		<p class="description"><?php esc_html_e( 'Give people CheckMate access under Users → Edit user. It sits beside their WordPress role and never adds WordPress admin rights. What they can do inside a workspace comes only from their workspace role there: the person who creates a workspace owns it, and nobody else sees its people unless the owner adds them.', 'checkmate-checkin' ); ?></p>

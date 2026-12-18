@@ -13,7 +13,7 @@ This guide takes a WordPress site from no CheckMate to a working check-in QR cod
 | Pretty permalinks (anything but "Plain") | For short check-in addresses like `/checkmate/<key>/`. With Plain, CheckMate falls back to `?chkm_key=<key>` |
 | Working email from the site | Registration confirmations and, later, sign-up verification. An SMTP plugin is recommended on most hosts |
 | Optional: a Twilio or Telnyx account | To send confirmations and pickup codes by text message to people without app notifications |
-| Optional: a Stripe or PayPal business account | To take payments for paid events at registration. Without one, an activity can link to any payment or giving page and staff tick **Paid** |
+| Optional: the CheckMate Payments add-on | To take payments for paid events at registration (Stripe, PayPal, Square, Authorize.net, Braintree, Mollie, Razorpay, or a link to any giving page). See CheckMate → Settings → **Add-ons** |
 | Optional: Planning Center or Breeze | To bring families in every day (and, for Breeze, send check-ins back) instead of importing a spreadsheet |
 
 Take a backup of the site first, as with any plugin.
@@ -63,7 +63,7 @@ Go to **CheckMate → Settings**:
 - **Google sign-in** (optional): in Google Cloud Console, under **APIs & Services → [Credentials](https://console.cloud.google.com/apis/credentials)** (the settings box links there), create an OAuth client ID of type **Web application**. Copy the redirect URI shown under **Continue with Google** (with the **Copy** button) into **Authorized redirect URIs** exactly as shown, including https, www or no www, and the slash at the end, then paste the client ID and secret into CheckMate. Google only accepts https addresses on a public domain, and CheckMate warns you when the site's address won't work. If Google shows **Error 400: redirect_uri_mismatch**, the two addresses differ; Google can also take a few minutes to apply a change.
 - **Emergency access second approval** (optional, off by default): makes an admin's emergency access to a workspace wait for a second admin. Changing it emails every Administrator and CheckMate Manager.
 - **Text messages**: leave Off to use app notifications and email only, or choose Twilio (Account SID, Auth Token and number) or Telnyx (API key and number) to send from.
-- **Online payments** (optional): choose the currency, then paste a Stripe secret key (and its webhook signing secret, for the address shown) and/or a PayPal client ID and secret. Try Stripe's `sk_test_` key or PayPal's **Sandbox** first. People pay on Stripe's or PayPal's own page; card numbers never reach your site. See [Online payments](guide/admins.md#online-payments-stripe-and-paypal).
+- **Add-ons** (optional): lists the add-on plugins, such as CheckMate Payments, with a Download button or whether each is active. An installed add-on adds its own section to Settings.
 - **When the plugin is deleted**: leave unticked so records survive a reinstall. Tick it and **Also delete the accounts that only have CheckMate roles** to remove CheckMate completely (see below).
 - **Front door QR code**: one code that lists every open activity. Print it for a permanent sign. Keep the address off public web pages, since it contains a secret key.
 

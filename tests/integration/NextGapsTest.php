@@ -1,8 +1,8 @@
 <?php
 /**
  * Background checks and training, lesson notes and the parents' daily report,
- * Planning Center / Breeze sync, and registration payments through a payment
- * page (gaps 4 to 7 of the 2026-12-15 comparison).
+ * and Planning Center / Breeze sync (gaps 4 to 7 of the 2026-12-15
+ * comparison; payments moved to the CheckMate Payments add-on).
  */
 final class NextGapsTest extends CHKM_Integration_TestCase {
 
@@ -354,62 +354,4 @@ final class NextGapsTest extends CHKM_Integration_TestCase {
 		$this->assertSame( array(), $this->requests );
 	}
 
-	/* Payments through a payment page. */
-
-	public function test_payment_page_link_and_paid_tick() {
-		$this->assertSame( 'https://kindrid.example/give/camp', chkm_clean_payment_url( 'kindrid.example/give/camp' ) );
-		$this->assertSame( '', chkm_clean_payment_url( 'javascript:alert(1)' ) );
-		$this->assertSame( '', chkm_clean_payment_url( 'nothing' ) );
-
-		$event = $this->make_event(
-			$this->ws,
-			array(
-				'title'                => 'Camp',
-				'registration_enabled' => 1,
-				'payment_url'          => 'https://kindrid.example/give/camp',
-				'payment_note'         => '$25 per child',
-			)
-		);
-		$made  = chkm_create_registration(
-			$event,
-			array(
-				'contact' => array(
-					'contact_name'   => 'Maria Lopez',
-					'email'          => 'maria@example.org',
-					'phone'          => '',
-					'contact_method' => 'email',
-				),
-				'people'  => array(
-					array(
-						'first_name'  => 'Leo',
-						'last_name'   => 'Lopez',
-						'member_type' => 'child',
-					),
-				),
-				'answers' => array(),
-			)
-		);
-		$reg   = chkm_get_registration( $made['id'] );
-		$this->assertSame( 'https://kindrid.example/give/camp', chkm_registration_payment_url( $event, $reg ) );
-
-		ob_start();
-		chkm_render_registration_payment( $event, $reg );
-		$html = ob_get_clean();
-		$this->assertStringContainsString( 'Pay now', $html );
-		$this->assertStringContainsString( '$25 per child', $html );
-
-		$user = $this->staff_user();
-		$this->assertTrue( chkm_set_registration_paid( $reg, true, $user ) );
-		$reg = chkm_get_registration( $reg->id );
-		$this->assertTrue( chkm_registration_is_paid( $reg ) );
-		$this->assertSame( '', chkm_registration_payment_url( $event, $reg ), 'paid: no more Pay now' );
-		$this->assertFalse( chkm_set_registration_paid( $reg, true, $user ), 'already paid' );
-
-		$rows = chkm_registrations_csv_rows( array( (object) array_merge( (array) $reg, array( 'people' => chkm_get_registration_people( $reg->id ), 'event_title' => 'Camp' ) ) ), array(), false, new DateTimeZone( 'UTC' ) );
-		$this->assertSame( 'Paid', end( $rows[0] ) );
-		$this->assertNotSame( '', end( $rows[1] ) );
-
-		$this->assertTrue( chkm_set_registration_paid( $reg, false, $user ) );
-		$this->assertFalse( chkm_registration_is_paid( chkm_get_registration( $reg->id ) ) );
-	}
 }

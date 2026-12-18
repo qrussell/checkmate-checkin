@@ -300,8 +300,16 @@ function chkm_render_registration( $event, $return_url ) {
 	if ( '' !== $token ) {
 		$reg = chkm_get_registration_by_token( $token );
 		if ( $reg && (int) $reg->event_id === (int) $event->id ) {
-			list( $reg, $pay_state ) = chkm_finish_checkout( $event, $reg );
-			chkm_render_registration_status( $event, $reg, $done, $pay_state );
+			/**
+			 * A person opened their registration from its link. Add-ons can act
+			 * first (a payment provider sending them back, say) and return the
+			 * registration as it now stands.
+			 *
+			 * @param object $reg   Registration row.
+			 * @param object $event Event row.
+			 */
+			$reg = apply_filters( 'chkm_registration_opened', $reg, $event );
+			chkm_render_registration_status( $event, $reg, $done );
 			return;
 		}
 	}
@@ -336,9 +344,8 @@ function chkm_render_registration( $event, $return_url ) {
  * @param object $event     Event row.
  * @param object $reg       Registration row.
  * @param bool   $done      Just submitted.
- * @param string $pay_state How a Stripe or PayPal payment just went (chkm_finish_checkout()).
  */
-function chkm_render_registration_status( $event, $reg, $done, $pay_state = '' ) {
+function chkm_render_registration_status( $event, $reg, $done ) {
 	$people = chkm_get_registration_people( $reg->id );
 	?>
 	<div class="chkm-status chkm-status-<?php echo esc_attr( $reg->status ); ?>" id="chkm-register">
@@ -366,7 +373,16 @@ function chkm_render_registration_status( $event, $reg, $done, $pay_state = '' )
 			<?php if ( '' !== (string) $event->confirmation_message ) : ?>
 				<p class="chkm-extra"><?php echo nl2br( esc_html( $event->confirmation_message ) ); ?></p>
 			<?php endif; ?>
-			<?php chkm_render_registration_payment( $event, $reg, $pay_state ); ?>
+			<?php
+			/**
+			 * More on a person's registration page, after the confirmation note
+			 * (a Pay button, say). Not shown for a cancelled registration.
+			 *
+			 * @param object $event Event row.
+			 * @param object $reg   Registration row.
+			 */
+			do_action( 'chkm_registration_status_extras', $event, $reg );
+			?>
 			<?php chkm_render_add_to_calendar( $event, $reg ); ?>
 			<p class="chkm-note">
 				<?php

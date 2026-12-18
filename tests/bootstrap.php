@@ -132,14 +132,13 @@ final class Chkm_Test_Wpdb {
 $GLOBALS['wpdb'] = new Chkm_Test_Wpdb();
 
 require_once dirname( __DIR__ ) . '/includes/helpers.php';
+require_once dirname( __DIR__ ) . '/includes/addons.php';
 require_once dirname( __DIR__ ) . '/includes/limits.php';
 require_once dirname( __DIR__ ) . '/includes/roles.php';
 require_once dirname( __DIR__ ) . '/includes/db.php';
 require_once dirname( __DIR__ ) . '/includes/workspaces.php';
 require_once dirname( __DIR__ ) . '/includes/starters.php';
 require_once dirname( __DIR__ ) . '/includes/events.php';
-require_once dirname( __DIR__ ) . '/includes/payments.php';
-require_once dirname( __DIR__ ) . '/includes/checkout.php';
 require_once dirname( __DIR__ ) . '/includes/calendar.php';
 require_once dirname( __DIR__ ) . '/includes/registration.php';
 require_once dirname( __DIR__ ) . '/includes/checkin.php';

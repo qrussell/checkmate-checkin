@@ -97,14 +97,14 @@ Families then keep their own details under **My household**: children, birthdays
 1. Add a workspace from the **Vacation Bible School (VBS)** ready-made program, or the **Event registration** type. VBS comes with grade rooms, pickup codes and the questions T-shirt size, photo permission and a friend to be grouped with.
 2. Open the activity. Set the real **Starts** and **Ends** dates and the **Capacity**.
 3. Under **Registration**, tick **People can register ahead of time**, and tick the waitlist box if people may wait for a place. Set when **Registration opens** and **closes**, write your **Questions** (one per line, like `T-shirt size | select | required | S, M, L, XL`) and a **Confirmation note**. See [Registration](admins.md#6-registration).
-4. For a paid event, choose the **Payment**: a link to your own payment or giving page (staff tick **Paid** on each registration), or **Stripe** or **PayPal** checkout with a **Price per person**, marked paid on its own, once a site admin connects them under **CheckMate → Settings → Online payments**. See [Online payments](admins.md#online-payments-stripe-and-paypal).
+4. For a paid event, install the [CheckMate Payments](https://github.com/qrussell/checkmate-payments) add-on and choose the **Payment**: a link to your own payment or giving page (staff tick **Paid** on each registration), or online checkout with a **Price per person**, marked paid on its own.
 5. Save. Under **Registrations**, copy the **Sign-up link** for your email, bulletin or social media, or put the form on a page of your website with the shortcode shown, such as `[checkmate_register event="2"]`.
 6. For VBS week, switch check-in on: in the ready-made VBS program it is off until then.
 
 **What happens**
 
 - Signed-in families tick people from their household; guests type names. Everyone gets a **confirmation code**, a private link to see or cancel their registration, and **Add to your calendar** links.
-- For a paid event, the confirmation shows the amount and **Pay by card**, **Pay with PayPal** or **Pay now**, and says **Payment received** once it is paid.
+- For a paid event (with the add-on), the confirmation shows the amount and a Pay button, and says **Payment received** once it is paid.
 - When the event is full, people join the waitlist and move up, oldest first, when a place frees up.
 - A reminder goes out before the event (choose how long before on the activity).
 - At the door, people check in with their confirmation code, their household, or as a guest.
