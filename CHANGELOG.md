@@ -12,6 +12,7 @@ All notable changes to CheckMate. Each version's section is published word for w
 * **Add-ons.** CheckMate → Settings → **Add-ons** lists the add-on plugins with a Download button, or whether each is active. An add-on that needs a newer CheckMate stays off and says so, instead of breaking the site.
 
 ### Under the hood
+* `cielo-license.json` describes CheckMate's product for Cielo Cloud's license server, so the store can set it up from the GitHub repo. It is not part of the plugin zip.
 * **Updates come through Cielo Cloud's license server** instead of the built-in GitHub updater (plugin-update-checker, removed). The server points sites at the same GitHub releases, so nothing changes for site owners; sites running a beta are offered newer betas too. Answers must be signed with Cielo Cloud's key and the zip must match GitHub's SHA-256. What is sent and when is listed under External services in readme.txt. The plugin header has `Update URI:`, so WordPress.org never offers a same-named plugin as an update.
 * The add-on API: `CHKM_API_VERSION` 1, the `chkm_loaded` action, `chkm_register_addon()`, and hooks for workspace modules and tabs, Settings sections, activity form fields, the Registrations table, the registration page, registration messages, the registrations CSV, Log sentences and site transfer. They are listed in docs/ADDON-API.md, and a test fails if one of them disappears.
 * The payment columns are no longer created in `events` and `registrations`; the add-on keeps its own tables.

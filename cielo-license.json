@@ -1,0 +1,19 @@
+{
+  "slug": "checkmate-checkin",
+  "name": "CheckMate",
+  "repo": "",
+  "free_from": "2026-12-19",
+  "free_until": "",
+  "free_expires": "",
+  "paid_expires": "",
+  "sites": 1,
+  "buy_url": "",
+  "woo_product_id": 0,
+  "updates_from": "github",
+  "updates_url": "",
+  "unlicensed": "update",
+  "betas": "beta_sites",
+  "plans": {
+    "free": { "name": "Free", "includes": ["updates"] }
+  }
+}
