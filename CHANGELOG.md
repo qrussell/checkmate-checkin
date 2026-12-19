@@ -2,7 +2,9 @@
 
 All notable changes to CheckMate. Each version's section is published word for word as the release notes on GitLab and GitHub.
 
-## Unreleased
+## 0.1.0-beta.22 (2026-12-19)
+
+**The twenty-second preview of CheckMate 0.1.0**: a leaner core with add-ons. Payments now live in the separate **CheckMate Payments** add-on, CheckMate lists its add-ons under Settings → **Add-ons**, and an optional free license links your site to Cielo Cloud for security notices. Updates now come through Cielo Cloud's license server. Try it on a test or staging site before you rely on it, or try it in your browser first with the demo at https://checkmate.cielocloud.org. Install it from Plugins → Add New Plugin → Upload Plugin with the `checkmate-checkin.zip` below, or over an earlier preview the same way (WordPress offers to replace the installed version). Sites running a preview are offered 0.1.0 as an update when it is released.
 
 ### Changed
 * **Payments moved to an add-on.** Taking payment at registration (a payment page link with a staff **Paid** tick, Stripe and PayPal) is now the separate **CheckMate Payments** plugin, so sites that don't take payments don't carry it. Its settings, activity options, Paid column and Pay buttons appear once it is installed. Calendar links stay in CheckMate.
@@ -15,6 +17,9 @@ All notable changes to CheckMate. Each version's section is published word for w
 * **Updates come through Cielo Cloud's license server** instead of the built-in GitHub updater (plugin-update-checker, removed). The server points sites at the same GitHub releases, so nothing changes for site owners; sites running a beta are offered newer betas too. Answers must be signed with Cielo Cloud's key and the zip must match GitHub's SHA-256. What is sent and when is listed under External services in readme.txt. The plugin header has `Update URI:`, so WordPress.org never offers a same-named plugin as an update.
 * The add-on API: `CHKM_API_VERSION` 1, the `chkm_loaded` action, `chkm_register_addon()`, and hooks for workspace modules and tabs, Settings sections, activity form fields, the Registrations table, the registration page, registration messages, the registrations CSV, Log sentences and site transfer. They are listed in docs/ADDON-API.md, and a test fails if one of them disappears.
 * The payment columns are no longer created in `events` and `registrations`; the add-on keeps its own tables.
+
+### Upgrading
+* If you took payments with an earlier preview (payment page link, Stripe or PayPal), install **CheckMate Payments** 0.1.0-beta.1 from https://github.com/qrussell/checkmate-payments/releases after updating. Payment details saved by earlier previews are not carried over.
 
 ## 0.1.0-beta.21 (2026-12-17)
 
