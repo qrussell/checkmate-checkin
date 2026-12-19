@@ -377,7 +377,7 @@ In a workspace with the registration module, an activity's screen has a **Regist
   ```
 
 - **Confirmation note**: added to the confirmation email and page, such as "Doors open at 5:15 PM."
-- **Payment**: comes with the [CheckMate Payments](https://github.com/qrussell/checkmate-payments) add-on. Install it and this part of the form gets a **Payment** choice: a link to your own payment or giving page (Kindrid, Tithe.ly, Pushpay or any other) with a staff **Paid** tick, or checkout with Stripe, PayPal, Square, Authorize.net, Braintree, Mollie or Razorpay, marked paid on its own. Its own guide explains each one.
+- **Payment**: comes with the [CheckMate Payments](https://github.com/qrussell/checkmate-payments) add-on. Install it and this part of the form gets a **Payment** choice: a link to your own payment or giving page (Kindrid, Tithe.ly, Pushpay or any other) with a staff **Paid** tick, or checkout with Stripe, PayPal, Square, Authorize.net, Braintree, Mollie or Razorpay, marked paid on its own. [Taking payments with CheckMate Payments](payments.md) explains each one, step by step.
 
 After saving, the **Registrations** section shows the sign-up link and everyone who registered.
 
