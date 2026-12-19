@@ -31,10 +31,10 @@ fi
 rm -rf "$SITE"
 mkdir -p "$SITE"
 cp -r "$ROOT/vendor/johnpbloch/wordpress-core/." "$SITE/"
-cp "$HERE/wp-config.php" "$HERE/router.php" "$HERE/install.php" "$HERE/db.php" "$SITE/"
+cp "$HERE/wp-config.php" "$HERE/router.php" "$HERE/install.php" "$HERE/db.php" "$HERE/license-drive.php" "$SITE/"
 mkdir -p "$SITE/wp-content/plugins" "$SITE/wp-content/mu-plugins"
 ln -s "$ROOT" "$SITE/wp-content/plugins/checkmate-checkin"
-cp "$HERE/mail-log.php" "$SITE/wp-content/mu-plugins/"
+cp "$HERE/mail-log.php" "$HERE/license-mock.php" "$SITE/wp-content/mu-plugins/"
 
 # Optionally a theme to run everything under (the Divi CI jobs): its zip in
 # E2E_THEME_ZIP. It is unpacked into the throwaway site only, never into
@@ -45,7 +45,7 @@ if [ -n "${E2E_THEME_ZIP:-}" ]; then
   unzip -q -o "$E2E_THEME_ZIP" -d "$SITE/wp-content/themes/"
   echo "Theme: $E2E_THEME $(grep -m1 '^Version' "$SITE/wp-content/themes/$E2E_THEME/style.css" || true)"
 fi
-: > "$E2E_DIR/debug.log"; : > "$E2E_DIR/mail.log"; : > "$E2E_DIR/text.log"
+: > "$E2E_DIR/debug.log"; : > "$E2E_DIR/mail.log"; : > "$E2E_DIR/text.log"; : > "$E2E_DIR/license.log"
 
 # Start from an empty database: drop every table.
 php -r '

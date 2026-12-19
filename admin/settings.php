@@ -864,6 +864,12 @@ function chkm_render_settings_page() {
 		do_action( 'chkm_settings_sections' );
 		?>
 
+		<?php
+		if ( function_exists( 'chkm_render_license_box' ) ) {
+			chkm_render_license_box();
+		}
+		?>
+
 		<?php chkm_render_addons_section(); ?>
 
 		<h2><?php esc_html_e( 'Site roles', 'checkmate-checkin' ); ?></h2>

@@ -25,6 +25,15 @@ if ( $chkm_all && ! empty( $chkm_opts['delete_users_on_uninstall'] ) ) {
 }
 
 chkm_remove_roles();
+// License: free it on the license server so it can be used on another site.
+if ( file_exists( __DIR__ . '/includes/license.php' ) ) {
+	if ( ! defined( 'CHKM_FILE' ) ) {
+		define( 'CHKM_FILE', __DIR__ . '/checkmate-checkin.php' );
+	}
+	require_once __DIR__ . '/includes/license.php';
+	chkm_license_client()->deactivate();
+}
+delete_option( 'chkm_license' );
 delete_option( 'chkm_secret_key' );
 delete_option( 'chkm_text_settings' ); // Holds the text message provider's credentials.
 delete_option( 'chkm_signin' ); // Holds the Google client secret.

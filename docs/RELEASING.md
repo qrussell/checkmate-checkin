@@ -11,7 +11,9 @@ Both run `bin/build-zip.sh`, so the zips have the same contents, and both publis
 
 On merge requests and `main`, GitLab also runs the checks: PHP syntax on 7.4 and 8.3, the PHPUnit tests, the blocking PHPCS rules in `phpcs.xml.dist`, and a full WordPress Coding Standards report that is allowed to fail. The GitHub workflow runs the same checks on the tag before it releases.
 
-The plugin's updater (plugin-update-checker, in `checkmate-checkin.php`) reads the latest GitHub release and installs its `checkmate-checkin.zip` asset.
+Updates go through Cielo Cloud's license server (`includes/license.php` and `includes/class-chkm-license-client.php`). The server's product `checkmate-checkin` (cielocloud.org → Licenses → Settings → Products) points sites at this repo's GitHub releases: the plugin downloads the first asset of the newest release, `checkmate-checkin.zip`, and checks it against GitHub's SHA-256 digest. Sites running a beta also get newer pre-releases; sites without a license get updates too (*Sites without a license: Can update*). So the release must not be a draft, its first asset must be the zip, and the zip's top folder must be `checkmate-checkin/`.
+
+To update the license client, copy the newest `examples/license-client/class-cielo-license-client.php` from GitLab `lab/cielo-license-server`, rename the class to `CHKM_License_Client` and the text domain to `checkmate-checkin`, keep the header note, and run the license tests (`tests/e2e/test_license.py`).
 
 ## Cutting a release
 

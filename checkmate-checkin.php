@@ -9,6 +9,8 @@
  * Author:      Cielo Cloud Plugins
  * Author URI:  https://cielocloud.org/
  * License:     GPL v2 or later
+ * License URI: https://www.gnu.org/licenses/gpl-2.0.html
+ * Update URI:  https://checkmate.cielocloud.org/checkmate-checkin/
  * Text Domain: checkmate-checkin
  * Domain Path: /languages
  */
@@ -112,21 +114,13 @@ require_once CHKM_DIR . 'admin/reports.php';
 require_once CHKM_DIR . 'admin/users.php';
 require_once CHKM_DIR . 'admin/transfer.php';
 
-// 3. GITHUB UPDATE CHECKER
-// Uses the latest GitHub release and installs its checkmate-checkin.zip
-// asset (built by bin/build-zip.sh in .github/workflows/release.yml).
-// GitHub pre-releases (tags such as v0.1.0-beta.1) are skipped by that check;
-// a site on a preview is offered the next stable version when it comes out.
-if ( file_exists( CHKM_DIR . 'plugin-update-checker/plugin-update-checker.php' ) ) {
-	require_once CHKM_DIR . 'plugin-update-checker/plugin-update-checker.php';
-
-	$chkm_update_checker = \YahnisElsts\PluginUpdateChecker\v5\PucFactory::buildUpdateChecker(
-		'https://github.com/qrussell/checkmate-checkin/',
-		__FILE__,
-		'checkmate-checkin'
-	);
-	$chkm_update_checker->setBranch( 'main' );
-	$chkm_update_checker->getVcsApi()->enableReleaseAssets( '/checkmate-checkin\.zip$/' );
+// 3. LICENSE AND UPDATES
+// Updates come through Cielo Cloud's license server (includes/license.php),
+// which points the plugin at the GitHub releases of qrussell/checkmate-checkin
+// (betas included for sites on a beta). They are free; a license is optional.
+// Guarded so a build without the license files still loads.
+if ( file_exists( CHKM_DIR . 'includes/license.php' ) ) {
+	require_once CHKM_DIR . 'includes/license.php';
 }
 
 // 4. ACTIVATION AND UPGRADES

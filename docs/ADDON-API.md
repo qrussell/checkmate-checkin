@@ -65,6 +65,10 @@ add_action( 'chkm_loaded', function () {
 | `chkm_event_deleted` | action | `$event, $history` | An activity was deleted (`$history`: whether its check-ins and registrations went too). |
 | `chkm_practice_cleared` | action | `$workspace_id` | Practice data was cleared. |
 
+## License and updates
+
+Each add-on ships its own renamed copy of the Cielo License Server's drop-in client, as CheckMate does (`includes/license.php`, `includes/class-chkm-license-client.php`): class `CHKM_<ADDON>_License_Client`, the add-on's text domain, option `chkm_<addon>_license`, the add-on's product slug on cielocloud.org (`checkmate-<feature>`), and filters `chkm_<addon>_license_public_keys` and `chkm_<addon>_license_servers` for tests. It replaces any GitHub updater. Load it from the main plugin file, outside `chkm_loaded`, so updates keep working while CheckMate is off. Show its box in the add-on's own Settings section (`chkm_settings_sections`), free the license in `uninstall.php`, and list the license server and GitHub under External services in its readme. The e2e site's pretend server (`tests/e2e/site/license-mock.php`) answers for `checkmate-checkin` and `checkmate-payments`; add a new add-on's slug and option there.
+
 ## Keeping in step
 
 - Each add-on's CI runs its tests against CheckMate's `main`, so a CheckMate change that breaks an add-on shows before release.
