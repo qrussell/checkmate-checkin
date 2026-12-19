@@ -83,7 +83,9 @@ main :focus-visible,.site-header :focus-visible,.ck-foot :focus-visible{outline:
 .site-header [aria-expanded="true"] .ck-x{display:block}
 html.embedded .ck-theme,html.igp-embedded .ck-theme{display:none}
 main section{scroll-margin-top:80px}
-@media (max-width:860px){
+@media (min-width:1181px){.brand{flex:1 0 auto}}
+@media (max-width:1440px){.brand .ck-badge{display:none}#site-nav a{padding:10px 7px;font-size:14px}}
+@media (max-width:1180px){
   .site-header{position:relative}
   #site-nav{display:none;order:3;flex-basis:100%;flex-direction:column}
   .site-header.nav-open #site-nav{display:flex}

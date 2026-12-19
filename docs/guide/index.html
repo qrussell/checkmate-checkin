@@ -83,7 +83,9 @@ main :focus-visible,.site-header :focus-visible,.ck-foot :focus-visible{outline:
 .site-header [aria-expanded="true"] .ck-x{display:block}
 html.embedded .ck-theme,html.igp-embedded .ck-theme{display:none}
 main section{scroll-margin-top:80px}
-@media (max-width:860px){
+@media (min-width:1181px){.brand{flex:1 0 auto}}
+@media (max-width:1440px){.brand .ck-badge{display:none}#site-nav a{padding:10px 7px;font-size:14px}}
+@media (max-width:1180px){
   .site-header{position:relative}
   #site-nav{display:none;order:3;flex-basis:100%;flex-direction:column}
   .site-header.nav-open #site-nav{display:flex}
@@ -154,6 +156,7 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
     <a href="#overview">Overview</a>
     <a href="#programs">Setups by program</a>
     <a href="#admins">Setting up</a>
+    <a href="#payments">Payments</a>
     <a href="#staff">Running check-in</a>
     <a href="#stations">Stations and kiosks</a>
     <a href="#families">Families and members</a>
@@ -197,12 +200,17 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <tr>
 <td>The person who sets CheckMate up (site admin, CheckMate Manager, workspace admin)</td>
 <td><a href="#admins">Setting up and running CheckMate</a></td>
-<td>The setup wizard, settings, branding, moving to a new site, privacy tools, workspaces, people and roles, rooms and ratios, activities, QR codes and posters, registration, volunteer schedules, the People directory and CSV import, the Users screen, dashboards and reports, oversight, background checks, payments (Stripe and PayPal), Planning Center and Breeze sync, follow-up</td>
+<td>The setup wizard, settings, branding, moving to a new site, privacy tools, workspaces, people and roles, rooms and ratios, activities, QR codes and posters, registration, volunteer schedules, the People directory and CSV import, the Users screen, dashboards and reports, oversight, background checks, Planning Center and Breeze sync, follow-up</td>
 </tr>
 <tr>
 <td>A coordinator, staff member or check-in volunteer</td>
 <td><a href="#staff">Running check-in</a></td>
 <td>The app for staff, Who's here, messaging a parent, Messages (family conversations, group messages, team chat), verifying children at the door, checking children out, alerts and pickup warnings, practice, urgent messages, your own volunteer shifts, time limits and taking photos, checking out a whole room, headcounts, lesson notes for families</td>
+</tr>
+<tr>
+<td>Taking payment for registrations</td>
+<td><a href="#payments">Taking payments with CheckMate Payments</a></td>
+<td>The CheckMate Payments add-on and the CheckMate settings it depends on: installing it, the currency, Tithe.ly and Pushpay giving buttons, Stripe, PayPal, Square, Authorize.net, Braintree, Mollie and Razorpay keys, a price per person, what people see, the Paid tick, testing with sandbox keys, refunds and troubleshooting</td>
 </tr>
 <tr>
 <td>Setting up a tablet at the door</td>
@@ -345,7 +353,7 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <li>Add a workspace from the <strong>Vacation Bible School (VBS)</strong> ready-made program, or the <strong>Event registration</strong> type. VBS comes with grade rooms, pickup codes and the questions T-shirt size, photo permission and a friend to be grouped with.</li>
 <li>Open the activity. Set the real <strong>Starts</strong> and <strong>Ends</strong> dates and the <strong>Capacity</strong>.</li>
 <li>Under <strong>Registration</strong>, tick <strong>People can register ahead of time</strong>, and tick the waitlist box if people may wait for a place. Set when <strong>Registration opens</strong> and <strong>closes</strong>, write your <strong>Questions</strong> (one per line, like <code>T-shirt size | select | required | S, M, L, XL</code>) and a <strong>Confirmation note</strong>. See <a href="#admins--6-registration">Registration</a>.</li>
-<li>For a paid event, install the <a href="https://github.com/qrussell/checkmate-payments" target="_top">CheckMate Payments</a> add-on and choose the <strong>Payment</strong>: a link to your own payment or giving page (staff tick <strong>Paid</strong> on each registration), or online checkout with a <strong>Price per person</strong>, marked paid on its own.</li>
+<li>For a paid event, install the <a href="https://github.com/qrussell/checkmate-payments" target="_top">CheckMate Payments</a> add-on and choose the <strong>Payment</strong>: a link to your own payment or giving page (staff tick <strong>Paid</strong> on each registration), or online checkout with a <strong>Price per person</strong>, marked paid on its own. See <a href="#payments">Taking payments with CheckMate Payments</a>.</li>
 <li>Save. Under <strong>Registrations</strong>, copy the <strong>Sign-up link</strong> for your email, bulletin or social media, or put the form on a page of your website with the shortcode shown, such as <code>[checkmate_register event="2"]</code>.</li>
 <li>For VBS week, switch check-in on: in the ready-made VBS program it is off until then.</li>
 </ol>
@@ -928,7 +936,7 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
   Bringing a dessert? | checkbox</code></p>
 <ul>
 <li><strong>Confirmation note</strong>: added to the confirmation email and page, such as "Doors open at 5:15 PM."</li>
-<li><strong>Payment</strong>: comes with the <a href="https://github.com/qrussell/checkmate-payments" target="_top">CheckMate Payments</a> add-on. Install it and this part of the form gets a <strong>Payment</strong> choice: a link to your own payment or giving page (Kindrid, Tithe.ly, Pushpay or any other) with a staff <strong>Paid</strong> tick, or checkout with Stripe, PayPal, Square, Authorize.net, Braintree, Mollie or Razorpay, marked paid on its own. Its own guide explains each one.</li>
+<li><strong>Payment</strong>: comes with the <a href="https://github.com/qrussell/checkmate-payments" target="_top">CheckMate Payments</a> add-on. Install it and this part of the form gets a <strong>Payment</strong> choice: a link to your own payment or giving page (Kindrid, Tithe.ly, Pushpay or any other) with a staff <strong>Paid</strong> tick, or checkout with Stripe, PayPal, Square, Authorize.net, Braintree, Mollie or Razorpay, marked paid on its own. <a href="#payments">Taking payments with CheckMate Payments</a> explains each one, step by step.</li>
 </ul>
 <p>After saving, the <strong>Registrations</strong> section shows the sign-up link and everyone who registered.</p>
 <figure class="ck-fig"><img loading="lazy" alt="Registrations: the sign-up link, Not paid yet: 0 registrations, and Grace Turner's registration with its confirmation code and the Paid tick with the date" src="images/admin-activity-registrations.png" /></figure>
@@ -1028,6 +1036,349 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <p>To make someone a CheckMate Manager (they oversee CheckMate across the site without any power over the website), open them on the app's <strong>Users</strong> screen and set <strong>CheckMate access</strong>, or in wp-admin go to <strong>Users</strong>, edit the person, and set <strong>CheckMate access</strong> at the bottom of the page.</p>
 <figure class="ck-fig"><img loading="lazy" alt="Users → Edit user: the CheckMate access field" src="images/admin-user-access.png" /></figure>
 <p>This field sits beside the WordPress role and never changes it. Don't make people WordPress Administrators just so they can run CheckMate.</p></section>
+<section id="payments" class="ck-part"><h2 id="payments--taking-payments-with-checkmate-payments">Taking payments with CheckMate Payments</h2>
+<p>For site administrators, CheckMate Managers, workspace admins and coordinators. <a href="https://github.com/qrussell/checkmate-payments" target="_top">CheckMate Payments</a> is an add-on plugin: it does nothing on its own, and every part of it sits on a CheckMate screen you already know. This guide goes through those screens in the order you set things up, and says which CheckMate setting each step depends on.</p>
+<p><strong>On this page:</strong> <a href="#payments--how-it-fits-into-checkmate">How it fits into CheckMate</a> · <a href="#payments--before-you-start">Before you start</a> · <a href="#payments--1-install-the-add-on">1. Install</a> · <a href="#payments--2-choose-how-people-pay">2. Choose how people pay</a> · <a href="#payments--3-payment-settings">3. Payment settings</a> · <a href="#payments--4-set-up-a-paid-activity">4. A paid activity</a> · <a href="#payments--5-what-people-see">5. What people see</a> · <a href="#payments--6-keeping-track-of-who-has-paid">6. Keeping track</a> · <a href="#payments--7-try-it-before-you-go-live">7. Try it first</a> · <a href="#payments--8-refunds-cancellations-and-mistakes">8. Refunds</a> · <a href="#payments--9-moving-the-site-or-removing-the-add-on">9. Moving or removing</a> · <a href="#payments--troubleshooting">Troubleshooting</a></p>
+<p>Steps that depend on a CheckMate setting link to where <a href="#admins">Setting up and running CheckMate</a> explains it.</p>
+<h3 id="payments--how-it-fits-into-checkmate">How it fits into CheckMate</h3>
+<p>Payment is part of <strong>registration</strong>. People pay for a place they signed up for, so the add-on only shows up on activities that take registrations. Check-in, pickup codes and everything else in CheckMate work the same with or without it.</p>
+<div class="ck-scroll"><table>
+<thead>
+<tr>
+<th>What</th>
+<th>Where in CheckMate</th>
+<th>Who can use it</th>
+<th>What the add-on adds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Is the add-on running</td>
+<td><strong>CheckMate → Settings → Add-ons</strong></td>
+<td>WordPress Administrators, CheckMate Managers</td>
+<td>The status reads <strong>Active (version …)</strong></td>
+</tr>
+<tr>
+<td>Currency, giving buttons, provider keys</td>
+<td><strong>CheckMate → Settings → Payments</strong> (at the end of Settings)</td>
+<td>WordPress Administrators, CheckMate Managers</td>
+<td>The whole <strong>Payments</strong> section</td>
+</tr>
+<tr>
+<td>Registration in a workspace</td>
+<td>The workspace's <strong>Settings</strong> tab → <strong>Modules</strong> → <strong>Registration</strong></td>
+<td>Workspace owner and workspace admins</td>
+<td>Nothing: it must be on for payment to appear</td>
+</tr>
+<tr>
+<td>How an activity takes payment</td>
+<td>The activity's screen → <strong>Registration</strong> section (wp-admin, or <strong>Edit and registrations</strong> in the app)</td>
+<td>Roles with <strong>Manage activities</strong> (Workspace admin and Coordinator by default)</td>
+<td><strong>Payment</strong>, <strong>Price per person</strong>, <strong>Payment page</strong>, payment note</td>
+</tr>
+<tr>
+<td>Who has paid</td>
+<td>The activity's <strong>Registrations</strong> section</td>
+<td>Roles with <strong>Manage registrations and waitlist</strong> (Workspace admin and Coordinator by default)</td>
+<td><strong>Not paid yet</strong> count, <strong>Paid</strong> column with a tick</td>
+</tr>
+<tr>
+<td>Paying</td>
+<td>The person's registration page (the link in their confirmation)</td>
+<td>Anyone with that link, signed in or not</td>
+<td>The <strong>Payment</strong> box with a Pay button</td>
+</tr>
+<tr>
+<td>Records</td>
+<td>The workspace's <strong>Log</strong>, the registrations <strong>CSV</strong></td>
+<td>Roles with <strong>View reports, export CSV</strong></td>
+<td>Paid and not-paid entries, <strong>Paid</strong> and <strong>Amount paid</strong> columns</td>
+</tr>
+</tbody>
+</table></div>
+<p>The settings in <strong>CheckMate → Settings → Payments</strong> are site-wide: every workspace uses the same currency, giving buttons and provider accounts. Each activity then picks one of them.</p>
+<h3 id="payments--before-you-start">Before you start</h3>
+<p>Check these in CheckMate first. Each one is a CheckMate setting, not an add-on setting.</p>
+<ol>
+<li><strong>CheckMate 0.1.0-beta.22 or later.</strong> That version added the add-on API. With an older CheckMate the add-on stays switched off and <strong>Settings → Add-ons</strong> says to update CheckMate.</li>
+<li><strong>HTTPS on the whole site.</strong> Payment providers send people back to your site, and Stripe and Mollie send their webhooks to it. Most providers refuse a plain <code>http://</code> return address on a live account. CheckMate already needs HTTPS for phones (see <a href="https://github.com/qrussell/checkmate-checkin/blob/main/docs/INSTALL.md" target="_top">Installing CheckMate</a>).</li>
+<li><strong>The Registration module is on</strong> in the workspace (its <strong>Settings</strong> tab → <strong>Modules</strong>). Switching Registration off hides the activity's Registration section, and with it everything about payment. See <a href="#admins--workspace-settings">Workspace settings</a>.</li>
+<li><strong>Who can use its links</strong> in the same tab. Guests can only register, and so pay, when it is <strong>Anyone with the link</strong>. With <strong>Signed-in site members</strong> or <strong>Invited people only</strong>, people sign in first; paying works the same after that.</li>
+<li><strong>Messages reach people.</strong> The Pay link goes out in the confirmation message, by app notification, email or text, whichever CheckMate uses for that person. Make sure your site sends email (see <a href="#admins--1-settings">Settings</a>, App notifications and Text messages). People can always pay from the registration page right after they sign up, even when a message doesn't arrive.</li>
+<li><strong>The right roles.</strong> Whoever sets the price needs <strong>Manage activities</strong>; whoever ticks Paid needs <strong>Manage registrations and waitlist</strong>. Both are on for Workspace admin and Coordinator by default (see <a href="#admins--roles-and-what-they-allow">Roles and what they allow</a>). Only WordPress Administrators and CheckMate Managers can see or change the payment settings and provider keys.</li>
+</ol>
+<h3 id="payments--1-install-the-add-on">1. Install the add-on</h3>
+<ol>
+<li>Go to <strong>CheckMate → Settings → Add-ons</strong> and click <strong>Download</strong> next to CheckMate Payments, or download <code>checkmate-payments.zip</code> from the newest release on <a href="https://github.com/qrussell/checkmate-payments/releases" target="_top">GitHub</a>. Use the asset named <code>checkmate-payments.zip</code>, not the "Source code" archives.</li>
+<li><strong>Plugins → Add New Plugin → Upload Plugin</strong>, choose the zip, <strong>Install Now</strong>, then <strong>Activate</strong>. WordPress only lets you activate it while CheckMate is active, because the add-on lists CheckMate as a required plugin.</li>
+<li>Back in <strong>CheckMate → Settings → Add-ons</strong>, CheckMate Payments now reads <strong>Active</strong>, and a <strong>Payments</strong> section appears at the end of the Settings page.</li>
+</ol>
+<p>Updates arrive in <strong>Dashboard → Updates</strong> like any other plugin.</p>
+<h3 id="payments--2-choose-how-people-pay">2. Choose how people pay</h3>
+<p>There are three kinds of payment. Each activity uses one, and different activities can use different kinds.</p>
+<div class="ck-scroll"><table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Good for</th>
+<th>Marked paid by</th>
+<th>What you need</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Link to a payment page</strong></td>
+<td>A page you already use: Kindrid, a bank's pay page, a church management system's giving form</td>
+<td>Staff, with the <strong>Paid</strong> tick</td>
+<td>Only the link, typed on the activity</td>
+</tr>
+<tr>
+<td><strong>Tithe.ly or Pushpay giving page</strong></td>
+<td>Churches that already take gifts there</td>
+<td>Staff, with the <strong>Paid</strong> tick</td>
+<td>Your giving page link, set once in Settings</td>
+</tr>
+<tr>
+<td><strong>Online provider</strong>: Stripe, PayPal, Square, Authorize.net, Braintree, Mollie or Razorpay</td>
+<td>Paying by card or wallet right after signing up</td>
+<td>The provider, on its own</td>
+<td>An account with the provider and its API keys in Settings</td>
+</tr>
+</tbody>
+</table></div>
+<p>Tithe.ly and Pushpay have no public payments API, so CheckMate can't hear back from them. They work like a payment link with a ready-made button.</p>
+<p>With an online provider, people always pay on the provider's own page or in its own secure fields. Card numbers never reach your site, so the add-on adds nothing to your site's card-security (PCI) scope beyond what a link to the provider would.</p>
+<p>Which provider? Use the one your organization already has an account with. If you have none:</p>
+<div class="ck-scroll"><table>
+<thead>
+<tr>
+<th>Provider</th>
+<th>People can pay with</th>
+<th>Where it works best</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stripe</td>
+<td>Card, Apple Pay, Google Pay</td>
+<td>Most countries; simplest to set up, and with its webhook it confirms payments even when people close the page too soon</td>
+</tr>
+<tr>
+<td>PayPal</td>
+<td>PayPal, Venmo (US), card</td>
+<td>Families who prefer PayPal</td>
+</tr>
+<tr>
+<td>Square</td>
+<td>Card, Apple Pay, Google Pay, Cash App Pay</td>
+<td>Churches that already use Square at a book table or café</td>
+</tr>
+<tr>
+<td>Authorize.net</td>
+<td>Card, eCheck</td>
+<td>Organizations with an existing merchant account</td>
+</tr>
+<tr>
+<td>Braintree</td>
+<td>Card, PayPal, Venmo</td>
+<td>Organizations with an existing Braintree account</td>
+</tr>
+<tr>
+<td>Mollie</td>
+<td>iDEAL, Bancontact, card and other European methods</td>
+<td>Europe (EUR, GBP, CHF)</td>
+</tr>
+<tr>
+<td>Razorpay</td>
+<td>UPI, card, netbanking, wallets</td>
+<td>India (INR)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="payments--3-payment-settings">3. Payment settings</h3>
+<p>Go to <strong>CheckMate → Settings</strong> and scroll to <strong>Payments</strong> (the link <strong>Connect payment providers or set up giving buttons in Settings</strong> on any activity's Payment row goes straight there). Fill in what you need and click <strong>Save payment settings</strong>. Everything else on the page saves separately, with its own button.</p>
+<h4 id="payments--currency">Currency</h4>
+<p>One currency for the whole site: US dollar (the default), Canadian dollar, Mexican peso, euro, British pound, Australian dollar, New Zealand dollar, Indian rupee, South African rand or Swiss franc. Prices on activities, the amount on the Pay box and amounts sent to providers all use it.</p>
+<p>Pick a currency your provider account accepts. Razorpay takes mostly INR, Mollie mostly EUR, GBP and CHF, Square only the currency of your Square location's country, and Authorize.net and Braintree the currency of your merchant account. If a provider refuses the currency, the person sees <strong>The payment page could not be opened</strong> and the workspace Log records the provider's reason (see <a href="#payments--troubleshooting">Troubleshooting</a>).</p>
+<h4 id="payments--tithely-and-pushpay-giving-buttons">Tithe.ly and Pushpay giving buttons</h4>
+<p>For each one you use:</p>
+<ul>
+<li><strong>Giving page link</strong>: your giving page, such as <code>https://tithe.ly/give?c=1234567</code> or <code>https://pushpay.com/g/yourchurch</code>. Where the page accepts an amount or a note in its address, add <code>{amount}</code> or <code>{code}</code>, and CheckMate fills in the amount due and the registration's confirmation code for each person.</li>
+<li><strong>Button text</strong>: what the Pay button says, up to 40 characters. Left empty, it reads <strong>Give with Tithe.ly</strong> or <strong>Give with Pushpay</strong>.</li>
+</ul>
+<p>Once a link is saved, activities can choose that giving page. Leave both empty if you don't use them.</p>
+<h4 id="payments--online-providers">Online providers</h4>
+<p>Each provider has its own row. Paste its keys and save. A provider whose required keys are all filled in shows <strong>Connected</strong> under its name, and only connected providers are offered on activities.</p>
+<p>How the key boxes behave:</p>
+<ul>
+<li><strong>Secret keys are never shown again</strong> after saving. The box says <strong>Saved. Type to replace it.</strong> Leave it empty to keep the saved key, type a new one to replace it, or tick <strong>Remove</strong> to clear it.</li>
+<li><strong>Sandbox (test payments only)</strong> sends payments to the provider's test system. Use it with the provider's sandbox or test keys first (see <a href="#payments--7-try-it-before-you-go-live">Try it before you go live</a>), then untick it and paste the live keys.</li>
+<li>Keys are kept in the site's database and are never copied when you move the site (see <a href="#payments--9-moving-the-site-or-removing-the-add-on">Moving the site</a>).</li>
+</ul>
+<div class="ck-scroll"><table>
+<thead>
+<tr>
+<th>Provider</th>
+<th>Paste into CheckMate</th>
+<th>Where to find it</th>
+<th>Also do this</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Stripe</strong></td>
+<td><strong>Secret key</strong>; <strong>Webhook signing secret</strong> (recommended)</td>
+<td>Stripe Dashboard → <strong>Developers → API keys</strong>. A restricted key works if it can write Checkout Sessions. Test keys start with <code>sk_test_</code> (Stripe has no Sandbox tick; the key decides)</td>
+<td><strong>Developers → Webhooks → Add endpoint</strong>: the address shown under the box (<code>https://&lt;your site&gt;/wp-json/checkmate-payments/v1/stripe</code>), event <code>checkout.session.completed</code>; then paste its signing secret</td>
+</tr>
+<tr>
+<td><strong>PayPal</strong></td>
+<td><strong>Client ID</strong>, <strong>Secret</strong></td>
+<td>developer.paypal.com → <strong>Apps &amp; Credentials</strong> → <strong>Create App</strong> (needs a PayPal Business account)</td>
+<td>Tick <strong>Sandbox</strong> with sandbox app credentials</td>
+</tr>
+<tr>
+<td><strong>Square</strong></td>
+<td><strong>Access token</strong>, <strong>Location ID</strong></td>
+<td>Square Developer Console → your application → <strong>Credentials</strong>, and <strong>Locations</strong>. Payments go to that location</td>
+<td>Tick <strong>Sandbox</strong> with the Sandbox access token</td>
+</tr>
+<tr>
+<td><strong>Authorize.net</strong></td>
+<td><strong>API Login ID</strong>, <strong>Transaction key</strong></td>
+<td>Merchant Interface → <strong>Account → Settings → API Credentials &amp; Keys</strong></td>
+<td>Turn on <strong>Account → Settings → Transaction Details API</strong>, or payments can't be confirmed. Tick <strong>Sandbox</strong> for a sandbox account</td>
+</tr>
+<tr>
+<td><strong>Braintree</strong></td>
+<td><strong>Public key</strong>, <strong>Private key</strong>, <strong>Merchant account ID</strong> (optional)</td>
+<td>Braintree Control Panel → <strong>Settings → API → API Keys</strong></td>
+<td>Merchant account ID only if you have several (one per currency, say); empty uses the default one, which sets the currency</td>
+</tr>
+<tr>
+<td><strong>Mollie</strong></td>
+<td><strong>API key</strong></td>
+<td>Mollie Dashboard → <strong>Developers → API keys</strong>. A <code>test_…</code> key takes test payments only</td>
+<td>Nothing: CheckMate gives Mollie its webhook address with each payment (only on a public https site)</td>
+</tr>
+<tr>
+<td><strong>Razorpay</strong></td>
+<td><strong>Key ID</strong>, <strong>Key secret</strong></td>
+<td>Razorpay Dashboard → <strong>Account &amp; Settings → API keys</strong>. <code>rzp_test_…</code> keys take test payments only</td>
+<td>Nothing</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="payments--4-set-up-a-paid-activity">4. Set up a paid activity</h3>
+<p>Open the activity (in wp-admin under <strong>CheckMate → Activities</strong>, or in the app under <strong>Manage activities</strong> or <strong>Edit and registrations</strong>). In its <strong>Registration</strong> section, tick <strong>Sign-up</strong> if it isn't already (see <a href="#admins--6-registration">Registration</a> in Setting up and running CheckMate for dates, waitlist and questions). The add-on adds these rows:</p>
+<ul>
+<li><strong>Payment</strong>: how people pay. The choices are <strong>Link to a payment page (staff tick Paid)</strong>, then each giving page saved in Settings (<strong>Tithe.ly giving page from Settings (staff tick Paid)</strong>), then each connected provider (<strong>Stripe: card, Apple Pay and Google Pay, marked paid automatically</strong>, and so on). A choice that isn't set up in Settings doesn't appear.</li>
+<li><strong>Price per person</strong>, in the site's currency, such as <code>25.00</code>. Each registration owes the price times the people on it: a family registering three children for a $25 camp owes $75. Leave it empty for a free activity.</li>
+<li>With an online provider the price is <strong>required</strong>: without one, no Pay button shows.</li>
+<li>With a link or giving page it is optional. It is shown to people and fills in <code>{amount}</code> in the link.</li>
+<li><strong>Payment page</strong>: only for <strong>Link to a payment page</strong>. Paste the page's address; <code>{amount}</code> and <code>{code}</code> in it are replaced with the amount due and the confirmation code, for example <code>https://example.org/give?amount={amount}&amp;memo={code}</code>.</li>
+<li><strong>Payment note</strong> (the box under it, for every choice): up to 200 characters shown above the Pay button and in the confirmation message, such as "Choose the Camp fund" or "Scholarships available, ask Pastor Ann".</li>
+</ul>
+<p>Click <strong>Save activity</strong> (or <strong>Create activity</strong>). The payment fields save with it.</p>
+<p>Good to know:</p>
+<ul>
+<li><strong>An activity takes payment</strong> when it has an online provider and a price, or a payment link, or a giving page. Otherwise it is free, and no Pay box, Paid column or Not paid count appears.</li>
+<li><strong>If a provider is later disconnected</strong> (its keys removed in Settings), its activities fall back to <strong>Link to a payment page</strong>. If they have no link either, they stop asking for payment. Check your paid activities after changing provider keys.</li>
+<li><strong>Switching the workspace's Registration module off</strong> keeps every activity's payment settings, ready for when you switch it on again.</li>
+</ul>
+<h3 id="payments--5-what-people-see">5. What people see</h3>
+<p>People register as usual (see <a href="#families--registering-for-an-event">Registering for an event</a> in For families and members). The add-on adds a <strong>Payment</strong> box to their confirmation page:</p>
+<ul>
+<li>The amount, such as <strong>$75.00 (3 × $25.00)</strong>, and your payment note.</li>
+<li>With an online provider: <strong>Pay by card</strong> (Stripe, Square, Authorize.net, Braintree), <strong>Pay with PayPal</strong>, or <strong>Pay now</strong> (Mollie, Razorpay), and "You pay on Stripe's secure page, then come back here." They pay there and come back to <strong>Payment received. Thank you!</strong></li>
+<li>With a link or giving page: <strong>Pay now</strong> (or your giving button text), which opens the page in a new tab, and a reminder to add their confirmation code if the page asks for a note.</li>
+</ul>
+<p>The confirmation message (app notification, email or text) carries the same thing: <strong>Pay $75.00 online:</strong> with a link back to their registration page, or <strong>Pay here:</strong> with your payment page link and their code.</p>
+<ul>
+<li><strong>Guests pay too.</strong> The link in their confirmation is the registration's own secret link, which stands in for a sign-in.</li>
+<li><strong>Waitlisted people don't pay yet.</strong> When a place opens and they move up, their "you're in" message carries the Pay link.</li>
+<li><strong>They can come back later.</strong> The Pay box stays on the registration page until it is paid, so someone who didn't pay right away can open their confirmation link and pay then.</li>
+<li>If they leave the provider's page without paying, the box says <strong>Payment was not finished. You can try again.</strong> If the provider hasn't confirmed yet, it says it will show within a few minutes.</li>
+</ul>
+<h3 id="payments--6-keeping-track-of-who-has-paid">6. Keeping track of who has paid</h3>
+<p>On the activity's <strong>Registrations</strong> section (wp-admin, or the app's <strong>Edit and registrations</strong>):</p>
+<ul>
+<li><strong>Not paid yet: N registrations</strong> after the counts: confirmed registrations not marked paid. Waitlisted and cancelled ones aren't counted.</li>
+<li>The <strong>Paid</strong> column. For online payments it fills in by itself with the date, the provider and the amount, such as "Dec 18, 2026, Stripe $75.00". For links and giving pages, tick <strong>Paid</strong> once the payment shows up in your giving system; it records the date. Untick it to mark it not paid. People with <strong>Manage registrations and waitlist</strong> can tick; others see the text only.</li>
+<li><strong>Download CSV</strong> adds <strong>Paid</strong> (date and time) and <strong>Amount paid</strong> columns.</li>
+<li>The workspace's <strong>Log</strong> records every change: "Registration V2K4G6 was paid online with Stripe: $75.00.", "Marked registration V2K4G6 paid." (with who did it) and "Marked registration V2K4G6 not paid." (see <a href="#admins--10-the-log">The log</a>).</li>
+<li>To remind people who haven't paid, use <strong>New group message</strong> to everyone registered for the activity (see <a href="#staff--messages">Messages</a> in Running check-in), and point them to the link in their confirmation.</li>
+</ul>
+<p>A registration is marked paid online only when the provider confirms <strong>the full amount due</strong>.</p>
+<h3 id="payments--7-try-it-before-you-go-live">7. Try it before you go live</h3>
+<ol>
+<li>In <strong>CheckMate → Settings → Payments</strong>, paste the provider's <strong>test or sandbox</strong> keys and tick <strong>Sandbox</strong> where there is one. Save; the provider shows <strong>Connected</strong>.</li>
+<li>Make a test activity in a practice or test workspace with Sign-up on, the provider chosen and a small price.</li>
+<li>Open its sign-up link in a private browser window, register yourself as a guest, and click the Pay button.</li>
+<li>Pay with the provider's test card or sandbox buyer account (each provider's developer documentation lists them; Stripe's is <code>4242 4242 4242 4242</code> with any future date).</li>
+<li>Check that you come back to <strong>Payment received</strong>, that the Registrations section shows the date and amount under <strong>Paid</strong>, and that the Log has the entry. With Stripe, also close the payment tab once after paying and check the webhook still marks it paid.</li>
+<li>Swap in the live keys, untick <strong>Sandbox</strong>, save, and delete the test activity.</li>
+</ol>
+<h3 id="payments--8-refunds-cancellations-and-mistakes">8. Refunds, cancellations and mistakes</h3>
+<ul>
+<li><strong>Refunds are made in the provider's dashboard</strong> (or in your giving system). CheckMate doesn't send money back. After a refund, untick <strong>Paid</strong> if the person no longer has a paid place.</li>
+<li><strong>Cancelling a registration doesn't refund it.</strong> Refund in the provider's dashboard first, then cancel.</li>
+<li><strong>A wrong tick</strong> can be unticked; both are in the Log with who did it.</li>
+<li><strong>Someone paid on the provider's page but shows Not paid</strong>: see <a href="#payments--troubleshooting">Troubleshooting</a>. If the provider shows the payment, tick <strong>Paid</strong> yourself.</li>
+</ul>
+<h3 id="payments--9-moving-the-site-or-removing-the-add-on">9. Moving the site or removing the add-on</h3>
+<ul>
+<li><strong>Moving to a new website</strong> with CheckMate's site transfer (see <a href="#admins--move-checkmate-to-a-new-website">Move CheckMate to a new website</a>) carries each activity's payment choice, price, link and note, the currency and the giving buttons. Provider keys never move: paste them again on the new site, and change the Stripe webhook address to the new site. Who has paid stays on the old site with the registrations; download the registrations CSV first.</li>
+<li><strong>Deactivating</strong> the add-on hides everything about payment; nothing is lost, and activating it again brings it all back.</li>
+<li><strong>Deleting</strong> the add-on (Plugins → Delete) removes its tables and settings for good: every activity's payment choice and every Paid record, and the provider keys. Download the registrations CSVs you want to keep first. CheckMate's own registrations are not touched.</li>
+</ul>
+<h3 id="payments--troubleshooting">Troubleshooting</h3>
+<div class="ck-scroll"><table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>Why, and what to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No <strong>Payment</strong> row on an activity</td>
+<td>The workspace's <strong>Registration</strong> module is off, or the add-on isn't active (<strong>Settings → Add-ons</strong>)</td>
+</tr>
+<tr>
+<td>A provider isn't offered on the activity</td>
+<td>It isn't <strong>Connected</strong>: a required key is missing in <strong>Settings → Payments</strong></td>
+</tr>
+<tr>
+<td>No Pay button for people</td>
+<td>With a provider: the activity has no <strong>Price per person</strong>. With a link: <strong>Payment page</strong> is empty. Or the registration is on the waitlist</td>
+</tr>
+<tr>
+<td>People see <strong>The payment page could not be opened</strong></td>
+<td>The provider refused to start the payment. The workspace <strong>Log</strong> has "<em>Provider</em> checkout for registration … could not start:" with the provider's reason. Usually a wrong or test key on a live site (or the reverse), the currency, or Sandbox ticked with live keys</td>
+</tr>
+<tr>
+<td>Someone paid but it still says Not paid</td>
+<td>Stripe (with the webhook) and Mollie confirm by themselves, and Braintree as it charges. Square, PayPal, Authorize.net and Razorpay confirm when the person comes back to the registration page, or the next time they open their confirmation link. <strong>PayPal</strong> only takes the money at that point, so if they closed the tab after approving, ask them to open their confirmation link soon: that finishes the payment. <strong>Authorize.net</strong> looks for the payment among the day's unsettled transactions, so ask them to come back the same day, and turn on the Transaction Details API. If the provider shows the payment, tick <strong>Paid</strong> yourself</td>
+</tr>
+<tr>
+<td>Stripe payments are only marked when people come back</td>
+<td>The webhook isn't set up, or its signing secret is wrong. Check the endpoint address and event in Stripe, and paste its signing secret again</td>
+</tr>
+<tr>
+<td>Coming back from the provider shows a sign-in page or an old page</td>
+<td>A caching plugin or Cloudflare is caching CheckMate pages. Exclude <code>/checkmate/</code> from the cache</td>
+</tr>
+<tr>
+<td>Mollie payments are not marked on a test site</td>
+<td>Mollie can't reach a local or <code>http://</code> site for its webhook. Payments are still checked when the person comes back</td>
+</tr>
+<tr>
+<td>The amount doesn't match what you expected</td>
+<td>The amount is <strong>Price per person</strong> times the people on the registration. Change the price before people register: a change doesn't alter what someone already paid</td>
+</tr>
+</tbody>
+</table></div></section>
 <section id="staff" class="ck-part"><h2 id="staff--running-check-in">Running check-in</h2>
 <p>For coordinators, staff and check-in volunteers. You use the CheckMate app on your phone or on a tablet; you never need wp-admin for check-in.</p>
 <p><strong>On this page:</strong> <a href="#staff--your-app">Your app</a> · <a href="#staff--the-coordinator-screen">The Coordinator screen</a> · <a href="#staff--checking-families-in">Checking families in</a> · <a href="#staff--whos-here">Who's here</a> · <a href="#staff--checking-children-out">Checking children out</a> · <a href="#staff--alerts-and-pickup-warnings">Alerts and pickup warnings</a> · <a href="#staff--your-own-shifts">Your own shifts</a> · <a href="#staff--quick-answers">Quick answers</a></p>
