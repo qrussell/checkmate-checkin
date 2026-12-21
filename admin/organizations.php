@@ -119,7 +119,7 @@ function chkm_handle_org() {
 			if ( ! $manager ) {
 				chkm_forbidden();
 			}
-			$user = chkm_find_user( (string) ( $post['user'] ?? '' ) );
+			$user = chkm_picked_user( $post, 'user' );
 			if ( ! $user ) {
 				chkm_org_redirect( $org_id, 'no_user' );
 			}
@@ -407,8 +407,16 @@ function chkm_render_org_edit( $org, $notice ) {
 	<?php if ( $manager ) : ?>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-inline-form">
 			<?php chkm_org_form_fields( 'add_admin', (int) $org->id ); ?>
-			<label for="chkm-org-admin"><?php esc_html_e( 'Username or email', 'checkmate-checkin' ); ?></label>
-			<input type="text" id="chkm-org-admin" name="user" class="regular-text" required autocomplete="off">
+			<label for="chkm-org-admin"><?php esc_html_e( 'Name, username or email', 'checkmate-checkin' ); ?></label>
+			<?php
+			chkm_user_picker(
+				array(
+					'id'    => 'chkm-org-admin',
+					'name'  => 'user',
+					'scope' => 'org_admin',
+				)
+			);
+			?>
 			<button type="submit" class="button"><?php esc_html_e( 'Add admin', 'checkmate-checkin' ); ?></button>
 		</form>
 
