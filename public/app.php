@@ -532,6 +532,7 @@ function chkm_render_app_page() {
 	nocache_headers();
 	header( 'X-Robots-Tag: noindex, nofollow', true );
 	header( 'Referrer-Policy: no-referrer', true );
+	chkm_frame_headers();
 	status_header( 200 );
 	$GLOBALS['chkm_in_app'] = true;
 	include CHKM_DIR . 'templates/app-page.php';

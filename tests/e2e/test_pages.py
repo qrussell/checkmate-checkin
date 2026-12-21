@@ -51,3 +51,17 @@ def test_app_screens_open(visitor, fx, user, kind, screens):
         assert response.status == 200, path
         assert v.page.locator('.chkm-app, .chkm-page, main').count() >= 1, path
         assert_clean(v, path)
+
+
+@pytest.mark.parametrize('user,path', [
+    (None, '/checkmate/{sunday_key}/'),
+    (None, '/checkmate/account/'),
+    ('maria', '/checkmate/app/'),
+])
+def test_checkmate_pages_refuse_other_sites_frames(visitor, fx, user, path):
+    v = visitor('phone', user=user)
+    response = v.page.goto(path.format(**fx))
+    assert response.status == 200, path
+    headers = response.all_headers()
+    assert "frame-ancestors 'self'" in headers.get('content-security-policy', ''), path
+    assert headers.get('x-frame-options', '').upper() == 'SAMEORIGIN', path

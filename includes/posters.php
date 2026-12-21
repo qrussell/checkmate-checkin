@@ -1618,6 +1618,7 @@ function chkm_poster_page( array $page ) {
 	nocache_headers();
 	header( 'Content-Type: text/html; charset=utf-8' );
 	header( 'Referrer-Policy: no-referrer' );
+	chkm_frame_headers();
 	?>
 <!DOCTYPE html>
 <html <?php language_attributes(); ?>>
