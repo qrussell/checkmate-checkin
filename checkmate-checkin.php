@@ -53,6 +53,7 @@ require_once CHKM_DIR . 'includes/accounts.php';
 require_once CHKM_DIR . 'includes/page-cache.php';
 require_once CHKM_DIR . 'includes/email-code.php';
 require_once CHKM_DIR . 'includes/users.php';
+require_once CHKM_DIR . 'includes/user-picker.php';
 require_once CHKM_DIR . 'includes/coparents.php';
 require_once CHKM_DIR . 'includes/stations.php';
 require_once CHKM_DIR . 'includes/handover.php';

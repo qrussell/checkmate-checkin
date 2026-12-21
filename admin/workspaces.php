@@ -267,7 +267,7 @@ function chkm_handle_workspace() {
 		$owner                   = $me;
 		$typed_owner             = trim( (string) ( $post['owner'] ?? '' ) );
 		if ( 'active' === $status && '' !== $typed_owner ) {
-			$found = chkm_find_user( $typed_owner );
+			$found = chkm_picked_user( $post, 'owner' );
 			if ( ! $found ) {
 				wp_safe_redirect(
 					chkm_workspaces_admin_url(
@@ -481,7 +481,7 @@ function chkm_handle_workspace() {
 			if ( ! chkm_oversees_workspace( $ws ) ) {
 				chkm_forbidden();
 			}
-			$user = chkm_find_user( (string) ( $post['owner'] ?? '' ) );
+			$user = chkm_picked_user( $post, 'owner' );
 			if ( ! $user ) {
 				chkm_workspace_redirect( $id, 'oversight', 'no_user' );
 			}
@@ -539,7 +539,7 @@ function chkm_handle_workspace() {
 			if ( ! chkm_can( 'assign_roles', $id ) ) {
 				chkm_forbidden();
 			}
-			$user = chkm_find_user( (string) ( $post['user'] ?? '' ) );
+			$user = chkm_picked_user( $post, 'user' );
 			if ( ! $user ) {
 				chkm_workspace_redirect( $id, 'people', 'no_user' );
 			}
@@ -1102,7 +1102,17 @@ function chkm_render_workspace_new() {
 				<tr>
 					<th scope="row"><label for="chkm-ws-owner"><?php esc_html_e( 'Owner', 'checkmate-checkin' ); ?></label></th>
 					<td>
-						<input type="text" id="chkm-ws-owner" name="owner" class="regular-text" autocomplete="off" placeholder="<?php esc_attr_e( 'Username or email (empty: you)', 'checkmate-checkin' ); ?>">
+						<?php
+						chkm_user_picker(
+							array(
+								'id'          => 'chkm-ws-owner',
+								'name'        => 'owner',
+								'scope'       => 'owner',
+								'required'    => false,
+								'placeholder' => __( 'Name, username or email (empty: you)', 'checkmate-checkin' ),
+							)
+						);
+						?>
 						<p class="description"><?php esc_html_e( 'The owner becomes its Workspace admin and runs it. They do not need to be a WordPress admin. If you set someone else, you see the workspace by name and status only.', 'checkmate-checkin' ); ?></p>
 					</td>
 				</tr>
@@ -1726,7 +1736,17 @@ function chkm_render_workspace_oversight_tab( $ws ) {
 	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-inline-form">
 		<?php chkm_workspace_form_fields( 'transfer', (int) $ws->id ); ?>
 		<label for="chkm-ws-new-owner" class="screen-reader-text"><?php esc_html_e( 'New owner', 'checkmate-checkin' ); ?></label>
-		<input type="text" id="chkm-ws-new-owner" name="owner" class="regular-text" autocomplete="off" required placeholder="<?php esc_attr_e( 'Username or email', 'checkmate-checkin' ); ?>">
+		<?php
+		chkm_user_picker(
+			array(
+				'id'          => 'chkm-ws-new-owner',
+				'name'        => 'owner',
+				'scope'       => 'transfer',
+				'workspace'   => (int) $ws->id,
+				'placeholder' => __( 'Name, username or email', 'checkmate-checkin' ),
+			)
+		);
+		?>
 		<button type="submit" class="button"><?php esc_html_e( 'Make owner', 'checkmate-checkin' ); ?></button>
 		<p class="description"><?php esc_html_e( 'The new owner becomes a Workspace admin. Everyone else keeps their role.', 'checkmate-checkin' ); ?></p>
 	</form>
@@ -1867,14 +1887,23 @@ function chkm_render_workspace_people_tab( $ws ) {
 	<h2><?php esc_html_e( 'Add a person', 'checkmate-checkin' ); ?></h2>
 	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="chkm-inline-form">
 		<?php chkm_workspace_form_fields( 'add_person', (int) $ws->id ); ?>
-		<label for="chkm-person"><?php esc_html_e( 'Username or email', 'checkmate-checkin' ); ?></label>
-		<input type="text" id="chkm-person" name="user" class="regular-text" required autocomplete="off">
+		<label for="chkm-person"><?php esc_html_e( 'Name, username or email', 'checkmate-checkin' ); ?></label>
+		<?php
+		chkm_user_picker(
+			array(
+				'id'        => 'chkm-person',
+				'name'      => 'user',
+				'scope'     => 'people',
+				'workspace' => (int) $ws->id,
+			)
+		);
+		?>
 		<?php chkm_render_role_select( $roles, 'member', 'aria-label="' . esc_attr__( 'Role', 'checkmate-checkin' ) . '"' ); ?>
 		<button type="submit" class="button button-primary"><?php esc_html_e( 'Add', 'checkmate-checkin' ); ?></button>
 		<?php if ( count( $roles ) < count( $all ) ) : ?>
 			<p class="description"><?php esc_html_e( 'You can hand out only roles whose permissions you hold yourself.', 'checkmate-checkin' ); ?></p>
 		<?php endif; ?>
-		<p class="description"><?php esc_html_e( 'For someone who already has an account on this site.', 'checkmate-checkin' ); ?></p>
+		<p class="description"><?php esc_html_e( 'For someone who already has an account on this site. Start typing and pick them from the list.', 'checkmate-checkin' ); ?></p>
 	</form>
 
 	<h2><?php esc_html_e( 'Invite by email', 'checkmate-checkin' ); ?></h2>

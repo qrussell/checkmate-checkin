@@ -1,0 +1,74 @@
+/* Suggestions under a "Name, username or email" box (includes/user-picker.php). */
+.chkm-user-picker {
+	position: relative;
+	display: inline-block;
+	flex: 1 1 220px;
+	max-width: 100%;
+}
+
+.chkm-user-picker > input[type="text"] {
+	width: 100%;
+	max-width: 100%;
+	box-sizing: border-box;
+}
+
+.chkm-user-picker-list {
+	position: absolute;
+	z-index: 1000;
+	top: calc(100% + 2px);
+	left: 0;
+	right: 0;
+	min-width: 240px;
+	max-height: 320px;
+	overflow-y: auto;
+	margin: 0;
+	padding: 4px 0;
+	list-style: none;
+	background: var(--chkm-card, #fff);
+	color: inherit;
+	border: 1px solid var(--chkm-line, #c3c4c7);
+	border-radius: 8px;
+	box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+}
+
+.chkm-user-picker-list[hidden] {
+	display: none;
+}
+
+.chkm-user-picker-list li {
+	display: block;
+	margin: 0;
+	padding: 8px 12px;
+	cursor: pointer;
+	line-height: 1.35;
+}
+
+.chkm-user-picker-list li[aria-selected="true"],
+.chkm-user-picker-list li:hover {
+	background: var(--chkm-primary-soft, #e8f0fd);
+}
+
+.chkm-user-picker-list .chkm-up-name {
+	display: block;
+	font-weight: 600;
+}
+
+.chkm-user-picker-list .chkm-up-detail,
+.chkm-user-picker-list .chkm-up-note {
+	display: block;
+	font-size: 0.875em;
+	opacity: 0.75;
+}
+
+.chkm-user-picker-list .chkm-up-note {
+	font-style: italic;
+}
+
+.chkm-user-picker-list .chkm-up-empty {
+	cursor: default;
+	opacity: 0.8;
+}
+
+.chkm-user-picker-list .chkm-up-empty:hover {
+	background: none;
+}
