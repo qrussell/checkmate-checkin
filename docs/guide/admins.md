@@ -155,7 +155,7 @@ Click **Add workspace**.
 ![Add workspace: name, owner and type](images/admin-workspace-new.png)
 
 1. Type a **Name**, such as "Kids Church".
-2. **Owner**: leave empty to own it yourself, or type the username or email of the person who will run it. The owner is always its Workspace admin. They do not need to be a WordPress admin.
+2. **Owner**: leave empty to own it yourself, or start typing the name, username or email of the person who will run it and pick them from the list. The owner is always its Workspace admin. They do not need to be a WordPress admin.
 3. Under **Start from**, pick a **ready-made program** (below) to get a workspace that works straight away, or a type under **Start empty, by kind**. Leave the name empty to use the ready-made program's name. Either way you can change everything later.
 
    #### Ready-made programs
@@ -218,7 +218,7 @@ Open the workspace's **People** tab.
 
 ![The People tab: add a person, invite by email, and the people in this workspace](images/admin-ws-people.png)
 
-- **Add a person**: type the username or email of someone who already has an account, choose a role and click **Add**.
+- **Add a person**: start typing the name, username or email of someone who already has an account and pick them from the list (at least two letters; at most 8 matches show), choose a role and click **Add**. Only site Administrators and CheckMate Managers see whole emails in the list; others see them partly hidden. People already in the workspace show their role.
 - **Invite by email**: for someone without an account. They get a link to create one (even when new accounts are invite only), and land in the workspace with the role you chose. Invites expire after 14 days.
 - **People in this workspace**: change a role with the drop-down and **Change**, or **Remove** someone. The owner cannot be removed.
 

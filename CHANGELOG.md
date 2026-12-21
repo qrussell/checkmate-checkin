@@ -4,6 +4,9 @@ All notable changes to CheckMate. Each version's section is published word for w
 
 ## Unreleased
 
+### New
+* **Pick people who already have an account.** When you add a person to a workspace (People tab, in the app or in wp-admin), choose a workspace's owner, transfer a workspace or add an organization admin, start typing a name, username or email and pick the person from the list, instead of remembering their exact username or email. Suggestions start after two letters and show at most 8 accounts, only to people who may add others there; people already in the workspace show their role. Site Administrators and CheckMate Managers see whole emails; a Workspace admin sees them partly hidden (m…@example.com). Typing a full username or email still works, also without JavaScript.
+
 ### Fixed
 * **Check for updates is back on the Plugins screen.** CheckMate's row has a **Check for updates** link again (it went away with the old GitHub updater in beta.22). It asks Cielo Cloud's license server right away instead of waiting up to 12 hours, then says whether a new version is available or CheckMate is up to date. It works without a license, and even when WordPress.org can't be reached. Add-ons can use `chkm_run_update_check()` and `chkm_update_check_notice()` for their own link.
 
