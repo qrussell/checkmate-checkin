@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: CheckMate 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/qrussell/checkmate-checkin/issues\n"
-"POT-Creation-Date: 2026-12-21T13:21:43+00:00\n"
+"POT-Creation-Date: 2026-12-21T17:03:37+00:00\n"
 "PO-Revision-Date: 2026-12-07 00:00+0000\n"
 "Last-Translator: CheckMate\n"
 "Language-Team: Spanish\n"
@@ -6338,6 +6338,38 @@ msgstr "¿Encontraste un problema o tienes una idea? <a href=\"%s\" target=\"_bl
 #: includes/license.php:150
 msgid "Get a free license"
 msgstr "Obtener una licencia gratis"
+
+#: includes/license.php:172
+msgid "Check for updates"
+msgstr "Buscar actualizaciones"
+
+#: includes/license.php:187
+msgid "Sorry, you are not allowed to update plugins."
+msgstr "Lo siento, no tienes permiso para actualizar plugins."
+
+#. translators: 1: plugin name, 2: new version number
+#: includes/license.php:252
+#, php-format
+msgid "%1$s %2$s is available. Use \"update now\" below."
+msgstr "%1$s %2$s está disponible. Usa «actualizar ahora» abajo."
+
+#. translators: 1: plugin name, 2: new version number, 3: why it can't be installed
+#: includes/license.php:257
+#, php-format
+msgid "%1$s %2$s is available. %3$s"
+msgstr "%1$s %2$s está disponible. %3$s"
+
+#. translators: %s: plugin name
+#: includes/license.php:261
+#, php-format
+msgid "%s could not reach the update server. Please try again later."
+msgstr "%s no pudo conectar con el servidor de actualizaciones. Inténtalo de nuevo más tarde."
+
+#. translators: 1: plugin name, 2: installed version number
+#: includes/license.php:266
+#, php-format
+msgid "%1$s is up to date (version %2$s)."
+msgstr "%1$s está al día (versión %2$s)."
 
 #: includes/mail.php:110
 msgid "QR code"

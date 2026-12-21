@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-21T13:22:04+00:00\n"
+"POT-Creation-Date: 2026-12-21T17:03:37+00:00\n"
 "Project-Id-Version: CheckMate 0.1.0-beta.22\n"
 "Report-Msgid-Bugs-To: https://github.com/qrussell/checkmate-checkin/issues\n"
 "X-Domain: checkmate-checkin\n"
@@ -6810,6 +6810,38 @@ msgstr ""
 
 #: includes/license.php:150
 msgid "Get a free license"
+msgstr ""
+
+#: includes/license.php:172
+msgid "Check for updates"
+msgstr ""
+
+#: includes/license.php:187
+msgid "Sorry, you are not allowed to update plugins."
+msgstr ""
+
+#. translators: 1: plugin name, 2: new version number
+#: includes/license.php:252
+#, php-format
+msgid "%1$s %2$s is available. Use \"update now\" below."
+msgstr ""
+
+#. translators: 1: plugin name, 2: new version number, 3: why it can't be installed
+#: includes/license.php:257
+#, php-format
+msgid "%1$s %2$s is available. %3$s"
+msgstr ""
+
+#. translators: %s: plugin name
+#: includes/license.php:261
+#, php-format
+msgid "%s could not reach the update server. Please try again later."
+msgstr ""
+
+#. translators: 1: plugin name, 2: installed version number
+#: includes/license.php:266
+#, php-format
+msgid "%1$s is up to date (version %2$s)."
 msgstr ""
 
 #: includes/mail.php:110
