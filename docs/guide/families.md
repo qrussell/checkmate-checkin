@@ -71,7 +71,7 @@ Open **Household** in the app. Your household is shared by every program at your
 
 <img src="images/member-household.png" alt="My household: the family code and the parents who keep it" width="300">
 
-- **Family code**: a 6-character code that checks your household in when you are not signed in. Share it only with people you trust to check your family in. **Make a new code** replaces it, for example if it was shared too widely.
+- **Family code**: a 6-character code that checks your household in when you are not signed in. Share it only with people you trust to check your family in. **Make a new code** replaces it, for example if it was shared too widely. The old code stops working right away, and your household's other parents get the new code by email.
 - **Parents**: who keeps the household. See [Share your household with another parent](#share-your-household-with-another-parent) below.
 - **People**: tap a name to edit them, or **+ Add a person** for someone new.
 

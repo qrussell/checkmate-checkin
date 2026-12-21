@@ -103,7 +103,9 @@ function chkm_handle_admin_household() {
 			$done( $id, 'owner_set' );
 			break;
 		case 'new_code':
-			chkm_regenerate_household_code( $id );
+			if ( chkm_regenerate_household_code( $id ) ) {
+				chkm_family_code_changed( $id, 'admin' );
+			}
 			$done( $id, 'new_code' );
 			break;
 		case 'save_members':
@@ -583,9 +585,33 @@ function chkm_render_household_edit( $household, $notice ) {
 	<h2><?php esc_html_e( 'Family code', 'checkmate-checkin' ); ?></h2>
 	<p><code class="chkm-big-code"><?php echo esc_html( $household->household_code ); ?></code></p>
 	<?php chkm_admin_household_form( 'new_code', $id ); ?>
-		<button type="submit" class="button button-link-delete" onclick="return window.confirm(this.getAttribute('data-confirm'));" data-confirm="<?php esc_attr_e( 'Make a new family code? The old code stops working.', 'checkmate-checkin' ); ?>"><?php esc_html_e( 'Make a new code', 'checkmate-checkin' ); ?></button>
+		<button type="submit" class="button button-link-delete" onclick="return window.confirm(this.getAttribute('data-confirm'));" data-confirm="<?php esc_attr_e( 'Make a new family code? The old code stops working, and the family\'s parents get the new code by email.', 'checkmate-checkin' ); ?>"><?php esc_html_e( 'Make a new code', 'checkmate-checkin' ); ?></button>
 		<span class="description"><?php esc_html_e( 'Use this if the code was shared with someone who should not have it.', 'checkmate-checkin' ); ?></span>
 	</form>
+	<?php $changes = chkm_family_code_history( $id ); ?>
+	<?php if ( $changes ) : ?>
+		<h3><?php esc_html_e( 'Code changes', 'checkmate-checkin' ); ?></h3>
+		<ul class="chkm-code-changes">
+			<?php foreach ( $changes as $change ) : ?>
+				<?php
+				$details = json_decode( (string) $change->details, true );
+				$who     = '' !== (string) $change->display_name ? $change->display_name : __( 'Someone', 'checkmate-checkin' );
+				$when    = wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), strtotime( $change->created_at . ' UTC' ) );
+				?>
+				<li>
+				<?php
+				echo esc_html(
+					'admin' === ( $details['by'] ?? '' )
+						/* translators: 1: date and time, 2: person's name */
+						? sprintf( __( '%1$s: %2$s made a new code here in wp-admin', 'checkmate-checkin' ), $when, $who )
+						/* translators: 1: date and time, 2: parent's name */
+						: sprintf( __( '%1$s: %2$s made a new code from My household', 'checkmate-checkin' ), $when, $who )
+				);
+				?>
+				</li>
+			<?php endforeach; ?>
+		</ul>
+	<?php endif; ?>
 	<?php
 }
 

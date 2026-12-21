@@ -3147,7 +3147,9 @@ function chkm_handle_household() {
 			$done( 'saved' );
 			break;
 		case 'new_code':
-			chkm_regenerate_household_code( $household->id );
+			if ( chkm_regenerate_household_code( $household->id ) ) {
+				chkm_family_code_changed( (int) $household->id, 'family' );
+			}
 			$done( 'new_code' );
 			break;
 		case 'add_member':
@@ -3407,7 +3409,7 @@ function chkm_render_household_manager( $return_url ) {
 		<p class="chkm-code"><?php echo esc_html( $household->household_code ); ?></p>
 		<?php chkm_hint( __( 'Type this at check-in when you are not signed in. Share it only with people you trust to check your household in.', 'checkmate-checkin' ) ); ?>
 		<?php $form( 'new_code', 'chkm-inline' ); ?>
-			<button type="submit" class="chkm-small-button" onclick="return window.confirm(this.getAttribute('data-confirm'));" data-confirm="<?php esc_attr_e( 'Make a new family code? The old one stops working.', 'checkmate-checkin' ); ?>"><?php esc_html_e( 'Make a new code', 'checkmate-checkin' ); ?></button>
+			<button type="submit" class="chkm-small-button" onclick="return window.confirm(this.getAttribute('data-confirm'));" data-confirm="<?php esc_attr_e( 'Make a new family code? The old one stops working, and your family\'s other parents get the new code by email.', 'checkmate-checkin' ); ?>"><?php esc_html_e( 'Make a new code', 'checkmate-checkin' ); ?></button>
 		</form>
 	</div>
 

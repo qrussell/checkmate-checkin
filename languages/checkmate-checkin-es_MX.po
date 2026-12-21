@@ -12781,3 +12781,60 @@ msgstr "Abre el menú del navegador (⋮) y toca \"Instalar app\" o \"Agregar a 
 
 #~ msgid "This workspace has activities, so it was kept. Archive it instead."
 #~ msgstr "Este espacio de trabajo tiene actividades, así que se ha conservado. Archívalo."
+
+#: admin/households.php
+msgid ""
+"Make a new family code? The old code stops working, and the family's parents "
+"get the new code by email."
+msgstr ""
+"¿Crear un código familiar nuevo? El código anterior deja de funcionar y los "
+"padres de la familia reciben el código nuevo por correo electrónico."
+
+#: public/checkin.php
+msgid ""
+"Make a new family code? The old one stops working, and your family's other "
+"parents get the new code by email."
+msgstr ""
+"¿Crear un código familiar nuevo? El anterior deja de funcionar y los otros "
+"padres de tu familia reciben el código nuevo por correo electrónico."
+
+#: admin/households.php
+msgid "Code changes"
+msgstr "Cambios de código"
+
+#. translators: 1: date and time, 2: person's name
+#: admin/households.php
+#, php-format
+msgid "%1$s: %2$s made a new code here in wp-admin"
+msgstr "%1$s: %2$s creó un código nuevo aquí en wp-admin"
+
+#. translators: 1: date and time, 2: parent's name
+#: admin/households.php
+#, php-format
+msgid "%1$s: %2$s made a new code from My household"
+msgstr "%1$s: %2$s creó un código nuevo desde Mi familia"
+
+#. translators: %s: organization name
+#: includes/family-codes.php
+#, php-format
+msgid "Your family code for %s has changed"
+msgstr "Tu código familiar de %s cambió"
+
+#. translators: %s: name of the parent who made the new code
+#: includes/family-codes.php
+#, php-format
+msgid ""
+"%s made a new family code for your family. The old code no longer works."
+msgstr ""
+"%s creó un código familiar nuevo para tu familia. El código anterior ya no "
+"funciona."
+
+#. translators: %s: organization name
+#: includes/family-codes.php
+#, php-format
+msgid ""
+"An organizer at %s made a new family code for your family. The old code no "
+"longer works."
+msgstr ""
+"Un organizador de %s creó un código familiar nuevo para tu familia. El código"
+" anterior ya no funciona."

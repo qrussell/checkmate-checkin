@@ -13183,3 +13183,52 @@ msgstr ""
 #: templates/install-banner.php:44
 msgid "Open your browser menu (⋮) and tap \"Install app\" or \"Add to Home screen\"."
 msgstr ""
+
+#: admin/households.php
+msgid ""
+"Make a new family code? The old code stops working, and the family's parents "
+"get the new code by email."
+msgstr ""
+
+#: public/checkin.php
+msgid ""
+"Make a new family code? The old one stops working, and your family's other "
+"parents get the new code by email."
+msgstr ""
+
+#: admin/households.php
+msgid "Code changes"
+msgstr ""
+
+#. translators: 1: date and time, 2: person's name
+#: admin/households.php
+#, php-format
+msgid "%1$s: %2$s made a new code here in wp-admin"
+msgstr ""
+
+#. translators: 1: date and time, 2: parent's name
+#: admin/households.php
+#, php-format
+msgid "%1$s: %2$s made a new code from My household"
+msgstr ""
+
+#. translators: %s: organization name
+#: includes/family-codes.php
+#, php-format
+msgid "Your family code for %s has changed"
+msgstr ""
+
+#. translators: %s: name of the parent who made the new code
+#: includes/family-codes.php
+#, php-format
+msgid ""
+"%s made a new family code for your family. The old code no longer works."
+msgstr ""
+
+#. translators: %s: organization name
+#: includes/family-codes.php
+#, php-format
+msgid ""
+"An organizer at %s made a new family code for your family. The old code no "
+"longer works."
+msgstr ""
