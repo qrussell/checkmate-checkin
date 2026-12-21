@@ -2,6 +2,11 @@
 
 All notable changes to CheckMate. Each version's section is published word for word as the release notes on GitLab and GitHub.
 
+## Unreleased
+
+### Fixed
+* **Check for updates is back on the Plugins screen.** CheckMate's row has a **Check for updates** link again (it went away with the old GitHub updater in beta.22). It asks Cielo Cloud's license server right away instead of waiting up to 12 hours, then says whether a new version is available or CheckMate is up to date. It works without a license, and even when WordPress.org can't be reached. Add-ons can use `chkm_run_update_check()` and `chkm_update_check_notice()` for their own link.
+
 ## 0.1.0-beta.22 (2026-12-19)
 
 **The twenty-second preview of CheckMate 0.1.0**: a leaner core with add-ons. Payments now live in the separate **CheckMate Payments** add-on, CheckMate lists its add-ons under Settings → **Add-ons**, and an optional free license links your site to Cielo Cloud for security notices. Updates now come through Cielo Cloud's license server. Try it on a test or staging site before you rely on it, or try it in your browser first with the demo at https://checkmate.cielocloud.org. Install it from Plugins → Add New Plugin → Upload Plugin with the `checkmate-checkin.zip` below, or over an earlier preview the same way (WordPress offers to replace the installed version). Sites running a preview are offered 0.1.0 as an update when it is released.

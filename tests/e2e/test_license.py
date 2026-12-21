@@ -191,3 +191,26 @@ def test_only_administrators_can_use_the_license_form(visitor, base_url):
             return r.status;
         }""", base_url + '/wp-admin/admin-post.php')
     assert status == 403
+
+
+def test_check_for_updates_link(visitor):
+    v = visitor('desktop', user='admin')
+    v.go('/wp-admin/plugins.php')
+    row = 'tr[data-plugin="checkmate-checkin/checkmate-checkin.php"]'
+    link = v.page.locator(row + ' a', has_text='Check for updates')
+    assert link.count() == 1
+    # Without a license CheckMate still updates: the newer beta is offered with a download.
+    link.click()
+    v.page.wait_for_load_state()
+    assert 'chkm_update_check=update' in v.page.url
+    assert 'CheckMate 9.9.10-beta.1 is available.' in v.text()
+    assert any(c['action'] == 'update' for c in calls() if c['host'] != 'github')
+    # The store says nothing for sites without a license: up to date.
+    v.go('/wp-admin/plugins.php?chkm_update_check=none')
+    assert 'CheckMate is up to date' in v.text()
+
+
+def test_check_for_updates_needs_update_rights(visitor, base_url):
+    v = visitor('desktop', user='jordan')
+    v.go('/wp-admin/plugins.php?chkm_check_for_updates=1')
+    assert 'not allowed' in v.text()

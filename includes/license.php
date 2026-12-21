@@ -151,3 +151,122 @@ function chkm_license_action_link( $links ) {
 	}
 	return $links;
 }
+
+/* ---------- Plugins screen: Check for updates ---------- */
+
+add_filter( 'plugin_row_meta', 'chkm_check_for_updates_link', 10, 2 );
+
+/**
+ * "Check for updates" on CheckMate's Plugins row. WordPress asks the license
+ * server only every 12 hours; this asks right away.
+ *
+ * @param array  $links The row's meta links.
+ * @param string $file  The plugin file of the row.
+ * @return array
+ */
+function chkm_check_for_updates_link( $links, $file ) {
+	if ( plugin_basename( CHKM_FILE ) !== $file || ! current_user_can( 'update_plugins' ) ) {
+		return $links;
+	}
+	$url     = wp_nonce_url( self_admin_url( 'plugins.php?chkm_check_for_updates=1' ), 'chkm_check_for_updates' );
+	$links[] = '<a href="' . esc_url( $url ) . '">' . esc_html__( 'Check for updates', 'checkmate-checkin' ) . '</a>';
+	return $links;
+}
+
+add_action( 'admin_init', 'chkm_handle_check_for_updates' );
+
+/**
+ * Runs the check: asks the license server (and GitHub, where it points) again,
+ * refreshes WordPress's update list and comes back to Plugins with a notice.
+ */
+function chkm_handle_check_for_updates() {
+	if ( empty( $_GET['chkm_check_for_updates'] ) ) {
+		return;
+	}
+	if ( ! current_user_can( 'update_plugins' ) ) {
+		wp_die( esc_html__( 'Sorry, you are not allowed to update plugins.', 'checkmate-checkin' ), 403 );
+	}
+	check_admin_referer( 'chkm_check_for_updates' );
+
+	$result = chkm_run_update_check( chkm_license_client(), CHKM_FILE );
+	wp_safe_redirect( add_query_arg( 'chkm_update_check', $result, self_admin_url( 'plugins.php' ) ) );
+	exit;
+}
+
+/**
+ * Asks a license client for a fresh answer and refreshes WordPress's update
+ * list for one plugin. Add-ons use it for their own Check for updates link.
+ *
+ * @param CHKM_License_Client|object $client The plugin's license client.
+ * @param string                     $file   The plugin's main file.
+ * @return string update (can install), notactive (newer version, no download), none (up to date) or error.
+ */
+function chkm_run_update_check( $client, $file ) {
+	$basename = plugin_basename( $file );
+	$release  = $client->latest( true );
+	delete_site_transient( 'update_plugins' );
+	wp_update_plugins();
+	$updates = get_site_transient( 'update_plugins' );
+	if ( ! is_object( $updates ) || empty( $updates->checked[ $basename ] ) ) {
+		// WordPress saves nothing when api.wordpress.org can't be reached. Save
+		// this plugin's entry anyway; the license client adds the update to it.
+		$header                = get_file_data( $file, array( 'Version' => 'Version' ) );
+		$updates               = is_object( $updates ) ? $updates : new stdClass();
+		$updates->last_checked = time();
+		$updates->checked      = array_merge( isset( $updates->checked ) ? (array) $updates->checked : array(), array( $basename => $header['Version'] ) );
+		set_site_transient( 'update_plugins', $updates );
+		$updates = get_site_transient( 'update_plugins' );
+	}
+	if ( is_object( $updates ) && isset( $updates->response[ $basename ] ) ) {
+		return empty( $updates->response[ $basename ]->package ) ? 'notactive' : 'update';
+	}
+	return null === $release ? 'error' : 'none';
+}
+
+add_action( 'admin_notices', 'chkm_check_for_updates_notice' );
+add_action( 'network_admin_notices', 'chkm_check_for_updates_notice' );
+
+/** The notice after Check for updates. */
+function chkm_check_for_updates_notice() {
+	if ( empty( $_GET['chkm_update_check'] ) || ! current_user_can( 'update_plugins' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only picks which notice to show.
+		return;
+	}
+	$result = sanitize_key( wp_unslash( $_GET['chkm_update_check'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	chkm_update_check_notice( $result, chkm_license_client(), CHKM_FILE, 'CheckMate' );
+}
+
+/**
+ * Prints the notice for one plugin's update check.
+ *
+ * @param string                     $result What chkm_run_update_check() found.
+ * @param CHKM_License_Client|object $client The plugin's license client.
+ * @param string                     $file   The plugin's main file.
+ * @param string                     $name   The plugin's name.
+ */
+function chkm_update_check_notice( $result, $client, $file, $name ) {
+	$updates = get_site_transient( 'update_plugins' );
+	$base    = plugin_basename( $file );
+	$version = isset( $updates->response[ $base ]->new_version ) ? (string) $updates->response[ $base ]->new_version : '';
+	if ( 'update' === $result ) {
+		/* translators: 1: plugin name, 2: new version number */
+		$message = sprintf( __( '%1$s %2$s is available. Use "update now" below.', 'checkmate-checkin' ), $name, $version );
+		$class   = 'notice-warning';
+	} elseif ( 'notactive' === $result ) {
+		$status = $client->is_active() ? 'no_updates' : $client->get()['status'];
+		/* translators: 1: plugin name, 2: new version number, 3: why it can't be installed */
+		$message = sprintf( __( '%1$s %2$s is available. %3$s', 'checkmate-checkin' ), $name, $version, $client->status_text( $status ) );
+		$class   = 'notice-warning';
+	} elseif ( 'error' === $result ) {
+		/* translators: %s: plugin name */
+		$message = sprintf( __( '%s could not reach the update server. Please try again later.', 'checkmate-checkin' ), $name );
+		$class   = 'notice-error';
+	} elseif ( 'none' === $result ) {
+		$header = get_file_data( $file, array( 'Version' => 'Version' ) );
+		/* translators: 1: plugin name, 2: installed version number */
+		$message = sprintf( __( '%1$s is up to date (version %2$s).', 'checkmate-checkin' ), $name, $header['Version'] );
+		$class   = 'notice-success';
+	} else {
+		return;
+	}
+	echo '<div class="notice ' . esc_attr( $class ) . ' is-dismissible"><p>' . esc_html( $message ) . '</p></div>';
+}
