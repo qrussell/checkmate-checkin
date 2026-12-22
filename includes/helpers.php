@@ -235,3 +235,28 @@ function chkm_text_or_sample( array $post, $field, $box, $sample ) {
 	$text = (string) ( $post[ $field ] ?? '' );
 	return ( '' === trim( $text ) && ! empty( $post[ $box ] ) ) ? $sample : $text;
 }
+
+/**
+ * Keep CheckMate's own pages out of other sites' frames, so a hostile page
+ * can't show them invisibly and trick a signed-in person into tapping
+ * Check out or Urgent message (clickjacking). The site's own pages may still
+ * frame them.
+ */
+function chkm_frame_headers() {
+	if ( headers_sent() ) {
+		return;
+	}
+	/**
+	 * Filters the frame-ancestors sources allowed to show CheckMate's pages
+	 * in a frame. Default "'self'". Add an origin, such as
+	 * "'self' https://app.example.org", only for a wrapper you trust.
+	 *
+	 * @param string $sources Space-separated CSP sources.
+	 */
+	$sources = trim( (string) apply_filters( 'chkm_frame_ancestors', "'self'" ) );
+	$sources = '' !== $sources ? preg_replace( '/[^A-Za-z0-9\'*:\/.\- ]/', '', $sources ) : "'self'";
+	header( 'Content-Security-Policy: frame-ancestors ' . $sources, false );
+	if ( "'self'" === $sources ) {
+		header( 'X-Frame-Options: SAMEORIGIN', true );
+	}
+}

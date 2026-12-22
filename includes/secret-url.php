@@ -154,6 +154,7 @@ function chkm_secret_page_headers() {
 	nocache_headers();
 	header( 'X-Robots-Tag: noindex, nofollow', true );
 	header( 'Referrer-Policy: no-referrer', true );
+	chkm_frame_headers();
 	status_header( 200 );
 }
 

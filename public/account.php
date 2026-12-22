@@ -68,6 +68,7 @@ function chkm_maybe_render_account_page() {
 	nocache_headers();
 	header( 'X-Robots-Tag: noindex, nofollow', true );
 	header( 'Referrer-Policy: no-referrer', true );
+	chkm_frame_headers();
 	status_header( 200 );
 	include CHKM_DIR . 'templates/account-page.php';
 	exit;

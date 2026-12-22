@@ -27,6 +27,7 @@
 /playground      export-ignore
 /build-zip.ps1   export-ignore
 /CHANGELOG.md    export-ignore
+/SECURITY.md     export-ignore
 /release-notes   export-ignore
 /readme.md       export-ignore
 /README.md       export-ignore

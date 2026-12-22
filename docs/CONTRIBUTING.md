@@ -37,6 +37,8 @@ Describe the problem before the solution: who needs it (coordinator, parent, gue
 
 Do **not** open a public issue for anything that could expose people's data or let someone check a child out without permission.
 
+See the [security policy](../SECURITY.md) for how reports are handled.
+
 - On GitLab, open a new issue and tick **This issue is confidential** before submitting. Only the maintainers can see it.
 - On GitHub, use **Security, Report a vulnerability** on the repository, if it is offered.
 
