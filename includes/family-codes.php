@@ -260,16 +260,20 @@ function chkm_code_email_recipients( $household ) {
 /**
  * Email one family its current code.
  *
- * @param int    $household_id Family.
- * @param string $reason       refresh or import.
+ * @param int      $household_id Family.
+ * @param string   $reason       refresh, import, family (a parent made a new
+ *                               code) or admin (an admin did).
+ * @param string[] $skip         Addresses not to email, such as the person
+ *                               who made the change.
  * @return bool Sent to at least one address.
  */
-function chkm_send_code_email( $household_id, $reason ) {
+function chkm_send_code_email( $household_id, $reason, array $skip = array() ) {
 	$household = chkm_get_household( $household_id );
 	if ( ! $household || ! empty( $household->practice_ws ) ) {
 		return false;
 	}
-	$to = chkm_code_email_recipients( $household );
+	$skip = array_map( 'strtolower', $skip );
+	$to   = array_values( array_diff( chkm_code_email_recipients( $household ), $skip ) );
 	if ( ! $to ) {
 		return false;
 	}
@@ -280,6 +284,17 @@ function chkm_send_code_email( $household_id, $reason ) {
 		$subject = sprintf( __( '%s has moved check-in to a new website', 'checkmate-checkin' ), $org );
 		/* translators: %s: organization name */
 		$intro = sprintf( __( '%s now checks people in on a new website. Your family has a new family code there, and the old one no longer works.', 'checkmate-checkin' ), $org );
+	} elseif ( 'family' === $reason || 'admin' === $reason ) {
+		/* translators: %s: organization name */
+		$subject = sprintf( __( 'Your family code for %s has changed', 'checkmate-checkin' ), $org );
+		$who     = wp_get_current_user();
+		if ( 'family' === $reason && $who->exists() ) {
+			/* translators: %s: name of the parent who made the new code */
+			$intro = sprintf( __( '%s made a new family code for your family. The old code no longer works.', 'checkmate-checkin' ), $who->display_name );
+		} else {
+			/* translators: %s: organization name */
+			$intro = sprintf( __( 'An organizer at %s made a new family code for your family. The old code no longer works.', 'checkmate-checkin' ), $org );
+		}
 	} else {
 		/* translators: %s: organization name */
 		$subject = sprintf( __( 'Your new family code for %s', 'checkmate-checkin' ), $org );
@@ -297,6 +312,36 @@ function chkm_send_code_email( $household_id, $reason ) {
 		$lines[] = __( 'To sign in on the new website, use your email address: we will email you a code, or you can continue with Google. Your old password does not move over. If you added the app to your home screen, add it again from the link above.', 'checkmate-checkin' );
 	}
 	return chkm_mail( $to, $subject, implode( "\n\n", $lines ) );
+}
+
+/**
+ * A person made a new family code by hand: log it and tell the family's other
+ * parents. The person who made it is not emailed: they see the new code.
+ *
+ * @param int    $household_id Family.
+ * @param string $by           family (a parent, from My household) or admin (wp-admin People).
+ * @return bool Emailed at least one address.
+ */
+function chkm_family_code_changed( $household_id, $by ) {
+	$by = 'admin' === $by ? 'admin' : 'family';
+	chkm_log( 'family_code_changed', null, 'household', (int) $household_id, array( 'by' => $by ) );
+	$me = wp_get_current_user();
+	return chkm_send_code_email( (int) $household_id, $by, $me->exists() ? array( $me->user_email ) : array() );
+}
+
+/**
+ * A family's code changes made by hand, newest first.
+ *
+ * @param int $household_id Family.
+ * @param int $limit        Most rows.
+ * @return object[] Log rows with the acting user's display_name.
+ */
+function chkm_family_code_history( $household_id, $limit = 5 ) {
+	global $wpdb;
+	$table = chkm_table( 'audit_log' );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names from chkm_table() and $wpdb.
+	$sql = $wpdb->prepare( "SELECT l.*, u.display_name FROM {$table} l LEFT JOIN {$wpdb->users} u ON u.ID = l.user_id WHERE l.action = 'family_code_changed' AND l.object_type = 'household' AND l.object_id = %d ORDER BY l.id DESC LIMIT %d", absint( $household_id ), max( 1, min( 50, absint( $limit ) ) ) );
+	return (array) $wpdb->get_results( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- prepared above.
 }
 
 add_action( 'chkm_send_code_emails', 'chkm_send_queued_code_emails' );
