@@ -1229,7 +1229,7 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <td><strong>Stripe</strong></td>
 <td><strong>Secret key</strong>; <strong>Webhook signing secret</strong> (recommended)</td>
 <td>Stripe Dashboard → <strong>Developers → API keys</strong>. A restricted key works if it can write Checkout Sessions. Test keys start with <code>sk_test_</code> (Stripe has no Sandbox tick; the key decides)</td>
-<td><strong>Developers → Webhooks → Add endpoint</strong>: the address shown under the box (<code>https://&lt;your site&gt;/wp-json/checkmate-payments/v1/stripe</code>), event <code>checkout.session.completed</code>; then paste its signing secret</td>
+<td><strong>Developers → Webhooks → Add endpoint</strong>: the address shown under the box (<code>https://&lt;your site&gt;/wp-json/checkmate-payments/v1/stripe</code>), events <code>checkout.session.completed</code>, <code>charge.refunded</code>, <code>charge.dispute.created</code> and <code>charge.dispute.closed</code>; then paste its signing secret</td>
 </tr>
 <tr>
 <td><strong>PayPal</strong></td>
@@ -1321,7 +1321,13 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 </ol>
 <h3 id="payments--8-refunds-cancellations-and-mistakes">8. Refunds, cancellations and mistakes</h3>
 <ul>
-<li><strong>Refunds are made in the provider's dashboard</strong> (or in your giving system). CheckMate doesn't send money back. After a refund, untick <strong>Paid</strong> if the person no longer has a paid place.</li>
+<li><strong>Refunds are made in the provider's dashboard</strong> (or in your giving system). CheckMate doesn't send money back.</li>
+<li><strong>CheckMate notices refunds and chargebacks</strong> of online payments by itself (CheckMate Payments 0.1.0-beta.2 and later). Stripe tells your site at once through its webhook (with the <code>charge.*</code> events below), Mollie through its own; PayPal, Square and Razorpay are checked once a day for payments from the last four months.</li>
+<li>A <strong>full refund</strong> marks the registration not paid. The person's registration page says the payment was refunded instead of offering to pay again, the <strong>Paid</strong> column says so, and the Log has an entry.</li>
+<li>A <strong>part refund</strong> leaves it paid and shows the amount refunded, on the page, under <strong>Paid</strong> and in the CSV's <strong>Refunded</strong> column.</li>
+<li>A <strong>chargeback</strong> (the card holder disputes the payment with their bank) marks it not paid while the dispute is open. If you win it, it is paid again; if you lose it, it stays not paid.</li>
+<li>With <strong>Authorize.net, Braintree, giving buttons and payment links</strong>, untick <strong>Paid</strong> yourself after a refund if the person no longer has a paid place.</li>
+<li>If you let someone keep their place after a refund (a scholarship, say), tick <strong>Paid</strong> again: that clears the refund note.</li>
 <li><strong>Cancelling a registration doesn't refund it.</strong> Refund in the provider's dashboard first, then cancel.</li>
 <li><strong>A wrong tick</strong> can be unticked; both are in the Log with who did it.</li>
 <li><strong>Someone paid on the provider's page but shows Not paid</strong>: see <a href="#payments--troubleshooting">Troubleshooting</a>. If the provider shows the payment, tick <strong>Paid</strong> yourself.</li>
@@ -1363,7 +1369,7 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 </tr>
 <tr>
 <td>Stripe payments are only marked when people come back</td>
-<td>The webhook isn't set up, or its signing secret is wrong. Check the endpoint address and event in Stripe, and paste its signing secret again</td>
+<td>The webhook isn't set up, or its signing secret is wrong. Check the endpoint address and events in Stripe, and paste its signing secret again</td>
 </tr>
 <tr>
 <td>Coming back from the provider shows a sign-in page or an old page</td>
