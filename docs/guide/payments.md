@@ -98,7 +98,7 @@ How the key boxes behave:
 
 | Provider | Paste into CheckMate | Where to find it | Also do this |
 |---|---|---|---|
-| **Stripe** | **Secret key**; **Webhook signing secret** (recommended) | Stripe Dashboard → **Developers → API keys**. A restricted key works if it can write Checkout Sessions. Test keys start with `sk_test_` (Stripe has no Sandbox tick; the key decides) | **Developers → Webhooks → Add endpoint**: the address shown under the box (`https://<your site>/wp-json/checkmate-payments/v1/stripe`), event `checkout.session.completed`; then paste its signing secret |
+| **Stripe** | **Secret key**; **Webhook signing secret** (recommended) | Stripe Dashboard → **Developers → API keys**. A restricted key works if it can write Checkout Sessions. Test keys start with `sk_test_` (Stripe has no Sandbox tick; the key decides) | **Developers → Webhooks → Add endpoint**: the address shown under the box (`https://<your site>/wp-json/checkmate-payments/v1/stripe`), events `checkout.session.completed`, `charge.refunded`, `charge.dispute.created` and `charge.dispute.closed`; then paste its signing secret |
 | **PayPal** | **Client ID**, **Secret** | developer.paypal.com → **Apps & Credentials** → **Create App** (needs a PayPal Business account) | Tick **Sandbox** with sandbox app credentials |
 | **Square** | **Access token**, **Location ID** | Square Developer Console → your application → **Credentials**, and **Locations**. Payments go to that location | Tick **Sandbox** with the Sandbox access token |
 | **Authorize.net** | **API Login ID**, **Transaction key** | Merchant Interface → **Account → Settings → API Credentials & Keys** | Turn on **Account → Settings → Transaction Details API**, or payments can't be confirmed. Tick **Sandbox** for a sandbox account |
@@ -163,7 +163,13 @@ A registration is marked paid online only when the provider confirms **the full 
 
 ## 8. Refunds, cancellations and mistakes
 
-- **Refunds are made in the provider's dashboard** (or in your giving system). CheckMate doesn't send money back. After a refund, untick **Paid** if the person no longer has a paid place.
+- **Refunds are made in the provider's dashboard** (or in your giving system). CheckMate doesn't send money back.
+- **CheckMate notices refunds and chargebacks** of online payments by itself (CheckMate Payments 0.1.0-beta.2 and later). Stripe tells your site at once through its webhook (with the `charge.*` events below), Mollie through its own; PayPal, Square and Razorpay are checked once a day for payments from the last four months.
+  - A **full refund** marks the registration not paid. The person's registration page says the payment was refunded instead of offering to pay again, the **Paid** column says so, and the Log has an entry.
+  - A **part refund** leaves it paid and shows the amount refunded, on the page, under **Paid** and in the CSV's **Refunded** column.
+  - A **chargeback** (the card holder disputes the payment with their bank) marks it not paid while the dispute is open. If you win it, it is paid again; if you lose it, it stays not paid.
+  - With **Authorize.net, Braintree, giving buttons and payment links**, untick **Paid** yourself after a refund if the person no longer has a paid place.
+  - If you let someone keep their place after a refund (a scholarship, say), tick **Paid** again: that clears the refund note.
 - **Cancelling a registration doesn't refund it.** Refund in the provider's dashboard first, then cancel.
 - **A wrong tick** can be unticked; both are in the Log with who did it.
 - **Someone paid on the provider's page but shows Not paid**: see [Troubleshooting](#troubleshooting). If the provider shows the payment, tick **Paid** yourself.
@@ -183,7 +189,7 @@ A registration is marked paid online only when the provider confirms **the full 
 | No Pay button for people | With a provider: the activity has no **Price per person**. With a link: **Payment page** is empty. Or the registration is on the waitlist |
 | People see **The payment page could not be opened** | The provider refused to start the payment. The workspace **Log** has "*Provider* checkout for registration … could not start:" with the provider's reason. Usually a wrong or test key on a live site (or the reverse), the currency, or Sandbox ticked with live keys |
 | Someone paid but it still says Not paid | Stripe (with the webhook) and Mollie confirm by themselves, and Braintree as it charges. Square, PayPal, Authorize.net and Razorpay confirm when the person comes back to the registration page, or the next time they open their confirmation link. **PayPal** only takes the money at that point, so if they closed the tab after approving, ask them to open their confirmation link soon: that finishes the payment. **Authorize.net** looks for the payment among the day's unsettled transactions, so ask them to come back the same day, and turn on the Transaction Details API. If the provider shows the payment, tick **Paid** yourself |
-| Stripe payments are only marked when people come back | The webhook isn't set up, or its signing secret is wrong. Check the endpoint address and event in Stripe, and paste its signing secret again |
+| Stripe payments are only marked when people come back | The webhook isn't set up, or its signing secret is wrong. Check the endpoint address and events in Stripe, and paste its signing secret again |
 | Coming back from the provider shows a sign-in page or an old page | A caching plugin or Cloudflare is caching CheckMate pages. Exclude `/checkmate/` from the cache |
 | Mollie payments are not marked on a test site | Mollie can't reach a local or `http://` site for its webhook. Payments are still checked when the person comes back |
 | The amount doesn't match what you expected | The amount is **Price per person** times the people on the registration. Change the price before people register: a change doesn't alter what someone already paid |
