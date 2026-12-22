@@ -2,7 +2,9 @@
 
 All notable changes to CheckMate. Each version's section is published word for word as the release notes on GitLab and GitHub.
 
-## Unreleased
+## 0.1.0-beta.23 (2026-12-22)
+
+**The twenty-third preview of CheckMate 0.1.0**: pick people who already have an account as you type, family code changes logged and shared with the other parents, a security fix that keeps CheckMate's pages out of other websites, and Check for updates back on the Plugins screen. Try it on a test or staging site before you rely on it, or try it in your browser first with the demo at https://checkmate.cielocloud.org. Install it from Plugins → Add New Plugin → Upload Plugin with the `checkmate-checkin.zip` below, or over an earlier preview the same way (WordPress offers to replace the installed version). Sites running a preview are offered 0.1.0 as an update when it is released.
 
 ### New
 * **Pick people who already have an account.** When you add a person to a workspace (People tab, in the app or in wp-admin), choose a workspace's owner, transfer a workspace or add an organization admin, start typing a name, username or email and pick the person from the list, instead of remembering their exact username or email. Suggestions start after two letters and show at most 8 accounts, only to people who may add others there; people already in the workspace show their role. Site Administrators and CheckMate Managers see whole emails; a Workspace admin sees them partly hidden (m…@example.com). Typing a full username or email still works, also without JavaScript.
