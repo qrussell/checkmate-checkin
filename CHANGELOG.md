@@ -2,6 +2,11 @@
 
 All notable changes to CheckMate. Each version's section is published word for word as the release notes on GitLab and GitHub.
 
+## Unreleased
+
+### Under the hood
+* Releases can't go out without the Plugins row's **Check for updates** link: the zip build, a unit test and the browser tests all check for it.
+
 ## 0.1.0-beta.23 (2026-12-22)
 
 **The twenty-third preview of CheckMate 0.1.0**: pick people who already have an account as you type, family code changes logged and shared with the other parents, a security fix that keeps CheckMate's pages out of other websites, and Check for updates back on the Plugins screen. Try it on a test or staging site before you rely on it, or try it in your browser first with the demo at https://checkmate.cielocloud.org. Install it from Plugins → Add New Plugin → Upload Plugin with the `checkmate-checkin.zip` below, or over an earlier preview the same way (WordPress offers to replace the installed version). Sites running a preview are offered 0.1.0 as an update when it is released.
