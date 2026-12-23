@@ -92,6 +92,25 @@ foreach ( isset( $chkm_in['do'] ) ? $chkm_in['do'] : array() as $chkm_i => $chkm
 				wp_delete_file( $f );
 			}
 			break;
+		case 'mode':
+			// Other switches from here on, with every cached answer gone (the last allowed update stays).
+			update_option( 'chkm_test_license', $chkm_step[1], false );
+			foreach ( $wpdb->get_col( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE '\\_transient\\_cls\\_client\\_%'" ) as $chkm_t ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+				if ( false === strpos( $chkm_t, '_offer_' ) ) {
+					delete_transient( substr( $chkm_t, 11 ) );
+				}
+			}
+			$r = true;
+			break;
+		case 'maintenance':
+			// Maintenance mode, as WordPress turns it on before it downloads an update.
+			if ( $chkm_step[1] ) {
+				file_put_contents( ABSPATH . '.maintenance', '<?php $upgrading = ' . time() . ';' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+			} else {
+				unlink( ABSPATH . '.maintenance' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+			}
+			$r = true;
+			break;
 		case 'age':
 			// Pretend the last good answer is this many days old.
 			$l       = $chkm_c->get();

@@ -159,6 +159,41 @@ def test_fallback_address_and_server_down():
     assert 'has not answered for more than 30 days' in r['box']
 
 
+@pytest.mark.parametrize('key', ['', 'CHKM-GOOD-1'])
+@pytest.mark.parametrize('outage', [{'down_all': 1}, {'github_down': 1}])
+def test_an_outage_does_not_stop_an_update(key, outage):
+    first = [['activate', 'pat@example.com', key]] if key else []
+    r, _ = drive(first + [['update'], ['mode', outage], ['download'], ['update']])
+    assert r['download'] == 'pretend-zip'
+    assert r['update']['new_version'] == '9.9.10-beta.1' and r['update']['package']
+    # The zip must still match the checksum given for it.
+    r, _ = drive(first + [['update'], ['mode', outage], ['download']], mode={'wrong_sha': 1})
+    assert r['download'] == 'license_package_mismatch'
+    # Nothing was allowed before: nothing to install.
+    r, _ = drive(first + [['mode', outage], ['download']])
+    assert r['download'] == 'license_package'
+
+
+@pytest.mark.parametrize('key', ['', 'CHKM-GOOD-1'])
+def test_update_on_the_site_that_is_the_license_server(key):
+    # WordPress turns on maintenance mode before the download, so the site can't answer itself.
+    r, _ = drive(([['activate', 'pat@example.com', key]] if key else [])
+                 + [['update'], ['maintenance', True], ['download'], ['maintenance', False]],
+                 mode={'maintenance': 1})
+    assert r['download'] == 'pretend-zip'
+
+
+def test_a_refusal_still_stands_after_an_allowed_update():
+    r, _ = drive([['update'], ['mode', {'unlicensed': 'nothing'}], ['download'], ['update']])
+    assert r['download'] == 'license_package' and r['update'] is None
+    r, _ = drive([['update'], ['mode', {'unlicensed': 'see'}], ['download']])
+    assert r['download'] == 'license_package'
+    # A licensed site's update is not kept once the license is taken off.
+    r, _ = drive([['activate', 'pat@example.com', 'CHKM-GOOD-1'], ['update'], ['deactivate'],
+                  ['mode', {'down_all': 1}], ['download']])
+    assert r['download'] == 'license_package'
+
+
 def test_end_of_support_notice_shows():
     r, _ = drive([['activate', 'pat@example.com', 'CHKM-GOOD-1'], ['box']], mode={'notice': 1})
     assert 'Support for this version ends soon.' in r['box']
