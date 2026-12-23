@@ -2,7 +2,9 @@
 
 All notable changes to CheckMate. Each version's section is published word for word as the release notes on GitLab and GitHub.
 
-## Unreleased
+## 0.1.0-beta.24 (2026-12-23)
+
+**The twenty-fourth preview of CheckMate 0.1.0**: updates install even when the license server doesn't answer. Try it on a test or staging site before you rely on it, or try it in your browser first with the demo at https://checkmate.cielocloud.org. Install it from Plugins → Add New Plugin → Upload Plugin with the `checkmate-checkin.zip` below, or over an earlier preview the same way (WordPress offers to replace the installed version). Sites running a preview are offered 0.1.0 as an update when it is released.
 
 ### Fixed
 * **Updates no longer stop with "The license server did not answer".** When Cielo Cloud's license server or GitHub can't be reached at the moment you click **update now**, CheckMate installs the update it was already offered (up to a week old), still checked against its SHA-256. This also fixes updating CheckMate on the site that runs the license server: WordPress puts a site in maintenance mode before it downloads an update, so that site could never answer itself. A site on beta.22 or beta.23 with this problem needs the new zip uploaded once under Plugins → Add New Plugin → Upload Plugin.
