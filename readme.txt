@@ -4,7 +4,7 @@ Tags: check-in, event registration, attendance, qr code, kids check-in
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.0-beta.23
+Stable tag: 0.1.0-beta.24
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -101,6 +101,9 @@ English and Spanish (Spain es_ES, and Mexico and Latin America es_MX). CheckMate
 Open the event (or Settings, for the front door code) and use "Make a new secret URL". The old URL and printed QR codes stop working at once; print the new code.
 
 == Changelog ==
+
+= 0.1.0-beta.24 =
+* Fix: "update now" no longer stops with "The license server did not answer". When the license server or GitHub can't be reached, CheckMate installs the update it was already offered, still checked against its SHA-256.
 
 = 0.1.0-beta.23 =
 * Preview release of 0.1.0 for testing.
