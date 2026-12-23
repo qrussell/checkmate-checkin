@@ -23,7 +23,7 @@ flowchart LR
 
 ## 1. Choose how people get accounts
 
-Under **CheckMate → Settings**, choose the sign-up mode:
+Under **CheckMate → Settings → Accounts**, choose the sign-up mode:
 
 | Mode | What happens | Good for |
 |---|---|---|
@@ -39,7 +39,7 @@ Existing WordPress users sign in on the account page with their usual username o
 
 ## 2. Turn on Continue with Google (optional)
 
-Paste a Google client ID and secret under **CheckMate → Settings**. Members then see **Continue with Google** on the account page and on `wp-login.php`. In the Google Cloud console, add `https://your-site/checkmate/google/` as an authorized redirect URI.
+Paste a Google client ID and secret under **CheckMate → Settings → Accounts**. Members then see **Continue with Google** on the account page and on `wp-login.php`. In the Google Cloud console, add `https://your-site/checkmate/google/` as an authorized redirect URI.
 
 When a Google account's email matches an existing account, CheckMate links them so nobody ends up with two accounts. If Google runs that mailbox (a Gmail address, or an address of the Google Workspace domain the Google account belongs to), signing in with Google already proves the person reads it, so CheckMate links straight away and emails the account to say so. For any other address, Google only checked it once when the Google account was made, so the person opens a link CheckMate emails to that address (or types that account's password) once before linking; that keeps someone who now holds an old address from taking over the account. Members can link or unlink Google from the account page, as long as another way in remains. Sites already using Nextend Social Login can keep it.
 

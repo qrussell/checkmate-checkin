@@ -53,7 +53,7 @@ The ready-made programs are **Sunday kids**, **Vacation Bible School (VBS)**, **
 - Teachers can write **Lesson and notes** for their room (the lesson, and a meal, nap or mood note per child), which parents read as **Today's report** on Home. See [Lesson and notes for families](staff.md#lesson-and-notes-for-families).
 - Count the adults in the sanctuary with **Headcount** on the same activity, without names. See [Counting heads](staff.md#counting-heads).
 - Ask staff to keep their background check and safety training current on the workspace's **Background checks** tab. See [Background checks and safety training](admins.md#background-checks-and-safety-training).
-- Each room's **Class roster** lists every child who has come, who hasn't been seen lately and who has aged out, and the workspace's **Families** tab lists every family, with contact details for coordinators. Grades move up each year on **Settings → New school year**. See [Class rosters](admins.md#class-rosters) and [See every family in a workspace](admins.md#see-every-family-in-a-workspace).
+- Each room's **Class roster** lists every child who has come, who hasn't been seen lately and who has aged out, and the workspace's **Families** tab lists every family, with contact details for coordinators. Grades move up each year on **Settings → Check-in → New school year**. See [Class rosters](admins.md#class-rosters) and [See every family in a workspace](admins.md#see-every-family-in-a-workspace).
 
 ## Welcoming first-time guest families
 
@@ -76,7 +76,7 @@ First-time guests are listed on the workspace **Dashboard**, with when they firs
 
 CheckMate is email-first: nobody needs to make up a password. A family types their name and email, gets a 6-digit code (or taps the link in the email) and is signed in. Next time they tap **Sign in** and get a new code, or stay signed in in the app.
 
-Choose who can create an account under **CheckMate → Settings → General → New accounts**:
+Choose who can create an account under **CheckMate → Settings → Accounts → New accounts**:
 
 | Choice | Use it when |
 |---|---|
@@ -122,7 +122,7 @@ Download registrations with their answers as a CSV from the activity or the work
 3. Add registration if you want numbers ahead of time (see above), or leave it off and just check people in at the door.
 4. Show the QR code on the screen or the table. Members tap their household, registered people type their confirmation code, and guests type their names.
 
-**Tip:** the site-wide **front door QR code** (top of **CheckMate → Settings**) lists every activity open right now, so one permanent sign at the entrance covers every event without reprinting.
+**Tip:** the site-wide **front door QR code** (**CheckMate → Settings → QR codes**) lists every activity open right now, so one permanent sign at the entrance covers every event without reprinting.
 
 ## Volunteer teams and schedules
 
@@ -182,11 +182,11 @@ Parents check in with their family code or from their phone, and the pickup list
 
 **Good for:** one website that serves a church, its preschool and its youth ministry, or a network of campuses, where each group should run its own programs without seeing the others'.
 
-1. In **CheckMate → Settings**, tick **Organizations: This site hosts more than one organization**. Existing workspaces go into the main organization.
+1. In **CheckMate → Settings → General**, tick **Organizations: This site hosts more than one organization**. Existing workspaces go into the main organization.
 2. Go to **CheckMate → Organizations**. Add each organization and its **admins**. Organization admins create and run their own organization's workspaces, approve its drafts and can have their own [branding](#your-logo-and-colors).
 3. Each organization's admins add workspaces under it as usual.
 
-![Settings: Organizations, Self-serve workspaces and Emergency access](images/admin-settings-orgs.png)
+![Settings, General tab: Organizations and Self-serve workspaces](images/admin-settings-options.png)
 
 **Privacy between groups.** Workspaces are private to their members. A WordPress Administrator or CheckMate Manager who is not a member sees only a workspace's name, owner and status. Looking inside takes **emergency access** with a reason that the owner is told about, view-only for one hour and fully logged; tick **A second admin must approve emergency access** to need two admins. See [Oversight](admins.md#11-oversight-site-admins) and [Who sees what](../AUDIENCES.md).
 
@@ -194,7 +194,7 @@ Parents check in with their family code or from their phone, and the pickup list
 
 **Good for:** letting a member run a potluck sign-up, a meal train or a carpool without asking the office.
 
-1. In **CheckMate → Settings**, tick **Self-serve workspaces: Any signed-in user can start a workspace as a draft**, and set the most workspaces per person.
+1. In **CheckMate → Settings → General**, tick **Self-serve workspaces: Any signed-in user can start a workspace as a draft**, and set the most workspaces per person.
 2. Members then see **New workspace** on the app's Home and pick a type, such as **Sign-up sheet**.
 3. Drafts can be opened only by signed-in people, with secure pickup, rooms and labels off, until an Administrator, CheckMate Manager or organization admin approves them. The app's Home says how many are waiting, and **Waiting for approval** has an **Approve** button.
 
@@ -236,7 +236,7 @@ Families can never check out with a card from their own phone, because card numb
 
 ## When the internet is unreliable
 
-1. In **CheckMate → Settings**, tick **Offline check-in: Stations keep checking people in when the site cannot be reached**, and read the yellow warning: the day's check-in list is then kept, encrypted, on stations and on the phones of people who run check-in. Members' phones never get it.
+1. In **CheckMate → Settings → Check-in**, tick **Offline check-in: Stations keep checking people in when the site cannot be reached**, and read the yellow warning: the day's check-in list is then kept, encrypted, on stations and on the phones of people who run check-in. Members' phones never get it.
 2. Set **Delete check-ins not yet sent after this many days**.
 3. Open the app on each station while online at the start of the day, so it says **Ready for offline check-in**.
 
@@ -252,7 +252,7 @@ CheckMate is paperless by default, but a church that wants stickers turns on the
 
 All three are optional, and all are off until you switch them on.
 
-- **Screening questions** (on the activity): up to 10 yes or no questions, such as "Has anyone had a fever in the last 24 hours?". If an answer needs attention, the family is asked to see a staff member, and staff decide whether to let them in. Only the result is kept, never the answers, and it is cleared after the number of days set in **Settings → Screening answers**. Tick **Use the sample questions** under the box to start from two common health questions and edit them.
+- **Screening questions** (on the activity): up to 10 yes or no questions, such as "Has anyone had a fever in the last 24 hours?". If an answer needs attention, the family is asked to see a staff member, and staff decide whether to let them in. Only the result is kept, never the answers, and it is cleared after the number of days set in **Settings → Privacy and data → Screening answers**. Tick **Use the sample questions** under the box to start from two common health questions and edit them.
 - **Permission slip** (on the activity): the text parents agree to, such as "I give permission for my child to join the trip to the park". The first time each child checks in to that activity, the parent reads it on their phone, ticks that they agree and types their name to sign. One signature covers the child for as long as the text stays the same; change the text and parents sign again. Who's here shows who signed each child, and **No permission slip** in red for a child checked in without one. Staff at a station can check a child in without it (a paper slip, or a call to the parent), which the workspace **Log** records. Tick **Use the sample permission slip** under the box to start from a ready-made slip and edit it.
 - **Photos** (in **Settings**): families add photos of their children and of the people who may, or may not, pick them up, in **My household**. Staff see them on Who's here only while that family has someone checked in, to match a child with the adult collecting them. Photos are kept outside the media library and never appear in downloads, labels or emails.
 
@@ -262,7 +262,7 @@ All three are optional, and all are off until you switch them on.
 
 **Good for:** churches whose website is public but whose check-in should be reachable only by people who were at church, got an invite or scanned a code.
 
-1. In **CheckMate → Settings → General**, tick **QR codes only**. (The setup wizard ticks it for you the first time.)
+1. In **CheckMate → Settings → Accounts**, tick **QR codes only**. (The setup wizard ticks it for you the first time.)
 2. Print the **Sign in** and **Create an account** QR codes from the top of Settings, or put them on a members-only page with `[checkmate_qr link="signin"]` and `[checkmate_qr link="signup"]`.
 
 The plain addresses of the app and the sign-in page then show "page not found". People get in through a sign-in or sign-up QR code, an activity's QR code, a workspace link or invite, or a link in an email from CheckMate, and their phone keeps a pass for a year. **Make new sign-in and sign-up links** retires old codes at once. For more protection on sign-ups, add a free Cloudflare Turnstile key under **Spam check on sign-ups**. See [Sign-in and sign-up QR codes](admins.md#sign-in-and-sign-up-qr-codes-and-qr-codes-only).
@@ -273,7 +273,7 @@ Let people sign in with their Google account instead of an emailed code.
 
 1. In Google Cloud Console, open **APIs & Services → Credentials** and create an **OAuth client ID** of type **Web application**.
 2. Under **Authorized redirect URIs**, paste the address CheckMate shows next to **Continue with Google** (use **Copy**). It must match exactly: https, www or no www, and the slash at the end.
-3. Paste the **client ID** and **client secret** into **CheckMate → Settings** and save.
+3. Paste the **client ID** and **client secret** into **CheckMate → Settings → Accounts** and save.
 
 ![Settings: Continue with Google, with the redirect URI, Copy and the steps](images/admin-settings-google.png)
 
@@ -287,7 +287,7 @@ CheckMate sends pickup codes, check-in confirmations, registration messages and 
 2. **Email**, for people without notifications. Use an SMTP plugin so your site's email is delivered reliably.
 3. **Text messages**, optional, for people who chose texts.
 
-To send texts, choose **Twilio** or **Telnyx** under **CheckMate → Settings → Text messages** and enter its details (Twilio: Account SID, Auth Token and number; Telnyx: API key and number with a messaging profile). Telnyx usually costs about half what Twilio does per text. In the US, either needs carrier registration (10DLC) or a toll-free number before texts are delivered.
+To send texts, choose **Twilio** or **Telnyx** under **CheckMate → Settings → Messages** and enter its details (Twilio: Account SID, Auth Token and number; Telnyx: API key and number with a messaging profile). Telnyx usually costs about half what Twilio does per text. In the US, either needs carrier registration (10DLC) or a toll-free number before texts are delivered.
 
 ![Settings: App notifications on, and Text messages with Telnyx chosen](images/admin-settings-messages.png)
 

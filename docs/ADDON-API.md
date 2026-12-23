@@ -31,7 +31,7 @@ add_action( 'chkm_loaded', function () {
 ```
 
 - `chkm_loaded` (action, arg: API version) fires on `plugins_loaded` priority 5, after every plugin's main file is loaded.
-- `chkm_register_addon( $slug, $args )` returns false when this CheckMate is older than `requires` or its API version differs from `api`. The add-on then stays off and CheckMate shows why (admin notice and Settings → Add-ons).
+- `chkm_register_addon( $slug, $args )` returns false when this CheckMate is older than `requires` or its API version differs from `api`. The add-on then stays off and CheckMate shows why (admin notice and Settings → Add-ons and license).
 - `chkm_addon_active( $slug )` tells other add-ons whether one is running.
 - Tables: name them `{$wpdb->prefix}chkm_<addon>_<name>` and keep your own DB version option (`chkm_<addon>_db_version`). CheckMate's uninstall removes every `wp_chkm_*` table and `chkm_*` option, so a site that deletes CheckMate is left clean.
 - Function prefix: `chkm_<addon>_` (e.g. `chkm_pay_`). Text domain: the add-on's slug.
@@ -41,11 +41,11 @@ add_action( 'chkm_loaded', function () {
 | Hook | Type | Arguments | Where |
 |---|---|---|---|
 | `chkm_loaded` | action | `$api` | CheckMate is loaded. |
-| `chkm_addon_catalog` | filter | `$catalog` | Add-ons listed under Settings → Add-ons. |
+| `chkm_addon_catalog` | filter | `$catalog` | Add-ons listed under Settings → Add-ons and license. |
 | `chkm_workspace_modules` | filter | `$modules` | Modules a workspace can switch on. |
 | `chkm_workspace_tabs` | filter | `$tabs, $ws` | Tabs of a workspace's screen (wp-admin and app). |
 | `chkm_workspace_tab_{key}` | action | `$ws` | Prints an add-on's workspace tab. |
-| `chkm_settings_sections` | action | | Add-on sections of CheckMate → Settings, each with its own form. |
+| `chkm_settings_sections` | action | | Add-on sections of CheckMate → Settings, on its Add-ons and license tab, each with its own form. Give the heading an id: a link to `admin.php?page=chkm-settings#that-id` opens the tab. |
 | `chkm_activity_registration_fields` | action | `$event, $is_new` | More rows in the Registration part of the activity form. |
 | `chkm_activity_registration_hidden_fields` | action | `$event` | The same fields as hidden inputs when registration is off. |
 | `chkm_activity_saved` | action | `$event_id, $post, $is_new` | An activity was saved from its form. |

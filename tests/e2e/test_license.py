@@ -201,7 +201,7 @@ def test_end_of_support_notice_shows():
 
 def test_license_box_and_plugins_link(visitor):
     v = visitor('desktop', user='admin')
-    v.go('/wp-admin/admin.php?page=chkm-settings')
+    v.go('/wp-admin/admin.php?page=chkm-settings#chkm-license')
     box = v.page.locator('#chkm_license')
     assert box.is_visible()
     assert 'optional but recommended' in v.text()
@@ -213,7 +213,7 @@ def test_license_box_and_plugins_link(visitor):
     drive([['activate', 'pat@example.com', 'CHKM-GOOD-1']])
     v.go('/wp-admin/plugins.php')
     assert v.page.locator('tr[data-plugin="checkmate-checkin/checkmate-checkin.php"] a', has_text='Get a free license').count() == 0
-    v.go('/wp-admin/admin.php?page=chkm-settings')
+    v.go('/wp-admin/admin.php?page=chkm-settings#chkm-license')
     assert 'Active on this site.' in v.page.locator('#chkm_license').inner_text()
 
 

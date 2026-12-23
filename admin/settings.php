@@ -338,6 +338,7 @@ function chkm_settings_assets( $hook ) {
 	chkm_enqueue_qr_assets( chkm_checkin_url(), chkm_organization_name(), 'checkmate-qr' );
 	chkm_enqueue_access_qr();
 	chkm_enqueue_branding_admin();
+	wp_enqueue_script( 'chkm-settings-tabs', CHKM_URL . 'assets/settings-tabs.js', array(), CHKM_VERSION, true );
 }
 
 /**
@@ -399,7 +400,7 @@ function chkm_handle_regenerate_key() {
 	}
 	check_admin_referer( 'chkm_regenerate_key' );
 	chkm_regenerate_secret_key();
-	wp_safe_redirect( add_query_arg( 'chkm_notice', 'regenerated', admin_url( 'admin.php?page=chkm-settings' ) ) );
+	wp_safe_redirect( add_query_arg( 'chkm_notice', 'regenerated', chkm_settings_url( 'qr' ) ) );
 	exit;
 }
 
@@ -411,7 +412,7 @@ function chkm_handle_regenerate_access_key() {
 	}
 	check_admin_referer( 'chkm_regenerate_access_key' );
 	chkm_regenerate_access_key();
-	wp_safe_redirect( add_query_arg( 'chkm_notice', 'access_regenerated', admin_url( 'admin.php?page=chkm-settings' ) . '#chkm-access-links' ) );
+	wp_safe_redirect( add_query_arg( 'chkm_notice', 'access_regenerated', chkm_settings_url( 'qr' ) ) . '#chkm-access-links' );
 	exit;
 }
 
@@ -425,7 +426,7 @@ function chkm_render_access_links() {
 		echo esc_html(
 			$qr_only
 				? __( '"QR codes only" is on: the app and the sign-in page open only through these links (or a check-in, sign-up or invite link). Scanning one leaves a pass on the phone for a year, so people do not need to scan again.', 'checkmate-checkin' )
-				: __( 'These open the app and the sign-up page. Turn on "QR codes only" below to hide both from people who just browse to them; these codes then carry a secret key.', 'checkmate-checkin' )
+				: __( 'These open the app and the sign-up page. Turn on "QR codes only" on the Accounts tab to hide both from people who just browse to them; these codes then carry a secret key.', 'checkmate-checkin' )
 		);
 		?>
 	</p>
@@ -462,6 +463,47 @@ function chkm_render_access_links() {
 	<?php
 }
 
+/**
+ * The tabs of the settings screen.
+ *
+ * @return array Tab key => label.
+ */
+function chkm_settings_tabs() {
+	return array(
+		'general'  => __( 'General', 'checkmate-checkin' ),
+		'qr'       => __( 'QR codes', 'checkmate-checkin' ),
+		'accounts' => __( 'Accounts', 'checkmate-checkin' ),
+		'checkin'  => __( 'Check-in', 'checkmate-checkin' ),
+		'messages' => __( 'Messages', 'checkmate-checkin' ),
+		'branding' => __( 'Branding', 'checkmate-checkin' ),
+		'privacy'  => __( 'Privacy and data', 'checkmate-checkin' ),
+		'addons'   => __( 'Add-ons and license', 'checkmate-checkin' ),
+	);
+}
+
+/** The settings tab asked for in the address, or the first one. */
+function chkm_settings_current_tab() {
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- picks which tab to show.
+	$tab = isset( $_GET['tab'] ) ? sanitize_key( $_GET['tab'] ) : '';
+	return isset( chkm_settings_tabs()[ $tab ] ) ? $tab : 'general';
+}
+
+/**
+ * Address of a settings tab.
+ *
+ * @param string $tab Tab key from chkm_settings_tabs().
+ * @return string
+ */
+function chkm_settings_url( $tab ) {
+	return add_query_arg(
+		array(
+			'page' => 'chkm-settings',
+			'tab'  => $tab,
+		),
+		admin_url( 'admin.php' )
+	);
+}
+
 /** The settings screen. */
 function chkm_render_settings_page() {
 	if ( ! current_user_can( CHKM_CAP_MANAGE_SETTINGS ) ) {
@@ -476,10 +518,12 @@ function chkm_render_settings_page() {
 	$org_type = $org ? $org->org_type : 'other';
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only flag set by our own redirect.
 	$notice = isset( $_GET['chkm_notice'] ) ? sanitize_key( $_GET['chkm_notice'] ) : '';
+	$tab    = chkm_settings_current_tab();
 	?>
 	<div class="wrap chkm-settings">
 		<h1><?php esc_html_e( 'CheckMate Settings', 'checkmate-checkin' ); ?></h1>
 
+		<?php settings_errors( 'general' ); ?>
 		<?php if ( 'regenerated' === $notice ) : ?>
 			<div class="notice notice-success is-dismissible"><p>
 				<?php esc_html_e( 'A new secret URL was made. Print or download the new QR code: the old one no longer works.', 'checkmate-checkin' ); ?>
@@ -491,6 +535,13 @@ function chkm_render_settings_page() {
 			</p></div>
 		<?php endif; ?>
 
+		<nav class="nav-tab-wrapper chkm-settings-tabs" aria-label="<?php esc_attr_e( 'Settings', 'checkmate-checkin' ); ?>">
+			<?php foreach ( chkm_settings_tabs() as $key => $label ) : ?>
+				<a class="nav-tab <?php echo $key === $tab ? 'nav-tab-active' : ''; ?>" data-chkm-tab-link="<?php echo esc_attr( $key ); ?>" href="<?php echo esc_url( chkm_settings_url( $key ) ); ?>"<?php echo $key === $tab ? ' aria-current="page"' : ''; ?>><?php echo esc_html( $label ); ?></a>
+			<?php endforeach; ?>
+		</nav>
+
+		<div class="chkm-tab-panel" data-chkm-tab="qr"<?php echo 'qr' === $tab ? '' : ' hidden'; ?>>
 		<h2><?php esc_html_e( 'Front door QR code', 'checkmate-checkin' ); ?></h2>
 		<p class="description">
 			<?php esc_html_e( 'This code opens a page listing every open event, so one printed sign works for all of them. Each event also has its own QR code under CheckMate → Events. The address contains a secret key, so keep it off public web pages.', 'checkmate-checkin' ); ?>
@@ -498,10 +549,12 @@ function chkm_render_settings_page() {
 		<?php chkm_render_qr_panel( chkm_checkin_url(), 'chkm_regenerate_key', array(), 'chkm_regenerate_key', true, chkm_site_poster_url() ); ?>
 
 		<?php chkm_render_access_links(); ?>
+		</div>
 
-		<h2><?php esc_html_e( 'General', 'checkmate-checkin' ); ?></h2>
-		<form method="post" action="options.php">
+		<?php // One form for every tab below, so Save keeps changes made on any of them. ?>
+		<form method="post" action="options.php" id="chkm-settings-form">
 			<?php settings_fields( 'chkm_settings_group' ); ?>
+			<div class="chkm-tab-panel" data-chkm-tab="general"<?php echo 'general' === $tab ? '' : ' hidden'; ?>>
 			<table class="form-table" role="presentation">
 				<tr>
 					<th scope="row"><label for="chkm-organization-name"><?php esc_html_e( 'Main organization name', 'checkmate-checkin' ); ?></label></th>
@@ -521,12 +574,41 @@ function chkm_render_settings_page() {
 					</td>
 				</tr>
 				<tr>
+					<th scope="row"><?php esc_html_e( 'Organizations', 'checkmate-checkin' ); ?></th>
+					<td>
+						<label>
+							<input type="checkbox" name="<?php echo esc_attr( CHKM_SETTINGS_OPTION ); ?>[organizations]" value="1" <?php checked( $settings['organizations'] ); ?>>
+							<?php esc_html_e( 'This site hosts more than one organization (for example a church, its preschool and its youth ministry)', 'checkmate-checkin' ); ?>
+						</label>
+						<p class="description"><?php esc_html_e( 'Adds CheckMate → Organizations, where each organization gets its own admins who create and run its workspaces. When you switch it on, every existing workspace goes into the main organization above.', 'checkmate-checkin' ); ?></p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Self-serve workspaces', 'checkmate-checkin' ); ?></th>
+					<td>
+						<label>
+							<input type="checkbox" name="<?php echo esc_attr( CHKM_SETTINGS_OPTION ); ?>[self_serve]" value="1" <?php checked( $settings['self_serve'] ); ?>>
+							<?php esc_html_e( 'Any signed-in user can start a workspace as a draft', 'checkmate-checkin' ); ?>
+						</label>
+						<p class="description"><?php esc_html_e( 'Drafts can only be opened by signed-in people, for testing and review, and keep secure pickup, rooms and labels off. They go live when an Administrator, a CheckMate Manager or an admin of their organization approves them.', 'checkmate-checkin' ); ?></p>
+						<p>
+							<label for="chkm-self-serve-limit"><?php esc_html_e( 'Most self-serve workspaces per person', 'checkmate-checkin' ); ?></label>
+							<input type="number" min="1" max="20" id="chkm-self-serve-limit" class="small-text" name="<?php echo esc_attr( CHKM_SETTINGS_OPTION ); ?>[self_serve_limit]" value="<?php echo esc_attr( (string) $settings['self_serve_limit'] ); ?>">
+						</p>
+					</td>
+				</tr>
+				<tr>
 					<th scope="row"><?php esc_html_e( 'App', 'checkmate-checkin' ); ?></th>
 					<td>
 						<p><a href="<?php echo esc_url( chkm_app_url() ); ?>"><?php echo esc_html( chkm_app_url() ); ?></a></p>
 						<p class="description"><?php esc_html_e( 'The CheckMate app for phones and tablets: workspaces, household, check-in stations and coordinators. People add it to their home screen from there. To give it your own address, put the [checkmate_app] shortcode on a page; that page then shows the app full screen.', 'checkmate-checkin' ); ?></p>
 					</td>
 				</tr>
+			</table>
+			</div>
+
+			<div class="chkm-tab-panel" data-chkm-tab="accounts"<?php echo 'accounts' === $tab ? '' : ' hidden'; ?>>
+			<table class="form-table" role="presentation">
 				<tr>
 					<th scope="row"><?php esc_html_e( 'Sign-in page', 'checkmate-checkin' ); ?></th>
 					<td>
@@ -549,7 +631,7 @@ function chkm_render_settings_page() {
 					<th scope="row"><?php esc_html_e( 'QR codes only', 'checkmate-checkin' ); ?></th>
 					<td>
 						<label><input type="checkbox" name="<?php echo esc_attr( CHKM_ACCESS_OPTION ); ?>[qr_only]" value="1" <?php checked( $access['qr_only'] ); ?>> <?php esc_html_e( 'Hide the app and the sign-in page from people who just browse to them', 'checkmate-checkin' ); ?></label>
-						<p class="description"><?php esc_html_e( 'Their plain addresses then show your site\'s "page not found". People get in through the sign-in and sign-up QR codes above, a check-in or sign-up QR code of an activity, an invite, or a link in an email from CheckMate. People who are signed in, and check-in stations, keep working. The [checkmate_app] and [checkmate_account] shortcodes show nothing to other visitors.', 'checkmate-checkin' ); ?></p>
+						<p class="description"><?php esc_html_e( 'Their plain addresses then show your site\'s "page not found". People get in through the sign-in and sign-up QR codes on the QR codes tab, a check-in or sign-up QR code of an activity, an invite, or a link in an email from CheckMate. People who are signed in, and check-in stations, keep working. The [checkmate_app] and [checkmate_account] shortcodes show nothing to other visitors.', 'checkmate-checkin' ); ?></p>
 					</td>
 				</tr>
 				<tr>
@@ -581,6 +663,91 @@ function chkm_render_settings_page() {
 						<p class="description"><?php esc_html_e( 'A Google account whose email matches an existing user is linked to that user, never made into a second account; the person confirms it once with their password or a link sent to their email. Leave these empty to keep Google sign-in off, or to use the Nextend Social Login plugin instead if it is active.', 'checkmate-checkin' ); ?></p>
 					</td>
 				</tr>
+			</table>
+			</div>
+
+			<div class="chkm-tab-panel" data-chkm-tab="checkin"<?php echo 'checkin' === $tab ? '' : ' hidden'; ?>>
+			<table class="form-table" role="presentation">
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Offline check-in', 'checkmate-checkin' ); ?></th>
+					<td>
+						<label>
+							<input type="checkbox" name="<?php echo esc_attr( CHKM_SETTINGS_OPTION ); ?>[offline]" value="1" <?php checked( $settings['offline'] ); ?>>
+							<?php esc_html_e( 'Stations keep checking people in when the site cannot be reached', 'checkmate-checkin' ); ?>
+						</label>
+						<p class="chkm-warning"><strong><?php esc_html_e( 'Personal details will be kept on devices.', 'checkmate-checkin' ); ?></strong>
+						<?php esc_html_e( "With this on, stations and the phones of people who run check-in keep the day's check-in list: household names, first and last names, children's alerts and who may not pick up. It is encrypted on the device and deleted at the end of the day, when the device signs out, and after the number of days below. Members' phones never get it. Private notes, phone numbers and emails are never kept. Use it only on devices your organization controls.", 'checkmate-checkin' ); ?></p>
+						<p>
+							<label for="chkm-offline-days"><?php esc_html_e( 'Delete check-ins not yet sent after this many days', 'checkmate-checkin' ); ?></label>
+							<input type="number" min="1" max="30" id="chkm-offline-days" class="small-text" name="<?php echo esc_attr( CHKM_SETTINGS_OPTION ); ?>[offline_days]" value="<?php echo esc_attr( (string) $settings['offline_days'] ); ?>">
+						</p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><label for="chkm-code-refresh"><?php esc_html_e( 'New family codes', 'checkmate-checkin' ); ?></label></th>
+					<td>
+						<select id="chkm-code-refresh" name="<?php echo esc_attr( CHKM_SETTINGS_OPTION ); ?>[code_refresh]">
+							<?php foreach ( chkm_code_refresh_modes() as $value => $label ) : ?>
+								<option value="<?php echo esc_attr( $value ); ?>" <?php selected( $settings['code_refresh'], $value ); ?>><?php echo esc_html( $label ); ?></option>
+							<?php endforeach; ?>
+						</select>
+						<p>
+							<label>
+								<input type="checkbox" name="<?php echo esc_attr( CHKM_SETTINGS_OPTION ); ?>[code_refresh_email]" value="1" <?php checked( $settings['code_refresh_email'] ); ?>>
+								<?php esc_html_e( 'Email families their new code', 'checkmate-checkin' ); ?>
+							</label>
+						</p>
+						<p class="description"><?php esc_html_e( 'Give every family a new family code from time to time, so an old code someone saw or kept stops working. A code never changes while someone in the family is checked in, or on a day one of their activities meets, so check-in lists on stations and pickups keep working. The app always shows the current code under My pass. A printed or saved pass stops working when its code changes. Moving CheckMate to a new website always gives every family a new code and emails it to them.', 'checkmate-checkin' ); ?></p>
+						<?php if ( chkm_code_emails_waiting() ) : ?>
+							<p class="description">
+								<?php
+								/* translators: %d: number of families */
+								echo esc_html( sprintf( _n( '%d family is still waiting for its new code email. They go out in small batches.', '%d families are still waiting for their new code email. They go out in small batches.', chkm_code_emails_waiting(), 'checkmate-checkin' ), chkm_code_emails_waiting() ) );
+								?>
+							</p>
+						<?php endif; ?>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Photos', 'checkmate-checkin' ); ?></th>
+					<td>
+						<label>
+							<input type="checkbox" name="<?php echo esc_attr( CHKM_SETTINGS_OPTION ); ?>[photos]" value="1" <?php checked( $settings['photos'] ); ?>>
+							<?php esc_html_e( 'Families may add photos of their children and of the people who may pick them up', 'checkmate-checkin' ); ?>
+						</label>
+						<p class="chkm-warning"><strong><?php esc_html_e( 'Photos of children are personal data.', 'checkmate-checkin' ); ?></strong>
+						<?php esc_html_e( "With this on, families add photos in My household. Staff who can check people out see them on Who's here, only while that family has someone checked in today, so they can match a child and the adult collecting them. Nobody else sees them: they are not in the People list for other workspaces, downloads or the offline list, and they are kept outside the media library, under random names, and never sent to search engines. Photos are shrunk and their location and camera details removed. A family can remove a photo at any time, and removing a person removes their photo. Turning this off hides every photo; they are deleted with the people they show, or with all CheckMate data when the plugin is deleted.", 'checkmate-checkin' ); ?></p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'New school year', 'checkmate-checkin' ); ?></th>
+					<td>
+						<?php
+						global $wp_locale;
+						$chkm_roll = explode( '-', chkm_clean_rollover( $settings['grade_rollover'] ) );
+						?>
+						<fieldset class="chkm-inline-fields">
+							<legend class="screen-reader-text"><?php esc_html_e( 'New school year', 'checkmate-checkin' ); ?></legend>
+							<?php esc_html_e( 'Move every child\'s school grade up on', 'checkmate-checkin' ); ?>
+							<select name="<?php echo esc_attr( CHKM_SETTINGS_OPTION ); ?>[grade_rollover][m]" aria-label="<?php esc_attr_e( 'Month', 'checkmate-checkin' ); ?>">
+								<?php for ( $chkm_m = 1; $chkm_m <= 12; $chkm_m++ ) : ?>
+									<option value="<?php echo (int) $chkm_m; ?>" <?php selected( (int) $chkm_roll[0], $chkm_m ); ?>><?php echo esc_html( $wp_locale ? $wp_locale->get_month( $chkm_m ) : (string) $chkm_m ); ?></option>
+								<?php endfor; ?>
+							</select>
+							<select name="<?php echo esc_attr( CHKM_SETTINGS_OPTION ); ?>[grade_rollover][d]" aria-label="<?php esc_attr_e( 'Day', 'checkmate-checkin' ); ?>">
+								<?php for ( $chkm_d = 1; $chkm_d <= 31; $chkm_d++ ) : ?>
+									<option value="<?php echo (int) $chkm_d; ?>" <?php selected( (int) $chkm_roll[1], $chkm_d ); ?>><?php echo (int) $chkm_d; ?></option>
+								<?php endfor; ?>
+							</select>
+						</fieldset>
+						<p class="description"><?php esc_html_e( 'Families enter a school grade once. Each year on this day, every grade moves up by one (Kindergarten becomes Grade 1), so suggested classes and class rosters stay right. After Grade 12 the grade is cleared. Families can still change a grade at any time in My household.', 'checkmate-checkin' ); ?></p>
+					</td>
+				</tr>
+			</table>
+			</div>
+
+			<div class="chkm-tab-panel" data-chkm-tab="messages"<?php echo 'messages' === $tab ? '' : ' hidden'; ?>>
+			<table class="form-table" role="presentation">
 				<tr>
 					<th scope="row"><?php esc_html_e( 'App notifications', 'checkmate-checkin' ); ?></th>
 					<td>
@@ -640,30 +807,11 @@ function chkm_render_settings_page() {
 						</script>
 					</td>
 				</tr>
-				<tr>
-					<th scope="row"><?php esc_html_e( 'Organizations', 'checkmate-checkin' ); ?></th>
-					<td>
-						<label>
-							<input type="checkbox" name="<?php echo esc_attr( CHKM_SETTINGS_OPTION ); ?>[organizations]" value="1" <?php checked( $settings['organizations'] ); ?>>
-							<?php esc_html_e( 'This site hosts more than one organization (for example a church, its preschool and its youth ministry)', 'checkmate-checkin' ); ?>
-						</label>
-						<p class="description"><?php esc_html_e( 'Adds CheckMate → Organizations, where each organization gets its own admins who create and run its workspaces. When you switch it on, every existing workspace goes into the main organization above.', 'checkmate-checkin' ); ?></p>
-					</td>
-				</tr>
-				<tr>
-					<th scope="row"><?php esc_html_e( 'Self-serve workspaces', 'checkmate-checkin' ); ?></th>
-					<td>
-						<label>
-							<input type="checkbox" name="<?php echo esc_attr( CHKM_SETTINGS_OPTION ); ?>[self_serve]" value="1" <?php checked( $settings['self_serve'] ); ?>>
-							<?php esc_html_e( 'Any signed-in user can start a workspace as a draft', 'checkmate-checkin' ); ?>
-						</label>
-						<p class="description"><?php esc_html_e( 'Drafts can only be opened by signed-in people, for testing and review, and keep secure pickup, rooms and labels off. They go live when an Administrator, a CheckMate Manager or an admin of their organization approves them.', 'checkmate-checkin' ); ?></p>
-						<p>
-							<label for="chkm-self-serve-limit"><?php esc_html_e( 'Most self-serve workspaces per person', 'checkmate-checkin' ); ?></label>
-							<input type="number" min="1" max="20" id="chkm-self-serve-limit" class="small-text" name="<?php echo esc_attr( CHKM_SETTINGS_OPTION ); ?>[self_serve_limit]" value="<?php echo esc_attr( (string) $settings['self_serve_limit'] ); ?>">
-						</p>
-					</td>
-				</tr>
+			</table>
+			</div>
+
+			<div class="chkm-tab-panel" data-chkm-tab="privacy"<?php echo 'privacy' === $tab ? '' : ' hidden'; ?>>
+			<table class="form-table" role="presentation">
 				<tr>
 					<th scope="row"><?php esc_html_e( 'Emergency access', 'checkmate-checkin' ); ?></th>
 					<td>
@@ -675,87 +823,12 @@ function chkm_render_settings_page() {
 					</td>
 				</tr>
 				<tr>
-					<th scope="row"><?php esc_html_e( 'Offline check-in', 'checkmate-checkin' ); ?></th>
-					<td>
-						<label>
-							<input type="checkbox" name="<?php echo esc_attr( CHKM_SETTINGS_OPTION ); ?>[offline]" value="1" <?php checked( $settings['offline'] ); ?>>
-							<?php esc_html_e( 'Stations keep checking people in when the site cannot be reached', 'checkmate-checkin' ); ?>
-						</label>
-						<p class="chkm-warning"><strong><?php esc_html_e( 'Personal details will be kept on devices.', 'checkmate-checkin' ); ?></strong>
-						<?php esc_html_e( "With this on, stations and the phones of people who run check-in keep the day's check-in list: household names, first and last names, children's alerts and who may not pick up. It is encrypted on the device and deleted at the end of the day, when the device signs out, and after the number of days below. Members' phones never get it. Private notes, phone numbers and emails are never kept. Use it only on devices your organization controls.", 'checkmate-checkin' ); ?></p>
-						<p>
-							<label for="chkm-offline-days"><?php esc_html_e( 'Delete check-ins not yet sent after this many days', 'checkmate-checkin' ); ?></label>
-							<input type="number" min="1" max="30" id="chkm-offline-days" class="small-text" name="<?php echo esc_attr( CHKM_SETTINGS_OPTION ); ?>[offline_days]" value="<?php echo esc_attr( (string) $settings['offline_days'] ); ?>">
-						</p>
-					</td>
-				</tr>
-				<tr>
-					<th scope="row"><label for="chkm-code-refresh"><?php esc_html_e( 'New family codes', 'checkmate-checkin' ); ?></label></th>
-					<td>
-						<select id="chkm-code-refresh" name="<?php echo esc_attr( CHKM_SETTINGS_OPTION ); ?>[code_refresh]">
-							<?php foreach ( chkm_code_refresh_modes() as $value => $label ) : ?>
-								<option value="<?php echo esc_attr( $value ); ?>" <?php selected( $settings['code_refresh'], $value ); ?>><?php echo esc_html( $label ); ?></option>
-							<?php endforeach; ?>
-						</select>
-						<p>
-							<label>
-								<input type="checkbox" name="<?php echo esc_attr( CHKM_SETTINGS_OPTION ); ?>[code_refresh_email]" value="1" <?php checked( $settings['code_refresh_email'] ); ?>>
-								<?php esc_html_e( 'Email families their new code', 'checkmate-checkin' ); ?>
-							</label>
-						</p>
-						<p class="description"><?php esc_html_e( 'Give every family a new family code from time to time, so an old code someone saw or kept stops working. A code never changes while someone in the family is checked in, or on a day one of their activities meets, so check-in lists on stations and pickups keep working. The app always shows the current code under My pass. A printed or saved pass stops working when its code changes. Moving CheckMate to a new website always gives every family a new code and emails it to them.', 'checkmate-checkin' ); ?></p>
-						<?php if ( chkm_code_emails_waiting() ) : ?>
-							<p class="description">
-								<?php
-								/* translators: %d: number of families */
-								echo esc_html( sprintf( _n( '%d family is still waiting for its new code email. They go out in small batches.', '%d families are still waiting for their new code email. They go out in small batches.', chkm_code_emails_waiting(), 'checkmate-checkin' ), chkm_code_emails_waiting() ) );
-								?>
-							</p>
-						<?php endif; ?>
-					</td>
-				</tr>
-				<tr>
-					<th scope="row"><?php esc_html_e( 'Photos', 'checkmate-checkin' ); ?></th>
-					<td>
-						<label>
-							<input type="checkbox" name="<?php echo esc_attr( CHKM_SETTINGS_OPTION ); ?>[photos]" value="1" <?php checked( $settings['photos'] ); ?>>
-							<?php esc_html_e( 'Families may add photos of their children and of the people who may pick them up', 'checkmate-checkin' ); ?>
-						</label>
-						<p class="chkm-warning"><strong><?php esc_html_e( 'Photos of children are personal data.', 'checkmate-checkin' ); ?></strong>
-						<?php esc_html_e( "With this on, families add photos in My household. Staff who can check people out see them on Who's here, only while that family has someone checked in today, so they can match a child and the adult collecting them. Nobody else sees them: they are not in the People list for other workspaces, downloads or the offline list, and they are kept outside the media library, under random names, and never sent to search engines. Photos are shrunk and their location and camera details removed. A family can remove a photo at any time, and removing a person removes their photo. Turning this off hides every photo; they are deleted with the people they show, or with all CheckMate data when the plugin is deleted.", 'checkmate-checkin' ); ?></p>
-					</td>
-				</tr>
-				<tr>
 					<th scope="row"><label for="chkm-screening-days"><?php esc_html_e( 'Screening answers', 'checkmate-checkin' ); ?></label></th>
 					<td>
 						<?php esc_html_e( 'Keep the result of screening questions for', 'checkmate-checkin' ); ?>
 						<input type="number" min="1" max="90" id="chkm-screening-days" class="small-text" name="<?php echo esc_attr( CHKM_SETTINGS_OPTION ); ?>[screening_days]" value="<?php echo esc_attr( (string) $settings['screening_days'] ); ?>">
 						<?php esc_html_e( 'days', 'checkmate-checkin' ); ?>
 						<p class="description"><?php esc_html_e( 'Activities can ask yes or no health or screening questions at check-in. Only the result is kept with each check-in (passed, or let in by staff with the question that was flagged), shown to staff who may see medical notes, and wiped after this many days. Individual answers are never stored.', 'checkmate-checkin' ); ?></p>
-					</td>
-				</tr>
-				<tr>
-					<th scope="row"><?php esc_html_e( 'New school year', 'checkmate-checkin' ); ?></th>
-					<td>
-						<?php
-						global $wp_locale;
-						$chkm_roll = explode( '-', chkm_clean_rollover( $settings['grade_rollover'] ) );
-						?>
-						<fieldset class="chkm-inline-fields">
-							<legend class="screen-reader-text"><?php esc_html_e( 'New school year', 'checkmate-checkin' ); ?></legend>
-							<?php esc_html_e( 'Move every child\'s school grade up on', 'checkmate-checkin' ); ?>
-							<select name="<?php echo esc_attr( CHKM_SETTINGS_OPTION ); ?>[grade_rollover][m]" aria-label="<?php esc_attr_e( 'Month', 'checkmate-checkin' ); ?>">
-								<?php for ( $chkm_m = 1; $chkm_m <= 12; $chkm_m++ ) : ?>
-									<option value="<?php echo (int) $chkm_m; ?>" <?php selected( (int) $chkm_roll[0], $chkm_m ); ?>><?php echo esc_html( $wp_locale ? $wp_locale->get_month( $chkm_m ) : (string) $chkm_m ); ?></option>
-								<?php endfor; ?>
-							</select>
-							<select name="<?php echo esc_attr( CHKM_SETTINGS_OPTION ); ?>[grade_rollover][d]" aria-label="<?php esc_attr_e( 'Day', 'checkmate-checkin' ); ?>">
-								<?php for ( $chkm_d = 1; $chkm_d <= 31; $chkm_d++ ) : ?>
-									<option value="<?php echo (int) $chkm_d; ?>" <?php selected( (int) $chkm_roll[1], $chkm_d ); ?>><?php echo (int) $chkm_d; ?></option>
-								<?php endfor; ?>
-							</select>
-						</fieldset>
-						<p class="description"><?php esc_html_e( 'Families enter a school grade once. Each year on this day, every grade moves up by one (Kindergarten becomes Grade 1), so suggested classes and class rosters stay right. After Grade 12 the grade is cleared. Families can still change a grade at any time in My household.', 'checkmate-checkin' ); ?></p>
 					</td>
 				</tr>
 				<tr>
@@ -837,7 +910,9 @@ function chkm_render_settings_page() {
 					</td>
 				</tr>
 			</table>
+			</div>
 
+			<div class="chkm-tab-panel" data-chkm-tab="branding"<?php echo 'branding' === $tab ? '' : ' hidden'; ?>>
 			<h2 id="chkm-branding"><?php esc_html_e( 'Branding', 'checkmate-checkin' ); ?></h2>
 			<p class="description"><?php esc_html_e( 'The logo and colors of the app, the check-in and sign-up pages, the account page and stations.', 'checkmate-checkin' ); ?><?php echo chkm_organizations_enabled() ? ' ' . esc_html__( 'Each organization can have its own under CheckMate → Organizations.', 'checkmate-checkin' ) : ''; ?></p>
 			<table class="form-table" role="presentation">
@@ -854,12 +929,34 @@ function chkm_render_settings_page() {
 					</td>
 				</tr>
 			</table>
-			<?php submit_button(); ?>
+			</div>
+
+			<div class="chkm-settings-save"<?php echo in_array( $tab, array( 'qr', 'addons' ), true ) ? ' hidden' : ''; ?>>
+				<?php submit_button(); ?>
+			</div>
 		</form>
+
+		<div class="chkm-tab-panel" data-chkm-tab="accounts"<?php echo 'accounts' === $tab ? '' : ' hidden'; ?>>
+		<h2><?php esc_html_e( 'Site roles', 'checkmate-checkin' ); ?></h2>
+		<p class="description"><?php esc_html_e( 'Give people CheckMate access under Users → Edit user. It sits beside their WordPress role and never adds WordPress admin rights. What they can do inside a workspace comes only from their workspace role there: the person who creates a workspace owns it, and nobody else sees its people unless the owner adds them.', 'checkmate-checkin' ); ?></p>
+		<table class="widefat striped chkm-roles">
+			<thead><tr><th><?php esc_html_e( 'Role', 'checkmate-checkin' ); ?></th><th><?php esc_html_e( 'Can', 'checkmate-checkin' ); ?></th></tr></thead>
+			<tbody>
+				<tr><td><?php esc_html_e( 'Administrator', 'checkmate-checkin' ); ?></td><td><?php esc_html_e( 'These settings, sign-in, organizations and oversight of every workspace: approve, transfer, archive or delete it. A workspace\'s people and check-ins stay private to its members; looking inside takes emergency access, which tells the owner and is logged.', 'checkmate-checkin' ); ?></td></tr>
+				<tr><td><?php esc_html_e( 'Organization admin', 'checkmate-checkin' ); ?></td><td><?php esc_html_e( 'Only when Organizations is on (General tab). Not a WordPress role: given per organization under CheckMate → Organizations. Creates the workspaces of that organization, approves its drafts and oversees them the same way, without seeing inside.', 'checkmate-checkin' ); ?></td></tr>
+				<tr><td><?php esc_html_e( 'CheckMate Manager', 'checkmate-checkin' ); ?></td><td><?php esc_html_e( 'Create workspaces and templates, keep the households of their own workspaces (the People directory) and oversee every workspace like an Administrator, without WordPress admin rights.', 'checkmate-checkin' ); ?></td></tr>
+				<tr><td><?php esc_html_e( 'CheckMate Member', 'checkmate-checkin' ); ?></td><td><?php esc_html_e( 'Parents and members: keep their own household and authorized adults, and check themselves or their children in and out. Workspace roles add more.', 'checkmate-checkin' ); ?></td></tr>
+				<tr><td><?php esc_html_e( 'Guest', 'checkmate-checkin' ); ?></td><td><?php esc_html_e( 'No account. Registers or checks in by typing names and a phone number or email, where the workspace is open to anyone.', 'checkmate-checkin' ); ?></td></tr>
+			</tbody>
+		</table>
+		</div>
+
+		<div class="chkm-tab-panel" data-chkm-tab="addons"<?php echo 'addons' === $tab ? '' : ' hidden'; ?>>
+		<?php chkm_render_addons_section(); ?>
 
 		<?php
 		/**
-		 * Add-ons' own sections of the Settings page, each with its own form.
+		 * Add-ons' own sections of the Settings page (Add-ons tab), each with its own form.
 		 */
 		do_action( 'chkm_settings_sections' );
 		?>
@@ -869,21 +966,7 @@ function chkm_render_settings_page() {
 			chkm_render_license_box();
 		}
 		?>
-
-		<?php chkm_render_addons_section(); ?>
-
-		<h2><?php esc_html_e( 'Site roles', 'checkmate-checkin' ); ?></h2>
-		<p class="description"><?php esc_html_e( 'Give people CheckMate access under Users → Edit user. It sits beside their WordPress role and never adds WordPress admin rights. What they can do inside a workspace comes only from their workspace role there: the person who creates a workspace owns it, and nobody else sees its people unless the owner adds them.', 'checkmate-checkin' ); ?></p>
-		<table class="widefat striped chkm-roles">
-			<thead><tr><th><?php esc_html_e( 'Role', 'checkmate-checkin' ); ?></th><th><?php esc_html_e( 'Can', 'checkmate-checkin' ); ?></th></tr></thead>
-			<tbody>
-				<tr><td><?php esc_html_e( 'Administrator', 'checkmate-checkin' ); ?></td><td><?php esc_html_e( 'These settings, sign-in, organizations and oversight of every workspace: approve, transfer, archive or delete it. A workspace\'s people and check-ins stay private to its members; looking inside takes emergency access, which tells the owner and is logged.', 'checkmate-checkin' ); ?></td></tr>
-				<tr><td><?php esc_html_e( 'Organization admin', 'checkmate-checkin' ); ?></td><td><?php esc_html_e( 'Only when Organizations is on below. Not a WordPress role: given per organization under CheckMate → Organizations. Creates the workspaces of that organization, approves its drafts and oversees them the same way, without seeing inside.', 'checkmate-checkin' ); ?></td></tr>
-				<tr><td><?php esc_html_e( 'CheckMate Manager', 'checkmate-checkin' ); ?></td><td><?php esc_html_e( 'Create workspaces and templates, keep the households of their own workspaces (the People directory) and oversee every workspace like an Administrator, without WordPress admin rights.', 'checkmate-checkin' ); ?></td></tr>
-				<tr><td><?php esc_html_e( 'CheckMate Member', 'checkmate-checkin' ); ?></td><td><?php esc_html_e( 'Parents and members: keep their own household and authorized adults, and check themselves or their children in and out. Workspace roles add more.', 'checkmate-checkin' ); ?></td></tr>
-				<tr><td><?php esc_html_e( 'Guest', 'checkmate-checkin' ); ?></td><td><?php esc_html_e( 'No account. Registers or checks in by typing names and a phone number or email, where the workspace is open to anyone.', 'checkmate-checkin' ); ?></td></tr>
-			</tbody>
-		</table>
+		</div>
 	</div>
 	<?php
 }

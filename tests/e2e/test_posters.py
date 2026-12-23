@@ -41,7 +41,7 @@ def test_workspace_sign_up_link_opens_im_new(visitor, fx):
 
 def test_front_door_poster(visitor):
     v = visitor('desktop', user='admin')
-    v.go('/wp-admin/admin.php?page=chkm-settings')
+    v.go('/wp-admin/admin.php?page=chkm-settings&tab=qr')
     link = v.page.locator('a', has_text='Print poster')
     assert link.count() == 1
     response = v.page.goto(link.get_attribute('href'))
@@ -88,7 +88,7 @@ def test_poster_color_by_hex_code(visitor, fx):
 
 def test_make_default_layout(visitor, fx):
     v = visitor('desktop', user='admin')
-    v.go('/wp-admin/admin.php?page=chkm-settings')
+    v.go('/wp-admin/admin.php?page=chkm-settings&tab=qr')
     v.go(v.page.locator('a', has_text='Print poster').get_attribute('href') + '&layout=bold&colors=brand')
     with v.page.expect_navigation():
         v.page.click('.chkm-poster-default')
@@ -121,7 +121,7 @@ def test_poster_own_logo_upload(visitor, fx, tmp_path):
 
 def test_branding_website_logo_with_my_colors(visitor):
     v = visitor('desktop', user='admin')
-    v.go('/wp-admin/admin.php?page=chkm-settings')
+    v.go('/wp-admin/admin.php?page=chkm-settings&tab=branding')
     v.page.check('input[name="chkm_branding[source]"][value=site_logo]')
     assert v.page.locator('.chkm-branding-own-logo').first.is_hidden()
     code = v.page.locator('input.chkm-color-code[name="chkm_branding[primary]"]')

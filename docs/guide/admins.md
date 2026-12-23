@@ -25,45 +25,69 @@ Afterwards, **Getting ready** on the app's Home and at the top of **CheckMate �
 
 Go to **CheckMate → Settings**. Only WordPress Administrators and CheckMate Managers see it.
 
-![CheckMate Settings: the front door QR code at the top](images/admin-settings.png)
+![CheckMate Settings, with its tabs across the top and the General tab open](images/admin-settings.png)
 
-At the top is the **front door QR code**. It opens a page listing every open activity, so one printed sign at the entrance works for all of them. Use **Download PNG**, **Download SVG** or **Print poster**, which makes a themed "Check in here" poster in your colors and logo (see [Print a QR poster](#print-a-qr-poster)). The address contains a secret key: keep it off public web pages, and use **Make a new secret URL** if it was shared too widely (old printed codes then stop working).
+The settings are in eight tabs. Click one to open it; on a phone, swipe the row of tabs sideways to see the rest. **Save Changes** saves what you changed on every tab, so you can go through several tabs and save once. Payment settings and the license have their own buttons.
 
-![General settings: organization name, kind, app and sign-in addresses, and new accounts](images/admin-settings-options.png)
+| Tab | What is there |
+|---|---|
+| **General** | Organization name and kind, several organizations, self-serve workspaces, the app's address |
+| **QR codes** | The front door QR code, and the sign-in and sign-up QR codes |
+| **Accounts** | Who can create an account, QR codes only, spam check, Continue with Google, what each site role can do |
+| **Check-in** | Offline check-in, new family codes, photos, new school year |
+| **Messages** | App notifications and text messages |
+| **Branding** | Your logo and colors, and whether workspaces can have their own |
+| **Privacy and data** | Emergency access, how long to keep records, visitor addresses, what deleting the plugin removes |
+| **Add-ons and license** | Add-ons and their settings (such as Payments), license and updates |
 
-Under **General**:
+### General
+
+![The General tab: organization name, kind, organizations, self-serve workspaces and the app's address](images/admin-settings-options.png)
 
 - **Main organization name** and **Kind of organization** appear on check-in pages and printed signs.
-- **App** and **Sign-in page** show the addresses of the CheckMate app and the account page. Share these with your members.
+- **Organizations**: leave off unless separate groups need separate admins.
+- **Self-serve workspaces**: lets any signed-in member start their own workspace (a potluck sheet, for example) as a draft that an admin approves, with **New workspace** on the app's Home. Off by default.
+- **App** shows the address of the CheckMate app. Share it with your members.
+
+### QR codes
+
+The **front door QR code**. It opens a page listing every open activity, so one printed sign at the entrance works for all of them. Use **Download PNG**, **Download SVG** or **Print poster**, which makes a themed "Check in here" poster in your colors and logo (see [Print a QR poster](#print-a-qr-poster)). The address contains a secret key: keep it off public web pages, and use **Make a new secret URL** if it was shared too widely (old printed codes then stop working).
+
+Below it are the [sign-in and sign-up QR codes](#sign-in-and-sign-up-qr-codes-and-qr-codes-only).
+
+### Accounts
+
+- **Sign-in page** shows the address of the account page. Share it with your members.
 - **New accounts** decides who can create an account: **Open** (anyone, after confirming their email with a 6-digit code), **Needs approval** (people confirm their email and can check their own household in to activities open to everyone; a CheckMate Manager approves the rest) or **Invite only**.
 - **QR codes only** hides the app and the sign-in page from people who just browse to them (see below). Off by default.
 - **Spam check on sign-ups** is optional: paste a Cloudflare Turnstile site key and secret key (free, from dash.cloudflare.com under Turnstile) and new accounts and guest sign-ups for activities ask for an "I am human" check. Sign-ups always have a hidden bot trap, a limit on tries per visitor and an email confirmation; choose **Needs approval** under New accounts to approve every new account yourself.
 - **Continue with Google** is optional: paste a Google client ID and secret to let people sign in with Google. CheckMate shows the **authorized redirect URI** with a **Copy** button and the steps for Google Cloud Console. Paste it into Google exactly as shown: if Google says **redirect_uri_mismatch**, the address there differs (often http instead of https, www, or the slash at the end).
-- **App notifications** need nothing from you: the site makes its own key, with no account at Google or Apple. Pickup codes, check-in confirmations, volunteer reminders and registration messages go first to the phones where people turned notifications on in the app, and by email to everyone else. The row says **Not available** if your server's PHP lacks OpenSSL; ask your host to enable it.
-- **Text messages** are optional: leave Off to use app notifications and email only, or choose **Twilio** or **Telnyx** and enter its details. People without app notifications who chose texts then get their pickup codes and confirmations by text. Telnyx usually costs about half what Twilio does per text. In the US either one needs carrier registration (10DLC) or a toll-free number before texts are delivered.
+- **Site roles** at the bottom is a reminder of what each kind of admin can do.
+
+### Check-in
 
 ![More settings: offline check-in, new family codes and photos](images/admin-settings-more.png)
 
-Further down:
-
-- **Organizations**: leave off unless separate groups need separate admins.
-- **Self-serve workspaces**: lets any signed-in member start their own workspace (a potluck sheet, for example) as a draft that an admin approves, with **New workspace** on the app's Home. Off by default.
-- **Emergency access second approval**: makes an admin's emergency look inside a workspace wait for a second admin.
 - **Offline check-in**: lets stations keep working when the internet drops. Read the yellow warning first: the day's check-in list is then kept, encrypted, on stations and on the phones of people who run check-in. Members' phones never get it.
 - **New family codes**: give every family a new family code **Every week** or **After each session of their activities**, so an old code someone saw or kept stops working. **Never** is the default. A code never changes while someone in the family is checked in, or on a day one of their activities meets, so station check-in lists and pickups keep working. The app always shows the current code under **My pass**; a printed or saved pass stops working when its code changes. Leave **Email families their new code** ticked to email each family its new code.
 - **New school year**: the day every child's school grade moves up by one (August 1 unless you change it), so suggested classes and class rosters stay right. After Grade 12 the grade is cleared. Families can change a grade at any time.
 
 ![New school year: move every child's school grade up on August 1](images/admin-settings-school-year.png)
 
+### Messages
+
+- **App notifications** need nothing from you: the site makes its own key, with no account at Google or Apple. Pickup codes, check-in confirmations, volunteer reminders and registration messages go first to the phones where people turned notifications on in the app, and by email to everyone else. The row says **Not available** if your server's PHP lacks OpenSSL; ask your host to enable it.
+- **Text messages** are optional: leave Off to use app notifications and email only, or choose **Twilio** or **Telnyx** and enter its details. People without app notifications who chose texts then get their pickup codes and confirmations by text. Telnyx usually costs about half what Twilio does per text. In the US either one needs carrier registration (10DLC) or a toll-free number before texts are delivered.
+
+### Privacy and data
+
+- **Emergency access second approval**: makes an admin's emergency look inside a workspace wait for a second admin.
+- **Screening answers**: how many days to keep the result of an activity's screening questions.
 - **Keep old records**: how long to keep names on attendance, signed permission slips, urgent messages and the change log. Every choice is **Forever** until you change it. Once a day, older records go: attendance keeps its counts for reports with names, signatures, phone numbers, pickup codes and notes removed; the other three are deleted. Households and accounts are never removed this way. Check what your organization, insurer or local law asks you to keep first, especially for children's attendance.
 - **Visitor addresses**: if your site is behind Cloudflare or another proxy (your host will know), say so here. Otherwise every visitor seems to come from the proxy's address and a few wrong codes can make many people wait. The page warns you when it sees Cloudflare and the setting is off.
 - **When the plugin is deleted**: leave unticked so your records survive a reinstall. To take CheckMate off the site completely, tick it and **Also delete the accounts that only have CheckMate roles**, then delete the plugin: every CheckMate table, setting, file and logo goes, and so do the accounts whose only roles are CheckMate Member or CheckMate Manager. Anyone with another role, Subscriber included, is kept and loses only their CheckMate role and data.
 
 ![When the plugin is deleted: Delete all CheckMate data, and Also delete the 5 accounts that only have CheckMate roles](images/admin-settings-uninstall.png)
-
-- **Site roles** at the bottom is a reminder of what each kind of admin can do.
-
-Click **Save Changes** when you are done.
 
 ### Move CheckMate to a new website
 
@@ -91,7 +115,7 @@ Every family gets a new family code and an email with the code and a link to the
 
 ### Branding: your logo and colors
 
-At the bottom of **Settings**, **Branding** sets the logo and colors of the app, the check-in and sign-up pages, the account page and stations:
+**CheckMate → Settings → Branding** sets the logo and colors of the app, the check-in and sign-up pages, the account page and stations:
 
 ![Branding: CheckMate blue, the website's logo and colors, or a logo and colors you choose](images/admin-settings-branding.png)
 
@@ -122,13 +146,13 @@ An approved look is used for that workspace's activities, check-in and sign-up p
 
 ### Sign-in and sign-up QR codes, and "QR codes only"
 
-![Sign-in and sign-up QR codes on the Settings page, with their shortcodes](images/admin-settings-access.png)
+![Sign-in and sign-up QR codes on the QR codes tab of Settings, with their shortcodes](images/admin-settings-access.png)
 
-Under the front door QR code are two more: **Sign in** (opens the app) and **Create an account**. Print them, or put them on a page of your website with the shortcodes `[checkmate_qr link="signin"]` and `[checkmate_qr link="signup"]`. The shortcode shows the QR code with a tap-here link under it, for people who are reading the page on their phone.
+**CheckMate → Settings → QR codes** has two more under the front door QR code: **Sign in** (opens the app) and **Create an account**. Print them, or put them on a page of your website with the shortcodes `[checkmate_qr link="signin"]` and `[checkmate_qr link="signup"]`. The shortcode shows the QR code with a tap-here link under it, for people who are reading the page on their phone.
 
 ![The sign-up QR code on a website page, with a link to tap on a phone](images/website-qr-shortcode.png)
 
-To keep the app off your public website, tick **QR codes only** under General:
+To keep the app off your public website, tick **QR codes only** under **Settings → Accounts**:
 
 - The plain addresses of the app (`/checkmate/app/`) and the sign-in page (`/checkmate/account/`) show your site's normal "page not found", and the `[checkmate_app]` and `[checkmate_account]` shortcodes show nothing.
 - People get in by scanning the sign-in or sign-up QR code, an activity's check-in or sign-up QR code, or by opening a workspace or co-parent invite or a link in an email from CheckMate. Their phone then keeps a pass for a year, so they don't need to scan again. People who are signed in, apps added to the home screen, and check-in stations keep working.

@@ -12,21 +12,21 @@ Payment is part of **registration**. People pay for a place they signed up for, 
 
 | What | Where in CheckMate | Who can use it | What the add-on adds |
 |---|---|---|---|
-| Is the add-on running | **CheckMate → Settings → Add-ons** | WordPress Administrators, CheckMate Managers | The status reads **Active (version …)** |
-| Currency, giving buttons, provider keys | **CheckMate → Settings → Payments** (at the end of Settings) | WordPress Administrators, CheckMate Managers | The whole **Payments** section |
+| Is the add-on running | **CheckMate → Settings → Add-ons and license** | WordPress Administrators, CheckMate Managers | The status reads **Active (version …)** |
+| Currency, giving buttons, provider keys | **CheckMate → Settings → Add-ons and license → Payments** (under **Add-ons and license**) | WordPress Administrators, CheckMate Managers | The whole **Payments** section |
 | Registration in a workspace | The workspace's **Settings** tab → **Modules** → **Registration** | Workspace owner and workspace admins | Nothing: it must be on for payment to appear |
 | How an activity takes payment | The activity's screen → **Registration** section (wp-admin, or **Edit and registrations** in the app) | Roles with **Manage activities** (Workspace admin and Coordinator by default) | **Payment**, **Price per person**, **Payment page**, payment note |
 | Who has paid | The activity's **Registrations** section | Roles with **Manage registrations and waitlist** (Workspace admin and Coordinator by default) | **Not paid yet** count, **Paid** column with a tick |
 | Paying | The person's registration page (the link in their confirmation) | Anyone with that link, signed in or not | The **Payment** box with a Pay button |
 | Records | The workspace's **Log**, the registrations **CSV** | Roles with **View reports, export CSV** | Paid and not-paid entries, **Paid** and **Amount paid** columns |
 
-The settings in **CheckMate → Settings → Payments** are site-wide: every workspace uses the same currency, giving buttons and provider accounts. Each activity then picks one of them.
+The settings in **CheckMate → Settings → Add-ons and license → Payments** are site-wide: every workspace uses the same currency, giving buttons and provider accounts. Each activity then picks one of them.
 
 ## Before you start
 
 Check these in CheckMate first. Each one is a CheckMate setting, not an add-on setting.
 
-1. **CheckMate 0.1.0-beta.22 or later.** That version added the add-on API. With an older CheckMate the add-on stays switched off and **Settings → Add-ons** says to update CheckMate.
+1. **CheckMate 0.1.0-beta.22 or later.** That version added the add-on API. With an older CheckMate the add-on stays switched off and **Settings → Add-ons and license** says to update CheckMate.
 2. **HTTPS on the whole site.** Payment providers send people back to your site, and Stripe and Mollie send their webhooks to it. Most providers refuse a plain `http://` return address on a live account. CheckMate already needs HTTPS for phones (see [Installing CheckMate](../INSTALL.md)).
 3. **The Registration module is on** in the workspace (its **Settings** tab → **Modules**). Switching Registration off hides the activity's Registration section, and with it everything about payment. See [Workspace settings](admins.md#workspace-settings).
 4. **Who can use its links** in the same tab. Guests can only register, and so pay, when it is **Anyone with the link**. With **Signed-in site members** or **Invited people only**, people sign in first; paying works the same after that.
@@ -35,9 +35,9 @@ Check these in CheckMate first. Each one is a CheckMate setting, not an add-on s
 
 ## 1. Install the add-on
 
-1. Go to **CheckMate → Settings → Add-ons** and click **Download** next to CheckMate Payments, or download `checkmate-payments.zip` from the newest release on [GitHub](https://github.com/qrussell/checkmate-payments/releases). Use the asset named `checkmate-payments.zip`, not the "Source code" archives.
+1. Go to **CheckMate → Settings → Add-ons and license** and click **Download** next to CheckMate Payments, or download `checkmate-payments.zip` from the newest release on [GitHub](https://github.com/qrussell/checkmate-payments/releases). Use the asset named `checkmate-payments.zip`, not the "Source code" archives.
 2. **Plugins → Add New Plugin → Upload Plugin**, choose the zip, **Install Now**, then **Activate**. WordPress only lets you activate it while CheckMate is active, because the add-on lists CheckMate as a required plugin.
-3. Back in **CheckMate → Settings → Add-ons**, CheckMate Payments now reads **Active**, and a **Payments** section appears at the end of the Settings page.
+3. Back in **CheckMate → Settings → Add-ons and license**, CheckMate Payments now reads **Active**, and a **Payments** section appears below the list of add-ons.
 
 Updates arrive in **Dashboard → Updates** like any other plugin.
 
@@ -69,7 +69,7 @@ Which provider? Use the one your organization already has an account with. If yo
 
 ## 3. Payment settings
 
-Go to **CheckMate → Settings** and scroll to **Payments** (the link **Connect payment providers or set up giving buttons in Settings** on any activity's Payment row goes straight there). Fill in what you need and click **Save payment settings**. Everything else on the page saves separately, with its own button.
+Go to **CheckMate → Settings → Add-ons and license** and scroll to **Payments** (the link **Connect payment providers or set up giving buttons in Settings** on any activity's Payment row goes straight there). Fill in what you need and click **Save payment settings**. The other tabs save separately, with its own button.
 
 ### Currency
 
@@ -154,7 +154,7 @@ A registration is marked paid online only when the provider confirms **the full 
 
 ## 7. Try it before you go live
 
-1. In **CheckMate → Settings → Payments**, paste the provider's **test or sandbox** keys and tick **Sandbox** where there is one. Save; the provider shows **Connected**.
+1. In **CheckMate → Settings → Add-ons and license → Payments**, paste the provider's **test or sandbox** keys and tick **Sandbox** where there is one. Save; the provider shows **Connected**.
 2. Make a test activity in a practice or test workspace with Sign-up on, the provider chosen and a small price.
 3. Open its sign-up link in a private browser window, register yourself as a guest, and click the Pay button.
 4. Pay with the provider's test card or sandbox buyer account (each provider's developer documentation lists them; Stripe's is `4242 4242 4242 4242` with any future date).
@@ -184,8 +184,8 @@ A registration is marked paid online only when the provider confirms **the full 
 
 | What you see | Why, and what to do |
 |---|---|
-| No **Payment** row on an activity | The workspace's **Registration** module is off, or the add-on isn't active (**Settings → Add-ons**) |
-| A provider isn't offered on the activity | It isn't **Connected**: a required key is missing in **Settings → Payments** |
+| No **Payment** row on an activity | The workspace's **Registration** module is off, or the add-on isn't active (**Settings → Add-ons and license**) |
+| A provider isn't offered on the activity | It isn't **Connected**: a required key is missing in **Settings → Add-ons and license → Payments** |
 | No Pay button for people | With a provider: the activity has no **Price per person**. With a link: **Payment page** is empty. Or the registration is on the waitlist |
 | People see **The payment page could not be opened** | The provider refused to start the payment. The workspace **Log** has "*Provider* checkout for registration … could not start:" with the provider's reason. Usually a wrong or test key on a live site (or the reverse), the currency, or Sandbox ticked with live keys |
 | Someone paid but it still says Not paid | Stripe (with the webhook) and Mollie confirm by themselves, and Braintree as it charges. Square, PayPal, Authorize.net and Razorpay confirm when the person comes back to the registration page, or the next time they open their confirmation link. **PayPal** only takes the money at that point, so if they closed the tab after approving, ask them to open their confirmation link soon: that finishes the payment. **Authorize.net** looks for the payment among the day's unsettled transactions, so ask them to come back the same day, and turn on the Transaction Details API. If the provider shows the payment, tick **Paid** yourself |

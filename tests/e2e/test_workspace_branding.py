@@ -25,7 +25,7 @@ def test_owner_asks_and_admin_approves(visitor, fx):
     try:
         # The site setting, "Ask first" until someone changes it.
         admin = visitor('desktop', user='admin')
-        admin.go('/wp-admin/admin.php?page=chkm-settings')
+        admin.go('/wp-admin/admin.php?page=chkm-settings&tab=branding')
         assert admin.page.is_checked('input[name=chkm_ws_branding_policy][value=ask]')
 
         owner = visitor('phone', user='jordan')
@@ -64,7 +64,7 @@ def test_owner_asks_and_admin_approves(visitor, fx):
 
 def test_not_allowed_hides_the_section(visitor, fx):
     admin = visitor('desktop', user='admin')
-    admin.go('/wp-admin/admin.php?page=chkm-settings')
+    admin.go('/wp-admin/admin.php?page=chkm-settings&tab=branding')
     admin.page.check('input[name=chkm_ws_branding_policy][value=no]')
     admin.submit(admin.page.locator('#submit').first)
     try:
