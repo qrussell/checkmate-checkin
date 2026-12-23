@@ -4,6 +4,9 @@ All notable changes to CheckMate. Each version's section is published word for w
 
 ## Unreleased
 
+### Fixed
+* **Updates no longer stop with "The license server did not answer".** When Cielo Cloud's license server or GitHub can't be reached at the moment you click **update now**, CheckMate installs the update it was already offered (up to a week old), still checked against its SHA-256. This also fixes updating CheckMate on the site that runs the license server: WordPress puts a site in maintenance mode before it downloads an update, so that site could never answer itself. A site on beta.22 or beta.23 with this problem needs the new zip uploaded once under Plugins → Add New Plugin → Upload Plugin.
+
 ### Under the hood
 * Releases can't go out without the Plugins row's **Check for updates** link: the zip build, a unit test and the browser tests all check for it.
 

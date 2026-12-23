@@ -13,6 +13,9 @@
  * Switches, in the option chkm_test_license (an array):
  *   down          the first address answers HTTP 500 (the fallback answers)
  *   down_all      both addresses answer HTTP 500
+ *   github_down   GitHub answers HTTP 500
+ *   maintenance   both addresses answer HTTP 503 while this site is in maintenance
+ *                 mode, as when the site is the license server itself
  *   bad_sig       answers are signed with another key
  *   tamper        "expired" is changed to "valid" after signing
  *   unlicensed    what sites without a license get: nothing, see, can (default can)
@@ -196,6 +199,9 @@ add_filter(
 			if ( ! empty( $mode['down_all'] ) || ( ! empty( $mode['down'] ) && 'license' === $m[1] ) ) {
 				return chkm_test_http( 500, 'down' );
 			}
+			if ( ! empty( $mode['maintenance'] ) && file_exists( ABSPATH . '.maintenance' ) ) {
+				return chkm_test_http( 503, 'maintenance' );
+			}
 			$body = chkm_test_license_answer( $m[2], is_array( $in ) ? $in : array() );
 			if ( ! empty( $mode['tamper'] ) ) {
 				$body = str_replace( '"status":"expired"', '"status":"valid"', $body );
@@ -204,7 +210,7 @@ add_filter(
 		}
 		if ( preg_match( '#^https://api\.github\.com/repos/qrussell/(checkmate-checkin|checkmate-payments)/releases#', $url, $m ) ) {
 			file_put_contents( $log, wp_json_encode( array( 'host' => 'github', 'action' => 'releases', 'headers' => $args['headers'] ) ) . "\n", FILE_APPEND );
-			return chkm_test_http( 200, chkm_test_github_releases( $m[1] ) );
+			return empty( chkm_test_license_mode()['github_down'] ) ? chkm_test_http( 200, chkm_test_github_releases( $m[1] ) ) : chkm_test_http( 500, 'down' );
 		}
 		if ( preg_match( '#^https://github\.com/qrussell/(checkmate-checkin|checkmate-payments)/releases/download/#', $url ) && ! empty( $args['filename'] ) ) {
 			file_put_contents( $args['filename'], 'pretend-zip' );
