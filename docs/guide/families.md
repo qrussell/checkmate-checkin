@@ -87,7 +87,7 @@ Tap **Save** under each person.
 
 <img src="images/member-household-pickup.png" alt="Who else may pick up the children, and Not allowed to pick up" width="300">
 
-- **Who else may pick up the children**: grandparents, a babysitter, a carpool parent. Staff see this list at check-out. If you enter the email someone signs in with, they can also check your children in and out from their own phone. They don't need an account yet: once they create one with that email and confirm it, your children appear on their phone too. They can't change your household; to share that, invite them as a parent instead.
+- **Who else may pick up the children**: grandparents, a babysitter, a carpool parent. Staff see this list at check-out, but being on it is not enough to pick up with your code. Each person shows **needs a code you share** until a coordinator checks their ID once and verifies them; then they show **verified by a coordinator**. If you enter the email someone signs in with, they can also check your children in from their own phone, and out once verified. They don't need an account yet: once they create one with that email and confirm it, your children appear on their phone too. They can't change your household; to share that, invite them as a parent instead.
 - **Not allowed to pick up**: anyone who must never collect your children, for example under a custody order. Staff see a warning, and must check the ID of whoever picks up.
 - **Contact details**: your household's name, email and mobile phone, and whether you want pickup codes and messages by **Email** or **Text message**. Tap **Save**.
 
@@ -167,7 +167,9 @@ Open **My pass** while your children are checked in and tap **Share code** under
 
 Staff see that name when the code is scanned, and the pickup is recorded under it. The code works only for your children who are here now, and stops once they are checked out, at the end of the day, or as soon as you tap **Stop sharing**. From then on that person may no longer pick up. Next time, choose their name from the list and make a new code. **Remove saved people** takes a name and its email off the list.
 
-Someone on your **Not allowed to pick up** list can't be given a code. For someone who picks up often, add them under **Household** → **Who else may pick up the children** instead.
+Your own code works only for you and your household's other parents and adults. If you forward it to someone else, it is refused with their name, so always make them their own code.
+
+Someone on your **Not allowed to pick up** list can't be given a code. For someone who picks up often, add them under **Household** → **Who else may pick up the children** and have a coordinator check their ID once. After that they don't need a shared code.
 
 **At the classroom door.** At many kids' activities a staff member receives your children at the classroom door, by scanning your pass or finding them on their list. Until then your children show **Not in class yet** on the check-in page; afterwards they show **In class**, and you hear that they arrived (see [Notifications on your phone](#notifications-on-your-phone)).
 
@@ -197,7 +199,7 @@ You get a pickup code by text (and by email, if you typed one), and the screen s
 
 ### Picking up
 
-Show or tell the staff member your **pickup code**, or type it at a staff station, tick who is going home and tap **Check out**. If you are signed in, or someone you added under "Who else may pick up" is signed in, you can also check your children out from your own phone: open the activity, tick who is going home in the **Check out** box and tap **Check out**. If you also serve, do this in **My family** mode. Self check-in kiosks don't do check-outs: pick up through staff.
+Show or tell the staff member your **pickup code**, or type it at a staff station, say who you are, tick who is going home and tap **Check out**. The code works only with a verified name: the children's parents, someone a parent [shared a code](#someone-else-picks-up) with, or someone on the pickup list whom a coordinator verified. As a guest, or with an event sign-up, it works for the adult who checked the children in or signed them up. If you are signed in as a parent (or are a verified pickup person), you can also check the children out from your own phone: open the activity, tick who is going home in the **Check out** box and tap **Check out**. If you also serve, do this in **My family** mode. Self check-in kiosks don't do check-outs: pick up through staff.
 
 ### Today's report
 

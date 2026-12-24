@@ -108,7 +108,7 @@ function chkm_transfer_tables() {
 			'group' => 'families',
 			'users' => array( 'user_id' ),
 			'refs'  => array( 'household_id' => 'households' ),
-			'drop'  => array( 'added_by' ),
+			'drop'  => array( 'added_by', 'verified_ws' ),
 		),
 		'household_workspaces' => array(
 			'group' => 'families',

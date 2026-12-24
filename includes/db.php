@@ -33,7 +33,10 @@
  *                    for someone with no account yet: the row is linked when
  *                    an account with that address confirms it. co_parent
  *                    marks a parent who joined by invite and keeps the
- *                    household with the owner.
+ *                    household with the owner. verified_ws lists the
+ *                    workspaces whose coordinators verified the person: only
+ *                    there does the family's pickup code work for them
+ *                    (includes/pickup-people.php).
  * events             An activity in a workspace: something people sign up for
  *                    or check in to, with its own secret URL and QR code. Its
  *                    preset decides how check-out works.
@@ -355,6 +358,7 @@ function chkm_schema( $prefix, $collate ) {
   co_parent tinyint(1) NOT NULL DEFAULT 0,
   blocked tinyint(1) NOT NULL DEFAULT 0,
   photo varchar(64) NOT NULL DEFAULT '',
+  verified_ws text DEFAULT NULL,
   added_by bigint(20) unsigned DEFAULT NULL,
   created_at datetime NOT NULL,
   PRIMARY KEY  (id),

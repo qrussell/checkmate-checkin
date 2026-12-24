@@ -127,6 +127,21 @@ function chkm_household_ties_sql( array $workspace_ids, $prefix ) {
 }
 
 /**
+ * Whether a household is one of a workspace's families (its Families tab).
+ *
+ * @param int $household_id Household id.
+ * @param int $workspace_id Workspace id.
+ * @return bool
+ */
+function chkm_household_in_workspace( $household_id, $workspace_id ) {
+	global $wpdb;
+	$homes = chkm_table( 'households' );
+	$ties  = chkm_household_ties_sql( array( absint( $workspace_id ) ), $wpdb->prefix . 'chkm_' );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names from chkm_table(); ids are integers.
+	return (bool) $wpdb->get_var( $wpdb->prepare( "SELECT h.id FROM {$homes} h WHERE h.id = %d AND {$ties}", absint( $household_id ) ) );
+}
+
+/**
  * The households of one workspace, for its Families tab: every household tied
  * to it (chkm_household_ties_sql()), with member counts and when someone from
  * it last checked in there. Practice sample families are left out.

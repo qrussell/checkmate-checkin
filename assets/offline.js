@@ -685,7 +685,7 @@
 								at: now,
 								expires: roster.expires
 							};
-							roster.local.ins.push( { ref: item.ref, member: item.member, household: home.id, name: item.name, pickup: pickup, card: item.card } );
+							roster.local.ins.push( { ref: item.ref, member: item.member, household: home.id, name: item.name, pickup: pickup, card: item.card, by: item.signature } );
 							return queueItem( roster.event.id, item );
 						} );
 						Promise.all( work ).then( function () {
@@ -744,12 +744,12 @@
 							sharedWith = share.n;
 						}
 						if ( ( share || ( o.p && o.p === h ) || ( hc && o.c && o.c === hc ) ) && ! outs[ 'c' + o.id ] ) {
-							found.push( { key: 'c' + o.id, checkin: o.id, name: o.name, household: o.household } );
+							found.push( { key: 'c' + o.id, checkin: o.id, name: o.name, household: o.household, may: o.v || [] } );
 						}
 					} );
 					roster.local.ins.forEach( function ( i ) {
 						if ( ( ( i.pickup && i.pickup === typed ) || ( card && i.card && i.card === card ) ) && ! outs[ i.ref ] ) {
-							found.push( { key: i.ref, in_ref: i.ref, name: i.name, household: i.household } );
+							found.push( { key: i.ref, in_ref: i.ref, name: i.name, household: i.household, by: i.by } );
 						}
 					} );
 					out.textContent = '';
@@ -766,13 +766,51 @@
 					found.forEach( function ( f ) {
 						out.appendChild( el( 'p', '', f.name ) );
 					} );
+					// The code works only for these names: a shared code for one person, the family's own for its verified people.
+					var names = sharedWith ? [ sharedWith ] : ( found[ 0 ].may || ( home && home.may ) || [] );
+					if ( ! names.length && found[ 0 ].by ) {
+						names = [ found[ 0 ].by ];
+					}
+					var pick = el( 'select', 'chkm-pickup-pick' );
+					pick.name = 'signature_pick';
+					var option = function ( value, label ) {
+						var o = el( 'option', '', label );
+						o.value = value;
+						pick.appendChild( o );
+					};
+					if ( names.length !== 1 ) {
+						option( '', t.choose );
+					}
+					names.forEach( function ( n ) {
+						option( 'n:' + n, n );
+					} );
+					if ( ! sharedWith ) {
+						option( 'other', t.other );
+					}
+					var pickWrap = el( 'label' );
+					pickWrap.appendChild( el( 'span', '', t.signature ) );
+					pickWrap.appendChild( pick );
+					out.appendChild( pickWrap );
 					var who = field( t.signature, 'signature' );
 					who.input.className = '';
-					who.input.value = sharedWith;
+					var note = el( 'p', 'chkm-alert', t.othernote );
+					out.appendChild( note );
 					out.appendChild( who.wrap );
+					var sync = function () {
+						var show = pick.value === 'other' ? '' : 'none';
+						who.wrap.style.display = show;
+						note.style.display = show;
+					};
+					pick.addEventListener( 'change', sync );
+					sync();
 					var save = el( 'button', 'chkm-button', t.checkout );
 					out.appendChild( save );
 					save.addEventListener( 'click', function () {
+						var name = pick.value === 'other' ? who.input.value.trim() : pick.value.slice( 2 );
+						if ( ! name ) {
+							( pick.value === 'other' ? who.input : pick ).focus();
+							return;
+						}
 						var now = Date.now();
 						Promise.all( found.map( function ( f ) {
 							var item = {
@@ -782,7 +820,7 @@
 								in_ref: f.in_ref || '',
 								code: typed,
 								name: f.name,
-								signature: who.input.value,
+								signature: name,
 								at: now,
 								expires: roster.expires
 							};

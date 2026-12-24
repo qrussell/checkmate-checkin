@@ -958,6 +958,7 @@ function chkm_household_handover_adults( $household_id, array $shares = array() 
 			'parents',
 			(object) array(
 				'id'           => 0,
+				'user_id'      => (int) $owner->ID,
 				'name'         => (string) $owner->display_name,
 				'relationship' => '',
 				'photo'        => '',

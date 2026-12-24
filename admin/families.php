@@ -174,7 +174,7 @@ function chkm_render_workspace_families_tab( $ws ) {
 			$pickups = array();
 			foreach ( $adults as $adult ) {
 				if ( empty( $adult->co_parent ) && empty( $adult->blocked ) && '' !== $adult->name ) {
-					$pickups[] = $adult->name . ( '' !== $adult->relationship ? ' (' . $adult->relationship . ')' : '' );
+					$pickups[] = $adult;
 				}
 			}
 			?>
@@ -187,14 +187,7 @@ function chkm_render_workspace_families_tab( $ws ) {
 					<?php chkm_render_message_button( $ws_id, array( 'household_id' => (int) $row->id ) ); ?>
 				</td>
 				<td><?php echo $parents ? esc_html( implode( ', ', $parents ) ) : '&mdash;'; ?>
-					<?php if ( $pickups ) : ?>
-						<br><span class="description">
-						<?php
-						/* translators: %s: list of names */
-						echo esc_html( sprintf( __( 'Also picks up: %s', 'checkmate-checkin' ), implode( ', ', $pickups ) ) );
-						?>
-						</span>
-					<?php endif; ?>
+					<?php chkm_render_family_pickup_list( $pickups, $ws_id ); ?>
 				</td>
 				<td><?php echo $children ? esc_html( implode( ', ', $children ) ) : '&mdash;'; ?>
 					<?php if ( $alerts ) : ?>

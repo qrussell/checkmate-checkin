@@ -168,15 +168,18 @@ function chkm_offline_roster( $event, array $access ) {
 		$h   = chkm_table( 'households' );
 		$m   = chkm_table( 'members' );
 		$in  = implode( ',', $ids );
-		$hhs = (array) $wpdb->get_results( "SELECT id, household_name, household_code FROM {$h} WHERE id IN ({$in})" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- ids are integers.
+		$hhs = (array) $wpdb->get_results( "SELECT id, household_name, household_code, owner_user_id FROM {$h} WHERE id IN ({$in})" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- ids are integers.
 		$mem = (array) $wpdb->get_results( "SELECT id, household_id, member_type, first_name, last_name, birthdate, grade, alerts FROM {$m} WHERE active = 1 AND household_id IN ({$in}) ORDER BY member_type DESC, first_name ASC" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- ids are integers.
+		$may = $access['staff'] ? chkm_offline_pickup_names( $hhs, $mem, (int) $event->workspace_id ) : array();
 		foreach ( $hhs as $row ) {
 			$homes[ (int) $row->id ] = array(
 				'id'      => (int) $row->id,
 				'h'       => chkm_offline_hash( $salt, chkm_normalize_household_code( $row->household_code ) ),
 				'name'    => (string) $row->household_name,
 				'members' => array(),
-				'blocked' => $access['staff'] ? array_values( chkm_blocked_pickup_names( (int) $row->id ) ) : array(),
+				'blocked' => $may[ (int) $row->id ]['blocked'] ?? array(),
+				// Staff devices: the names the family's pickup code works for.
+				'may'     => $may[ (int) $row->id ]['may'] ?? array(),
 			);
 		}
 		foreach ( $mem as $row ) {
@@ -221,7 +224,10 @@ function chkm_offline_roster( $event, array $access ) {
 					);
 				}
 			}
-			$item['c']         = '' !== (string) $row->card_number ? chkm_offline_hash( $salt, 'card:' . $row->card_number ) : '';
+			// The names its pickup code works for, shared ones included.
+			$people    = chkm_checkin_pickup_people( $row, $shares );
+			$item['v'] = array_values( wp_list_pluck( array_merge( $people['parents'], $people['pickup'] ), 'name' ) );
+			$item['c'] = '' !== (string) $row->card_number ? chkm_offline_hash( $salt, 'card:' . $row->card_number ) : '';
 		}
 		$open[] = $item;
 	}
@@ -264,6 +270,85 @@ function chkm_offline_roster( $event, array $access ) {
 		),
 		'open'      => $open,
 	);
+}
+
+/**
+ * The names each household's pickup code works for, without shared ones, and
+ * those who may not pick up: chkm_checkin_pickup_people() for a whole list of
+ * households at once.
+ *
+ * @param object[] $households   Rows with id and owner_user_id.
+ * @param object[] $members      Their members.
+ * @param int      $workspace_id Workspace id.
+ * @return array<int, array{may: string[], blocked: string[]}> By household id.
+ */
+function chkm_offline_pickup_names( array $households, array $members, $workspace_id ) {
+	global $wpdb;
+	if ( ! $households ) {
+		return array();
+	}
+	$table  = chkm_table( 'authorized_adults' );
+	$in     = implode( ',', array_map( 'absint', wp_list_pluck( $households, 'id' ) ) );
+	$adults = (array) $wpdb->get_results( "SELECT * FROM {$table} WHERE household_id IN ({$in}) ORDER BY name ASC, id ASC" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- ids are integers.
+	cache_users( array_filter( array_map( 'absint', array_merge( wp_list_pluck( $households, 'owner_user_id' ), wp_list_pluck( $adults, 'user_id' ) ) ) ) );
+	$account = function ( $user_id ) {
+		$user = $user_id ? get_userdata( (int) $user_id ) : false;
+		return $user ? (string) $user->display_name : '';
+	};
+	$out     = array();
+	foreach ( $households as $row ) {
+		$out[ (int) $row->id ] = array(
+			'may'     => array( $account( $row->owner_user_id ) ),
+			'blocked' => array(),
+		);
+	}
+	foreach ( $adults as $adult ) {
+		$list = empty( $adult->blocked ) ? 'may' : 'blocked';
+		if ( 'blocked' === $list || ! empty( $adult->co_parent ) || chkm_pickup_verified( $adult, $workspace_id ) ) {
+			$out[ (int) $adult->household_id ][ $list ][] = '' !== (string) $adult->name ? (string) $adult->name : $account( $adult->user_id );
+		}
+	}
+	foreach ( $members as $member ) {
+		if ( 'child' !== $member->member_type && isset( $out[ (int) $member->household_id ] ) ) {
+			$out[ (int) $member->household_id ]['may'][] = chkm_person_name( $member->first_name, $member->last_name );
+		}
+	}
+	foreach ( $out as $id => $lists ) {
+		$out[ $id ]['may'] = array_values(
+			array_filter(
+				array_unique( $lists['may'] ),
+				function ( $name ) use ( $lists ) {
+					return '' !== $name && '' === chkm_blocked_name_match( $name, $lists['blocked'] );
+				}
+			)
+		);
+	}
+	return $out;
+}
+
+/**
+ * The name to record for a check-out by code that a device did offline. It
+ * happened already, so an unverified name is recorded as such, not refused.
+ *
+ * @param object      $checkin   Attendance row of the check-in.
+ * @param string      $signature Name the device sent.
+ * @param object|null $share     The shared code that was used.
+ * @return string
+ */
+function chkm_offline_pickup_signature( $checkin, $signature, $share ) {
+	$signature = trim( $signature );
+	if ( $share ) {
+		$people = array( $share );
+		$person = '' === $signature ? $share : chkm_match_pickup_person( $signature, $people );
+	} else {
+		$people = chkm_checkin_pickup_people( $checkin, chkm_get_active_pickup_shares( (int) $checkin->event_id ) );
+		$person = chkm_match_pickup_person( $signature, array_merge( $people['parents'], $people['pickup'] ) );
+	}
+	if ( $person ) {
+		return (string) $person->name;
+	}
+	/* translators: %s: name of the person who picked up */
+	return mb_substr( sprintf( __( '%s (name not verified)', 'checkmate-checkin' ), '' === $signature ? '?' : mb_substr( $signature, 0, 140 ) ), 0, 191 );
 }
 
 /**
@@ -417,8 +502,8 @@ function chkm_offline_sync( $event, array $access, array $items ) {
 			$out['failed'][ $item['ref'] ] = 'not_found';
 			continue;
 		}
-		$code_ok  = '' !== (string) $checkin->pickup_code && chkm_pickup_code_matches( $item['code'] ?? '', (string) $checkin->pickup_code );
-		$code_ok  = $code_ok || ( $access['staff'] && chkm_card_checkout_allowed( $event ) && chkm_card_matches( (string) ( $item['code'] ?? '' ), $checkin, $event ) );
+		$by_code  = '' !== (string) $checkin->pickup_code && chkm_pickup_code_matches( $item['code'] ?? '', (string) $checkin->pickup_code );
+		$code_ok  = $by_code || ( $access['staff'] && chkm_card_checkout_allowed( $event ) && chkm_card_matches( (string) ( $item['code'] ?? '' ), $checkin, $event ) );
 		$share    = $code_ok ? null : chkm_pickup_share_for_checkin( $checkin, $item['code'] ?? '' );
 		$code_ok  = $code_ok || $share;
 		$limits   = chkm_event_room_limits( $event );
@@ -428,13 +513,16 @@ function chkm_offline_sync( $event, array $access, array $items ) {
 			continue;
 		}
 		$signature = mb_substr( sanitize_text_field( (string) ( $item['signature'] ?? '' ) ), 0, 191 );
-		$names     = chkm_check_out(
+		if ( $by_code || $share ) {
+			$signature = chkm_offline_pickup_signature( $checkin, $signature, $share );
+		}
+		$names = chkm_check_out(
 			$event,
 			array( $checkin ),
 			array(
 				'method'     => 'offline',
 				'user_id'    => get_current_user_id(),
-				'signature'  => '' === trim( $signature ) && $share ? (string) $share->name : $signature,
+				'signature'  => $signature,
 				'client_ref' => $item['ref'],
 				'created_at' => chkm_offline_time( $item['at'] ?? 0 ),
 			)
@@ -573,6 +661,9 @@ function chkm_offline_strings() {
 		'cardbad'      => __( 'Check the card number for %s.', 'checkmate-checkin' ),
 		'signature'    => __( 'Picked up by (name)', 'checkmate-checkin' ),
 		'checkedinby'  => __( 'Checked in by (name)', 'checkmate-checkin' ),
+		'choose'       => __( 'Choose a name', 'checkmate-checkin' ),
+		'other'        => __( 'Someone else…', 'checkmate-checkin' ),
+		'othernote'    => __( 'The code does not work for anyone else. Hand the child over only if a coordinator checked who they are. The record says that their name was not verified.', 'checkmate-checkin' ),
 		'nomatch'      => __( 'No one checked in with that code.', 'checkmate-checkin' ),
 		/* translators: %s: names */
 		'out'          => __( 'Checked out: %s.', 'checkmate-checkin' ),

@@ -59,6 +59,7 @@ require_once CHKM_DIR . 'includes/stations.php';
 require_once CHKM_DIR . 'includes/handover.php';
 require_once CHKM_DIR . 'includes/kids.php';
 require_once CHKM_DIR . 'includes/pickup-shares.php';
+require_once CHKM_DIR . 'includes/pickup-people.php';
 require_once CHKM_DIR . 'includes/cards.php';
 require_once CHKM_DIR . 'includes/labels.php';
 require_once CHKM_DIR . 'includes/volunteers.php';

@@ -713,7 +713,7 @@ function chkm_erase_household( $household_id ) {
 	foreach ( array( 'members', 'authorized_adults', 'household_workspaces', 'invites', 'pickup_shares' ) as $table ) {
 		$wpdb->delete( $t( $table ), array( 'household_id' => $hid ) );
 	}
-	$wpdb->query( $wpdb->prepare( "UPDATE {$t( 'audit_log' )} SET details = '' WHERE object_type = 'household' AND object_id = %d AND action IN ( 'pickup_shared', 'pickup_share_stopped' )", $hid ) );
+	$wpdb->query( $wpdb->prepare( "UPDATE {$t( 'audit_log' )} SET details = '' WHERE object_type = 'household' AND object_id = %d AND action IN ( 'pickup_shared', 'pickup_share_stopped', 'pickup_verified', 'pickup_unverified' )", $hid ) );
 	$wpdb->delete( $t( 'households' ), array( 'id' => $hid ) );
 	// phpcs:enable
 	chkm_log( 'privacy_erased', null, 'household', $hid );
