@@ -93,11 +93,15 @@ final class PickupPeopleTest extends CHKM_Integration_TestCase {
 		wp_set_current_user( $staff );
 		$this->assertFalse( chkm_may_verify_pickup( $ws ) );
 		$this->assertNull( $this->verified_name( 'Rosa Lopez', array( 'verify_pickup' => 1 ) ), 'staff cannot verify, even with the field posted' );
+		$this->assertNull( $this->verified_name( 'Rosa Lopez', array( 'override' => 1 ) ), 'nor let her pick up by ID' );
+		$this->assertSame( 'Mia D', $this->verified_name( 'Mia D', array( 'override' => 1 ) ), 'a parent without the code' );
 
 		wp_set_current_user( $coord );
 		$this->assertTrue( chkm_may_verify_pickup( $ws ) );
 		$this->assertNull( $this->verified_name( 'Rosa Lopez' ), 'not without saying so' );
 		$this->assertSame( 'Rosa Lopez', $this->verified_name( 'rosa lopez', array( 'verify_pickup' => 1 ) ) );
+		$this->assertSame( 'Rosa Lopez', $this->verified_name( 'Rosa Lopez', array( 'override' => 1 ) ), 'no code: the coordinator checked her ID' );
+		$this->assertNull( $this->verified_name( 'Nina Neighbor', array( 'override' => 1 ) ), 'no name on record, even for a coordinator' );
 		$this->assertNull( $this->verified_name( 'Victor Diaz', array( 'verify_pickup' => 1 ) ), 'never someone who may not pick up' );
 
 		$this->assertTrue( chkm_set_pickup_verified( $this->rosa, $ws, true ) );
@@ -160,6 +164,8 @@ final class PickupPeopleTest extends CHKM_Integration_TestCase {
 		$list   = chkm_offline_roster( $this->event, $access );
 		$this->assertSame( array( 'Mia D' ), $list['open'][0]['v'] );
 		$this->assertSame( array( 'Mia D' ), $list['homes'][0]['may'] );
+		$this->assertSame( array( 'Rosa Lopez' ), $list['homes'][0]['ask'] );
+		$this->assertSame( array( 'Rosa Lopez' ), $list['open'][0]['q'] );
 		$this->assertSame( array( 'Victor Diaz' ), $list['homes'][0]['blocked'] );
 		chkm_set_pickup_verified( $this->rosa, (int) $this->event->workspace_id, true );
 		$list = chkm_offline_roster( $this->event, $access );

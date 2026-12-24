@@ -744,7 +744,7 @@
 							sharedWith = share.n;
 						}
 						if ( ( share || ( o.p && o.p === h ) || ( hc && o.c && o.c === hc ) ) && ! outs[ 'c' + o.id ] ) {
-							found.push( { key: 'c' + o.id, checkin: o.id, name: o.name, household: o.household, may: o.v || [] } );
+							found.push( { key: 'c' + o.id, checkin: o.id, name: o.name, household: o.household, may: o.v || [], ask: o.q || [] } );
 						}
 					} );
 					roster.local.ins.forEach( function ( i ) {
@@ -771,44 +771,53 @@
 					if ( ! names.length && found[ 0 ].by ) {
 						names = [ found[ 0 ].by ];
 					}
+					// On the pickup list, but it takes a coordinator to let them.
+					var ask = sharedWith ? [] : ( found[ 0 ].ask || ( home && home.ask ) || [] );
 					var pick = el( 'select', 'chkm-pickup-pick' );
 					pick.name = 'signature_pick';
-					var option = function ( value, label ) {
+					var option = function ( parent, value, label ) {
 						var o = el( 'option', '', label );
 						o.value = value;
-						pick.appendChild( o );
+						parent.appendChild( o );
 					};
 					if ( names.length !== 1 ) {
-						option( '', t.choose );
+						option( pick, '', t.choose );
 					}
 					names.forEach( function ( n ) {
-						option( 'n:' + n, n );
+						option( pick, n, n );
 					} );
-					if ( ! sharedWith ) {
-						option( 'other', t.other );
+					if ( ask.length ) {
+						var group = el( 'optgroup' );
+						group.label = t.ask;
+						ask.forEach( function ( n ) {
+							option( group, n, n );
+						} );
+						pick.appendChild( group );
 					}
-					var pickWrap = el( 'label' );
-					pickWrap.appendChild( el( 'span', '', t.signature ) );
-					pickWrap.appendChild( pick );
-					out.appendChild( pickWrap );
+					// Nobody on record (checked in offline without a name): ask for one.
 					var who = field( t.signature, 'signature' );
 					who.input.className = '';
-					var note = el( 'p', 'chkm-alert', t.othernote );
+					if ( names.length || ask.length ) {
+						var pickWrap = el( 'label' );
+						pickWrap.appendChild( el( 'span', '', t.signature ) );
+						pickWrap.appendChild( pick );
+						out.appendChild( pickWrap );
+					} else {
+						out.appendChild( who.wrap );
+					}
+					var note = el( 'p', 'chkm-alert', t.asknote );
+					note.hidden = true;
 					out.appendChild( note );
-					out.appendChild( who.wrap );
-					var sync = function () {
-						var show = pick.value === 'other' ? '' : 'none';
-						who.wrap.style.display = show;
-						note.style.display = show;
-					};
-					pick.addEventListener( 'change', sync );
-					sync();
+					pick.addEventListener( 'change', function () {
+						note.hidden = ask.indexOf( pick.value ) === -1;
+					} );
 					var save = el( 'button', 'chkm-button', t.checkout );
 					out.appendChild( save );
 					save.addEventListener( 'click', function () {
-						var name = pick.value === 'other' ? who.input.value.trim() : pick.value.slice( 2 );
+						var from = names.length || ask.length ? pick : who.input;
+						var name = from.value.trim();
 						if ( ! name ) {
-							( pick.value === 'other' ? who.input : pick ).focus();
+							from.focus();
 							return;
 						}
 						var now = Date.now();

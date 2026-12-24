@@ -180,6 +180,8 @@ function chkm_offline_roster( $event, array $access ) {
 				'blocked' => $may[ (int) $row->id ]['blocked'] ?? array(),
 				// Staff devices: the names the family's pickup code works for.
 				'may'     => $may[ (int) $row->id ]['may'] ?? array(),
+				// On the pickup list, but only a coordinator may let them pick up.
+				'ask'     => $may[ (int) $row->id ]['ask'] ?? array(),
 			);
 		}
 		foreach ( $mem as $row ) {
@@ -227,6 +229,7 @@ function chkm_offline_roster( $event, array $access ) {
 			// The names its pickup code works for, shared ones included.
 			$people    = chkm_checkin_pickup_people( $row, $shares );
 			$item['v'] = array_values( wp_list_pluck( array_merge( $people['parents'], $people['pickup'] ), 'name' ) );
+			$item['q'] = array_values( wp_list_pluck( $people['ask'], 'name' ) );
 			$item['c'] = '' !== (string) $row->card_number ? chkm_offline_hash( $salt, 'card:' . $row->card_number ) : '';
 		}
 		$open[] = $item;
@@ -280,7 +283,7 @@ function chkm_offline_roster( $event, array $access ) {
  * @param object[] $households   Rows with id and owner_user_id.
  * @param object[] $members      Their members.
  * @param int      $workspace_id Workspace id.
- * @return array<int, array{may: string[], blocked: string[]}> By household id.
+ * @return array<int, array{may: string[], ask: string[], blocked: string[]}> By household id.
  */
 function chkm_offline_pickup_names( array $households, array $members, $workspace_id ) {
 	global $wpdb;
@@ -299,14 +302,15 @@ function chkm_offline_pickup_names( array $households, array $members, $workspac
 	foreach ( $households as $row ) {
 		$out[ (int) $row->id ] = array(
 			'may'     => array( $account( $row->owner_user_id ) ),
+			'ask'     => array(),
 			'blocked' => array(),
 		);
 	}
 	foreach ( $adults as $adult ) {
-		$list = empty( $adult->blocked ) ? 'may' : 'blocked';
-		if ( 'blocked' === $list || ! empty( $adult->co_parent ) || chkm_pickup_verified( $adult, $workspace_id ) ) {
-			$out[ (int) $adult->household_id ][ $list ][] = '' !== (string) $adult->name ? (string) $adult->name : $account( $adult->user_id );
-		}
+		$list = ! empty( $adult->co_parent ) || chkm_pickup_verified( $adult, $workspace_id ) ? 'may' : 'ask';
+		$list = empty( $adult->blocked ) ? $list : 'blocked';
+
+		$out[ (int) $adult->household_id ][ $list ][] = '' !== (string) $adult->name ? (string) $adult->name : $account( $adult->user_id );
 	}
 	foreach ( $members as $member ) {
 		if ( 'child' !== $member->member_type && isset( $out[ (int) $member->household_id ] ) ) {
@@ -513,7 +517,7 @@ function chkm_offline_sync( $event, array $access, array $items ) {
 			continue;
 		}
 		$signature = mb_substr( sanitize_text_field( (string) ( $item['signature'] ?? '' ) ), 0, 191 );
-		if ( $by_code || $share ) {
+		if ( '' !== (string) $checkin->pickup_code && ( ! $code_ok || $by_code || $share ) ) {
 			$signature = chkm_offline_pickup_signature( $checkin, $signature, $share );
 		}
 		$names = chkm_check_out(
@@ -662,8 +666,8 @@ function chkm_offline_strings() {
 		'signature'    => __( 'Picked up by (name)', 'checkmate-checkin' ),
 		'checkedinby'  => __( 'Checked in by (name)', 'checkmate-checkin' ),
 		'choose'       => __( 'Choose a name', 'checkmate-checkin' ),
-		'other'        => __( 'Someone else…', 'checkmate-checkin' ),
-		'othernote'    => __( 'The code does not work for anyone else. Hand the child over only if a coordinator checked who they are. The record says that their name was not verified.', 'checkmate-checkin' ),
+		'ask'          => __( 'Need a shared code or a coordinator', 'checkmate-checkin' ),
+		'asknote'      => __( 'This person is not verified. Hand the child over only if a coordinator checked their photo ID. The record says that their name was not verified.', 'checkmate-checkin' ),
 		'nomatch'      => __( 'No one checked in with that code.', 'checkmate-checkin' ),
 		/* translators: %s: names */
 		'out'          => __( 'Checked out: %s.', 'checkmate-checkin' ),

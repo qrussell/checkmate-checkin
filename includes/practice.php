@@ -1051,7 +1051,7 @@ function chkm_render_practice_workspace( $ws ) {
 				echo wp_kses( sprintf( __( 'Ethan Kim is already here. Check him out with pickup code %s, from Who\'s here or by typing it on the check-in screen.', 'checkmate-checkin' ), '<code>' . esc_html( $pickup_of( 'Kim' ) ) . '</code>' ), array( 'code' => array() ) );
 				?>
 			</li>
-			<li><?php esc_html_e( 'Lily and Jack Thompson are here too. Rick Thompson may not pick them up: try checking them out with "Rick Thompson" as the person picking up, and see the warning.', 'checkmate-checkin' ); ?></li>
+			<li><?php esc_html_e( 'Lily and Jack Thompson are here too. Rick Thompson may not pick them up: open their check-out from Who\'s here and see the warning.', 'checkmate-checkin' ); ?></li>
 			<li><?php esc_html_e( 'Check in a new family as guests, with any made-up names and phone number.', 'checkmate-checkin' ); ?></li>
 			<?php if ( $cards ) : ?>
 				<li><?php esc_html_e( 'Give a child a card number at check-in, then check them out with the card instead of the pickup code.', 'checkmate-checkin' ); ?></li>

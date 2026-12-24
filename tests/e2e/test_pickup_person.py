@@ -1,5 +1,5 @@
 """Staff check a child out from Who's here by picking who is picking up from
-the family's parents and pickup people, or typing someone else."""
+the family's parents and pickup people."""
 from conftest import sql
 
 
@@ -62,30 +62,41 @@ def test_staff_pick_who_is_picking_up(visitor, fx):
         pick = item.locator('select[name="signature_pick"]')
         assert pick.is_visible()
         options = pick.locator('option').all_inner_texts()
-        assert options == ['Maria Diaz', 'Rosa Diaz (Grandmother)', 'Someone else…']
+        assert options == ['Maria Diaz', 'Rosa Diaz (Grandmother)']
         assert pick.input_value() == 'Maria Diaz', 'the parent who dropped off is already chosen'
-        other = item.locator('input[name="signature"]')
-        assert not other.is_visible(), 'the name box waits for Someone else'
+        assert item.locator('input[name="signature"]').count() == 0, 'no name can be typed: it must be on record'
 
-        # Leo goes home with his grandmother: untick Sofia, one pick, no typing.
+        # No code: Rosa is on the list but not verified, so staff can't let her.
         item.locator('label.chkm-person-choice', has_text='Sofia Diaz').locator('input').uncheck()
         pick.select_option('Rosa Diaz')
         no_code(item)
         staff.submit(item.get_by_role('button', name='Check out').last)
-        assert last_checkout('Leo Diaz') == 'Rosa Diaz (by Sam Okafor)'
+        assert 'not verified yet' in staff.text()
+
+        # A coordinator who checked her ID can, this once.
+        coordinator = visitor('phone', user='jordan')
+        item = family_card(coordinator, fx)
+        item.locator('label.chkm-person-choice', has_text='Sofia Diaz').locator('input').uncheck()
+        item.locator('select[name="signature_pick"]').select_option('Rosa Diaz')
+        no_code(item)
+        coordinator.submit(item.get_by_role('button', name='Check out').last)
+        assert last_checkout('Leo Diaz').startswith('Rosa Diaz (no code, photo ID checked by ')
+        assert not sql("SELECT id FROM wp_chkm_authorized_adults WHERE name = 'Rosa Diaz' AND verified_ws <> ''"), 'only this once'
         assert last_checkout('Sofia Diaz') is None or 'Rosa' not in last_checkout('Sofia Diaz')
 
-        # Sofia goes with a neighbour: Someone else, then the name.
+        # Sofia goes with her mother, who lost the code: any staff check her ID.
         item = family_card(staff, fx)
         assert item.locator('input[name="checkin_ids[]"]').count() == 1, 'only Sofia is left'
-        item.locator('select[name="signature_pick"]').select_option('other')
-        other = item.locator('input[name="signature"]')
-        assert other.is_visible()
-        assert other.evaluate('el => el === document.activeElement'), 'the name box is ready to type in'
-        other.fill('Nina Neighbor')
+        item.locator('select[name="signature_pick"]').select_option('Maria Diaz')
+        no_code(item)
+        # A name slipped past the list is refused too.
+        item.locator('select[name="signature_pick"]').evaluate("s => { s.options[0].value = 'Nina Neighbor'; }")
+        staff.submit(item.get_by_role('button', name='Check out').last)
+        assert 'Nina Neighbor is not on record to pick up this child' in staff.text()
+        item = family_card(staff, fx)
         no_code(item)
         staff.submit(item.get_by_role('button', name='Check out').last)
-        assert last_checkout('Sofia Diaz') == 'Nina Neighbor (by Sam Okafor)'
+        assert last_checkout('Sofia Diaz') == 'Maria Diaz (no code, photo ID checked by Sam Okafor)'
     finally:
         sql("DELETE FROM wp_chkm_authorized_adults WHERE household_id = %d AND name = 'Rosa Diaz'" % fx['diaz'])
 
@@ -96,7 +107,7 @@ def test_staff_check_out_siblings_together(visitor, fx):
     item = family_card(staff, fx)
     no_code(item)
     staff.submit(item.get_by_role('button', name='Check out').last)
-    assert last_checkout('Leo Diaz') == last_checkout('Sofia Diaz') == 'Maria Diaz (by Sam Okafor)'
+    assert last_checkout('Leo Diaz') == last_checkout('Sofia Diaz') == 'Maria Diaz (no code, photo ID checked by Sam Okafor)'
     assert 'Leo Diaz' in staff.text() and 'Sofia Diaz' in staff.text()
 
 

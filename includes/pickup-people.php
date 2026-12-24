@@ -10,7 +10,11 @@
  *
  * A guest has no household: their code works for the adult who checked the
  * children in. A sign-up's code works for whoever signed up and the adults on
- * it. Staff who checked someone another way say so instead of using the code.
+ * it.
+ *
+ * Without the code, staff check the photo ID of someone with a verified name
+ * instead, and the check-out says so. For someone on the pickup list who is
+ * not verified, that takes a coordinator. Nobody else can pick up.
  *
  * A coordinator verifies a person for their own workspace, once. It is kept on
  * the person's authorized_adults row (verified_ws, workspace ids) and written
@@ -231,7 +235,7 @@ function chkm_user_pickup_verified( $user_id, $household_id, $workspace_id ) {
 }
 
 /**
- * What to tell staff when a pickup code came with a name it does not work for.
+ * What to tell staff when someone's name is not verified for pickup.
  *
  * @param string      $name         Name given.
  * @param object|null $adult        Their row on the pickup list, when they are on it.
@@ -248,7 +252,7 @@ function chkm_unverified_pickup_message( $name, $adult, $workspace_id ) {
 		return sprintf( __( "%s is on the family's pickup list but not verified yet. Ask a parent to share a code with them, or a coordinator to check their ID and verify them.", 'checkmate-checkin' ), $adult->name );
 	}
 	/* translators: %s: name */
-	return sprintf( __( "This code doesn't work for %s: not a parent, and no parent shared a code with them. Do not release the child on this code. Ask a parent to share a code with them, or ask a coordinator.", 'checkmate-checkin' ), $name );
+	return sprintf( __( "%s is not on record to pick up this child: not a parent, and no parent shared a code with them. Do not release the child. Ask a parent to share a code with them, or ask a coordinator.", 'checkmate-checkin' ), $name );
 }
 
 /**

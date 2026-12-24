@@ -528,11 +528,11 @@ function chkm_checkout_chosen( $event, array $chosen, array $post, array $ctx, a
 }
 
 /**
- * The verified name a pickup code is used under, or stop with an error: see
- * includes/pickup-people.php.
+ * The verified name a child with a pickup code goes home under, by code or by
+ * photo ID, or stop with an error: see includes/pickup-people.php.
  *
  * @param object   $event     Event row.
- * @param object[] $chosen    Open check-ins the code matched.
+ * @param object[] $chosen    Open check-ins, all of one family.
  * @param string   $signature Name typed or picked.
  * @param array    $post      Posted fields.
  * @param array    $args      Where to go back to on an error.
@@ -566,11 +566,13 @@ function chkm_checkout_verified_name( $event, array $chosen, $signature, array $
 			chkm_checkin_fail( $event, sprintf( __( '%s is on the list of people not allowed to pick up this child. Do not release the child; ask a coordinator.', 'checkmate-checkin' ), $match ), $post, $args );
 		}
 		$listed = chkm_match_pickup_person( $signature, $people['ask'] );
-		if ( ! $listed || empty( $post['verify_pickup'] ) || ! chkm_may_verify_pickup( (int) $event->workspace_id ) ) {
+		// On the pickup list: a coordinator checks their ID, for this once (no code) or from now on.
+		$checked = ! empty( $post['verify_pickup'] ) || ( ! empty( $post['override'] ) && '' === trim( (string) ( $post['pickup_code'] ?? '' ) ) );
+		if ( ! $listed || ! $checked || ! chkm_may_verify_pickup( (int) $event->workspace_id ) ) {
 			chkm_checkin_fail( $event, chkm_unverified_pickup_message( $signature, $listed, (int) $event->workspace_id ), $post, $args );
 		}
 		$name   = (string) $listed->name;
-		$verify = $listed;
+		$verify = empty( $post['verify_pickup'] ) ? null : $listed;
 	}
 	return array( $name, $verify );
 }
@@ -1323,15 +1325,15 @@ function chkm_handle_checkin_staff() {
 			$args['chkm_card'] = (string) $checkin->card_number;
 		}
 		if ( '' !== (string) $checkin->pickup_code ) {
-			// Staff are trusted, but a typed code must still be right; without one they must say they checked another way.
+			// A typed code must be right; without one staff must say they checked the person's photo ID. Either way the name must be on record.
 			if ( '' !== $typed && ! $by_card && ! chkm_pickup_code_matches( $typed, (string) $checkin->pickup_code ) && ! ( $share && chkm_pickup_share_covers( $share, $checkin ) ) ) {
 				chkm_checkin_fail( $event, $card_ok && '' !== (string) $checkin->card_number ? __( "That pickup code or card number doesn't match.", 'checkmate-checkin' ) : __( "That pickup code doesn't match.", 'checkmate-checkin' ), array(), $args );
 			}
-			if ( '' !== $typed && ! $by_card && empty( $post['override'] ) ) {
+			if ( ! $by_card ) {
 				$by_code[] = $checkin;
 			}
 			if ( '' === $typed && empty( $post['override'] ) ) {
-				chkm_checkin_fail( $event, __( 'Enter the pickup code, or tick that you checked who is picking up another way.', 'checkmate-checkin' ), array(), $args );
+				chkm_checkin_fail( $event, __( 'Enter the pickup code, or tick that you checked the photo ID of the person picking up.', 'checkmate-checkin' ), array(), $args );
 			}
 		} elseif ( '' !== $typed && '' !== (string) $checkin->card_number && ! $by_card ) {
 			chkm_checkin_fail( $event, __( "That card number doesn't match.", 'checkmate-checkin' ), array(), $args );
@@ -1368,7 +1370,7 @@ function chkm_handle_checkin_staff() {
 		}
 		list( $signature, $verify ) = chkm_checkout_verified_name( $event, $by_code, $signature, $post, $args );
 	} elseif ( ! empty( $post['verify_pickup'] ) && '' !== $signature && chkm_may_verify_pickup( (int) $event->workspace_id ) ) {
-		// Checked out without the code: a coordinator can verify them for next time all the same.
+		// Checked out by card: a coordinator can verify them for next time all the same.
 		$verify = chkm_match_pickup_person( $signature, chkm_checkin_pickup_people( $checkins[0] )['ask'] );
 	}
 	if ( $verify ) {
@@ -1383,14 +1385,21 @@ function chkm_handle_checkin_staff() {
 			'display_name' => sprintf( __( 'Station %s', 'checkmate-checkin' ), $station->label ),
 		);
 	}
+	$signed = $staff->display_name;
+	if ( '' !== $signature && $by_code && '' === $typed ) {
+		/* translators: 1: person picking up, 2: staff member */
+		$signed = sprintf( __( '%1$s (no code, photo ID checked by %2$s)', 'checkmate-checkin' ), $signature, $staff->display_name );
+	} elseif ( '' !== $signature ) {
+		/* translators: 1: person picking up, 2: staff member */
+		$signed = sprintf( __( '%1$s (by %2$s)', 'checkmate-checkin' ), $signature, $staff->display_name );
+	}
 	$names = chkm_check_out(
 		$event,
 		$checkins,
 		array(
 			'method'    => 'staff',
 			'user_id'   => $staff->ID,
-			/* translators: 1: person picking up, 2: staff member */
-			'signature' => '' !== $signature ? sprintf( __( '%1$s (by %2$s)', 'checkmate-checkin' ), $signature, $staff->display_name ) : $staff->display_name,
+			'signature' => $signed,
 		)
 	);
 	unset( $args['chkm_family'] );
@@ -2524,7 +2533,7 @@ function chkm_render_checkin_session( $event, array $session, array $scope, arra
  * The "Picked up by" field of a check-out from "Who's here": a list of the
  * people the pickup code works for, the one who dropped the child off (or
  * else the first parent) already chosen, then those on the pickup list nobody
- * verified, and "Someone else" for a name to type (with "No code" only).
+ * verified, and "Someone else" for a name to type where no code is needed.
  *
  * @param array  $adults       From chkm_checkin_pickup_people().
  * @param string $dropoff      Who checked the child in (the attendance signature).
@@ -2532,8 +2541,10 @@ function chkm_render_checkin_session( $event, array $session, array $scope, arra
  * @param bool   $ask          Choose nobody beforehand: a parent shared the
  *                             pickup code, so staff must say who came.
  * @param int    $workspace_id Workspace id.
+ * @param bool   $other_name   Offer "Someone else": no pickup code, or a card
+ *                             number that stands in for it.
  */
-function chkm_render_pickup_person( $adults, $dropoff, $row_id, $ask = false, $workspace_id = 0 ) {
+function chkm_render_pickup_person( $adults, $dropoff, $row_id, $ask = false, $workspace_id = 0, $other_name = true ) {
 	$choices = array_merge( $adults['parents'], $adults['pickup'] );
 	if ( ! $choices && ! $adults['ask'] ) {
 		?>
@@ -2584,10 +2595,14 @@ function chkm_render_pickup_person( $adults, $dropoff, $row_id, $ask = false, $w
 					</optgroup>
 				<?php endif; ?>
 			<?php endforeach; ?>
-			<option value="other"><?php esc_html_e( 'Someone else…', 'checkmate-checkin' ); ?></option>
+			<?php if ( $other_name ) : ?>
+				<option value="other"><?php esc_html_e( 'Someone else…', 'checkmate-checkin' ); ?></option>
+			<?php endif; ?>
 		</select>
-		<label class="chkm-pickup-other" for="<?php echo esc_attr( $other ); ?>"><span><?php esc_html_e( 'Someone else (name)', 'checkmate-checkin' ); ?></span>
-			<input type="text" id="<?php echo esc_attr( $other ); ?>" name="signature" autocomplete="off"></label>
+		<?php if ( $other_name ) : ?>
+			<label class="chkm-pickup-other" for="<?php echo esc_attr( $other ); ?>"><span><?php esc_html_e( 'Someone else (name)', 'checkmate-checkin' ); ?></span>
+				<input type="text" id="<?php echo esc_attr( $other ); ?>" name="signature" autocomplete="off"></label>
+		<?php endif; ?>
 	</div>
 	<?php
 	chkm_render_verify_pickup_tick( $adults['ask'], $workspace_id );
@@ -3027,14 +3042,14 @@ function chkm_render_checkin_roster( $event ) {
 							<?php if ( 'waiting' === (string) $row->door_status ) : ?>
 								<p class="chkm-alert-tag chkm-door-warn"><?php esc_html_e( 'This child was never verified at the door. Make sure they were in class before you hand them over.', 'checkmate-checkin' ); ?></p>
 							<?php endif; ?>
-							<?php chkm_render_pickup_person( chkm_checkin_pickup_people( $row, $shares[ $hid ] ?? array() ), (string) $row->signature, (int) $row->id, ! empty( $shares[ $hid ] ), (int) $event->workspace_id ); ?>
+							<?php chkm_render_pickup_person( chkm_checkin_pickup_people( $row, $shares[ $hid ] ?? array() ), (string) $row->signature, (int) $row->id, ! empty( $shares[ $hid ] ), (int) $event->workspace_id, '' === (string) $row->pickup_code || ( $card_out && '' !== (string) $row->card_number ) ); ?>
 							<?php $with_card = $card_out && '' !== (string) $row->card_number; ?>
 							<?php if ( '' !== (string) $row->pickup_code || $with_card ) : ?>
 								<label><span><?php echo '' === (string) $row->pickup_code ? esc_html__( 'Card number (optional)', 'checkmate-checkin' ) : ( $with_card ? esc_html__( 'Pickup code or card number', 'checkmate-checkin' ) : esc_html__( 'Pickup code', 'checkmate-checkin' ) ); ?></span>
 									<input type="text" name="pickup_code" class="chkm-code-input" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" value="<?php echo esc_attr( $with_card && '' !== $find ? $find : '' ); ?>"></label>
 							<?php endif; ?>
 							<?php if ( '' !== (string) $row->pickup_code ) : ?>
-								<label class="chkm-check"><input type="checkbox" name="override" value="1"> <?php esc_html_e( 'No code: I checked who is picking up another way', 'checkmate-checkin' ); ?></label>
+								<label class="chkm-check"><input type="checkbox" name="override" value="1"> <?php esc_html_e( 'No code: I checked their photo ID', 'checkmate-checkin' ); ?></label>
 							<?php endif; ?>
 							<?php if ( $hid && ! empty( $blocked[ $hid ] ) ) : ?>
 								<label class="chkm-check"><input type="checkbox" name="override_block" value="1"> <?php esc_html_e( 'The person picking up is not on the "not allowed" list (I checked their ID)', 'checkmate-checkin' ); ?></label>
@@ -3221,13 +3236,13 @@ function chkm_render_staff_checkout( $event ) {
 								</p>
 							<?php endif; ?>
 							<?php chkm_render_pickup_share_note( $shares[ $hid ] ?? array() ); ?>
-							<?php chkm_render_pickup_person( chkm_checkin_pickup_people( $rows[0], $shares[ $hid ] ?? array() ), (string) $rows[0]->signature, 'f' . $key, ! empty( $shares[ $hid ] ), (int) $event->workspace_id ); ?>
+							<?php chkm_render_pickup_person( chkm_checkin_pickup_people( $rows[0], $shares[ $hid ] ?? array() ), (string) $rows[0]->signature, 'f' . $key, ! empty( $shares[ $hid ] ), (int) $event->workspace_id, ! $coded || $carded ); ?>
 							<?php if ( $coded || $carded ) : ?>
 								<label><span><?php echo ! $coded ? esc_html__( 'Card number (optional)', 'checkmate-checkin' ) : ( $carded ? esc_html__( 'Pickup code or card number', 'checkmate-checkin' ) : esc_html__( 'Pickup code', 'checkmate-checkin' ) ); ?></span>
 									<input type="text" name="pickup_code" class="chkm-code-input" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12"></label>
 							<?php endif; ?>
 							<?php if ( $coded ) : ?>
-								<label class="chkm-check"><input type="checkbox" name="override" value="1"> <?php esc_html_e( 'No code: I checked who is picking up another way', 'checkmate-checkin' ); ?></label>
+								<label class="chkm-check"><input type="checkbox" name="override" value="1"> <?php esc_html_e( 'No code: I checked their photo ID', 'checkmate-checkin' ); ?></label>
 							<?php endif; ?>
 							<?php if ( $blocked ) : ?>
 								<label class="chkm-check"><input type="checkbox" name="override_block" value="1"> <?php esc_html_e( 'The person picking up is not on the "not allowed" list (I checked their ID)', 'checkmate-checkin' ); ?></label>

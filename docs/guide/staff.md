@@ -163,7 +163,7 @@ There are two ways to check a child out of a kids' activity.
 
 ![A staff station after typing a pickup code: Leo and Sofia ticked, then who is picking up and Check out](images/staff-checkout.png)
 
-**By family.** Tap the yellow **Check out** button (on **Today**, the activity's screen or **Who's here**). Everyone here is listed one card per family, brothers and sisters together, with **Find a name** to narrow the list. Tap the family: every child here is ticked. Untick anyone staying, choose who is picking up under **Picked up by** (the names the code works for are listed first, with whoever dropped the children off already chosen if they are one of them; **Someone else…** lets you type a name, but only together with **No code**), type the **Pickup code**, then tap **Check out** once for all of them. If the parent lost the code, tick **No code: I checked who is picking up another way** only after you have checked who they are, for example against the **May pick up** list and a photo ID. The **Check out** button on a child's row in **Who's here** opens that child's family the same way.
+**By family.** Tap the yellow **Check out** button (on **Today**, the activity's screen or **Who's here**). Everyone here is listed one card per family, brothers and sisters together, with **Find a name** to narrow the list. Tap the family: every child here is ticked. Untick anyone staying, choose who is picking up under **Picked up by** (whoever dropped the children off is already chosen, if they may pick up), type the **Pickup code**, then tap **Check out** once for all of them. Without the code, check the photo ID of the person you chose and tick **No code: I checked their photo ID**. The check-out records that and your name. Their name must be on record: a parent, someone a parent shared a code with today, or someone a coordinator verified. For anyone else on the family's pickup list, a coordinator has to check the ID and check the child out. Nobody else can pick up, so ask a parent to share a code with them. The **Check out** button on a child's row in **Who's here** opens that child's family the same way.
 
 <img src="images/staff-checkout-family.png" alt="The Check out list with the Garcia family open: Emma, Isla and Lucas ticked, a warning that not every child was verified at the door, Picked up by Elena Garcia, the pickup code box and Check out" width="300">
 
@@ -199,7 +199,7 @@ Tap **Lesson and notes** under the staff buttons on the activity's screen. Choos
 
 - **Alerts** (such as "Peanut allergy (EpiPen in bag)") are shown in red to everyone who runs check-in, and printed on name labels.
 - **Notes** are private notes for staff, shown only to roles with "See medical, allergy and custody notes". They never print.
-- **Not allowed to pick up** names someone the family says must never collect their children, for example under a court order. For these children you must type who is picking up and tick **The person picking up is not on the "not allowed" list (I checked their ID)**. A check-out is refused when the name typed matches someone on the list.
+- **Not allowed to pick up** names someone the family says must never collect their children, for example under a court order. For these children you must choose who is picking up and tick **The person picking up is not on the "not allowed" list (I checked their ID)**. A check-out is refused when the name typed matches someone on the list.
 
 If you are worried about a pickup, don't release the child: find your coordinator.
 
@@ -214,7 +214,7 @@ Practice is a private copy of your workspace with six sample families and one ac
 1. Check in the Garcia family with their family code.
 2. Check in the Bennett family and find Noah's peanut allergy in **Who's here**.
 3. Check out Ethan Kim, who is already here, with his pickup code.
-4. Try checking out the Thompson children as Rick Thompson, who is not allowed to pick up, and see the warning.
+4. Open the check-out of the Thompson children: Rick Thompson is not allowed to pick up, so see the warning.
 5. Check in a made-up family as guests.
 6. Make a phone or tablet a practice station, then leave station mode with your PIN.
 
@@ -247,7 +247,7 @@ If you are on a volunteer schedule, open **My schedule** to accept or decline sh
 |---|---|
 | A child was placed in "No room" | No room's rules fit their age or grade (or these are not known for a household member), or every room that fits them is full. Take them to the right room; ask the family to add the child's date of birth or grade under My household next time. |
 | A family forgot their family code | They can sign in instead, or check in with the guest form. The code is on their **My pass** and **Household** screens. |
-| A parent lost the pickup code | Check who they are against **May pick up** and a photo ID, then use **No code: I checked who is picking up another way** in Who's here. |
+| A parent lost the pickup code | Choose their name under **Picked up by**, check their photo ID, then tick **No code: I checked their photo ID** in Who's here. |
 | I can't see Who's here or check-outs | Your role in that workspace needs "Run a check-in station, see who's here". Ask the workspace admin. |
 | The activity isn't listed | Check-in opens only while the activity is Open, and for weekly activities only on their day. |
 
