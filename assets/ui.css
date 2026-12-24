@@ -1104,6 +1104,66 @@ details.chkm-section[open] > summary {
 	font-size: 0.95rem;
 }
 
+/* A pickup code shared with someone by name (includes/pickup-shares.php). */
+.chkm-share {
+	scroll-margin-top: 72px;
+	margin: 12px 0 0;
+}
+
+.chkm-share-person {
+	margin: 0 0 10px;
+	padding: 12px;
+	border-radius: var(--chkm-radius);
+	background: var(--chkm-card, #fff);
+}
+
+.chkm-share-person.is-new {
+	outline: 2px solid var(--chkm-primary);
+}
+
+.chkm-share-who {
+	margin: 0 0 8px;
+	overflow-wrap: anywhere;
+}
+
+.chkm-share-who .chkm-code-inline {
+	display: block;
+	font-size: 1.5rem;
+	letter-spacing: 0.12em;
+}
+
+.chkm-share .chkm-form,
+.chkm-share-past {
+	margin-top: 12px;
+	text-align: left;
+}
+
+.chkm-share-new > summary {
+	list-style: none;
+	cursor: pointer;
+}
+
+.chkm-share-new > summary::-webkit-details-marker {
+	display: none;
+}
+
+.chkm-share-mail > summary,
+.chkm-share-past > summary {
+	padding: 10px 0;
+	cursor: pointer;
+}
+
+.chkm-share-past form {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.chkm-shared-with-note {
+	font-weight: 600;
+}
+
 /* Practice mode (includes/practice.php): a striped bar on every practice page. */
 .chkm-practice-banner {
 	position: sticky;

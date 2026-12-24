@@ -685,7 +685,7 @@
 								at: now,
 								expires: roster.expires
 							};
-							roster.local.ins.push( { ref: item.ref, member: item.member, household: home.id, name: item.name, pickup: pickup, card: item.card } );
+							roster.local.ins.push( { ref: item.ref, member: item.member, household: home.id, name: item.name, pickup: pickup, card: item.card, by: item.signature } );
 							return queueItem( roster.event.id, item );
 						} );
 						Promise.all( work ).then( function () {
@@ -734,14 +734,22 @@
 						outs[ ref ] = true;
 					} );
 					var found = [];
+					var sharedWith = '';
 					roster.open.forEach( function ( o ) {
-						if ( ( ( o.p && o.p === h ) || ( hc && o.c && o.c === hc ) ) && ! outs[ 'c' + o.id ] ) {
-							found.push( { key: 'c' + o.id, checkin: o.id, name: o.name, household: o.household } );
+						// A code a parent shared with someone by name.
+						var share = ( o.s || [] ).filter( function ( s ) {
+							return s.h === h;
+						} )[ 0 ];
+						if ( share ) {
+							sharedWith = share.n;
+						}
+						if ( ( share || ( o.p && o.p === h ) || ( hc && o.c && o.c === hc ) ) && ! outs[ 'c' + o.id ] ) {
+							found.push( { key: 'c' + o.id, checkin: o.id, name: o.name, household: o.household, may: o.v || [], ask: o.q || [] } );
 						}
 					} );
 					roster.local.ins.forEach( function ( i ) {
 						if ( ( ( i.pickup && i.pickup === typed ) || ( card && i.card && i.card === card ) ) && ! outs[ i.ref ] ) {
-							found.push( { key: i.ref, in_ref: i.ref, name: i.name, household: i.household } );
+							found.push( { key: i.ref, in_ref: i.ref, name: i.name, household: i.household, by: i.by } );
 						}
 					} );
 					out.textContent = '';
@@ -758,12 +766,60 @@
 					found.forEach( function ( f ) {
 						out.appendChild( el( 'p', '', f.name ) );
 					} );
+					// The code works only for these names: a shared code for one person, the family's own for its verified people.
+					var names = sharedWith ? [ sharedWith ] : ( found[ 0 ].may || ( home && home.may ) || [] );
+					if ( ! names.length && found[ 0 ].by ) {
+						names = [ found[ 0 ].by ];
+					}
+					// On the pickup list, but it takes a coordinator to let them.
+					var ask = sharedWith ? [] : ( found[ 0 ].ask || ( home && home.ask ) || [] );
+					var pick = el( 'select', 'chkm-pickup-pick' );
+					pick.name = 'signature_pick';
+					var option = function ( parent, value, label ) {
+						var o = el( 'option', '', label );
+						o.value = value;
+						parent.appendChild( o );
+					};
+					if ( names.length !== 1 ) {
+						option( pick, '', t.choose );
+					}
+					names.forEach( function ( n ) {
+						option( pick, n, n );
+					} );
+					if ( ask.length ) {
+						var group = el( 'optgroup' );
+						group.label = t.ask;
+						ask.forEach( function ( n ) {
+							option( group, n, n );
+						} );
+						pick.appendChild( group );
+					}
+					// Nobody on record (checked in offline without a name): ask for one.
 					var who = field( t.signature, 'signature' );
 					who.input.className = '';
-					out.appendChild( who.wrap );
+					if ( names.length || ask.length ) {
+						var pickWrap = el( 'label' );
+						pickWrap.appendChild( el( 'span', '', t.signature ) );
+						pickWrap.appendChild( pick );
+						out.appendChild( pickWrap );
+					} else {
+						out.appendChild( who.wrap );
+					}
+					var note = el( 'p', 'chkm-alert', t.asknote );
+					note.hidden = true;
+					out.appendChild( note );
+					pick.addEventListener( 'change', function () {
+						note.hidden = ask.indexOf( pick.value ) === -1;
+					} );
 					var save = el( 'button', 'chkm-button', t.checkout );
 					out.appendChild( save );
 					save.addEventListener( 'click', function () {
+						var from = names.length || ask.length ? pick : who.input;
+						var name = from.value.trim();
+						if ( ! name ) {
+							from.focus();
+							return;
+						}
 						var now = Date.now();
 						Promise.all( found.map( function ( f ) {
 							var item = {
@@ -773,7 +829,7 @@
 								in_ref: f.in_ref || '',
 								code: typed,
 								name: f.name,
-								signature: who.input.value,
+								signature: name,
 								at: now,
 								expires: roster.expires
 							};
