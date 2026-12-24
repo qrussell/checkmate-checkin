@@ -33,7 +33,10 @@
  *                    for someone with no account yet: the row is linked when
  *                    an account with that address confirms it. co_parent
  *                    marks a parent who joined by invite and keeps the
- *                    household with the owner.
+ *                    household with the owner. verified_ws lists the
+ *                    workspaces whose coordinators verified the person: only
+ *                    there does the family's pickup code work for them
+ *                    (includes/pickup-people.php).
  * events             An activity in a workspace: something people sign up for
  *                    or check in to, with its own secret URL and QR code. Its
  *                    preset decides how check-out works.
@@ -106,6 +109,11 @@
  * sync_links         Households and people brought in from Planning Center or
  *                    Breeze (includes/sync.php): source, kind, the id there,
  *                    ours. attendance.synced marks check-ins sent back.
+ * pickup_shares      A pickup code shared with someone by name (includes/
+ *                    pickup-shares.php): their own code, which stands for the
+ *                    family's code at that activity while it is in use. Kept
+ *                    afterwards for the name and email, offered on the next
+ *                    share.
  *
  * A weekly activity (repeat_weekly) has a session each week on its start
  * weekday; attendance rows carry the session's date (session_date), so each
@@ -120,7 +128,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** Bump when the schema below changes; chkm_maybe_upgrade() then runs dbDelta. */
-define( 'CHKM_DB_VERSION', '29' );
+define( 'CHKM_DB_VERSION', '30' );
 
 /** Option that holds the id of the organization new events belong to by default. */
 define( 'CHKM_DEFAULT_ORG_OPTION', 'chkm_default_organization_id' );
@@ -138,7 +146,7 @@ function chkm_table( $name ) {
 
 /** Table short names, in creation order. */
 function chkm_table_names() {
-	return array( 'organizations', 'organization_people', 'user_logins', 'invites', 'access_grants', 'stations', 'workspaces', 'workspace_roles', 'workspace_people', 'audit_log', 'households', 'members', 'authorized_adults', 'household_workspaces', 'events', 'attendance', 'slips', 'registrations', 'registration_people', 'rooms', 'room_staff', 'positions', 'assignments', 'blockouts', 'alerts', 'alert_recipients', 'conversations', 'conversation_messages', 'broadcasts', 'headcounts', 'followups', 'clearances', 'lessons', 'child_notes', 'sync_links' );
+	return array( 'organizations', 'organization_people', 'user_logins', 'invites', 'access_grants', 'stations', 'workspaces', 'workspace_roles', 'workspace_people', 'audit_log', 'households', 'members', 'authorized_adults', 'household_workspaces', 'events', 'attendance', 'slips', 'registrations', 'registration_people', 'rooms', 'room_staff', 'positions', 'assignments', 'blockouts', 'alerts', 'alert_recipients', 'conversations', 'conversation_messages', 'broadcasts', 'headcounts', 'followups', 'clearances', 'lessons', 'child_notes', 'sync_links', 'pickup_shares' );
 }
 
 /**
@@ -350,6 +358,7 @@ function chkm_schema( $prefix, $collate ) {
   co_parent tinyint(1) NOT NULL DEFAULT 0,
   blocked tinyint(1) NOT NULL DEFAULT 0,
   photo varchar(64) NOT NULL DEFAULT '',
+  verified_ws text DEFAULT NULL,
   added_by bigint(20) unsigned DEFAULT NULL,
   created_at datetime NOT NULL,
   PRIMARY KEY  (id),
@@ -759,6 +768,24 @@ function chkm_schema( $prefix, $collate ) {
   UNIQUE KEY workspace_source_ext (workspace_id,source,kind,external_id),
   KEY household_id (household_id),
   KEY member_id (member_id)
+) {$collate};",
+		"CREATE TABLE {$t}pickup_shares (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  workspace_id bigint(20) unsigned NOT NULL,
+  event_id bigint(20) unsigned NOT NULL,
+  household_id bigint(20) unsigned NOT NULL,
+  pickup_code varchar(12) NOT NULL,
+  code varchar(12) NOT NULL,
+  name varchar(191) NOT NULL,
+  email varchar(191) NOT NULL DEFAULT '',
+  shared_by bigint(20) unsigned DEFAULT NULL,
+  shared_name varchar(191) NOT NULL DEFAULT '',
+  created_at datetime NOT NULL,
+  revoked_at datetime DEFAULT NULL,
+  PRIMARY KEY  (id),
+  KEY event_created (event_id,created_at),
+  KEY household_id (household_id),
+  KEY workspace_id (workspace_id)
 ) {$collate};",
 	);
 }

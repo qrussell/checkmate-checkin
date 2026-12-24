@@ -153,13 +153,17 @@ To get your phone back, tap **Back to staff** at the top and type your PIN. Forg
 
 There are two ways to check a child out of a kids' activity.
 
-**With the pickup code (usual).** The parent shows the yellow pickup code card on their **My pass** (or tells you the 4-character code). In **Who's here**, tap **Scan pickup code** and point the camera at it, or type the code and tap **Find and check out**. The children checked in with that code are listed with their photos and alerts. Tick who is going home, tap who is picking up (a parent or someone on the family's pickup list, or type another name), and tap **Check out**. If a parent shows the family pass instead, ask for the yellow pickup code: the family pass checks children in only.
+**With the pickup code (usual).** The parent shows the yellow pickup code card on their **My pass** (or tells you the 4-character code). In **Who's here**, tap **Scan pickup code** and point the camera at it, or type the code and tap **Find and check out**. The children checked in with that code are listed with their photos and alerts. Tick who is going home, tap who is picking up, and tap **Check out**. The code works only for the names you can choose: the children's parents, people a parent shared a code with today, and people on the family's pickup list whom a coordinator verified. For a guest or an event sign-up, that is the adult who checked the children in or signed them up. If a parent shows the family pass instead, ask for the yellow pickup code: the family pass checks children in only.
+
+**Someone on the pickup list who isn't verified.** Their name shows **needs a shared code or a coordinator** and can't be chosen with the code. Either the parent shares a code with them from **My pass**, or a coordinator checks their ID, chooses their name and ticks **I checked the ID of the one I chose: verify them for pickup from now on**. That lasts until a coordinator takes it back on the workspace's **Families** tab or the parent removes the person, and it is written to the **Log**. Only coordinators and workspace admins see the tick.
+
+**With a code a parent shared.** A parent can send someone else to pick up, by name: that person gets their own pickup code. Scan or type it as usual. The screen says who it was shared with and by which parent, and that name is already chosen. Make sure it is the person in front of you. On **Who's here** and the **Check out** list, the family shows **Pickup code shared today with** and the name; nobody is chosen under **Picked up by**, so you say who came. If the code belongs to someone else than the name you choose, CheckMate stops the check-out. The code no longer works once the children are checked out or the parent stops sharing, and the person is never added to the family's lasting pickup list. Each share is written to the workspace **Log**.
 
 <img src="images/staff-pass-pickup.png" alt="After scanning a pickup code: Leo and Sofia ticked, Rosa Diaz (Grandmother) chosen under Who is picking up, and Check out" width="300">
 
 ![A staff station after typing a pickup code: Leo and Sofia ticked, then who is picking up and Check out](images/staff-checkout.png)
 
-**By family.** Tap the yellow **Check out** button (on **Today**, the activity's screen or **Who's here**). Everyone here is listed one card per family, brothers and sisters together, with **Find a name** to narrow the list. Tap the family: every child here is ticked. Untick anyone staying, choose who is picking up under **Picked up by** (the family's parents and the people allowed to pick up are listed, with whoever dropped the children off already chosen; pick **Someone else…** to type a name), type the **Pickup code**, then tap **Check out** once for all of them. If the parent lost the code, tick **No code: I checked who is picking up another way** only after you have checked who they are, for example against the **May pick up** list and a photo ID. The **Check out** button on a child's row in **Who's here** opens that child's family the same way.
+**By family.** Tap the yellow **Check out** button (on **Today**, the activity's screen or **Who's here**). Everyone here is listed one card per family, brothers and sisters together, with **Find a name** to narrow the list. Tap the family: every child here is ticked. Untick anyone staying, choose who is picking up under **Picked up by** (whoever dropped the children off is already chosen, if they may pick up), type the **Pickup code**, then tap **Check out** once for all of them. Without the code, check the photo ID of the person you chose and tick **No code: I checked their photo ID**. The check-out records that and your name. Their name must be on record: a parent, someone a parent shared a code with today, or someone a coordinator verified. For anyone else on the family's pickup list, a coordinator has to check the ID and check the child out. Nobody else can pick up, so ask a parent to share a code with them. The **Check out** button on a child's row in **Who's here** opens that child's family the same way.
 
 <img src="images/staff-checkout-family.png" alt="The Check out list with the Garcia family open: Emma, Isla and Lucas ticked, a warning that not every child was verified at the door, Picked up by Elena Garcia, the pickup code box and Check out" width="300">
 
@@ -195,7 +199,7 @@ Tap **Lesson and notes** under the staff buttons on the activity's screen. Choos
 
 - **Alerts** (such as "Peanut allergy (EpiPen in bag)") are shown in red to everyone who runs check-in, and printed on name labels.
 - **Notes** are private notes for staff, shown only to roles with "See medical, allergy and custody notes". They never print.
-- **Not allowed to pick up** names someone the family says must never collect their children, for example under a court order. For these children you must type who is picking up and tick **The person picking up is not on the "not allowed" list (I checked their ID)**. A check-out is refused when the name typed matches someone on the list.
+- **Not allowed to pick up** names someone the family says must never collect their children, for example under a court order. For these children you must choose who is picking up and tick **The person picking up is not on the "not allowed" list (I checked their ID)**. A check-out is refused when the name typed matches someone on the list.
 
 If you are worried about a pickup, don't release the child: find your coordinator.
 
@@ -210,7 +214,7 @@ Practice is a private copy of your workspace with six sample families and one ac
 1. Check in the Garcia family with their family code.
 2. Check in the Bennett family and find Noah's peanut allergy in **Who's here**.
 3. Check out Ethan Kim, who is already here, with his pickup code.
-4. Try checking out the Thompson children as Rick Thompson, who is not allowed to pick up, and see the warning.
+4. Open the check-out of the Thompson children: Rick Thompson is not allowed to pick up, so see the warning.
 5. Check in a made-up family as guests.
 6. Make a phone or tablet a practice station, then leave station mode with your PIN.
 
@@ -243,7 +247,7 @@ If you are on a volunteer schedule, open **My schedule** to accept or decline sh
 |---|---|
 | A child was placed in "No room" | No room's rules fit their age or grade (or these are not known for a household member), or every room that fits them is full. Take them to the right room; ask the family to add the child's date of birth or grade under My household next time. |
 | A family forgot their family code | They can sign in instead, or check in with the guest form. The code is on their **My pass** and **Household** screens. |
-| A parent lost the pickup code | Check who they are against **May pick up** and a photo ID, then use **No code: I checked who is picking up another way** in Who's here. |
+| A parent lost the pickup code | Choose their name under **Picked up by**, check their photo ID, then tick **No code: I checked their photo ID** in Who's here. |
 | I can't see Who's here or check-outs | Your role in that workspace needs "Run a check-in station, see who's here". Ask the workspace admin. |
 | The activity isn't listed | Check-in opens only while the activity is Open, and for weekly activities only on their day. |
 
