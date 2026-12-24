@@ -122,9 +122,9 @@
 		}
 		var input = form.querySelector( 'input[name="code"]' );
 		var value = raw.replace( /[^A-Za-z0-9]/g, '' ).toUpperCase();
-		// A one-time door code keeps its DOOR- prefix.
-		var door = /^DOOR([A-Z0-9]{10})$/.exec( value );
-		value = door ? 'DOOR-' + door[ 1 ] : value;
+		// A one-time door code or pickup pass keeps its DOOR- or OUT- prefix.
+		var door = /^(DOOR|OUT)([A-Z0-9]{10})$/.exec( value );
+		value = door ? door[ 1 ] + '-' + door[ 2 ] : value;
 		if ( ! input || ! value || ( ! door && value.length > 10 ) ) {
 			return false;
 		}

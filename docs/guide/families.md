@@ -203,6 +203,8 @@ You get a pickup code by text (and by email, if you typed one), and the screen s
 
 Show or tell the staff member your **pickup code**, or type it at a staff station, say who you are, tick who is going home and tap **Check out**. The code works only with a verified name: the children's parents, someone a parent [shared a code](#someone-else-picks-up) with, or someone on the pickup list whom a coordinator verified. As a guest, or with an event sign-up, it works for the adult who checked the children in or signed them up, and for the other parent or guardian you named at guest check-in. If you are signed in as a parent (or are a verified pickup person), you can also check the children out from your own phone: open the activity, tick who is going home in the **Check out** box and tap **Check out**. If you also serve, do this in **My family** mode. Self check-in kiosks don't do check-outs: pick up through staff.
 
+At most kids' activities, staff complete every check-out. Your phone then shows a **pickup pass** (a QR code and a code starting with `OUT-`) instead of **Checked out**: show it at the door, a staff member scans it as they hand your children over, and only then are they checked out. The pass works once, for 30 minutes. Pickup codes have 6 characters (codes handed out before this change had 4, and still work that day).
+
 ### Today's report
 
 On the day, **Home** shows **Today's report** under a child's name when the teachers wrote one: the room's lesson and notes about your child, such as what they ate or how they napped. Tap it to open it.

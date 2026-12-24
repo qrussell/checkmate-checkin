@@ -62,7 +62,9 @@ function chkm_event_statuses() {
  *                            registration_closes_at (local), waitlist_enabled,
  *                            form_fields (typed text, see chkm_parse_form_fields()),
  *                            checkin_mode (see chkm_checkin_modes(); left as it
- *                            is when missing),
+ *                            is when missing), checkout_by (staff, family or ''
+ *                            for the default; see includes/pickup-pass.php; left
+ *                            as it is when missing),
  *                            confirmation_message, reminder_hours (one of
  *                            chkm_reminder_choices()), screening_questions (typed
  *                            text, see chkm_parse_screening_questions()),
@@ -121,6 +123,9 @@ function chkm_sanitize_event( array $data, \DateTimeZone $tz ) {
 		'time_limit'             => chkm_clean_time_limit( $data['time_limit'] ?? 0 ),
 		'ask_location'           => (int) ! empty( $data['ask_location'] ),
 	);
+	if ( array_key_exists( 'checkout_by', $data ) ) {
+		$clean['checkout_by'] = chkm_checkout_by_value( $data['checkout_by'] );
+	}
 	if ( array_key_exists( 'checkin_mode', $data ) ) {
 		$mode                  = (string) $data['checkin_mode'];
 		$clean['checkin_mode'] = in_array( $mode, array( 'both', 'attendant', 'family' ), true ) ? $mode : 'both';

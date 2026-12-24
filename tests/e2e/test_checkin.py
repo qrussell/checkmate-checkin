@@ -1,6 +1,6 @@
 """Check-in and check-out on phones: a guest, a family by family code,
 a signed-in parent, and staff checking children out with the pickup code."""
-from conftest import sql, pickup_code_in, fill_birthdate
+from conftest import sql, pickup_code_in, pickup_pass_in, staff_scan_pass, fill_birthdate
 
 
 def guest_check_in(v, fx, first, last, parent, phone, age='6', other=''):
@@ -97,6 +97,9 @@ def test_a_guests_pickup_code_works_only_for_who_checked_in(visitor, fx):
 
     text = use('Sam Stranger')
     assert "doesn't work with that name" in text and 'Paula' not in text, 'refused, without saying who may'
-    assert 'Checked out' in use('paula stone')
+    text = use('paula stone')
+    assert 'Show this to a staff member' in text, 'kids: staff complete the check-out'
+    assert sql("SELECT COUNT(*) n FROM wp_chkm_attendance WHERE member_name = 'Ivy Stone' AND action = 'check_out'")[0]['n'] == '0'
+    assert 'Checked out' in staff_scan_pass(visitor, fx, pickup_pass_in(text))
     rows = sql("SELECT signature FROM wp_chkm_attendance WHERE member_name = 'Ivy Stone' AND action = 'check_out'")
-    assert rows == [{'signature': 'Paula Stone'}]
+    assert rows == [{'signature': 'Paula Stone (by Sam Okafor)'}]
