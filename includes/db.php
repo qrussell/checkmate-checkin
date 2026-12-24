@@ -48,7 +48,8 @@
  *                    Children checked in at a secure event carry the pickup
  *                    code needed to check them out, and parent_location
  *                    where the parent said they would be (includes/
- *                    parent-location.php). events.time_limit flags children
+ *                    parent-location.php). other_parent is the other parent
+ *                    or guardian a guest named, who may pick up too. events.time_limit flags children
  *                    here too long (includes/time-limits.php).
  * slips              Signed permission slips: who signed for which child,
  *                    for which activity, and a hash of the slip's text, so a
@@ -128,7 +129,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** Bump when the schema below changes; chkm_maybe_upgrade() then runs dbDelta. */
-define( 'CHKM_DB_VERSION', '30' );
+define( 'CHKM_DB_VERSION', '31' );
 
 /** Option that holds the id of the organization new events belong to by default. */
 define( 'CHKM_DEFAULT_ORG_OPTION', 'chkm_default_organization_id' );
@@ -447,6 +448,7 @@ function chkm_schema( $prefix, $collate ) {
   birthdate date DEFAULT NULL,
   grade tinyint(4) DEFAULT NULL,
   parent_location varchar(100) NOT NULL DEFAULT '',
+  other_parent varchar(191) NOT NULL DEFAULT '',
   created_at datetime NOT NULL,
   PRIMARY KEY  (id),
   UNIQUE KEY client_ref (client_ref),
@@ -1011,6 +1013,7 @@ function chkm_record_attendance( array $entry ) {
 			'birthdate'              => isset( $entry['birthdate'] ) && preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) $entry['birthdate'] ) ? $entry['birthdate'] : null,
 			'grade'                  => isset( $entry['grade'] ) && '' !== $entry['grade'] ? chkm_sanitize_grade( $entry['grade'] ) : null,
 			'parent_location'        => chkm_clean_parent_location( $entry['parent_location'] ?? '' ),
+			'other_parent'           => mb_substr( trim( sanitize_text_field( (string) ( $entry['other_parent'] ?? '' ) ) ), 0, 191 ),
 			'created_at'             => ! empty( $entry['created_at'] ) ? $entry['created_at'] : current_time( 'mysql', true ),
 		)
 	);

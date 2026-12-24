@@ -3,7 +3,7 @@ a signed-in parent, and staff checking children out with the pickup code."""
 from conftest import sql, pickup_code_in, fill_birthdate
 
 
-def guest_check_in(v, fx, first, last, parent, phone, age='6'):
+def guest_check_in(v, fx, first, last, parent, phone, age='6', other=''):
     page = v.go('/checkmate/%s/' % fx['sunday_key'])
     page.locator('summary', has_text='without an account').click()
     form = page.locator('form:has(input[value="chkm_checkin_guest"])')
@@ -11,6 +11,7 @@ def guest_check_in(v, fx, first, last, parent, phone, age='6'):
     form.locator('input[name="people[0][last_name]"]').fill(last)
     fill_birthdate(form, 0, age)
     form.locator('input[name="signature"]').fill(parent)
+    form.locator('input[name="other_parent"]').fill(other)
     form.locator('input[name="phone"]').fill(phone)
     v.submit(form.get_by_role('button', name='Check in', exact=True))
     return v.text()

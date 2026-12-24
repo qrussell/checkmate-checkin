@@ -139,6 +139,48 @@ final class PickupPeopleTest extends CHKM_Integration_TestCase {
 		$this->assertNull( $this->verified_name( 'Olivia Hart' ) );
 	}
 
+	/** Olivia, checked in by a guest who may name another parent. */
+	private function guest_here( $other = '', $card = '' ) {
+		$this->event = $this->make_event( $this->make_workspace() );
+		$person      = array( 'first_name' => 'Olivia', 'last_name' => 'Hart', 'member_type' => 'child' ); // phpcs:ignore
+		if ( '' !== $card ) {
+			$person['card_number'] = $card;
+		}
+		chkm_check_in( $this->event, array( $person ), array( 'method' => 'guest', 'signature' => 'Rachel Hart', 'guest_phone' => '5125550111', 'other_parent' => $other, 'staff' => false ) ); // phpcs:ignore
+	}
+
+	public function test_a_guests_code_works_for_the_other_parent_they_named() {
+		$this->guest_here( 'Tom Hart' );
+		$this->assertSame( array( 'Rachel Hart', 'Tom Hart' ), $this->people()['pickup'] );
+		$this->assertSame( 'Tom Hart', $this->verified_name( 'tom hart' ) );
+		$this->assertNull( $this->verified_name( 'Ed Hart' ) );
+	}
+
+	public function test_only_a_coordinator_releases_a_guests_child_to_another_parent() {
+		$this->guest_here();
+		$ws    = (int) $this->event->workspace_id;
+		$staff = self::factory()->user->create();
+		$coord = self::factory()->user->create();
+		chkm_set_workspace_role( $ws, $staff, 'staff' );
+		chkm_set_workspace_role( $ws, $coord, 'coordinator' );
+		$GLOBALS['chkm_permission_cache'] = array();
+		$tick                             = array( 'other_parent_ok' => 1 );
+
+		$this->assertNull( $this->verified_name( 'Tom Hart', $tick ), 'not the person themselves' );
+		wp_set_current_user( $staff );
+		$this->assertNull( $this->verified_name( 'Tom Hart', $tick ), 'nor other staff' );
+		wp_set_current_user( $coord );
+		$this->assertNull( $this->verified_name( 'Tom Hart' ), 'not without the ID check' );
+		$this->assertNull( $this->verified_name( 'Tom', $tick ), 'first and last name' );
+		$this->assertSame( 'Tom Hart', $this->verified_name( 'Tom Hart', $tick ) );
+
+		// A family with a household has a list: no way round it.
+		$this->family_here();
+		chkm_set_workspace_role( (int) $this->event->workspace_id, $coord, 'coordinator' );
+		$GLOBALS['chkm_permission_cache'] = array();
+		$this->assertNull( $this->verified_name( 'Tom Hart', $tick ) );
+	}
+
 	public function test_a_sign_ups_code_works_for_whoever_signed_up_and_its_adults() {
 		global $wpdb;
 		$this->event = $this->make_event( $this->make_workspace() );

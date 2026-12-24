@@ -9,12 +9,15 @@
  * "Who else may pick up" list once a coordinator verified them.
  *
  * A guest has no household: their code works for the adult who checked the
- * children in. A sign-up's code works for whoever signed up and the adults on
+ * children in and the other parent or guardian they named at check-in. A sign-up's code works for whoever signed up and the adults on
  * it.
  *
  * Without the code, staff check the photo ID of someone with a verified name
  * instead, and the check-out says so. For someone on the pickup list who is
- * not verified, that takes a coordinator. Nobody else can pick up.
+ * not verified, that takes a coordinator. Nobody else can pick up, except a
+ * guest's other parent or guardian who was not named at check-in: a coordinator
+ * types their name and checks their photo ID. A card number taken back by staff
+ * stands in for the code, so the same names go with it.
  *
  * A coordinator verifies a person for their own workspace, once. It is kept on
  * the person's authorized_adults row (verified_ws, workspace ids) and written
@@ -137,6 +140,10 @@ function chkm_checkin_pickup_people( $checkin, array $shares = array() ) {
 	}
 	if ( ! $names ) {
 		$names[ (string) $checkin->signature ] = __( 'checked them in', 'checkmate-checkin' );
+		if ( ! $hid ) {
+			// The guest may have named one more.
+			$names += array( (string) ( $checkin->other_parent ?? '' ) => __( 'other parent or guardian', 'checkmate-checkin' ) );
+		}
 	}
 	foreach ( $names as $name => $how ) {
 		$name = trim( (string) $name );
@@ -240,9 +247,14 @@ function chkm_user_pickup_verified( $user_id, $household_id, $workspace_id ) {
  * @param string      $name         Name given.
  * @param object|null $adult        Their row on the pickup list, when they are on it.
  * @param int         $workspace_id Workspace id.
+ * @param bool        $guest        The child has no household.
  * @return string
  */
-function chkm_unverified_pickup_message( $name, $adult, $workspace_id ) {
+function chkm_unverified_pickup_message( $name, $adult, $workspace_id, $guest = false ) {
+	if ( $guest ) {
+		/* translators: %s: name */
+		return sprintf( __( '%s is not on record to pick up this child, who is here as a guest. Do not release the child. If this is the other parent or a guardian, a coordinator can check their photo ID, tick that they did and check the child out.', 'checkmate-checkin' ), $name );
+	}
 	if ( $adult && chkm_may_verify_pickup( $workspace_id ) ) {
 		/* translators: %s: name */
 		return sprintf( __( "%s is on the family's pickup list but not verified yet. Check their ID and tick that you verify them, or ask a parent to share a code with them.", 'checkmate-checkin' ), $adult->name );
@@ -253,6 +265,32 @@ function chkm_unverified_pickup_message( $name, $adult, $workspace_id ) {
 	}
 	/* translators: %s: name */
 	return sprintf( __( "%s is not on record to pick up this child: not a parent, and no parent shared a code with them. Do not release the child. Ask a parent to share a code with them, or ask a coordinator.", 'checkmate-checkin' ), $name );
+}
+
+/**
+ * Whether the current user may release a check-in's child to a guest's other
+ * parent, by name and photo ID.
+ *
+ * @param object $checkin Attendance row of the check-in.
+ * @return bool
+ */
+function chkm_may_release_to_other_parent( $checkin ) {
+	return ! (int) $checkin->household_id && '' !== (string) $checkin->pickup_code && chkm_may_verify_pickup( (int) $checkin->workspace_id );
+}
+
+/**
+ * The name and the photo ID tick for a guest's other parent.
+ *
+ * @param string $id Id of the name box.
+ */
+function chkm_render_other_parent_fields( $id ) {
+	?>
+	<div class="chkm-pickup-other">
+		<label for="<?php echo esc_attr( $id ); ?>"><span><?php esc_html_e( "Other parent or guardian: first and last name", 'checkmate-checkin' ); ?></span></label>
+		<input type="text" id="<?php echo esc_attr( $id ); ?>" name="signature" autocomplete="off">
+		<label class="chkm-check"><input type="checkbox" name="other_parent_ok" value="1"> <?php esc_html_e( "Coordinator: I checked their photo ID and they are this child's parent or guardian", 'checkmate-checkin' ); ?></label>
+	</div>
+	<?php
 }
 
 /**

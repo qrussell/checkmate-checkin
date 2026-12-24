@@ -122,7 +122,7 @@ function chkm_run_retention_cleanup( $now = null ) {
 		$table = chkm_table( 'attendance' );
 		for ( $i = 0; $i < $batches; $i++ ) {
 			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery -- table name from chkm_table().
-			$n                        = (int) $wpdb->query( $wpdb->prepare( "UPDATE {$table} SET member_name = %s, signature = '', guest_phone = '', pickup_code = '', card_number = '', screening_note = '', verified_by_name = '', parent_location = '', birthdate = NULL, grade = NULL, member_id = NULL, household_id = NULL, user_id = NULL, registration_person_id = NULL WHERE created_at < %s AND member_name <> %s LIMIT %d", chkm_erased_name(), $cut, chkm_erased_name(), CHKM_RETENTION_BATCH ) );
+			$n                        = (int) $wpdb->query( $wpdb->prepare( "UPDATE {$table} SET member_name = %s, signature = '', guest_phone = '', pickup_code = '', card_number = '', screening_note = '', verified_by_name = '', parent_location = '', other_parent = '', birthdate = NULL, grade = NULL, member_id = NULL, household_id = NULL, user_id = NULL, registration_person_id = NULL WHERE created_at < %s AND member_name <> %s LIMIT %d", chkm_erased_name(), $cut, chkm_erased_name(), CHKM_RETENTION_BATCH ) );
 			$done['keep_attendance'] += $n;
 			if ( $n < CHKM_RETENTION_BATCH ) {
 				break;
@@ -648,6 +648,7 @@ function chkm_privacy_export( $email, $page = 1 ) {
 						__( 'Phone', 'checkmate-checkin' ) => $a->guest_phone,
 						__( 'Screening', 'checkmate-checkin' ) => trim( $a->screening . ' ' . $a->screening_note ),
 						__( 'Where the parent would be', 'checkmate-checkin' ) => (string) ( $a->parent_location ?? '' ),
+						__( 'Other parent or guardian', 'checkmate-checkin' ) => (string) ( $a->other_parent ?? '' ),
 					)
 				);
 			}
@@ -701,7 +702,7 @@ function chkm_erase_household( $household_id ) {
 	foreach ( (array) $wpdb->get_col( $wpdb->prepare( "SELECT photo FROM {$t( 'authorized_adults' )} WHERE household_id = %d AND photo <> ''", $hid ) ) as $photo ) {
 		chkm_delete_photo_file( $photo );
 	}
-	$wpdb->query( $wpdb->prepare( "UPDATE {$t( 'attendance' )} SET member_name = %s, signature = '', guest_phone = '', pickup_code = '', card_number = '', screening_note = '', parent_location = '', birthdate = NULL, grade = NULL, member_id = NULL, household_id = NULL, registration_person_id = NULL WHERE household_id = %d", $gone, $hid ) );
+	$wpdb->query( $wpdb->prepare( "UPDATE {$t( 'attendance' )} SET member_name = %s, signature = '', guest_phone = '', pickup_code = '', card_number = '', screening_note = '', parent_location = '', other_parent = '', birthdate = NULL, grade = NULL, member_id = NULL, household_id = NULL, registration_person_id = NULL WHERE household_id = %d", $gone, $hid ) );
 	$wpdb->query( $wpdb->prepare( "UPDATE {$t( 'slips' )} SET member_name = %s, signer_name = %s, ip = '', member_id = NULL, household_id = NULL, signer_user_id = NULL WHERE household_id = %d", $gone, $gone, $hid ) );
 	$reg_ids = array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT id FROM {$t( 'registrations' )} WHERE household_id = %d", $hid ) ) );
 	chkm_erase_registrations( $reg_ids, true );
