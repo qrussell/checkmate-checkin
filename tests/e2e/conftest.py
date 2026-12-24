@@ -34,13 +34,35 @@ def base_url(fx):
     return fx['url']
 
 
+# Which browser engine: chromium (default) or webkit, the engine of Safari and
+# of every browser on iPhone and iPad (E2E_BROWSER=webkit).
+BROWSER = os.environ.get('E2E_BROWSER', 'chromium')
+
+
+def pytest_collection_modifyitems(config, items):
+    """Skip tests marked @pytest.mark.chromium_only on other engines."""
+    if BROWSER == 'chromium':
+        return
+    skip = pytest.mark.skip(reason='Chromium only (needs a Chrome feature Safari lacks)')
+    for item in items:
+        if item.get_closest_marker('chromium_only'):
+            item.add_marker(skip)
+
+
+def pytest_configure(config):
+    config.addinivalue_line('markers', 'chromium_only: needs a Chromium-only browser feature; skipped on WebKit')
+
+
 @pytest.fixture(scope='session')
 def browser():
     with sync_playwright() as p:
-        args = {'args': ['--no-sandbox']}
-        if os.environ.get('E2E_CHROME'):
-            args['executable_path'] = os.environ['E2E_CHROME']
-        b = p.chromium.launch(**args)
+        if BROWSER == 'webkit':
+            b = p.webkit.launch()
+        else:
+            args = {'args': ['--no-sandbox']}
+            if os.environ.get('E2E_CHROME'):
+                args['executable_path'] = os.environ['E2E_CHROME']
+            b = p.chromium.launch(**args)
         yield b
         b.close()
 
