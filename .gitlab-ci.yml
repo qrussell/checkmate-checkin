@@ -105,7 +105,13 @@ e2e:
     - pip install -q -r tests/e2e/requirements.txt
     - !reference [.mariadb, before_script]
     - tests/e2e/setup-site.sh
-    - python3 -m pytest tests/e2e -q --junitxml=e2e-output/junit.xml
+    # The real license server, for tests/e2e/test_same_site.py (CheckMate
+    # updating itself on the site that hosts the license server, as on
+    # cielocloud.org) and the server's conformance test kit.
+    - apt-get install -y -qq git > /dev/null
+    - git clone -q --depth 1 --branch v1.4.8 https://github.com/qrussell/cielo-license-server.git /tmp/cielo-license-server
+    - php /tmp/cielo-license-server/test-kit/check-files.php "$CI_PROJECT_DIR"
+    - CLS_DIR=/tmp/cielo-license-server python3 -m pytest tests/e2e -q --junitxml=e2e-output/junit.xml
   artifacts:
     when: always
     paths:

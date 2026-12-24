@@ -5,8 +5,8 @@
  * test ever calls cielocloud.org.
  *
  * The pretend server signs its answers the way the real one does (cls-sig-v1,
- * Ed25519) with its own key, which is added to CheckMate's built-in keys
- * through the chkm_license_public_keys filter (for tests only). Its two
+ * Ed25519) with its own key, which the license SDK's clients are told to trust
+ * on plugins_loaded (for tests only). Its two
  * addresses are https://license.test/ and, as the fallback,
  * https://license-fallback.test/ (filter chkm_license_servers).
  *
@@ -53,15 +53,30 @@ foreach ( array( 'chkm_license', 'chkm_pay_license' ) as $chkm_test_option ) {
 		}
 	);
 }
-foreach ( array( 'chkm_license_public_keys', 'chkm_pay_license_public_keys' ) as $chkm_test_filter ) {
-	add_filter(
-		$chkm_test_filter,
-		function ( $keys ) {
-			$keys[ CHKM_TEST_KID ] = base64_encode( sodium_crypto_sign_publickey( chkm_test_license_keypair() ) );
-			return $keys;
+/*
+ * The license SDK takes the store's keys from cielo-license.json and has no
+ * filter for them, so its clients are told here, in this site only, to trust
+ * the pretend store's key too (as the license server's test kit does).
+ */
+add_action(
+	'plugins_loaded',
+	function () {
+		foreach ( array( 'checkmate-checkin', 'checkmate-payments' ) as $product ) {
+			$client = function_exists( 'cielo_license' ) ? cielo_license( $product ) : null;
+			if ( ! $client ) {
+				continue;
+			}
+			$args  = new ReflectionProperty( get_class( $client ), 'args' );
+			if ( PHP_VERSION_ID < 80100 ) {
+				$args->setAccessible( true );
+			}
+			$value = $args->getValue( $client );
+			$value['public_keys'][ CHKM_TEST_KID ] = base64_encode( sodium_crypto_sign_publickey( chkm_test_license_keypair() ) );
+			$args->setValue( $client, $value );
 		}
-	);
-}
+	},
+	2
+);
 
 /** The switches. */
 function chkm_test_license_mode() {

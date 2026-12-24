@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: CheckMate 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/qrussell/checkmate-checkin/issues\n"
-"POT-Creation-Date: 2026-12-23T23:38:49+00:00\n"
+"POT-Creation-Date: 2026-12-24T02:52:49+00:00\n"
 "PO-Revision-Date: 2026-12-07 00:00+0000\n"
 "Last-Translator: CheckMate\n"
 "Language-Team: Spanish\n"
@@ -137,8 +137,7 @@ msgstr "Aún no abierta"
 msgid "Registrations"
 msgstr "Inscripciones"
 
-#. translators: 1: registration state, 2: people confirmed, 3: capacity text,
-#. 4: people waitlisted
+#. translators: 1: registration state, 2: people confirmed, 3: capacity text, 4: people waitlisted
 #: admin/events.php:404
 #, php-format
 msgid "Registration: %1$s. Confirmed: %2$d%3$s. Waitlist: %4$d."
@@ -209,7 +208,6 @@ msgid "Cancel this registration? The person will be told."
 msgstr "¿Cancelar esta inscripción? Se avisará a la persona."
 
 #: admin/events.php:530 admin/transfer.php:215
-#: includes/class-chkm-license-client.php:914
 msgid "Cancel"
 msgstr "Cancelar"
 
@@ -2092,8 +2090,7 @@ msgstr "Conservar registros antiguos"
 msgid "Everything is kept forever until you choose otherwise. Once a day, older records go: attendance keeps its counts for reports, but names, signatures, phone numbers, pickup codes and notes are removed from it; signed permission slips are deleted, so families sign again next time; urgent messages, the change log and the list of who was messaged are deleted. Households and accounts are never removed by this. Check what your organization, insurer or local law asks you to keep, especially for children's attendance, before you shorten these. To remove one person's data, use Tools → Erase Personal Data."
 msgstr "Todo se conserva para siempre hasta que elijas otra cosa. Una vez al día se eliminan los registros más antiguos: la asistencia conserva sus totales para los informes, pero se le quitan los nombres, las firmas, los números de teléfono, los códigos de recogida y las notas; los permisos firmados se borran, así que las familias vuelven a firmar la próxima vez; se borran los mensajes urgentes, el registro de cambios y la lista de a quién se envió cada mensaje. Esto nunca elimina familias ni cuentas. Antes de acortar estos plazos, comprueba lo que tu organización, tu aseguradora o la ley local te piden conservar, sobre todo la asistencia de niños. Para eliminar los datos de una persona, usa Herramientas → Borrar datos personales."
 
-#. translators: 1: date, 2: attendance rows, 3: slips, 4: messages, 5: log
-#. entries
+#. translators: 1: date, 2: attendance rows, 3: slips, 4: messages, 5: log entries
 #: admin/settings.php:853
 #, php-format
 msgid "Last clean-up %1$s: names removed from %2$d attendance records, %3$d slips, %4$d messages and %5$d log entries deleted."
@@ -2820,7 +2817,6 @@ msgid "Point your church website, emails and bulletins to this site's app addres
 msgstr "Apunta el sitio web de tu iglesia, los correos y los boletines a la dirección de la app de este sitio:"
 
 #: admin/transfer.php:272 admin/transfer.php:291 admin/transfer.php:334
-#: includes/class-chkm-license-client.php:982
 msgid "Sorry, you are not allowed to do that."
 msgstr "Lo sentimos, no tienes permiso para hacer eso."
 
@@ -4199,8 +4195,7 @@ msgstr "Limitó a %1$s a las salas %2$s."
 msgid "Let %s work in every room."
 msgstr "Permitió a %s trabajar en todas las salas."
 
-#. translators: 1: new households, 2: households that got new details, 3:
-#. people added
+#. translators: 1: new households, 2: households that got new details, 3: people added
 #: admin/workspaces.php:2318
 #, php-format
 msgid "Imported families from a CSV file: %1$d new households, %2$d updated, %3$d people added."
@@ -4224,8 +4219,7 @@ msgstr "inscripciones"
 msgid "a class roster"
 msgstr "una lista de clase"
 
-#. translators: 1: attendance or registrations, 2: what the file covers, 3:
-#. number of rows
+#. translators: 1: attendance or registrations, 2: what the file covers, 3: number of rows
 #: admin/workspaces.php:2329
 #, php-format
 msgid "Exported %1$s as CSV (%2$s, %3$d rows)."
@@ -4838,196 +4832,6 @@ msgstr "Un encargado: las familias muestran su pase"
 #: includes/checkin.php:876
 msgid "Families on their phones (no attendant)"
 msgstr "Las familias en su teléfono (sin encargado)"
-
-#: includes/class-chkm-license-client.php:250
-#: includes/class-chkm-license-client.php:484
-#: includes/class-chkm-license-client.php:840
-#: includes/class-chkm-license-client.php:1016
-msgid "The license server did not answer. Please try again later."
-msgstr "El servidor de licencias no respondió. Inténtalo de nuevo más tarde."
-
-#: includes/class-chkm-license-client.php:279
-msgid "The license server is busy. Please try again in a few minutes."
-msgstr "El servidor de licencias está ocupado. Inténtalo de nuevo en unos minutos."
-
-#: includes/class-chkm-license-client.php:350
-msgid "Enter the email address and the key from your license email."
-msgstr "Escribe el correo electrónico y la clave del correo de tu licencia."
-
-#: includes/class-chkm-license-client.php:388
-msgid "The key was removed from this site, but the license server could not be reached to free it. Free the site on the store's My licenses page before activating elsewhere."
-msgstr "La clave se quitó de este sitio, pero no se pudo contactar el servidor de licencias para liberarla. Libera el sitio en la página Mis licencias de la tienda antes de activarla en otro lugar."
-
-#: includes/class-chkm-license-client.php:480
-msgid "Too many requests just now. Please try again later."
-msgstr "Demasiadas solicitudes en este momento. Inténtalo de nuevo más tarde."
-
-#: includes/class-chkm-license-client.php:500
-msgid "Enter the email address the license should go to."
-msgstr "Escribe el correo electrónico al que debe ir la licencia."
-
-#: includes/class-chkm-license-client.php:581
-msgid "The request ran out before it was confirmed. Click Get license again."
-msgstr "La solicitud venció antes de confirmarse. Haz clic otra vez en Obtener licencia."
-
-#: includes/class-chkm-license-client.php:812
-msgid "The downloaded update does not match the one the license server announced, so it was not installed."
-msgstr "La actualización descargada no coincide con la que anunció el servidor de licencias, así que no se instaló."
-
-#: includes/class-chkm-license-client.php:836
-msgid "Active on this site."
-msgstr "Activa en este sitio."
-
-#: includes/class-chkm-license-client.php:838
-msgid "Your license's plan does not include updates. Upgrade it on the store to get new versions."
-msgstr "El plan de tu licencia no incluye actualizaciones. Mejóralo en la tienda para recibir versiones nuevas."
-
-#: includes/class-chkm-license-client.php:842
-msgid "Not active on this site. Click Activate."
-msgstr "No está activa en este sitio. Haz clic en Activar."
-
-#. translators: %s: the site that holds the license
-#: includes/class-chkm-license-client.php:845
-#, php-format
-msgid "This license is already active on %s. Deactivate it there first, or free that site on the store's My licenses page."
-msgstr "Esta licencia ya está activa en %s. Desactívala allí primero o libera ese sitio en la página Mis licencias de la tienda."
-
-#: includes/class-chkm-license-client.php:845
-msgid "another site"
-msgstr "otro sitio"
-
-#: includes/class-chkm-license-client.php:847
-msgid "This license has ended. The plugin keeps working; updates need a renewed license."
-msgstr "Esta licencia terminó. El plugin sigue funcionando; las actualizaciones necesitan una licencia renovada."
-
-#: includes/class-chkm-license-client.php:849
-msgid "This license has been turned off. Please contact the store."
-msgstr "Esta licencia fue desactivada. Comunícate con la tienda."
-
-#: includes/class-chkm-license-client.php:851
-msgid "This key belongs to a different email address. Use the email the key was sent to."
-msgstr "Esta clave pertenece a otro correo electrónico. Usa el correo al que se envió la clave."
-
-#: includes/class-chkm-license-client.php:854
-msgid "This key was not found for this plugin. Check the key in your license email."
-msgstr "No se encontró esta clave para este plugin. Revisa la clave en el correo de tu licencia."
-
-#: includes/class-chkm-license-client.php:856
-msgid "No license yet. The plugin works without one; a license brings updates."
-msgstr "Todavía no hay licencia. El plugin funciona sin ella; una licencia trae actualizaciones."
-
-#: includes/class-chkm-license-client.php:874
-msgid "License"
-msgstr "Licencia"
-
-#: includes/class-chkm-license-client.php:881
-#: includes/class-chkm-license-client.php:1001
-#: includes/class-chkm-license-client.php:1010
-msgid "License activated. This site now gets updates."
-msgstr "Licencia activada. Este sitio ya recibe actualizaciones."
-
-#: includes/class-chkm-license-client.php:884
-msgid "The license server has not answered for more than 30 days. The plugin keeps working; updates resume once it answers again."
-msgstr "El servidor de licencias no ha respondido en más de 30 días. El plugin sigue funcionando; las actualizaciones vuelven cuando responda de nuevo."
-
-#: includes/class-chkm-license-client.php:889
-msgid "Status:"
-msgstr "Estado:"
-
-#. translators: 1: plan, 2: what it includes, such as "updates, templates"
-#: includes/class-chkm-license-client.php:893
-#, php-format
-msgid "Plan: %1$s (%2$s)"
-msgstr "Plan: %1$s (%2$s)"
-
-#: includes/class-chkm-license-client.php:895
-msgid "Lifetime"
-msgstr "De por vida"
-
-#. translators: %s: date
-#: includes/class-chkm-license-client.php:895
-#, php-format
-msgid "Through %s"
-msgstr "Hasta el %s"
-
-#: includes/class-chkm-license-client.php:905
-msgid "Waiting for your order. Finish the purchase in the store's checkout; the license turns on here by itself once it is paid."
-msgstr "Esperando tu pedido. Termina la compra en la caja de la tienda; la licencia se activa aquí sola en cuanto se pague."
-
-#. translators: %s: email address
-#: includes/class-chkm-license-client.php:908
-#, php-format
-msgid "We emailed a link to %s. Open it and click Confirm; the license turns on here by itself."
-msgstr "Enviamos un enlace a %s. Ábrelo y haz clic en Confirmar; la licencia se activa aquí sola."
-
-#: includes/class-chkm-license-client.php:913
-#: includes/class-chkm-license-client.php:970
-msgid "Check now"
-msgstr "Comprobar ahora"
-
-#: includes/class-chkm-license-client.php:936
-msgid "Email for the license"
-msgstr "Correo electrónico para la licencia"
-
-#: includes/class-chkm-license-client.php:940
-msgid "Get license"
-msgstr "Obtener licencia"
-
-#: includes/class-chkm-license-client.php:943
-msgid "Buy a license"
-msgstr "Comprar una licencia"
-
-#. translators: %s: this site's domain
-#: includes/class-chkm-license-client.php:949
-#, php-format
-msgid "Sends the email and this site's address (%s) to the license server. You get an email with a link to confirm; nothing else to copy or paste."
-msgstr "Envía el correo electrónico y la dirección de este sitio (%s) al servidor de licencias. Recibes un correo con un enlace para confirmar; no hay nada que copiar ni pegar."
-
-#: includes/class-chkm-license-client.php:952
-msgid "Already have a key?"
-msgstr "¿Ya tienes una clave?"
-
-#: includes/class-chkm-license-client.php:954
-msgid "License email"
-msgstr "Correo electrónico de la licencia"
-
-#: includes/class-chkm-license-client.php:955
-msgid "License key"
-msgstr "Clave de licencia"
-
-#. translators: %s: this site's domain
-#: includes/class-chkm-license-client.php:959
-#, php-format
-msgid "Activating sends the email, the key and this site's address (%s) to the license server."
-msgstr "Al activar se envían el correo electrónico, la clave y la dirección de este sitio (%s) al servidor de licencias."
-
-#: includes/class-chkm-license-client.php:961
-msgid "Get a key"
-msgstr "Obtener una clave"
-
-#: includes/class-chkm-license-client.php:965
-msgid "Activate"
-msgstr "Activar"
-
-#: includes/class-chkm-license-client.php:971
-msgid "Deactivate on this site"
-msgstr "Desactivar en este sitio"
-
-#: includes/class-chkm-license-client.php:998
-msgid "Check your email and click the link in it."
-msgstr "Revisa tu correo electrónico y haz clic en el enlace."
-
-#: includes/class-chkm-license-client.php:1001
-msgid "Not confirmed yet."
-msgstr "Todavía no se ha confirmado."
-
-#: includes/class-chkm-license-client.php:1004
-msgid "Request cancelled."
-msgstr "Solicitud cancelada."
-
-#: includes/class-chkm-license-client.php:1013
-msgid "License deactivated on this site. You can now activate it on another site."
-msgstr "Licencia desactivada en este sitio. Ya puedes activarla en otro sitio."
 
 #: includes/clearances.php:38
 msgid "Background check"
@@ -6168,8 +5972,7 @@ msgstr "%dº grado"
 msgid "Year"
 msgstr "Año"
 
-#. translators: Order of the month (m), day (d) and year (y) lists for a date
-#. of birth, separated by spaces. English: "m d y"; Spanish: "d m y".
+#. translators: Order of the month (m), day (d) and year (y) lists for a date of birth, separated by spaces. English: "m d y"; Spanish: "d m y".
 #: includes/kids.php:160
 msgctxt "date of birth order"
 msgid "m d y"
@@ -6384,60 +6187,27 @@ msgstr "Escribe primero la nota."
 msgid "Today's report"
 msgstr "El informe de hoy"
 
-#: includes/license.php:121
+#: includes/license.php:83
 msgid "License and updates"
 msgstr "Licencia y actualizaciones"
 
-#: includes/license.php:122
+#: includes/license.php:84
 msgid "CheckMate and its updates are free, with or without a license. A free license is optional but recommended: it links this site to your email on cielocloud.org, so you hear about security and end-of-support notices, and it tells Cielo Cloud that one more site uses CheckMate. One license works on one site at a time: moving to a new domain, deactivate here first, then activate on the new site."
 msgstr "CheckMate y sus actualizaciones son gratis, con o sin licencia. Una licencia gratis es opcional pero recomendada: vincula este sitio a tu correo electrónico en cielocloud.org, para que recibas avisos de seguridad y de fin de soporte, y le dice a Cielo Cloud que un sitio más usa CheckMate. Una licencia funciona en un solo sitio a la vez: si cambias de dominio, desactívala aquí primero y luego actívala en el sitio nuevo."
 
-#: includes/license.php:126
+#: includes/license.php:88
 msgid "Updates are offered for as long as Cielo Cloud offers them. Cielo Cloud may stop support or updates for CheckMate at its sole discretion, after giving license holders at least one year's notice. CheckMate keeps working on your site either way."
 msgstr "Las actualizaciones se ofrecen mientras Cielo Cloud las ofrezca. Cielo Cloud puede dejar de dar soporte o actualizaciones para CheckMate a su sola discreción, avisando a quienes tienen licencia con al menos un año de anticipación. CheckMate sigue funcionando en tu sitio de todos modos."
 
 #. translators: %s: link to the GitHub issues page
-#: includes/license.php:130
+#: includes/license.php:92
 #, php-format
 msgid "Found a problem or have an idea? <a href=\"%s\" target=\"_blank\" rel=\"noopener\">Report it on GitHub</a>. Anyone can, with or without a license."
 msgstr "¿Encontraste un problema o tienes una idea? <a href=\"%s\" target=\"_blank\" rel=\"noopener\">Repórtalo en GitHub</a>. Cualquiera puede hacerlo, con o sin licencia."
 
-#: includes/license.php:150
+#: includes/license.php:113
 msgid "Get a free license"
 msgstr "Obtener una licencia gratis"
-
-#: includes/license.php:172
-msgid "Check for updates"
-msgstr "Buscar actualizaciones"
-
-#: includes/license.php:187
-msgid "Sorry, you are not allowed to update plugins."
-msgstr "Lo siento, no tienes permiso para actualizar plugins."
-
-#. translators: 1: plugin name, 2: new version number
-#: includes/license.php:252
-#, php-format
-msgid "%1$s %2$s is available. Use \"update now\" below."
-msgstr "%1$s %2$s está disponible. Usa «actualizar ahora» abajo."
-
-#. translators: 1: plugin name, 2: new version number, 3: why it can't be
-#. installed
-#: includes/license.php:257
-#, php-format
-msgid "%1$s %2$s is available. %3$s"
-msgstr "%1$s %2$s está disponible. %3$s"
-
-#. translators: %s: plugin name
-#: includes/license.php:261
-#, php-format
-msgid "%s could not reach the update server. Please try again later."
-msgstr "%s no pudo conectar con el servidor de actualizaciones. Inténtalo de nuevo más tarde."
-
-#. translators: 1: plugin name, 2: installed version number
-#: includes/license.php:266
-#, php-format
-msgid "%1$s is up to date (version %2$s)."
-msgstr "%1$s está al día (versión %2$s)."
 
 #: includes/mail.php:110
 msgid "QR code"
@@ -8386,8 +8156,7 @@ msgstr "No tienes ningún espacio de trabajo con salas o grupos para mostrar."
 msgid "Has anyone had a fever in the last 24 hours?"
 msgstr "¿Alguien ha tenido fiebre en las últimas 24 horas?"
 
-#. translators: Keep "| no" in English at the end: it marks a question where a
-#. No answer stops the check-in.
+#. translators: Keep "| no" in English at the end: it marks a question where a No answer stops the check-in.
 #: includes/screening.php:108
 msgid "Has everyone been free of vomiting since yesterday? | no"
 msgstr "¿Todos han estado sin vómitos desde ayer? | no"
@@ -8683,8 +8452,7 @@ msgstr "Sincronización terminada."
 msgid "The last sync failed: %s"
 msgstr "La última sincronización falló: %s"
 
-#. translators: 1: date and time, 2: people read, 3: new households, 4:
-#. households updated, 5: people added
+#. translators: 1: date and time, 2: people read, 3: new households, 4: households updated, 5: people added
 #: includes/sync.php:695
 #, php-format
 msgid "Last sync %1$s: %2$d people read, %3$d new households, %4$d updated, %5$d people added."
@@ -10925,8 +10693,7 @@ msgstr "Desde el %s"
 msgid "Last notification delivered to the phone’s notification service %s"
 msgstr "Última notificación entregada al servicio de notificaciones del teléfono el %s"
 
-#. translators: 1: date and time, 2: the push service's answer, e.g. "HTTP
-#. 403: BadJwtToken"
+#. translators: 1: date and time, 2: the push service's answer, e.g. "HTTP 403: BadJwtToken"
 #: public/app-push.php:101
 #, php-format
 msgid "Last notification failed %1$s (%2$s)"
@@ -12596,6 +12363,163 @@ msgstr "Enlace copiado. Pégalo en Safari."
 #: templates/install-banner.php:44
 msgid "Open your browser menu (⋮) and tap \"Install app\" or \"Add to Home screen\"."
 msgstr "Abre el menú del navegador (⋮) y toca \"Instalar app\" o \"Agregar a la pantalla principal\"."
+
+#~ msgid "The license server did not answer. Please try again later."
+#~ msgstr "El servidor de licencias no respondió. Inténtalo de nuevo más tarde."
+
+#~ msgid "The license server is busy. Please try again in a few minutes."
+#~ msgstr "El servidor de licencias está ocupado. Inténtalo de nuevo en unos minutos."
+
+#~ msgid "Enter the email address and the key from your license email."
+#~ msgstr "Escribe el correo electrónico y la clave del correo de tu licencia."
+
+#~ msgid "The key was removed from this site, but the license server could not be reached to free it. Free the site on the store's My licenses page before activating elsewhere."
+#~ msgstr "La clave se quitó de este sitio, pero no se pudo contactar el servidor de licencias para liberarla. Libera el sitio en la página Mis licencias de la tienda antes de activarla en otro lugar."
+
+#~ msgid "Too many requests just now. Please try again later."
+#~ msgstr "Demasiadas solicitudes en este momento. Inténtalo de nuevo más tarde."
+
+#~ msgid "Enter the email address the license should go to."
+#~ msgstr "Escribe el correo electrónico al que debe ir la licencia."
+
+#~ msgid "The request ran out before it was confirmed. Click Get license again."
+#~ msgstr "La solicitud venció antes de confirmarse. Haz clic otra vez en Obtener licencia."
+
+#~ msgid "The downloaded update does not match the one the license server announced, so it was not installed."
+#~ msgstr "La actualización descargada no coincide con la que anunció el servidor de licencias, así que no se instaló."
+
+#~ msgid "Active on this site."
+#~ msgstr "Activa en este sitio."
+
+#~ msgid "Your license's plan does not include updates. Upgrade it on the store to get new versions."
+#~ msgstr "El plan de tu licencia no incluye actualizaciones. Mejóralo en la tienda para recibir versiones nuevas."
+
+#~ msgid "Not active on this site. Click Activate."
+#~ msgstr "No está activa en este sitio. Haz clic en Activar."
+
+#, php-format
+#~ msgid "This license is already active on %s. Deactivate it there first, or free that site on the store's My licenses page."
+#~ msgstr "Esta licencia ya está activa en %s. Desactívala allí primero o libera ese sitio en la página Mis licencias de la tienda."
+
+#~ msgid "another site"
+#~ msgstr "otro sitio"
+
+#~ msgid "This license has ended. The plugin keeps working; updates need a renewed license."
+#~ msgstr "Esta licencia terminó. El plugin sigue funcionando; las actualizaciones necesitan una licencia renovada."
+
+#~ msgid "This license has been turned off. Please contact the store."
+#~ msgstr "Esta licencia fue desactivada. Comunícate con la tienda."
+
+#~ msgid "This key belongs to a different email address. Use the email the key was sent to."
+#~ msgstr "Esta clave pertenece a otro correo electrónico. Usa el correo al que se envió la clave."
+
+#~ msgid "This key was not found for this plugin. Check the key in your license email."
+#~ msgstr "No se encontró esta clave para este plugin. Revisa la clave en el correo de tu licencia."
+
+#~ msgid "No license yet. The plugin works without one; a license brings updates."
+#~ msgstr "Todavía no hay licencia. El plugin funciona sin ella; una licencia trae actualizaciones."
+
+#~ msgid "License"
+#~ msgstr "Licencia"
+
+#~ msgid "License activated. This site now gets updates."
+#~ msgstr "Licencia activada. Este sitio ya recibe actualizaciones."
+
+#~ msgid "The license server has not answered for more than 30 days. The plugin keeps working; updates resume once it answers again."
+#~ msgstr "El servidor de licencias no ha respondido en más de 30 días. El plugin sigue funcionando; las actualizaciones vuelven cuando responda de nuevo."
+
+#~ msgid "Status:"
+#~ msgstr "Estado:"
+
+#, php-format
+#~ msgid "Plan: %1$s (%2$s)"
+#~ msgstr "Plan: %1$s (%2$s)"
+
+#~ msgid "Lifetime"
+#~ msgstr "De por vida"
+
+#, php-format
+#~ msgid "Through %s"
+#~ msgstr "Hasta el %s"
+
+#~ msgid "Waiting for your order. Finish the purchase in the store's checkout; the license turns on here by itself once it is paid."
+#~ msgstr "Esperando tu pedido. Termina la compra en la caja de la tienda; la licencia se activa aquí sola en cuanto se pague."
+
+#, php-format
+#~ msgid "We emailed a link to %s. Open it and click Confirm; the license turns on here by itself."
+#~ msgstr "Enviamos un enlace a %s. Ábrelo y haz clic en Confirmar; la licencia se activa aquí sola."
+
+#~ msgid "Check now"
+#~ msgstr "Comprobar ahora"
+
+#~ msgid "Email for the license"
+#~ msgstr "Correo electrónico para la licencia"
+
+#~ msgid "Get license"
+#~ msgstr "Obtener licencia"
+
+#~ msgid "Buy a license"
+#~ msgstr "Comprar una licencia"
+
+#, php-format
+#~ msgid "Sends the email and this site's address (%s) to the license server. You get an email with a link to confirm; nothing else to copy or paste."
+#~ msgstr "Envía el correo electrónico y la dirección de este sitio (%s) al servidor de licencias. Recibes un correo con un enlace para confirmar; no hay nada que copiar ni pegar."
+
+#~ msgid "Already have a key?"
+#~ msgstr "¿Ya tienes una clave?"
+
+#~ msgid "License email"
+#~ msgstr "Correo electrónico de la licencia"
+
+#~ msgid "License key"
+#~ msgstr "Clave de licencia"
+
+#, php-format
+#~ msgid "Activating sends the email, the key and this site's address (%s) to the license server."
+#~ msgstr "Al activar se envían el correo electrónico, la clave y la dirección de este sitio (%s) al servidor de licencias."
+
+#~ msgid "Get a key"
+#~ msgstr "Obtener una clave"
+
+#~ msgid "Activate"
+#~ msgstr "Activar"
+
+#~ msgid "Deactivate on this site"
+#~ msgstr "Desactivar en este sitio"
+
+#~ msgid "Check your email and click the link in it."
+#~ msgstr "Revisa tu correo electrónico y haz clic en el enlace."
+
+#~ msgid "Not confirmed yet."
+#~ msgstr "Todavía no se ha confirmado."
+
+#~ msgid "Request cancelled."
+#~ msgstr "Solicitud cancelada."
+
+#~ msgid "License deactivated on this site. You can now activate it on another site."
+#~ msgstr "Licencia desactivada en este sitio. Ya puedes activarla en otro sitio."
+
+#~ msgid "Check for updates"
+#~ msgstr "Buscar actualizaciones"
+
+#~ msgid "Sorry, you are not allowed to update plugins."
+#~ msgstr "Lo siento, no tienes permiso para actualizar plugins."
+
+#, php-format
+#~ msgid "%1$s %2$s is available. Use \"update now\" below."
+#~ msgstr "%1$s %2$s está disponible. Usa «actualizar ahora» abajo."
+
+#, php-format
+#~ msgid "%1$s %2$s is available. %3$s"
+#~ msgstr "%1$s %2$s está disponible. %3$s"
+
+#, php-format
+#~ msgid "%s could not reach the update server. Please try again later."
+#~ msgstr "%s no pudo conectar con el servidor de actualizaciones. Inténtalo de nuevo más tarde."
+
+#, php-format
+#~ msgid "%1$s is up to date (version %2$s)."
+#~ msgstr "%1$s está al día (versión %2$s)."
 
 #~ msgid "Make a new family code? The old code stops working."
 #~ msgstr "¿Crear un nuevo código familiar? El código anterior dejará de funcionar."

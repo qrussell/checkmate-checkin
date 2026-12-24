@@ -4,6 +4,9 @@ All notable changes to CheckMate. Each version's section is published word for w
 
 ## Unreleased
 
+### Changed
+* **Updates and the license now use Cielo Cloud's license SDK.** CheckMate's own copy of the license code is replaced by the SDK that Cielo Cloud's license server hands out, the same one its other plugins use. A license you already activated stays active, and updates still come from GitHub, checked against their SHA-256. New: the store can change the License box's buttons and wording, and later require signed release zips, without a CheckMate release. One thing works differently: when the license server or GitHub can't be reached at the moment you click **update now**, the update now waits until they answer again (beta.24 installed the update it was already offered). Updating CheckMate on the site that runs the license server keeps working: the license server (1.4.8 and later) answers it directly. With the update check the plugin now also sends a short system report (WordPress, PHP, server and the active plugins and theme with their versions, no names or emails); choose **Send only the minimum** in the License box to send only the WordPress and PHP versions. The License box's own text is in English for now.
+
 ### New
 * **Settings in tabs.** CheckMate → Settings in wp-admin was one long page. It now has eight tabs: **General**, **QR codes**, **Accounts**, **Check-in**, **Messages**, **Branding**, **Privacy and data** and **Add-ons and license** (where the Payments add-on's settings are too). Switching tabs keeps changes you haven't saved yet, **Save Changes** saves all of them, and you come back to the tab you were on, with a note that the settings were saved. Old links to a part of the page open the right tab.
 
