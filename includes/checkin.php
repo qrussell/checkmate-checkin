@@ -352,6 +352,7 @@ function chkm_open_checkins_by_registration_person( array $open ) {
  * @param array  $ctx    method, and optional user_id, household_id, signature, guest_phone,
  *                       card_check (false: record card numbers even if another family holds one, for offline check-ins),
  *                       parent_location (where the parent will be, kept on each child's check-in),
+ *                       other_parent (a guest's other parent or guardian, kept on each child's check-in),
  *                       staff (staff are checking them in, so no door check is needed; default: whether
  *                       this person or station is an attendant at the event).
  * @return array{checked_in: string[], skipped: string[], pickup_code: string, ids: int[]} With card_taken
@@ -464,6 +465,7 @@ function chkm_check_in( $event, array $people, array $ctx ) {
 						'birthdate'              => $child && empty( $person['member_id'] ) ? (string) ( $person['birthdate'] ?? '' ) : null,
 						'grade'                  => $child && empty( $person['member_id'] ) ? ( $person['grade'] ?? null ) : null,
 						'parent_location'        => $child ? (string) ( $ctx['parent_location'] ?? '' ) : '',
+						'other_parent'           => $child ? (string) ( $ctx['other_parent'] ?? '' ) : '',
 					)
 				);
 				if ( $id ) {

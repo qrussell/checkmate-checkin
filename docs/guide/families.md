@@ -189,7 +189,7 @@ The same box takes a **confirmation code** from an event registration, and a **p
 
 ### As a guest
 
-Don't want an account? Open **Check in as a guest, without an account** (on a check-in station it says **New here? Check in as a guest**), type each child's name and date of birth, or school grade (tap **+ Add another person** for more), your name and your mobile phone, and, if you like, your email. The **Class** list then shows the class we suggest for that age or grade; leave it, or pick another. Tap **Check in**.
+Don't want an account? Open **Check in as a guest, without an account** (on a check-in station it says **New here? Check in as a guest**), type each child's name and date of birth, or school grade (tap **+ Add another person** for more), your name and your mobile phone, and, if you like, your email. If the other parent or a guardian may come to pick up, type their first and last name under **Other parent or guardian**, so the pickup code works for them too. The **Class** list then shows the class we suggest for that age or grade; leave it, or pick another. Tap **Check in**.
 
 <img src="images/guest-checkin-form.png" alt="The guest check-in form: each child's name, date of birth and school grade, the suggested class, then your name, mobile phone and optional email" width="300">
 
@@ -199,7 +199,7 @@ You get a pickup code by text (and by email, if you typed one), and the screen s
 
 ### Picking up
 
-Show or tell the staff member your **pickup code**, or type it at a staff station, say who you are, tick who is going home and tap **Check out**. The code works only with a verified name: the children's parents, someone a parent [shared a code](#someone-else-picks-up) with, or someone on the pickup list whom a coordinator verified. As a guest, or with an event sign-up, it works for the adult who checked the children in or signed them up. If you are signed in as a parent (or are a verified pickup person), you can also check the children out from your own phone: open the activity, tick who is going home in the **Check out** box and tap **Check out**. If you also serve, do this in **My family** mode. Self check-in kiosks don't do check-outs: pick up through staff.
+Show or tell the staff member your **pickup code**, or type it at a staff station, say who you are, tick who is going home and tap **Check out**. The code works only with a verified name: the children's parents, someone a parent [shared a code](#someone-else-picks-up) with, or someone on the pickup list whom a coordinator verified. As a guest, or with an event sign-up, it works for the adult who checked the children in or signed them up, and for the other parent or guardian you named at guest check-in. If you are signed in as a parent (or are a verified pickup person), you can also check the children out from your own phone: open the activity, tick who is going home in the **Check out** box and tap **Check out**. If you also serve, do this in **My family** mode. Self check-in kiosks don't do check-outs: pick up through staff.
 
 ### Today's report
 

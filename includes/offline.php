@@ -331,7 +331,7 @@ function chkm_offline_pickup_names( array $households, array $members, $workspac
 }
 
 /**
- * The name to record for a check-out by code that a device did offline. It
+ * The name to record for a check-out by code or card that a device did offline. It
  * happened already, so an unverified name is recorded as such, not refused.
  *
  * @param object      $checkin   Attendance row of the check-in.
@@ -506,8 +506,8 @@ function chkm_offline_sync( $event, array $access, array $items ) {
 			$out['failed'][ $item['ref'] ] = 'not_found';
 			continue;
 		}
-		$by_code  = '' !== (string) $checkin->pickup_code && chkm_pickup_code_matches( $item['code'] ?? '', (string) $checkin->pickup_code );
-		$code_ok  = $by_code || ( $access['staff'] && chkm_card_checkout_allowed( $event ) && chkm_card_matches( (string) ( $item['code'] ?? '' ), $checkin, $event ) );
+		$code_ok  = '' !== (string) $checkin->pickup_code && chkm_pickup_code_matches( $item['code'] ?? '', (string) $checkin->pickup_code );
+		$code_ok  = $code_ok || ( $access['staff'] && chkm_card_checkout_allowed( $event ) && chkm_card_matches( (string) ( $item['code'] ?? '' ), $checkin, $event ) );
 		$share    = $code_ok ? null : chkm_pickup_share_for_checkin( $checkin, $item['code'] ?? '' );
 		$code_ok  = $code_ok || $share;
 		$limits   = chkm_event_room_limits( $event );
@@ -517,7 +517,7 @@ function chkm_offline_sync( $event, array $access, array $items ) {
 			continue;
 		}
 		$signature = mb_substr( sanitize_text_field( (string) ( $item['signature'] ?? '' ) ), 0, 191 );
-		if ( '' !== (string) $checkin->pickup_code && ( ! $code_ok || $by_code || $share ) ) {
+		if ( '' !== (string) $checkin->pickup_code ) {
 			$signature = chkm_offline_pickup_signature( $checkin, $signature, $share );
 		}
 		$names = chkm_check_out(
