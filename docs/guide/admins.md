@@ -252,7 +252,7 @@ You can only give out roles and permissions that you hold yourself.
 
 The **Families** tab lists every family tied to the workspace: they signed up or checked in at one of its activities, registered, were imported, or a parent has a role there. Parents who join from a QR code don't get a role, so they show here and not under **People**. Each family shows its parents and the others on its pickup list (with **Verify for pickup** or **Remove verification** for coordinators: only a verified person can use the family's pickup code, others need one a parent shares), its children with their age (or grade), contact details, alerts and the date of its last check-in here, with a **Message** button when messaging is on. Search by family name, a person's name, family code, email or phone, and **Download CSV** for a spreadsheet (one family per row, recorded in the **Log**).
 
-![The Families tab in the app: each family with its parents, children, contact and last check-in](images/app-families.png)
+![The Families tab in the app: each family with its parents, pickup people with Verify for pickup, children, contact and last check-in](images/app-families.png)
 
 Anyone whose role has **View reports** (Workspace admin and Coordinator by default) sees the tab, in the app under **Menu**, next to the workspace's **Settings** and **People**, or in wp-admin. Contact details need **See contact details**, and alerts **See medical, allergy and custody notes**. The list is read only: families change their own details under **My household**, and site admins can edit any household in **CheckMate → People** (see [The People directory](#8-the-people-directory)).
 
