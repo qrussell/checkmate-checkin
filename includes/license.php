@@ -147,7 +147,7 @@ add_filter( 'plugin_action_links_' . plugin_basename( CHKM_FILE ), 'chkm_license
  */
 function chkm_license_action_link( $links ) {
 	if ( current_user_can( 'manage_options' ) && ! chkm_license_is_active() ) {
-		$links[] = '<a href="' . esc_url( admin_url( 'admin.php?page=chkm-settings#chkm-license' ) ) . '">' . esc_html__( 'Get a free license', 'checkmate-checkin' ) . '</a>';
+		$links[] = '<a href="' . esc_url( chkm_settings_url( 'addons' ) . '#chkm-license' ) . '">' . esc_html__( 'Get a free license', 'checkmate-checkin' ) . '</a>';
 	}
 	return $links;
 }

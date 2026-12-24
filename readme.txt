@@ -86,7 +86,7 @@ Add your Twilio Account SID, Auth Token and number under CheckMate → Settings.
 
 = Does it take payments? =
 
-With the free CheckMate Payments add-on (listed under CheckMate → Settings → Add-ons). CheckMate itself never handles money.
+With the free CheckMate Payments add-on (listed under CheckMate → Settings → Add-ons and license). CheckMate itself never handles money.
 
 = Can it work with Planning Center or Breeze? =
 

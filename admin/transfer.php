@@ -251,7 +251,7 @@ function chkm_render_transfer_done() {
 				<a href="<?php echo esc_url( chkm_poster_url( $event ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Print poster', 'checkmate-checkin' ); ?></a>
 			</li>
 		<?php endforeach; ?>
-		<li><a href="<?php echo esc_url( admin_url( 'admin.php?page=chkm-settings' ) ); ?>"><?php esc_html_e( 'Front door, sign-in and sign-up QR codes (Settings)', 'checkmate-checkin' ); ?></a></li>
+		<li><a href="<?php echo esc_url( chkm_settings_url( 'qr' ) ); ?>"><?php esc_html_e( 'Front door, sign-in and sign-up QR codes (Settings)', 'checkmate-checkin' ); ?></a></li>
 		<li><a href="<?php echo esc_url( admin_url( 'admin.php?page=chkm-workspaces' ) ); ?>"><?php esc_html_e( 'Workspace links and QR codes (each workspace\'s Settings tab)', 'checkmate-checkin' ); ?></a></li>
 	</ul>
 	<h2><?php esc_html_e( 'Set up again on this site', 'checkmate-checkin' ); ?></h2>

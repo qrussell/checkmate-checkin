@@ -2,6 +2,11 @@
 
 All notable changes to CheckMate. Each version's section is published word for word as the release notes on GitLab and GitHub.
 
+## Unreleased
+
+### New
+* **Settings in tabs.** CheckMate → Settings in wp-admin was one long page. It now has eight tabs: **General**, **QR codes**, **Accounts**, **Check-in**, **Messages**, **Branding**, **Privacy and data** and **Add-ons and license** (where the Payments add-on's settings are too). Switching tabs keeps changes you haven't saved yet, **Save Changes** saves all of them, and you come back to the tab you were on, with a note that the settings were saved. Old links to a part of the page open the right tab.
+
 ## 0.1.0-beta.24 (2026-12-23)
 
 **The twenty-fourth preview of CheckMate 0.1.0**: updates install even when the license server doesn't answer. Try it on a test or staging site before you rely on it, or try it in your browser first with the demo at https://checkmate.cielocloud.org. Install it from Plugins → Add New Plugin → Upload Plugin with the `checkmate-checkin.zip` below, or over an earlier preview the same way (WordPress offers to replace the installed version). Sites running a preview are offered 0.1.0 as an update when it is released.

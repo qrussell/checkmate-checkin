@@ -21,12 +21,12 @@ def test_app_icon_from_branding_logo(visitor, tmp_path):
     v.submit(v.page.locator('#html-upload'))
     logo_id = int(sql("SELECT ID FROM wp_posts WHERE post_type = 'attachment' AND post_name LIKE 'church-logo%' ORDER BY ID DESC LIMIT 1")[0]['ID'])
 
-    v.go('/wp-admin/admin.php?page=chkm-settings')
+    v.go('/wp-admin/admin.php?page=chkm-settings&tab=branding')
     v.page.check('input[name="chkm_branding[source]"][value=custom]')
     v.page.eval_on_selector('input[name="chkm_branding[logo_id]"]', '(e, id) => { e.value = id; }', str(logo_id))
     v.page.fill('input[name="chkm_branding[header]"]', '#3b1166')
     try:
-        v.submit(v.page.locator('#chkm-branding ~ p.submit #submit, #chkm-branding ~ .submit #submit').first)
+        v.submit(v.page.locator('#chkm-settings-form #submit').first)
         manifest = json.loads(v.page.request.get(v.base_url + '/checkmate/app/manifest.webmanifest').text())
         assert manifest['theme_color'] == '#3b1166'
         icons = {(i['sizes'], i['purpose']): i['src'] for i in manifest['icons']}

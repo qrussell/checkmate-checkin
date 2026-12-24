@@ -13,7 +13,7 @@ This guide takes a WordPress site from no CheckMate to a working check-in QR cod
 | Pretty permalinks (anything but "Plain") | For short check-in addresses like `/checkmate/<key>/`. With Plain, CheckMate falls back to `?chkm_key=<key>` |
 | Working email from the site | Registration confirmations and, later, sign-up verification. An SMTP plugin is recommended on most hosts |
 | Optional: a Twilio or Telnyx account | To send confirmations and pickup codes by text message to people without app notifications |
-| Optional: the CheckMate Payments add-on | To take payments for paid events at registration (Stripe, PayPal, Square, Authorize.net, Braintree, Mollie, Razorpay, or a link to any giving page). See CheckMate → Settings → **Add-ons** |
+| Optional: the CheckMate Payments add-on | To take payments for paid events at registration (Stripe, PayPal, Square, Authorize.net, Braintree, Mollie, Razorpay, or a link to any giving page). See CheckMate → Settings → **Add-ons and license** |
 | Optional: Planning Center or Breeze | To bring families in every day (and, for Breeze, send check-ins back) instead of importing a spreadsheet |
 
 Take a backup of the site first, as with any plugin.
@@ -95,7 +95,7 @@ Switch modules on or off in the workspace's **Settings** tab.
 - **Alerts and pickup:** families add alerts such as allergies, and the people who must not pick their children up, under My household. Staff see both on Who's here.
 - **Labels:** with the labels module on, stations print a name label and parent stub after each check-in. Set the printer to 2.25 x 1.25 inch labels.
 - **Volunteers:** open an activity under **CheckMate → Activities**, add its positions under **Volunteers**, then pick a date and schedule people. Give volunteers a role that includes "See own shifts". WordPress sends reminders with its own scheduler, which on a quiet site only runs when someone visits: set up a real server cron if reminders must go out on time.
-- **Offline check-in:** under **CheckMate → Settings**, tick **Offline check-in** only if stations must keep working when the site cannot be reached, and read the warning first: the day's check-in list is then kept, encrypted, on stations and on the phones of people who run check-in.
+- **Offline check-in:** under **CheckMate → Settings → Check-in**, tick **Offline check-in** only if stations must keep working when the site cannot be reached, and read the warning first: the day's check-in list is then kept, encrypted, on stations and on the phones of people who run check-in.
 
 ### 8. Test with a phone
 
@@ -130,7 +130,7 @@ Still stuck? See [Reporting issues](CONTRIBUTING.md#reporting-a-bug).
 
 ## Uninstalling
 
-Deactivating keeps everything. What deleting the plugin (Plugins → Delete) removes depends on two boxes under CheckMate → Settings → **When the plugin is deleted**:
+Deactivating keeps everything. What deleting the plugin (Plugins → Delete) removes depends on two boxes under CheckMate → Settings → Privacy and data → **When the plugin is deleted**:
 
 | | Removed |
 |---|---|
