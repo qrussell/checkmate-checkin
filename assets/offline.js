@@ -734,8 +734,16 @@
 						outs[ ref ] = true;
 					} );
 					var found = [];
+					var sharedWith = '';
 					roster.open.forEach( function ( o ) {
-						if ( ( ( o.p && o.p === h ) || ( hc && o.c && o.c === hc ) ) && ! outs[ 'c' + o.id ] ) {
+						// A code a parent shared with someone by name.
+						var share = ( o.s || [] ).filter( function ( s ) {
+							return s.h === h;
+						} )[ 0 ];
+						if ( share ) {
+							sharedWith = share.n;
+						}
+						if ( ( share || ( o.p && o.p === h ) || ( hc && o.c && o.c === hc ) ) && ! outs[ 'c' + o.id ] ) {
 							found.push( { key: 'c' + o.id, checkin: o.id, name: o.name, household: o.household } );
 						}
 					} );
@@ -760,6 +768,7 @@
 					} );
 					var who = field( t.signature, 'signature' );
 					who.input.className = '';
+					who.input.value = sharedWith;
 					out.appendChild( who.wrap );
 					var save = el( 'button', 'chkm-button', t.checkout );
 					out.appendChild( save );

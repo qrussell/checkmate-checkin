@@ -155,7 +155,19 @@ Tick who is checking in and tap **Check in**. When you leave, the **Check out** 
 
 <img src="images/member-checkin-done.png" alt="Checked in: Leo to Elementary, Sofia to Preschool, a door QR code to show at the classroom door, and the pickup code with Download pickup code" width="300">
 
-At a kids' activity you see which room each child goes to, and a **pickup code**. You need the pickup code to collect your children. With notifications on, it arrives on your phone as a notification. Without them, we email it to you, so you can find it again later, and text it too if you chose text messages under Household. While your children are checked in, the code also shows at the top of **Home** and **My pass** in the app, and on your account page. Tap **Share code** to send it to whoever picks them up.
+At a kids' activity you see which room each child goes to, and a **pickup code**. You need the pickup code to collect your children. With notifications on, it arrives on your phone as a notification. Without them, we email it to you, so you can find it again later, and text it too if you chose text messages under Household. While your children are checked in, the code also shows at the top of **Home** and **My pass** in the app, and on your account page. This code is yours. When someone else picks up, give them their own code: see [Someone else picks up](#someone-else-picks-up).
+
+### Someone else picks up
+
+Open **My pass** while your children are checked in and tap **Share code** under your pickup code. (If your activity has a door scan, wait until your children show **In class**.)
+
+1. Choose who will pick up. The first time, choose **Someone else…** (or just type) and enter their first and last name.
+2. If you want the code emailed to them, add their email. It is saved with their name.
+3. Tap **Make their code**. They get their own pickup code, by email if you gave one. Tap **Send to** with their name to send it from your phone instead, in any app.
+
+Staff see that name when the code is scanned, and the pickup is recorded under it. The code works only for your children who are here now, and stops once they are checked out, at the end of the day, or as soon as you tap **Stop sharing**. From then on that person may no longer pick up. Next time, choose their name from the list and make a new code. **Remove saved people** takes a name and its email off the list.
+
+Someone on your **Not allowed to pick up** list can't be given a code. For someone who picks up often, add them under **Household** → **Who else may pick up the children** instead.
 
 **At the classroom door.** At many kids' activities a staff member receives your children at the classroom door, by scanning your pass or finding them on their list. Until then your children show **Not in class yet** on the check-in page; afterwards they show **In class**, and you hear that they arrived (see [Notifications on your phone](#notifications-on-your-phone)).
 

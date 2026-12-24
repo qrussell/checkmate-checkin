@@ -630,7 +630,7 @@ function chkm_practice_clear( $workspace_id ) {
 				chkm_delete_photo_file( (string) $photo );
 			}
 		}
-		foreach ( array( 'members', 'authorized_adults' ) as $table ) {
+		foreach ( array( 'members', 'authorized_adults', 'pickup_shares' ) as $table ) {
 			$wpdb->query( 'DELETE FROM ' . chkm_table( $table ) . " WHERE household_id IN ({$in})" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- ids are integers.
 		}
 		$wpdb->query( 'DELETE FROM ' . chkm_table( 'households' ) . " WHERE id IN ({$in})" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- ids are integers.

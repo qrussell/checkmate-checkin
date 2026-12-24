@@ -640,6 +640,15 @@ function chkm_handle_checkin_code() {
 				break;
 			}
 		}
+		$share = $session ? null : chkm_find_pickup_share( $event, $code );
+		if ( $share ) {
+			// A code a parent shared with someone by name.
+			$session = array(
+				'kind'        => 'pickup',
+				'pickup_code' => (string) $share->pickup_code,
+				'share_code'  => (string) $share->code,
+			);
+		}
 	} elseif ( 'account_code' === $kind ) {
 		$household = chkm_get_household_by_code( $code );
 		if ( $household && ! chkm_practice_household_ok( $household, $event ) ) {
@@ -685,9 +694,10 @@ function chkm_handle_checkin_code() {
  *
  * @param object $event   Event row.
  * @param array  $session Session data.
- * @return array{title: string, people: array, open: array<int, object>}|null
+ * @return array{title: string, people: array, open: array<int, object>, share?: object|null}|null
  *         people: id => [first_name, last_name, member_type, member_id, household_id,
- *         registration_person_id]; open: id => check-in row. Null if it no longer applies.
+ *         registration_person_id]; open: id => check-in row; share: the shared
+ *         code of a pickup, when it is one. Null if it no longer applies.
  */
 function chkm_checkin_session_scope( $event, array $session ) {
 	$open = chkm_get_open_checkins( $event->id );
@@ -765,9 +775,16 @@ function chkm_checkin_session_scope( $event, array $session ) {
 		);
 	}
 	if ( 'pickup' === $session['kind'] ) {
-		$here = array();
+		$here  = array();
+		$share = null;
+		if ( ! empty( $session['share_code'] ) ) {
+			$share = chkm_find_pickup_share( $event, $session['share_code'], $open );
+			if ( ! $share ) {
+				return null; // The parent stopped sharing it since.
+			}
+		}
 		foreach ( $open as $row ) {
-			if ( chkm_pickup_code_matches( (string) $session['pickup_code'], (string) $row->pickup_code ) ) {
+			if ( chkm_pickup_code_matches( (string) $session['pickup_code'], (string) $row->pickup_code ) && ( ! $share || chkm_pickup_share_covers( $share, $row ) ) ) {
 				$here[ (int) $row->id ] = $row;
 			}
 		}
@@ -775,6 +792,7 @@ function chkm_checkin_session_scope( $event, array $session ) {
 			'title'  => __( 'Pick up', 'checkmate-checkin' ),
 			'people' => array(),
 			'open'   => $here,
+			'share'  => $share,
 		) : null;
 	}
 	return null;
@@ -801,6 +819,10 @@ function chkm_handle_checkin_session() {
 	if ( '' === trim( (string) ( $post['signature'] ?? '' ) ) && isset( $post['signature_pick'] ) && is_scalar( $post['signature_pick'] ) ) {
 		// Staff tapped a parent or pickup person instead of typing a name.
 		$post['signature'] = (string) $post['signature_pick'];
+	}
+	if ( ! empty( $scope['share'] ) && ( ! chkm_is_attendant( $event ) || '' === trim( (string) ( $post['signature'] ?? '' ) ) ) ) {
+		// A shared code is one person's: only staff can record someone else.
+		$post['signature'] = (string) $scope['share']->name;
 	}
 	$chosen  = isset( $post['ids'] ) && is_array( $post['ids'] ) ? array_map( 'absint', $post['ids'] ) : array();
 	$do      = 'check_out' === ( $post['do'] ?? '' ) || 'pickup' === $session['kind'] ? 'check_out' : 'check_in';
@@ -1220,6 +1242,7 @@ function chkm_handle_checkin_staff() {
 	}
 	$typed   = trim( (string) ( $post['pickup_code'] ?? '' ) );
 	$card_ok = chkm_card_checkout_allowed( $event );
+	$share   = chkm_find_pickup_share( $event, $typed );
 	foreach ( $checkins as $checkin ) {
 		// The child's card, taken back by staff, stands in for the pickup code where the workspace allows it.
 		$by_card = '' !== $typed && $card_ok && chkm_card_matches( $typed, $checkin, $event );
@@ -1229,7 +1252,7 @@ function chkm_handle_checkin_staff() {
 		}
 		if ( '' !== (string) $checkin->pickup_code ) {
 			// Staff are trusted, but a typed code must still be right; without one they must say they checked another way.
-			if ( '' !== $typed && ! $by_card && ! chkm_pickup_code_matches( $typed, (string) $checkin->pickup_code ) ) {
+			if ( '' !== $typed && ! $by_card && ! chkm_pickup_code_matches( $typed, (string) $checkin->pickup_code ) && ! ( $share && chkm_pickup_share_covers( $share, $checkin ) ) ) {
 				chkm_checkin_fail( $event, $card_ok && '' !== (string) $checkin->card_number ? __( "That pickup code or card number doesn't match.", 'checkmate-checkin' ) : __( "That pickup code doesn't match.", 'checkmate-checkin' ), array(), $args );
 			}
 			if ( '' === $typed && empty( $post['override'] ) ) {
@@ -1244,6 +1267,14 @@ function chkm_handle_checkin_staff() {
 		$post['signature'] = (string) $post['signature_pick'];
 	}
 	$signature = mb_substr( trim( sanitize_text_field( (string) ( $post['signature'] ?? '' ) ) ), 0, 150 );
+	if ( $share && chkm_pickup_share_covers( $share, $checkins[0] ) ) {
+		if ( '' === $signature ) {
+			$signature = (string) $share->name;
+		} elseif ( ! chkm_same_name( $signature, $share->name ) ) {
+			/* translators: %s: name of the person the code was shared with */
+			chkm_checkin_fail( $event, sprintf( __( 'That code was shared with %s only. If that is who is here, choose their name under Picked up by. If not, do not release the child on this code: ask the parent.', 'checkmate-checkin' ), $share->name ), array(), $args );
+		}
+	}
 	$blocked   = chkm_blocked_pickup_names( (int) $checkins[0]->household_id );
 	if ( $blocked ) {
 		$match = chkm_blocked_name_match( $signature, $blocked );
@@ -2135,9 +2166,11 @@ function chkm_render_member_staff_info( $member, $medical ) {
  * @param bool   $pickup       Checking out (picking up) rather than in.
  * @param string $typed        Name typed before an error.
  * @param bool   $required     A name must be given.
+ * @param array  $shares       The family's pickup codes shared by name.
+ * @param object $share        The shared code used, if one was: its person is chosen.
  */
-function chkm_render_handover_choice( $household_id, $pickup, $typed, $required ) {
-	$adults = chkm_household_handover_adults( $household_id );
+function chkm_render_handover_choice( $household_id, $pickup, $typed, $required, array $shares = array(), $share = null ) {
+	$adults = chkm_household_handover_adults( $household_id, $shares );
 	$photos = chkm_photos_enabled();
 	?>
 	<fieldset class="chkm-fieldset chkm-handover">
@@ -2167,7 +2200,7 @@ function chkm_render_handover_choice( $household_id, $pickup, $typed, $required 
 			<?php foreach ( array( 'parents', 'pickup' ) as $list ) : ?>
 				<?php foreach ( $adults[ $list ] as $adult ) : ?>
 					<label class="chkm-check chkm-person-choice chkm-adult-choice">
-						<input type="radio" name="signature_pick" value="<?php echo esc_attr( $adult->name ); ?>">
+						<input type="radio" name="signature_pick" value="<?php echo esc_attr( $adult->name ); ?>"<?php checked( $share && chkm_same_name( $share->name, $adult->name ) ); ?>>
 						<?php
 						if ( $photos && ! empty( $adult->id ) ) {
 							chkm_render_photo( 'adult', $adult, $adult->name );
@@ -2222,6 +2255,7 @@ function chkm_render_card_note( $cards ) {
  */
 function chkm_render_checkin_session( $event, array $session, array $scope, array $old ) {
 	$pickup    = 'pickup' === $session['kind'];
+	$share     = $scope['share'] ?? null;
 	$need_code = false;
 	$any_child = false;
 	foreach ( $scope['open'] as $row ) {
@@ -2285,6 +2319,19 @@ function chkm_render_checkin_session( $event, array $session, array $scope, arra
 		<?php chkm_checkin_form_fields( $event, 'chkm_checkin_session' ); ?>
 		<input type="hidden" name="session" value="<?php echo esc_attr( $session['token'] ); ?>">
 		<h2><?php echo esc_html( $scope['title'] ); ?></h2>
+		<?php if ( $share ) : ?>
+			<p class="chkm-shared-with-note">
+				<?php
+				if ( $staff ) {
+					/* translators: %s: name of the person the code was shared with, and by whom */
+					echo esc_html( sprintf( __( 'This pickup code was shared with %s. Make sure that is who is here.', 'checkmate-checkin' ), chkm_pickup_share_names( array( $share ) ) ) );
+				} else {
+					/* translators: %s: name of the person the code was shared with */
+					echo esc_html( sprintf( __( 'This code is for %s. The check-out is recorded under that name.', 'checkmate-checkin' ), $share->name ) );
+				}
+				?>
+			</p>
+		<?php endif; ?>
 		<?php if ( $pickup ) : ?>
 			<p><?php esc_html_e( 'Choose who you are picking up.', 'checkmate-checkin' ); ?></p>
 			<div class="chkm-members">
@@ -2320,8 +2367,8 @@ function chkm_render_checkin_session( $event, array $session, array $scope, arra
 		<?php endif; ?>
 
 		<?php if ( $staff && $hid && ( $scope['people'] || $pickup ) ) : ?>
-			<?php chkm_render_handover_choice( $hid, $pickup, $signature, $secure || $pickup ); ?>
-		<?php elseif ( $secure || $pickup ) : ?>
+			<?php chkm_render_handover_choice( $hid, $pickup, $signature, $secure || $pickup, $pickup ? ( chkm_pickup_shares_by_household( chkm_get_active_pickup_shares( (int) $event->id ) )[ $hid ] ?? array() ) : array(), $share ); ?>
+		<?php elseif ( ! $share && ( $secure || $pickup ) ) : ?>
 			<label><span><?php echo $pickup ? esc_html__( 'Who is picking up?', 'checkmate-checkin' ) : esc_html__( 'Your name', 'checkmate-checkin' ); ?></span>
 				<input type="text" name="signature" autocomplete="name" value="<?php echo esc_attr( $signature ); ?>" <?php echo $pickup ? 'required' : ''; ?>></label>
 		<?php endif; ?>
@@ -2372,8 +2419,10 @@ function chkm_render_checkin_session( $event, array $session, array $scope, arra
  * @param array|null $adults  chkm_household_handover_adults(), or null.
  * @param string     $dropoff Who checked the child in (the attendance signature).
  * @param int        $row_id  Check-in id, for unique field ids.
+ * @param bool       $ask     Choose nobody beforehand: a parent shared the
+ *                            pickup code, so staff must say who came.
  */
-function chkm_render_pickup_person( $adults, $dropoff, $row_id ) {
+function chkm_render_pickup_person( $adults, $dropoff, $row_id, $ask = false ) {
 	$choices = $adults ? array_merge( $adults['parents'], $adults['pickup'] ) : array();
 	if ( ! $choices ) {
 		?>
@@ -2391,7 +2440,9 @@ function chkm_render_pickup_person( $adults, $dropoff, $row_id ) {
 			break;
 		}
 	}
-	if ( '' === $chosen ) {
+	if ( $ask ) {
+		$chosen = '';
+	} elseif ( '' === $chosen ) {
 		$chosen = (string) $choices[0]->name;
 	}
 	$select = 'chkm-pickup-pick-' . $row_id;
@@ -2399,7 +2450,10 @@ function chkm_render_pickup_person( $adults, $dropoff, $row_id ) {
 	?>
 	<div class="chkm-pickup-person" data-chkm-pickup-person>
 		<label for="<?php echo esc_attr( $select ); ?>"><span><?php esc_html_e( 'Picked up by', 'checkmate-checkin' ); ?></span></label>
-		<select id="<?php echo esc_attr( $select ); ?>" name="signature_pick" class="chkm-pickup-pick">
+		<select id="<?php echo esc_attr( $select ); ?>" name="signature_pick" class="chkm-pickup-pick"<?php echo $ask ? ' required' : ''; ?>>
+			<?php if ( $ask ) : ?>
+				<option value=""><?php esc_html_e( 'Choose a name', 'checkmate-checkin' ); ?></option>
+			<?php endif; ?>
 			<?php foreach ( array( 'parents', 'pickup' ) as $list ) : ?>
 				<?php if ( $adults[ $list ] ) : ?>
 					<optgroup label="<?php echo 'parents' === $list ? esc_attr__( 'Parents', 'checkmate-checkin' ) : esc_attr__( 'May pick up', 'checkmate-checkin' ); ?>">
@@ -2438,11 +2492,12 @@ function chkm_render_checkin_roster( $event ) {
 	$tz       = chkm_site_timezone();
 	$blocked  = array();
 	$handover = array();
+	$shares   = $can_out ? chkm_pickup_shares_by_household( chkm_get_active_pickup_shares( (int) $event->id, $open ) ) : array();
 	foreach ( $open as $row ) {
 		$hid = (int) $row->household_id;
 		if ( $hid && ! isset( $homes[ $hid ] ) ) {
 			$homes[ $hid ]    = chkm_get_household( $hid );
-			$handover[ $hid ] = $can_out ? chkm_household_handover_adults( $hid ) : null;
+			$handover[ $hid ] = $can_out ? chkm_household_handover_adults( $hid, $shares[ $hid ] ?? array() ) : null;
 			$adults[ $hid ]   = array();
 			$blocked[ $hid ]  = array();
 			foreach ( chkm_get_authorized_adults( $hid ) as $adult ) {
@@ -2744,6 +2799,7 @@ function chkm_render_checkin_roster( $event ) {
 							?>
 						</p>
 					<?php endif; ?>
+					<?php chkm_render_pickup_share_note( $shares[ $hid ] ?? array() ); ?>
 					<?php if ( $door_check && 'child' === $row->member_type ) : ?>
 						<p class="chkm-door-status"><?php chkm_render_door_tag( $row, $door_room, $rooms, ! chkm_door_required( $event ) ); ?></p>
 					<?php endif; ?>
@@ -2852,7 +2908,7 @@ function chkm_render_checkin_roster( $event ) {
 							<?php if ( 'waiting' === (string) $row->door_status ) : ?>
 								<p class="chkm-alert-tag chkm-door-warn"><?php esc_html_e( 'This child was never verified at the door. Make sure they were in class before you hand them over.', 'checkmate-checkin' ); ?></p>
 							<?php endif; ?>
-							<?php chkm_render_pickup_person( $hid ? ( $handover[ $hid ] ?? null ) : null, (string) $row->signature, (int) $row->id ); ?>
+							<?php chkm_render_pickup_person( $hid ? ( $handover[ $hid ] ?? null ) : null, (string) $row->signature, (int) $row->id, ! empty( $shares[ $hid ] ) ); ?>
 							<?php $with_card = $card_out && '' !== (string) $row->card_number; ?>
 							<?php if ( '' !== (string) $row->pickup_code || $with_card ) : ?>
 								<label><span><?php echo '' === (string) $row->pickup_code ? esc_html__( 'Card number (optional)', 'checkmate-checkin' ) : ( $with_card ? esc_html__( 'Pickup code or card number', 'checkmate-checkin' ) : esc_html__( 'Pickup code', 'checkmate-checkin' ) ); ?></span>
@@ -2928,6 +2984,7 @@ function chkm_render_staff_checkout( $event ) {
 	$cards   = chkm_event_card_settings( $event );
 	$card_ok = $cards && $cards['checkout'];
 	$door    = chkm_event_door_check( $event );
+	$shares  = chkm_pickup_shares_by_household( chkm_get_active_pickup_shares( (int) $event->id, $open ) );
 	// One card per family, in the order they arrived; a guest is their own family.
 	$families = array();
 	foreach ( $open as $row ) {
@@ -3044,7 +3101,8 @@ function chkm_render_staff_checkout( $event ) {
 									?>
 								</p>
 							<?php endif; ?>
-							<?php chkm_render_pickup_person( $hid ? chkm_household_handover_adults( $hid ) : null, (string) $rows[0]->signature, 'f' . $key ); ?>
+							<?php chkm_render_pickup_share_note( $shares[ $hid ] ?? array() ); ?>
+							<?php chkm_render_pickup_person( $hid ? chkm_household_handover_adults( $hid, $shares[ $hid ] ?? array() ) : null, (string) $rows[0]->signature, 'f' . $key, ! empty( $shares[ $hid ] ) ); ?>
 							<?php if ( $coded || $carded ) : ?>
 								<label><span><?php echo ! $coded ? esc_html__( 'Card number (optional)', 'checkmate-checkin' ) : ( $carded ? esc_html__( 'Pickup code or card number', 'checkmate-checkin' ) : esc_html__( 'Pickup code', 'checkmate-checkin' ) ); ?></span>
 									<input type="text" name="pickup_code" class="chkm-code-input" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12"></label>

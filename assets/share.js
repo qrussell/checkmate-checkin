@@ -1,4 +1,5 @@
-/* Share a pickup code: the phone's share sheet, or copy it where there is none. */
+/* Share a pickup code: the phone's share sheet, or copy it where there is none.
+   On the form that names who picks up, a saved person's email is filled in. */
 ( function () {
 	'use strict';
 	document.addEventListener( 'click', function ( e ) {
@@ -30,5 +31,22 @@
 		} else {
 			show();
 		}
+	} );
+	document.addEventListener( 'change', function ( e ) {
+		var form = e.target.matches && e.target.matches( 'select[name="name_pick"]' ) ? e.target.form : null;
+		if ( ! form ) {
+			return;
+		}
+		var option = e.target.options[ e.target.selectedIndex ];
+		form.elements.email.value = ( option && option.getAttribute( 'data-email' ) ) || '';
+		// The parent sees the email now, so an empty one means: don't email.
+		var shown = form.elements.email_shown;
+		if ( ! shown ) {
+			shown = document.createElement( 'input' );
+			shown.type = 'hidden';
+			shown.name = 'email_shown';
+			form.appendChild( shown );
+		}
+		shown.value = '1';
 	} );
 }() );

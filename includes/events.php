@@ -412,7 +412,7 @@ function chkm_delete_event_rows( $event, $history ) {
 		$wpdb->delete( chkm_table( $table ), $where );
 	}
 	if ( $history ) {
-		foreach ( array( 'attendance', 'slips', 'registration_people', 'registrations', 'headcounts', 'lessons', 'child_notes' ) as $table ) {
+		foreach ( array( 'attendance', 'slips', 'registration_people', 'registrations', 'headcounts', 'lessons', 'child_notes', 'pickup_shares' ) as $table ) {
 			$wpdb->delete( chkm_table( $table ), $where );
 		}
 	}

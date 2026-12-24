@@ -409,8 +409,6 @@ function chkm_render_family_card( $full = false ) {
 			<?php foreach ( $pickups as $item ) : ?>
 				<?php
 				$names = implode( ', ', $item['names'] );
-				/* translators: 1: children's names, 2: activity, 3: pickup code */
-				$share = sprintf( __( 'Pickup code for %1$s at %2$s: %3$s', 'checkmate-checkin' ), $names, $item['event']->title, $item['code'] );
 				?>
 				<div class="chkm-family-qr chkm-family-qr-pickup">
 					<p class="chkm-family-qr-for"><?php esc_html_e( 'Show at pick-up', 'checkmate-checkin' ); ?></p>
@@ -418,7 +416,7 @@ function chkm_render_family_card( $full = false ) {
 					<p class="chkm-code"><?php echo esc_html( $item['code'] ); ?></p>
 					<p class="chkm-meta"><?php echo esc_html( $names . ' · ' . $item['event']->title ); ?></p>
 					<?php if ( $full ) : ?>
-						<button type="button" class="chkm-button chkm-button-out" data-chkm-share="<?php echo esc_attr( $share ); ?>" data-chkm-copied="<?php esc_attr_e( 'Copied. Paste it in a message.', 'checkmate-checkin' ); ?>"><?php esc_html_e( 'Share pickup code', 'checkmate-checkin' ); ?></button>
+						<?php chkm_render_pickup_share( $household, $item ); ?>
 					<?php endif; ?>
 				</div>
 			<?php endforeach; ?>
@@ -459,7 +457,7 @@ function chkm_render_family_card( $full = false ) {
 		<?php else : ?>
 			<?php
 			if ( $pickups && ! $waiting ) {
-				chkm_hint( __( 'At pick-up, show this to staff to scan, or give the code. Share it only with someone you trust to pick up. The family code checks children in only.', 'checkmate-checkin' ) );
+				chkm_hint( __( 'At pick-up, show this to staff to scan, or give the code. This one is yours: when someone else picks up, tap Share code and say who, and they get their own code with their name on it. The family code checks children in only.', 'checkmate-checkin' ) );
 			} else {
 				chkm_hint( __( 'Check your children in on your phone or at the kiosk first. Then show this at the classroom door: staff scan it to receive your children, and their status here changes to In class. Share it only with people you trust.', 'checkmate-checkin' ) );
 			}
@@ -467,9 +465,6 @@ function chkm_render_family_card( $full = false ) {
 		<?php endif; ?>
 	</section>
 	<?php
-	if ( $full && $pickups ) {
-		chkm_page_script( chkm_app_file_url( 'share.js' ), true );
-	}
 }
 
 /** My schedule: shifts, swaps to take, blockout dates. */
@@ -666,7 +661,7 @@ function chkm_household_pickup_codes( $household_id ) {
 
 /**
  * Echo a yellow card for each of today's pickup codes of the signed-in
- * person's household, with a Share button for whoever picks the children up.
+ * person's household, where it can be shared with whoever picks the children up.
  * Nothing when no child is checked in.
  */
 function chkm_render_pickup_code_cards() {
@@ -677,22 +672,15 @@ function chkm_render_pickup_code_cards() {
 	}
 	foreach ( $codes as $item ) {
 		$names = implode( ', ', $item['names'] );
-		/* translators: 1: children's names, 2: activity, 3: pickup code */
-		$share = sprintf( __( 'Pickup code for %1$s at %2$s: %3$s', 'checkmate-checkin' ), $names, $item['event']->title, $item['code'] );
 		?>
 		<section class="chkm-pickup-card">
 			<p class="chkm-pickup-card-label"><?php esc_html_e( 'Pickup code', 'checkmate-checkin' ); ?></p>
 			<p class="chkm-code"><?php echo esc_html( $item['code'] ); ?></p>
 			<div class="chkm-pickup-qr"><?php echo chkm_qr_svg( $item['code'], 168, __( 'QR code of your pickup code', 'checkmate-checkin' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- SVG built from escaped parts. ?></div>
 			<p class="chkm-pickup-card-who"><strong><?php echo esc_html( $names ); ?></strong><br><?php echo esc_html( $item['event']->title ); ?></p>
-			<button type="button" class="chkm-button chkm-button-out" data-chkm-share="<?php echo esc_attr( $share ); ?>" data-chkm-copied="<?php esc_attr_e( 'Copied. Paste it in a message.', 'checkmate-checkin' ); ?>"><?php esc_html_e( 'Share code', 'checkmate-checkin' ); ?></button>
-			<?php chkm_hint( __( 'At pickup, show this to the attendant to scan, or give the code. Share it only with someone you trust to pick up.', 'checkmate-checkin' ) ); ?>
+			<?php chkm_render_pickup_share( $household, $item ); ?>
+			<?php chkm_hint( __( 'At pickup, show this to the attendant to scan, or give the code. This one is yours: when someone else picks up, tap Share code and say who, and they get their own code with their name on it.', 'checkmate-checkin' ) ); ?>
 		</section>
 		<?php
-	}
-	static $script = false;
-	if ( ! $script ) {
-		$script = true;
-		chkm_page_script( chkm_app_file_url( 'share.js' ), true );
 	}
 }

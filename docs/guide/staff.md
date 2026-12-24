@@ -155,6 +155,8 @@ There are two ways to check a child out of a kids' activity.
 
 **With the pickup code (usual).** The parent shows the yellow pickup code card on their **My pass** (or tells you the 4-character code). In **Who's here**, tap **Scan pickup code** and point the camera at it, or type the code and tap **Find and check out**. The children checked in with that code are listed with their photos and alerts. Tick who is going home, tap who is picking up (a parent or someone on the family's pickup list, or type another name), and tap **Check out**. If a parent shows the family pass instead, ask for the yellow pickup code: the family pass checks children in only.
 
+**With a code a parent shared.** A parent can send someone else to pick up, by name: that person gets their own pickup code. Scan or type it as usual. The screen says who it was shared with and by which parent, and that name is already chosen. Make sure it is the person in front of you. On **Who's here** and the **Check out** list, the family shows **Pickup code shared today with** and the name; nobody is chosen under **Picked up by**, so you say who came. If the code belongs to someone else than the name you choose, CheckMate stops the check-out. The code no longer works once the children are checked out or the parent stops sharing, and the person is never added to the family's lasting pickup list. Each share is written to the workspace **Log**.
+
 <img src="images/staff-pass-pickup.png" alt="After scanning a pickup code: Leo and Sofia ticked, Rosa Diaz (Grandmother) chosen under Who is picking up, and Check out" width="300">
 
 ![A staff station after typing a pickup code: Leo and Sofia ticked, then who is picking up and Check out](images/staff-checkout.png)

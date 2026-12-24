@@ -2283,6 +2283,12 @@ function chkm_describe_log_entry( $row, array $roles ) {
 			return '' === (string) ( $d['provider'] ?? '' ) ? __( 'Turned off syncing with Planning Center or Breeze.', 'checkmate-checkin' ) : sprintf( /* translators: %s: Planning Center or Breeze */ __( 'Set up syncing with %s.', 'checkmate-checkin' ), $names[ $d['provider'] ] ?? '' );
 		case 'clearance_settings_saved':
 			return __( 'Changed who needs background checks and training.', 'checkmate-checkin' );
+		case 'pickup_shared':
+			/* translators: 1: person picking up, 2: activity */
+			return empty( $d['name'] ) ? __( 'Shared a pickup code.', 'checkmate-checkin' ) : sprintf( __( 'Shared a pickup code with %1$s (%2$s).', 'checkmate-checkin' ), $d['name'], $d['activity'] ?? '' );
+		case 'pickup_share_stopped':
+			/* translators: 1: person picking up, 2: activity */
+			return empty( $d['name'] ) ? __( 'Stopped sharing a pickup code.', 'checkmate-checkin' ) : sprintf( __( 'Stopped sharing a pickup code with %1$s (%2$s).', 'checkmate-checkin' ), $d['name'], $d['activity'] ?? '' );
 		case 'room_checked_out':
 			/* translators: 1: number of people, 2: room or activity */
 			return sprintf( _n( 'Checked out %1$d person still in %2$s at once.', 'Checked out %1$d people still in %2$s at once.', (int) ( $d['people'] ?? 0 ), 'checkmate-checkin' ), (int) ( $d['people'] ?? 0 ), '' !== (string) ( $d['room'] ?? '' ) ? $d['room'] : ( $d['activity'] ?? '' ) );

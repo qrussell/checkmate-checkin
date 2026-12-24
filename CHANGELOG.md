@@ -5,6 +5,7 @@ All notable changes to CheckMate. Each version's section is published word for w
 ## Unreleased
 
 ### New
+* **Name who picks up when you share a pickup code.** **Share code** on **My pass** now asks who will pick up and gives that person their own pickup code, instead of passing on yours. Add their email and CheckMate sends it to them, or send it from your phone. Staff see the name (and which parent shared it) when the code is scanned and on the Check out list, and the check-out is recorded under it; on their own phone the person can't change the name. The code stops working when the children are checked out, at the end of the day, or when the parent taps **Stop sharing**, and from then on that person may no longer pick up. Their name and email are saved, so next time the parent just chooses them. Nobody on the family's **Not allowed to pick up** list can be given a code. Shares are in the workspace **Log**, work with offline check-out, and are covered by WordPress's export and erase personal data tools.
 * **Settings in tabs.** CheckMate → Settings in wp-admin was one long page. It now has eight tabs: **General**, **QR codes**, **Accounts**, **Check-in**, **Messages**, **Branding**, **Privacy and data** and **Add-ons and license** (where the Payments add-on's settings are too). Switching tabs keeps changes you haven't saved yet, **Save Changes** saves all of them, and you come back to the tab you were on, with a note that the settings were saved. Old links to a part of the page open the right tab.
 
 ## 0.1.0-beta.24 (2026-12-23)

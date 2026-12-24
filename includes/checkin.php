@@ -7,7 +7,9 @@
  *   an authorized adult.
  * - A family code: the household's members.
  * - A registration's confirmation code: the people it signed up.
- * - A pickup code: the children checked in with it, for check-out only.
+ * - A pickup code: the children checked in with it, for check-out only. A
+ *   parent can share it with someone by name, who gets their own code
+ *   (includes/pickup-shares.php).
  * - As a guest (when the event allows guests): typed names.
  * - Staff (coordinators): anyone checked in, from the "Who's here" list.
  *
@@ -419,6 +421,9 @@ function chkm_check_in( $event, array $people, array $ctx ) {
 					if ( '' !== (string) $row->pickup_code ) {
 						$in_use[] = (string) $row->pickup_code;
 					}
+				}
+				foreach ( chkm_get_active_pickup_shares( (int) $event->id, $open ) as $share ) {
+					$in_use[] = (string) $share->code;
 				}
 				// A code given offline keeps working when it is still free.
 				$given                 = chkm_normalize_pickup_code( $ctx['pickup_code'] ?? '' );
@@ -915,12 +920,14 @@ function chkm_self_checkin_allowed( $event ) {
  * (the account that keeps it, co-parents and adults in it), the people it
  * allows to pick up, and the people it says must not.
  *
- * @param int $household_id Household id.
+ * @param int      $household_id Household id.
+ * @param object[] $shares       Its pickup codes shared by name that work now:
+ *                               those people may pick up too, for now.
  * @return array{parents: object[], pickup: object[], blocked: object[]} Each
  *         item has name, relationship, and is an authorized_adults row when
  *         it has an id (for its photo).
  */
-function chkm_household_handover_adults( $household_id ) {
+function chkm_household_handover_adults( $household_id, array $shares = array() ) {
 	$out       = array(
 		'parents' => array(),
 		'pickup'  => array(),
@@ -983,6 +990,17 @@ function chkm_household_handover_adults( $household_id ) {
 		if ( empty( $adult->blocked ) && empty( $adult->co_parent ) ) {
 			$add( 'pickup', $adult );
 		}
+	}
+	foreach ( $shares as $share ) {
+		$add(
+			'pickup',
+			(object) array(
+				'id'           => 0,
+				'name'         => (string) $share->name,
+				'relationship' => __( 'code shared today', 'checkmate-checkin' ),
+				'photo'        => '',
+			)
+		);
 	}
 	return $out;
 }

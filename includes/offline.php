@@ -199,7 +199,9 @@ function chkm_offline_roster( $event, array $access ) {
 	}
 	$open   = array();
 	$limits = $access['staff'] ? chkm_event_room_limits( $event ) : array();
-	foreach ( chkm_get_open_checkins( (int) $event->id ) as $row ) {
+	$here   = chkm_get_open_checkins( (int) $event->id );
+	$shares = $access['staff'] ? chkm_get_active_pickup_shares( (int) $event->id, $here ) : array();
+	foreach ( $here as $row ) {
 		$item = array(
 			'id'     => (int) $row->id,
 			'member' => (int) $row->member_id,
@@ -209,6 +211,16 @@ function chkm_offline_roster( $event, array $access ) {
 			$item['name']      = (string) $row->member_name;
 			$item['household'] = (int) $row->household_id;
 			$item['p']         = '' !== (string) $row->pickup_code ? chkm_offline_hash( $salt, chkm_normalize_pickup_code( $row->pickup_code ) ) : '';
+			// Codes the family shared with someone by name: a hash, and the name to hand over to.
+			$item['s'] = array();
+			foreach ( $shares as $share ) {
+				if ( chkm_pickup_share_covers( $share, $row ) ) {
+					$item['s'][] = array(
+						'h' => chkm_offline_hash( $salt, chkm_normalize_pickup_code( $share->code ) ),
+						'n' => (string) $share->name,
+					);
+				}
+			}
 			$item['c']         = '' !== (string) $row->card_number ? chkm_offline_hash( $salt, 'card:' . $row->card_number ) : '';
 		}
 		$open[] = $item;
@@ -407,19 +419,22 @@ function chkm_offline_sync( $event, array $access, array $items ) {
 		}
 		$code_ok  = '' !== (string) $checkin->pickup_code && chkm_pickup_code_matches( $item['code'] ?? '', (string) $checkin->pickup_code );
 		$code_ok  = $code_ok || ( $access['staff'] && chkm_card_checkout_allowed( $event ) && chkm_card_matches( (string) ( $item['code'] ?? '' ), $checkin, $event ) );
+		$share    = $code_ok ? null : chkm_pickup_share_for_checkin( $checkin, $item['code'] ?? '' );
+		$code_ok  = $code_ok || $share;
 		$limits   = chkm_event_room_limits( $event );
 		$in_rooms = chkm_room_limit_allows( $limits, (int) $checkin->room_id, ! $limits || chkm_user_can_pick_up( get_current_user_id(), (int) $checkin->household_id ) );
 		if ( ! $access['check_out'] || ! $in_rooms || ( '' !== (string) $checkin->pickup_code && ! $code_ok && empty( $item['override'] ) ) ) {
 			$out['failed'][ $item['ref'] ] = 'not_allowed';
 			continue;
 		}
-		$names = chkm_check_out(
+		$signature = mb_substr( sanitize_text_field( (string) ( $item['signature'] ?? '' ) ), 0, 191 );
+		$names     = chkm_check_out(
 			$event,
 			array( $checkin ),
 			array(
 				'method'     => 'offline',
 				'user_id'    => get_current_user_id(),
-				'signature'  => mb_substr( sanitize_text_field( (string) ( $item['signature'] ?? '' ) ), 0, 191 ),
+				'signature'  => '' === trim( $signature ) && $share ? (string) $share->name : $signature,
 				'client_ref' => $item['ref'],
 				'created_at' => chkm_offline_time( $item['at'] ?? 0 ),
 			)
