@@ -124,12 +124,25 @@ class Visitor:
         self.page.fill('#user_login', user)
         self.page.fill('#user_pass', password or user + 'pass')
         self.page.click('#wp-submit')
+        try:
+            self.page.wait_for_url(lambda url: 'wp-login.php' not in url, timeout=15000)
+        except Exception:
+            pass
         self.page.wait_for_load_state('networkidle')
         assert 'wp-login.php' not in self.page.url, 'signed in as ' + user
         return self
 
     def submit(self, locator):
         locator.click()
+        self.settle()
+
+    def settle(self):
+        """Wait for the page a click may have started to load. WebKit starts
+        a form's navigation a moment after the click, so waiting for the
+        network to be idle at once can still see the old page."""
+        if BROWSER != 'chromium':
+            self.page.wait_for_timeout(250)
+            self.page.wait_for_load_state('load')
         self.page.wait_for_load_state('networkidle')
 
     def text(self):
