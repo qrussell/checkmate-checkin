@@ -4,7 +4,7 @@ cielocloud.org runs the Cielo License Server and CheckMate on one WordPress.
 While WordPress installs an update it puts the site in maintenance mode, so the
 site can't answer its own license calls over HTTP; license server 1.4.8 answers
 plugins on its own site directly instead. This runs the real license server
-(a checkout named by CLS_DIR, tag v1.4.8 or later) on the e2e site next to
+(a checkout named by CLS_DIR, tag v1.4.9 or later) on the e2e site next to
 CheckMate, points CheckMate's license SDK at it as cielocloud.org's
 cielo-license.json does, blocks every HTTP request the site makes to itself,
 and checks that the update is offered and downloads in maintenance mode, with

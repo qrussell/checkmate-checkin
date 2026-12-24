@@ -172,20 +172,27 @@ def test_fallback_address_and_server_down():
 
 
 @pytest.mark.parametrize('key', ['', 'CHKM-GOOD-1'])
-@pytest.mark.parametrize('outage', [{'down_all': 1}, {'github_down': 1}])
-def test_an_outage_holds_an_update_until_the_store_answers(key, outage):
-    # The license SDK installs only what the store answers for now: while the
-    # store (or GitHub) is down, an update waits, and nothing unchecked installs.
+def test_an_outage_does_not_stop_an_update(key):
+    # The license SDK (1.2.6 and later) goes by the store's last signed answer
+    # while the store doesn't answer, so the update it allowed still installs.
     # Updates on the site that hosts the license server itself (maintenance mode)
-    # are answered by the server since 1.4.8: tests/e2e/same-site/ checks that.
+    # are answered by the server since 1.4.8: test_same_site.py checks that.
     first = [['activate', 'pat@example.com', key]] if key else []
-    r, _ = drive(first + [['update'], ['mode', outage], ['download']])
-    assert r['download'] in ('license_package', 'license_package_unchecked')
-    r, _ = drive(first + [['update'], ['mode', outage], ['download'], ['mode', {}], ['download']])
+    r, _ = drive(first + [['update'], ['mode', {'down_all': 1}], ['download'], ['update']])
     assert r['download'] == 'pretend-zip'
+    assert r['update']['new_version'] == '9.9.10-beta.1' and r['update']['package']
     # The zip must still match the checksum given for it.
-    r, _ = drive(first + [['download']], mode={'wrong_sha': 1})
+    r, _ = drive(first + [['update'], ['mode', {'down_all': 1, 'wrong_sha': 1}], ['download']])
     assert r['download'] == 'license_package_mismatch'
+    # Nothing was allowed before: nothing to install.
+    r, _ = drive(first + [['mode', {'down_all': 1}], ['download']])
+    assert r['download'] == 'license_package'
+
+
+def test_with_github_down_an_update_waits():
+    # GitHub holds the zip: while it can't be reached the update waits, then installs.
+    r, _ = drive([['update'], ['mode', {'github_down': 1}], ['download'], ['mode', {}], ['download']])
+    assert [row for row in _ if row[0] == 'download'] == [['download', 'license_package'], ['download', 'pretend-zip']]
 
 
 def test_a_refusal_still_stands_after_an_allowed_update():

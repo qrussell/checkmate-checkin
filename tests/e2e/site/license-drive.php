@@ -93,10 +93,11 @@ foreach ( isset( $chkm_in['do'] ) ? $chkm_in['do'] : array() as $chkm_i => $chkm
 			}
 			break;
 		case 'mode':
-			// Other switches from here on, with every cached answer gone (the last allowed update stays).
+			// Other switches from here on, with every cached answer gone (the last
+			// signed answer, which the license SDK goes by while the store is down, stays).
 			update_option( 'chkm_test_license', $chkm_step[1], false );
 			foreach ( $wpdb->get_col( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE '\\_transient\\_cls\\_client\\_%'" ) as $chkm_t ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-				if ( false === strpos( $chkm_t, '_offer_' ) ) {
+				if ( false === strpos( $chkm_t, '_offer_' ) && '_last' !== substr( $chkm_t, -5 ) ) {
 					delete_transient( substr( $chkm_t, 11 ) );
 				}
 			}
