@@ -36,6 +36,7 @@ if ( file_exists( __DIR__ . '/includes/license.php' ) ) {
 delete_option( 'chkm_license' );
 delete_option( 'chkm_secret_key' );
 delete_option( 'chkm_text_settings' ); // Holds the text message provider's credentials.
+delete_option( 'chkm_text_reply_key' ); // The secret in the address text replies come to.
 delete_option( 'chkm_signin' ); // Holds the Google client secret.
 delete_option( 'chkm_access' ); // Holds the Turnstile secret.
 delete_option( 'chkm_access_key' );

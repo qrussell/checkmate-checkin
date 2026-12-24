@@ -129,7 +129,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** Bump when the schema below changes; chkm_maybe_upgrade() then runs dbDelta. */
-define( 'CHKM_DB_VERSION', '31' );
+define( 'CHKM_DB_VERSION', '33' );
 
 /** Option that holds the id of the organization new events belong to by default. */
 define( 'CHKM_DEFAULT_ORG_OPTION', 'chkm_default_organization_id' );
@@ -147,7 +147,7 @@ function chkm_table( $name ) {
 
 /** Table short names, in creation order. */
 function chkm_table_names() {
-	return array( 'organizations', 'organization_people', 'user_logins', 'invites', 'access_grants', 'stations', 'workspaces', 'workspace_roles', 'workspace_people', 'audit_log', 'households', 'members', 'authorized_adults', 'household_workspaces', 'events', 'attendance', 'slips', 'registrations', 'registration_people', 'rooms', 'room_staff', 'positions', 'assignments', 'blockouts', 'alerts', 'alert_recipients', 'conversations', 'conversation_messages', 'broadcasts', 'headcounts', 'followups', 'clearances', 'lessons', 'child_notes', 'sync_links', 'pickup_shares' );
+	return array( 'organizations', 'organization_people', 'user_logins', 'invites', 'access_grants', 'stations', 'workspaces', 'workspace_roles', 'workspace_people', 'audit_log', 'households', 'members', 'authorized_adults', 'household_workspaces', 'events', 'attendance', 'slips', 'registrations', 'registration_people', 'rooms', 'room_staff', 'positions', 'assignments', 'blockouts', 'alerts', 'alert_recipients', 'conversations', 'conversation_messages', 'broadcasts', 'headcounts', 'followups', 'clearances', 'lessons', 'child_notes', 'sync_links', 'pickup_shares', 'text_numbers' );
 }
 
 /**
@@ -788,6 +788,16 @@ function chkm_schema( $prefix, $collate ) {
   KEY event_created (event_id,created_at),
   KEY household_id (household_id),
   KEY workspace_id (workspace_id)
+) {$collate};",
+		"CREATE TABLE {$t}text_numbers (
+  phone varchar(20) NOT NULL,
+  consent_at datetime DEFAULT NULL,
+  consent_source varchar(40) NOT NULL DEFAULT '',
+  opted_out_at datetime DEFAULT NULL,
+  first_text_at datetime DEFAULT NULL,
+  day date DEFAULT NULL,
+  day_count smallint(5) unsigned NOT NULL DEFAULT 0,
+  PRIMARY KEY  (phone)
 ) {$collate};",
 	);
 }
