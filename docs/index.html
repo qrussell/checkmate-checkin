@@ -280,6 +280,30 @@ main .ck-hcard span{font:14px/1.4 Figtree,sans-serif;color:var(--ck-mute)}
 .ck-topics a:hover span{color:var(--ck-accent)}
 .ck-sub{margin-top:36px !important}
 
+/* Videos: one player and a list. Without JavaScript the list links open each video. */
+.ck-watch{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:24px;margin-top:30px;align-items:start}
+.ck-player{margin:0;overflow:hidden}
+.ck-player video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#0f1628}
+.ck-player figcaption{padding:14px 18px 16px}
+.ck-player figcaption b{display:block;font:700 19px/1.3 Figtree,sans-serif;color:var(--ck-ink)}
+.ck-player figcaption>span{display:block;font-size:15px;line-height:1.5;color:var(--ck-mute);margin-top:2px}
+.ck-chapters{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.ck-chapters[hidden]{display:none}
+.ck-chapters button{min-height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--ck-line);background:transparent;color:var(--ck-ink);font:600 14px/1 Figtree,sans-serif;cursor:pointer}
+.ck-chapters button:hover{border-color:var(--ck-accent)}
+.ck-chapters i{font:700 12px/1 'JetBrains Mono',monospace;color:var(--ck-mute);margin-right:6px}
+.ck-videos{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+main .ck-videos a{display:grid;grid-template-columns:128px minmax(0,1fr);gap:14px;align-items:center;padding:10px;border-radius:14px;border:1px solid var(--ck-line);background:var(--ck-card);color:var(--ck-ink);text-decoration:none}
+.ck-videos a:hover{border-color:var(--ck-accent)}
+.ck-videos a[aria-current]{border-color:var(--ck-blue);box-shadow:inset 0 0 0 1px var(--ck-blue),var(--ck-shadow)}
+.ck-thumb{position:relative;display:block}
+.ck-thumb img{display:block;width:100%;height:auto;border-radius:8px}
+.ck-thumb em{position:absolute;right:5px;bottom:5px;padding:3px 5px;border-radius:5px;background:#0f1628;color:#fff;font:700 12px/1 'JetBrains Mono',monospace}
+.ck-videos b{display:block;font:700 16px/1.3 Figtree,sans-serif}
+.ck-videos small{display:block;font:14px/1.4 Figtree,sans-serif;color:var(--ck-mute);margin-top:2px}
+@media (min-width:861px) and (max-width:980px){.site-header{gap:8px}#site-nav{gap:0}#site-nav a{font-size:14px;padding:10px 6px}.site-header .ck-badge{display:none}}
+@media (max-width:980px){.ck-watch{grid-template-columns:minmax(0,1fr)}}
+
 /* FAQ */
 .ck-faqwrap{max-width:860px}
 .ck-faq{display:grid;gap:10px;margin-top:24px}
@@ -311,6 +335,7 @@ main .ck-hcard span{font:14px/1.4 Figtree,sans-serif;color:var(--ck-mute)}
     CheckMate <span class="ck-badge">v<span class="js-version">0.1.0-beta.24</span></span>
   </a>
   <nav id="site-nav" aria-label="Sections">
+    <a href="#videos">Videos</a>
     <a href="#features">Features</a>
     <a href="#workspaces">Workspaces</a>
     <a href="#try">Try it</a>
@@ -345,6 +370,7 @@ main .ck-hcard span{font:14px/1.4 Figtree,sans-serif;color:var(--ck-mute)}
         <a class="ck-btn ck-btn-main" href="https://github.com/qrussell/checkmate-checkin/releases/download/v0.1.0-beta.24/checkmate-checkin.zip" target="_top">Download the plugin</a>
         <a class="ck-btn ck-btn-ghost" href="https://playground.wordpress.net/?blueprint-url=https://checkmate.cielocloud.org/playground/blueprint.json" target="_blank" rel="noopener">Try it in your browser</a>
         <a class="ck-btn ck-btn-ghost" href="guide/" target="_top">Read the help guide</a>
+        <a class="ck-btn ck-btn-ghost" href="#videos"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>Watch the 1-minute video</a>
       </div>
       <ul class="ck-for" aria-label="Made for">
         <li>Churches and kids' ministry</li><li>Schools and daycares</li><li>Camps and clubs</li><li>Events and classes</li>
@@ -377,6 +403,28 @@ main .ck-hcard span{font:14px/1.4 Figtree,sans-serif;color:var(--ck-mute)}
     <div><b class="ck-count" data-n="5">5</b><span>ready-made roles, plus your own</span></div>
     <div><b class="ck-count" data-n="4">4</b><span>characters in every pickup code</span></div>
     <div><b class="ck-count" data-n="0">0</b><span>trackers, ads or analytics</span></div>
+  </div>
+</section>
+
+<section id="videos" class="ck-band">
+  <div class="ck-wrap">
+    <h2>See CheckMate at work</h2>
+    <p class="ck-lede">Start with the one-minute overview, then watch the walkthrough closest to your program.</p>
+    <div class="ck-watch">
+      <figure class="ck-card ck-player">
+        <video id="ck-video" controls playsinline preload="none" width="1920" height="1080" poster="assets/videos/overview.webp" src="assets/videos/overview.mp4" aria-label="CheckMate in a minute"></video>
+        <figcaption><b id="ck-vtitle">CheckMate in a minute</b><span id="ck-vtext">What it does, from the clipboard to the pickup code. Music only, no voice.</span>
+          <div class="ck-chapters" id="ck-chapters" role="group" aria-label="Jump to a chapter" hidden></div>
+        </figcaption>
+      </figure>
+      <ul class="ck-videos" aria-label="Choose a video">
+        <li><a href="assets/videos/overview.mp4" target="_top" data-video="overview" aria-current="true"><span class="ck-thumb"><img src="assets/videos/overview-thumb.webp" width="320" height="180" loading="lazy" alt=""><em>0:54</em></span><span><b>CheckMate in a minute</b><small>What it does, from the clipboard to the pickup code. Music only, no voice.</small></span></a></li>
+        <li><a href="assets/videos/church.mp4" target="_top" data-video="church"><span class="ck-thumb"><img src="assets/videos/church-thumb.webp" width="320" height="180" loading="lazy" alt=""><em>3:24</em></span><span><b>For churches</b><small>A Sunday morning: set up, a first visit, class time and pickup.</small></span></a></li>
+        <li><a href="assets/videos/school.mp4" target="_top" data-video="school"><span class="ck-thumb"><img src="assets/videos/school-thumb.webp" width="320" height="180" loading="lazy" alt=""><em>3:12</em></span><span><b>For schools</b><small>Classrooms, the student list, drop-off, an early closing and pickup.</small></span></a></li>
+        <li><a href="assets/videos/vbs.mp4" target="_top" data-video="vbs"><span class="ck-thumb"><img src="assets/videos/vbs-thumb.webp" width="320" height="180" loading="lazy" alt=""><em>2:44</em></span><span><b>For Vacation Bible School</b><small>Online sign-up, the first morning, pickup and the final report.</small></span></a></li>
+      </ul>
+    </div>
+    <p class="ck-note">The walkthroughs show the real app, with made-up organizations and families. Their voice is computer-generated, and captions can be turned on in the player.</p>
   </div>
 </section>
 
@@ -1034,6 +1082,50 @@ Object.keys(links).forEach(function(id){var s=document.getElementById(id);if(s)i
     });
     document.addEventListener('visibilitychange', play);
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { fseen = es[0].isIntersecting; play(); }, { threshold: .3 }).observe(document.querySelector('.ck-flow'));
+  }
+
+  // Videos: the list loads each one into the player. Nothing downloads until someone presses play.
+  // Chapter start times, in seconds, come from the video files.
+  var CHAPTERS = {
+    church: [[0, 'Welcome'], [8.7, 'Set up'], [54.2, 'First visit'], [93.8, 'At the door'], [125.8, 'During class'], [147, 'Pickup'], [164.3, 'Next Sunday'], [170.1, 'Good to know'], [194.7, 'Try it']],
+    school: [[0, 'Welcome'], [9.6, 'Set up'], [64.5, 'Families join'], [84.3, 'Drop-off'], [112.9, 'During the day'], [148.5, 'Pickup'], [162.5, 'Good to know'], [183, 'Try it']],
+    vbs: [[0, 'Welcome'], [10, 'Set up'], [44.6, 'Sign up'], [61.6, 'Get ready'], [82.7, 'First morning'], [107.1, 'During the week'], [120.1, 'Pickup'], [137, 'The next days'], [143.3, 'Afterward'], [153.9, 'Try it']]
+  };
+  var vid = document.getElementById('ck-video'), vlinks = [].slice.call(document.querySelectorAll('.ck-videos a')), vch = document.getElementById('ck-chapters');
+  if (vid && vlinks.length) {
+    function playVideo() { var p = vid.play(); if (p) p.catch(function () {}); }
+    function clock(s) { s = Math.floor(s); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
+    function showVideo(a) {
+      var k = a.getAttribute('data-video'), base = 'assets/videos/' + k, title = a.querySelector('b').textContent, marks = CHAPTERS[k] || [];
+      vlinks.forEach(function (x) { if (x === a) x.setAttribute('aria-current', 'true'); else x.removeAttribute('aria-current'); });
+      vid.pause();
+      vid.innerHTML = '';
+      if (marks.length) {
+        var tr = document.createElement('track');
+        tr.kind = 'captions'; tr.srclang = 'en'; tr.label = 'English'; tr.src = base + '.vtt';
+        vid.appendChild(tr);
+      }
+      vid.poster = base + '.webp'; vid.src = base + '.mp4'; vid.setAttribute('aria-label', title);
+      document.getElementById('ck-vtitle').textContent = title;
+      document.getElementById('ck-vtext').textContent = a.querySelector('small').textContent;
+      vch.innerHTML = ''; vch.hidden = !marks.length;
+      marks.forEach(function (m) {
+        var b = document.createElement('button'), t = document.createElement('i');
+        b.type = 'button'; t.textContent = clock(m[0]); b.appendChild(t); b.appendChild(document.createTextNode(m[1]));
+        b.addEventListener('click', function () { vid.currentTime = m[0]; playVideo(); });
+        vch.appendChild(b);
+      });
+    }
+    vlinks.forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault();
+        if (!a.hasAttribute('aria-current')) showVideo(a);
+        playVideo();
+        var r = vid.getBoundingClientRect();
+        if (r.top < 0 || r.bottom > innerHeight) vid.scrollIntoView({ block: 'center' });
+      });
+    });
   }
 
   // Help topics search.
