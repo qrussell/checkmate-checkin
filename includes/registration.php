@@ -471,6 +471,19 @@ function chkm_get_registration_by_token( $token ) {
 }
 
 /**
+ * The registration a person on it belongs to.
+ *
+ * @param int $person_id registration_people id.
+ * @return object|null
+ */
+function chkm_get_registration_by_person( $person_id ) {
+	global $wpdb;
+	$people = chkm_table( 'registration_people' );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table().
+	return chkm_get_registration( (int) $wpdb->get_var( $wpdb->prepare( "SELECT registration_id FROM {$people} WHERE id = %d", absint( $person_id ) ) ) );
+}
+
+/**
  * The people a registration signs up.
  *
  * @param int $registration_id Registration id.

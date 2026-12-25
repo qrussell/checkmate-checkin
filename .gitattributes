@@ -4,6 +4,8 @@
 *.mo binary
 *.pdf binary
 *.zip binary
+*.mp4 binary
+*.webp binary
 
 # Keep the plugin ZIP to plugin files only. These paths are left out of
 # `git archive` and of the source ZIPs GitHub and GitLab build for tags and

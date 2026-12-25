@@ -757,7 +757,7 @@ function chkm_delete_workspace_rows( $id, $all = false ) {
 				$wpdb->query( "DELETE FROM {$t( $child[0] )} WHERE {$child[1]} IN ({$in})" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- fixed names, integer ids.
 			}
 		}
-		foreach ( array( 'attendance', 'slips', 'registrations', 'alerts', 'conversations', 'broadcasts', 'headcounts', 'followups', 'clearances', 'lessons', 'child_notes', 'sync_links', 'positions', 'assignments', 'room_staff', 'rooms', 'stations', 'invites', 'access_grants', 'events' ) as $table ) {
+		foreach ( array( 'attendance', 'slips', 'registrations', 'alerts', 'conversations', 'broadcasts', 'headcounts', 'followups', 'clearances', 'lessons', 'child_notes', 'sync_links', 'pickup_shares', 'positions', 'assignments', 'room_staff', 'rooms', 'stations', 'invites', 'access_grants', 'events' ) as $table ) {
 			$wpdb->delete( chkm_table( $table ), $where );
 		}
 		if ( function_exists( 'chkm_put_ws_branding' ) ) {

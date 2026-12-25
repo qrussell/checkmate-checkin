@@ -122,7 +122,7 @@ function chkm_run_retention_cleanup( $now = null ) {
 		$table = chkm_table( 'attendance' );
 		for ( $i = 0; $i < $batches; $i++ ) {
 			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery -- table name from chkm_table().
-			$n                        = (int) $wpdb->query( $wpdb->prepare( "UPDATE {$table} SET member_name = %s, signature = '', guest_phone = '', pickup_code = '', card_number = '', screening_note = '', verified_by_name = '', parent_location = '', birthdate = NULL, grade = NULL, member_id = NULL, household_id = NULL, user_id = NULL, registration_person_id = NULL WHERE created_at < %s AND member_name <> %s LIMIT %d", chkm_erased_name(), $cut, chkm_erased_name(), CHKM_RETENTION_BATCH ) );
+			$n                        = (int) $wpdb->query( $wpdb->prepare( "UPDATE {$table} SET member_name = %s, signature = '', guest_phone = '', pickup_code = '', card_number = '', screening_note = '', verified_by_name = '', parent_location = '', other_parent = '', birthdate = NULL, grade = NULL, member_id = NULL, household_id = NULL, user_id = NULL, registration_person_id = NULL WHERE created_at < %s AND member_name <> %s LIMIT %d", chkm_erased_name(), $cut, chkm_erased_name(), CHKM_RETENTION_BATCH ) );
 			$done['keep_attendance'] += $n;
 			if ( $n < CHKM_RETENTION_BATCH ) {
 				break;
@@ -243,7 +243,7 @@ function chkm_add_privacy_policy_text() {
 function chkm_privacy_policy_text() {
 	$p   = array();
 	$p[] = '<strong class="privacy-policy-tutorial">' . esc_html__( 'Suggested text:', 'checkmate-checkin' ) . '</strong> ' . esc_html__( 'We use CheckMate to run registration and check-in for our activities. This section explains what it keeps about you and your family.', 'checkmate-checkin' );
-	$p[] = '<strong>' . esc_html__( 'What we collect', 'checkmate-checkin' ) . '</strong><br>' . esc_html__( 'Your name, email address and mobile number, and how you prefer to be contacted. For your household: the names of the people in it, children\'s birthdates or grades, allergies, medical alerts and notes you give us, optional photos, and the adults allowed (or not allowed) to pick your children up. When you register or check in: who came, when, to which room, who signed in and out, pickup codes, answers to registration questions and signed permission slips (with the network address they were signed from). Guests who check in without an account give their names and a phone number.', 'checkmate-checkin' );
+	$p[] = '<strong>' . esc_html__( 'What we collect', 'checkmate-checkin' ) . '</strong><br>' . esc_html__( 'Your name, email address and mobile number, and how you prefer to be contacted. For your household: the names of the people in it, children\'s birthdates or grades, allergies, medical alerts and notes you give us, optional photos, the adults allowed (or not allowed) to pick your children up, and the name and email address of anyone you share a pickup code with. When you register or check in: who came, when, to which room, who signed in and out, pickup codes, answers to registration questions and signed permission slips (with the network address they were signed from). Guests who check in without an account give their names and a phone number.', 'checkmate-checkin' );
 	$p[] = '<strong>' . esc_html__( 'Why', 'checkmate-checkin' ) . '</strong><br>' . esc_html__( 'To check people in and out safely, make sure children go home only with the right adults, reach you during an activity or an emergency, keep attendance records, and run volunteer schedules.', 'checkmate-checkin' );
 	$p[] = '<strong>' . esc_html__( 'Who can see it', 'checkmate-checkin' ) . '</strong><br>' . esc_html__( 'Only the staff and volunteers of the programs your family takes part in, and only what their role needs. Site administrators do not see your family\'s details without an emergency reason that is logged and sent to the program\'s owner. Check-in devices may keep the day\'s check-in list, encrypted, until the end of the day if offline check-in is on.', 'checkmate-checkin' );
 	$p[] = '<strong>' . esc_html__( 'Messages', 'checkmate-checkin' ) . '</strong><br>' . esc_html__( 'We send pickup codes, confirmations, reminders and urgent messages by app notification, email or text message. Texts go through our text message provider (Twilio or Telnyx) if we use one, and app notifications through your phone\'s push service (Google, Apple or Mozilla). Only the message itself and your number or device address are sent.', 'checkmate-checkin' );
@@ -487,6 +487,21 @@ function chkm_privacy_export( $email, $page = 1 ) {
 					)
 				);
 			}
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table(); $in holds integers only.
+			foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT s.*, e.title FROM {$t( 'pickup_shares' )} s LEFT JOIN {$t( 'events' )} e ON e.id = s.event_id WHERE s.household_id IN {$in} OR s.email = %s", $subject['email'] ) ) as $s ) {
+				$items[] = chkm_privacy_item(
+					'pickup_shares',
+					__( 'CheckMate shared pickup codes', 'checkmate-checkin' ),
+					(string) $s->id,
+					array(
+						__( 'Name', 'checkmate-checkin' )  => $s->name,
+						__( 'Email', 'checkmate-checkin' ) => $s->email,
+						__( 'Activity', 'checkmate-checkin' ) => $s->title,
+						__( 'Shared by', 'checkmate-checkin' ) => $s->shared_name,
+						__( 'Created', 'checkmate-checkin' ) => $s->created_at,
+					)
+				);
+			}
 			break;
 		case 3: // Registrations.
 			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names from chkm_table(); $in holds integers only.
@@ -633,6 +648,7 @@ function chkm_privacy_export( $email, $page = 1 ) {
 						__( 'Phone', 'checkmate-checkin' ) => $a->guest_phone,
 						__( 'Screening', 'checkmate-checkin' ) => trim( $a->screening . ' ' . $a->screening_note ),
 						__( 'Where the parent would be', 'checkmate-checkin' ) => (string) ( $a->parent_location ?? '' ),
+						__( 'Other parent or guardian', 'checkmate-checkin' ) => (string) ( $a->other_parent ?? '' ),
 					)
 				);
 			}
@@ -686,7 +702,7 @@ function chkm_erase_household( $household_id ) {
 	foreach ( (array) $wpdb->get_col( $wpdb->prepare( "SELECT photo FROM {$t( 'authorized_adults' )} WHERE household_id = %d AND photo <> ''", $hid ) ) as $photo ) {
 		chkm_delete_photo_file( $photo );
 	}
-	$wpdb->query( $wpdb->prepare( "UPDATE {$t( 'attendance' )} SET member_name = %s, signature = '', guest_phone = '', pickup_code = '', card_number = '', screening_note = '', parent_location = '', birthdate = NULL, grade = NULL, member_id = NULL, household_id = NULL, registration_person_id = NULL WHERE household_id = %d", $gone, $hid ) );
+	$wpdb->query( $wpdb->prepare( "UPDATE {$t( 'attendance' )} SET member_name = %s, signature = '', guest_phone = '', pickup_code = '', card_number = '', screening_note = '', parent_location = '', other_parent = '', birthdate = NULL, grade = NULL, member_id = NULL, household_id = NULL, registration_person_id = NULL WHERE household_id = %d", $gone, $hid ) );
 	$wpdb->query( $wpdb->prepare( "UPDATE {$t( 'slips' )} SET member_name = %s, signer_name = %s, ip = '', member_id = NULL, household_id = NULL, signer_user_id = NULL WHERE household_id = %d", $gone, $gone, $hid ) );
 	$reg_ids = array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT id FROM {$t( 'registrations' )} WHERE household_id = %d", $hid ) ) );
 	chkm_erase_registrations( $reg_ids, true );
@@ -695,9 +711,10 @@ function chkm_erase_household( $household_id ) {
 	chkm_delete_household_child_notes( $hid );
 	$wpdb->delete( $t( 'sync_links' ), array( 'household_id' => $hid ) );
 	chkm_delete_member_followups( array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT id FROM {$t( 'members' )} WHERE household_id = %d", $hid ) ) ) );
-	foreach ( array( 'members', 'authorized_adults', 'household_workspaces', 'invites' ) as $table ) {
+	foreach ( array( 'members', 'authorized_adults', 'household_workspaces', 'invites', 'pickup_shares' ) as $table ) {
 		$wpdb->delete( $t( $table ), array( 'household_id' => $hid ) );
 	}
+	$wpdb->query( $wpdb->prepare( "UPDATE {$t( 'audit_log' )} SET details = '' WHERE object_type = 'household' AND object_id = %d AND action IN ( 'pickup_shared', 'pickup_share_stopped', 'pickup_verified', 'pickup_unverified' )", $hid ) );
 	$wpdb->delete( $t( 'households' ), array( 'id' => $hid ) );
 	// phpcs:enable
 	chkm_log( 'privacy_erased', null, 'household', $hid );
@@ -817,6 +834,10 @@ function chkm_privacy_erase( $email, $page = 1 ) { // phpcs:ignore Generic.CodeA
 	$reg_ids = array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT id FROM {$t( 'registrations' )} WHERE email = %s OR ( user_id IS NOT NULL AND user_id = %d )", $subject['email'], $uid ) ) );
 	if ( $reg_ids ) {
 		chkm_erase_registrations( $reg_ids, false );
+		$removed = true;
+	}
+	// Saved by a family that shared a pickup code with them.
+	if ( $wpdb->delete( $t( 'pickup_shares' ), array( 'email' => $subject['email'] ) ) ) {
 		$removed = true;
 	}
 	if ( $uid ) {

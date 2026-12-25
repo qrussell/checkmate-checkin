@@ -3,7 +3,7 @@ a signed-in parent, and staff checking children out with the pickup code."""
 from conftest import sql, pickup_code_in, fill_birthdate
 
 
-def guest_check_in(v, fx, first, last, parent, phone, age='6'):
+def guest_check_in(v, fx, first, last, parent, phone, age='6', other=''):
     page = v.go('/checkmate/%s/' % fx['sunday_key'])
     page.locator('summary', has_text='without an account').click()
     form = page.locator('form:has(input[value="chkm_checkin_guest"])')
@@ -11,6 +11,7 @@ def guest_check_in(v, fx, first, last, parent, phone, age='6'):
     form.locator('input[name="people[0][last_name]"]').fill(last)
     fill_birthdate(form, 0, age)
     form.locator('input[name="signature"]').fill(parent)
+    form.locator('input[name="other_parent"]').fill(other)
     form.locator('input[name="phone"]').fill(phone)
     v.submit(form.get_by_role('button', name='Check in', exact=True))
     return v.text()
@@ -68,9 +69,7 @@ def test_staff_check_out_needs_the_right_pickup_code(visitor, fx):
         page.evaluate("document.querySelectorAll('details').forEach(d => d.open = true)")
         item = page.locator('.chkm-roster-item', has_text='Noah Brown').first
         item.locator('input[name="pickup_code"]').fill(typed)
-        signature = item.locator('input[name="signature"]')
-        if signature.count():
-            signature.fill('Chris Brown')
+        assert item.locator('select[name="signature_pick"]').input_value() == 'Chris Brown', 'a guest\'s code is for who checked in'
         staff.submit(item.get_by_role('button', name='Check out').last)
 
     check_out_noah('ZZZZ' if code != 'ZZZZ' else 'YYYY')
@@ -78,3 +77,26 @@ def test_staff_check_out_needs_the_right_pickup_code(visitor, fx):
 
     check_out_noah(code.lower())
     assert sql("SELECT COUNT(*) n FROM wp_chkm_attendance WHERE member_name = 'Noah Brown' AND action = 'check_out'")[0]['n'] == '1'
+
+
+def test_a_guests_pickup_code_works_only_for_who_checked_in(visitor, fx):
+    guest = visitor('phone')
+    code = pickup_code_in(guest_check_in(guest, fx, 'Ivy', 'Stone', 'Paula Stone', '5125550177'))
+
+    def use(name):
+        stranger = visitor('phone')
+        key = sql('SELECT secret_key FROM wp_chkm_events WHERE id = %d' % fx['sunday'])[0]['secret_key']
+        page = stranger.go('/checkmate/%s/' % key)
+        form = page.locator('form:has(input[value="chkm_checkin_code"]):has(input[name="code"]:not([type="hidden"]))').first
+        form.evaluate("f => { for (let d = f.closest('details'); d; d = d.parentElement.closest('details')) d.open = true; }")
+        form.locator('input[name="code"]').fill(code)
+        stranger.submit(form.locator('button[type="submit"]').last)
+        page.locator('input[name="signature"]').fill(name)
+        stranger.submit(page.get_by_role('button', name='Check out', exact=True))
+        return stranger.text()
+
+    text = use('Sam Stranger')
+    assert "doesn't work with that name" in text and 'Paula' not in text, 'refused, without saying who may'
+    assert 'Checked out' in use('paula stone')
+    rows = sql("SELECT signature FROM wp_chkm_attendance WHERE member_name = 'Ivy Stone' AND action = 'check_out'")
+    assert rows == [{'signature': 'Paula Stone'}]

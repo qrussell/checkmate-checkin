@@ -122,6 +122,15 @@ e2e:
       junit: e2e-output/junit.xml
     expire_in: 14 days
 
+# The same browser tests in WebKit, the engine of Safari and of every browser
+# on iPhone and iPad (Chrome on iOS too), so iPhone-only breakage shows before
+# a release. Tests marked chromium_only are skipped here.
+e2e-webkit:
+  extends: e2e
+  variables:
+    E2E_DIR: $CI_PROJECT_DIR/e2e-output
+    E2E_BROWSER: webkit
+
 # The same browser tests with the Divi theme active, once with Divi 4 and once
 # with Divi 5, plus tests/e2e/test_theme.py's Divi checks: CheckMate's
 # shortcodes inside Divi Builder layouts and in the Visual Builder. Divi is a
