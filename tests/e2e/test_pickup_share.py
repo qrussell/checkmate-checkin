@@ -3,7 +3,7 @@ own code (by email when an email is given), staff see the name, the check-out
 is recorded under it, and the person can be chosen again next time."""
 import re
 
-from conftest import mail_log, sql
+from conftest import mail_log, sql, pickup_pass_in, staff_scan_pass
 from test_pickup_person import checked_in_diaz, last_checkout
 
 
@@ -55,7 +55,7 @@ def test_share_by_name_and_email_then_staff_scan(visitor, fx):
     maria = visitor('phone', user='maria')
     mine = own_code(maria)
     code, _ = share_with(maria, 'Rosa Lopez', 'rosa.lopez@example.org')
-    assert re.fullmatch(r'[A-Z0-9]{4}', code) and code != mine
+    assert re.fullmatch(r'[A-Z0-9]{6}', code) and code != mine
     assert 'Emailed' in maria.text()
     mail = mail_log()
     assert 'rosa.lopez@example.org' in mail and code in mail
@@ -127,5 +127,5 @@ def test_on_their_own_phone_the_name_is_fixed(visitor, fx):
     assert 'This code is for Tía Carmen Ruiz' in guest.text()
     assert page.locator('input[name="signature"]').count() == 0
     guest.submit(page.get_by_role('button', name='Check out', exact=True))
-    assert 'Checked out' in guest.text()
-    assert last_checkout('Sofia Diaz') == 'Tía Carmen Ruiz'
+    assert 'Checked out' in staff_scan_pass(visitor, fx, pickup_pass_in(guest.text()))
+    assert last_checkout('Sofia Diaz') == 'Tía Carmen Ruiz (by Sam Okafor)'

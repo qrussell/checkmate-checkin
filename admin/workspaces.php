@@ -2295,6 +2295,12 @@ function chkm_describe_log_entry( $row, array $roles ) {
 		case 'pickup_unverified':
 			/* translators: %s: name */
 			return empty( $d['name'] ) ? __( 'Removed a pickup verification.', 'checkmate-checkin' ) : sprintf( __( 'Removed the pickup verification of %s.', 'checkmate-checkin' ), $d['name'] );
+		case 'pickup_pass_completed':
+			/* translators: 1: names, 2: person picking up, 3: activity */
+			return sprintf( __( 'Handed %1$s to %2$s at %3$s with a pickup pass.', 'checkmate-checkin' ), implode( ', ', (array) ( $d['names'] ?? array() ) ), $d['name'] ?? '', $d['title'] ?? '' );
+		case 'activity_codes_paused':
+			/* translators: %s: activity */
+			return sprintf( __( 'Too many wrong codes at %s: codes typed on phones are paused for up to 10 minutes. Staff and stations still work.', 'checkmate-checkin' ), $d['title'] ?? '' );
 		case 'room_checked_out':
 			/* translators: 1: number of people, 2: room or activity */
 			return sprintf( _n( 'Checked out %1$d person still in %2$s at once.', 'Checked out %1$d people still in %2$s at once.', (int) ( $d['people'] ?? 0 ), 'checkmate-checkin' ), (int) ( $d['people'] ?? 0 ), '' !== (string) ( $d['room'] ?? '' ) ? $d['room'] : ( $d['activity'] ?? '' ) );

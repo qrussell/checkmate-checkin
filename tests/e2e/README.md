@@ -39,7 +39,11 @@ python3 -m pytest tests/e2e -q
 Settings (environment variables): `E2E_DIR` (`/tmp/chkm-e2e`), `E2E_URL`
 (`http://127.0.0.1:8080`), `E2E_DB_HOST` (`127.0.0.1`), `E2E_DB_NAME`
 (`wp_e2e`), `E2E_DB_USER` (`wp`), `E2E_DB_PASSWORD` (`wp`), and
-`E2E_CHROME` to use an installed Chrome instead of Playwright's.
+`E2E_CHROME` to use an installed Chrome instead of Playwright's, and
+`E2E_BROWSER=webkit` to run them in WebKit (Safari's engine, as on iPhone and
+iPad; needs `python3 -m playwright install webkit`). CI runs both. A test that
+needs a Chromium-only feature is marked `@pytest.mark.chromium_only` and is
+skipped in WebKit.
 
 `test_theme.py` puts CheckMate's shortcodes on ordinary pages and checks
 they show inside the active theme, and that a guest can sign up there.

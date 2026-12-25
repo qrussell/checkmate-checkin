@@ -560,7 +560,7 @@ function chkm_checkout_chosen( $event, array $chosen, array $post, array $ctx, a
 			chkm_checkin_fail( $event, __( 'Enter the pickup code you were given at check-in.', 'checkmate-checkin' ), $post, $args );
 		}
 		if ( 'bad_code' === $decision ) {
-			chkm_count_code_failure();
+			chkm_count_code_failure( $event );
 			chkm_checkin_fail( $event, __( "That pickup code doesn't match. Check it and try again, or ask a staff member.", 'checkmate-checkin' ), $post, $args );
 		}
 		$secured = $secured || '' !== (string) $checkin->pickup_code;
@@ -578,6 +578,26 @@ function chkm_checkout_chosen( $event, array $chosen, array $post, array $ctx, a
 	}
 	if ( $verify ) {
 		chkm_set_pickup_verified( $verify, (int) $event->workspace_id, true );
+	}
+	if ( chkm_checkout_needs_staff( $event ) ) {
+		// Every rule passed: staff hand the children over and complete it.
+		$pass  = chkm_pickup_pass_create( $event, $chosen, $signature, (int) ( $ctx['user_id'] ?? 0 ) );
+		$token = chkm_checkin_result_put(
+			array(
+				'event_id'    => (int) $event->id,
+				'action'      => 'pickup_pass',
+				'names'       => wp_list_pluck( $chosen, 'member_name' ),
+				'skipped'     => array(),
+				'pickup_code' => '',
+				'texted'      => false,
+				'pass'        => $pass,
+				'pass_name'   => $signature,
+			)
+		);
+		if ( ! empty( $args['chkm_s'] ) ) {
+			chkm_checkin_session_end( (string) $args['chkm_s'] );
+		}
+		chkm_checkin_redirect( $event, array( 'chkm_r' => $token ) );
 	}
 	return chkm_check_out(
 		$event,
@@ -622,7 +642,7 @@ function chkm_checkout_verified_name( $event, array $chosen, $signature, array $
 		}
 		if ( ! $staff ) {
 			// Never say who may: whoever holds the code would only have to read it.
-			chkm_count_code_failure();
+			chkm_count_code_failure( $event );
 			chkm_checkin_fail( $event, __( "This code doesn't work with that name. It works only for the children's parent, or for someone a parent shared a code with. Ask the parent to share a code with you, or see a staff member.", 'checkmate-checkin' ), $post, $args );
 		}
 		if ( '' !== $match ) {
@@ -750,10 +770,21 @@ function chkm_handle_checkin_code() {
 	$post  = wp_unslash( $_POST );
 	$event = chkm_checkin_posted_event( $post );
 	chkm_checkin_fail_unless_self_allowed( $event );
-	if ( chkm_code_failures_exceeded() ) {
+	if ( chkm_code_failures_exceeded( $event ) ) {
 		chkm_checkin_fail( $event, __( 'Too many codes that didn\'t match. Please wait a few minutes, or ask a staff member.', 'checkmate-checkin' ) );
 	}
 	$code    = (string) ( $post['code'] ?? '' );
+	if ( '' !== chkm_pickup_pass_parse( $code ) ) {
+		// A family's pickup pass: only staff complete it.
+		if ( ! chkm_is_attendant( $event ) ) {
+			chkm_checkin_fail( $event, __( 'This is a pickup pass. Show it to a staff member, who scans it as they hand your children over.', 'checkmate-checkin' ) );
+		}
+		$names = chkm_pickup_pass_complete( $event, $code );
+		if ( null === $names ) {
+			chkm_checkin_fail( $event, __( 'That pickup pass has already been used or has run out. Ask the family to choose the children again.', 'checkmate-checkin' ) );
+		}
+		chkm_checkout_done( $event, $names, array( 'chkm_view' => 'checkout' ) );
+	}
 	$kind    = chkm_code_kind( $code );
 	$session = null;
 	if ( 0 === stripos( trim( $code ), 'DOOR-' ) ) {
@@ -768,8 +799,11 @@ function chkm_handle_checkin_code() {
 		}
 		$kind = 'door';
 	}
-	if ( 'pickup' === $kind ) {
+	if ( 'pickup' === $kind || 'account_code' === $kind ) {
 		foreach ( chkm_get_open_checkins( $event->id ) as $row ) {
+			if ( '' === (string) $row->pickup_code ) {
+				continue;
+			}
 			if ( chkm_pickup_code_matches( $code, (string) $row->pickup_code ) ) {
 				$session = array(
 					'kind'        => 'pickup',
@@ -787,7 +821,8 @@ function chkm_handle_checkin_code() {
 				'share_code'  => (string) $share->code,
 			);
 		}
-	} elseif ( 'account_code' === $kind ) {
+	}
+	if ( ! $session && 'account_code' === $kind ) {
 		$household = chkm_get_household_by_code( $code );
 		if ( $household && ! chkm_practice_household_ok( $household, $event ) ) {
 			if ( chkm_event_is_practice( $event ) ) {
@@ -814,7 +849,7 @@ function chkm_handle_checkin_code() {
 		chkm_checkin_fail( $event, __( 'This kiosk only checks people in. Please ask a staff member to check out.', 'checkmate-checkin' ) );
 	}
 	if ( ! $session ) {
-		chkm_count_code_failure();
+		chkm_count_code_failure( $event );
 		chkm_checkin_fail( $event, __( "We couldn't find that code for this event. Check it and try again.", 'checkmate-checkin' ) );
 	}
 	if ( 'household' === $session['kind'] ) {
@@ -1017,7 +1052,7 @@ function chkm_handle_checkin_session() {
 			$rows[] = $scope['open'][ $id ];
 		}
 	}
-	if ( chkm_code_failures_exceeded() ) {
+	if ( chkm_code_failures_exceeded( $event ) ) {
 		chkm_checkin_fail( $event, __( 'Too many codes that didn\'t match. Please wait a few minutes, or ask a staff member.', 'checkmate-checkin' ), array(), $args );
 	}
 	$household_id = $rows ? (int) $rows[0]->household_id : 0;
@@ -1664,6 +1699,46 @@ function chkm_render_checkin( $event ) {
 }
 
 /**
+ * The pickup pass a family shows at the door when staff complete check-out
+ * (includes/pickup-pass.php).
+ *
+ * @param object $event  Event row.
+ * @param array  $result Stored result: names, pass, pass_name.
+ */
+function chkm_render_pickup_pass( $event, array $result ) {
+	$pass = (string) ( $result['pass'] ?? '' );
+	$live = '' !== $pass && null !== chkm_pickup_pass_get( $pass, $event );
+	?>
+	<div class="chkm-status chkm-result chkm-pickup-pass">
+		<?php if ( ! $live ) : ?>
+			<h2><?php esc_html_e( 'Pickup done', 'checkmate-checkin' ); ?></h2>
+			<p><?php esc_html_e( 'This pickup pass has been used or has run out. If your children are still here, choose them again.', 'checkmate-checkin' ); ?></p>
+		<?php else : ?>
+			<h2><?php esc_html_e( 'Show this to a staff member', 'checkmate-checkin' ); ?></h2>
+			<p><?php esc_html_e( 'A staff member scans it as they hand over:', 'checkmate-checkin' ); ?></p>
+			<ul class="chkm-people">
+				<?php foreach ( (array) $result['names'] as $name ) : ?>
+					<li><?php echo esc_html( $name ); ?></li>
+				<?php endforeach; ?>
+			</ul>
+			<?php if ( '' !== (string) ( $result['pass_name'] ?? '' ) ) : ?>
+				<p class="chkm-note">
+					<?php
+					/* translators: %s: name of the person picking up */
+					echo esc_html( sprintf( __( 'Picked up by %s', 'checkmate-checkin' ), (string) $result['pass_name'] ) );
+					?>
+				</p>
+			<?php endif; ?>
+			<div class="chkm-pickup-qr"><?php echo chkm_qr_svg( $pass, 220, __( 'Pickup pass QR code for staff to scan', 'checkmate-checkin' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- SVG built from escaped parts. ?></div>
+			<p class="chkm-door-code chkm-pass-code"><?php echo esc_html( $pass ); ?></p>
+			<p class="chkm-note"><?php esc_html_e( 'Your children are checked out once staff scan this. It works once, for the next 30 minutes.', 'checkmate-checkin' ); ?></p>
+			<p><a class="chkm-button chkm-button-secondary" href="<?php echo esc_url( remove_query_arg( array( 'chkm_r' ) ) ); ?>"><?php esc_html_e( 'Done', 'checkmate-checkin' ); ?></a></p>
+		<?php endif; ?>
+	</div>
+	<?php
+}
+
+/**
  * Who was just checked in or out, and the pickup code to keep.
  *
  * @param object      $event  Event row.
@@ -1675,6 +1750,10 @@ function chkm_render_checkin_result( $event, array $result, $staff ) {
 	$back_view = is_string( $staff ) ? $staff : 'roster';
 	$staff     = (bool) $staff;
 	$in        = 'check_in' === $result['action'];
+	if ( 'pickup_pass' === $result['action'] ) {
+		chkm_render_pickup_pass( $event, $result );
+		return;
+	}
 	?>
 	<div class="chkm-status chkm-result">
 		<?php if ( $result['names'] ) : ?>
@@ -2611,7 +2690,7 @@ function chkm_render_checkin_session( $event, array $session, array $scope, arra
 		<?php endif; ?>
 		<?php if ( $need_code && ! $pickup ) : ?>
 			<label><span><?php esc_html_e( 'Pickup code (to check children out)', 'checkmate-checkin' ); ?></span>
-				<input type="text" name="pickup_code" class="chkm-code-input" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="6"></label>
+				<input type="text" name="pickup_code" class="chkm-code-input" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8"></label>
 			<?php
 			if ( $staff ) {
 				chkm_hint( __( 'This is the family\'s family pass, which checks children in only. To check out, scan the yellow pickup code on their My pass, or type it here.', 'checkmate-checkin' ) );
@@ -4297,7 +4376,7 @@ function chkm_render_checkout_code_box( $event, $can_out ) {
 		<?php if ( ! empty( $GLOBALS['chkm_in_app'] ) ) : ?>
 			<button type="button" class="chkm-button chkm-button-secondary chkm-scan-pass" hidden><?php esc_html_e( 'Scan pickup code', 'checkmate-checkin' ); ?></button>
 		<?php endif; ?>
-		<?php chkm_hint( __( 'Scan the yellow pickup code on the family\'s phone, or type the code from their phone, email or label. Or find the family below and tick who is going home.', 'checkmate-checkin' ) ); ?>
+		<?php chkm_hint( __( 'Scan the pickup pass or the yellow pickup code on the family\'s phone, or type the code from their phone, email or label. Or find the family below and tick who is going home.', 'checkmate-checkin' ) ); ?>
 	</form>
 	<?php
 }

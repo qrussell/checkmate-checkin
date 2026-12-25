@@ -393,6 +393,7 @@ function chkm_schema( $prefix, $collate ) {
   secure_checkout tinyint(1) NOT NULL DEFAULT 0,
   checkin_mode varchar(10) NOT NULL DEFAULT 'both',
   door_check tinyint(1) NOT NULL DEFAULT 0,
+  checkout_by varchar(10) NOT NULL DEFAULT '',
   secret_key char(32) NOT NULL,
   registration_enabled tinyint(1) NOT NULL DEFAULT 0,
   registration_key char(32) DEFAULT NULL,
