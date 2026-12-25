@@ -34,7 +34,7 @@ final class PickupShareTest extends CHKM_Integration_TestCase {
 		$this->assertSame( 'Rosa Lopez', $share->name );
 		$this->assertSame( 'Maria Diaz', $share->shared_name );
 		$this->assertNotSame( $this->code, $share->code );
-		$this->assertSame( 4, strlen( $share->code ) );
+		$this->assertSame( CHKM_PICKUP_CODE_LENGTH, strlen( $share->code ) );
 		$found = chkm_find_pickup_share( $this->event, strtolower( $share->code ) );
 		$this->assertSame( (int) $share->id, (int) $found->id );
 		$this->assertNull( chkm_find_pickup_share( $this->event, $this->code ), "the parent's own code is not a shared one" );
