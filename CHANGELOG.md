@@ -2,6 +2,11 @@
 
 All notable changes to CheckMate. Each version's section is published word for word as the release notes on GitLab and GitHub.
 
+## Unreleased
+
+### Changed
+* **Updates and the license now use Cielo Cloud's license SDK.** CheckMate's own copy of the license code is replaced by the SDK that Cielo Cloud's license server hands out, the same one its other plugins use. A license you already activated stays active, and updates still come from GitHub, checked against their SHA-256. New: the store can change the License box's buttons and wording, and later require signed release zips, without a CheckMate release, and when an update is held back the Plugins screen says why. An update the store allowed still installs when the license server can't be reached (for up to 30 days), and updating CheckMate on the site that runs the license server keeps working. If GitHub itself can't be reached, the update waits until it can. With the update check the plugin now also sends a short system report (WordPress, PHP, server and the active plugins and theme with their versions, no names or emails); choose **Send only the minimum** in the License box to send only the WordPress and PHP versions. The License box's own text is in English for now.
+
 ## 0.1.0-beta.25 (2026-12-24)
 
 **The twenty-fifth preview of CheckMate 0.1.0**: Settings in tabs, and safer pickup. Parents name the person they share a pickup code with, codes and numbered cards work only for people on record, and staff check a photo ID when someone has no code. Try it on a test or staging site before you rely on it, or try it in your browser first with the demo at https://checkmate.cielocloud.org. Install it from Plugins → Add New Plugin → Upload Plugin with the `checkmate-checkin.zip` below, or over an earlier preview the same way (WordPress offers to replace the installed version). Sites running a preview are offered 0.1.0 as an update when it is released.
