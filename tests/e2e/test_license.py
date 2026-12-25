@@ -14,6 +14,17 @@ import pytest
 from conftest import E2E_DIR, SITE
 
 OTHER = 'copy.example.org'
+# What the license SDK sends with the update check: the license (empty without
+# one), this site's domain, the plugin and its version, the SDK's version, and a
+# system report (assert_report_is_plain).
+SENT = ['domain', 'email', 'license_key', 'plugin', 'report', 'sdk', 'version']
+
+
+def assert_report_is_plain(report):
+    """The system report names software and versions only: no people, emails or paths."""
+    assert report['level'] in ('full', 'minimum') and report['licensed'] in (True, False)
+    text = json.dumps(report)
+    assert '@' not in text and '/tmp/' not in text and 'admin' not in text.lower()
 
 
 def drive(steps, mode=None, domain=''):
@@ -51,7 +62,8 @@ def test_without_a_license_only_a_keyless_question_is_sent():
     seen = [c for c in calls() if c['host'] != 'github']
     assert len(seen) == 1 and seen[0]['action'] == 'update'
     body = seen[0]['body']
-    assert sorted(body) == ['domain', 'email', 'license_key', 'plugin', 'version']
+    assert sorted(body) == SENT
+    assert_report_is_plain(body['report'])
     assert body['license_key'] == '' and body['email'] == '' and body['plugin'] == 'checkmate-checkin'
 
 
@@ -93,7 +105,7 @@ def test_activate_check_and_deactivate():
     assert r['update']['new_version'] == '9.9.10-beta.1' and r['download'] == 'pretend-zip'
     sent = [c['body'] for c in calls() if c['host'] != 'github']
     for body in sent:
-        assert sorted(body) == ['domain', 'email', 'license_key', 'plugin', 'version']
+        assert sorted(body) in (SENT, sorted(set(SENT) - {'report', 'sdk'}))
     assert sent[0]['license_key'] == 'CHKM-GOOD-1' and sent[0]['email'] == 'pat@example.com'
     # Deactivate frees it, so another site can use it.
     r, _ = drive([['deactivate'], ['active']])
@@ -160,27 +172,27 @@ def test_fallback_address_and_server_down():
 
 
 @pytest.mark.parametrize('key', ['', 'CHKM-GOOD-1'])
-@pytest.mark.parametrize('outage', [{'down_all': 1}, {'github_down': 1}])
-def test_an_outage_does_not_stop_an_update(key, outage):
+def test_an_outage_does_not_stop_an_update(key):
+    # The license SDK (1.2.6 and later) goes by the store's last signed answer
+    # while the store doesn't answer, so the update it allowed still installs.
+    # Updates on the site that hosts the license server itself (maintenance mode)
+    # are answered by the server since 1.4.8: test_same_site.py checks that.
     first = [['activate', 'pat@example.com', key]] if key else []
-    r, _ = drive(first + [['update'], ['mode', outage], ['download'], ['update']])
+    r, _ = drive(first + [['update'], ['mode', {'down_all': 1}], ['download'], ['update']])
     assert r['download'] == 'pretend-zip'
     assert r['update']['new_version'] == '9.9.10-beta.1' and r['update']['package']
     # The zip must still match the checksum given for it.
-    r, _ = drive(first + [['update'], ['mode', outage], ['download']], mode={'wrong_sha': 1})
+    r, _ = drive(first + [['update'], ['mode', {'down_all': 1, 'wrong_sha': 1}], ['download']])
     assert r['download'] == 'license_package_mismatch'
     # Nothing was allowed before: nothing to install.
-    r, _ = drive(first + [['mode', outage], ['download']])
+    r, _ = drive(first + [['mode', {'down_all': 1}], ['download']])
     assert r['download'] == 'license_package'
 
 
-@pytest.mark.parametrize('key', ['', 'CHKM-GOOD-1'])
-def test_update_on_the_site_that_is_the_license_server(key):
-    # WordPress turns on maintenance mode before the download, so the site can't answer itself.
-    r, _ = drive(([['activate', 'pat@example.com', key]] if key else [])
-                 + [['update'], ['maintenance', True], ['download'], ['maintenance', False]],
-                 mode={'maintenance': 1})
-    assert r['download'] == 'pretend-zip'
+def test_with_github_down_an_update_waits():
+    # GitHub holds the zip: while it can't be reached the update waits, then installs.
+    r, _ = drive([['update'], ['mode', {'github_down': 1}], ['download'], ['mode', {}], ['download']])
+    assert [row for row in _ if row[0] == 'download'] == [['download', 'license_package'], ['download', 'pretend-zip']]
 
 
 def test_a_refusal_still_stands_after_an_allowed_update():
@@ -237,15 +249,15 @@ def test_check_for_updates_link(visitor):
     # Without a license CheckMate still updates: the newer beta is offered with a download.
     link.click()
     v.page.wait_for_load_state()
-    assert 'chkm_update_check=update' in v.page.url
+    assert 'cls_updates=chkm_license%3Anew' in v.page.url
     assert 'CheckMate 9.9.10-beta.1 is available.' in v.text()
     assert any(c['action'] == 'update' for c in calls() if c['host'] != 'github')
     # The store says nothing for sites without a license: up to date.
-    v.go('/wp-admin/plugins.php?chkm_update_check=none')
+    v.go('/wp-admin/plugins.php?cls_updates=chkm_license%3Anone')
     assert 'CheckMate is up to date' in v.text()
 
 
 def test_check_for_updates_needs_update_rights(visitor, base_url):
     v = visitor('desktop', user='jordan')
-    v.go('/wp-admin/plugins.php?chkm_check_for_updates=1')
+    v.go('/wp-admin/admin-post.php?action=chkm_license_updates')
     assert 'not allowed' in v.text()

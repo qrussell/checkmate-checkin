@@ -26,12 +26,9 @@ if ( $chkm_all && ! empty( $chkm_opts['delete_users_on_uninstall'] ) ) {
 
 chkm_remove_roles();
 // License: free it on the license server so it can be used on another site.
-if ( file_exists( __DIR__ . '/includes/license.php' ) ) {
-	if ( ! defined( 'CHKM_FILE' ) ) {
-		define( 'CHKM_FILE', __DIR__ . '/checkmate-checkin.php' );
-	}
-	require_once __DIR__ . '/includes/license.php';
-	chkm_license_client()->deactivate();
+if ( file_exists( __DIR__ . '/cielo-license/cielo-license.php' ) ) {
+	require_once __DIR__ . '/cielo-license/cielo-license.php';
+	cielo_license_uninstall( 'checkmate-checkin' );
 }
 delete_option( 'chkm_license' );
 delete_option( 'chkm_secret_key' );

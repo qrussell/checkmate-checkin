@@ -120,11 +120,22 @@ require_once CHKM_DIR . 'admin/users.php';
 require_once CHKM_DIR . 'admin/transfer.php';
 
 // 3. LICENSE AND UPDATES
-// Updates come through Cielo Cloud's license server (includes/license.php),
-// which points the plugin at the GitHub releases of qrussell/checkmate-checkin
+// Updates come through Cielo Cloud's license server, by the Cielo License SDK
+// in cielo-license/ with the store's settings in cielo-license.json. The
+// server points the plugin at the GitHub releases of qrussell/checkmate-checkin
 // (betas included for sites on a beta). They are free; a license is optional.
+// The option keeps the name CheckMate's own client used, so a saved license
+// stays. includes/license.php adds CheckMate's text to the License box.
 // Guarded so a build without the license files still loads.
-if ( file_exists( CHKM_DIR . 'includes/license.php' ) ) {
+if ( file_exists( CHKM_DIR . 'cielo-license/cielo-license.php' ) ) {
+	require_once CHKM_DIR . 'cielo-license/cielo-license.php';
+	cielo_license_register(
+		__FILE__,
+		array(
+			'option'       => 'chkm_license',
+			'license_page' => false, // The License box is on CheckMate → Settings → Add-ons and license.
+		)
+	);
 	require_once CHKM_DIR . 'includes/license.php';
 }
 
