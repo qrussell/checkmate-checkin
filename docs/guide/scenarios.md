@@ -37,7 +37,7 @@ The ready-made programs are **Sunday kids**, **Vacation Bible School (VBS)**, **
 **On Sunday**
 
 - Families scan the code and tick their children. The first time, they type their name and email, get a 6-digit code, and add each child once (date of birth, grade and allergies). See [Checking in and picking up](families.md#checking-in-and-picking-up).
-- Every check-in hands out a 4-character **pickup code**, shown on the phone and sent as a notification or email.
+- Every check-in hands out a 6-character **pickup code**, shown on the phone and sent as a notification or email.
 - Staff watch **Who's here** by room, with allergies in red and who may and may not pick up each child, and can move a child to another room. See [Who's here](staff.md#whos-here).
 - Parents see one button on the app's **Home**: **Check in** their children before, **Check out** while they are here.
 - At pickup, staff type the parent's pickup code (or the parent shows it), or tap the family on the yellow **Check out** list: the children are ticked, staff choose who is picking up and tap **Check out**. When the last families have gone, **Check out a whole room** closes the room in one step. See [Checking children out](staff.md#checking-children-out).

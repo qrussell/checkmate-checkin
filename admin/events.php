@@ -148,6 +148,9 @@ function chkm_handle_save_event() {
 		if ( isset( $post['checkin_mode'] ) ) {
 			$raw['checkin_mode'] = sanitize_key( (string) $post['checkin_mode'] );
 		}
+		if ( isset( $post['checkout_by'] ) ) {
+			$raw['checkout_by'] = sanitize_key( (string) $post['checkout_by'] );
+		}
 	}
 	$data = chkm_sanitize_event( $raw, chkm_site_timezone() );
 	if ( false === $data ) {
@@ -854,6 +857,13 @@ function chkm_render_event_form( $event, $ws_id = 0 ) {
 								<?php endforeach; ?>
 							</select></p>
 						<p class="description"><?php esc_html_e( 'With an attendant, families\' phones show their pass instead of check-in buttons, and the attendant scans it, chooses who is here and checks them in. At pickup the attendant scans the family\'s pickup code. Families on their phones: families check themselves in and out with the app.', 'checkmate-checkin' ); ?></p>
+						<p><label for="chkm-checkout-by"><?php esc_html_e( 'Who completes check-out', 'checkmate-checkin' ); ?></label><br>
+							<select id="chkm-checkout-by" name="checkout_by">
+								<?php foreach ( chkm_checkout_by_choices() as $value => $label ) : ?>
+									<option value="<?php echo esc_attr( $value ); ?>" <?php selected( chkm_event_checkout_by( $event ), $value ); ?>><?php echo esc_html( $label ); ?></option>
+								<?php endforeach; ?>
+							</select></p>
+						<p class="description"><?php esc_html_e( 'When staff complete it, a parent can still choose the children on their phone, but the children go home only when a staff member scans the pickup pass, so every pickup is seen by staff. Staff and stations check out as always.', 'checkmate-checkin' ); ?></p>
 						<p><label for="chkm-time-limit"><?php esc_html_e( 'Time limit for children (minutes)', 'checkmate-checkin' ); ?></label><br>
 							<input type="number" id="chkm-time-limit" name="time_limit" class="small-text" min="0" max="<?php echo (int) CHKM_TIME_LIMIT_MAX; ?>" step="1" value="<?php echo esc_attr( ! empty( $event->time_limit ) ? (string) (int) $event->time_limit : '' ); ?>"></p>
 						<p class="description"><?php esc_html_e( 'Optional, such as 120 for childcare during a meeting. Who\'s here and the Coordinator screen warn about a child checked in longer than this. Children still here 15 minutes after the activity\'s end time are flagged too, with or without a limit.', 'checkmate-checkin' ); ?></p>

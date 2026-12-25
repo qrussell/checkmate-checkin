@@ -193,8 +193,25 @@ def visitor(browser, base_url, request):
 
 
 def pickup_code_in(text):
-    m = re.search(r'\b([A-HJ-NP-Z2-9]{4})\b', text[text.lower().find('pickup'):]) if 'pickup' in text.lower() else None
+    m = re.search(r'\b([A-HJ-NP-Z2-9]{6})\b', text[text.lower().find('pickup'):]) if 'pickup' in text.lower() else None
     return m.group(1) if m else ''
+
+
+def pickup_pass_in(text):
+    """The pickup pass (OUT-...) a family shows when staff complete check-out."""
+    m = re.search(r'\b(OUT-[A-Z0-9]{10})\b', text)
+    return m.group(1) if m else ''
+
+
+def staff_scan_pass(visitor, fx, code, user='sam'):
+    """A staff member scans a family's pickup pass on the activity's check-in
+    page, which checks the children out. Returns the page text."""
+    staff = visitor('phone', user=user)
+    page = staff.go('/checkmate/app/?s=checkin&event=%d&chkm_view=checkout' % fx['sunday'])
+    form = page.locator('form#chkm-checkout')
+    form.locator('input[name=code]').fill(code)
+    staff.submit(form.locator('button[type=submit]'))
+    return staff.text()
 
 
 def fill_birthdate(form, index, age):

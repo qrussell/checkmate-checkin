@@ -22,8 +22,15 @@ define( 'CHKM_CODE_ALPHABET', 'ABCDEFGHJKMNPQRSTUVWXYZ23456789' );
 /** Length of a family code, which checks a household in or out without logging in. */
 define( 'CHKM_HOUSEHOLD_CODE_LENGTH', 6 );
 
-/** Length of a pickup code, handed out at a secure check-in and asked for at check-out. */
-define( 'CHKM_PICKUP_CODE_LENGTH', 4 );
+/**
+ * Length of a pickup code, handed out at a secure check-in and asked for at
+ * check-out: 31^6, about 890 million codes, so guessing one is out of reach
+ * with the wrong-code limits.
+ */
+define( 'CHKM_PICKUP_CODE_LENGTH', 6 );
+
+/** Length of pickup codes handed out before 0.1.0-beta.26, still taken for those check-ins. */
+define( 'CHKM_PICKUP_CODE_OLD_LENGTH', 4 );
 
 /**
  * A random string from a cryptographically secure source.
@@ -70,7 +77,7 @@ function chkm_generate_confirmation_code() {
 	return chkm_random_string( CHKM_CONFIRMATION_CODE_LENGTH, CHKM_CODE_ALPHABET );
 }
 
-/** A new pickup code, e.g. "7KQ4". Only needs to be unique within one check-in. */
+/** A new pickup code, e.g. "7KQ4MP". Only needs to be unique within one check-in. */
 function chkm_generate_pickup_code() {
 	return chkm_random_string( CHKM_PICKUP_CODE_LENGTH, CHKM_CODE_ALPHABET );
 }
@@ -109,7 +116,8 @@ function chkm_normalize_household_code( $code ) {
  * @return string Empty if it cannot be a pickup code.
  */
 function chkm_normalize_pickup_code( $code ) {
-	return chkm_normalize_code( $code, CHKM_PICKUP_CODE_LENGTH );
+	$clean = chkm_normalize_code( $code, CHKM_PICKUP_CODE_LENGTH );
+	return '' !== $clean ? $clean : chkm_normalize_code( $code, CHKM_PICKUP_CODE_OLD_LENGTH );
 }
 
 /**

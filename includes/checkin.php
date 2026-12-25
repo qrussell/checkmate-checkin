@@ -87,14 +87,16 @@ function chkm_checkin_closed_reason( $event, $now = null ) {
 }
 
 /**
- * What kind of code a person typed: a pickup code is shorter than household
- * and confirmation codes, which share a length and are told apart by lookup.
+ * What kind of code a person typed. Pickup, household and confirmation codes
+ * are all six characters and are told apart by lookup (pickup first); only an
+ * older four-character pickup code is known by its length.
  *
  * @param mixed $code Typed code.
- * @return string pickup, account_code (household or confirmation), or '' if it can't be a code.
+ * @return string pickup (an older short pickup code), account_code (pickup,
+ *                household or confirmation), or '' if it can't be a code.
  */
 function chkm_code_kind( $code ) {
-	if ( '' !== chkm_normalize_pickup_code( $code ) ) {
+	if ( '' !== chkm_normalize_code( $code, CHKM_PICKUP_CODE_OLD_LENGTH ) ) {
 		return 'pickup';
 	}
 	if ( '' !== chkm_normalize_household_code( $code ) ) {
@@ -858,17 +860,25 @@ function chkm_get_registration_by_code( $event_id, $code ) {
  * family's code here before counts on its own (CHKM_CODE_FAILURE_OWN_LIMIT),
  * so a stranger's guesses on the building's Wi-Fi don't lock out the
  * families who come every week; other visitors share their network's count
- * (CHKM_CODE_FAILURE_LIMIT), as before. See includes/limits.php.
+ * (CHKM_CODE_FAILURE_LIMIT), as before. See includes/limits.php. At an
+ * activity, phones also stop when the whole activity has had too many wrong
+ * codes (includes/pickup-pass.php).
  *
+ * @param object|null $event The activity the code was typed for.
  * @return bool
  */
-function chkm_code_failures_exceeded() {
-	return chkm_rate_failures_exceeded( 'code', CHKM_CODE_FAILURE_OWN_LIMIT, CHKM_CODE_FAILURE_LIMIT );
+function chkm_code_failures_exceeded( $event = null ) {
+	return chkm_rate_failures_exceeded( 'code', CHKM_CODE_FAILURE_OWN_LIMIT, CHKM_CODE_FAILURE_LIMIT ) || chkm_activity_codes_paused( $event );
 }
 
-/** Count one wrong code from whoever is typing. */
-function chkm_count_code_failure() {
+/**
+ * Count one wrong code from whoever is typing, and at the activity.
+ *
+ * @param object|null $event The activity the code was typed for.
+ */
+function chkm_count_code_failure( $event = null ) {
 	chkm_rate_count_failure( 'code', 10 * MINUTE_IN_SECONDS );
+	chkm_count_activity_code_failure( $event );
 }
 
 /**

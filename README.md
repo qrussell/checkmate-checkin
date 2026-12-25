@@ -14,7 +14,7 @@ CheckMate is a free WordPress plugin for churches, schools, daycares, clubs and 
 
 - **Mobile first, paperless.** Every activity has its own QR code. Scanning it opens the check-in page on the family's own phone. Add the app to the home screen and it opens like any other app, with notifications.
 - **Runs on your own WordPress site.** Your families' details live in your own database, not in someone else's cloud. No per-child or per-check-in pricing, and no account to create with anyone.
-- **Safe pickup for children.** Each kids' check-in hands out a 4-character pickup code. Check-out needs that code, a parent who is signed in, or staff who checked the person's ID. Families list who may pick up and who must never.
+- **Safe pickup for children.** Each kids' check-in hands out a 6-character pickup code. Check-out needs that code with a verified name, a parent who is signed in, or staff who checked the person's ID, and at kids' activities staff complete every check-out by scanning the parent's pickup pass. Families list who may pick up and who must never.
 - **One tool for every program.** Sunday school, VBS, youth group, volunteer teams, small groups, dinners, daycare rosters: each gets its own workspace, roles and settings.
 - **Easy to learn.** A six-step setup wizard, ready-made programs, buttons colored by what they do (green checks in, yellow checks out, red removes), short "How this works" hints, and a practice mode with sample families for training your team.
 - **Private by design.** Check-in pages live at secret addresses. Workspaces are private to their members, even from site admins. An optional "QR codes only" mode keeps the app off your public website.
