@@ -401,6 +401,13 @@ In a workspace with the registration module, an activity's screen has a **Regist
   Bringing a dessert? | checkbox
   ```
 
+  A question is asked once for the whole registration. To ask it for every person on it, write `each person` next to `required` (or `optional`), so a parent signing up two children gives each child's size:
+
+  ```
+  T-shirt size | select | required, each person | S, M, L, XL
+  Allergies | text | optional, each person
+  ```
+
 - **Confirmation note**: added to the confirmation email and page, such as "Doors open at 5:15 PM."
 - **Payment**: comes with the [CheckMate Payments](https://github.com/qrussell/checkmate-payments) add-on. Install it and this part of the form gets a **Payment** choice: a link to your own payment or giving page (Kindrid, Tithe.ly, Pushpay or any other) with a staff **Paid** tick, or checkout with Stripe, PayPal, Square, Authorize.net, Braintree, Mollie or Razorpay, marked paid on its own. [Taking payments with CheckMate Payments](payments.md) explains each one, step by step.
 

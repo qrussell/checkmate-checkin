@@ -93,6 +93,7 @@ final class StartersTest extends TestCase {
 		$this->assertTrue( $fields[0]['required'] );
 		$this->assertCount( 6, $fields[0]['options'] );
 		$this->assertSame( 'checkbox', $fields[1]['type'] );
+		$this->assertSame( array( true, true, true ), array_column( $fields, 'each' ), 'asked for each child' );
 	}
 
 	public function test_volunteer_team_does_not_take_guests() {

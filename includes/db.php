@@ -129,7 +129,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** Bump when the schema below changes; chkm_maybe_upgrade() then runs dbDelta. */
-define( 'CHKM_DB_VERSION', '33' );
+define( 'CHKM_DB_VERSION', '34' );
 
 /** Option that holds the id of the organization new events belong to by default. */
 define( 'CHKM_DEFAULT_ORG_OPTION', 'chkm_default_organization_id' );
@@ -511,6 +511,7 @@ function chkm_schema( $prefix, $collate ) {
   first_name varchar(100) NOT NULL,
   last_name varchar(100) NOT NULL DEFAULT '',
   member_type varchar(10) NOT NULL DEFAULT 'adult',
+  answers longtext NULL,
   created_at datetime NOT NULL,
   PRIMARY KEY  (id),
   KEY registration_id (registration_id),

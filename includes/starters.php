@@ -150,9 +150,9 @@ function chkm_starter_templates() {
 					'form_fields'     => implode(
 						"\n",
 						array(
-							__( 'T-shirt size | select | required | Youth S, Youth M, Youth L, Adult S, Adult M, Adult L', 'checkmate-checkin' ),
-							__( 'Photos of my child may be shared by the church | checkbox', 'checkmate-checkin' ),
-							__( 'Friend to be in a group with | text', 'checkmate-checkin' ),
+							__( 'T-shirt size | select | required, each person | Youth S, Youth M, Youth L, Adult S, Adult M, Adult L', 'checkmate-checkin' ),
+							__( 'Photos of my child may be shared by the church | checkbox | optional, each person', 'checkmate-checkin' ),
+							__( 'Friend to be in a group with | text | optional, each person', 'checkmate-checkin' ),
 						)
 					),
 				),

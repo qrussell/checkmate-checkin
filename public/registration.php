@@ -180,6 +180,7 @@ function chkm_handle_register() {
 				'first_name'  => $own[ $member_id ]->first_name,
 				'last_name'   => $own[ $member_id ]->last_name,
 				'member_type' => $own[ $member_id ]->member_type,
+				'answers'     => $input['member_answers'][ $member_id ] ?? array(),
 			);
 		}
 	}
@@ -409,6 +410,52 @@ function chkm_render_registration_status( $event, $reg, $done ) {
 }
 
 /**
+ * One of an event's questions on the sign-up form.
+ *
+ * @param array  $field  Parsed field.
+ * @param string $group  Start of the input's name, such as answers or people[0][answers].
+ * @param string $prefix Start of the input's id.
+ * @param mixed  $old    Answers typed before, by question key.
+ * @param array  $errors The form's errors.
+ * @param string $error  Start of this question's error key.
+ */
+function chkm_render_registration_question( array $field, $group, $prefix, $old, array $errors, $error ) {
+	$name  = $group . '[' . $field['key'] . ']';
+	$id    = $prefix . '-' . $field['key'];
+	$saved = is_array( $old ) && isset( $old[ $field['key'] ] ) && is_scalar( $old[ $field['key'] ] ) ? (string) $old[ $field['key'] ] : '';
+	$req   = $field['required'] ? ' <abbr title="' . esc_attr__( 'required', 'checkmate-checkin' ) . '">*</abbr>' : '';
+	$abbr  = array( 'abbr' => array( 'title' => true ) );
+	$types = array(
+		'email'  => array( 'email', 'email' ),
+		'phone'  => array( 'tel', 'tel' ),
+		'number' => array( 'number', 'decimal' ),
+	);
+	$input = $types[ $field['type'] ] ?? array( 'text', 'text' );
+	?>
+	<?php if ( 'checkbox' === $field['type'] ) : ?>
+		<label class="chkm-check"><input type="checkbox" id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>" value="1" <?php checked( '' !== $saved ); ?>> <?php echo esc_html( $field['label'] ) . wp_kses( $req, $abbr ); ?></label>
+	<?php else : ?>
+		<label for="<?php echo esc_attr( $id ); ?>"><span><?php echo esc_html( $field['label'] ) . wp_kses( $req, $abbr ); ?></span></label>
+		<?php if ( 'textarea' === $field['type'] ) : ?>
+			<textarea id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>" rows="3"><?php echo esc_textarea( $saved ); ?></textarea>
+		<?php elseif ( 'select' === $field['type'] ) : ?>
+			<select id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>">
+				<option value=""><?php esc_html_e( 'Choose…', 'checkmate-checkin' ); ?></option>
+				<?php foreach ( $field['options'] as $option ) : ?>
+					<option value="<?php echo esc_attr( $option ); ?>" <?php selected( $saved, $option ); ?>><?php echo esc_html( $option ); ?></option>
+				<?php endforeach; ?>
+			</select>
+		<?php else : ?>
+			<input type="<?php echo esc_attr( $input[0] ); ?>" inputmode="<?php echo esc_attr( $input[1] ); ?>" id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( $saved ); ?>">
+		<?php endif; ?>
+	<?php endif; ?>
+	<?php
+	if ( isset( $errors[ $error . $field['key'] ] ) ) {
+		echo '<span class="chkm-error">' . esc_html( $errors[ $error . $field['key'] ] ) . '</span>';
+	}
+}
+
+/**
  * The sign-up form.
  *
  * @param object $event  Event row.
@@ -419,9 +466,10 @@ function chkm_render_registration_form( $event, $return_url ) {
 	$stash   = chkm_unstash_form();
 	$old     = $stash['post'];
 	$errors  = $stash['errors'];
-	$fields  = chkm_event_form_fields( $event );
 	$texts   = chkm_can_send_texts();
 	$user    = $account['user'];
+
+	list( $once, $each ) = chkm_split_form_fields( chkm_event_form_fields( $event ) );
 
 	$value       = function ( $key, $fallback = '' ) use ( $old ) {
 		return isset( $old[ $key ] ) && is_scalar( $old[ $key ] ) ? (string) $old[ $key ] : $fallback;
@@ -490,17 +538,29 @@ function chkm_render_registration_form( $event, $return_url ) {
 							<input type="checkbox" name="members[]" value="<?php echo esc_attr( (string) $member->id ); ?>" <?php checked( in_array( (int) $member->id, $old_members, true ) ); ?>>
 							<?php echo esc_html( trim( $member->first_name . ' ' . $member->last_name ) ); ?>
 						</label>
+						<?php if ( $each ) : ?>
+							<div class="chkm-member-questions" role="group" aria-label="<?php echo esc_attr( trim( $member->first_name . ' ' . $member->last_name ) ); ?>">
+								<?php foreach ( $each as $field ) : ?>
+									<?php chkm_render_registration_question( $field, 'member_answers[' . (int) $member->id . ']', 'chkm-m' . (int) $member->id, $old['member_answers'][ (int) $member->id ] ?? array(), $errors, 'm' . (int) $member->id . '_' ); ?>
+								<?php endforeach; ?>
+							</div>
+						<?php endif; ?>
 					<?php endforeach; ?>
 				</div>
 				<p class="chkm-sub"><?php esc_html_e( 'Someone else?', 'checkmate-checkin' ); ?></p>
 			<?php endif; ?>
 			<div class="chkm-people-rows" data-next="<?php echo esc_attr( (string) $rows ); ?>">
 				<?php for ( $i = 0; $i < $rows; $i++ ) : ?>
-					<div class="chkm-person">
-						<label><span><?php esc_html_e( 'First name', 'checkmate-checkin' ); ?></span>
-							<input type="text" name="people[<?php echo (int) $i; ?>][first_name]" autocomplete="off" value="<?php echo esc_attr( (string) ( $old_people[ $i ]['first_name'] ?? '' ) ); ?>"></label>
-						<label><span><?php esc_html_e( 'Last name', 'checkmate-checkin' ); ?></span>
-							<input type="text" name="people[<?php echo (int) $i; ?>][last_name]" autocomplete="off" value="<?php echo esc_attr( (string) ( $old_people[ $i ]['last_name'] ?? '' ) ); ?>"></label>
+					<div class="chkm-person-block">
+						<div class="chkm-person">
+							<label><span><?php esc_html_e( 'First name', 'checkmate-checkin' ); ?></span>
+								<input type="text" name="people[<?php echo (int) $i; ?>][first_name]" autocomplete="off" value="<?php echo esc_attr( (string) ( $old_people[ $i ]['first_name'] ?? '' ) ); ?>"></label>
+							<label><span><?php esc_html_e( 'Last name', 'checkmate-checkin' ); ?></span>
+								<input type="text" name="people[<?php echo (int) $i; ?>][last_name]" autocomplete="off" value="<?php echo esc_attr( (string) ( $old_people[ $i ]['last_name'] ?? '' ) ); ?>"></label>
+						</div>
+						<?php foreach ( $each as $field ) : ?>
+							<?php chkm_render_registration_question( $field, 'people[' . (int) $i . '][answers]', 'chkm-p' . (int) $i, $old_people[ $i ]['answers'] ?? array(), $errors, 'p' . (int) $i . '_' ); ?>
+						<?php endforeach; ?>
 					</div>
 				<?php endfor; ?>
 			</div>
@@ -533,42 +593,11 @@ function chkm_render_registration_form( $event, $return_url ) {
 			<?php endif; ?>
 		</fieldset>
 
-		<?php if ( $fields ) : ?>
+		<?php if ( $once ) : ?>
 			<fieldset class="chkm-fieldset">
 				<legend><?php esc_html_e( 'A few questions', 'checkmate-checkin' ); ?></legend>
-				<?php foreach ( $fields as $field ) : ?>
-					<?php
-					$name  = 'answers[' . $field['key'] . ']';
-					$id    = 'chkm-q-' . $field['key'];
-					$saved = isset( $old_answers[ $field['key'] ] ) && is_scalar( $old_answers[ $field['key'] ] ) ? (string) $old_answers[ $field['key'] ] : '';
-					$req   = $field['required'] ? ' <abbr title="' . esc_attr__( 'required', 'checkmate-checkin' ) . '">*</abbr>' : '';
-					?>
-					<?php if ( 'checkbox' === $field['type'] ) : ?>
-						<label class="chkm-check"><input type="checkbox" id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>" value="1" <?php checked( '' !== $saved ); ?>> <?php echo esc_html( $field['label'] ) . wp_kses( $req, array( 'abbr' => array( 'title' => true ) ) ); ?></label>
-					<?php else : ?>
-						<label for="<?php echo esc_attr( $id ); ?>"><span><?php echo esc_html( $field['label'] ) . wp_kses( $req, array( 'abbr' => array( 'title' => true ) ) ); ?></span></label>
-						<?php if ( 'textarea' === $field['type'] ) : ?>
-							<textarea id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>" rows="3"><?php echo esc_textarea( $saved ); ?></textarea>
-						<?php elseif ( 'select' === $field['type'] ) : ?>
-							<select id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>">
-								<option value=""><?php esc_html_e( 'Choose…', 'checkmate-checkin' ); ?></option>
-								<?php foreach ( $field['options'] as $option ) : ?>
-									<option value="<?php echo esc_attr( $option ); ?>" <?php selected( $saved, $option ); ?>><?php echo esc_html( $option ); ?></option>
-								<?php endforeach; ?>
-							</select>
-						<?php else : ?>
-							<?php
-							$types = array(
-								'email'  => array( 'email', 'email' ),
-								'phone'  => array( 'tel', 'tel' ),
-								'number' => array( 'number', 'decimal' ),
-							);
-							$input = $types[ $field['type'] ] ?? array( 'text', 'text' );
-							?>
-							<input type="<?php echo esc_attr( $input[0] ); ?>" inputmode="<?php echo esc_attr( $input[1] ); ?>" id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( $saved ); ?>">
-						<?php endif; ?>
-					<?php endif; ?>
-					<?php $error( 'q_' . $field['key'] ); ?>
+				<?php foreach ( $once as $field ) : ?>
+					<?php chkm_render_registration_question( $field, 'answers', 'chkm-q', $old_answers, $errors, 'q_' ); ?>
 				<?php endforeach; ?>
 			</fieldset>
 		<?php endif; ?>

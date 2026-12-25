@@ -137,6 +137,19 @@ $dinner  = chkm_e2e_event(
 	)
 );
 
+$camp    = chkm_e2e_event(
+	array(
+		'workspace_id'         => $events,
+		'title'                => 'Day Camp',
+		'preset'               => 'general',
+		'status'               => 'open',
+		'starts_at'            => gmdate( 'Y-m-d', strtotime( '+20 days' ) ) . 'T09:00',
+		'ends_at'              => gmdate( 'Y-m-d', strtotime( '+20 days' ) ) . 'T12:00',
+		'registration_enabled' => 1,
+		'form_fields'          => "T-shirt size | select | required, each person | S, M, L\nPhotos are OK | checkbox | optional, each person\nHome church",
+	)
+);
+
 $diaz = chkm_create_household(
 	array(
 		'household_name' => 'Diaz family',
@@ -250,6 +263,8 @@ $fixtures = array(
 	'sunday_key'     => chkm_get_event( $sunday )->secret_key,
 	'dinner'         => $dinner,
 	'dinner_reg_key' => chkm_get_event( $dinner )->registration_key,
+	'camp'           => $camp,
+	'camp_reg_key'   => chkm_get_event( $camp )->registration_key,
 	'diaz'           => $diaz,
 	'diaz_code'      => chkm_get_household( $diaz )->household_code,
 	'members'        => $members,
