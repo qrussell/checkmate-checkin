@@ -13,7 +13,7 @@ final class CheckinFlowTest extends CHKM_Integration_TestCase {
 		$result = $this->check_in_household( $event, $family, array( 'Leo', 'Sofia' ) );
 
 		$this->assertSame( array( 'Leo Diaz', 'Sofia Diaz' ), $result['checked_in'] );
-		$this->assertSame( 4, strlen( $result['pickup_code'] ) );
+		$this->assertSame( CHKM_PICKUP_CODE_LENGTH, strlen( $result['pickup_code'] ) );
 		$open = chkm_get_open_checkins( $event->id );
 		$this->assertCount( 2, $open );
 		foreach ( $open as $row ) {
