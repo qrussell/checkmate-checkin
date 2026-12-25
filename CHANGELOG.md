@@ -2,7 +2,9 @@
 
 All notable changes to CheckMate. Each version's section is published word for word as the release notes on GitLab and GitHub.
 
-## Unreleased
+## 0.1.0-beta.25 (2026-12-24)
+
+**The twenty-fifth preview of CheckMate 0.1.0**: Settings in tabs, and safer pickup. Parents name the person they share a pickup code with, codes and numbered cards work only for people on record, and staff check a photo ID when someone has no code. Try it on a test or staging site before you rely on it, or try it in your browser first with the demo at https://checkmate.cielocloud.org. Install it from Plugins → Add New Plugin → Upload Plugin with the `checkmate-checkin.zip` below, or over an earlier preview the same way (WordPress offers to replace the installed version). Sites running a preview are offered 0.1.0 as an update when it is released.
 
 ### New
 * **Staff complete check-out at kids' activities.** A new activity setting, **Who completes check-out**, decides whether a parent's own phone can check children out. With **Staff complete it** (the default for activities with secure check-out), a parent still ticks the children and the pickup code and name are checked on their phone, but instead of **Checked out** they get a **pickup pass**: a QR code and an `OUT-` code that a staff member scans, or types in the Check out box, as they hand the children over. Only then are the children checked out, under the parent's name and the staff member's. The pass works once, for 30 minutes, and is in the workspace **Log**. With **Families check out on their own phone** (the default for other activities) nothing changes. Staff, stations and attendant-only activities check out as before.
@@ -15,6 +17,9 @@ All notable changes to CheckMate. Each version's section is published word for w
 * **Guests can name the other parent or guardian.** The guest check-in form for kids' activities has an optional **Other parent or guardian** box, and the pickup code works for that person too. If a guest named nobody, a coordinator or workspace admin can still release the child to the other parent after checking their photo ID; the check-out records both names. The name is covered by WordPress's export and erase personal data tools and by **Keep old records**.
 * **Card numbers follow the same names.** Checking a child out with a numbered card now needs a person on record, like the pickup code, instead of any typed name. Offline check-outs with a card are marked when the name isn't verified.
 * **Settings in tabs.** CheckMate → Settings in wp-admin was one long page. It now has eight tabs: **General**, **QR codes**, **Accounts**, **Check-in**, **Messages**, **Branding**, **Privacy and data** and **Add-ons and license** (where the Payments add-on's settings are too). Switching tabs keeps changes you haven't saved yet, **Save Changes** saves all of them, and you come back to the tab you were on, with a note that the settings were saved. Old links to a part of the page open the right tab.
+
+### Upgrading
+* **Before your next check-in, tell your welcome desk about the new pickup rules.** People already on a family's **Who else may pick up** list start out not verified: a coordinator verifies each one once (at check-out after checking their ID, or on the workspace's **Families** tab), or a parent shares a code with them. Until then their name is refused with the family's pickup code.
 
 ## 0.1.0-beta.24 (2026-12-23)
 

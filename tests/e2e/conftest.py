@@ -34,13 +34,35 @@ def base_url(fx):
     return fx['url']
 
 
+# Which browser engine: chromium (default) or webkit, the engine of Safari and
+# of every browser on iPhone and iPad (E2E_BROWSER=webkit).
+BROWSER = os.environ.get('E2E_BROWSER', 'chromium')
+
+
+def pytest_collection_modifyitems(config, items):
+    """Skip tests marked @pytest.mark.chromium_only on other engines."""
+    if BROWSER == 'chromium':
+        return
+    skip = pytest.mark.skip(reason='Chromium only (needs a Chrome feature Safari lacks)')
+    for item in items:
+        if item.get_closest_marker('chromium_only'):
+            item.add_marker(skip)
+
+
+def pytest_configure(config):
+    config.addinivalue_line('markers', 'chromium_only: needs a Chromium-only browser feature; skipped on WebKit')
+
+
 @pytest.fixture(scope='session')
 def browser():
     with sync_playwright() as p:
-        args = {'args': ['--no-sandbox']}
-        if os.environ.get('E2E_CHROME'):
-            args['executable_path'] = os.environ['E2E_CHROME']
-        b = p.chromium.launch(**args)
+        if BROWSER == 'webkit':
+            b = p.webkit.launch()
+        else:
+            args = {'args': ['--no-sandbox']}
+            if os.environ.get('E2E_CHROME'):
+                args['executable_path'] = os.environ['E2E_CHROME']
+            b = p.chromium.launch(**args)
         yield b
         b.close()
 
@@ -102,12 +124,32 @@ class Visitor:
         self.page.fill('#user_login', user)
         self.page.fill('#user_pass', password or user + 'pass')
         self.page.click('#wp-submit')
+        try:
+            self.page.wait_for_url(lambda url: 'wp-login.php' not in url, timeout=15000)
+        except Exception:
+            pass
         self.page.wait_for_load_state('networkidle')
         assert 'wp-login.php' not in self.page.url, 'signed in as ' + user
         return self
 
     def submit(self, locator):
+        if BROWSER == 'chromium':
+            locator.click()
+            self.page.wait_for_load_state('networkidle')
+            return
+        # WebKit starts a form's navigation a moment after the click, so
+        # waiting for the network to be idle at once can still see the old
+        # page. Mark the old page and wait (up to 10 s) until it is gone.
+        self.page.evaluate('window.chkmOldPage = 1')
         locator.click()
+        for _ in range(100):
+            try:
+                if not self.page.evaluate('!!window.chkmOldPage'):
+                    break
+            except Exception:
+                pass  # The page is changing right now.
+            self.page.wait_for_timeout(100)
+        self.page.wait_for_load_state('load')
         self.page.wait_for_load_state('networkidle')
 
     def text(self):
