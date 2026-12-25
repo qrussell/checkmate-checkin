@@ -4,11 +4,16 @@
  *
  * Views of the page, chosen by query args on the event's secret URL:
  * - (none)              Signed-in households, the code box and the guest form.
- * - chkm_s=<token>      After a code was typed: that household's members, that
+ * - chkm_s=<marker>     After a code was typed: that household's members, that
  *                       registration's people, or the children a pickup code
- *                       checks out. The token lives 15 minutes and is used up
- *                       by one check-in or check-out, so the next person at a
- *                       shared tablet can't go back to it.
+ *                       checks out. The session's token is in a cookie
+ *                       (CHKM_CHECKIN_SESSION_COOKIE), never in the address,
+ *                       so it stays out of browser history, shared links and
+ *                       server logs. The marker (chkm_checkin_session_marker)
+ *                       only tells sessions apart, so no page cache mixes them
+ *                       up; it opens nothing without the cookie. It lives 15 minutes and is used up by one
+ *                       check-in or check-out, so the next person at a shared
+ *                       tablet can't go back to it.
  * - chkm_r=<token>      The result: who was checked in or out, and the pickup
  *                       code to keep.
  * - chkm_view=roster    "Who's here", for coordinators: check anyone out.
@@ -41,6 +46,53 @@ function chkm_checkin_session_start( array $data ) {
 	return $token;
 }
 
+/** Cookie that holds the check-in session's token. */
+define( 'CHKM_CHECKIN_SESSION_COOKIE', 'chkm_cs' );
+
+/**
+ * Keep a session's token in a cookie, or forget it.
+ *
+ * @param string $token Token; empty to forget it.
+ */
+function chkm_checkin_session_cookie( $token ) {
+	$token = preg_replace( '/[^A-Za-z0-9]/', '', (string) $token );
+	$_COOKIE[ CHKM_CHECKIN_SESSION_COOKIE ] = $token;
+	if ( headers_sent() ) {
+		return;
+	}
+	setcookie(
+		CHKM_CHECKIN_SESSION_COOKIE,
+		$token,
+		array(
+			'expires'  => '' !== $token ? time() + CHKM_CHECKIN_SESSION_SECONDS : time() - HOUR_IN_SECONDS,
+			'path'     => COOKIEPATH ? COOKIEPATH : '/',
+			'domain'   => COOKIE_DOMAIN ? COOKIE_DOMAIN : '',
+			'secure'   => is_ssl(),
+			'httponly' => true,
+			'samesite' => 'Lax',
+		)
+	);
+}
+
+/**
+ * What the address shows for a session: tells sessions apart, opens nothing. Pure, for tests.
+ *
+ * @param string $token Token.
+ * @return string
+ */
+function chkm_checkin_session_marker( $token ) {
+	return substr( hash( 'sha256', 'chkm_s|' . $token ), 0, 10 );
+}
+
+/**
+ * The token of this browser's check-in session.
+ *
+ * @return string
+ */
+function chkm_checkin_session_cookie_token() {
+	return isset( $_COOKIE[ CHKM_CHECKIN_SESSION_COOKIE ] ) ? preg_replace( '/[^A-Za-z0-9]/', '', (string) wp_unslash( $_COOKIE[ CHKM_CHECKIN_SESSION_COOKIE ] ) ) : '';
+}
+
 /**
  * The session named by a token, if it belongs to this event.
  *
@@ -70,6 +122,9 @@ function chkm_checkin_session_end( $token ) {
 	$token = preg_replace( '/[^A-Za-z0-9]/', '', (string) $token );
 	if ( '' !== $token ) {
 		delete_transient( 'chkm_cs_' . $token );
+		if ( chkm_checkin_session_cookie_token() === $token ) {
+			chkm_checkin_session_cookie( '' );
+		}
 	}
 }
 
@@ -223,6 +278,11 @@ function chkm_checkin_only_kiosk() {
  * @param array  $args  Query args.
  */
 function chkm_checkin_redirect( $event, array $args = array() ) {
+	if ( isset( $args['chkm_s'] ) ) {
+		// The token goes in a cookie; the address only carries its marker.
+		chkm_checkin_session_cookie( (string) $args['chkm_s'] );
+		$args['chkm_s'] = chkm_checkin_session_marker( chkm_checkin_session_cookie_token() );
+	}
 	$url = chkm_checkin_page_url( $event );
 	foreach ( $args as $key => $value ) {
 		$url = add_query_arg( $key, $value, $url );
@@ -1182,6 +1242,9 @@ function chkm_handle_checkin_first() {
 	if ( '' !== $phone && '' === (string) get_user_meta( $user->ID, 'chkm_phone', true ) ) {
 		update_user_meta( $user->ID, 'chkm_phone', $phone );
 	}
+	if ( '' !== $phone ) {
+		chkm_text_record_consent( $phone, 'checkin' );
+	}
 	$checkin = array();
 	foreach ( $people as $person ) {
 		$type = $kids ? 'child' : 'adult';
@@ -1279,6 +1342,9 @@ function chkm_handle_checkin_guest() {
 		chkm_checkin_fail( $event, __( 'Enter your name and mobile number, so we can reach you while your children are with us.', 'checkmate-checkin' ), $post );
 	}
 	$other = $kids ? mb_substr( trim( sanitize_text_field( (string) ( $post['other_parent'] ?? '' ) ) ), 0, 191 ) : '';
+	if ( '' !== $phone ) {
+		chkm_text_record_consent( $phone, 'guest_checkin' );
+	}
 	if ( '' !== $other && count( chkm_name_words( $other ) ) < 2 ) {
 		chkm_checkin_fail( $event, __( 'Enter the first and last name of the other parent or guardian, or leave it empty.', 'checkmate-checkin' ), $post );
 	}
@@ -1572,10 +1638,16 @@ function chkm_render_checkin( $event ) {
 	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- display-only routing.
 	$view = isset( $_GET['chkm_view'] ) ? sanitize_key( wp_unslash( $_GET['chkm_view'] ) ) : '';
 	$end  = isset( $_GET['chkm_end'] ) ? (string) wp_unslash( $_GET['chkm_end'] ) : '';
-	$tok  = isset( $_GET['chkm_s'] ) ? (string) wp_unslash( $_GET['chkm_s'] ) : '';
+	$asked = isset( $_GET['chkm_s'] );
+	$tok   = $asked ? chkm_checkin_session_cookie_token() : '';
+	if ( '' !== $tok && ! hash_equals( chkm_checkin_session_marker( $tok ), (string) wp_unslash( $_GET['chkm_s'] ) ) ) {
+		$tok = ''; // An old address: this browser's session is another one.
+	}
 	// phpcs:enable WordPress.Security.NonceVerification.Recommended
 	if ( '' !== $end ) {
-		chkm_checkin_session_end( $end );
+		chkm_checkin_session_end( chkm_checkin_session_cookie_token() );
+		chkm_checkin_session_cookie( '' );
+		$tok = '';
 	}
 	$stash = chkm_unstash_form();
 	if ( isset( $stash['errors']['form'] ) ) {
@@ -1620,7 +1692,7 @@ function chkm_render_checkin( $event ) {
 		chkm_render_checkin_session( $event, $session, $scope, $stash['post'] );
 		return;
 	}
-	if ( '' !== $tok && '' === $end ) {
+	if ( $asked && '' === $end ) {
 		echo '<p class="chkm-alert" role="alert">' . esc_html__( 'That code has timed out. Please type it again.', 'checkmate-checkin' ) . '</p>';
 	}
 	chkm_render_checkin_home( $event, $stash['post'] );
@@ -1936,6 +2008,7 @@ function chkm_render_checkin_home( $event, array $old ) {
 					<?php endif; ?>
 					<label><span><?php esc_html_e( 'Mobile phone', 'checkmate-checkin' ); ?></span>
 						<input type="tel" name="phone" autocomplete="tel" inputmode="tel" <?php echo $kids ? 'required' : ''; ?> value="<?php echo esc_attr( $scalar( 'phone' ) ); ?>"></label>
+					<?php chkm_text_consent_note_html(); ?>
 					<?php if ( $kids ) : ?>
 						<label><span><?php esc_html_e( 'Email (optional: we send your pickup code there too)', 'checkmate-checkin' ); ?></span>
 							<input type="email" name="email" autocomplete="email" inputmode="email" value="<?php echo esc_attr( $scalar( 'email' ) ); ?>"></label>
@@ -2274,6 +2347,7 @@ function chkm_render_checkin_first( $event, $user, array $old ) {
 		<?php if ( $kids && ( ! $household || '' === (string) $household->phone ) ) : ?>
 			<label><span><?php esc_html_e( 'Your mobile phone', 'checkmate-checkin' ); ?></span>
 				<input type="tel" name="phone" autocomplete="tel" inputmode="tel" required value="<?php echo esc_attr( $phone ); ?>"></label>
+			<?php chkm_text_consent_note_html(); ?>
 		<?php endif; ?>
 		<?php chkm_render_parent_location_field( $event, $old ); ?>
 		<?php chkm_render_screening_questions( $event, $old ); ?>
@@ -2642,7 +2716,7 @@ function chkm_render_checkin_session( $event, array $session, array $scope, arra
 				<?php endif; ?>
 			<?php endif; ?>
 		</div>
-		<p class="chkm-footer-links"><a href="<?php echo esc_url( add_query_arg( 'chkm_end', $session['token'], chkm_checkin_page_url( $event ) ) ); ?>"><?php esc_html_e( 'Not you? Start over', 'checkmate-checkin' ); ?></a></p>
+		<p class="chkm-footer-links"><a href="<?php echo esc_url( add_query_arg( 'chkm_end', 1, chkm_checkin_page_url( $event ) ) ); ?>"><?php esc_html_e( 'Not you? Start over', 'checkmate-checkin' ); ?></a></p>
 	</form>
 	<?php
 }
@@ -3458,6 +3532,7 @@ function chkm_handle_household() {
 					'contact_method' => (string) ( $post['contact_method'] ?? 'email' ),
 				)
 			);
+			chkm_text_record_consent( (string) ( $post['phone'] ?? '' ), 'household' );
 			$done( 'saved' );
 			break;
 		case 'new_code':
@@ -3806,6 +3881,7 @@ function chkm_render_household_manager( $return_url ) {
 		<label><span><?php esc_html_e( 'Household name', 'checkmate-checkin' ); ?></span><input type="text" name="household_name" value="<?php echo esc_attr( $household->household_name ); ?>"></label>
 		<label><span><?php esc_html_e( 'Email', 'checkmate-checkin' ); ?></span><input type="email" name="email" inputmode="email" value="<?php echo esc_attr( $household->email ); ?>"></label>
 		<label><span><?php esc_html_e( 'Mobile phone', 'checkmate-checkin' ); ?></span><input type="tel" name="phone" inputmode="tel" value="<?php echo esc_attr( $household->phone ); ?>"></label>
+		<?php chkm_text_consent_note_html(); ?>
 		<?php if ( $texts ) : ?>
 			<div class="chkm-choice">
 				<span><?php esc_html_e( 'Send messages and pickup codes by', 'checkmate-checkin' ); ?></span>

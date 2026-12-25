@@ -144,6 +144,7 @@ require_once dirname( __DIR__ ) . '/includes/registration.php';
 require_once dirname( __DIR__ ) . '/includes/checkin.php';
 require_once dirname( __DIR__ ) . '/includes/pickup-pass.php';
 require_once dirname( __DIR__ ) . '/includes/notify.php';
+require_once dirname( __DIR__ ) . '/includes/text-safety.php';
 require_once dirname( __DIR__ ) . '/includes/push.php';
 require_once dirname( __DIR__ ) . '/includes/messages.php';
 require_once dirname( __DIR__ ) . '/includes/secret-url.php';

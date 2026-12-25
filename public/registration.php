@@ -193,6 +193,9 @@ function chkm_handle_register() {
 	if ( $input['errors'] ) {
 		$back( $input['errors'] );
 	}
+	if ( '' !== (string) ( $input['contact']['phone'] ?? '' ) ) {
+		chkm_text_record_consent( (string) $input['contact']['phone'], 'registration' );
+	}
 
 	// Signed-in people can keep new names in their household for next time.
 	$household_id = $account['household'] ? (int) $account['household']->id : 0;
@@ -518,6 +521,7 @@ function chkm_render_registration_form( $event, $return_url ) {
 			<label><span><?php esc_html_e( 'Mobile phone', 'checkmate-checkin' ); ?></span>
 				<input type="tel" name="phone" autocomplete="tel" inputmode="tel" value="<?php echo esc_attr( $value( 'phone', $account['household'] ? $account['household']->phone : '' ) ); ?>"></label>
 			<?php $error( 'phone' ); ?>
+			<?php chkm_text_consent_note_html(); ?>
 			<?php if ( $texts ) : ?>
 				<div class="chkm-choice" role="radiogroup" aria-label="<?php esc_attr_e( 'Send my confirmation by', 'checkmate-checkin' ); ?>">
 					<span><?php esc_html_e( 'Send my confirmation by', 'checkmate-checkin' ); ?></span>

@@ -42,6 +42,7 @@ require_once CHKM_DIR . 'includes/events.php';
 require_once CHKM_DIR . 'includes/registration.php';
 require_once CHKM_DIR . 'includes/checkin.php';
 require_once CHKM_DIR . 'includes/notify.php';
+require_once CHKM_DIR . 'includes/text-safety.php';
 require_once CHKM_DIR . 'includes/push.php';
 require_once CHKM_DIR . 'includes/messages.php';
 require_once CHKM_DIR . 'includes/send-queue.php';

@@ -19,7 +19,7 @@ define( 'CHKM_TEXT_OPTION', 'chkm_text_settings' );
 /**
  * Text message settings merged over the defaults.
  *
- * @return array{provider: string, twilio_sid: string, twilio_token: string, twilio_from: string, telnyx_key: string, telnyx_from: string}
+ * @return array{provider: string, twilio_sid: string, twilio_token: string, twilio_from: string, telnyx_key: string, telnyx_from: string, countries: string, guest_daily: string}
  */
 function chkm_get_text_settings() {
 	$saved = get_option( CHKM_TEXT_OPTION, array() );
@@ -31,6 +31,8 @@ function chkm_get_text_settings() {
 			'twilio_from'  => '',
 			'telnyx_key'   => '',
 			'telnyx_from'  => '',
+			'countries'    => '',
+			'guest_daily'  => '',
 		),
 		is_array( $saved ) ? $saved : array()
 	);
@@ -81,6 +83,19 @@ function chkm_send_text( $to, $body ) {
 	if ( function_exists( 'chkm_practice_mute' ) && chkm_practice_mute() ) {
 		// Practice: nothing is texted. Reported as sent, so practice runs like the real thing.
 		return true;
+	}
+	$blocked = chkm_text_blocked_reason( $to );
+	/**
+	 * Filters whether a text may go to a number (see includes/text-safety.php).
+	 *
+	 * @param string $blocked '' to send; else country, opted_out, number_limit or guest_limit.
+	 * @param string $to      Phone number.
+	 */
+	if ( '' !== (string) apply_filters( 'chkm_text_blocked', $blocked, $to ) ) {
+		return false;
+	}
+	if ( chkm_text_count_send( $to ) ) {
+		$body = rtrim( $body ) . "\n" . chkm_text_stop_line();
 	}
 	/**
 	 * Send a text message another way. Return true when sent, to skip Twilio and Telnyx.
@@ -133,6 +148,10 @@ function chkm_send_text( $to, $body ) {
 		);
 	}
 	$code = is_wp_error( $response ) ? 0 : (int) wp_remote_retrieve_response_code( $response );
+	if ( $code && chkm_text_refused_opted_out( $s['provider'], $code, wp_remote_retrieve_body( $response ) ) ) {
+		// The person replied STOP to the provider before: stop trying.
+		chkm_text_set_opted_out( $to, true );
+	}
 	return $code >= 200 && $code < 300;
 }
 

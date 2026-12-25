@@ -233,6 +233,8 @@ function chkm_sanitize_text_settings( $input ) {
 		'twilio_from'  => chkm_normalize_phone( $input['twilio_from'] ?? '' ),
 		'telnyx_key'   => '' !== $key ? preg_replace( '/[^A-Za-z0-9_\-]/', '', $key ) : $saved['telnyx_key'],
 		'telnyx_from'  => chkm_normalize_phone( $input['telnyx_from'] ?? '' ),
+		'countries'    => chkm_sanitize_calling_codes( $input['countries'] ?? '' ),
+		'guest_daily'  => '' === trim( (string) ( $input['guest_daily'] ?? '' ) ) ? '' : (string) absint( $input['guest_daily'] ),
 	);
 }
 
@@ -792,6 +794,28 @@ function chkm_render_settings_page() {
 								<input type="tel" id="chkm-telnyx-from" class="regular-text" name="<?php echo esc_attr( CHKM_TEXT_OPTION ); ?>[telnyx_from]" value="<?php echo esc_attr( $text['telnyx_from'] ); ?>" placeholder="+15551234567">
 							</p>
 							<p class="description"><?php esc_html_e( 'In the Telnyx portal: create an API key, buy a number, and give the number a messaging profile.', 'checkmate-checkin' ); ?></p>
+						</fieldset>
+						<fieldset data-chkm-text-safety>
+							<p>
+								<label for="chkm-text-countries"><?php esc_html_e( 'Text only these country codes', 'checkmate-checkin' ); ?></label><br>
+								<input type="text" id="chkm-text-countries" class="regular-text" name="<?php echo esc_attr( CHKM_TEXT_OPTION ); ?>[countries]" value="<?php echo esc_attr( $text['countries'] ); ?>" placeholder="<?php echo esc_attr( implode( ', ', chkm_text_allowed_codes( array( 'countries' => '' ) + $text ) ) ); ?>">
+							</p>
+							<p class="description"><?php esc_html_e( 'Country calling codes, such as 1 for the US and Canada or 52 for Mexico, separated by commas. Empty means the country of your sending number. Numbers elsewhere get email instead, so nobody can run up your bill by typing numbers abroad.', 'checkmate-checkin' ); ?></p>
+							<p>
+								<label for="chkm-text-guest-daily"><?php esc_html_e( 'Most texts a day to guests', 'checkmate-checkin' ); ?></label><br>
+								<input type="number" min="0" step="1" id="chkm-text-guest-daily" class="small-text" name="<?php echo esc_attr( CHKM_TEXT_OPTION ); ?>[guest_daily]" value="<?php echo esc_attr( $text['guest_daily'] ); ?>" placeholder="<?php echo esc_attr( (string) CHKM_TEXT_GUEST_DAILY_LIMIT ); ?>">
+							</p>
+							<p class="description">
+								<?php
+								/* translators: %d: most texts a day to one number */
+								echo esc_html( sprintf( __( 'Texts a day, in all, to numbers that belong to no household or account (0 for no limit). Any one number gets at most %d texts a day. Past a limit, messages go by email.', 'checkmate-checkin' ), CHKM_TEXT_NUMBER_DAILY_LIMIT ) );
+								?>
+							</p>
+							<p>
+								<label for="chkm-text-reply-url"><?php esc_html_e( 'Address for replies', 'checkmate-checkin' ); ?></label><br>
+								<input type="text" id="chkm-text-reply-url" class="large-text code" readonly value="<?php echo esc_attr( chkm_text_reply_url() ); ?>">
+							</p>
+							<p class="description"><?php esc_html_e( 'Paste this as your number’s incoming message webhook (Twilio: “A message comes in”, HTTP POST; Telnyx: the messaging profile’s webhook URL). Then STOP and START replies are saved here, and HELP is answered. Keep it private.', 'checkmate-checkin' ); ?></p>
 						</fieldset>
 						<script>
 						( function () {
