@@ -472,7 +472,6 @@ function chkm_render_event_registrations( $event ) {
 		</tr></thead>
 		<tbody>
 		<?php foreach ( $regs as $reg ) : ?>
-			<?php $answers = json_decode( (string) $reg->answers, true ); ?>
 			<tr class="chkm-reg-<?php echo esc_attr( $reg->status ); ?>">
 				<td>
 					<?php
@@ -495,7 +494,7 @@ function chkm_render_event_registrations( $event ) {
 				<td><?php echo esc_html( chkm_registration_status_label( $reg->status ) ); ?></td>
 				<td><code><?php echo esc_html( $reg->confirmation_code ); ?></code></td>
 				<?php foreach ( $fields as $field ) : ?>
-					<td><?php echo esc_html( is_array( $answers ) && isset( $answers[ $field['key'] ] ) && is_scalar( $answers[ $field['key'] ] ) ? (string) $answers[ $field['key'] ] : '' ); ?></td>
+					<td><?php echo wp_kses( implode( '<br>', array_map( 'esc_html', chkm_registration_answer_lines( $reg, $field['key'] ) ) ), array( 'br' => array() ) ); ?></td>
 				<?php endforeach; ?>
 				<td><?php echo esc_html( wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), strtotime( $reg->created_at . ' UTC' ) ) ); ?></td>
 				<?php foreach ( array_keys( $extra ) as $key ) : ?>
@@ -924,8 +923,9 @@ function chkm_render_event_form( $event, $ws_id = 0 ) {
 			<tr>
 				<th scope="row"><label for="chkm-form-fields"><?php esc_html_e( 'Questions', 'checkmate-checkin' ); ?></label></th>
 				<td>
-					<textarea id="chkm-form-fields" name="form_fields" rows="5" class="large-text code" placeholder="<?php echo esc_attr( "T-shirt size | select | required | S, M, L, XL\nAllergies or medical notes | textarea\nPhoto permission | checkbox" ); ?>"><?php echo esc_textarea( $event ? chkm_form_fields_to_text( chkm_event_form_fields( $event ) ) : '' ); ?></textarea>
+					<textarea id="chkm-form-fields" name="form_fields" rows="5" class="large-text code" placeholder="<?php echo esc_attr( "T-shirt size | select | required, each person | S, M, L, XL\nAllergies or medical notes | textarea | optional, each person\nPhoto permission | checkbox" ); ?>"><?php echo esc_textarea( $event ? chkm_form_fields_to_text( chkm_event_form_fields( $event ) ) : '' ); ?></textarea>
 					<p class="description"><?php esc_html_e( 'Optional. One question per line: Question | type | required | choices. Types: text, textarea, email, phone, number, select (list the choices, separated by commas), checkbox.', 'checkmate-checkin' ); ?></p>
+					<p class="description"><?php esc_html_e( 'Add "each person" to ask a question for every person on the registration, such as each child\'s T-shirt size: T-shirt size | select | required, each person | S, M, L. Other questions are asked once.', 'checkmate-checkin' ); ?></p>
 				</td>
 			</tr>
 			<tr>

@@ -401,7 +401,6 @@ function chkm_registrations_csv_rows( array $regs, array $fields, $contacts, \Da
 	);
 	$out      = array( $header );
 	foreach ( $regs as $reg ) {
-		$answers = json_decode( (string) ( $reg->answers ?? '' ), true );
 		foreach ( (array) ( $reg->people ?? array() ) as $person ) {
 			$line = array(
 				(string) ( $reg->event_title ?? '' ),
@@ -418,8 +417,7 @@ function chkm_registrations_csv_rows( array $regs, array $fields, $contacts, \Da
 				$line[] = (string) $reg->phone;
 			}
 			foreach ( array_keys( $fields ) as $key ) {
-				$value  = is_array( $answers ) && isset( $answers[ $key ] ) ? $answers[ $key ] : '';
-				$line[] = is_bool( $value ) ? ( $value ? __( 'Yes', 'checkmate-checkin' ) : '' ) : ( is_scalar( $value ) ? (string) $value : '' );
+				$line[] = chkm_registration_person_answer( $reg, $person, (string) $key );
 			}
 			foreach ( array_keys( $extra ) as $key ) {
 				/**

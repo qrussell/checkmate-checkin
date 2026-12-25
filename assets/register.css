@@ -66,6 +66,22 @@
 	gap: 10px;
 }
 
+/* Questions asked of each person: one block per person, and a household
+   member's questions only once they are ticked. */
+.chkm-person-block + .chkm-person-block {
+	margin-top: 14px;
+	padding-top: 10px;
+	border-top: 1px dashed rgba(127, 127, 127, 0.35);
+}
+
+.chkm-member-questions {
+	margin: 0 0 12px 32px;
+}
+
+.chkm-check:has(input:not(:checked)) + .chkm-member-questions {
+	display: none;
+}
+
 /* Keep native date pickers the same height as the text fields around them. */
 .chkm-form input[type="date"],
 .chkm-form input[type="time"],

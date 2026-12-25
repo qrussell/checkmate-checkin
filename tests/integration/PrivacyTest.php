@@ -60,6 +60,57 @@ final class PrivacyTest extends CHKM_Integration_TestCase {
 		$this->assertStringNotContainsString( 'Leo', $this->export_text( 'maria@example.org' ) );
 	}
 
+	public function test_answers_given_for_each_person_are_kept_exported_and_erased() {
+		global $wpdb;
+		$event = $this->make_event(
+			$this->make_workspace(),
+			array(
+				'registration_enabled' => 1,
+				'form_fields'          => wp_json_encode( chkm_parse_form_fields( "Size | select | required, each person | S, M\nChurch" ) ),
+			)
+		);
+		$input = chkm_registration_input(
+			array(
+				'contact_name' => 'Pat Lee',
+				'email'        => 'pat@example.org',
+				'people'       => array(
+					array(
+						'first_name' => 'Ava',
+						'last_name'  => 'Lee',
+						'answers'    => array( 'size' => 'S' ),
+					),
+					array(
+						'first_name' => 'Ben',
+						'last_name'  => 'Lee',
+						'answers'    => array( 'size' => 'M' ),
+					),
+				),
+				'answers'      => array( 'church' => 'Grace' ),
+			),
+			chkm_event_form_fields( $event )
+		);
+		$this->assertSame( array(), $input['errors'] );
+		$result = chkm_create_registration(
+			$event,
+			array(
+				'contact' => $input['contact'],
+				'people'  => $input['people'],
+				'answers' => $input['answers'],
+			)
+		);
+		$this->assertSame( 'confirmed', $result['status'] );
+
+		$people = chkm_table( 'registration_people' );
+		$sizes  = "SELECT answers FROM {$people} WHERE event_id = " . (int) $event->id . ' ORDER BY id';
+		$this->assertSame( array( '{"size":"S"}', '{"size":"M"}' ), $wpdb->get_col( $sizes ) ); // phpcs:ignore WordPress.DB.PreparedSQL
+		$text = $this->export_text( 'pat@example.org' );
+		$this->assertStringContainsString( '"Ben Lee":{"size":"M"}', $text );
+		$this->assertStringContainsString( '"church":"Grace"', $text );
+
+		chkm_privacy_erase( 'pat@example.org' );
+		$this->assertSame( array( null, null ), $wpdb->get_col( $sizes ) ); // phpcs:ignore WordPress.DB.PreparedSQL
+	}
+
 	public function test_old_attendance_loses_its_names_only_when_a_limit_is_set() {
 		global $wpdb;
 		list( , , $event ) = $this->maria();

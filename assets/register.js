@@ -16,13 +16,23 @@
 			}
 			var next = parseInt( rows.getAttribute( 'data-next' ), 10 ) || count;
 			var row = rows.firstElementChild.cloneNode( true );
-			row.querySelectorAll( 'input, select' ).forEach( function ( input ) {
+			row.querySelectorAll( 'input, select, textarea' ).forEach( function ( input ) {
 				if ( input.tagName === 'SELECT' ) {
 					input.selectedIndex = 0;
+				} else if ( input.type === 'checkbox' || input.type === 'radio' ) {
+					input.checked = false;
 				} else {
 					input.value = '';
 				}
 				input.name = input.name.replace( /people\[\d+\]/, 'people[' + next + ']' );
+			} );
+			// Questions asked of each person: their labels must point at this row's fields.
+			row.querySelectorAll( '[id^="chkm-p"], [for^="chkm-p"]' ).forEach( function ( el ) {
+				var attr = el.hasAttribute( 'for' ) ? 'for' : 'id';
+				el.setAttribute( attr, el.getAttribute( attr ).replace( /^chkm-p\d+-/, 'chkm-p' + next + '-' ) );
+			} );
+			row.querySelectorAll( '.chkm-error' ).forEach( function ( el ) {
+				el.remove();
 			} );
 			rows.setAttribute( 'data-next', String( next + 1 ) );
 			rows.appendChild( row );

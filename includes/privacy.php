@@ -508,7 +508,7 @@ function chkm_privacy_export( $email, $page = 1 ) {
 			$regs = (array) $wpdb->get_results( $wpdb->prepare( "SELECT r.*, e.title FROM {$t( 'registrations' )} r LEFT JOIN {$t( 'events' )} e ON e.id = r.event_id WHERE r.email = %s OR ( r.user_id IS NOT NULL AND r.user_id = %d ) OR r.household_id IN {$in}", $subject['email'], $uid ) );
 			foreach ( $regs as $r ) {
 				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table().
-				$people  = (array) $wpdb->get_results( $wpdb->prepare( "SELECT first_name, last_name FROM {$t( 'registration_people' )} WHERE registration_id = %d", (int) $r->id ) );
+				$people  = (array) $wpdb->get_results( $wpdb->prepare( "SELECT first_name, last_name, answers FROM {$t( 'registration_people' )} WHERE registration_id = %d", (int) $r->id ) );
 				$names   = array_map(
 					function ( $p ) {
 						return chkm_person_name( $p->first_name, $p->last_name );
@@ -516,6 +516,13 @@ function chkm_privacy_export( $email, $page = 1 ) {
 					$people
 				);
 				$answers = json_decode( (string) $r->answers, true );
+				$answers = is_array( $answers ) ? $answers : array();
+				foreach ( $people as $i => $p ) {
+					$own = json_decode( (string) $p->answers, true );
+					if ( is_array( $own ) && $own ) {
+						$answers[ $names[ $i ] ] = $own;
+					}
+				}
 				$items[] = chkm_privacy_item(
 					'registrations',
 					__( 'CheckMate registrations', 'checkmate-checkin' ),
@@ -527,7 +534,7 @@ function chkm_privacy_export( $email, $page = 1 ) {
 						__( 'Phone', 'checkmate-checkin' ) => $r->phone,
 						__( 'Status', 'checkmate-checkin' ) => $r->status,
 						__( 'People', 'checkmate-checkin' ) => implode( ', ', $names ),
-						__( 'Answers', 'checkmate-checkin' ) => is_array( $answers ) && $answers ? wp_json_encode( $answers ) : '',
+						__( 'Answers', 'checkmate-checkin' ) => $answers ? wp_json_encode( $answers ) : '',
 						__( 'Signed up', 'checkmate-checkin' ) => $r->created_at,
 					)
 				);
@@ -763,8 +770,9 @@ function chkm_erase_registrations( array $ids, $people ) {
 	$regs = chkm_table( 'registrations' );
 	// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery -- table names from chkm_table(); $in holds integers only.
 	$wpdb->query( $wpdb->prepare( "UPDATE {$regs} SET contact_name = %s, email = '', phone = '', answers = NULL, user_id = NULL, household_id = NULL WHERE id IN {$in}", $gone ) );
+	$table = chkm_table( 'registration_people' );
+	$wpdb->query( "UPDATE {$table} SET answers = NULL WHERE registration_id IN {$in}" );
 	if ( $people ) {
-		$table = chkm_table( 'registration_people' );
 		$wpdb->query( $wpdb->prepare( "UPDATE {$table} SET first_name = %s, last_name = '', member_id = NULL WHERE registration_id IN {$in}", $gone ) );
 	}
 	// phpcs:enable

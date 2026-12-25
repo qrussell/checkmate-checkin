@@ -38,14 +38,17 @@ function chkm_registration_statuses() {
  * Read an event's questions from the text a coordinator types: one question
  * per line, "Label | type | required | Option A, Option B". Only the label is
  * needed; the type defaults to text. Lines starting with # are skipped.
+ * "each person" with (or instead of) required asks the question once for
+ * every person on the registration, not once for the whole registration.
  *
  * Examples:
  *   T-shirt size | select | required | S, M, L, XL
  *   Allergies or medical notes | textarea
  *   Photo permission | checkbox
+ *   Shoe size | number | required, each person
  *
  * @param string $text Typed definition.
- * @return array<int, array{key: string, label: string, type: string, required: bool, options: string[]}>
+ * @return array<int, array{key: string, label: string, type: string, required: bool, each: bool, options: string[]}>
  */
 function chkm_parse_form_fields( $text ) {
 	$fields = array();
@@ -62,7 +65,9 @@ function chkm_parse_form_fields( $text ) {
 		}
 		$type     = strtolower( $parts[1] ?? '' );
 		$type     = in_array( $type, chkm_form_field_types(), true ) ? $type : 'text';
-		$required = isset( $parts[2] ) && in_array( strtolower( $parts[2] ), array( 'required', 'yes', 'true', '1', '*' ), true );
+		$rules    = array_map( 'trim', explode( ',', strtolower( $parts[2] ?? '' ) ) );
+		$required = (bool) array_intersect( $rules, array( 'required', 'yes', 'true', '1', '*' ) );
+		$each     = (bool) array_intersect( $rules, array( 'each person', 'each child', 'each' ) );
 		$options  = array();
 		if ( 'select' === $type && isset( $parts[3] ) ) {
 			foreach ( explode( ',', $parts[3] ) as $option ) {
@@ -89,6 +94,7 @@ function chkm_parse_form_fields( $text ) {
 			'label'    => mb_substr( $label, 0, 150 ),
 			'type'     => $type,
 			'required' => $required,
+			'each'     => $each,
 			'options'  => $options,
 		);
 		if ( count( $fields ) >= 30 ) {
@@ -108,11 +114,12 @@ function chkm_form_fields_to_text( array $fields ) {
 	$lines = array();
 	foreach ( $fields as $field ) {
 		$parts = array( $field['label'] );
-		if ( 'text' !== $field['type'] || $field['required'] || $field['options'] ) {
+		$each  = ! empty( $field['each'] );
+		if ( 'text' !== $field['type'] || $field['required'] || $each || $field['options'] ) {
 			$parts[] = $field['type'];
 		}
-		if ( $field['required'] || $field['options'] ) {
-			$parts[] = $field['required'] ? 'required' : 'optional';
+		if ( $field['required'] || $each || $field['options'] ) {
+			$parts[] = ( $field['required'] ? 'required' : 'optional' ) . ( $each ? ', each person' : '' );
 		}
 		if ( $field['options'] ) {
 			$parts[] = implode( ', ', $field['options'] );
@@ -131,6 +138,78 @@ function chkm_form_fields_to_text( array $fields ) {
 function chkm_event_form_fields( $event ) {
 	$fields = json_decode( (string) ( $event->form_fields ?? '' ), true );
 	return is_array( $fields ) ? $fields : array();
+}
+
+/**
+ * An event's questions split by who they are for.
+ *
+ * @param array $fields Parsed fields.
+ * @return array{0: array, 1: array} Asked once per registration, and once for each person.
+ */
+function chkm_split_form_fields( array $fields ) {
+	$once = array();
+	$each = array();
+	foreach ( $fields as $field ) {
+		if ( ! empty( $field['each'] ) ) {
+			$each[] = $field;
+		} else {
+			$once[] = $field;
+		}
+	}
+	return array( $once, $each );
+}
+
+/**
+ * A registered person's answer to a question: their own, or else the one
+ * given for the whole registration (also when the question was changed from
+ * one to the other after people signed up).
+ *
+ * @param object $reg    Registration row.
+ * @param object $person Its registration_people row.
+ * @param string $key    Question key.
+ * @return string
+ */
+function chkm_registration_person_answer( $reg, $person, $key ) {
+	foreach ( array( $person, $reg ) as $row ) {
+		$answers = json_decode( (string) ( $row->answers ?? '' ), true );
+		if ( ! is_array( $answers ) || ! isset( $answers[ $key ] ) || ! is_scalar( $answers[ $key ] ) ) {
+			continue;
+		}
+		$value = is_bool( $answers[ $key ] ) ? ( $answers[ $key ] ? __( 'Yes', 'checkmate-checkin' ) : '' ) : (string) $answers[ $key ];
+		if ( '' !== $value ) {
+			return $value;
+		}
+	}
+	return '';
+}
+
+/**
+ * The answers to a question as lines to show for a registration: one line for
+ * the whole registration, or "Name: answer" for each person who gave one.
+ *
+ * @param object $reg Registration row, with people.
+ * @param string $key Question key.
+ * @return string[]
+ */
+function chkm_registration_answer_lines( $reg, $key ) {
+	$people = (array) ( $reg->people ?? array() );
+	$own    = false;
+	foreach ( $people as $person ) {
+		$answers = json_decode( (string) ( $person->answers ?? '' ), true );
+		$own     = $own || ( is_array( $answers ) && isset( $answers[ $key ] ) );
+	}
+	$lines = array();
+	if ( ! $own || 1 === count( $people ) ) {
+		$lines[] = chkm_registration_person_answer( $reg, $people ? reset( $people ) : (object) array(), $key );
+	} else {
+		foreach ( $people as $person ) {
+			$value = chkm_registration_person_answer( $reg, $person, $key );
+			if ( '' !== $value ) {
+				$lines[] = $person->first_name . ': ' . $value;
+			}
+		}
+	}
+	return array_values( array_filter( $lines, 'strlen' ) );
 }
 
 /**
@@ -239,10 +318,13 @@ function chkm_registration_state( $event, $now_utc ) {
  * the caller checks they belong to that household.
  *
  * @param array $post   Submitted form (unslashed): contact_name, email, phone,
- *                      contact_method, people[] (first_name, last_name), members[].
+ *                      contact_method, people[] (first_name, last_name, answers[]), members[],
+ *                      member_answers[] (by member id), answers[].
  * @param array $fields The event's parsed questions.
- * @return array{contact: array, people: array, member_ids: int[], answers: array, errors: string[]}
- *         Errors are keyed by form field; errors for questions are keyed "q_<key>".
+ * @return array{contact: array, people: array, member_ids: int[], member_answers: array, answers: array, errors: string[]}
+ *         Errors are keyed by form field; errors for questions are keyed "q_<key>",
+ *         or "p<row>_<key>" and "m<member id>_<key>" for those asked of each person.
+ *         People carry their own answers when the event asks each person something.
  */
 function chkm_registration_input( array $post, array $fields ) {
 	$errors = array();
@@ -267,30 +349,46 @@ function chkm_registration_input( array $post, array $fields ) {
 		$errors['phone'] = __( 'Enter a mobile number for your confirmation.', 'checkmate-checkin' );
 	}
 
+	list( $once, $each ) = chkm_split_form_fields( $fields );
+
 	$people = array();
-	$rows   = isset( $post['people'] ) && is_array( $post['people'] ) ? $post['people'] : array();
-	foreach ( $rows as $row ) {
+	$rows   = isset( $post['people'] ) && is_array( $post['people'] ) ? array_values( $post['people'] ) : array();
+	foreach ( $rows as $i => $row ) {
 		if ( ! is_array( $row ) ) {
 			continue;
 		}
 		$first = mb_substr( trim( wp_strip_all_tags( (string) ( $row['first_name'] ?? '' ) ) ), 0, 100 );
 		$last  = mb_substr( trim( wp_strip_all_tags( (string) ( $row['last_name'] ?? '' ) ) ), 0, 100 );
-		if ( '' === $first && '' === $last ) {
+		$given = isset( $row['answers'] ) && is_array( $row['answers'] ) ? $row['answers'] : array();
+		if ( '' === $first && '' === $last && ( ! $each || ! array_filter( $given ) ) ) {
 			continue;
 		}
 		if ( '' === $first ) {
 			$errors['people'] = __( 'Enter a first name for each person.', 'checkmate-checkin' );
 			continue;
 		}
-		$people[] = array(
+		$person = array(
 			'first_name' => $first,
 			'last_name'  => $last,
 		);
+		if ( $each ) {
+			list( $person['answers'], $wrong ) = chkm_validate_answers( $each, $given );
+			$errors                           += chkm_prefix_keys( $wrong, 'p' . $i . '_' );
+		}
+		$people[] = $person;
 	}
 
 	$member_ids = array();
 	if ( isset( $post['members'] ) && is_array( $post['members'] ) ) {
 		$member_ids = array_values( array_unique( array_filter( array_map( 'absint', $post['members'] ) ) ) );
+	}
+	$member_answers = array();
+	if ( $each ) {
+		foreach ( $member_ids as $id ) {
+			$given                                = $post['member_answers'][ $id ] ?? array();
+			list( $member_answers[ $id ], $wrong ) = chkm_validate_answers( $each, is_array( $given ) ? $given : array() );
+			$errors                              += chkm_prefix_keys( $wrong, 'm' . $id . '_' );
+		}
 	}
 
 	$total = count( $people ) + count( $member_ids );
@@ -302,19 +400,20 @@ function chkm_registration_input( array $post, array $fields ) {
 		$errors['people'] = sprintf( __( 'One registration can sign up at most %d people.', 'checkmate-checkin' ), CHKM_MAX_PEOPLE_PER_REGISTRATION );
 	}
 
-	list( $answers, $answer_errors ) = chkm_validate_answers( $fields, isset( $post['answers'] ) && is_array( $post['answers'] ) ? $post['answers'] : array() );
+	list( $answers, $answer_errors ) = chkm_validate_answers( $once, isset( $post['answers'] ) && is_array( $post['answers'] ) ? $post['answers'] : array() );
 
 	return array(
-		'contact'    => array(
+		'contact'        => array(
 			'contact_name'   => $name,
 			'email'          => $email,
 			'phone'          => $phone,
 			'contact_method' => $method,
 		),
-		'people'     => $people,
-		'member_ids' => $member_ids,
-		'answers'    => $answers,
-		'errors'     => array_merge( $errors, chkm_prefix_keys( $answer_errors, 'q_' ) ),
+		'people'         => $people,
+		'member_ids'     => $member_ids,
+		'member_answers' => $member_answers,
+		'answers'        => $answers,
+		'errors'         => array_merge( $errors, chkm_prefix_keys( $answer_errors, 'q_' ) ),
 	);
 }
 
@@ -378,7 +477,7 @@ function chkm_with_event_lock( $event_id, callable $callback ) {
  *
  * @param object $event Event row.
  * @param array  $data  contact (from chkm_registration_input()), people (each
- *                      first_name, last_name, optional member_id, member_type),
+ *                      first_name, last_name, optional member_id, member_type, answers),
  *                      answers, optional user_id and household_id.
  * @return array{status: string, id?: int}|false status full when the event has no
  *                      room and no waitlist; false on a database error.
@@ -428,6 +527,7 @@ function chkm_create_registration( $event, array $data ) {
 						'first_name'      => $person['first_name'],
 						'last_name'       => $person['last_name'],
 						'member_type'     => in_array( $person['member_type'] ?? '', chkm_member_types(), true ) ? $person['member_type'] : 'adult',
+						'answers'         => ! empty( $person['answers'] ) ? wp_json_encode( (object) $person['answers'] ) : null,
 						'created_at'      => $now,
 					)
 				);

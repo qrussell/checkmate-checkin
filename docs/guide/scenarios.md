@@ -94,9 +94,9 @@ Families then keep their own details under **My household**: children, birthdays
 
 **Set it up**
 
-1. Add a workspace from the **Vacation Bible School (VBS)** ready-made program, or the **Event registration** type. VBS comes with grade rooms, pickup codes and the questions T-shirt size, photo permission and a friend to be grouped with.
+1. Add a workspace from the **Vacation Bible School (VBS)** ready-made program, or the **Event registration** type. VBS comes with grade rooms, pickup codes and the questions T-shirt size, photo permission and a friend to be grouped with, asked for each child.
 2. Open the activity. Set the real **Starts** and **Ends** dates and the **Capacity**.
-3. Under **Registration**, tick **People can register ahead of time**, and tick the waitlist box if people may wait for a place. Set when **Registration opens** and **closes**, write your **Questions** (one per line, like `T-shirt size | select | required | S, M, L, XL`) and a **Confirmation note**. See [Registration](admins.md#6-registration).
+3. Under **Registration**, tick **People can register ahead of time**, and tick the waitlist box if people may wait for a place. Set when **Registration opens** and **closes**, write your **Questions** (one per line, like `T-shirt size | select | required, each person | S, M, L, XL`) and a **Confirmation note**. See [Registration](admins.md#6-registration).
 4. For a paid event, install the [CheckMate Payments](https://github.com/qrussell/checkmate-payments) add-on and choose the **Payment**: a link to your own payment or giving page (staff tick **Paid** on each registration), or online checkout with a **Price per person**, marked paid on its own. See [Taking payments with CheckMate Payments](payments.md).
 5. Save. Under **Registrations**, copy the **Sign-up link** for your email, bulletin or social media, or put the form on a page of your website with the shortcode shown, such as `[checkmate_register event="2"]`.
 6. For VBS week, switch check-in on: in the ready-made VBS program it is off until then.

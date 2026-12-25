@@ -133,6 +133,11 @@ class ReportsTest extends TestCase {
 		$this->assertSame( 'T-shirt', end( $out[0] ) );
 		$this->assertNotContains( 'Email', $out[0] );
 		$this->assertSame( 'M', end( $out[2] ) );
+
+		// A question asked of each person: their own answer on their own row.
+		$reg->people[0]->answers = json_encode( [ 'size' => 'S' ] );
+		$out                     = chkm_registrations_csv_rows( [ $reg ], [ 'size' => 'T-shirt' ], false, new DateTimeZone( 'UTC' ) );
+		$this->assertSame( [ 'S', 'M' ], [ end( $out[1] ), end( $out[2] ) ] );
 	}
 
 	public function test_overview_csv_has_only_numbers_per_workspace() {

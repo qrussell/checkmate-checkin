@@ -498,6 +498,14 @@ function chkm_handle_door_verify() {
 	}
 	$room  = chkm_door_room( $event );
 	$names = chkm_door_verify( $event, $rows, $room ? (int) $room->id : 0 );
+	if ( isset( $back['chkm_s'] ) ) {
+		// A door code is used up once everyone it stood for is in: back to the staff buttons, ready to scan the next family.
+		$session = chkm_checkin_session_get( $event, $back['chkm_s'] );
+		if ( $session && 'door' === $session['kind'] && ! chkm_checkin_session_scope( $event, $session ) ) {
+			chkm_checkin_session_end( $session['token'] );
+			$back = array();
+		}
+	}
 	chkm_checkin_redirect( $event, $back + array( 'chkm_door_ok' => count( $names ) ) );
 }
 

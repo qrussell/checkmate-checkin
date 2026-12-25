@@ -12,6 +12,7 @@ final class RegistrationTest extends TestCase {
 				'label'    => 'T-shirt size',
 				'type'     => 'select',
 				'required' => true,
+				'each'     => false,
 				'options'  => [ 'S', 'M', 'L' ],
 			],
 			$fields[0]
@@ -136,6 +137,57 @@ final class RegistrationTest extends TestCase {
 		);
 		$this->assertSame( [ 4, 9 ], $input['member_ids'] );
 		$this->assertSame( [ 'size' => 'M' ], $input['answers'] );
+	}
+
+	public function test_questions_for_each_person_are_parsed() {
+		$text   = "Size | select | required, each person | S, M\nAllergies | text | optional, each person\nChurch | text | required";
+		$fields = chkm_parse_form_fields( $text );
+		$this->assertSame( [ true, true, false ], array_column( $fields, 'each' ) );
+		$this->assertSame( [ true, false, true ], array_column( $fields, 'required' ) );
+		$this->assertSame( $text, chkm_form_fields_to_text( $fields ) );
+		$this->assertTrue( chkm_parse_form_fields( 'Size | text | each child' )[0]['each'] );
+		$this->assertFalse( chkm_parse_form_fields( 'Size | text | each child' )[0]['required'] );
+	}
+
+	public function test_each_person_answers_for_themselves() {
+		$fields = chkm_parse_form_fields( "Size | select | required, each person | S, M\nChurch" );
+		$post   = [
+			'contact_name'   => 'Pat Lee',
+			'email'          => 'pat@example.org',
+			'people'         => [
+				2 => [ 'first_name' => 'Ava', 'last_name' => 'Lee', 'answers' => [ 'size' => 'M' ] ],
+				5 => [ 'first_name' => '', 'last_name' => '', 'answers' => [ 'size' => '' ] ],
+				7 => [ 'first_name' => 'Ben', 'last_name' => 'Lee' ],
+			],
+			'members'        => [ '4', '9' ],
+			'member_answers' => [ 4 => [ 'size' => 'S' ], 9 => [ 'size' => 'XXL' ], 12 => [ 'size' => 'M' ] ],
+			'answers'        => [ 'church' => 'First', 'size' => 'M' ],
+		];
+		$input  = chkm_registration_input( $post, $fields );
+		$this->assertSame( [ 'p2_size', 'm9_size' ], array_keys( $input['errors'] ) );
+		$this->assertSame( [ 'size' => 'M' ], $input['people'][0]['answers'] );
+		$this->assertSame( [ 4 => [ 'size' => 'S' ], 9 => [ 'size' => '' ] ], $input['member_answers'] );
+		$this->assertSame( [ 'church' => 'First' ], $input['answers'] );
+
+		// An answer without a name is asked about, not dropped.
+		$input = chkm_registration_input( [ 'people' => [ [ 'answers' => [ 'size' => 'S' ] ] ] ] + $post, $fields );
+		$this->assertArrayHasKey( 'people', $input['errors'] );
+	}
+
+	public function test_answers_are_shown_per_person_or_once() {
+		$ann = (object) [ 'first_name' => 'Ann', 'answers' => '{"size":"S"}' ];
+		$ben = (object) [ 'first_name' => 'Ben', 'answers' => '{"size":"M"}' ];
+		$reg = (object) [ 'answers' => '{"church":"First"}', 'people' => [ $ann, $ben ] ];
+		$this->assertSame( [ 'Ann: S', 'Ben: M' ], chkm_registration_answer_lines( $reg, 'size' ) );
+		$this->assertSame( [ 'First' ], chkm_registration_answer_lines( $reg, 'church' ) );
+		$this->assertSame( [], chkm_registration_answer_lines( $reg, 'nope' ) );
+		$this->assertSame( 'First', chkm_registration_person_answer( $reg, $ben, 'church' ) );
+		$reg->people = [ $ann ];
+		$this->assertSame( [ 'S' ], chkm_registration_answer_lines( $reg, 'size' ) );
+
+		// Signed up before the question was asked of each person.
+		$old = (object) [ 'answers' => '{"size":"M"}', 'people' => [ (object) [ 'first_name' => 'Ann' ], (object) [ 'first_name' => 'Ben' ] ] ];
+		$this->assertSame( [ 'M' ], chkm_registration_answer_lines( $old, 'size' ) );
 	}
 
 	public function test_registration_input_errors() {

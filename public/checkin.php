@@ -1694,6 +1694,8 @@ function chkm_render_checkin( $event ) {
 	}
 	if ( $asked && '' === $end ) {
 		echo '<p class="chkm-alert" role="alert">' . esc_html__( 'That code has timed out. Please type it again.', 'checkmate-checkin' ) . '</p>';
+	} elseif ( chkm_is_attendant( $event ) ) {
+		chkm_render_door_done_notice();
 	}
 	chkm_render_checkin_home( $event, $stash['post'] );
 }

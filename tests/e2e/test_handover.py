@@ -123,6 +123,8 @@ def test_lobby_kiosk_qr_then_door_scan_of_the_parents_phone(visitor, fx):
     door.submit(form.locator('button[type=submit]'))
     door.submit(page.get_by_role('button', name='Verify and let in').first)
     assert door_status('Kai Kiosk')['door_status'] == 'verified'
+    assert '1 child verified at the door.' in door.text()
+    assert 'timed out' not in door.text(), 'the used-up code is not an error'
 
     # The same code no longer works: a photo of it can't let anyone in again.
     page = door.go('/checkmate/app/?s=checkin&event=%d&mode=serve' % fx['sunday'])
