@@ -1,19 +1,53 @@
 {
-  "slug": "checkmate-checkin",
-  "name": "CheckMate",
-  "repo": "",
-  "free_from": "2026-12-19",
-  "free_until": "",
-  "free_expires": "",
-  "paid_expires": "",
-  "sites": 1,
-  "buy_url": "",
-  "woo_product_id": 0,
-  "updates_from": "github",
-  "updates_url": "",
-  "unlicensed": "update",
-  "betas": "beta_sites",
-  "plans": {
-    "free": { "name": "Free", "includes": ["updates"] }
-  }
+    "slug": "checkmate-checkin",
+    "name": "CheckMate",
+    "repo": "qrussell/checkmate-checkin",
+    "free_from": "2026-12-19",
+    "free_until": "",
+    "free_expires": "",
+    "paid_expires": "",
+    "sites": 1,
+    "buy_url": "",
+    "woo_product_id": 0,
+    "price": "",
+    "updates_from": "github",
+    "updates_url": "",
+    "unlicensed": "update",
+    "betas": "beta_sites",
+    "features": "full",
+    "free_features": [],
+    "trial_days": 0,
+    "grace_days": 0,
+    "ended": "same",
+    "addon_of": "",
+    "usage_terms": "",
+    "signed": "off",
+    "multisite": "network",
+    "plans": {
+        "free": {
+            "name": "Free",
+            "term": "",
+            "sites": 1,
+            "includes": [
+                "updates"
+            ],
+            "woo_product_id": 0,
+            "price": ""
+        }
+    },
+    "client": {
+        "servers": [
+            "https://cielocloud.org/wp-json/cielo-licenses/v1/"
+        ],
+        "public_keys": {
+            "ad7c779d16052891": "kv+yfLcH4J87JrApT/Ste+F0Pm9VWXchmKSSoe7lWWM="
+        },
+        "get_url": "",
+        "free_button": true,
+        "buy_button": false,
+        "local_mode": "full",
+        "premium_features": [],
+        "premium_off": "",
+        "closed_off": ""
+    }
 }
