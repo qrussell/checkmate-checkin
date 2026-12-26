@@ -6,7 +6,7 @@ For coordinators, staff and check-in volunteers. You use the CheckMate app on yo
 
 ## Your app
 
-Open the app at `your-site/checkmate/app/` (your admin may have given it a shorter address) and sign in. Add it to your home screen so it opens like an app: see [Add the app to your phone](families.md#add-the-app-to-your-phone).
+Open the app at `your-site/checkmate/app/` (your admin may have given it a shorter address) and sign in. You see children's details and alerts, so turn on **two-step sign-in** under **Account** → **Ways to sign in**: after your password, Google or emailed code, you also type a code from an authenticator app on your phone. Your organization may require it, and then you set it up at your next sign-in. Keep your backup codes somewhere safe away from your phone. Add it to your home screen so it opens like an app: see [Add the app to your phone](families.md#add-the-app-to-your-phone).
 
 <img src="images/staff-app-home.png" alt="The app's home screen for a coordinator, with three workspace tiles and the activities open for check-in" width="300">
 

@@ -273,8 +273,8 @@ function chkm_email_code_complete( $token ) {
 		if ( get_user_meta( $user->ID, 'chkm_pending', true ) && array( 'chkm_member' ) === array_values( $user->roles ) ) {
 			$user->set_role( '' ); // Made before approvals held the role back: it comes with the approval.
 		}
-		chkm_sign_user_in( $user );
 		chkm_log( 'signed_in_by_code', null, 'user', $user->ID );
+		chkm_sign_user_in( $user, true, '' !== $flow['invite'] ? chkm_account_url( array( 'chkm_invite' => $flow['invite'] ) ) : chkm_safe_return( $flow['redirect'] ) );
 		return array( 'signin', (int) $user->ID );
 	}
 	if ( 'create' !== $outcome ) {

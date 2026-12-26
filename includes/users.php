@@ -403,6 +403,19 @@ function chkm_describe_user_log( $action, array $details ) {
 			return __( 'Google sign-in linked.', 'checkmate-checkin' );
 		case 'login_unlinked':
 			return __( 'Google sign-in unlinked.', 'checkmate-checkin' );
+		case 'two_step_on':
+			return __( 'Two-step sign-in turned on.', 'checkmate-checkin' );
+		case 'two_step_off':
+			return 'admin' === ( $details['by'] ?? '' ) ? __( 'Two-step sign-in turned off by a site admin.', 'checkmate-checkin' ) : __( 'Two-step sign-in turned off.', 'checkmate-checkin' );
+		case 'two_step_codes':
+			return __( 'New backup codes made.', 'checkmate-checkin' );
+		case 'two_step_backup_used':
+			/* translators: %d: backup codes left */
+			return sprintf( __( 'Signed in with a backup code (%d left).', 'checkmate-checkin' ), (int) ( $details['left'] ?? 0 ) );
+		case 'two_step_failed':
+			return __( 'Too many wrong two-step codes at sign-in.', 'checkmate-checkin' );
+		case 'google_refused_two_step':
+			return __( 'Google sign-in refused: this account signs in with its password and the site\'s two-step plugin.', 'checkmate-checkin' );
 		case 'pickups_linked':
 			return __( 'Linked to households that listed this email for pickup.', 'checkmate-checkin' );
 		case 'org_admin_added':

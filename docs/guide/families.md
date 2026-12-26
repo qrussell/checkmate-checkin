@@ -14,7 +14,7 @@ Every QR code (check-in, sign-up and sign-in) opens a page with two tabs at the 
 - **Sign in**: type your email and tap **Email me a sign-in code**, the same way. Or tap **Continue with Google** (if your organization turned it on), or open **Sign in with a password** if you set one. If you already have an account with the same Gmail address, Google signs you straight into it. With another email address, CheckMate emails you a link the first time to make sure the account is yours; after that, Google signs you in directly.
 <img src="images/member-email-code.png" alt="Check your email: type the 6-digit code we sent, or tap the link in the email" width="300">
 
-- Later, under **Account**, you can **set a password** or **link Google**, so you can sign in either way.
+- Later, under **Account**, you can **set a password** or **link Google**, so you can sign in either way, and turn on **two-step sign-in**: you then also type a code from an authenticator app on your phone, so a stolen password or Google account is not enough to get in.
 - Once you are signed in, the account page starts with a big green **Open the app to check in** button and the activities open right now, so you are one tap from checking in. While your children are checked in, their pickup code shows there too.
 
 <img src="images/member-account-start.png" alt="The account page: Open the app to check in, the activities open now, and today's pickup code" width="300">

@@ -156,6 +156,7 @@ require_once dirname( __DIR__ ) . '/includes/people.php';
 require_once dirname( __DIR__ ) . '/includes/accounts.php';
 require_once dirname( __DIR__ ) . '/includes/page-cache.php';
 require_once dirname( __DIR__ ) . '/includes/email-code.php';
+require_once dirname( __DIR__ ) . '/includes/two-factor.php';
 require_once dirname( __DIR__ ) . '/includes/users.php';
 require_once dirname( __DIR__ ) . '/includes/coparents.php';
 require_once dirname( __DIR__ ) . '/includes/stations.php';
