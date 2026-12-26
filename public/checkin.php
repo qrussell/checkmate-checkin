@@ -2488,10 +2488,10 @@ function chkm_render_handover_choice( $household_id, $typed, $required, $people 
 				<?php
 				$names = array();
 				foreach ( $adults['blocked'] as $adult ) {
-					$names[] = $adult->name . ( '' !== (string) $adult->relationship ? ' (' . $adult->relationship . ')' : '' );
+					$names[] = chkm_restriction_label( $adult );
 				}
 				/* translators: %s: names */
-				echo esc_html( sprintf( __( 'Not allowed to pick up: %s', 'checkmate-checkin' ), implode( ', ', $names ) ) );
+				echo esc_html( sprintf( __( 'Not allowed to pick up: %s', 'checkmate-checkin' ), implode( '; ', $names ) ) );
 				?>
 			</p>
 		<?php endif; ?>
@@ -3157,10 +3157,10 @@ function chkm_render_checkin_roster( $event ) {
 							<?php
 							$names = array();
 							foreach ( $blocked[ $hid ] as $adult ) {
-								$names[] = $adult->name . ( '' !== $adult->relationship ? ' (' . $adult->relationship . ')' : '' );
+								$names[] = chkm_restriction_label( $adult );
 							}
 							/* translators: %s: names */
-							echo esc_html( sprintf( __( 'Not allowed to pick up: %s', 'checkmate-checkin' ), implode( ', ', $names ) ) );
+							echo esc_html( sprintf( __( 'Not allowed to pick up: %s', 'checkmate-checkin' ), implode( '; ', $names ) ) );
 							?>
 						</p>
 					<?php endif; ?>
@@ -3429,7 +3429,7 @@ function chkm_render_staff_checkout( $event ) {
 								<p class="chkm-alert" role="alert">
 									<?php
 									/* translators: %s: names */
-									echo esc_html( sprintf( __( 'Not allowed to pick up: %s', 'checkmate-checkin' ), implode( ', ', $blocked ) ) );
+									echo esc_html( sprintf( __( 'Not allowed to pick up: %s', 'checkmate-checkin' ), implode( '; ', chkm_restriction_labels( $hid ) ) ) );
 									?>
 								</p>
 							<?php endif; ?>
@@ -3605,15 +3605,8 @@ function chkm_handle_household() {
 			$done( $id ? 'adult_added' : 'need_name' );
 			break;
 		case 'add_blocked':
-			$id = chkm_add_authorized_adult(
-				$household->id,
-				array(
-					'name'         => (string) ( $post['name'] ?? '' ),
-					'relationship' => (string) ( $post['relationship'] ?? '' ),
-					'blocked'      => true,
-				)
-			);
-			$done( $id ? 'adult_added' : 'need_name' );
+			$id = chkm_request_restriction( (int) $household->id, (string) ( $post['name'] ?? '' ), (string) ( $post['relationship'] ?? '' ), (string) ( $post['block_note'] ?? '' ) );
+			$done( $id ? 'restriction_asked' : 'need_name' );
 			break;
 		case 'remove_adult':
 			$adult_id = absint( $post['adult_id'] ?? 0 );
@@ -3621,6 +3614,15 @@ function chkm_handle_household() {
 				if ( (int) $row->id === $adult_id ) {
 					$done( 'none' ); // Co-parents are removed with remove_parent, by the owner.
 				}
+			}
+			$adult = chkm_get_authorized_adult( $adult_id );
+			if ( $adult && (int) $adult->household_id === (int) $household->id && ! empty( $adult->blocked ) ) {
+				// Restrictions belong to staff: a parent may only withdraw their own request.
+				if ( ! chkm_may_withdraw_restriction( $adult, $user->ID ) ) {
+					$done( 'restriction_staff' );
+				}
+				chkm_remove_restriction( $adult, 'restriction_withdrawn' );
+				$done( 'restriction_withdrawn' );
 			}
 			chkm_remove_authorized_adult( $household->id, $adult_id );
 			$done( 'adult_removed' );
@@ -3688,6 +3690,9 @@ function chkm_render_household_manager( $return_url ) {
 		'member_removed'   => __( 'Removed from your household.', 'checkmate-checkin' ),
 		'adult_added'      => __( 'Added. Staff will see this person as allowed to pick up your children.', 'checkmate-checkin' ),
 		'adult_removed'    => __( 'Removed.', 'checkmate-checkin' ),
+		'restriction_asked'     => __( 'Added. Staff will not hand your children to this person, and a coordinator will review it. Your household\'s other parents and the coordinators were told.', 'checkmate-checkin' ),
+		'restriction_withdrawn' => __( 'Withdrawn. Your household\'s other parents and the coordinators were told.', 'checkmate-checkin' ),
+		'restriction_staff'     => __( 'Only a coordinator can take someone off this list. Ask them at the welcome desk.', 'checkmate-checkin' ),
 		'need_name'        => __( 'Enter a name.', 'checkmate-checkin' ),
 		'bad_birthdate'    => __( 'Nothing was saved: choose the month, day and year of the date of birth (a date that has passed), or leave all three empty.', 'checkmate-checkin' ),
 		'photo_saved'      => __( 'Photo saved.', 'checkmate-checkin' ),
@@ -3848,7 +3853,7 @@ function chkm_render_household_manager( $return_url ) {
 	</section>
 
 	<section class="chkm-panel chkm-panel-warn">
-	<?php chkm_heading_hint( __( 'Not allowed to pick up', 'checkmate-checkin' ), __( 'For a custody order or anyone else who must never collect your children. Staff see a warning at check-out and must check the ID of whoever picks up.', 'checkmate-checkin' ) ); ?>
+	<?php chkm_heading_hint( __( 'Not allowed to pick up', 'checkmate-checkin' ), __( 'For a custody order or anyone else who must never collect your children. Staff will not hand your children to them. A coordinator reviews each name, your household\'s other parents are told, and only a coordinator can take a name off.', 'checkmate-checkin' ) ); ?>
 	<?php if ( $blocked ) : ?>
 		<ul class="chkm-adults chkm-blocked">
 			<?php foreach ( $blocked as $adult ) : ?>
@@ -3856,11 +3861,14 @@ function chkm_render_household_manager( $return_url ) {
 					<span>
 						<strong><?php echo esc_html( $adult->name ); ?></strong>
 						<?php echo esc_html( $adult->relationship ); ?>
+						<small class="chkm-hint"><?php echo chkm_restriction_confirmed( $adult ) ? esc_html__( 'Confirmed by a coordinator', 'checkmate-checkin' ) : esc_html__( 'Waiting for a coordinator to review', 'checkmate-checkin' ); ?></small>
 					</span>
-					<?php $form( 'remove_adult', 'chkm-inline' ); ?>
-						<input type="hidden" name="adult_id" value="<?php echo esc_attr( (string) $adult->id ); ?>">
-						<button type="submit" class="chkm-small-button chkm-danger"><?php esc_html_e( 'Remove', 'checkmate-checkin' ); ?></button>
-					</form>
+					<?php if ( chkm_may_withdraw_restriction( $adult, get_current_user_id() ) ) : ?>
+						<?php $form( 'remove_adult', 'chkm-inline' ); ?>
+							<input type="hidden" name="adult_id" value="<?php echo esc_attr( (string) $adult->id ); ?>">
+							<button type="submit" class="chkm-small-button chkm-danger"><?php esc_html_e( 'Withdraw', 'checkmate-checkin' ); ?></button>
+						</form>
+					<?php endif; ?>
 					<?php chkm_render_photo_form( 'adult', $adult, $adult->name, $return_url ); ?>
 				</li>
 			<?php endforeach; ?>
@@ -3870,7 +3878,8 @@ function chkm_render_household_manager( $return_url ) {
 		<summary><?php esc_html_e( '+ Add someone who may not pick up', 'checkmate-checkin' ); ?></summary>
 		<?php $form( 'add_blocked' ); ?>
 			<label><span><?php esc_html_e( 'Full name', 'checkmate-checkin' ); ?></span><input type="text" name="name" required></label>
-			<label><span><?php esc_html_e( 'Note for staff (optional)', 'checkmate-checkin' ); ?></span><input type="text" name="relationship" placeholder="<?php esc_attr_e( 'Court order, call 911…', 'checkmate-checkin' ); ?>"></label>
+			<label><span><?php esc_html_e( 'Relationship (optional)', 'checkmate-checkin' ); ?></span><input type="text" name="relationship" placeholder="<?php esc_attr_e( 'Uncle, former partner…', 'checkmate-checkin' ); ?>"></label>
+			<label><span><?php esc_html_e( 'Why, for the coordinator', 'checkmate-checkin' ); ?></span><input type="text" name="block_note" maxlength="255" placeholder="<?php esc_attr_e( 'Court order of March 3, copy given to the office', 'checkmate-checkin' ); ?>"></label>
 			<button type="submit" class="chkm-button"><?php esc_html_e( 'Add', 'checkmate-checkin' ); ?></button>
 		</form>
 	</details>

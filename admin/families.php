@@ -172,9 +172,12 @@ function chkm_render_workspace_families_tab( $ws ) {
 				$parents = $grown;
 			}
 			$pickups = array();
+			$blocked = array();
 			foreach ( $adults as $adult ) {
 				if ( empty( $adult->co_parent ) && empty( $adult->blocked ) && '' !== $adult->name ) {
 					$pickups[] = $adult;
+				} elseif ( ! empty( $adult->blocked ) ) {
+					$blocked[] = $adult;
 				}
 			}
 			?>
@@ -188,6 +191,7 @@ function chkm_render_workspace_families_tab( $ws ) {
 				</td>
 				<td><?php echo $parents ? esc_html( implode( ', ', $parents ) ) : '&mdash;'; ?>
 					<?php chkm_render_family_pickup_list( $pickups, $ws_id ); ?>
+					<?php chkm_render_family_restrictions( $blocked, $ws_id ); ?>
 				</td>
 				<td><?php echo $children ? esc_html( implode( ', ', $children ) ) : '&mdash;'; ?>
 					<?php if ( $alerts ) : ?>

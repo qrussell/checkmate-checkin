@@ -737,7 +737,8 @@ function chkm_get_authorized_adults( $household_id ) {
  *
  * @param int   $household_id Household id.
  * @param array $data         name, phone, relationship, optional user_id, and
- *                            blocked: someone who must NOT pick the children up.
+ *                            blocked: someone who must NOT pick the children up,
+ *                            with block_note (why).
  *                            email: for someone with no account yet, linked
  *                            when they make one (chkm_link_pending_pickups()).
  * @return int|false New id.
@@ -758,6 +759,7 @@ function chkm_add_authorized_adult( $household_id, array $data ) {
 			'phone'        => chkm_normalize_phone( $data['phone'] ?? '' ),
 			'relationship' => mb_substr( sanitize_text_field( $data['relationship'] ?? '' ), 0, 100 ),
 			'blocked'      => empty( $data['blocked'] ) ? 0 : 1,
+			'block_note'   => empty( $data['blocked'] ) ? '' : mb_substr( sanitize_text_field( $data['block_note'] ?? '' ), 0, 255 ),
 			'added_by'     => get_current_user_id() ? get_current_user_id() : null,
 			'created_at'   => current_time( 'mysql', true ),
 		)

@@ -112,6 +112,18 @@ function chkm_handle_admin_household() {
 			$done( $id, chkm_admin_save_members_table( $id, is_array( $post['members'] ?? null ) ? $post['members'] : array() ) );
 			break;
 		case 'add_adult':
+			if ( ! empty( $post['blocked'] ) ) {
+				// Added by a site admin: confirmed at once, logged and told.
+				$new = chkm_add_confirmed_restriction(
+					$id,
+					array(
+						'name'         => (string) ( $post['name'] ?? '' ),
+						'relationship' => (string) ( $post['relationship'] ?? '' ),
+						'note'         => (string) ( $post['block_note'] ?? '' ),
+					)
+				);
+				$done( $id, $new ? 'adult_added' : 'need_name' );
+			}
 			$email   = sanitize_email( (string) ( $post['email'] ?? '' ) );
 			$account = '' !== $email ? get_user_by( 'email', $email ) : false;
 			$new     = chkm_add_authorized_adult(
@@ -131,6 +143,11 @@ function chkm_handle_admin_household() {
 			$done( $id, '' !== $email && ! $account ? 'adult_no_account' : 'adult_added' );
 			break;
 		case 'remove_adult':
+			$adult = chkm_get_authorized_adult( absint( $post['adult_id'] ?? 0 ) );
+			if ( $adult && (int) $adult->household_id === $id && ! empty( $adult->blocked ) ) {
+				chkm_remove_restriction( $adult, 'restriction_removed' );
+				$done( $id, 'adult_removed' );
+			}
 			chkm_remove_authorized_adult( $id, absint( $post['adult_id'] ?? 0 ) );
 			$done( $id, 'adult_removed' );
 			break;
@@ -519,7 +536,11 @@ function chkm_render_household_edit( $household, $notice ) {
 				<td>
 					<?php
 					if ( ! empty( $adult->blocked ) ) {
-						echo '<strong class="chkm-danger">' . esc_html__( 'Not allowed to pick up', 'checkmate-checkin' ) . '</strong>';
+						echo '<strong class="chkm-danger">' . esc_html__( 'Not allowed to pick up', 'checkmate-checkin' ) . '</strong> ';
+						echo esc_html( chkm_restriction_confirmed( $adult ) ? __( '(confirmed)', 'checkmate-checkin' ) : __( '(asked by the family, not reviewed yet)', 'checkmate-checkin' ) );
+						if ( '' !== (string) $adult->block_note ) {
+							echo '<br>' . esc_html( (string) $adult->block_note );
+						}
 					} elseif ( $account ) {
 						echo esc_html( $account->user_email );
 						if ( ! empty( $adult->co_parent ) ) {
@@ -547,7 +568,8 @@ function chkm_render_household_edit( $household, $notice ) {
 			<td><input type="text" name="relationship" form="<?php echo esc_attr( $adult_id ); ?>" placeholder="<?php esc_attr_e( 'Grandparent', 'checkmate-checkin' ); ?>"></td>
 			<td><input type="tel" name="phone" form="<?php echo esc_attr( $adult_id ); ?>"></td>
 			<td><input type="email" name="email" form="<?php echo esc_attr( $adult_id ); ?>" placeholder="<?php esc_attr_e( 'Account email (optional)', 'checkmate-checkin' ); ?>">
-				<label><input type="checkbox" name="blocked" value="1" form="<?php echo esc_attr( $adult_id ); ?>"> <?php esc_html_e( 'Not allowed to pick up', 'checkmate-checkin' ); ?></label></td>
+				<label><input type="checkbox" name="blocked" value="1" form="<?php echo esc_attr( $adult_id ); ?>"> <?php esc_html_e( 'Not allowed to pick up', 'checkmate-checkin' ); ?></label>
+				<input type="text" name="block_note" maxlength="255" form="<?php echo esc_attr( $adult_id ); ?>" placeholder="<?php esc_attr_e( 'Why (court order…)', 'checkmate-checkin' ); ?>"></td>
 			<td>
 				<?php chkm_admin_household_form( 'add_adult', $id, 'chkm-inline-form', $adult_id ); ?>
 					<button type="submit" class="button button-small"><?php esc_html_e( 'Add', 'checkmate-checkin' ); ?></button>
