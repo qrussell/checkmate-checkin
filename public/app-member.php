@@ -203,7 +203,7 @@ function chkm_family_actions( $household, array $today ) {
 		}
 	}
 	$kids = array_filter(
-		chkm_get_household_members( (int) $household->id ),
+		chkm_get_household_members( (int) $household->id, true ),
 		function ( $m ) {
 			return 'child' === $m->member_type;
 		}
@@ -308,7 +308,7 @@ function chkm_needs_household_setup() {
 		return false;
 	}
 	$household = chkm_get_household_for_user( $user_id );
-	return ! $household || ! chkm_get_household_members( (int) $household->id );
+	return ! $household || ! chkm_get_household_members( (int) $household->id, true );
 }
 
 /**

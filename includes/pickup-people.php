@@ -108,6 +108,21 @@ function chkm_checkin_pickup_people( $checkin, array $shares = array() ) {
 	) : array();
 	$out    = chkm_household_handover_adults( $hid, $shares );
 	$pickup = array();
+	// A child who lives in two households: the other household's parents may pick up too.
+	$member = ! empty( $checkin->member_id ) && function_exists( 'chkm_member_second_homes' ) ? chkm_get_member( (int) $checkin->member_id ) : null;
+	if ( $member ) {
+		$homes  = array_merge( array( (int) $member->household_id ), chkm_member_second_homes( (int) $member->id ) );
+		$listed = array_map( 'strtolower', array_map( 'trim', wp_list_pluck( array_merge( $out['parents'], $out['blocked'] ), 'name' ) ) );
+		foreach ( array_diff( $homes, array( $hid ) ) as $other ) {
+			foreach ( chkm_household_handover_adults( (int) $other )['parents'] as $parent ) {
+				$key = strtolower( trim( (string) $parent->name ) );
+				if ( '' !== $key && ! in_array( $key, $listed, true ) && '' === chkm_blocked_name_match( (string) $parent->name, wp_list_pluck( $out['blocked'], 'name' ) ) ) {
+					$listed[]         = $key;
+					$out['parents'][] = $parent;
+				}
+			}
+		}
+	}
 
 	$out['ask'] = array();
 	foreach ( $out['pickup'] as $adult ) {

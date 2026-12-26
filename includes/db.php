@@ -121,7 +121,8 @@
  * week's Who's here starts empty. Members carry alerts (allergy, medical:
  * shown at stations and printed on labels) apart from notes (private to
  * staff who may see medical notes, never printed). An authorized_adults row
- * with blocked set is someone who must not pick the children up.
+ * with blocked set is someone who must not pick the children up (block_state
+ * confirmed once staff reviewed it; see includes/pickup-restrictions.php).
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -129,7 +130,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** Bump when the schema below changes; chkm_maybe_upgrade() then runs dbDelta. */
-define( 'CHKM_DB_VERSION', '34' );
+define( 'CHKM_DB_VERSION', '35' );
 
 /** Option that holds the id of the organization new events belong to by default. */
 define( 'CHKM_DEFAULT_ORG_OPTION', 'chkm_default_organization_id' );
@@ -147,7 +148,7 @@ function chkm_table( $name ) {
 
 /** Table short names, in creation order. */
 function chkm_table_names() {
-	return array( 'organizations', 'organization_people', 'user_logins', 'invites', 'access_grants', 'stations', 'workspaces', 'workspace_roles', 'workspace_people', 'audit_log', 'households', 'members', 'authorized_adults', 'household_workspaces', 'events', 'attendance', 'slips', 'registrations', 'registration_people', 'rooms', 'room_staff', 'positions', 'assignments', 'blockouts', 'alerts', 'alert_recipients', 'conversations', 'conversation_messages', 'broadcasts', 'headcounts', 'followups', 'clearances', 'lessons', 'child_notes', 'sync_links', 'pickup_shares', 'text_numbers' );
+	return array( 'organizations', 'organization_people', 'user_logins', 'invites', 'access_grants', 'stations', 'workspaces', 'workspace_roles', 'workspace_people', 'audit_log', 'households', 'members', 'authorized_adults', 'household_workspaces', 'events', 'attendance', 'slips', 'registrations', 'registration_people', 'rooms', 'room_staff', 'positions', 'assignments', 'blockouts', 'alerts', 'alert_recipients', 'conversations', 'conversation_messages', 'broadcasts', 'headcounts', 'followups', 'clearances', 'lessons', 'child_notes', 'sync_links', 'pickup_shares', 'text_numbers', 'member_homes' );
 }
 
 /**
@@ -301,6 +302,7 @@ function chkm_schema( $prefix, $collate ) {
   workspace_id bigint(20) unsigned NOT NULL,
   household_id bigint(20) unsigned DEFAULT NULL,
   role_key varchar(40) NOT NULL,
+  member_ids varchar(255) NOT NULL DEFAULT '',
   invited_by bigint(20) unsigned DEFAULT NULL,
   created_at datetime NOT NULL,
   expires_at datetime NOT NULL,
@@ -358,6 +360,10 @@ function chkm_schema( $prefix, $collate ) {
   relationship varchar(100) NOT NULL DEFAULT '',
   co_parent tinyint(1) NOT NULL DEFAULT 0,
   blocked tinyint(1) NOT NULL DEFAULT 0,
+  block_state varchar(10) NOT NULL DEFAULT '',
+  block_note varchar(255) NOT NULL DEFAULT '',
+  block_reviewed_by bigint(20) unsigned DEFAULT NULL,
+  block_reviewed_at datetime DEFAULT NULL,
   photo varchar(64) NOT NULL DEFAULT '',
   verified_ws text DEFAULT NULL,
   added_by bigint(20) unsigned DEFAULT NULL,
@@ -800,6 +806,16 @@ function chkm_schema( $prefix, $collate ) {
   day date DEFAULT NULL,
   day_count smallint(5) unsigned NOT NULL DEFAULT 0,
   PRIMARY KEY  (phone)
+) {$collate};",
+		"CREATE TABLE {$t}member_homes (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  member_id bigint(20) unsigned NOT NULL,
+  household_id bigint(20) unsigned NOT NULL,
+  added_by bigint(20) unsigned DEFAULT NULL,
+  created_at datetime NOT NULL,
+  PRIMARY KEY  (id),
+  UNIQUE KEY member_household (member_id,household_id),
+  KEY household_id (household_id)
 ) {$collate};",
 	);
 }

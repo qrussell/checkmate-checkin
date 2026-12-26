@@ -37,7 +37,7 @@ function chkm_registration_account() {
 	return array(
 		'user'      => $user,
 		'household' => $household,
-		'members'   => $household ? chkm_get_household_members( $household->id ) : array(),
+		'members'   => $household ? chkm_get_household_members( $household->id, true ) : array(),
 	);
 }
 

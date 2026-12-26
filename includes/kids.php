@@ -615,16 +615,31 @@ function chkm_assign_rooms( $event, array &$people, array $open ) {
 }
 
 /**
- * Names not allowed to pick up a household's children.
+ * Names not allowed to pick up a household's children: its own list and
+ * those of the households it shares children with (includes/second-homes.php).
  *
  * @param int $household_id Household id.
  * @return string[]
  */
 function chkm_blocked_pickup_names( $household_id ) {
+	return wp_list_pluck( chkm_blocked_pickup_rows( $household_id ), 'name' );
+}
+
+/**
+ * The "Not allowed to pick up" rows that apply to a household's children:
+ * its own and those of the households it shares children with.
+ *
+ * @param int $household_id Household id.
+ * @return object[] authorized_adults rows.
+ */
+function chkm_blocked_pickup_rows( $household_id ) {
 	$out = array();
-	foreach ( $household_id ? chkm_get_authorized_adults( (int) $household_id ) : array() as $row ) {
-		if ( ! empty( $row->blocked ) ) {
-			$out[] = (string) $row->name;
+	$ids = $household_id ? array_merge( array( (int) $household_id ), function_exists( 'chkm_linked_household_ids' ) ? chkm_linked_household_ids( (int) $household_id ) : array() ) : array();
+	foreach ( $ids as $hid ) {
+		foreach ( chkm_get_authorized_adults( $hid ) as $row ) {
+			if ( ! empty( $row->blocked ) ) {
+				$out[] = $row;
+			}
 		}
 	}
 	return $out;

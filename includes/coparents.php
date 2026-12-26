@@ -383,6 +383,9 @@ function chkm_join_household( $invite, $user_id ) {
  * @return string Account page message key.
  */
 function chkm_accept_any_invite( $invite, $user_id ) {
+	if ( ! empty( $invite->household_id ) && CHKM_SECOND_HOME_INVITE === (string) $invite->role_key ) {
+		return chkm_join_second_home( $invite, $user_id );
+	}
 	if ( ! empty( $invite->household_id ) ) {
 		return chkm_join_household( $invite, $user_id );
 	}

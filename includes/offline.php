@@ -318,7 +318,10 @@ function chkm_offline_pickup_names( array $households, array $members, $workspac
 		}
 	}
 	foreach ( $out as $id => $lists ) {
-		$out[ $id ]['may'] = array_values(
+		// Restrictions of households that share children with this one apply too.
+		$lists['blocked']      = array_values( array_unique( array_merge( $lists['blocked'], chkm_blocked_pickup_names( $id ) ) ) );
+		$out[ $id ]['blocked'] = $lists['blocked'];
+		$out[ $id ]['may']     = array_values(
 			array_filter(
 				array_unique( $lists['may'] ),
 				function ( $name ) use ( $lists ) {
