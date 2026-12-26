@@ -33,7 +33,7 @@ This document explains the structure. [Who sees what](AUDIENCES.md) shows each a
 - **Private by membership.** A workspace's people, registrations, check-ins and notes are visible only to its members, as their roles allow, and that includes site administrators. Oversight sees a workspace's name, owner and status, and looking inside takes a logged, owner-notified emergency step.
 - **The server decides.** Every request checks the person's permissions on the server. The app hides what a person cannot use, but hiding is never the protection.
 - **One app page.** A single installable page shows each person only the screens their permissions allow. Workspace owners and admins never need wp-admin: the app shows the same screens and checks for their workspaces (Dashboard, Settings, People, Roles, Rooms, Log) and activities (setup, QR codes, registrations, volunteer schedule, CSV downloads), and overseers approve drafts there. Administrators and CheckMate Managers manage accounts on the app's Users screen (approve, lock, password reset; access levels for Administrators only), which shows which workspaces a person belongs to but never what is inside them. Only site-level oversight (suspend, transfer, emergency access, templates, the site-wide Reports) stays in wp-admin.
-- **Children are protected by default.** Kids' check-out needs a pickup code, a signed-in parent or authorized adult, or staff. A family code alone never releases a child.
+- **Children are protected by default.** Kids' check-out needs a pickup code with a verified name, a signed-in parent, or staff who checked a photo ID, and by default staff complete it. A family code alone never releases a child.
 
 ## How the parts nest
 
@@ -467,6 +467,19 @@ Built for 0.1.0-beta.18 to 0.1.0-beta.20, after comparing CheckMate with KidChec
 - **Add-ons.** Features only some sites need ship as separate plugins built on the add-on API (`includes/addons.php`, [ADDON-API.md](ADDON-API.md)). Core fires `chkm_loaded`; an add-on calls `chkm_register_addon()` with the CheckMate and API versions it needs and stays off, with a notice, when they don't match.
 - **Planning Center and Breeze sync** (option `chkm_sync_settings`, table `sync_links`): a daily task brings active people in, grouped by household, adding new people and filling blanks without overwriting what families changed. Breeze can also receive check-ins hourly for paired activities; Planning Center's Check-Ins API does not accept them.
 - **Add to calendar.** A registration's link serves an `.ics` file, with Google Calendar and Outlook.com links beside it.
+
+## Pickup, custody and sign-in
+
+Named pickup codes and verified names are in 0.1.0-beta.25; the rest arrives with the next preview.
+
+- **Verified names.** A pickup code works only with the name of a parent or household adult, someone a parent shared a code with, or someone on the pickup list whom a coordinator verified. Without the code, staff check a photo ID and the check-out records it.
+- **Shared codes** (table `pickup_shares`): a parent gives a person their own code by name. It stops working at check-out, at the end of the day or on **Stop sharing**.
+- **Staff complete check-out** (`events.checkout_by`, the default with secure check-out). The parent's phone gets a one-time `OUT-` pass, valid for 30 minutes; the staff scan checks the children out under both names.
+- **Wrong codes** are counted per visitor and per activity, so many phones can't share the guessing.
+- **Not allowed to pick up** belongs to staff. A parent's request is enforced at once, a coordinator confirms or removes it, and each change is logged and told to the parents and coordinators.
+- **Two households** (table `member_homes`): children stay with the household that added them and are shared with a second one by invite. Both homes' parents may pick up, and everyone on either home's not-allowed list is refused.
+- **Two-step sign-in**: an authenticator app code or a backup code after the password, Google or emailed code, optional or required for staff. A new session isn't usable until the code is right.
+- **Safe texting** (table `text_numbers`): allowed country codes, a daily limit per number and for numbers on no household or account, STOP, START and HELP replies, and the time consent was given.
 
 ## Secret links and QR codes
 

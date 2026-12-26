@@ -454,7 +454,7 @@ main .ck-videos a{display:grid;grid-template-columns:128px minmax(0,1fr);gap:14p
     <p class="ck-lede">Each program gets a workspace with its own people, roles, activities and QR codes. Families keep one household that every workspace shares, so allergies and pickup lists are entered once.</p>
     <div class="ck-grid">
       <article class="ck-card ck-feat ck-reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg><h3>QR code check-in</h3><p>Every activity has its own secret QR code. Signed-in families tap their names; others type a family code or fill a short guest form.</p></article>
-      <article class="ck-card ck-feat ck-reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.7-7 9-4-1.3-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg><h3>Safe children's pickup</h3><p>A 4-character pickup code at every kids' check-in. Rooms by age or grade with a suggested class for each child, class rosters, staff-to-child ratios, each child received at the classroom door, a warning for anyone not allowed to pick up, and a red tag for a child here too long.</p></article>
+      <article class="ck-card ck-feat ck-reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.7-7 9-4-1.3-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg><h3>Safe children's pickup</h3><p>A 4-character pickup code at every kids' check-in, which works only for people on record. Sending a grandparent? Share a code with them by name. Rooms by age or grade with a suggested class for each child, class rosters, staff-to-child ratios, each child received at the classroom door, a warning for anyone not allowed to pick up, and a red tag for a child here too long.</p></article>
       <article class="ck-card ck-feat ck-reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><h3>Registration and waitlists</h3><p>Sign-up links with your own questions, capacity and a waitlist that moves up on its own. Confirmations and reminders by email or text.</p></article>
       <article class="ck-card ck-feat ck-reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M11 18h2"/></svg><h3>An app on every phone</h3><p>One installable web app with your logo as its icon. Parents get one button on Home to check in, check out or confirm at the classroom door, plus their pass, sign-ups, shifts and messages. Staff get Who's here and counts. No app store needed.</p></article>
       <article class="ck-card ck-feat ck-reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><h3>Stations and kiosks</h3><p>Turn a tablet into a staff station or a self check-in kiosk, with no account left signed in. Plug in a USB or Bluetooth barcode scanner and it just works. Revoke a lost tablet from wp-admin in one click.</p></article>
@@ -529,8 +529,9 @@ main .ck-videos a{display:grid;grid-template-columns:128px minmax(0,1fr);gap:14p
         <p class="ck-msg" id="ck-msg" aria-live="polite"></p>
         <ol class="ck-steps">
           <li>The code matches only the children checked in with it.</li>
-          <li>A signed-in parent, or an adult they added, can also check out from their own phone.</li>
-          <li>Lost code? Staff check who it is against the family's pickup list and ID first.</li>
+          <li>The name counts too: a code works only for a parent, someone a parent shared a code with, or someone a coordinator verified.</li>
+          <li>A signed-in parent can also check out from their own phone.</li>
+          <li>Lost code? Staff check the photo ID of someone on record, and the check-out says so.</li>
         </ol>
       </div>
       <div class="ck-card ck-demo ck-roomsbox">
@@ -584,6 +585,7 @@ main .ck-videos a{display:grid;grid-template-columns:128px minmax(0,1fr);gap:14p
       <p class="ck-note" id="ck-qn" aria-live="polite"></p>
       <ul class="ck-topics" id="ck-topics">
 <!-- guide-topics -->
+<li><a href="guide/#overview--coming-in-the-next-preview" target="_top"><span>Coming in the next preview</span><small>Overview</small></a></li>
 <li><a href="guide/#overview--the-words-checkmate-uses" target="_top"><span>The words CheckMate uses</span><small>Overview</small></a></li>
 <li><a href="guide/#overview--about-the-screenshots" target="_top"><span>About the screenshots</span><small>Overview</small></a></li>
 <li><a href="guide/#programs--the-fastest-start-the-setup-wizard" target="_top"><span>The fastest start: the setup wizard</span><small>Setups by program</small></a></li>
@@ -703,6 +705,7 @@ main .ck-videos a{display:grid;grid-template-columns:128px minmax(0,1fr);gap:14p
 <li><a href="guide/#families--notifications-on-your-phone" target="_top"><span>Notifications on your phone</span><small>Families and members</small></a></li>
 <li><a href="guide/#families--your-household" target="_top"><span>Your household</span><small>Families and members</small></a></li>
 <li><a href="guide/#families--share-your-household-with-another-parent" target="_top"><span>Share your household with another parent</span><small>Families and members</small></a></li>
+<li><a href="guide/#families--children-who-live-in-two-households" target="_top"><span>Children who live in two households</span><small>Families and members</small></a></li>
 <li><a href="guide/#families--my-pass" target="_top"><span>My pass</span><small>Families and members</small></a></li>
 <li><a href="guide/#families--checking-in-and-picking-up" target="_top"><span>Checking in and picking up</span><small>Families and members</small></a></li>
 <li><a href="guide/#families--the-first-time" target="_top"><span>The first time</span><small>Families and members</small></a></li>
@@ -851,7 +854,7 @@ add_filter( 'chkm_send_text', function ( $sent, $to, $body ) {
 <section id="privacy" class="ck-band ck-alt">
   <div class="ck-wrap">
     <h2>Your families' data stays on your site</h2>
-    <p class="ck-lede">CheckMate keeps everything in your WordPress database. It only talks to other services you switch on yourself.</p>
+    <p class="ck-lede">CheckMate keeps everything in your WordPress database. Apart from checking for updates, it only talks to other services you switch on yourself.</p>
     <div class="ck-two">
       <div class="ck-card ck-demo">
         <h3>What leaves your site</h3>
@@ -862,7 +865,8 @@ add_filter( 'chkm_send_text', function ( $sent, $to, $body ) {
           <tr><th scope="row">Payment providers (Payments add-on)</th><td>Only if you install CheckMate Payments and connect a provider (Stripe, PayPal, Square, Authorize.net, Mollie, Razorpay or Braintree) for paid events: the amount, the activity's name and the registration's reference (and the payer's email, where the provider asks for it). People pay on the provider's own page or payment form, so card numbers never reach your site.</td></tr>
           <tr><th scope="row">Planning Center or Breeze</th><td>Only if you turn on sync: CheckMate reads your people from it, and sends check-ins back to Breeze if you choose.</td></tr>
           <tr><th scope="row">Cloudflare Turnstile</th><td>Only if you add Turnstile keys for the spam check on sign-ups.</td></tr>
-          <tr><th scope="row">GitHub</th><td>Update checks for new CheckMate releases, like any plugin update.</td></tr>
+          <tr><th scope="row">Cielo Cloud (updates)</th><td>WordPress's update check asks Cielo Cloud's license server, at most every 12 hours, whether there is a new version: your site's domain, the plugin and its version, and your license email and key if you added the free license. The next preview adds a short technical report (server, WordPress and PHP versions, active plugins), which you can turn down. Never anything about your people or check-ins.</td></tr>
+          <tr><th scope="row">GitHub</th><td>The download of a new version, checked against its SHA-256 before it is installed.</td></tr>
           <tr><th scope="row">Nothing else</th><td>No tracking, no analytics, no fonts or scripts from other sites in the app.</td></tr>
         </table></div>
       </div>
@@ -886,7 +890,7 @@ add_filter( 'chkm_send_text', function ( $sent, $to, $body ) {
   <div class="ck-wrap ck-faqwrap">
     <h2>Questions people ask</h2>
     <div class="ck-faq">
-      <details class="ck-card"><summary>Does it cost anything?</summary><p>No. CheckMate is free and open source under the GPL v2 or later. Text messages through Twilio cost whatever Twilio charges you.</p></details>
+      <details class="ck-card"><summary>Does it cost anything?</summary><p>No. CheckMate is free and open source under the GPL v2 or later. Text messages through Twilio or Telnyx cost whatever they charge you. An optional free license links your site to your email for security notices; CheckMate and its updates work the same without one.</p></details>
       <details class="ck-card"><summary>Do families need to install an app from a store?</summary><p>No. The app is a web page that adds to the home screen on iPhone and Android and opens full screen. Guests can check in without an account at all.</p></details>
       <details class="ck-card"><summary>Can site administrators see every family's details?</summary><p>No. A workspace's people and records are seen only by its members, as their roles allow. Site admins see a workspace's name, owner and status. Emergency access needs a reason, lasts an hour, emails the owner and is logged. See <a href="guide/#admins--11-oversight-site-admins" target="_top">Oversight</a>.</p></details>
       <details class="ck-card"><summary>What happens if the internet goes down?</summary><p>If you turn on offline check-in, stations and staff phones keep the day's list, encrypted, and send what they did when the connection is back. New families and guests wait for the connection. It is off by default.</p></details>
@@ -895,7 +899,8 @@ add_filter( 'chkm_send_text', function ( $sent, $to, $body ) {
       <details class="ck-card"><summary>Does it put each child in the right class?</summary><p>It suggests one. Each child gets a Class list at check-in showing the room they went to last time if they still fit it, or the first room their age or grade fits. Families and staff can pick another, and staff can move a child later from Who's here. Grades move up each school year on their own, and each room's class roster shows who has stopped coming or aged out. See <a href="guide/#admins--class-rosters" target="_top">Class rosters</a>.</p></details>
       <details class="ck-card"><summary>Can we take payments for camp or VBS?</summary><p>Yes. Each paid activity either links to your own payment or giving page (Kindrid, Square or any other) and staff tick Paid, or, with the CheckMate Payments add-on, sends people to Stripe, PayPal, Square, Authorize.net, Mollie, Razorpay or Braintree checkout after they register, marked paid automatically. Tithe.ly and Pushpay giving pages work as buttons. CheckMate never sees card numbers. See <a href="guide/#payments" target="_top">Payments</a>.</p></details>
       <details class="ck-card"><summary>We already use Planning Center or Breeze. Do we type everyone in again?</summary><p>No. Import a spreadsheet once, or turn on sync to bring families in every day. Breeze can also get check-ins back for its attendance. See <a href="guide/#admins--sync-with-planning-center-or-breeze" target="_top">Sync with Planning Center or Breeze</a>.</p></details>
-      <details class="ck-card"><summary>What if a parent loses the pickup code?</summary><p>Staff check who is picking up against the family's list and a photo ID, then check the child out from Who's here. A signed-in parent can also check out from their phone. See <a href="guide/#staff--checking-children-out" target="_top">Checking children out</a>.</p></details>
+      <details class="ck-card"><summary>What if a parent loses the pickup code?</summary><p>Staff choose who is picking up from the people on record, check their photo ID, then check the child out from Who's here. For someone on the pickup list nobody has verified yet, a coordinator does it. A signed-in parent can also check out from their phone. See <a href="guide/#staff--checking-children-out" target="_top">Checking children out</a>.</p></details>
+      <details class="ck-card"><summary>What is coming next?</summary><p>The next preview is built and waiting for release: staff complete each kids' check-out by scanning the parent's pickup pass, pickup codes grow to 6 characters, separated parents can share children between two households, coordinators confirm who is not allowed to pick up, and accounts can turn on two-step sign-in. After that come an evacuation roll call, incident reports and testing on real phones and tablets. See the <a href="https://github.com/qrussell/checkmate-checkin/blob/main/docs/ROADMAP.md" target="_top">roadmap</a>.</p></details>
     </div>
   </div>
 </section>
@@ -913,7 +918,7 @@ add_filter( 'chkm_send_text', function ( $sent, $to, $body ) {
           <tr><th scope="row">HTTPS</th><td>Needed for phones to install the app and use the camera</td></tr>
           <tr><th scope="row">Permalinks</th><td>Any setting but Plain, for short QR code addresses</td></tr>
           <tr><th scope="row">Email</th><td>Working site email; an SMTP plugin is recommended</td></tr>
-          <tr><th scope="row">Optional</th><td>A Twilio account for text messages; a Google client ID for Google sign-in</td></tr>
+          <tr><th scope="row">Optional</th><td>A Twilio or Telnyx account for text messages; a Google client ID for Google sign-in</td></tr>
         </table>
       </div>
       <div class="ck-card ck-get">
@@ -929,7 +934,7 @@ add_filter( 'chkm_send_text', function ( $sent, $to, $body ) {
           <a class="ck-btn ck-btn-ghost" href="https://playground.wordpress.net/?blueprint-url=https://checkmate.cielocloud.org/playground/blueprint.json" target="_blank" rel="noopener">Try the demo</a>
           <a class="ck-btn ck-btn-ghost" href="https://github.com/qrussell/checkmate-checkin/blob/main/docs/INSTALL.md" target="_top">Installation guide</a>
         </div>
-        <p class="ck-note" style="color:#e8eeff">CheckMate updates itself from GitHub like any plugin, and is free under the GPL v2 or later.</p>
+        <p class="ck-note" style="color:#e8eeff">Updates appear on your Plugins screen like any plugin's, with or without the optional free license. CheckMate is free under the GPL v2 or later.</p>
       </div>
     </div>
   </div>

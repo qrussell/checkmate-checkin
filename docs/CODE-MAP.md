@@ -48,6 +48,30 @@ Where things live in the plugin, for people changing the code. To report a bug o
 * `includes/transfer.php` and `admin/transfer.php`: Move to a new site: export file (setup, optional families, logos, photos; never secrets, secret keys, stations, invites or history) and import into an empty site (new secret keys and family codes, people matched by email, CheckMate roles only)
 * `includes/pickup-people.php`: the verified names a pickup code works for (parents, shared codes, pickup list people a coordinator verified, a guest's or sign-up's adults, with the other parent or guardian a guest named in attendance.other_parent), matching a typed name, and verifying someone (authorized_adults.verified_ws)
 * `includes/pickup-shares.php`: a parent shares a pickup code with someone by name (table pickup_shares): that person's own code, which stands for the family's code while its children are here (24 hours at most), emailing it, Stop sharing, and the saved names and emails offered next time; staff see the name at check-out
+* `includes/pickup-pass.php`: staff-completed check-out (`events.checkout_by`, the one-time `OUT-` pickup pass) and the wrong-code limit per activity
+* `includes/pickup-restrictions.php`: Not allowed to pick up, owned by staff (requests, confirm, remove, who is told)
+* `includes/second-homes.php`: children who live in two households (table `member_homes`, invites, stop sharing)
+* `includes/two-factor.php`: two-step sign-in (authenticator codes, backup codes, required for staff, other two-step plugins)
+* `includes/text-safety.php`: safe texting (allowed countries, daily limits, STOP/START/HELP replies, consent; table `text_numbers`)
+* `includes/email-code.php`: sign up and sign in with an emailed code
+* `includes/coparents.php`: parents who share one household, by invite
+* `includes/user-picker.php`: pick an existing account as you type
+* `includes/door-check.php`: staff verify children at the classroom door
+* `includes/handover.php`: hand a staff phone to a parent, with a PIN to get back
+* `includes/cards.php`: numbered cards
+* `includes/alerts.php` and `public/app-alerts.php`: urgent messages to families of everyone checked in
+* `includes/push.php` and `public/app-push.php`: app notifications
+* `includes/notify.php`: registration messages and texts through Twilio or Telnyx
+* `includes/mail.php`: emails in the app's look
+* `includes/branding.php`, `includes/workspace-branding.php` and `includes/app-icon.php`: logo and colors, per workspace too, and the home screen icon
+* `includes/posters.php` and `includes/poster-art.php`: printable QR posters
+* `includes/workspace-link.php`: each workspace's own link and QR code
+* `includes/practice.php`: practice mode with sample families
+* `includes/starters.php` and `admin/setup.php`: ready-made programs and the setup wizard
+* `includes/users.php` and `public/app-users.php`: the app's Users screen
+* `public/app-manage.php`: workspace screens from wp-admin, shown in the app
+* `includes/db.php`: the database tables and their upgrades
+* `includes/uninstall.php`: what deleting the plugin removes
 * `includes/family-codes.php`: family code refresh (setting code_refresh never/weekly/activity, hourly cron chkm_code_refresh, households.code_changed_at; never while checked in or on a session day) and the queued "your new family code" emails (option chkm_code_email_queue, cron chkm_send_code_emails)
 * `includes/import.php` and `admin/import.php`: a workspace's Import tab (CSV of families from KidCheck, Planning Center or any spreadsheet: column guessing, grouping into households, matching by email or phone, `household_workspaces`, claiming an imported household on sign-up)
 * `admin/households.php`: CheckMate → People (households of one's own workspaces, CSV export, accounts waiting for approval)

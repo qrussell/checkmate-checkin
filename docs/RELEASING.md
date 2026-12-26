@@ -17,7 +17,7 @@ Every release must keep the **Check for updates** link on CheckMate's Plugins ro
 
 `cielo-license.json` at the repo root describes the product for the store (license server 1.5.0+: Licenses → Settings → Set up a product from GitHub → Fill in from GitHub): free licenses from 2026-12-19 with lifetime updates, one site each, sites without a license can update, betas for sites on a beta. It is left out of the zip (`.gitattributes`, `bin/build-zip.sh` copies only plugin files). Change it when the product's settings change.
 
-To update the license client, copy the newest `examples/license-client/class-cielo-license-client.php` from GitLab `lab/cielo-license-server`, rename the class to `CHKM_License_Client` and the text domain to `checkmate-checkin`, keep the header note, and run the license tests (`tests/e2e/test_license.py`).
+To update the license SDK, copy the `cielo-license/` folder unchanged from a tagged release of GitLab `lab/cielo-license-server` (its `bin/copy-sdk.sh`), never edit it here, and run the license tests (`tests/e2e/test_license.py` and `tests/e2e/test_same_site.py`).
 
 ## Cutting a release
 
@@ -50,7 +50,7 @@ All code changes for the release must already be merged. Do the bump in a `relea
 
 The build fails if the tag doesn't match the `Version:` header, `CHKM_VERSION` or the `Stable tag`.
 
-5. Once both release pages show the zip, point the project website at it in a `docs/website-X.Y.Z` merge request: in `docs/index.html`, set `data-version` and the two `js-version` labels to `X.Y.Z`, and the **Download the plugin** link to `https://github.com/qrussell/checkmate-checkin/releases/download/vX.Y.Z/checkmate-checkin.zip`. This comes after the tag, not in the release commit, because the download link only works once the GitHub release exists. In the same merge request run `python3 bin/build-playground.py`, which points the WordPress Playground demo (`docs/playground/blueprint.json`, the website's **Try it in your browser** button) at the new release zip.
+5. Once both release pages show the zip, point the project website at it in a `docs/website-X.Y.Z` merge request: in `docs/index.html`, set `data-version` and the two `js-version` labels to `X.Y.Z`, and the **Download the plugin** link to `https://github.com/qrussell/checkmate-checkin/releases/download/vX.Y.Z/checkmate-checkin.zip`. This comes after the tag, not in the release commit, because the download link only works once the GitHub release exists. In the same merge request bring the words up to date with the release: `docs/ROADMAP.md` (move **Coming in the next preview** into **Done**, update the count, diagram and statuses), the note under **Coming in the next preview** in `docs/guide/README.md` and at the top of `README.md` (then run `bin/build-guide-page.py`), and on the website the pickup code's length in the facts, the features and the demo, how check-out works, and the update row under **What leaves your site** (from the release's `readme.txt`). Also run `python3 bin/build-playground.py`, which points the WordPress Playground demo (`docs/playground/blueprint.json`, the website's **Try it in your browser** button) at the new release zip.
 
 To build a zip locally, run `bin/build-zip.sh` on Linux, macOS or Git Bash, or `build-zip.ps1` on Windows. To run the checks: `composer install`, then `composer test`, `composer lint` and `composer lint:wpcs`.
 

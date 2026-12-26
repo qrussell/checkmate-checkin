@@ -13,6 +13,10 @@ This guide shows how to use CheckMate day to day, screen by screen. Pick the par
 
 New to CheckMate? Install it first with [Installing CheckMate](../INSTALL.md), then pick your program in [Set up CheckMate for your program](scenarios.md).
 
+## Coming in the next preview
+
+CheckMate is in public beta, and this guide follows the newest code. These parts arrive with the next preview and are not in 0.1.0-beta.25 yet: staff completing check-out with a pickup pass, 6-character pickup codes (beta.25 gives 4), children who live in two households, coordinators confirming names on **Not allowed to pick up**, two-step sign-in, the text message limits and STOP replies, and sign-up questions for each person. The [roadmap](../ROADMAP.md#coming-in-the-next-preview) lists them.
+
 ## The words CheckMate uses
 
 | Word | What it means |

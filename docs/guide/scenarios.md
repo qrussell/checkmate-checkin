@@ -47,7 +47,7 @@ The ready-made programs are **Sunday kids**, **Vacation Bible School (VBS)**, **
 **Good to know**
 
 - Parents add other adults who may pick up (grandparents, a nanny) and anyone who must never pick up, under **My household**. A second parent can share the household with **Invite another parent**. See [Your household](families.md#your-household).
-- Signed-in parents, and the authorized adults they added who have an account, can check their own children out from their phone without the code.
+- Signed-in parents can start check-out on their own phone without typing the code. At kids' activities they get a pickup pass that staff scan as they hand the children over, unless the activity's **Who completes check-out** is set to **Families check out on their own phone**. Other adults need a code a parent shared with them, or a coordinator who verified them.
 - Turn on the **Labels** module to print name labels with room, allergies and pickup code, and a parent stub. See [Labels and passes](../STATIONS.md#labels-and-passes).
 - With **Scan at the classroom door** set to **Optional**, print a **door QR poster** for each room (**Door QR posters** on the activity's screen): parents scan it to say their children are in class when no teacher is free. See [Verifying children at the door](staff.md#verifying-children-at-the-door).
 - Teachers can write **Lesson and notes** for their room (the lesson, and a meal, nap or mood note per child), which parents read as **Today's report** on Home. See [Lesson and notes for families](staff.md#lesson-and-notes-for-families).
