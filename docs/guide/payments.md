@@ -13,7 +13,7 @@ Payment is part of **registration**. People pay for a place they signed up for, 
 | What | Where in CheckMate | Who can use it | What the add-on adds |
 |---|---|---|---|
 | Is the add-on running | **CheckMate → Settings → Add-ons and license** | WordPress Administrators, CheckMate Managers | The status reads **Active (version …)** |
-| Currency, giving buttons, provider keys | **CheckMate → Settings → Add-ons and license → Payments** (under **Add-ons and license**) | WordPress Administrators, CheckMate Managers | The whole **Payments** section |
+| Currency, giving buttons, provider keys | **CheckMate → Settings → Add-ons and license → Payments** | WordPress Administrators, CheckMate Managers | The whole **Payments** section |
 | Registration in a workspace | The workspace's **Settings** tab → **Modules** → **Registration** | Workspace owner and workspace admins | Nothing: it must be on for payment to appear |
 | How an activity takes payment | The activity's screen → **Registration** section (wp-admin, or **Edit and registrations** in the app) | Roles with **Manage activities** (Workspace admin and Coordinator by default) | **Payment**, **Price per person**, **Payment page**, payment note |
 | Who has paid | The activity's **Registrations** section | Roles with **Manage registrations and waitlist** (Workspace admin and Coordinator by default) | **Not paid yet** count, **Paid** column with a tick |
@@ -39,7 +39,16 @@ Check these in CheckMate first. Each one is a CheckMate setting, not an add-on s
 2. **Plugins → Add New Plugin → Upload Plugin**, choose the zip, **Install Now**, then **Activate**. WordPress only lets you activate it while CheckMate is active, because the add-on lists CheckMate as a required plugin.
 3. Back in **CheckMate → Settings → Add-ons and license**, CheckMate Payments now reads **Active**, and a **Payments** section appears below the list of add-ons.
 
-Updates arrive in **Dashboard → Updates** like any other plugin.
+### License and updates
+
+The add-on works fully without a license. A license brings its updates: with one, they arrive in **Dashboard → Updates** like any other plugin's. Without one, WordPress shows that a new version exists but doesn't install it.
+
+To add it, go to **CheckMate → Settings → Add-ons and license** and open **CheckMate Payments license**, the first row under **Payments** (or click **Add license for updates** under CheckMate Payments on the Plugins screen):
+
+1. Type the **License email** and **License key** you were given and click **Activate**. When a **Get license** button shows instead, check the email above it, click it and confirm the link you are sent; the license then turns on by itself.
+2. The row now reads **Active**.
+
+One license works on one site at a time. Before moving to a new domain, open the row and click **Deactivate on this site**, then activate on the new site. This license is separate from CheckMate's own, further down the same tab.
 
 ## 2. Choose how people pay
 
@@ -69,7 +78,29 @@ Which provider? Use the one your organization already has an account with. If yo
 
 ## 3. Payment settings
 
-Go to **CheckMate → Settings → Add-ons and license** and scroll to **Payments** (the link **Connect payment providers or set up giving buttons in Settings** on any activity's Payment row goes straight there). Fill in what you need and click **Save payment settings**. The other tabs save separately, with its own button.
+Go to **CheckMate → Settings → Add-ons and license** and scroll to **Payments** (the link **Connect payment providers or set up giving buttons in Settings** on any activity's Payment row goes straight there). Open the payment options you use, fill them in and click **Save payment settings**. The section has its own button: **Save Changes** on the other tabs doesn't save it.
+
+![The Payments section: the license row, the currency, Tithe.ly and Stripe set up as one line each, and Add a payment option holding the rest](images/admin-settings-payments.png)
+
+From top to bottom:
+
+- **CheckMate Payments license**: for updates (see [License and updates](#license-and-updates)).
+- **Currency**.
+- **Your payment options**: the ones you have set up, one line each. Click a line to open its fields.
+- **Add a payment option**: all the others. Open it, then open the one you want. Until you have set up your first option, it is already open and there is no **Your payment options** list.
+
+Most sites need only one or two. Each option you set up says how far it is:
+
+| Label | What it means |
+|---|---|
+| **Connected** | An online provider with every required key filled in. Activities can choose it |
+| **Link saved** | A Tithe.ly or Pushpay giving page. Activities can choose it |
+| **Not finished** | Something is saved, but a required key or link is missing. It opens by itself so you can finish it |
+| **Sandbox** | **Sandbox (test payments only)** is ticked: no real money moves |
+
+Saving with options closed keeps everything saved in them. To stop using an option, open it, clear its link or tick **Remove** next to its keys, untick **Sandbox**, and save: it goes back under **Add a payment option**.
+
+> CheckMate Payments 0.1.0-beta.3 and earlier show every option's fields one under another, with the license at the end of the section. The fields themselves are the same.
 
 ### Currency
 
@@ -79,16 +110,18 @@ Pick a currency your provider account accepts. Razorpay takes mostly INR, Mollie
 
 ### Tithe.ly and Pushpay giving buttons
 
-For each one you use:
+Open **Tithe.ly** or **Pushpay** and fill in:
 
 - **Giving page link**: your giving page, such as `https://tithe.ly/give?c=1234567` or `https://pushpay.com/g/yourchurch`. Where the page accepts an amount or a note in its address, add `{amount}` or `{code}`, and CheckMate fills in the amount due and the registration's confirmation code for each person.
 - **Button text**: what the Pay button says, up to 40 characters. Left empty, it reads **Give with Tithe.ly** or **Give with Pushpay**.
 
-Once a link is saved, activities can choose that giving page. Leave both empty if you don't use them.
+Once a link is saved, the option reads **Link saved** and activities can choose that giving page.
 
 ### Online providers
 
-Each provider has its own row. Paste its keys and save. A provider whose required keys are all filled in shows **Connected** under its name, and only connected providers are offered on activities.
+Open the provider you use, paste its keys and save. When all its required keys are filled in it shows **Connected** next to its name, and only connected providers are offered on activities.
+
+![Stripe opened: its secret key is saved and hidden, with a Remove tick, and the webhook signing secret below](images/admin-payments-provider.png)
 
 How the key boxes behave:
 
@@ -116,6 +149,8 @@ Open the activity (in wp-admin under **CheckMate → Activities**, or in the app
   - With a link or giving page it is optional. It is shown to people and fills in `{amount}` in the link.
 - **Payment page**: only for **Link to a payment page**. Paste the page's address; `{amount}` and `{code}` in it are replaced with the amount due and the confirmation code, for example `https://example.org/give?amount={amount}&memo={code}`.
 - **Payment note** (the box under it, for every choice): up to 200 characters shown above the Pay button and in the confirmation message, such as "Choose the Camp fund" or "Scholarships available, ask Pastor Ann".
+
+![An activity's Payment row: a payment link, the Tithe.ly giving page or Stripe, with the price per person and the payment page below](images/admin-activity-payment.png)
 
 Click **Save activity** (or **Create activity**). The payment fields save with it.
 
@@ -154,7 +189,7 @@ A registration is marked paid online only when the provider confirms **the full 
 
 ## 7. Try it before you go live
 
-1. In **CheckMate → Settings → Add-ons and license → Payments**, paste the provider's **test or sandbox** keys and tick **Sandbox** where there is one. Save; the provider shows **Connected**.
+1. In **CheckMate → Settings → Add-ons and license → Payments**, paste the provider's **test or sandbox** keys and tick **Sandbox** where there is one. Save; the provider shows **Connected**, and **Sandbox** while that is ticked.
 2. Make a test activity in a practice or test workspace with Sign-up on, the provider chosen and a small price.
 3. Open its sign-up link in a private browser window, register yourself as a guest, and click the Pay button.
 4. Pay with the provider's test card or sandbox buyer account (each provider's developer documentation lists them; Stripe's is `4242 4242 4242 4242` with any future date).
@@ -185,10 +220,11 @@ A registration is marked paid online only when the provider confirms **the full 
 | What you see | Why, and what to do |
 |---|---|
 | No **Payment** row on an activity | The workspace's **Registration** module is off, or the add-on isn't active (**Settings → Add-ons and license**) |
-| A provider isn't offered on the activity | It isn't **Connected**: a required key is missing in **Settings → Add-ons and license → Payments** |
+| A provider isn't offered on the activity | It isn't **Connected**: open **Settings → Add-ons and license → Payments**. It reads **Not finished** when a required key is missing, or it is still under **Add a payment option** |
 | No Pay button for people | With a provider: the activity has no **Price per person**. With a link: **Payment page** is empty. Or the registration is on the waitlist |
 | People see **The payment page could not be opened** | The provider refused to start the payment. The workspace **Log** has "*Provider* checkout for registration … could not start:" with the provider's reason. Usually a wrong or test key on a live site (or the reverse), the currency, or Sandbox ticked with live keys |
 | Someone paid but it still says Not paid | Stripe (with the webhook) and Mollie confirm by themselves, and Braintree as it charges. Square, PayPal, Authorize.net and Razorpay confirm when the person comes back to the registration page, or the next time they open their confirmation link. **PayPal** only takes the money at that point, so if they closed the tab after approving, ask them to open their confirmation link soon: that finishes the payment. **Authorize.net** looks for the payment among the day's unsettled transactions, so ask them to come back the same day, and turn on the Transaction Details API. If the provider shows the payment, tick **Paid** yourself |
+| WordPress shows a new version of CheckMate Payments but won't install it | The site has no active license for the add-on: see [License and updates](#license-and-updates) |
 | Stripe payments are only marked when people come back | The webhook isn't set up, or its signing secret is wrong. Check the endpoint address and events in Stripe, and paste its signing secret again |
 | Coming back from the provider shows a sign-in page or an old page | A caching plugin or Cloudflare is caching CheckMate pages. Exclude `/checkmate/` from the cache |
 | Mollie payments are not marked on a test site | Mollie can't reach a local or `http://` site for its webhook. Payments are still checked when the person comes back |

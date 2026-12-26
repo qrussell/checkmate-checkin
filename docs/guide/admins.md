@@ -13,7 +13,7 @@ Right after you activate CheckMate on a new site, WordPress opens **CheckMate â†
 1. **Organization**: your church's name and kind. If the website's time zone is still UTC, it says so, with a link to fix it (weekly activities open at the site's local time).
 2. **Look**: CheckMate blue, **your website's logo and colors** (picked up from the theme), or a logo and colors you choose. Check in stays green and check out yellow whatever you choose.
 3. **Who can join**: Open, Needs approval or Invite only (see [Settings](#1-settings)), and **Only through your QR codes and links**, which is ticked the first time and keeps the app hidden from people who just browse your website.
-4. **First program**: pick a ready-made program (see [Ready-made programs](#ready-made-programs)) and it is created with its rooms, activity, day and times, ready to use. Or skip and set one up yourself.
+4. **First program**: pick a ready-made program (see [Add a workspace](#add-a-workspace)) and it is created with its rooms, activity, day and times, ready to use. Or skip and set one up yourself.
 5. **Team**: type the email addresses of the people who will run it and choose their role. Each gets an invite link to join; nobody needs the WordPress dashboard.
 6. **Share**: the program's QR codes, each with **Copy link**, **Show full screen** (for a tablet or TV at the welcome desk; tap to close) and **Print**. No printer is needed: put the code on a screen or in the slides, or the link in your church email. **Finish** takes you to the new workspace.
 
