@@ -4,9 +4,19 @@ every family on recent lists a new family code when a device is lost."""
 import json
 import re
 
+import pytest
+
 from conftest import sql
 from test_pickup_person import checked_in_diaz
-from test_quick_batch import check_out_diaz, set_setting, wp
+from test_quick_batch import set_setting, wp
+
+
+@pytest.fixture(autouse=True)
+def same_attendance_after():
+    """Leave check-ins as they were, for the tests that run after these."""
+    last = sql("SELECT COALESCE(MAX(id), 0) AS id FROM wp_chkm_attendance")[0]['id']
+    yield
+    sql("DELETE FROM wp_chkm_attendance WHERE id > %s" % last)
 
 
 def roster(fx):
@@ -52,13 +62,13 @@ def test_offline_station_finds_a_family_by_its_code(visitor, fx):
         box.locator('xpath=ancestor::label/following-sibling::button[1]').click()
         page.locator('h3', has_text='Diaz').wait_for()
     finally:
-        check_out_diaz(fx)
         set_setting('offline', '0')
 
 
 def test_a_lost_device_gives_recent_families_new_codes(visitor, fx):
     set_setting('offline', '1')
     codes = sql("SELECT id, household_code FROM wp_chkm_households")
+    checked_in_diaz(visitor, fx)
     try:
         wp("$e = chkm_get_event( %d ); chkm_log( 'offline_list', (int) $e->workspace_id, 'event', (int) $e->id, array() );" % fx['sunday'])
         before = sql("SELECT household_code FROM wp_chkm_households WHERE id = %d" % fx['diaz'])[0]['household_code']
