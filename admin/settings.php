@@ -630,6 +630,20 @@ function chkm_render_settings_page() {
 					</td>
 				</tr>
 				<tr>
+					<th scope="row"><?php esc_html_e( 'Two-step sign-in', 'checkmate-checkin' ); ?></th>
+					<td>
+						<fieldset>
+							<?php foreach ( chkm_two_step_modes() as $key => $label ) : ?>
+								<label style="display:block;margin-bottom:6px"><input type="radio" name="<?php echo esc_attr( CHKM_SIGNIN_OPTION ); ?>[two_step]" value="<?php echo esc_attr( $key ); ?>" <?php checked( $signin['two_step'], $key ); ?>> <?php echo esc_html( $label ); ?></label>
+							<?php endforeach; ?>
+						</fieldset>
+						<p class="description"><?php esc_html_e( 'After their password, Google or an emailed code, people with two-step sign-in type a code from an authenticator app on their phone, or a backup code. It covers the WordPress login page too. When it is required, staff set it up at their next sign-in. A site admin can turn it off for someone who lost their phone, on that person\'s WordPress profile.', 'checkmate-checkin' ); ?></p>
+						<?php if ( chkm_two_step_switched_off() ) : ?>
+							<p class="description"><strong><?php esc_html_e( 'CHKM_TWO_STEP_OFF in wp-config.php has switched two-step sign-in off for everyone.', 'checkmate-checkin' ); ?></strong></p>
+						<?php endif; ?>
+					</td>
+				</tr>
+				<tr>
 					<th scope="row"><?php esc_html_e( 'QR codes only', 'checkmate-checkin' ); ?></th>
 					<td>
 						<label><input type="checkbox" name="<?php echo esc_attr( CHKM_ACCESS_OPTION ); ?>[qr_only]" value="1" <?php checked( $access['qr_only'] ); ?>> <?php esc_html_e( 'Hide the app and the sign-in page from people who just browse to them', 'checkmate-checkin' ); ?></label>

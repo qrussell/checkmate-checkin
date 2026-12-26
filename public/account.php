@@ -146,6 +146,15 @@ function chkm_account_messages() {
 		'welcome'             => array( true, __( 'Welcome! Your account is ready. You can add a password or link Google below whenever you like.', 'checkmate-checkin' ) ),
 		'welcome_pending'     => array( true, __( 'Welcome! Your email is confirmed. You can check your household in now; the rest of your membership waits for approval, and you will get an email.', 'checkmate-checkin' ) ),
 		'need_name'           => array( false, __( 'Enter your first name.', 'checkmate-checkin' ) ),
+		'two_step_wrong'      => array( false, __( 'That code is not right. Type the code your app shows now; it changes every 30 seconds.', 'checkmate-checkin' ) ),
+		'two_step_gone'       => array( false, __( 'That sign-in took too long. Please sign in again.', 'checkmate-checkin' ) ),
+		'two_step_locked'     => array( false, __( 'Too many wrong codes. Please sign in again.', 'checkmate-checkin' ) ),
+		'two_step_set_up'     => array( true, __( 'Two-step sign-in is on. Save your backup codes below.', 'checkmate-checkin' ) ),
+		'two_step_codes'      => array( true, __( 'New backup codes are ready below. The old ones no longer work.', 'checkmate-checkin' ) ),
+		'two_step_off'        => array( true, __( 'Two-step sign-in is off.', 'checkmate-checkin' ) ),
+		'two_step_required'   => array( false, __( 'Your role here needs two-step sign-in, so it stays on.', 'checkmate-checkin' ) ),
+		'two_step_backup_used' => array( true, __( 'You signed in with a backup code, which now no longer works. Make new backup codes below when you run low.', 'checkmate-checkin' ) ),
+		'google_two_step'     => array( false, __( 'This account can change the website, and this site uses a two-step sign-in plugin that Google sign-in would skip. Sign in with your password, or turn on two-step sign-in on your account page to use Google.', 'checkmate-checkin' ) ),
 	);
 }
 
@@ -261,6 +270,9 @@ function chkm_handle_account() {
 			}
 			chkm_account_code_finish( $flow, '' );
 			break;
+		case 'two_step':
+			chkm_two_step_finish( (string) ( $post['code'] ?? '' ) );
+			break;
 	}
 
 	if ( ! $user->exists() ) {
@@ -312,6 +324,12 @@ function chkm_handle_account() {
 			chkm_account_redirect( chkm_unlink_login( $user->ID, 'google' ) ? 'google_unlinked' : 'cannot_unlink' );
 			break;
 
+		case 'two_step_on':
+		case 'two_step_off':
+		case 'two_step_codes':
+			chkm_two_step_account_op( $op, $user, $post );
+			break;
+
 		case 'accept_invite':
 			$row = chkm_get_invite( $invite );
 			if ( ! $row ) {
@@ -332,7 +350,9 @@ function chkm_handle_account() {
  */
 function chkm_account_signin( array $post, array $keep, $return_url ) {
 	$login = sanitize_text_field( (string) ( $post['login'] ?? '' ) );
-	$user  = wp_signon(
+	// Where to go after a second step, if the account takes one (chkm_two_step_gate()).
+	$GLOBALS['chkm_signin_next'] = ! empty( $keep['chkm_invite'] ) ? chkm_account_url( array( 'chkm_invite' => $keep['chkm_invite'] ) ) : $return_url;
+	$user                        = wp_signon(
 		array(
 			'user_login'    => $login,
 			'user_password' => (string) ( $post['password'] ?? '' ),
@@ -539,7 +559,12 @@ function chkm_google_sign_in( $user, array $data ) {
 	if ( chkm_signin_locked( $user->user_login ) ) {
 		chkm_account_redirect( 'chkm_locked' );
 	}
-	chkm_sign_user_in( $user );
+	if ( ! chkm_google_signin_allowed( $user ) ) {
+		chkm_log( 'google_refused_two_step', null, 'user', $user->ID );
+		chkm_account_redirect( 'google_two_step' );
+	}
+	$next = ! empty( $data['invite'] ) ? chkm_account_url( array( 'chkm_invite' => $data['invite'] ) ) : chkm_safe_return( $data['redirect'] ?? '' );
+	chkm_sign_user_in( $user, true, $next );
 	if ( ! empty( $data['invite'] ) ) {
 		$invite = chkm_get_invite( $data['invite'] );
 		if ( $invite ) {
@@ -566,7 +591,7 @@ function chkm_handle_verify_link( $value ) {
 	if ( chkm_account_locked( $user->ID ) ) {
 		chkm_account_redirect( 'chkm_locked_account' );
 	}
-	chkm_sign_user_in( $user );
+	chkm_sign_user_in( $user, true, chkm_account_url( array( 'chkm_msg' => 'verified' ) ) );
 	chkm_account_redirect( 'verified' );
 }
 
@@ -923,6 +948,8 @@ function chkm_render_account() {
 	}
 	if ( is_user_logged_in() ) {
 		chkm_render_account_home( wp_get_current_user() );
+	} elseif ( 'two_step' === $view ) {
+		chkm_render_two_step();
 	} elseif ( '' !== $link ) {
 		chkm_render_link_existing( $link );
 	} elseif ( '' !== $flow && chkm_email_code_get( $flow ) ) {
@@ -1239,6 +1266,7 @@ function chkm_render_account_home( $user ) {
 		?>
 	</h2>
 
+	<?php chkm_render_new_backup_codes( $user->ID ); ?>
 	<?php chkm_render_alert_banners( chkm_account_url() ); ?>
 	<?php chkm_render_get_started(); ?>
 	<?php chkm_render_account_start(); ?>
@@ -1337,6 +1365,9 @@ function chkm_render_account_home( $user ) {
 			<p><a class="chkm-button chkm-google" href="<?php echo esc_url( chkm_google_start_url( 'link' ) ); ?>"><span aria-hidden="true">G</span> <?php esc_html_e( 'Link Google', 'checkmate-checkin' ); ?></a></p>
 		<?php else : ?>
 			<p class="chkm-note"><?php esc_html_e( 'Google sign-in is not set up on this site.', 'checkmate-checkin' ); ?></p>
+		<?php endif; ?>
+		<?php if ( ! chkm_two_step_switched_off() ) : ?>
+			<?php chkm_render_two_step_settings( $user ); ?>
 		<?php endif; ?>
 	</section>
 

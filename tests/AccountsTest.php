@@ -16,7 +16,7 @@ final class AccountsTest extends TestCase {
 	}
 
 	public function test_signin_settings_default_to_open_and_keep_the_saved_secret() {
-		$this->assertSame( [ 'signup_mode' => 'open', 'google_client_id' => '', 'google_client_secret' => '' ], chkm_get_signin_settings() );
+		$this->assertSame( [ 'signup_mode' => 'open', 'google_client_id' => '', 'google_client_secret' => '', 'two_step' => 'optional' ], chkm_get_signin_settings() );
 		$saved = [ 'google_client_secret' => 'GOCSPX-old' ];
 		$clean = chkm_clean_signin_settings( [ 'signup_mode' => 'nonsense', 'google_client_id' => ' 123-abc.apps.googleusercontent.com<script>', 'google_client_secret' => '' ], $saved );
 		$this->assertSame( 'open', $clean['signup_mode'] );
@@ -25,7 +25,9 @@ final class AccountsTest extends TestCase {
 		$clean = chkm_clean_signin_settings( [ 'signup_mode' => 'invite', 'google_client_secret' => 'GOCSPX-new' ], $saved );
 		$this->assertSame( 'invite', $clean['signup_mode'] );
 		$this->assertSame( 'GOCSPX-new', $clean['google_client_secret'] );
-		$this->assertSame( [ 'signup_mode' => 'open', 'google_client_id' => '', 'google_client_secret' => '' ], chkm_clean_signin_settings( 'junk', [] ) );
+		$this->assertSame( 'staff', chkm_clean_signin_settings( [ 'two_step' => 'staff' ], [] )['two_step'] );
+		$this->assertSame( 'optional', chkm_clean_signin_settings( [ 'two_step' => 'all' ], [] )['two_step'] );
+		$this->assertSame( [ 'signup_mode' => 'open', 'google_client_id' => '', 'google_client_secret' => '', 'two_step' => 'optional' ], chkm_clean_signin_settings( 'junk', [] ) );
 	}
 
 	public function test_pkce_matches_rfc_7636() {

@@ -65,7 +65,7 @@ function chkm_signup_modes() {
 /**
  * Sign-in settings with defaults.
  *
- * @return array{signup_mode: string, google_client_id: string, google_client_secret: string}
+ * @return array{signup_mode: string, google_client_id: string, google_client_secret: string, two_step: string}
  */
 function chkm_get_signin_settings() {
 	$saved = get_option( CHKM_SIGNIN_OPTION, array() );
@@ -74,6 +74,7 @@ function chkm_get_signin_settings() {
 		'signup_mode'          => isset( chkm_signup_modes()[ $saved['signup_mode'] ?? '' ] ) ? $saved['signup_mode'] : 'open',
 		'google_client_id'     => (string) ( $saved['google_client_id'] ?? '' ),
 		'google_client_secret' => (string) ( $saved['google_client_secret'] ?? '' ),
+		'two_step'             => 'staff' === ( $saved['two_step'] ?? '' ) ? 'staff' : 'optional',
 	);
 }
 
@@ -91,6 +92,7 @@ function chkm_clean_signin_settings( $input, array $saved ) {
 		'signup_mode'          => isset( chkm_signup_modes()[ $input['signup_mode'] ?? '' ] ) ? $input['signup_mode'] : 'open',
 		'google_client_id'     => preg_replace( '/[^A-Za-z0-9._\-]/', '', (string) ( $input['google_client_id'] ?? '' ) ),
 		'google_client_secret' => '' !== $secret ? preg_replace( '/[^A-Za-z0-9._\-]/', '', $secret ) : (string) ( $saved['google_client_secret'] ?? '' ),
+		'two_step'             => 'staff' === ( $input['two_step'] ?? '' ) ? 'staff' : 'optional',
 	);
 }
 
@@ -447,10 +449,16 @@ function chkm_forget_deleted_user( $user_id ) {
 /**
  * Sign a user in (cookie and current user), as WordPress does after a password.
  *
+ * When the account takes a second step (two-step sign-in), the wp_login
+ * action stops here and sends the person to type their code; $next is
+ * where they go after it.
+ *
  * @param WP_User $user     The user.
  * @param bool    $remember Keep them signed in.
+ * @param string  $next     Where to go once signed in, for the second step.
  */
-function chkm_sign_user_in( $user, $remember = true ) {
+function chkm_sign_user_in( $user, $remember = true, $next = '' ) {
+	$GLOBALS['chkm_signin_next'] = (string) $next;
 	if ( chkm_account_locked( $user->ID ) ) {
 		chkm_account_redirect( 'chkm_locked_account' ); // Every way in ends here; a locked account never gets a session.
 	}
