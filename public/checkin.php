@@ -882,7 +882,7 @@ function chkm_checkin_session_scope( $event, array $session ) {
 		$by_member = chkm_open_checkins_by_member( $open );
 		$people    = array();
 		$here      = array();
-		foreach ( chkm_get_household_members( $household->id ) as $member ) {
+		foreach ( chkm_get_household_members( $household->id, true ) as $member ) {
 			$people[ (int) $member->id ] = array(
 				'first_name'   => $member->first_name,
 				'last_name'    => $member->last_name,
@@ -1090,7 +1090,7 @@ function chkm_handle_checkin_account() {
 
 	$members = array();
 	foreach ( chkm_get_households_for_user( $user->ID ) as $household ) {
-		foreach ( chkm_get_household_members( $household->id ) as $member ) {
+		foreach ( chkm_get_household_members( $household->id, true ) as $member ) {
 			$members[ (int) $member->id ] = array(
 				'first_name'   => $member->first_name,
 				'last_name'    => $member->last_name,
@@ -2091,7 +2091,7 @@ function chkm_render_checkin_account( $event, $user, array $old = array() ) {
 	$in_list   = '';
 	$any_in    = false;
 	foreach ( $households as $household ) {
-		$members = chkm_get_household_members( $household->id );
+		$members = chkm_get_household_members( $household->id, true );
 		if ( ! $members ) {
 			continue;
 		}
@@ -2254,7 +2254,7 @@ function chkm_render_attendant_only( $event, $user, $station ) {
 		return;
 	}
 	$household = chkm_get_household_for_user( $user->ID );
-	$members   = $household ? chkm_get_household_members( $household->id ) : array();
+	$members   = $household ? chkm_get_household_members( $household->id, true ) : array();
 	if ( ! $household || ! $members ) {
 		echo '<p>' . esc_html__( 'Add your children to your household first. Your pass then shows here for the attendant to scan.', 'checkmate-checkin' ) . '</p>';
 		echo '<p><a class="chkm-button" href="' . esc_url( add_query_arg( 'chkm_view', 'household', chkm_checkin_page_url( $event ) ) ) . '">' . esc_html__( 'Set up my household', 'checkmate-checkin' ) . '</a></p></div>';
@@ -3627,6 +3627,14 @@ function chkm_handle_household() {
 			chkm_remove_authorized_adult( $household->id, $adult_id );
 			$done( 'adult_removed' );
 			break;
+		case 'invite_home':
+			$ids  = isset( $post['member_ids'] ) && is_array( $post['member_ids'] ) ? array_map( 'absint', $post['member_ids'] ) : array();
+			$sent = chkm_invite_second_home( $household, (string) ( $post['email'] ?? '' ), $ids );
+			$done( 'sent' === $sent ? 'home_invite_sent' : ( 'self' === $sent ? 'invite_self' : ( 'no_children' === $sent ? 'home_no_children' : 'bad_email' ) ) );
+			break;
+		case 'stop_home':
+			$done( chkm_stop_second_home( absint( $post['member_id'] ?? 0 ), (int) $household->id, absint( $post['other_id'] ?? 0 ) ) ? 'home_stopped' : 'none' );
+			break;
 		case 'invite_parent':
 			$sent = chkm_invite_coparent( $household, (string) ( $post['email'] ?? '' ) );
 			$done( 'sent' === $sent ? 'invite_sent' : ( 'self' === $sent ? 'invite_self' : 'bad_email' ) );
@@ -3692,6 +3700,9 @@ function chkm_render_household_manager( $return_url ) {
 		'adult_removed'    => __( 'Removed.', 'checkmate-checkin' ),
 		'restriction_asked'     => __( 'Added. Staff will not hand your children to this person, and a coordinator will review it. Your household\'s other parents and the coordinators were told.', 'checkmate-checkin' ),
 		'restriction_withdrawn' => __( 'Withdrawn. Your household\'s other parents and the coordinators were told.', 'checkmate-checkin' ),
+		'home_invite_sent'      => __( 'Invite sent. Once the other parent accepts, the children are in both households.', 'checkmate-checkin' ),
+		'home_no_children'      => __( 'Tick at least one child to share.', 'checkmate-checkin' ),
+		'home_stopped'          => __( 'Stopped. The children are no longer shared, and the other household was told.', 'checkmate-checkin' ),
 		'restriction_staff'     => __( 'Only a coordinator can take someone off this list. Ask them at the welcome desk.', 'checkmate-checkin' ),
 		'need_name'        => __( 'Enter a name.', 'checkmate-checkin' ),
 		'bad_birthdate'    => __( 'Nothing was saved: choose the month, day and year of the date of birth (a date that has passed), or leave all three empty.', 'checkmate-checkin' ),
@@ -3817,6 +3828,7 @@ function chkm_render_household_manager( $return_url ) {
 	if ( $members ) {
 		echo $people_panel; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built above with escaping.
 	}
+	chkm_render_second_homes_panel( $household, $members, chkm_shared_members( (int) $household->id ), $form );
 	?>
 
 	<section class="chkm-panel">

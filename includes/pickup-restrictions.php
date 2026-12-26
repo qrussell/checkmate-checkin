@@ -54,13 +54,7 @@ function chkm_restriction_label( $adult ) {
  * @return string[]
  */
 function chkm_restriction_labels( $household_id ) {
-	$out = array();
-	foreach ( $household_id ? chkm_get_authorized_adults( (int) $household_id ) : array() as $row ) {
-		if ( ! empty( $row->blocked ) ) {
-			$out[] = chkm_restriction_label( $row );
-		}
-	}
-	return $out;
+	return array_map( 'chkm_restriction_label', chkm_blocked_pickup_rows( (int) $household_id ) );
 }
 
 /**

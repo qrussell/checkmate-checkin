@@ -961,10 +961,8 @@ function chkm_household_handover_adults( $household_id, array $shares = array() 
 		$out[ $items ][] = $row;
 	};
 	$adults = chkm_get_authorized_adults( (int) $household->id );
-	foreach ( $adults as $adult ) {
-		if ( ! empty( $adult->blocked ) ) {
-			$add( 'blocked', $adult );
-		}
+	foreach ( chkm_blocked_pickup_rows( (int) $household->id ) as $adult ) {
+		$add( 'blocked', $adult );
 	}
 	$owner = ! empty( $household->owner_user_id ) ? get_userdata( (int) $household->owner_user_id ) : false;
 	if ( $owner ) {

@@ -706,14 +706,17 @@ function chkm_promote_waitlist( $event ) {
 /**
  * Members of a household, for the signed-in person's sign-up list.
  *
- * @param int $household_id Household id.
+ * @param int  $household_id Household id.
+ * @param bool $with_shared  Also children whose second home it is
+ *                           (includes/second-homes.php), with shared_from set.
  * @return object[]
  */
-function chkm_get_household_members( $household_id ) {
+function chkm_get_household_members( $household_id, $with_shared = false ) {
 	global $wpdb;
 	$table = chkm_table( 'members' );
 	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from chkm_table().
-	return (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} WHERE household_id = %d AND active = 1 ORDER BY member_type ASC, first_name ASC", absint( $household_id ) ) );
+	$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} WHERE household_id = %d AND active = 1 ORDER BY member_type ASC, first_name ASC", absint( $household_id ) ) );
+	return $with_shared && function_exists( 'chkm_shared_members' ) ? array_merge( $rows, chkm_shared_members( $household_id ) ) : $rows;
 }
 
 /**

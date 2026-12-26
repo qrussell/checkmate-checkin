@@ -132,6 +132,7 @@ function chkm_account_messages() {
 		'google_off'          => array( false, __( 'Google sign-in is not set up on this site.', 'checkmate-checkin' ) ),
 		'link_email_sent'     => array( true, __( 'We sent a link to the email of that account. Open it to link Google and sign in.', 'checkmate-checkin' ) ),
 		'invite_accepted'     => array( true, __( 'You joined the workspace.', 'checkmate-checkin' ) ),
+		'home_shared'         => array( true, __( 'Done: the children are now also in your household. Check them in and out from the app with your own contact details and pickup list.', 'checkmate-checkin' ) ),
 		'household_joined'    => array( true, __( 'You joined the household. You can now check the children in and out and edit the household.', 'checkmate-checkin' ) ),
 		'wrong_email'         => array( false, __( 'This invite was sent to a different email address. Sign in with that address, or ask for an invite to the address you use here.', 'checkmate-checkin' ) ),
 		'has_household'       => array( false, __( 'You already keep a household with people in it, so you can\'t join another. Ask a CheckMate admin to combine the two households.', 'checkmate-checkin' ) ),
@@ -879,7 +880,19 @@ function chkm_render_account() {
 	if ( '' !== $token && ! $invite ) {
 		printf( '<p class="chkm-alert" role="status">%s</p>', esc_html( $messages['bad_invite'][1] ) );
 	}
-	if ( $invite && ! empty( $invite->household_id ) ) {
+	if ( $invite && ! empty( $invite->household_id ) && CHKM_SECOND_HOME_INVITE === (string) $invite->role_key ) {
+		$from = $invite->invited_by ? get_userdata( (int) $invite->invited_by ) : false;
+		$kids = array();
+		foreach ( array_filter( array_map( 'absint', explode( ',', (string) $invite->member_ids ) ) ) as $chkm_mid ) {
+			$chkm_member = chkm_get_member( $chkm_mid );
+			if ( $chkm_member ) {
+				$kids[] = chkm_person_name( $chkm_member->first_name, $chkm_member->last_name );
+			}
+		}
+		/* translators: 1: person, 2: children's names */
+		$line = sprintf( __( '%1$s invited you to add %2$s to your own household.', 'checkmate-checkin' ), $from ? $from->display_name : get_bloginfo( 'name' ), implode( ', ', $kids ) );
+		echo '<div class="chkm-invite"><p>' . esc_html( $line ) . '</p><p class="chkm-note">' . esc_html__( 'Each of you keeps your own household, contact details and pickup list. You can both check these children in and out. Use the email address the invite was sent to.', 'checkmate-checkin' ) . '</p>';
+	} elseif ( $invite && ! empty( $invite->household_id ) ) {
 		$home = chkm_get_household( (int) $invite->household_id );
 		$from = $invite->invited_by ? get_userdata( (int) $invite->invited_by ) : false;
 		if ( $from ) {

@@ -153,7 +153,7 @@ function chkm_render_workspace_families_tab( $ws ) {
 		<?php foreach ( $found['rows'] as $row ) : ?>
 			<?php
 			$adults   = chkm_get_authorized_adults( (int) $row->id );
-			$members  = chkm_get_household_members( (int) $row->id );
+			$members  = chkm_get_household_members( (int) $row->id, true );
 			$parents  = chkm_household_parent_names( $row, $adults );
 			$children = array();
 			$grown    = array();
