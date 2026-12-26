@@ -30,10 +30,22 @@ if ( ! defined( 'ABSPATH' ) ) {
 /** Most offline check-ins and check-outs one sync may send. */
 define( 'CHKM_OFFLINE_SYNC_MAX', 500 );
 
+/** PBKDF2 rounds for the codes in an offline list. */
+define( 'CHKM_OFFLINE_HASH_ROUNDS', 10000 );
+
+/**
+ * Hex characters of each code hash kept in a list: 6, which is 24 bits. With
+ * about 890 million possible codes, each hash fits some 50 codes, so even a
+ * list that is decrypted and fully cracked only narrows a code down to a
+ * guess among many (and wrong guesses are limited), while a code typed at a
+ * station almost never matches the wrong family.
+ */
+define( 'CHKM_OFFLINE_HASH_HEX', 6 );
+
 /**
  * Offline check-in settings.
  *
- * @return array{enabled: bool, days: int}
+ * @return array{enabled: bool, days: int, alerts: bool}
  */
 function chkm_offline_settings() {
 	$saved = get_option( 'chkm_settings', array() );
@@ -41,6 +53,7 @@ function chkm_offline_settings() {
 	return array(
 		'enabled' => ! empty( $saved['offline'] ),
 		'days'    => max( 1, min( 30, absint( $saved['offline_days'] ?? 7 ) ) ),
+		'alerts'  => ! empty( $saved['offline_alerts'] ),
 	);
 }
 
@@ -120,15 +133,66 @@ function chkm_offline_events_for_device() {
 }
 
 /**
- * The hash a device compares a typed code with. The salt is new for each
- * list, so lists from different days cannot be matched up.
+ * The hash a device compares a typed code with: PBKDF2-SHA256, shortened
+ * (see CHKM_OFFLINE_HASH_HEX). Slow on purpose: a device hashes one typed
+ * code at a time, someone trying every code hashes hundreds of millions.
  *
  * @param string $salt Salt of the list.
  * @param string $code Normalized code.
  * @return string
  */
 function chkm_offline_hash( $salt, $code ) {
-	return hash( 'sha256', $salt . $code );
+	return hash_pbkdf2( 'sha256', (string) $code, (string) $salt, CHKM_OFFLINE_HASH_ROUNDS, CHKM_OFFLINE_HASH_HEX );
+}
+
+/**
+ * The salt of a workspace's lists today. It is new every day, so lists from
+ * different days can't be matched up, and the same for every device on one
+ * day, so each code is hashed once a day (chkm_offline_hash_cached()).
+ *
+ * @param int $workspace_id Workspace.
+ * @return string
+ */
+function chkm_offline_salt( $workspace_id ) {
+	$key  = 'chkm_offline_salt_' . (int) $workspace_id . '_' . chkm_site_today();
+	$salt = get_transient( $key );
+	if ( ! is_string( $salt ) || '' === $salt ) {
+		$salt = wp_generate_password( 24, false, false );
+		set_transient( $key, $salt, 2 * DAY_IN_SECONDS );
+	}
+	return $salt;
+}
+
+/**
+ * chkm_offline_hash(), remembered for the day so the next device's list
+ * is quick.
+ *
+ * @param string $salt Salt of the list.
+ * @param string $code Normalized code.
+ * @return string
+ */
+function chkm_offline_hash_cached( $salt, $code ) {
+	$key = 'chkm_offline_h_' . md5( $salt );
+	if ( ! isset( $GLOBALS['chkm_offline_hashes'][ $key ] ) ) {
+		$saved                                  = get_transient( $key );
+		$GLOBALS['chkm_offline_hashes'][ $key ] = is_array( $saved ) ? $saved : array();
+	}
+	$id = md5( $code );
+	if ( ! isset( $GLOBALS['chkm_offline_hashes'][ $key ][ $id ] ) ) {
+		$GLOBALS['chkm_offline_hashes'][ $key ][ $id ] = chkm_offline_hash( $salt, $code );
+		$GLOBALS['chkm_offline_hashes_dirty'][ $key ]  = true;
+	}
+	return $GLOBALS['chkm_offline_hashes'][ $key ][ $id ];
+}
+
+/**
+ * Save the hashes made while building a list.
+ */
+function chkm_offline_save_hashes() {
+	foreach ( array_keys( $GLOBALS['chkm_offline_hashes_dirty'] ?? array() ) as $key ) {
+		set_transient( $key, $GLOBALS['chkm_offline_hashes'][ $key ], 2 * DAY_IN_SECONDS );
+	}
+	$GLOBALS['chkm_offline_hashes_dirty'] = array();
 }
 
 /**
@@ -159,7 +223,7 @@ function chkm_offline_household_ids( $event ) {
  */
 function chkm_offline_roster( $event, array $access ) {
 	global $wpdb;
-	$salt   = wp_generate_password( 24, false, false );
+	$salt   = chkm_offline_salt( (int) $event->workspace_id );
 	$today  = chkm_site_today();
 	$grades = chkm_grades();
 	$homes  = array();
@@ -174,7 +238,7 @@ function chkm_offline_roster( $event, array $access ) {
 		foreach ( $hhs as $row ) {
 			$homes[ (int) $row->id ] = array(
 				'id'      => (int) $row->id,
-				'h'       => chkm_offline_hash( $salt, chkm_normalize_household_code( $row->household_code ) ),
+				'h'       => chkm_offline_hash_cached( $salt, chkm_normalize_household_code( $row->household_code ) ),
 				'name'    => (string) $row->household_name,
 				'members' => array(),
 				'blocked' => $may[ (int) $row->id ]['blocked'] ?? array(),
@@ -194,7 +258,7 @@ function chkm_offline_roster( $event, array $access ) {
 				'type' => 'child' === $row->member_type ? 'child' : 'adult',
 			);
 			if ( $access['staff'] ) {
-				$person['alerts'] = (string) $row->alerts;
+				$person['alerts'] = chkm_offline_settings()['alerts'] ? (string) $row->alerts : '';
 				$person['grade']  = null !== $row->grade && '' !== $row->grade ? ( $grades[ (int) $row->grade ] ?? '' ) : '';
 				$age              = $row->birthdate ? chkm_age_in_months( $row->birthdate, $today ) : null;
 				$person['age']    = null === $age ? '' : (string) floor( $age / 12 );
@@ -215,13 +279,13 @@ function chkm_offline_roster( $event, array $access ) {
 		if ( $access['staff'] && chkm_room_limit_allows( $limits, (int) $row->room_id ) ) {
 			$item['name']      = (string) $row->member_name;
 			$item['household'] = (int) $row->household_id;
-			$item['p']         = '' !== (string) $row->pickup_code ? chkm_offline_hash( $salt, chkm_normalize_pickup_code( $row->pickup_code ) ) : '';
+			$item['p']         = '' !== (string) $row->pickup_code ? chkm_offline_hash_cached( $salt, chkm_normalize_pickup_code( $row->pickup_code ) ) : '';
 			// Codes the family shared with someone by name: a hash, and the name to hand over to.
 			$item['s'] = array();
 			foreach ( $shares as $share ) {
 				if ( chkm_pickup_share_covers( $share, $row ) ) {
 					$item['s'][] = array(
-						'h' => chkm_offline_hash( $salt, chkm_normalize_pickup_code( $share->code ) ),
+						'h' => chkm_offline_hash_cached( $salt, chkm_normalize_pickup_code( $share->code ) ),
 						'n' => (string) $share->name,
 					);
 				}
@@ -230,7 +294,7 @@ function chkm_offline_roster( $event, array $access ) {
 			$people    = chkm_checkin_pickup_people( $row, $shares );
 			$item['v'] = array_values( wp_list_pluck( array_merge( $people['parents'], $people['pickup'] ), 'name' ) );
 			$item['q'] = array_values( wp_list_pluck( $people['ask'], 'name' ) );
-			$item['c'] = '' !== (string) $row->card_number ? chkm_offline_hash( $salt, 'card:' . $row->card_number ) : '';
+			$item['c'] = '' !== (string) $row->card_number ? chkm_offline_hash_cached( $salt, 'card:' . $row->card_number ) : '';
 		}
 		$open[] = $item;
 	}
@@ -258,6 +322,9 @@ function chkm_offline_roster( $event, array $access ) {
 			),
 		),
 		'salt'      => $salt,
+		'hash'      => 'pbkdf2',
+		'rounds'    => CHKM_OFFLINE_HASH_ROUNDS,
+		'bits'      => CHKM_OFFLINE_HASH_HEX * 4,
 		'staff'     => (bool) $access['staff'],
 		'check_out' => (bool) $access['check_out'],
 		'expires'   => ( time() + chkm_offline_settings()['days'] * DAY_IN_SECONDS ) * 1000,
@@ -573,6 +640,7 @@ function chkm_handle_offline() {
 			wp_send_json( array( 'error' => is_user_logged_in() || chkm_acting_station() ? 'not_allowed' : 'signin' ), 403 );
 		}
 		$roster = chkm_offline_roster( $event, $access );
+		chkm_offline_save_hashes();
 		chkm_log(
 			'offline_list',
 			(int) $event->workspace_id,
@@ -693,4 +761,59 @@ function chkm_offline_strings() {
 		'open'         => __( 'Open the app', 'checkmate-checkin' ),
 		'unsupported'  => __( 'This browser cannot keep data safely, so offline check-in is off on this device.', 'checkmate-checkin' ),
 	);
+}
+
+/**
+ * Families on the check-in lists downloaded in the last days (the days a
+ * device may keep a list), for "a device was lost".
+ *
+ * @return int[] Household ids.
+ */
+function chkm_offline_recent_households() {
+	global $wpdb;
+	$log   = chkm_table( 'audit_log' );
+	$since = gmdate( 'Y-m-d H:i:s', time() - ( chkm_offline_settings()['days'] + 1 ) * DAY_IN_SECONDS );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- table name from chkm_table().
+	$events = array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT object_id FROM {$log} WHERE action = 'offline_list' AND object_type = 'event' AND created_at >= %s", $since ) ) );
+	$ids    = array();
+	foreach ( $events as $event_id ) {
+		$event = chkm_get_event( $event_id );
+		if ( $event ) {
+			$ids = array_merge( $ids, chkm_offline_household_ids( $event ) );
+		}
+	}
+	return array_values( array_unique( $ids ) );
+}
+
+add_action( 'admin_post_chkm_offline_lost', 'chkm_handle_offline_lost' );
+/**
+ * "A device was lost": every family on a recent check-in list gets a new
+ * family code and an email with it, and the old lists' hashes are dropped.
+ */
+function chkm_handle_offline_lost() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_die( esc_html__( 'You do not have permission to do that.', 'checkmate-checkin' ), 403 );
+	}
+	check_admin_referer( 'chkm_offline_lost' );
+	$done = array();
+	foreach ( chkm_offline_recent_households() as $id ) {
+		$household = chkm_get_household( $id );
+		if ( $household && empty( $household->practice_ws ) && chkm_regenerate_household_code( $id ) ) {
+			$done[] = (int) $id;
+		}
+	}
+	if ( $done ) {
+		chkm_queue_code_emails( $done, 'lost' );
+	}
+	chkm_log( 'offline_device_lost', null, 'household', 0, array( 'count' => count( $done ) ) );
+	wp_safe_redirect(
+		add_query_arg(
+			array(
+				'chkm_notice' => 'offline_lost',
+				'chkm_lost'   => count( $done ),
+			),
+			chkm_settings_url( 'checkin' )
+		)
+	);
+	exit;
 }

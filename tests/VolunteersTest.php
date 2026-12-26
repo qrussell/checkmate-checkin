@@ -82,6 +82,7 @@ final class VolunteersTest extends TestCase {
 		);
 		$this->assertTrue( chkm_offline_settings()['enabled'] );
 		$this->assertSame( 30, chkm_offline_settings()['days'] );
+		$this->assertFalse( chkm_offline_settings()['alerts'], 'medical alerts stay off the list unless turned on' );
 	}
 
 	public function test_offline_references_and_times_are_checked() {
@@ -95,7 +96,8 @@ final class VolunteersTest extends TestCase {
 	}
 
 	public function test_offline_hash_depends_on_the_salt() {
-		$this->assertSame( hash( 'sha256', 'saltK7MPQ3' ), chkm_offline_hash( 'salt', 'K7MPQ3' ) );
+		// PBKDF2-SHA256, 10,000 rounds, first 24 bits: the same as WebCrypto's deriveBits on the device.
+		$this->assertSame( '65871f', chkm_offline_hash( 'salt', 'K7MPQ3' ) );
 		$this->assertNotSame( chkm_offline_hash( 'a', 'K7MPQ3' ), chkm_offline_hash( 'b', 'K7MPQ3' ) );
 	}
 }

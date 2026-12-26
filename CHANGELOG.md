@@ -22,12 +22,15 @@ All notable changes to CheckMate. Each version's section is published word for w
 * **Two-step sign-in.** Under **Account** → **Ways to sign in**, anyone can turn on a second step: after their password, Google or emailed code, they type a 6-digit code from an authenticator app (Google Authenticator, Microsoft Authenticator, 1Password and the like), or one of 10 backup codes. It works on WordPress's own login page too. A new setting, Settings → Accounts → **Two-step sign-in**, can require it for staff (website editors, CheckMate Managers and anyone with a workspace role beyond their own household): they set it up at their next sign-in. A site admin can turn it off for someone who lost their phone, from that person's WordPress profile. Every change is in the account's history.
 * **Continue with Google no longer skips another two-step plugin.** On a site that uses one (Wordfence Login Security, WP 2FA, Solid Security and others), accounts that can edit the website sign in with their password, unless they turn on CheckMate's own two-step sign-in. The Two Factor plugin still asks for its code after Google.
 
+* **Offline lists are much harder to crack.** The day's check-in list kept on stations and staff phones held family and pickup codes as a fast hash that a lost device could give up in seconds. Codes are now kept as a slow PBKDF2 hash, shortened so each one fits about 50 possible codes: cracking a list no longer reveals any family's code. Children's medical and allergy alerts are left out of the list unless you tick **Include children's medical and allergy alerts** (Settings → Check-in). New **A device was lost: new family codes** button there gives every family on the lists downloaded in the last days a new family code and emails it to them.
+
 ### Fixed
 * **Verifying a child by door code no longer ends with "That code has timed out".** After staff scanned the code a guest shows at the classroom door and tapped **Verify and let in**, the child was let in but the screen showed that error. It now says how many children were verified and is ready to scan the next family.
 
 ### Upgrading
 * **Vacation Bible School activities you already have** keep asking their questions once per registration. To ask for each child, add `, each person` after `required` in the activity's **Questions**, such as `T-shirt size | select | required, each person | S, M, L`. Do it before families sign up if you can: people already registered keep the one answer they gave.
 * **Kids' activities now default to staff completing check-out.** Parents who check children out on their phone get a pickup pass for staff to scan. To keep phone check-out as before, set **Who completes check-out** to **Families check out on their own phone** on the activity.
+* **Offline lists no longer include children's alerts** unless you turn that on in Settings → Check-in. Lists already on devices keep working until the end of their day.
 * **Names already on a family's Not allowed to pick up list** stay in force and show as not reviewed yet: coordinators can confirm them on the **Families** tab.
 
 ## 0.1.0-beta.25 (2026-12-24)
