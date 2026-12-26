@@ -576,7 +576,7 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <li><strong>Organization</strong>: your church's name and kind. If the website's time zone is still UTC, it says so, with a link to fix it (weekly activities open at the site's local time).</li>
 <li><strong>Look</strong>: CheckMate blue, <strong>your website's logo and colors</strong> (picked up from the theme), or a logo and colors you choose. Check in stays green and check out yellow whatever you choose.</li>
 <li><strong>Who can join</strong>: Open, Needs approval or Invite only (see <a href="#admins--1-settings">Settings</a>), and <strong>Only through your QR codes and links</strong>, which is ticked the first time and keeps the app hidden from people who just browse your website.</li>
-<li><strong>First program</strong>: pick a ready-made program (see <a href="#admins--ready-made-programs">Ready-made programs</a>) and it is created with its rooms, activity, day and times, ready to use. Or skip and set one up yourself.</li>
+<li><strong>First program</strong>: pick a ready-made program (see <a href="#admins--add-a-workspace">Add a workspace</a>) and it is created with its rooms, activity, day and times, ready to use. Or skip and set one up yourself.</li>
 <li><strong>Team</strong>: type the email addresses of the people who will run it and choose their role. Each gets an invite link to join; nobody needs the WordPress dashboard.</li>
 <li><strong>Share</strong>: the program's QR codes, each with <strong>Copy link</strong>, <strong>Show full screen</strong> (for a tablet or TV at the welcome desk; tap to close) and <strong>Print</strong>. No printer is needed: put the code on a screen or in the slides, or the link in your church email. <strong>Finish</strong> takes you to the new workspace.</li>
 </ol>
@@ -1115,7 +1115,7 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 </tr>
 <tr>
 <td>Currency, giving buttons, provider keys</td>
-<td><strong>CheckMate → Settings → Add-ons and license → Payments</strong> (under <strong>Add-ons and license</strong>)</td>
+<td><strong>CheckMate → Settings → Add-ons and license → Payments</strong></td>
 <td>WordPress Administrators, CheckMate Managers</td>
 <td>The whole <strong>Payments</strong> section</td>
 </tr>
@@ -1168,7 +1168,14 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <li><strong>Plugins → Add New Plugin → Upload Plugin</strong>, choose the zip, <strong>Install Now</strong>, then <strong>Activate</strong>. WordPress only lets you activate it while CheckMate is active, because the add-on lists CheckMate as a required plugin.</li>
 <li>Back in <strong>CheckMate → Settings → Add-ons and license</strong>, CheckMate Payments now reads <strong>Active</strong>, and a <strong>Payments</strong> section appears below the list of add-ons.</li>
 </ol>
-<p>Updates arrive in <strong>Dashboard → Updates</strong> like any other plugin.</p>
+<h4 id="payments--license-and-updates">License and updates</h4>
+<p>The add-on works fully without a license. A license brings its updates: with one, they arrive in <strong>Dashboard → Updates</strong> like any other plugin's. Without one, WordPress shows that a new version exists but doesn't install it.</p>
+<p>To add it, go to <strong>CheckMate → Settings → Add-ons and license</strong> and open <strong>CheckMate Payments license</strong>, the first row under <strong>Payments</strong> (or click <strong>Add license for updates</strong> under CheckMate Payments on the Plugins screen):</p>
+<ol>
+<li>Type the <strong>License email</strong> and <strong>License key</strong> you were given and click <strong>Activate</strong>. When a <strong>Get license</strong> button shows instead, check the email above it, click it and confirm the link you are sent; the license then turns on by itself.</li>
+<li>The row now reads <strong>Active</strong>.</li>
+</ol>
+<p>One license works on one site at a time. Before moving to a new domain, open the row and click <strong>Deactivate on this site</strong>, then activate on the new site. This license is separate from CheckMate's own, further down the same tab.</p>
 <h3 id="payments--2-choose-how-people-pay">2. Choose how people pay</h3>
 <p>There are three kinds of payment. Each activity uses one, and different activities can use different kinds.</p>
 <div class="ck-scroll"><table>
@@ -1251,19 +1258,59 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 </tbody>
 </table></div>
 <h3 id="payments--3-payment-settings">3. Payment settings</h3>
-<p>Go to <strong>CheckMate → Settings → Add-ons and license</strong> and scroll to <strong>Payments</strong> (the link <strong>Connect payment providers or set up giving buttons in Settings</strong> on any activity's Payment row goes straight there). Fill in what you need and click <strong>Save payment settings</strong>. The other tabs save separately, with its own button.</p>
+<p>Go to <strong>CheckMate → Settings → Add-ons and license</strong> and scroll to <strong>Payments</strong> (the link <strong>Connect payment providers or set up giving buttons in Settings</strong> on any activity's Payment row goes straight there). Open the payment options you use, fill them in and click <strong>Save payment settings</strong>. The section has its own button: <strong>Save Changes</strong> on the other tabs doesn't save it.</p>
+<figure class="ck-fig"><img loading="lazy" alt="The Payments section: the license row, the currency, Tithe.ly and Stripe set up as one line each, and Add a payment option holding the rest" src="images/admin-settings-payments.png" /></figure>
+<p>From top to bottom:</p>
+<ul>
+<li><strong>CheckMate Payments license</strong>: for updates (see <a href="#payments--license-and-updates">License and updates</a>).</li>
+<li><strong>Currency</strong>.</li>
+<li><strong>Your payment options</strong>: the ones you have set up, one line each. Click a line to open its fields.</li>
+<li><strong>Add a payment option</strong>: all the others. Open it, then open the one you want. Until you have set up your first option, it is already open and there is no <strong>Your payment options</strong> list.</li>
+</ul>
+<p>Most sites need only one or two. Each option you set up says how far it is:</p>
+<div class="ck-scroll"><table>
+<thead>
+<tr>
+<th>Label</th>
+<th>What it means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Connected</strong></td>
+<td>An online provider with every required key filled in. Activities can choose it</td>
+</tr>
+<tr>
+<td><strong>Link saved</strong></td>
+<td>A Tithe.ly or Pushpay giving page. Activities can choose it</td>
+</tr>
+<tr>
+<td><strong>Not finished</strong></td>
+<td>Something is saved, but a required key or link is missing. It opens by itself so you can finish it</td>
+</tr>
+<tr>
+<td><strong>Sandbox</strong></td>
+<td><strong>Sandbox (test payments only)</strong> is ticked: no real money moves</td>
+</tr>
+</tbody>
+</table></div>
+<p>Saving with options closed keeps everything saved in them. To stop using an option, open it, clear its link or tick <strong>Remove</strong> next to its keys, untick <strong>Sandbox</strong>, and save: it goes back under <strong>Add a payment option</strong>.</p>
+<blockquote>
+<p>CheckMate Payments 0.1.0-beta.3 and earlier show every option's fields one under another, with the license at the end of the section. The fields themselves are the same.</p>
+</blockquote>
 <h4 id="payments--currency">Currency</h4>
 <p>One currency for the whole site: US dollar (the default), Canadian dollar, Mexican peso, euro, British pound, Australian dollar, New Zealand dollar, Indian rupee, South African rand or Swiss franc. Prices on activities, the amount on the Pay box and amounts sent to providers all use it.</p>
 <p>Pick a currency your provider account accepts. Razorpay takes mostly INR, Mollie mostly EUR, GBP and CHF, Square only the currency of your Square location's country, and Authorize.net and Braintree the currency of your merchant account. If a provider refuses the currency, the person sees <strong>The payment page could not be opened</strong> and the workspace Log records the provider's reason (see <a href="#payments--troubleshooting">Troubleshooting</a>).</p>
 <h4 id="payments--tithely-and-pushpay-giving-buttons">Tithe.ly and Pushpay giving buttons</h4>
-<p>For each one you use:</p>
+<p>Open <strong>Tithe.ly</strong> or <strong>Pushpay</strong> and fill in:</p>
 <ul>
 <li><strong>Giving page link</strong>: your giving page, such as <code>https://tithe.ly/give?c=1234567</code> or <code>https://pushpay.com/g/yourchurch</code>. Where the page accepts an amount or a note in its address, add <code>{amount}</code> or <code>{code}</code>, and CheckMate fills in the amount due and the registration's confirmation code for each person.</li>
 <li><strong>Button text</strong>: what the Pay button says, up to 40 characters. Left empty, it reads <strong>Give with Tithe.ly</strong> or <strong>Give with Pushpay</strong>.</li>
 </ul>
-<p>Once a link is saved, activities can choose that giving page. Leave both empty if you don't use them.</p>
+<p>Once a link is saved, the option reads <strong>Link saved</strong> and activities can choose that giving page.</p>
 <h4 id="payments--online-providers">Online providers</h4>
-<p>Each provider has its own row. Paste its keys and save. A provider whose required keys are all filled in shows <strong>Connected</strong> under its name, and only connected providers are offered on activities.</p>
+<p>Open the provider you use, paste its keys and save. When all its required keys are filled in it shows <strong>Connected</strong> next to its name, and only connected providers are offered on activities.</p>
+<figure class="ck-fig"><img loading="lazy" alt="Stripe opened: its secret key is saved and hidden, with a Remove tick, and the webhook signing secret below" src="images/admin-payments-provider.png" /></figure>
 <p>How the key boxes behave:</p>
 <ul>
 <li><strong>Secret keys are never shown again</strong> after saving. The box says <strong>Saved. Type to replace it.</strong> Leave it empty to keep the saved key, type a new one to replace it, or tick <strong>Remove</strong> to clear it.</li>
@@ -1334,6 +1381,7 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <li><strong>Payment page</strong>: only for <strong>Link to a payment page</strong>. Paste the page's address; <code>{amount}</code> and <code>{code}</code> in it are replaced with the amount due and the confirmation code, for example <code>https://example.org/give?amount={amount}&amp;memo={code}</code>.</li>
 <li><strong>Payment note</strong> (the box under it, for every choice): up to 200 characters shown above the Pay button and in the confirmation message, such as "Choose the Camp fund" or "Scholarships available, ask Pastor Ann".</li>
 </ul>
+<figure class="ck-fig"><img loading="lazy" alt="An activity's Payment row: a payment link, the Tithe.ly giving page or Stripe, with the price per person and the payment page below" src="images/admin-activity-payment.png" /></figure>
 <p>Click <strong>Save activity</strong> (or <strong>Create activity</strong>). The payment fields save with it.</p>
 <p>Good to know:</p>
 <ul>
@@ -1367,7 +1415,7 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <p>A registration is marked paid online only when the provider confirms <strong>the full amount due</strong>.</p>
 <h3 id="payments--7-try-it-before-you-go-live">7. Try it before you go live</h3>
 <ol>
-<li>In <strong>CheckMate → Settings → Add-ons and license → Payments</strong>, paste the provider's <strong>test or sandbox</strong> keys and tick <strong>Sandbox</strong> where there is one. Save; the provider shows <strong>Connected</strong>.</li>
+<li>In <strong>CheckMate → Settings → Add-ons and license → Payments</strong>, paste the provider's <strong>test or sandbox</strong> keys and tick <strong>Sandbox</strong> where there is one. Save; the provider shows <strong>Connected</strong>, and <strong>Sandbox</strong> while that is ticked.</li>
 <li>Make a test activity in a practice or test workspace with Sign-up on, the provider chosen and a small price.</li>
 <li>Open its sign-up link in a private browser window, register yourself as a guest, and click the Pay button.</li>
 <li>Pay with the provider's test card or sandbox buyer account (each provider's developer documentation lists them; Stripe's is <code>4242 4242 4242 4242</code> with any future date).</li>
@@ -1408,7 +1456,7 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 </tr>
 <tr>
 <td>A provider isn't offered on the activity</td>
-<td>It isn't <strong>Connected</strong>: a required key is missing in <strong>Settings → Add-ons and license → Payments</strong></td>
+<td>It isn't <strong>Connected</strong>: open <strong>Settings → Add-ons and license → Payments</strong>. It reads <strong>Not finished</strong> when a required key is missing, or it is still under <strong>Add a payment option</strong></td>
 </tr>
 <tr>
 <td>No Pay button for people</td>
@@ -1421,6 +1469,10 @@ main a.ck-btn-ghost{color:var(--ck-ink)}
 <tr>
 <td>Someone paid but it still says Not paid</td>
 <td>Stripe (with the webhook) and Mollie confirm by themselves, and Braintree as it charges. Square, PayPal, Authorize.net and Razorpay confirm when the person comes back to the registration page, or the next time they open their confirmation link. <strong>PayPal</strong> only takes the money at that point, so if they closed the tab after approving, ask them to open their confirmation link soon: that finishes the payment. <strong>Authorize.net</strong> looks for the payment among the day's unsettled transactions, so ask them to come back the same day, and turn on the Transaction Details API. If the provider shows the payment, tick <strong>Paid</strong> yourself</td>
+</tr>
+<tr>
+<td>WordPress shows a new version of CheckMate Payments but won't install it</td>
+<td>The site has no active license for the add-on: see <a href="#payments--license-and-updates">License and updates</a></td>
 </tr>
 <tr>
 <td>Stripe payments are only marked when people come back</td>
