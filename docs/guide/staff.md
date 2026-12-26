@@ -185,7 +185,7 @@ There are two ways to check a child out of a kids' activity.
 
 <img src="images/staff-room-checkout.png" alt="Check out a whole room: Everyone, Nursery, Preschool and Elementary, a red note that Leo and Sofia Diaz must be checked out one at a time, the 13 children still checked in, the tick that every child left with an allowed adult, and Check out all 13" width="300">
 
-Parents who are signed in, and the authorized adults they added who have an account, can also check their own children out from their phone without the code.
+Parents who are signed in can also start check-out on their own phone without typing the code. At kids' activities their phone then shows a pickup pass for you to scan, and the children are checked out only when you do. Where the activity's **Who completes check-out** is set to **Families check out on their own phone**, that finishes the check-out.
 
 A self check-in kiosk never checks anyone out; children leave through staff.
 

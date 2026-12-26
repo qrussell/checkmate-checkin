@@ -1,6 +1,8 @@
 # CheckMate roadmap
 
-Last updated 2026-12-21, with the [review findings](#review-findings-2026-12-21-ranked) ranked by severity; earlier gaps were found by comparing CheckMate with KidCheck, Safehold, Planning Center, Breeze and Brightwheel. Each step ends with a merge request reviewed before merge. Nineteen previews, 0.1.0-beta.1 to 0.1.0-beta.19, were released from 2026-12-07 to 2026-12-16, and everything marked done below is in them; the [changelog](../CHANGELOG.md) lists each preview's changes, and its Unreleased section what the next preview brings. 0.1.0 follows once it has been tried on real devices.
+Last updated 2026-12-26. Twenty-five previews, 0.1.0-beta.1 to 0.1.0-beta.25, were released from 2026-12-07 to 2026-12-24. Everything under [Done](#done-released-in-the-previews) is in them. Work that is finished but not in a release yet is under [Coming in the next preview](#coming-in-the-next-preview). The [changelog](../CHANGELOG.md) lists each preview's changes, and its Unreleased section what the next one brings. Each step ends with a merge request reviewed before merge. 0.1.0 follows once the [remaining review findings](#review-findings-2026-12-21-ranked) are done and it has been tried on real devices.
+
+Gaps were found by comparing CheckMate with KidCheck, Safehold, Planning Center, Breeze and Brightwheel, and by the full review of 2026-12-21.
 
 Want something on this list sooner, or something that is missing? See [Reporting issues](CONTRIBUTING.md#asking-for-a-feature).
 
@@ -18,16 +20,18 @@ flowchart LR
     P5["Phase 5<br/>dashboard and reports"]:::done
     P6["Phase 6<br/>reminders, photos,<br/>screening"]:::done
     E["Easy start<br/>setup wizard, templates,<br/>practice mode, urgent message"]:::done
-    T["Toward 0.1.0<br/>real-device field test,<br/>coding standards"]:::now
+    T["Toward 0.1.0<br/>real-device field test,<br/>load test, guides"]:::next
     N["Next<br/>import, permission slips,<br/>notify a parent, ratios"]:::done
     PR["Privacy tools,<br/>fair limits on shared Wi-Fi"]:::done
     M["Messages with families,<br/>move to a new site, labels"]:::done
     Q["Quicker on a phone<br/>modes, family pass,<br/>one Scan button"]:::done
     U["Rosters, simpler Sunday,<br/>safety, lessons,<br/>payments and sync"]:::done
-    B["Next preview<br/>scanner, time limits,<br/>photos, follow-up"]:::now
-    RV["Review fixes<br/>pickup, custody,<br/>signed updates"]:::now
+    B["Quicker welcome desk<br/>scanner, time limits,<br/>photos, follow-up"]:::done
+    A["Add-ons and updates<br/>Payments add-on, license,<br/>named pickup codes"]:::done
+    NP["Next preview<br/>staff-completed pickup,<br/>two households, two-step sign-in"]:::now
+    RV["Remaining review fixes<br/>offline lists, roll call,<br/>incident reports"]:::next
     L["Later<br/>one at a time"]:::later
-    F --> R --> C --> P1 --> P2 --> P3 --> P4 --> P5 --> P6 --> E --> N --> PR --> M --> Q --> U --> B --> RV --> T --> L
+    F --> R --> C --> P1 --> P2 --> P3 --> P4 --> P5 --> P6 --> E --> N --> PR --> M --> Q --> U --> B --> A --> NP --> RV --> T --> L
 
     classDef done fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
     classDef now fill:#fff3c4,stroke:#f9a825,color:#5d4037
@@ -35,7 +39,7 @@ flowchart LR
     classDef later fill:#eceff1,stroke:#78909c,color:#37474f
 ```
 
-Green is done and released in a preview, yellow is in progress, blue is planned, grey is later.
+Green is done and released in a preview, yellow is finished and waiting for the next preview, blue is planned, grey is later.
 
 ## Done (released in the previews)
 
@@ -67,6 +71,32 @@ Green is done and released in a preview, yellow is in progress, blue is planned,
 | Class rosters and the Families tab (0.1.0-beta.17) | [Class rosters and a suggested class](#class-rosters-and-suggested-classes-010-beta17), moving a child to another room, grades that move up each school year, a date of birth on the guest form, a **Families** tab for each workspace, sample questions and permission slip, one-page posters, why check-in is closed and **Open check-in today** |
 | A simpler Sunday (0.1.0-beta.18) | One button on the parent's Home (**Check in**, **Check out**, **At the door? Scan the classroom QR**), parents tick children to check out, door QR posters for parents, staff check-out by family with every child ticked, **Today** shows only today, and deleting old messages per workspace |
 | Gaps closed (0.1.0-beta.19) | Check out a whole room, headcounts, first-time guest follow-up, background check and safety training dates, lesson notes and **Today's report**, Planning Center and Breeze sync, payments (a payment page link with a **Paid** tick, or Stripe or PayPal checkout) and **Add to calendar** |
+| A quicker welcome desk (0.1.0-beta.20) | USB and Bluetooth barcode scanners on every Scan screen, time limits that flag a child here too long, staff **Take photo**, **Not seen lately** follow-up with **Message these families**, and where the parent will be |
+| Start here (0.1.0-beta.21) | New accounts set up their household before anything else |
+| Add-ons and a leaner core (0.1.0-beta.22) | Payments moved to the [CheckMate Payments](https://payments.checkmate.cielocloud.org/) add-on, an [add-on API](ADDON-API.md), an optional free license, and updates through Cielo Cloud's license server |
+| Account picker and safer pages (0.1.0-beta.23) | Pick people who already have an account as you type, family code changes logged and emailed to the other parents, CheckMate's pages can't be shown inside another website, a [security policy](../SECURITY.md), **Check for updates** back on the Plugins screen |
+| Updates that don't wait (0.1.0-beta.24) | Updates install even when the license server doesn't answer |
+| Named pickup codes and Settings in tabs (0.1.0-beta.25) | A parent shares a pickup code with a person by name; codes and card numbers work only for verified names; staff check a photo ID when there is no code; guests can name the other parent; wp-admin Settings in eight tabs |
+
+CheckMate Payments has its own releases: 0.1.0-beta.1 (seven online providers, Tithe.ly and Pushpay buttons, payment links), 0.1.0-beta.2 (refunds and chargebacks noticed by themselves) and 0.1.0-beta.3 (updates that don't wait), from 2026-12-19 to 2026-12-23.
+
+## Coming in the next preview
+
+Built and merged, but **not in 0.1.0-beta.25**. No release date is set. Numbers are the [review findings](#review-findings-2026-12-21-ranked) each one closes.
+
+| Item | What changes |
+|---|---|
+| **Staff complete check-out** at kids' activities (1) | The parent's phone shows a pickup pass, and the children are checked out only when staff scan it at the door. Each activity can still let families check out on their own phone |
+| **6-character pickup codes** (1) | Instead of 4, and wrong codes are also counted per activity |
+| **Children who live in two households** (14) | Separated parents keep their own households, contacts and pickup lists, and share the children |
+| **Not allowed to pick up belongs to staff** (2) | Parents ask, coordinators confirm or remove, and every change is logged and told to the parents and coordinators |
+| **Two-step sign-in** (5) | A code from an authenticator app and backup codes, optional or required for staff; Continue with Google no longer skips another two-step plugin |
+| **Safer texting** (6) | Allowed countries, daily limits, STOP and HELP replies, consent saved with the number |
+| **Check-in session out of the address bar** (32) | It can't be reopened from browser history on a shared tablet |
+| **Sign-up questions for each person** | A parent signing up two children gives each child's T-shirt size |
+| **Cielo Cloud's license SDK** | One shared, tested copy of the license and update code, ready for signed release zips (3) |
+
+The next CheckMate Payments preview brings a shorter settings page, the same license SDK and a wider price box.
 
 ## Phase 1: Workspaces and permissions (merged)
 
@@ -202,69 +232,74 @@ Activating CheckMate used to create no workspace, activity or rooms, so a new ad
 
 ## Now: toward 0.1.0
 
-| Item | Why |
-|---|---|
-| In the next preview, 0.1.0-beta.20: a USB or Bluetooth **barcode scanner** on every Scan screen, **time limits** that flag a child here too long, staff **Take photo**, **Not seen lately** follow-up with **Message these families**, and **where the parent will be** (see [Quick items](#quick-items-found-on-2026-12-16)) | Faster at the welcome desk, nobody forgotten in a room, and families who drift away noticed |
-| The [review findings](#review-findings-2026-12-21-ranked), in this order: Safari tests (8); secure pickup (1, 6, 15, 32); households and custody (14, 2); signed updates when the new license client arrives (3) and two-factor (5); offline lists (7), roll call (9), paper fallback (21) and incident reports (10); then the field test with the two-adult rule (13), load test (16), Site Health checks (17), diagnostics (22) and the data and safeguarding guides (19, 20) | 0.1.0 waits for all of these. Add-ons (Labels, Volunteers, Classroom, Sync) wait until they are done, so core changes don't force add-on changes |
-| Field test on real phones and tablets: the installed app on iPhone and Android, app notifications on both, offline check-in on a tablet, scanning the family pass and pickup code with the camera (iPhone and iPad especially), screening questions offline, printing the QR posters | 0.1.0 follows once these are tried |
-| Coding standards: bring the code closer to the WordPress coding standards and Plugin Check, a little at a time, without removing the GitHub updater | Fewer surprises for site owners and reviewers, and an easier path to WordPress.org later |
+What is left, in this order. 0.1.0 waits for all of it.
+
+| Order | Item | Why |
+|---|---|---|
+| 1 | Release the [next preview](#coming-in-the-next-preview) | Its pickup, custody and sign-in changes need trying on real sites |
+| 2 | Harder-to-crack offline lists (7), evacuation roll call (9), paper fallback (21), incident reports (10) | The rest of the child safety findings |
+| 3 | Signed release zips (3): the plugin is ready for them; signing with an offline key is not switched on yet | A stolen token can't ship code to every site |
+| 4 | Two-adult rule (13), load test (16), Site Health checks (17), Copy diagnostics (22), and the children's data and safeguarding guides (19, 20) | Ready for busy Sundays and for insurers' questions |
+| 5 | Field test on real phones and tablets (8): the installed app on iPhone and Android, app notifications on both, offline check-in on a tablet, scanning the family pass and pickup code with the camera (iPhone and iPad especially), screening questions offline, printing the QR posters | The browser tests run in Chromium and in WebKit, Safari's engine, but not on real devices |
+
+The other planned add-ons (Labels, Volunteers, Classroom, Sync) wait until these are done, so core changes don't force add-on changes. Closer WordPress coding standards continue a little at a time.
 
 ## Review findings (2026-12-21), ranked
 
-A full review of security, check-in practice, supported platforms and blind spots, at core `main` 42e442f and the Payments add-on. The code itself is careful (prepared SQL, escaped output, random codes, signed license answers, verified Stripe webhooks); most findings are design choices about who can release a child, who controls custody restrictions and how updates reach every site. Ranked by severity first, then by importance to churches. Nothing here is started yet.
+A full review of security, check-in practice, supported platforms and blind spots, at core `main` 42e442f and the Payments add-on. The code itself is careful (prepared SQL, escaped output, random codes, signed license answers, verified Stripe webhooks); most findings are design choices about who can release a child, who controls custody restrictions and how updates reach every site. Ranked by severity first, then by importance to churches. "Why" describes CheckMate as it was on the day of the review; **Status** is where each finding stands on 2026-12-26.
 
 ### Priority 1: security and child safety, before 0.1.0
 
-| Order | Item | Why |
-|---|---|---|
-| 1 | **Pickup request instead of phone check-out** for activities with secure check-out: a parent's phone says "I'm at the door", staff finish the check-out by scanning the parent's pickup code at the room. Pickup codes typed on a phone get 6 characters, and wrong codes are also counted per activity. Today's phone check-out stays as an option for adult and youth activities | Today a signed-in parent, an authorized adult, or anyone with the activity link and a 4-character pickup code can check a child out from anywhere, so "checked out" can be recorded without a staff handover |
-| 2 | **Custody restrictions owned by staff**: parents ask to add someone to "Not allowed to pick up" (with a note or a copy of the order); only coordinators add or remove; every change is logged and the other parent and coordinator are told; the restricted person's photo shows at staff check-out | Any co-parent can add or remove a restriction today, unlogged, and in a custody dispute the restricted person may be that co-parent |
-| 3 | **Signed updates**: sign each release zip with a key kept offline (not in CI) and refuse an update whose signature doesn't verify; hardware security keys and protected tags on GitHub and GitLab | One stolen GitHub or GitLab token could ship code to every site holding children's details |
-| 4 | **Pages can't be framed by other sites** (`frame-ancestors 'self'`, `X-Frame-Options: SAMEORIGIN` on CheckMate pages, the app and the account page) | Stops a hostile page tricking signed-in staff into tapping Check out or Urgent message |
-| 5 | **Two-factor that holds**: Continue with Google goes through the site's two-factor plugin when one is active, or is off for accounts that can edit the site; staff roles can turn on passkeys or a code app | Google sign-in skips two-factor plugins today, WordPress admins included, and staff who see every child's alerts sign in with their email alone |
-| 6 | **Safe texting**: texts only to allowed country codes (default the site's country), a daily cap on texts to numbers without an account, STOP and HELP handled from the provider's replies, consent saved with the number | Anyone with an activity link can make the site text any number (SMS pumping runs up Twilio and Telnyx bills), and carriers expect opt-out and consent |
-| 7 | **Harder-to-crack offline lists**: family codes hashed slowly (PBKDF2), medical alerts left out unless the coordinator turns them on, and new family codes when a staff device is reported lost | A lost staff phone's list gives up every family code in seconds today |
-| 8 | **Safari in CI and the real-device field test**: run the browser tests in WebKit as well as Chromium, then the field test under [Now](#now-toward-010) | Every iPhone and iPad browser is Safari underneath, and none of it is tested yet |
-| 9 | **Evacuation roll call**: staff tick each child of their room at the meeting point, the coordinator sees who is missing, and it works offline | Fire drills and real emergencies; insurers and inspectors ask for it |
-| 10 | **Incident and injury reports**: what happened, first aid, witness and time, acknowledged by the parent at pickup or in the app, kept under Keep old records | Bumps, bites and allergic reactions need a record; insurers ask for it |
+| Order | Item | Why | Status |
+|---|---|---|---|
+| 1 | **Pickup request instead of phone check-out** for activities with secure check-out: a parent's phone says "I'm at the door", staff finish the check-out by scanning the parent's pickup code at the room. Pickup codes typed on a phone get 6 characters, and wrong codes are also counted per activity. Today's phone check-out stays as an option for adult and youth activities | Today a signed-in parent, an authorized adult, or anyone with the activity link and a 4-character pickup code can check a child out from anywhere, so "checked out" can be recorded without a staff handover | Next preview |
+| 2 | **Custody restrictions owned by staff**: parents ask to add someone to "Not allowed to pick up" (with a note or a copy of the order); only coordinators add or remove; every change is logged and the other parent and coordinator are told; the restricted person's photo shows at staff check-out | Any co-parent can add or remove a restriction today, unlogged, and in a custody dispute the restricted person may be that co-parent | Next preview. A copy of the court order can't be attached; staff see the parent's reason |
+| 3 | **Signed updates**: sign each release zip with a key kept offline (not in CI) and refuse an update whose signature doesn't verify; hardware security keys and protected tags on GitHub and GitLab | One stolen GitHub or GitLab token could ship code to every site holding children's details | Partly: signed answers and SHA-256 checks since beta.22; signed zips to do |
+| 4 | **Pages can't be framed by other sites** (`frame-ancestors 'self'`, `X-Frame-Options: SAMEORIGIN` on CheckMate pages, the app and the account page) | Stops a hostile page tricking signed-in staff into tapping Check out or Urgent message | Done (beta.23) |
+| 5 | **Two-factor that holds**: Continue with Google goes through the site's two-factor plugin when one is active, or is off for accounts that can edit the site; staff roles can turn on passkeys or a code app | Google sign-in skips two-factor plugins today, WordPress admins included, and staff who see every child's alerts sign in with their email alone | Next preview (authenticator app); passkeys later |
+| 6 | **Safe texting**: texts only to allowed country codes (default the site's country), a daily cap on texts to numbers without an account, STOP and HELP handled from the provider's replies, consent saved with the number | Anyone with an activity link can make the site text any number (SMS pumping runs up Twilio and Telnyx bills), and carriers expect opt-out and consent | Next preview |
+| 7 | **Harder-to-crack offline lists**: family codes hashed slowly (PBKDF2), medical alerts left out unless the coordinator turns them on, and new family codes when a staff device is reported lost | A lost staff phone's list gives up every family code in seconds today | To do |
+| 8 | **Safari in CI and the real-device field test**: run the browser tests in WebKit as well as Chromium, then the field test under [Now](#now-toward-010) | Every iPhone and iPad browser is Safari underneath, and none of it is tested yet | Partly: tests run in WebKit since 2026-12-24; field test to do |
+| 9 | **Evacuation roll call**: staff tick each child of their room at the meeting point, the coordinator sees who is missing, and it works offline | Fire drills and real emergencies; insurers and inspectors ask for it | To do |
+| 10 | **Incident and injury reports**: what happened, first aid, witness and time, acknowledged by the parent at pickup or in the app, kept under Keep old records | Bumps, bites and allergic reactions need a record; insurers ask for it | To do |
 
 ### Priority 2: important for churches, daycares and camps
 
-| Order | Item | Why |
-|---|---|---|
-| 11 | **Payments: refunds and disputes** mark a registration unpaid again; one real sandbox payment per provider | A refunded registration stays "Paid" today, and providers were only tested with faked answers |
-| 12 | **More schedules**: Monday to Friday, daily for a week, every other week, monthly, and sessions that cross midnight | Weekly activities meet on one weekday only, so daycare, school, VBS, camps and lock-ins don't fit |
-| 13 | **Two-adult rule** per room (no child checked in until two screened adults are in the room) and a minimum age for volunteers | Most church safety policies require it; ratios count adults but don't enforce it |
-| 14 | **Two-household families**: separated parents with their own homes, contacts and pickup lists, sharing the children | Today the only model is co-parents sharing one household |
-| 15 | **ID check at pickup**: when the person isn't on the list, staff record "ID checked" and the parent is told at once | A clear record for an unusual pickup |
-| 16 | **Sunday-rush load test** (for example 300 families in 10 minutes on a low-cost shared host) and published hosting advice; sessions and rate-limit counters kept out of `wp_options` when the host has no object cache | Every check-in writes rows and temporary options, and counters read then write, so a burst can slip past a limit |
-| 17 | **Site Health checks**: security plugins or hosts blocking signed-out `admin-post.php` or the REST API, WP-Cron not running, and the private photo folder reachable on nginx hosts | Each silently breaks guest check-in, stations, payment webhooks, retention, digests or photo privacy |
-| 18 | **SECURITY.md** with a private reporting address, and a written way for a second person to ship a security fix | Researchers and churches need somewhere to report, and one maintainer is a single point of failure |
-| 19 | **Children's data and consent**: guidance on COPPA (under-13 accounts), FERPA (schools) and GDPR (churches in Europe), and photo and text consent recorded rather than assumed | Legal basis for holding children's data |
-| 20 | **Safeguarding with CheckMate**: a one-page sheet for leaders on who has wp-admin, encrypted backups, lost phones and laptops, and reporting a breach | Backups hold children's alerts; leaders and insurers want the plan |
-| 21 | **Paper fallback**: a printable roster and blank sign-in sheet to print the day before | When the internet is down and offline wasn't prepared |
-| 22 | **Copy diagnostics** button (versions, host, cache, cron, notifications) | Cuts a Sunday-morning support call to a minute |
+| Order | Item | Why | Status |
+|---|---|---|---|
+| 11 | **Payments: refunds and disputes** mark a registration unpaid again; one real sandbox payment per provider | A refunded registration stays "Paid" today, and providers were only tested with faked answers | Partly: refunds and chargebacks done (Payments beta.2); no provider tried against its real service yet |
+| 12 | **More schedules**: Monday to Friday, daily for a week, every other week, monthly, and sessions that cross midnight | Weekly activities meet on one weekday only, so daycare, school, VBS, camps and lock-ins don't fit | To do |
+| 13 | **Two-adult rule** per room (no child checked in until two screened adults are in the room) and a minimum age for volunteers | Most church safety policies require it; ratios count adults but don't enforce it | To do |
+| 14 | **Two-household families**: separated parents with their own homes, contacts and pickup lists, sharing the children | Today the only model is co-parents sharing one household | Next preview |
+| 15 | **ID check at pickup**: when the person isn't on the list, staff record "ID checked" and the parent is told at once | A clear record for an unusual pickup | Partly: photo ID check recorded (beta.25); telling the parent at once to do |
+| 16 | **Sunday-rush load test** (for example 300 families in 10 minutes on a low-cost shared host) and published hosting advice; sessions and rate-limit counters kept out of `wp_options` when the host has no object cache | Every check-in writes rows and temporary options, and counters read then write, so a burst can slip past a limit | To do |
+| 17 | **Site Health checks**: security plugins or hosts blocking signed-out `admin-post.php` or the REST API, WP-Cron not running, and the private photo folder reachable on nginx hosts | Each silently breaks guest check-in, stations, payment webhooks, retention, digests or photo privacy | To do |
+| 18 | **SECURITY.md** with a private reporting address, and a written way for a second person to ship a security fix | Researchers and churches need somewhere to report, and one maintainer is a single point of failure | Partly: SECURITY.md done (beta.23); a second person for security fixes to do |
+| 19 | **Children's data and consent**: guidance on COPPA (under-13 accounts), FERPA (schools) and GDPR (churches in Europe), and photo and text consent recorded rather than assumed | Legal basis for holding children's data | To do |
+| 20 | **Safeguarding with CheckMate**: a one-page sheet for leaders on who has wp-admin, encrypted backups, lost phones and laptops, and reporting a breach | Backups hold children's alerts; leaders and insurers want the plan | To do |
+| 21 | **Paper fallback**: a printable roster and blank sign-in sheet to print the day before | When the internet is down and offline wasn't prepared | To do |
+| 22 | **Copy diagnostics** button (versions, host, cache, cron, notifications) | Cuts a Sunday-morning support call to a minute | To do |
 
 ### Priority 3: more platforms and reach
 
-| Order | Item | Why |
-|---|---|---|
-| 23 | **Label printing from iPads and Android tablets** (PrintNode cloud printing, or a network printer's web print) | QZ Tray runs on Windows, Mac and Linux only |
-| 24 | **Wider testing**: PHP 8.4 and 8.5, the minimum WordPress 6.4, and multisite; consider requiring PHP 8.1 | Tests run on PHP 8.3 and the latest WordPress only; PHP 7.4 has been out of support since 2022 |
-| 25 | **Medication given log** with the parent's permission | Daycare and camps |
-| 26 | **Background checks by integration** (Protect My Ministry, MinistrySafe, Sterling Volunteers) | Dates are typed by hand today |
-| 27 | **Accessibility audit** (WCAG 2.2 AA, reduced motion, screen-reader announcements of check-in results) | Families and staff of every ability |
-| 28 | **More languages** (Korean, Portuguese, Chinese, French, Haitian Creole) and right-to-left layouts | English and Spanish only today |
-| 29 | **REST API and webhooks** | Lets other tools and Zapier connect |
-| 30 | **More church systems**: Rock RMS, CCB/Pushpay, Elvanto, ChurchSuite, Tithely ChMS | Sync covers Planning Center and Breeze only |
-| 31 | **Measure app installs on iPhone** (notifications only reach installed apps) | Shows whether families need email or texts as a fallback |
-| 32 | **Check-in session out of the address bar** on shared tablets without station mode | Short-lived (15 minutes), so low |
+| Order | Item | Why | Status |
+|---|---|---|---|
+| 23 | **Label printing from iPads and Android tablets** (PrintNode cloud printing, or a network printer's web print) | QZ Tray runs on Windows, Mac and Linux only | Later |
+| 24 | **Wider testing**: PHP 8.4 and 8.5, the minimum WordPress 6.4, and multisite; consider requiring PHP 8.1 | Tests run on PHP 8.3 and the latest WordPress only; PHP 7.4 has been out of support since 2022 | Later |
+| 25 | **Medication given log** with the parent's permission | Daycare and camps | Later |
+| 26 | **Background checks by integration** (Protect My Ministry, MinistrySafe, Sterling Volunteers) | Dates are typed by hand today | Later |
+| 27 | **Accessibility audit** (WCAG 2.2 AA, reduced motion, screen-reader announcements of check-in results) | Families and staff of every ability | Later |
+| 28 | **More languages** (Korean, Portuguese, Chinese, French, Haitian Creole) and right-to-left layouts | English and Spanish only today | Later |
+| 29 | **REST API and webhooks** | Lets other tools and Zapier connect | Later |
+| 30 | **More church systems**: Rock RMS, CCB/Pushpay, Elvanto, ChurchSuite, Tithely ChMS | Sync covers Planning Center and Breeze only | Later |
+| 31 | **Measure app installs on iPhone** (notifications only reach installed apps) | Shows whether families need email or texts as a fallback | Later |
+| 32 | **Check-in session out of the address bar** on shared tablets without station mode | Short-lived (15 minutes), so low | Next preview |
 
 Parked: app-store apps (a thin wrapper would add native notifications, Bluetooth printing and NFC, but CheckMate stays a web app by choice).
 
-## Next
+## Gaps closed in 0.1.0-beta.19 and 0.1.0-beta.20
 
-Gaps found on 2026-12-15 by comparing CheckMate with KidCheck, Safehold, Planning Center, Breeze and Brightwheel, in the order they were built. All seven shipped in 0.1.0-beta.19, with Stripe and PayPal checkout and add to calendar.
+Gaps found on 2026-12-15 by comparing CheckMate with KidCheck, Safehold, Planning Center, Breeze and Brightwheel, in the order they were built. All seven shipped in 0.1.0-beta.19, with Stripe and PayPal checkout and add to calendar. Since 0.1.0-beta.22 payments are in the CheckMate Payments add-on.
 
 | Order | Item | Why | Seen in |
 |---|---|---|---|
@@ -276,13 +311,13 @@ Gaps found on 2026-12-15 by comparing CheckMate with KidCheck, Safehold, Plannin
 | 6 (0.1.0-beta.19) | **Planning Center and Breeze sync**, each part a setting: bring families in daily (both), and send check-ins to Breeze attendance hourly. Planning Center's Check-Ins API is read-only, so attendance goes back to Breeze only | Churches that keep their people elsewhere | KidCheck |
 | 7 (0.1.0-beta.19) | **Payments**: each activity chooses a link to any payment or giving page (Kindrid and others) with a staff **Paid** tick, or **Stripe** or **PayPal** checkout with a price per person, marked paid automatically. Card numbers never reach the site | Paid events: camps, VBS fees, dinners | Breeze, Planning Center, Eventbrite |
 
-Also open: short how-to videos (about 30 seconds per job) and an in-app quick card for volunteers.
+Walkthrough videos for churches, schools and VBS are on the [website](https://checkmate.cielocloud.org/#videos) since 2026-12-24. Still open: short how-to videos (about 30 seconds per job) and an in-app quick card for volunteers.
 
 Smaller gaps: **add to calendar** for registrations shipped in 0.1.0-beta.19; an API or webhooks for other tools is not ranked yet. Daycare billing, immunization records and meal logs are out of scope unless daycares become a main audience.
 
 ### Quick items found on 2026-12-16
 
-A second comparison with KidCheck, Safehold, Planning Center, Tithely (Breeze) and Brightwheel, after the seven items above, ranked by value for effort. Items 1, 2, 3, 5 and 6 are built as one batch for 0.1.0-beta.20; the rest are not started.
+A second comparison with KidCheck, Safehold, Planning Center, Tithely (Breeze) and Brightwheel, after the seven items above, ranked by value for effort. Items 1, 2, 3, 5 and 6 were released in 0.1.0-beta.20; the rest are not started.
 
 | Order | Item | Why | Seen in |
 |---|---|---|---|
@@ -306,11 +341,12 @@ Ranked roughly by value. Order can change with feedback.
 
 | Item | Helps |
 |---|---|
+| More add-ons, so the core stays small: Labels, Volunteers, Classroom and Sync, after 0.1.0's remaining items | Sites that need only some features |
 | Leader reports: a PDF summary and a view-only link for a pastor or board | Attendance |
 | Automatic scheduling (fill a month of shifts from availability) | Volunteers |
 | Sign-up sheets with item slots (potluck, carpool) | Sign-up sheets |
 | Room and resource booking with clash warnings | All |
-| WordPress.org listing: a directory build without the GitHub updater (the directory does not allow one), screenshots and FAQ. Not planned for now: CheckMate stays on GitHub releases with its updater | Found from Plugins → Add New |
+| WordPress.org listing: a directory build without CheckMate's own updater (the directory does not allow one), screenshots and FAQ. Not planned for now: updates come through Cielo Cloud's license server from the GitHub releases | Found from Plugins → Add New |
 | Hosted, subscription-based portal where each customer is an organization | Organizations that do not run WordPress |
 
 ## Open questions

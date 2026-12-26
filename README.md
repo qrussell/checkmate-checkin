@@ -8,7 +8,7 @@ CheckMate is a free WordPress plugin for churches, schools, daycares, clubs and 
 
 ![CheckMate on phones: a check-in page, a family checked in with its pickup code, the Coordinator screen and My household](docs/assets/readme-phones.png)
 
-> CheckMate is in public beta (0.1.0-beta). Some parts (offline check-in, label printing, camera scanning) still need more testing on real phones, tablets and printers. Please [tell us what you find](https://github.com/qrussell/checkmate-checkin/issues).
+> CheckMate is in public beta (0.1.0-beta). This page follows the newest code: staff-completed check-out, 6-character pickup codes and a few more items [arrive with the next preview](docs/ROADMAP.md#coming-in-the-next-preview). Some parts (offline check-in, label printing, camera scanning) still need more testing on real phones, tablets and printers. Please [tell us what you find](https://github.com/qrussell/checkmate-checkin/issues).
 
 ## Why CheckMate
 

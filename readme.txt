@@ -21,10 +21,10 @@ CheckMate gives every program its own workspace, and every activity in it a chec
 * **Self-serve workspaces (optional).** Signed-in members can start a draft workspace, up to a limit. Drafts are open only to signed-in people, with kids check-in features off, until a manager or organization admin approves them.
 * **Activities with their own QR codes.** Add an activity with its time, place and capacity, then download its QR code (PNG or SVG) or print it as a sign. Make a new URL for one event at any time without touching the others.
 * **Registration.** Share an event's sign-up link or use the `[checkmate_register event="ID"]` shortcode. Members pick from their household; guests type names. Registration windows, capacity, a waitlist that moves people up automatically, and optional questions.
-* **Confirmations** by email, or by text message through Twilio, with a confirmation code and a private link to see or cancel.
+* **Confirmations** by email, or by text message through Twilio or Telnyx, with a confirmation code and a private link to see or cancel.
 * **A front door code.** One site-wide QR code lists every open event, so a permanent sign never needs reprinting.
 * **Check-in and check-out from phones.** Members tap their household; anyone can use a family code or registration confirmation code; guests type names.
-* **Secure pickup for children.** Kids' check-in hands the adult a pickup code. Check-out needs that code, the parent or an authorized adult signed in, or a coordinator.
+* **Secure pickup for children.** Kids' check-in hands the adult a pickup code. Check-out needs that code with a verified name, a signed-in parent, or staff who checked a photo ID, and at kids' activities staff complete it.
 * **Who's here** for staff, grouped by room, with alerts, notes for staff, who may pick up each child and who may not.
 * **Kids' ministry tools.** Weekly activities, rooms with age or grade rules and capacity, a suggested class for each child at check-in that families and staff can change, class rosters (who's coming, not seen lately, aged out), grades that move up each school year, alerts that print on name labels, private notes that never print, and a not-allowed-to-pick-up list.
 * **Volunteer shifts.** Positions per activity, scheduling with blockout warnings, accept or decline, swaps and reminders, from the app's My schedule.
@@ -74,7 +74,7 @@ No. Guests open an event's QR code page and type names (and, at a Kids' check-in
 
 = How does secure pickup work? =
 
-At a Kids' check-in event, the adult who checks children in gets a 4-character pickup code. To check the children out, type that code on the check-in page, or sign in as the parent or as an authorized adult the parent added under My household. Coordinators can also check children out from Who's here.
+At a Kids' check-in event, the adult who checks children in gets a 6-character pickup code. It works only for a parent, someone a parent shared a code with by name, or someone a coordinator verified. A parent can start check-out on their phone, and staff complete it by scanning the pickup pass it shows (each activity can let families complete it themselves). Without the code, staff check a photo ID.
 
 = Can people sign up for an event from our website? =
 
@@ -82,7 +82,7 @@ Yes. Put `[checkmate_register event="ID"]` on any page (the event's screen shows
 
 = How do text message confirmations work? =
 
-Add your Twilio Account SID, Auth Token and number under CheckMate → Settings. People can then choose a text instead of an email. Without Twilio, confirmations go by email.
+Add your Twilio or Telnyx details and number under CheckMate → Settings → Messages. People can then choose a text instead of an email. Without them, confirmations go by email.
 
 = Does it take payments? =
 
