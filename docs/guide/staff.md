@@ -207,7 +207,7 @@ Tap **Lesson and notes** under the staff buttons on the activity's screen. Choos
 
 - **Alerts** (such as "Peanut allergy (EpiPen in bag)") are shown in red to everyone who runs check-in, and printed on name labels.
 - **Notes** are private notes for staff, shown only to roles with "See medical, allergy and custody notes". They never print.
-- **Not allowed to pick up** names someone the family says must never collect their children, for example under a court order. For these children you must choose who is picking up and tick **The person picking up is not on the "not allowed" list (I checked their ID)**. A check-out is refused when the name typed matches someone on the list.
+- **Not allowed to pick up** names someone the family says must never collect their children, for example under a court order, with the family's reason after the name. For these children you must choose who is picking up and tick **The person picking up is not on the "not allowed" list (I checked their ID)**. A check-out is refused when the name typed matches someone on the list.
 
 If you are worried about a pickup, don't release the child: find your coordinator.
 

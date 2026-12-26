@@ -88,7 +88,7 @@ Tap **Save** under each person.
 <img src="images/member-household-pickup.png" alt="Who else may pick up the children: Rosa Diaz, marked needs a code you share, and Not allowed to pick up" width="300">
 
 - **Who else may pick up the children**: grandparents, a babysitter, a carpool parent. Staff see this list at check-out, but being on it is not enough to pick up with your code. Each person shows **needs a code you share** until a coordinator checks their ID once and verifies them; then they show **verified by a coordinator**. If you enter the email someone signs in with, they can also check your children in from their own phone, and out once verified. They don't need an account yet: once they create one with that email and confirm it, your children appear on their phone too. They can't change your household; to share that, invite them as a parent instead.
-- **Not allowed to pick up**: anyone who must never collect your children, for example under a custody order. Staff see a warning, and must check the ID of whoever picks up.
+- **Not allowed to pick up**: anyone who must never collect your children, for example under a custody order. Type their name and, under **Why, for the coordinator**, the reason (such as "Court order of March 3, copy given to the office"). It works at once: staff see a warning, refuse that name and must check the ID of whoever picks up. A coordinator then reviews it, and your household's other parents and the coordinators are told. You can **Withdraw** a name you added until a coordinator confirms it; after that, only a coordinator can take it off.
 - **Contact details**: your household's name, email and mobile phone, and whether you want pickup codes and messages by **Email** or **Text message**. Tap **Save**.
 
 ## Share your household with another parent
@@ -106,6 +106,12 @@ Until they join, the invite shows as "invited, not joined yet" with **Cancel inv
 - The person who set up the household is its **owner**. Only the owner can **Remove** another parent; that parent is emailed.
 - Anyone can tap **Leave this household**. When the owner leaves, or their account is deleted, the parent who joined first becomes the owner. If you are the only parent, invite another one before you leave.
 - Someone who should only pick up, such as a grandparent, belongs under **Who else may pick up the children** instead.
+
+### Children who live in two households
+
+If you and the children's other parent each keep your own household here (separate homes, contact details and pickup lists), share the children instead of sharing one household. Under **Household** → **Children who live in two households**, tap **+ Share children with the other parent's household**, tick the children, type the other parent's email and tap **Send invite**. When they open the link and tap **Join**, the children are in their household too (one is made for them if they have none).
+
+Either of you can then check the children in and out. The household that checks them in gets the pickup code and the messages. Both parents may pick up, each household's **Who else may pick up** list works for its own check-ins, and everyone on either household's **Not allowed to pick up** list is refused. The children's details stay with the household that added them; the other one sees them there. Either of you can tap **Stop sharing**, and the other is told.
 
 ## My pass
 
