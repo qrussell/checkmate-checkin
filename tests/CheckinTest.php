@@ -123,7 +123,7 @@ final class CheckinTest extends TestCase {
 		$this->assertStringContainsString( 'registration_person_id bigint(20) unsigned DEFAULT NULL', $sql );
 		$this->assertStringContainsString( "member_type varchar(10) NOT NULL DEFAULT 'adult',\n  registration_person_id", $sql );
 		$this->assertStringContainsString( "CREATE TABLE wp_chkm_text_numbers (\n  phone varchar(20) NOT NULL,", $sql );
-		$this->assertSame( '35', CHKM_DB_VERSION );
+		$this->assertSame( '36', CHKM_DB_VERSION );
 		$this->assertStringContainsString( "blocked tinyint(1) NOT NULL DEFAULT 0,\n  block_state varchar(10) NOT NULL DEFAULT '',\n  block_note varchar(255) NOT NULL DEFAULT '',", $sql );
 		$this->assertStringContainsString( "door_check tinyint(1) NOT NULL DEFAULT 0,\n  checkout_by varchar(10) NOT NULL DEFAULT '',", $sql );
 		$this->assertStringContainsString( "birthdate date DEFAULT NULL,\n  grade tinyint(4) DEFAULT NULL,\n  parent_location varchar(100) NOT NULL DEFAULT '',\n  other_parent varchar(191) NOT NULL DEFAULT '',\n  created_at", $sql );

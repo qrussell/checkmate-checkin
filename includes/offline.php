@@ -266,8 +266,12 @@ function chkm_offline_roster( $event, array $access ) {
 			$homes[ (int) $row->household_id ]['members'][] = $person;
 		}
 	}
-	$open   = array();
-	$limits = $access['staff'] ? chkm_event_room_limits( $event ) : array();
+	$open        = array();
+	$limits      = $access['staff'] ? chkm_event_room_limits( $event ) : array();
+	$rooms_by_id = array();
+	foreach ( $access['staff'] ? chkm_event_rooms( $event ) : array() as $room ) {
+		$rooms_by_id[ (int) $room->id ] = (string) $room->name;
+	}
 	$here   = chkm_get_open_checkins( (int) $event->id );
 	$shares = $access['staff'] ? chkm_get_active_pickup_shares( (int) $event->id, $here ) : array();
 	foreach ( $here as $row ) {
@@ -279,6 +283,7 @@ function chkm_offline_roster( $event, array $access ) {
 		if ( $access['staff'] && chkm_room_limit_allows( $limits, (int) $row->room_id ) ) {
 			$item['name']      = (string) $row->member_name;
 			$item['household'] = (int) $row->household_id;
+			$item['room']      = (string) ( $rooms_by_id[ (int) $row->room_id ] ?? '' );
 			$item['p']         = '' !== (string) $row->pickup_code ? chkm_offline_hash_cached( $salt, chkm_normalize_pickup_code( $row->pickup_code ) ) : '';
 			// Codes the family shared with someone by name: a hash, and the name to hand over to.
 			$item['s'] = array();
@@ -483,11 +488,16 @@ function chkm_offline_sync( $event, array $access, array $items ) {
 		'failed'  => array(),
 		'changed' => array(),
 	);
-	$ins  = array();
-	$outs = array();
+	$ins   = array();
+	$outs  = array();
+	$rolls = array();
 	foreach ( array_slice( $items, 0, CHKM_OFFLINE_SYNC_MAX ) as $item ) {
 		$ref = chkm_offline_ref( $item['ref'] ?? '' );
 		if ( '' === $ref ) {
+			continue;
+		}
+		if ( 'roll' === ( $item['type'] ?? '' ) ) {
+			$rolls[] = array( 'ref' => $ref ) + $item;
 			continue;
 		}
 		if ( chkm_attendance_by_ref( $ref ) ) {
@@ -605,8 +615,41 @@ function chkm_offline_sync( $event, array $access, array $items ) {
 		$out['done'][] = $item['ref'];
 		unset( $names );
 	}
+	// Roll call ticks, after the check-ins they may point at.
+	foreach ( $rolls as $item ) {
+		if ( ! $access['staff'] || ! chkm_may_roll_call( $event ) ) {
+			$out['failed'][ $item['ref'] ] = 'not_allowed';
+			continue;
+		}
+		if ( ! get_transient( 'chkm_roll_' . md5( $item['ref'] ) ) ) {
+			chkm_offline_roll_call( $event, $item );
+			set_transient( 'chkm_roll_' . md5( $item['ref'] ), 1, WEEK_IN_SECONDS );
+		}
+		$out['done'][] = $item['ref'];
+	}
 	$out['done'] = array_values( array_unique( $out['done'] ) );
 	return $out;
+}
+
+/**
+ * Ticks of a roll call run offline: into the open roll call of the session,
+ * or one started at the time the device started its own.
+ *
+ * @param object $event Event row.
+ * @param array  $item  started (ms), ticks: list of {checkin, in_ref, at}.
+ */
+function chkm_offline_roll_call( $event, array $item ) {
+	$rollcall = chkm_start_rollcall( $event, chkm_offline_time( $item['started'] ?? 0 ) );
+	if ( ! $rollcall ) {
+		return;
+	}
+	foreach ( array_slice( (array) ( $item['ticks'] ?? array() ), 0, CHKM_OFFLINE_SYNC_MAX ) as $tick ) {
+		$tick    = is_array( $tick ) ? $tick : array();
+		$checkin = ! empty( $tick['checkin'] ) ? chkm_get_attendance( absint( $tick['checkin'] ) ) : chkm_attendance_by_ref( chkm_offline_ref( $tick['in_ref'] ?? '' ) );
+		if ( $checkin && (int) $checkin->event_id === (int) $event->id ) {
+			chkm_rollcall_mark( $event, $rollcall, (int) $checkin->id, true, chkm_offline_time( $tick['at'] ?? 0 ) );
+		}
+	}
 }
 
 add_action( 'admin_post_chkm_offline', 'chkm_handle_offline' );
@@ -758,6 +801,14 @@ function chkm_offline_strings() {
 		/* translators: %d: number of check-ins */
 		'failed'       => __( '%d could not be recorded (the person or the check-in was no longer there).', 'checkmate-checkin' ),
 		'online'       => __( 'You are back online.', 'checkmate-checkin' ),
+		'roll'         => __( 'Roll call', 'checkmate-checkin' ),
+		'rollnote'     => __( 'For a fire drill or an emergency: tick each person you can see at the meeting point. The ticks are sent to the site when the connection is back.', 'checkmate-checkin' ),
+		'rollstart'    => __( 'Start roll call', 'checkmate-checkin' ),
+		/* translators: 1: people accounted for, 2: people expected, 3: people missing */
+		'rolltotal'    => __( '%1$d of %2$d accounted for. Missing: %3$d', 'checkmate-checkin' ),
+		'rollend'      => __( 'End roll call', 'checkmate-checkin' ),
+		'rollsaved'    => __( 'Roll call ended. The ticks will be sent to the site when the connection is back.', 'checkmate-checkin' ),
+		'noroom'       => __( 'No room', 'checkmate-checkin' ),
 		'open'         => __( 'Open the app', 'checkmate-checkin' ),
 		'unsupported'  => __( 'This browser cannot keep data safely, so offline check-in is off on this device.', 'checkmate-checkin' ),
 	);

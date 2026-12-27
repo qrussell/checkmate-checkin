@@ -189,6 +189,12 @@ Parents who are signed in can also start check-out on their own phone without ty
 
 A self check-in kiosk never checks anyone out; children leave through staff.
 
+## Roll call in an emergency
+
+For a fire drill or a real alarm: once everyone is at the meeting point, tap **Roll call** under the staff buttons on the activity's screen, then **Start roll call**. You see everyone checked in, by room. Tap each person you can see: a green tick shows they are here. At the top, **accounted for** and **Missing** update as you and the other staff tick on your own phones (each phone picks up the others' ticks within a few seconds), so the coordinator sees at once who is still missing. Tap a tick again to take it back. Someone whose family checked them out after the roll call started counts as accounted for. While a roll call is on, every staff screen of the activity shows a red **Roll call in progress** bar that opens it. A volunteer kept to some rooms sees only their rooms' people, with the total for everyone above. Tap **End roll call** when everyone is found: the numbers, and the names of anyone missing, go into the workspace **Log**.
+
+No connection at the meeting point? Open **Offline check-in** on a station or your phone (it needs offline check-in turned on, and the day's list saved): **Roll call** there works the same on the list kept on the device, without the other phones' ticks. **End roll call** keeps the ticks and sends them to the site when the connection is back.
+
 ## Counting heads
 
 For a gathering where nobody checks in (the sanctuary, an adult service, an overflow room), tap **Headcount** under the staff buttons on the activity's screen. Type or pick the **Area**, count with the big **+** and **−** buttons (or type the number) and tap **Save count**. Each area has one count per session: saving it again replaces the count, so two people counting don't add the same heads twice. The list below shows this session's counts, who saved each and when, and the total; **Remove** takes a wrong one away. No names are kept. Counts show on the workspace **Dashboard** under **Headcounts**, next to the session's check-ins.

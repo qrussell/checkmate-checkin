@@ -530,6 +530,113 @@
 			if ( state.roster.check_out ) {
 				renderCheckout();
 			}
+			if ( state.roster.staff ) {
+				renderRollCall();
+			}
+		}
+
+		// Evacuation roll call: tick everyone here at the meeting point. The
+		// ticks stay (encrypted) with the list and go to the site as one item.
+		function renderRollCall() {
+			var roster = state.roster;
+			var box = section( t.roll );
+			var roll = roster.local.roll;
+			if ( ! roll ) {
+				box.appendChild( el( 'p', 'chkm-note', t.rollnote ) );
+				var start = el( 'button', 'chkm-button chkm-danger', t.rollstart );
+				start.addEventListener( 'click', function () {
+					roster.local.roll = { started: Date.now(), ticks: {} };
+					saveRoster( roster ).then( function () {
+						render();
+					} );
+				} );
+				box.appendChild( start );
+				return;
+			}
+			var outs = {};
+			roster.local.outs.forEach( function ( ref ) {
+				outs[ ref ] = true;
+			} );
+			var people = [];
+			roster.open.forEach( function ( o ) {
+				if ( o.name && ! outs[ 'c' + o.id ] ) {
+					people.push( { key: 'c' + o.id, checkin: o.id, in_ref: '', name: o.name, room: o.room || '' } );
+				}
+			} );
+			roster.local.ins.forEach( function ( i ) {
+				if ( ! outs[ i.ref ] ) {
+					people.push( { key: i.ref, checkin: 0, in_ref: i.ref, name: i.name, room: '' } );
+				}
+			} );
+			people.sort( function ( a, b ) {
+				return ( a.room + '\u0000' + a.name ).localeCompare( b.room + '\u0000' + b.name );
+			} );
+			var total = el( 'p', 'chkm-rollcall-total' );
+			total.setAttribute( 'role', 'status' );
+			box.appendChild( total );
+			function count() {
+				var here = people.filter( function ( p ) {
+					return roll.ticks[ p.key ];
+				} ).length;
+				total.className = 'chkm-rollcall-total ' + ( here < people.length ? 'chkm-alert' : 'chkm-ok' );
+				total.textContent = fmt( t.rolltotal, here, people.length, people.length - here );
+			}
+			var room = null;
+			var list = null;
+			people.forEach( function ( p ) {
+				if ( room !== p.room ) {
+					room = p.room;
+					box.appendChild( el( 'h3', '', room || t.noroom ) );
+					list = el( 'ul', 'chkm-rollcall-list' );
+					box.appendChild( list );
+				}
+				var li = el( 'li', 'chkm-rollcall-person' );
+				var button = el( 'button', 'chkm-rollcall-tick' );
+				button.type = 'button';
+				var mark = el( 'span', 'chkm-rollcall-box' );
+				button.appendChild( mark );
+				button.appendChild( el( 'strong', '', p.name ) );
+				function show() {
+					var on = !! roll.ticks[ p.key ];
+					li.classList.toggle( 'is-here', on );
+					mark.textContent = on ? '\u2713' : '';
+					button.setAttribute( 'aria-pressed', on ? 'true' : 'false' );
+				}
+				button.addEventListener( 'click', function () {
+					if ( roll.ticks[ p.key ] ) {
+						delete roll.ticks[ p.key ];
+					} else {
+						roll.ticks[ p.key ] = { checkin: p.checkin, in_ref: p.in_ref, at: Date.now() };
+					}
+					show();
+					count();
+					saveRoster( roster );
+				} );
+				show();
+				li.appendChild( button );
+				list.appendChild( li );
+			} );
+			count();
+			var end = el( 'button', 'chkm-button chkm-button-secondary', t.rollend );
+			end.addEventListener( 'click', function () {
+				var item = {
+					ref: newRef(),
+					type: 'roll',
+					started: roll.started,
+					ticks: Object.keys( roll.ticks ).map( function ( k ) {
+						return roll.ticks[ k ];
+					} ),
+					expires: roster.expires
+				};
+				delete roster.local.roll;
+				queueItem( roster.event.id, item ).then( function () {
+					return saveRoster( roster );
+				} ).then( function () {
+					state.queued += 1;
+					render( el( 'p', 'chkm-ok', t.rollsaved ) );
+				} );
+			} );
+			box.appendChild( end );
 		}
 
 		function renderCheckin() {

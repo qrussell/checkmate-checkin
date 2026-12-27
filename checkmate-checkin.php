@@ -86,6 +86,7 @@ require_once CHKM_DIR . 'includes/ratios.php';
 require_once CHKM_DIR . 'includes/rosters.php';
 require_once CHKM_DIR . 'includes/room-checkout.php';
 require_once CHKM_DIR . 'includes/headcounts.php';
+require_once CHKM_DIR . 'includes/roll-call.php';
 require_once CHKM_DIR . 'includes/followups.php';
 require_once CHKM_DIR . 'includes/clearances.php';
 require_once CHKM_DIR . 'includes/lessons.php';
