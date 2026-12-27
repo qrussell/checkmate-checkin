@@ -81,6 +81,18 @@
 		return window.crypto.subtle.digest( 'SHA-256', new TextEncoder().encode( text ) ).then( hex );
 	}
 
+	// The hash of a typed code, as the list holds it: slow PBKDF2, shortened
+	// (lists from before 0.1.0-beta.26 hold plain SHA-256).
+	function codeHash( roster, code ) {
+		if ( 'pbkdf2' !== roster.hash ) {
+			return sha( roster.salt + code );
+		}
+		var enc = new TextEncoder();
+		return window.crypto.subtle.importKey( 'raw', enc.encode( code ), 'PBKDF2', false, [ 'deriveBits' ] ).then( function ( key ) {
+			return window.crypto.subtle.deriveBits( { name: 'PBKDF2', salt: enc.encode( roster.salt ), iterations: roster.rounds, hash: 'SHA-256' }, key, roster.bits );
+		} ).then( hex );
+	}
+
 	function newRef() {
 		if ( window.crypto.randomUUID ) {
 			return window.crypto.randomUUID();
@@ -530,10 +542,12 @@
 			box.appendChild( go );
 			box.appendChild( out );
 			go.addEventListener( 'click', function () {
-				sha( roster.salt + normalize( code.input.value ) ).then( function ( h ) {
-					var home = roster.homes.filter( function ( x ) {
+				codeHash( roster, normalize( code.input.value ) ).then( function ( h ) {
+					var homes = roster.homes.filter( function ( x ) {
 						return x.h === h;
-					} )[ 0 ];
+					} );
+					// A shortened hash can, very rarely, fit two families: then say not found rather than guess.
+					var home = 1 === homes.length ? homes[ 0 ] : null;
 					out.textContent = '';
 					if ( ! home ) {
 						out.appendChild( el( 'p', 'chkm-alert', t.notfound ) );
@@ -726,7 +740,7 @@
 			go.addEventListener( 'click', function () {
 				var typed = normalize( code.input.value );
 				var card = byCard ? cardNumber( typed, roster.event.cards ) : '';
-				Promise.all( [ sha( roster.salt + typed ), card ? sha( roster.salt + 'card:' + card ) : Promise.resolve( '' ) ] ).then( function ( hashes ) {
+				Promise.all( [ codeHash( roster, typed ), card ? codeHash( roster, 'card:' + card ) : Promise.resolve( '' ) ] ).then( function ( hashes ) {
 					var h = hashes[ 0 ];
 					var hc = hashes[ 1 ];
 					var outs = {};

@@ -17,7 +17,7 @@ define( 'CHKM_SETTINGS_OPTION', 'chkm_settings' );
 /**
  * Saved settings merged over the defaults.
  *
- * @return array{delete_on_uninstall: bool, delete_users_on_uninstall: bool, self_serve: bool, self_serve_limit: int, offline: bool, offline_days: int, photos: bool, screening_days: int, proxy: string, proxy_ips: string, keep_attendance: int, keep_slips: int, keep_messages: int, keep_log: int, code_refresh: string, code_refresh_email: bool, grade_rollover: string}
+ * @return array{delete_on_uninstall: bool, delete_users_on_uninstall: bool, self_serve: bool, self_serve_limit: int, offline: bool, offline_days: int, offline_alerts: bool, photos: bool, screening_days: int, proxy: string, proxy_ips: string, keep_attendance: int, keep_slips: int, keep_messages: int, keep_log: int, code_refresh: string, code_refresh_email: bool, grade_rollover: string}
  */
 function chkm_get_settings() {
 	$saved = get_option( CHKM_SETTINGS_OPTION, array() );
@@ -31,6 +31,7 @@ function chkm_get_settings() {
 			'emergency_approval'        => false,
 			'offline'                   => false,
 			'offline_days'              => 7,
+			'offline_alerts'            => false,
 			'photos'                    => false,
 			'screening_days'            => 14,
 			'proxy'                     => 'none',
@@ -269,6 +270,7 @@ function chkm_sanitize_settings( $input ) {
 		'emergency_approval'        => ! empty( $input['emergency_approval'] ),
 		'offline'                   => ! empty( $input['offline'] ),
 		'offline_days'              => max( 1, min( 30, absint( $input['offline_days'] ?? 7 ) ) ),
+		'offline_alerts'            => ! empty( $input['offline_alerts'] ),
 		'photos'                    => ! empty( $input['photos'] ),
 		'screening_days'            => max( 1, min( 90, absint( $input['screening_days'] ?? 14 ) ) ),
 		'proxy'                     => in_array( $input['proxy'] ?? 'none', array( 'none', 'cloudflare', 'custom' ), true ) ? $input['proxy'] : 'none',
@@ -537,6 +539,17 @@ function chkm_render_settings_page() {
 			</p></div>
 		<?php endif; ?>
 
+		<?php if ( 'offline_lost' === $notice ) : ?>
+			<div class="notice notice-success is-dismissible"><p>
+				<?php
+				// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only count set by our own redirect.
+				$chkm_lost = isset( $_GET['chkm_lost'] ) ? absint( $_GET['chkm_lost'] ) : 0;
+				/* translators: %d: number of families */
+				echo esc_html( sprintf( _n( '%d family got a new family code. They are being emailed it now; the old codes no longer work.', '%d families got a new family code. They are being emailed it now; the old codes no longer work.', $chkm_lost, 'checkmate-checkin' ), $chkm_lost ) );
+				?>
+			</p></div>
+		<?php endif; ?>
+
 		<nav class="nav-tab-wrapper chkm-settings-tabs" aria-label="<?php esc_attr_e( 'Settings', 'checkmate-checkin' ); ?>">
 			<?php foreach ( chkm_settings_tabs() as $key => $label ) : ?>
 				<a class="nav-tab <?php echo $key === $tab ? 'nav-tab-active' : ''; ?>" data-chkm-tab-link="<?php echo esc_attr( $key ); ?>" href="<?php echo esc_url( chkm_settings_url( $key ) ); ?>"<?php echo $key === $tab ? ' aria-current="page"' : ''; ?>><?php echo esc_html( $label ); ?></a>
@@ -692,11 +705,22 @@ function chkm_render_settings_page() {
 							<?php esc_html_e( 'Stations keep checking people in when the site cannot be reached', 'checkmate-checkin' ); ?>
 						</label>
 						<p class="chkm-warning"><strong><?php esc_html_e( 'Personal details will be kept on devices.', 'checkmate-checkin' ); ?></strong>
-						<?php esc_html_e( "With this on, stations and the phones of people who run check-in keep the day's check-in list: household names, first and last names, children's alerts and who may not pick up. It is encrypted on the device and deleted at the end of the day, when the device signs out, and after the number of days below. Members' phones never get it. Private notes, phone numbers and emails are never kept. Use it only on devices your organization controls.", 'checkmate-checkin' ); ?></p>
+						<?php esc_html_e( "With this on, stations and the phones of people who run check-in keep the day's check-in list: household names, first and last names, who may not pick up and, if you tick it below, children's alerts. Family and pickup codes are kept only as a slow, shortened hash that matches many codes, so the list can't be turned back into codes. It is encrypted on the device and deleted at the end of the day, when the device signs out, and after the number of days below. Members' phones never get it. Private notes, phone numbers and emails are never kept. Use it only on devices your organization controls.", 'checkmate-checkin' ); ?></p>
+						<p>
+							<label>
+								<input type="checkbox" name="<?php echo esc_attr( CHKM_SETTINGS_OPTION ); ?>[offline_alerts]" value="1" <?php checked( $settings['offline_alerts'] ); ?>>
+								<?php esc_html_e( "Include children's medical and allergy alerts in the list on staff devices", 'checkmate-checkin' ); ?>
+							</label>
+						</p>
 						<p>
 							<label for="chkm-offline-days"><?php esc_html_e( 'Delete check-ins not yet sent after this many days', 'checkmate-checkin' ); ?></label>
 							<input type="number" min="1" max="30" id="chkm-offline-days" class="small-text" name="<?php echo esc_attr( CHKM_SETTINGS_OPTION ); ?>[offline_days]" value="<?php echo esc_attr( (string) $settings['offline_days'] ); ?>">
 						</p>
+						<?php if ( $settings['offline'] ) : ?>
+							<p><strong><?php esc_html_e( 'A device with the check-in list was lost or stolen?', 'checkmate-checkin' ); ?></strong>
+							<?php esc_html_e( 'Sign it out first (for a station, remove it under Stations). Then give every family on the lists downloaded in the last days a new family code, so the old codes stop working; families get an email with their new code.', 'checkmate-checkin' ); ?></p>
+							<p><a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=chkm_offline_lost' ), 'chkm_offline_lost' ) ); ?>" onclick="return confirm(<?php echo esc_attr( wp_json_encode( __( 'Give every family on recent check-in lists a new family code and email them?', 'checkmate-checkin' ) ) ); ?>);"><?php esc_html_e( 'A device was lost: new family codes', 'checkmate-checkin' ); ?></a></p>
+						<?php endif; ?>
 					</td>
 				</tr>
 				<tr>

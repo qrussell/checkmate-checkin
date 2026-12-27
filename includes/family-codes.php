@@ -220,7 +220,7 @@ function chkm_queue_code_emails( array $household_ids, $reason ) {
 	$queue = get_option( CHKM_CODE_EMAIL_QUEUE, array() );
 	$queue = is_array( $queue ) ? $queue : array();
 	foreach ( $household_ids as $id ) {
-		$queue[ (int) $id ] = 'import' === $reason ? 'import' : 'refresh';
+		$queue[ (int) $id ] = in_array( $reason, array( 'import', 'lost' ), true ) ? $reason : 'refresh';
 	}
 	update_option( CHKM_CODE_EMAIL_QUEUE, $queue, false );
 	if ( ! wp_next_scheduled( 'chkm_send_code_emails' ) ) {
@@ -284,6 +284,11 @@ function chkm_send_code_email( $household_id, $reason, array $skip = array() ) {
 		$subject = sprintf( __( '%s has moved check-in to a new website', 'checkmate-checkin' ), $org );
 		/* translators: %s: organization name */
 		$intro = sprintf( __( '%s now checks people in on a new website. Your family has a new family code there, and the old one no longer works.', 'checkmate-checkin' ), $org );
+	} elseif ( 'lost' === $reason ) {
+		/* translators: %s: organization name */
+		$subject = sprintf( __( 'Your family code for %s has changed', 'checkmate-checkin' ), $org );
+		/* translators: %s: organization name */
+		$intro = sprintf( __( 'A device %s uses for check-in was lost, so to be safe every family on its check-in list has a new family code. The old code no longer works.', 'checkmate-checkin' ), $org );
 	} elseif ( 'family' === $reason || 'admin' === $reason ) {
 		/* translators: %s: organization name */
 		$subject = sprintf( __( 'Your family code for %s has changed', 'checkmate-checkin' ), $org );
