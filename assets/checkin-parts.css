@@ -1000,3 +1000,75 @@ details.chkm-section > summary h2 {
 .chkm-take-photo-auto .chkm-take-photo-save:not(.is-busy) {
 	display: none;
 }
+
+/* Roll call */
+.chkm-rollcall-start {
+	width: 100%;
+	font-size: 1.2em;
+}
+.chkm-rollcall-total {
+	position: sticky;
+	top: 0;
+	z-index: 2;
+	font-weight: 700;
+	font-size: 1.1em;
+}
+.chkm-rollcall-list {
+	list-style: none;
+	margin: 0 0 16px;
+	padding: 0;
+}
+.chkm-rollcall-list li {
+	margin: 0 0 8px;
+}
+.chkm-rollcall-tick {
+	display: grid;
+	grid-template-columns: 44px 1fr;
+	grid-template-rows: auto auto;
+	align-items: center;
+	gap: 0 12px;
+	width: 100%;
+	min-height: 56px;
+	padding: 8px 12px;
+	border: 2px solid var(--chkm-border, #c3c4c7);
+	border-radius: 12px;
+	background: var(--chkm-surface, #fff);
+	color: inherit;
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+.chkm-rollcall-tick strong {
+	grid-column: 2;
+}
+.chkm-rollcall-by {
+	grid-column: 2;
+	opacity: .8;
+}
+.chkm-rollcall-box {
+	grid-row: 1 / span 2;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 36px;
+	height: 36px;
+	border: 2px solid currentColor;
+	border-radius: 8px;
+	font-size: 22px;
+	font-weight: 700;
+}
+.chkm-rollcall-person.is-here .chkm-rollcall-tick {
+	border-color: #00a32a;
+	background: rgba(0, 163, 42, .08);
+}
+.chkm-rollcall-person.is-here .chkm-rollcall-box {
+	background: #00a32a;
+	border-color: #00a32a;
+	color: #fff;
+}
+.chkm-rollcall-banner a {
+	color: inherit;
+}
+.chkm-rollcall-end {
+	margin-top: 24px;
+}

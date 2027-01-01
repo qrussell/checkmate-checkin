@@ -1681,6 +1681,10 @@ function chkm_render_checkin( $event ) {
 		chkm_render_headcount( $event );
 		return;
 	}
+	if ( 'rollcall' === $view && chkm_may_roll_call( $event ) ) {
+		chkm_render_rollcall( $event );
+		return;
+	}
 	if ( 'household' === $view ) {
 		echo '<p><a href="' . esc_url( chkm_checkin_page_url( $event ) ) . '">&larr; ' . esc_html__( 'Back to check-in', 'checkmate-checkin' ) . '</a></p>';
 		chkm_render_household_manager( add_query_arg( 'chkm_view', 'household', chkm_checkin_page_url( $event ) ) );
@@ -2813,6 +2817,7 @@ function chkm_render_pickup_person( $adults, $dropoff, $row_id, $ask = false, $w
  * @param object $event Event row.
  */
 function chkm_render_checkin_roster( $event ) {
+	chkm_render_rollcall_banner( $event );
 	$open     = chkm_get_open_checkins( $event->id );
 	$counts   = chkm_event_attendance_counts( $event->id );
 	$members  = chkm_get_members_by_ids( wp_list_pluck( $open, 'member_id' ) );
@@ -4291,6 +4296,7 @@ function chkm_render_staff_checkout_entry( $event ) {
 	if ( function_exists( 'chkm_app_current_mode' ) && 'family' === chkm_app_current_mode() && ! chkm_event_is_practice( $event ) && ! chkm_acting_station() && chkm_get_household_for_user( get_current_user_id() ) ) {
 		return;
 	}
+	chkm_render_rollcall_banner( $event );
 	echo chkm_staff_tiles( $event, true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in chkm_staff_tiles().
 }
 
@@ -4351,6 +4357,7 @@ function chkm_staff_tiles( $event, $handover = false ) {
 	<?php echo chkm_door_waiting_link( $event, $roster ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in chkm_door_waiting_link(). ?>
 	<?php if ( chkm_may_headcount( $event ) ) : ?>
 		<p class="chkm-chips chkm-headcount-entry">
+			<a class="chkm-chip chkm-rollcall-entry" href="<?php echo esc_url( chkm_rollcall_url( $event ) ); ?>"><span class="dashicons dashicons-yes-alt" aria-hidden="true"></span> <?php esc_html_e( 'Roll call', 'checkmate-checkin' ); ?></a>
 			<a class="chkm-chip" href="<?php echo esc_url( chkm_headcount_url( $event ) ); ?>"><span class="dashicons dashicons-chart-bar" aria-hidden="true"></span> <?php esc_html_e( 'Headcount', 'checkmate-checkin' ); ?></a>
 			<?php if ( chkm_may_write_lessons( $event ) ) : ?>
 				<a class="chkm-chip chkm-lesson-entry" href="<?php echo esc_url( chkm_lesson_url( $event ) ); ?>"><span class="dashicons dashicons-welcome-write-blog" aria-hidden="true"></span> <?php esc_html_e( 'Lesson and notes', 'checkmate-checkin' ); ?></a>

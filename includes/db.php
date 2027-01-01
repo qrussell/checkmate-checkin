@@ -97,6 +97,10 @@
  *                    audience, text, sender, how many it reached.
  * headcounts         People counted without names (includes/headcounts.php):
  *                    one count per area per activity session, who saved it.
+ * rollcalls          Evacuation roll calls (includes/roll-call.php): activity
+ *                    session, who started and ended it, how many were
+ *                    expected and accounted for.
+ * rollcall_marks     One row per person ticked "here" in a roll call.
  * followups          Follow-up of first-time guests (includes/followups.php):
  *                    a status and a staff note per workspace and person key
  *                    (chkm_person_key()).
@@ -130,7 +134,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** Bump when the schema below changes; chkm_maybe_upgrade() then runs dbDelta. */
-define( 'CHKM_DB_VERSION', '35' );
+define( 'CHKM_DB_VERSION', '36' );
 
 /** Option that holds the id of the organization new events belong to by default. */
 define( 'CHKM_DEFAULT_ORG_OPTION', 'chkm_default_organization_id' );
@@ -148,7 +152,7 @@ function chkm_table( $name ) {
 
 /** Table short names, in creation order. */
 function chkm_table_names() {
-	return array( 'organizations', 'organization_people', 'user_logins', 'invites', 'access_grants', 'stations', 'workspaces', 'workspace_roles', 'workspace_people', 'audit_log', 'households', 'members', 'authorized_adults', 'household_workspaces', 'events', 'attendance', 'slips', 'registrations', 'registration_people', 'rooms', 'room_staff', 'positions', 'assignments', 'blockouts', 'alerts', 'alert_recipients', 'conversations', 'conversation_messages', 'broadcasts', 'headcounts', 'followups', 'clearances', 'lessons', 'child_notes', 'sync_links', 'pickup_shares', 'text_numbers', 'member_homes' );
+	return array( 'organizations', 'organization_people', 'user_logins', 'invites', 'access_grants', 'stations', 'workspaces', 'workspace_roles', 'workspace_people', 'audit_log', 'households', 'members', 'authorized_adults', 'household_workspaces', 'events', 'attendance', 'slips', 'registrations', 'registration_people', 'rooms', 'room_staff', 'positions', 'assignments', 'blockouts', 'alerts', 'alert_recipients', 'conversations', 'conversation_messages', 'broadcasts', 'headcounts', 'followups', 'clearances', 'lessons', 'child_notes', 'sync_links', 'pickup_shares', 'text_numbers', 'member_homes', 'rollcalls', 'rollcall_marks' );
 }
 
 /**
@@ -816,6 +820,33 @@ function chkm_schema( $prefix, $collate ) {
   PRIMARY KEY  (id),
   UNIQUE KEY member_household (member_id,household_id),
   KEY household_id (household_id)
+) {$collate};",
+		"CREATE TABLE {$t}rollcalls (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  workspace_id bigint(20) unsigned NOT NULL DEFAULT 0,
+  event_id bigint(20) unsigned NOT NULL,
+  session_date date NOT NULL,
+  started_by bigint(20) unsigned DEFAULT NULL,
+  started_name varchar(191) NOT NULL DEFAULT '',
+  started_at datetime NOT NULL,
+  ended_at datetime DEFAULT NULL,
+  ended_name varchar(191) NOT NULL DEFAULT '',
+  expected int(11) NOT NULL DEFAULT 0,
+  accounted int(11) NOT NULL DEFAULT 0,
+  PRIMARY KEY  (id),
+  KEY event_session (event_id,session_date)
+) {$collate};",
+		"CREATE TABLE {$t}rollcall_marks (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  rollcall_id bigint(20) unsigned NOT NULL,
+  event_id bigint(20) unsigned NOT NULL,
+  checkin_id bigint(20) unsigned NOT NULL,
+  marked_by bigint(20) unsigned DEFAULT NULL,
+  marked_name varchar(191) NOT NULL DEFAULT '',
+  marked_at datetime NOT NULL,
+  PRIMARY KEY  (id),
+  UNIQUE KEY rollcall_checkin (rollcall_id,checkin_id),
+  KEY event_id (event_id)
 ) {$collate};",
 	);
 }
