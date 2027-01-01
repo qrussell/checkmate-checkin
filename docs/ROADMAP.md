@@ -1,6 +1,6 @@
 # CheckMate roadmap
 
-Last updated 2026-12-26. Twenty-five previews, 0.1.0-beta.1 to 0.1.0-beta.25, were released from 2026-12-07 to 2026-12-24. Everything under [Done](#done-released-in-the-previews) is in them. Work that is finished but not in a release yet is under [Coming in the next preview](#coming-in-the-next-preview). The [changelog](../CHANGELOG.md) lists each preview's changes, and its Unreleased section what the next one brings. Each step ends with a merge request reviewed before merge. 0.1.0 follows once the [remaining review findings](#review-findings-2026-12-21-ranked) are done and it has been tried on real devices.
+Last updated 2026-12-31. Twenty-five previews, 0.1.0-beta.1 to 0.1.0-beta.25, were released from 2026-12-07 to 2026-12-24. Everything under [Done](#done-released-in-the-previews) is in them. Work that is finished but not in a release yet is under [Coming in the next preview](#coming-in-the-next-preview). The [changelog](../CHANGELOG.md) lists each preview's changes, and its Unreleased section what the next one brings. Each step ends with a merge request reviewed before merge. 0.1.0 follows once the [remaining review findings](#review-findings-2026-12-21-ranked) are done and it has been tried on real devices.
 
 Gaps were found by comparing CheckMate with KidCheck, Safehold, Planning Center, Breeze and Brightwheel, and by the full review of 2026-12-21.
 
@@ -346,7 +346,7 @@ Ranked roughly by value. Order can change with feedback.
 | Automatic scheduling (fill a month of shifts from availability) | Volunteers |
 | Sign-up sheets with item slots (potluck, carpool) | Sign-up sheets |
 | Room and resource booking with clash warnings | All |
-| WordPress.org listing: a directory build without CheckMate's own updater (the directory does not allow one), screenshots and FAQ. Not planned for now: updates come through Cielo Cloud's license server from the GitHub releases | Found from Plugins → Add New |
+| **WordPress.org listing** (planned, no date set): CheckMate itself goes to the WordPress.org plugin directory, free and complete. Paid features stay in separate add-ons from Cielo Cloud, such as CheckMate Payments. Still to do: a directory build without the license files and CheckMate's own updater (the directory does not allow one), fixes for what WordPress.org's Plugin Check reports, screenshots and FAQ. Copies from GitHub keep getting updates through Cielo Cloud's license server | Found from Plugins → Add New |
 | Hosted, subscription-based portal where each customer is an organization | Organizations that do not run WordPress |
 
 ## Open questions
